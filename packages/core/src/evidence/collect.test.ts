@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
 import { topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
-import { AT, fixtureMoves, limits, sources } from './testing.ts';
+import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS } from './window.ts';
 
 const options = { now: () => new Date(AT) };
@@ -49,7 +50,7 @@ describe('collectEvidence on fixtures', () => {
       ] as const) {
         expect(kinds.has(kind), `${move.token.symbol} has no ${kind}`).toBe(true);
       }
-      expect(kinds.has('holders'), 'holders are unavailable in every recording').toBe(false);
+      expect(kinds.has('holders'), 'no recorded token has a top-holders fixture').toBe(false);
     }
   });
 
@@ -163,5 +164,57 @@ describe('a failing source', () => {
 
     expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'trades')));
     expect(warnings).toEqual(['Evidence source failed: coingecko trades (HttpError 429)']);
+  });
+});
+
+describe('the top-holders share', () => {
+  const holderItems = (items: Evidence[]) => items.filter((item) => item.kind === 'holders');
+
+  it('is added for a token with a recorded response, linked to the token page, with no warning', async () => {
+    const [mint] = await listFixtureIds(`${fixturesRoot(demo)}/coingecko`, 'top_holders');
+    const [base] = await fixtureMoves();
+    if (!mint || !base) throw new Error('no fixtures');
+    const warnings: string[] = [];
+    const items = await collect({ ...base, token: { ...base.token, mint } }, sources, (m) =>
+      warnings.push(m),
+    );
+    const [item, ...rest] = holderItems(items);
+    expect(rest).toEqual([]);
+    expect(item).toMatchObject({ unit: 'pct', source: { provider: 'coingecko' } });
+    expect(item?.source.url).toMatch(new RegExp(`/tokens/${mint}$`));
+    expect(item?.source.endpoint).toContain('/top_holders');
+    expect(warnings.filter((message) => message.includes('top_holders'))).toEqual([]);
+  });
+
+  it('is absent without a recorded response or a 404, and neither logs a warning', async () => {
+    const [move] = await fixtureMoves();
+    if (!move) throw new Error('no fixtures');
+    for (const topHolders of [
+      sources.coingecko.topHolders,
+      () => Promise.reject(new HttpError(404, '/top_holders')),
+    ]) {
+      const warnings: string[] = [];
+      const from = { ...sources, coingecko: { ...sources.coingecko, topHolders } };
+      const items = await collect(move, from, (m) => warnings.push(m));
+      expect(holderItems(items)).toEqual([]);
+      expect(warnings).toEqual([]);
+    }
+  });
+
+  it('logs the call and status when the plan refuses the route, and keeps the other items', async () => {
+    const [move] = await fixtureMoves();
+    if (!move) throw new Error('no fixtures');
+    const full = await collect(move);
+    const warnings: string[] = [];
+    const from = {
+      ...sources,
+      coingecko: {
+        ...sources.coingecko,
+        topHolders: () => Promise.reject(new HttpError(403, '/top_holders')),
+      },
+    };
+    const partial = await collect(move, from, (m) => warnings.push(m));
+    expect(withoutIds(partial)).toEqual(withoutIds(full));
+    expect(warnings).toEqual(['Evidence source failed: coingecko top_holders (HttpError 403)']);
   });
 });

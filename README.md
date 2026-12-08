@@ -38,7 +38,8 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in
 | --- | --- |
 | `/coins/markets` (category from `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category, 1h and 24h change) | Solana movers: the category without stablecoins, largest change first |
 | `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens |
-| `/onchain/networks/solana/tokens/{address}`, `/info`, `/pools` | Token price, supply, holders, authorities, liquidity |
+| `/onchain/networks/solana/tokens/{address}`, `/info`, `/pools` | Token price, volume, market cap, liquidity |
+| `/onchain/networks/solana/tokens/{address}/top_holders` (`holders` from `COINGECKO_TOP_HOLDERS`) | Share of the supply held by the top holders. Needs a paid plan (Analyst or above); without it the note has no holder figure |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action |
 | `/onchain/networks/solana/pools/{pool}/trades` | Latest trades |
 | `/coins/{id}` | Links and contract addresses; the categories of a held coin, to leave out stablecoins |

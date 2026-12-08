@@ -19,9 +19,9 @@ Core modules (one job each):
 | `config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
 | `http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
 | `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
-| `sources/coingecko` | Coingecko client: markets, gainers and losers, onchain pools, OHLCV, trades, token info. |
+| `sources/coingecko` | Coingecko client: markets, onchain pools, OHLCV, trades, token info, top holders. |
 | `sources/angler` | Angler news client: news by coin and time window. |
-| `sources/solana` | Solana RPC reader: supply, largest holders, mint and freeze authority. |
+| `sources/solana` | Solana RPC reader: supply, mint and freeze authority. |
 | `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
@@ -84,7 +84,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
 | Telegram | Bot API over `fetch` | One `sendMessage` call needs no library; grammY (1.48) would add a dependency and a polling framework this adapter never uses. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |
-| JSON-RPC over `fetch` | n/a | Solana RPC reads: two methods (`getAccountInfo`, `getTokenLargestAccounts`), each validated with Zod, so `@solana/kit` would add a dependency and no value. |
+| JSON-RPC over `fetch` | n/a | Solana RPC reads: `getAccountInfo` for the mint and, for a followed wallet, its token accounts, each validated with Zod, so `@solana/kit` would add a dependency and no value. |
 | LLM | OpenAI-compatible endpoint (`openai` 7.71) or Anthropic API (`@anthropic-ai/sdk` 1.18) | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, optional `LLM_BASE_URL` from env. Both sit behind one `NoteModel` interface and return structured output that a Zod schema validates. |
 
 Next.js type-checks with the TypeScript JS API, which TypeScript 7 does not ship. The web app keeps its own `typescript` 6 dev dependency for `next build`; CI type-checks with TypeScript 7.

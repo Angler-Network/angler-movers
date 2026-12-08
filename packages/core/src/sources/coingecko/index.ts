@@ -5,11 +5,13 @@ import { fixtureTransport, liveTransport } from './transport.ts';
 
 export { InvalidIdError } from './ids.ts';
 export { lookupMint } from './lookup.ts';
+export { isMissing } from './missing.ts';
 export {
   type RecordedFile,
   type RecordTokenOptions,
   recordMarketData,
   recordToken,
+  recordTopHolders,
 } from './record.ts';
 export {
   type CoingeckoSource,

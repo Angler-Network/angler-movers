@@ -35,6 +35,8 @@ const envSchema = z.object({
   GECKOTERMINAL_SITE_URL: z.url().default('https://www.geckoterminal.com'),
   COINGECKO_MARKETS_CATEGORY: z.string().min(1).default('solana-ecosystem'),
   COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
+  // The top-holders route returns 40 holders at most on Solana.
+  COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
   // Coingecko terms forbid long storage: 300 s is the ceiling.
   COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
 
@@ -119,6 +121,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       /** The name a coin page lists for that category. */
       stablecoinCategoryName: 'Stablecoins',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
+      topHolders: env.COINGECKO_TOP_HOLDERS,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
     },
     angler: {

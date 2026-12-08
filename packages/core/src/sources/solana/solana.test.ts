@@ -4,10 +4,9 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
 import { fixturesRoot, listFixtureIds } from '../../fixtures.ts';
-import { buildFacts, formatUnits, sharePct, tokenPageUrl } from './facts.ts';
+import { buildFacts, formatUnits, tokenPageUrl } from './facts.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createChainSource } from './index.ts';
-import { TOP_HOLDERS } from './record.ts';
 import { createRpc, RpcError, RpcUnavailableError } from './rpc.ts';
 import { mintAccountResultSchema, type RawMint, rawMintSchema } from './schema.ts';
 
@@ -48,39 +47,9 @@ function rawMint(overrides: Partial<RawMint> = {}): RawMint {
   return {
     fetchedAt: '2026-12-07T10:00:00.000Z',
     account: accountResult() as RawMint['account'],
-    holders: {
-      status: 'ok',
-      largest: {
-        context,
-        value: [
-          { address: 'A', amount: '250000' },
-          { address: 'B', amount: '150000' },
-        ],
-      },
-    },
     ...overrides,
   };
 }
-
-describe('holder share math', () => {
-  it('computes each share and the top share on integers', () => {
-    const { holders } = buildFacts(MINT, rawMint(), EXPLORER);
-    if (holders.status !== 'ok') throw new Error('holders expected');
-    expect(holders.topHolders.value).toEqual([
-      { address: 'A', amount: '0.25', sharePct: 25 },
-      { address: 'B', amount: '0.15', sharePct: 15 },
-    ]);
-    expect(holders.topHoldersSharePct.value).toBe(40);
-  });
-
-  it('keeps precision on a supply above 2^53', () => {
-    expect(sharePct('123456789012345678', '1000000000000000000')).toBe(12.3456);
-  });
-
-  it('returns null for a zero supply, not 0', () => {
-    expect(sharePct('5', '0')).toBeNull();
-  });
-});
 
 describe('units and links', () => {
   it('formats base units with BigInt', () => {
@@ -101,13 +70,7 @@ describe('units and links', () => {
 
   it('links every fact to the explorer page of the mint', () => {
     const facts = buildFacts(MINT, rawMint(), EXPLORER);
-    if (facts.holders.status !== 'ok') throw new Error('holders expected');
-    for (const fact of [
-      facts.decimals,
-      facts.supply,
-      facts.mintAuthority,
-      facts.holders.topHolders,
-    ]) {
+    for (const fact of [facts.decimals, facts.supply, facts.mintAuthority, facts.freezeAuthority]) {
       expect(fact.source.provider).toBe('solana');
       expect(fact.source.url).toBe(`${EXPLORER.url}/token/${MINT}`);
     }
@@ -120,14 +83,6 @@ describe('units and links', () => {
     expect(facts.mintAuthority.value).toBeNull();
     expect(facts.freezeAuthority.value).toBe('F');
   });
-
-  it('carries the reason when holders are unavailable', () => {
-    const raw = rawMint({ holders: { status: 'unavailable', reason: 'method not available' } });
-    expect(buildFacts(MINT, raw, EXPLORER).holders).toEqual({
-      status: 'unavailable',
-      reason: 'method not available',
-    });
-  });
 });
 
 describe('schemas', () => {
@@ -136,10 +91,6 @@ describe('schemas', () => {
       const raw = rawMint({ account: accountResult(bad) as RawMint['account'] });
       expect(rawMintSchema.safeParse(raw).success, bad).toBe(false);
     }
-    const raw = rawMint({
-      holders: { status: 'ok', largest: { context, value: [{ address: 'A', amount: '1e3' }] } },
-    });
-    expect(rawMintSchema.safeParse(raw).success).toBe(false);
   });
 
   it('rejects a negative decimals value', () => {
@@ -165,14 +116,9 @@ describe('solana fixtures (demo mode)', async () => {
     const facts = await createChainSource(loadConfig({ DEMO_MODE: 'true' })).tokenFacts(mint);
     expect(facts.decimals.value).toBe(raw.account.value?.data.parsed.info.decimals);
     expect(facts.supply.value).toMatch(/^\d+(\.\d+)?$/);
-    if (facts.holders.status === 'ok') {
-      expect(facts.holders.topHolders.value.length).toBeLessThanOrEqual(TOP_HOLDERS);
-    } else {
-      expect(facts.holders.reason).not.toBe('');
-    }
   });
 
-  it('replays a recorded mint, holders included, through the fixture source', async () => {
+  it('replays a recorded mint through the fixture source', async () => {
     const root = await mkdtemp(join(tmpdir(), 'solana-fixtures-'));
     try {
       await mkdir(join(root, 'solana'));
@@ -180,8 +126,7 @@ describe('solana fixtures (demo mode)', async () => {
       await writeFile(join(root, 'solana', `${'2'.repeat(32)}.json`), '{not json');
       const source = createFixtureChainSource(EXPLORER, root);
       const facts = await source.tokenFacts(MINT);
-      if (facts.holders.status !== 'ok') throw new Error('holders expected');
-      expect(facts.holders.topHoldersSharePct.value).toBe(40);
+      expect(facts.supply.value).toBe('1');
       await expect(source.tokenFacts('3'.repeat(32))).rejects.toThrow('No fixture recorded');
       await expect(source.tokenFacts('2'.repeat(32))).rejects.toThrow('not valid JSON');
     } finally {
@@ -200,49 +145,27 @@ describe('solana live mode', () => {
   const methodOf = (init: RequestInit) =>
     (JSON.parse(init.body as string) as { method: string }).method;
 
-  function stubRpc(accounts: number, mintValue: unknown = accountResult().value) {
-    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
-      if (methodOf(init) === 'getTokenLargestAccounts') {
-        const value = Array.from({ length: accounts }, (_, i) => ({
-          address: `acc${i}`,
-          amount: '1',
-        }));
-        return envelope({ context, value });
-      }
-      return envelope({ context, value: mintValue });
-    });
+  function stubRpc(mintValue: unknown = accountResult().value) {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      envelope({ context, value: mintValue }),
+    );
     vi.stubGlobal('fetch', fetchMock);
     return fetchMock;
   }
 
-  it('calls two RPC methods and trims holders to the top ten', async () => {
-    const fetchMock = stubRpc(20);
+  it('reads the mint account with one RPC call', async () => {
+    const fetchMock = stubRpc();
     const facts = await createChainSource(loadConfig(LIVE_ENV)).tokenFacts(MINT);
     const methods = fetchMock.mock.calls.map(([, init]) => methodOf(init));
-    expect(methods).toEqual(['getAccountInfo', 'getTokenLargestAccounts']);
-    if (facts.holders.status !== 'ok') throw new Error('holders expected');
-    expect(facts.holders.topHolders.value).toHaveLength(TOP_HOLDERS);
+    expect(methods).toEqual(['getAccountInfo']);
+    expect(facts.supply.value).toBe('1');
   });
 
   it('rejects an account that is not a mint', async () => {
-    stubRpc(1, null);
+    stubRpc(null);
     await expect(createChainSource(loadConfig(LIVE_ENV)).tokenFacts(MINT)).rejects.toThrow(
       'not a mint',
     );
-  });
-
-  it('records holders as unavailable when the node refuses the method', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (_url: string, init: RequestInit) =>
-        methodOf(init) === 'getTokenLargestAccounts'
-          ? new Response('{}', { status: 429 })
-          : envelope({ context, value: accountResult().value }),
-      ),
-    );
-    const facts = await createChainSource(loadConfig(LIVE_ENV)).tokenFacts(MINT);
-    expect(facts.supply.value).toBe('1');
-    expect(facts.holders.status).toBe('unavailable');
   });
 
   describe('RPC failures never show the URL', () => {

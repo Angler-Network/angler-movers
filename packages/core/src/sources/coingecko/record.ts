@@ -71,3 +71,15 @@ export async function recordToken(
   }
   return files;
 }
+
+/**
+ * The top-holders response of one token. It is a separate call from `recordToken` because the route
+ * needs a paid plan: a recorder on a lower plan skips it and the token has no holder item in demo mode.
+ */
+export async function recordTopHolders(
+  source: CoingeckoSource,
+  mint: string,
+): Promise<RecordedFile[]> {
+  const holders = await source.topHolders(mint);
+  return [{ path: holders.fixture, json: holders.data }];
+}

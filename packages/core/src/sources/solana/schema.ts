@@ -30,48 +30,14 @@ export const mintAccountResultSchema = z.object({
     .nullable(),
 });
 
-/** Result of `getTokenLargestAccounts`. */
-export const largestResultSchema = z.object({
-  context,
-  value: z.array(z.object({ address: z.string(), amount: rawAmount })),
-});
-
-/**
- * The holders part of a recording. Public RPC nodes refuse `getTokenLargestAccounts`, so a recording
- * made on one says why the holders are missing instead of failing.
- */
-export const holdersRecordSchema = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('ok'), largest: largestResultSchema }),
-  z.object({ status: z.literal('unavailable'), reason: z.string() }),
-]);
-
 /** What the recorder stores and the fixture source replays: the trimmed results of the RPC calls. */
 export const rawMintSchema = z.object({
   fetchedAt: z.iso.datetime(),
   account: mintAccountResultSchema,
-  holders: holdersRecordSchema,
 });
 export type RawMint = z.infer<typeof rawMintSchema>;
 
 export type Fact<T> = { value: T; source: Source };
-
-export type Holder = {
-  /** A token account, not a wallet: one wallet can own several, and exchanges and pools show up here. */
-  address: string;
-  /** Whole tokens. */
-  amount: string;
-  /** `null` when the supply is zero. */
-  sharePct: number | null;
-};
-
-export type Holders =
-  | {
-      status: 'ok';
-      topHolders: Fact<Holder[]>;
-      /** Share of the supply held by the listed accounts together. */
-      topHoldersSharePct: Fact<number | null>;
-    }
-  | { status: 'unavailable'; reason: string };
 
 export type TokenFacts = {
   mint: string;
@@ -81,8 +47,6 @@ export type TokenFacts = {
   /** `null` when the authority is revoked. */
   mintAuthority: Fact<string | null>;
   freezeAuthority: Fact<string | null>;
-  /** Needs a keyed RPC: public nodes refuse the method behind it. */
-  holders: Holders;
 };
 
 export interface ChainSource {
