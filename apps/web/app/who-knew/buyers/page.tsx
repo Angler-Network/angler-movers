@@ -138,7 +138,7 @@ export default async function RepeatEarlyBuyers() {
       </div>
 
       <OlderNotes count={older.whoKnew} />
-      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
+      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );
 }

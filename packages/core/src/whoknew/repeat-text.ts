@@ -18,6 +18,10 @@ export const REPEAT_LIMITS =
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
 
+/** What the list page says to a visitor while it holds no note. */
+export const WHOKNEW_EMPTY =
+  "This page lists what traded in a token's top pools before a news item about it was published, with the time window the trade data covers. It holds no note now. News about a Solana token is rare in the feed: most news items name a coin that is not on Solana, or name a token in passing. The agent reads the news as it arrives and writes a note here for each such item, so this page can stay empty for hours.";
+
 export const REPEAT_TOTAL =
   'The total is the sum of the event figures, each a sum of the figures in the linked Who knew note.';
 

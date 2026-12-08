@@ -8,9 +8,9 @@ import {
   mintTicket,
 } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
-import { runPoll } from './poll.ts';
+import { backfill, runPoll } from './poll.ts';
 import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from './process.ts';
 import { listenRealtime } from './realtime.ts';
 import { openSeenStore, type SeenStore } from './seen.ts';
@@ -72,18 +72,25 @@ export function createNewsArrival(
       },
       log,
     });
+    const poll = {
+      angler,
+      intervalMs: arrival.pollIntervalSec * MS_PER_SEC,
+      lookbackMs: arrival.pollLookbackSec * MS_PER_SEC,
+      limit: arrival.pollLimit,
+      process,
+      log,
+    };
     try {
-      await runPoll(
-        {
-          angler,
-          intervalMs: arrival.pollIntervalSec * MS_PER_SEC,
-          lookbackMs: arrival.pollLookbackSec * MS_PER_SEC,
-          limit: arrival.pollLimit,
-          process,
-          log,
-        },
-        signal,
-      );
+      if (arrival.backfillHours > 0) {
+        await backfill(
+          { ...poll, lookbackMs: arrival.backfillHours * MS_PER_HOUR },
+          new Date(),
+          signal,
+        ).catch((error: unknown) => {
+          if (!signal.aborted) log.warn(`whoknew: backfill failed: ${reason(error)}`);
+        });
+      }
+      await runPoll(poll, signal);
     } finally {
       stop();
     }

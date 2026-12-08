@@ -8,7 +8,7 @@ import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
 import type { NewsEvent } from './event.ts';
-import { pollOnce } from './poll.ts';
+import { backfill, pollOnce } from './poll.ts';
 import { createProcessor } from './process.ts';
 import { openSeenStore } from './seen.ts';
 import type { SubjectField } from './subject.ts';
@@ -360,6 +360,68 @@ describe('poll against a fake Angler server', () => {
     expect(url.searchParams.get('limit')).toBe('50');
     expect(requests.every((r) => r.auth === `Bearer ${KEY}`)).toBe(true);
     expect(h.warn.filter((m) => m.includes('more than 50 items'))).toHaveLength(2);
+  });
+});
+
+describe('backfill against a fake Angler server', () => {
+  it('reads the window newest page first, follows a cut page back, and repeats nothing on a second run', async () => {
+    const item = (id: number, publishedAt: string, coins: string[]) => ({
+      id,
+      url: `https://example.com/${id}`,
+      title: `news ${id}`,
+      coins,
+      importance_score: 10,
+      published_at: publishedAt,
+      ingested_at: publishedAt,
+      entities: coins.map((symbol) => ({ type: 'coin', name: symbol.toLowerCase(), symbol })),
+    });
+    const newer = [item(4, '2026-12-08T09:00:00Z', ['ONE']), item(3, '2026-12-08T08:00:00Z', [])];
+    const older = [
+      item(2, '2026-12-08T07:00:00Z', ['ONE']),
+      item(1, '2026-12-07T23:00:00Z', ['ONE']),
+    ];
+    const urls: URL[] = [];
+    const server = createServer((request, response) => {
+      const url = new URL(request.url ?? '', 'http://x');
+      urls.push(url);
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify(
+          url.searchParams.has('to') ? { items: older } : { items: newer, next_cursor: 'more' },
+        ),
+      );
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    try {
+      const address = server.address();
+      const baseUrl = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
+      const h = harness();
+      const process = await h.build();
+      const options = {
+        angler: { baseUrl, apiKey: KEY, timeoutMs: 2_000 },
+        intervalMs: 1,
+        lookbackMs: 24 * 3_600_000,
+        limit: 2,
+        process,
+        log: { info: (m: string) => void h.info.push(m), warn: (m: string) => void h.warn.push(m) },
+      };
+      const now = new Date('2026-12-08T10:00:00Z');
+      await backfill(options, now);
+      await backfill(options, now);
+
+      expect(h.events.map((e) => e.newsId)).toEqual([4, 2, 1]);
+      expect(urls.map((u) => [u.searchParams.get('from'), u.searchParams.get('to')])).toEqual([
+        ['2026-12-07T10:00:00.000Z', null],
+        ['2026-12-07T10:00:00.000Z', '2026-12-08T08:00:00.000Z'],
+        ['2026-12-07T10:00:00.000Z', null],
+        ['2026-12-07T10:00:00.000Z', '2026-12-08T08:00:00.000Z'],
+      ]);
+      expect(
+        h.info.filter((m) => m.includes('backfill read 4 news items of the last 24')),
+      ).toHaveLength(2);
+    } finally {
+      await new Promise<void>((done) => server.close(() => done()));
+    }
   });
 });
 

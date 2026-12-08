@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { ExternalAnchor } from '@/components/external-link';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { countOlder, loadConfig } from '@/src/core';
+import { countOlder, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -40,7 +41,12 @@ export default async function WhoKnewList({
         </Link>
       </nav>
       {notes.length === 0 ? (
-        <p className="text-app-muted">No notes yet. Run: movers whoknew watch</p>
+        <p className="text-app-muted">
+          {WHOKNEW_EMPTY}{' '}
+          <ExternalAnchor href={config.whoKnewDocsUrl} className="font-medium underline">
+            How the notes are written
+          </ExternalAnchor>
+        </p>
       ) : (
         <ListCard>
           {notes.map((note) => (
@@ -73,7 +79,7 @@ export default async function WhoKnewList({
         size={config.webPageSize}
       />
       <OlderNotes count={older.whoKnew} />
-      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
+      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );
 }
