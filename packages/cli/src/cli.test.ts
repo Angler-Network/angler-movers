@@ -77,6 +77,7 @@ describe('movers in demo mode', () => {
 
     const listed = await movers('notes');
     expect(listed.out).toContain(recorded.symbol);
+    expect(listed.out).toContain(recorded.mint);
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
   });
 

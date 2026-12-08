@@ -37,10 +37,11 @@ async function note(
   buffer: BufferState,
   data: Data = { candles },
   about: NewsEvent = event,
+  onSkip?: (reason: string) => void,
 ) {
   const source = fakeCoingecko(config, data);
   const deps: BuildDeps = { config, source, warn: () => undefined, now: () => NOW };
-  return finish(about, await prepare(about, buffer, deps), buffer, deps);
+  return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
 }
 
 type Note = NonNullable<Awaited<ReturnType<typeof note>>>;
@@ -219,8 +220,10 @@ describe('Who knew note', () => {
     expect(out).toContain('made by 0 wallets.');
   });
 
-  it('writes no note when no pool has trade data', async () => {
-    expect(await note(liveConfig, empty, { noTrades: true })).toBeNull();
+  it('writes no note when no pool has trade data, and says why', async () => {
+    const reasons: string[] = [];
+    expect(await note(liveConfig, empty, { noTrades: true }, event, (r) => reasons.push(r))).toBeNull();
+    expect(reasons).toEqual([`no pool of ${event.symbol} holds trades that could be read`]);
   });
 
   it('never counts a recording as a complete window, even a full page that spans it', async () => {

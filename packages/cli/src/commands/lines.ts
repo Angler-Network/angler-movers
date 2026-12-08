@@ -73,5 +73,5 @@ export function runLine({ grades, waiting, deferred, skipped, failed }: GradeRun
 
 export function noteLine(note: Note): string {
   const headline = toPlainText(note.draft.headline, evidenceById(note.evidence));
-  return `${note.id}  ${note.createdAt}  ${moveLabel(note.move)}  ${headline}`;
+  return `${note.id}  ${note.createdAt}  ${moveLabel(note.move)}  ${note.move.token.mint}  ${headline}`;
 }

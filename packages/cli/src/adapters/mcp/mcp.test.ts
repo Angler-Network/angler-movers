@@ -30,6 +30,7 @@ beforeEach(async () => {
   dataDir = await mkdtemp(join(tmpdir(), 'movers-mcp-'));
 });
 afterEach(async () => {
+  vi.unstubAllGlobals();
   await rm(dataDir, { recursive: true, force: true });
 });
 
@@ -100,6 +101,7 @@ describe('MCP server over an in-memory transport', () => {
 
     const listed = await client.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);
+    expect(textOf(listed)).toContain(note.move.token.mint);
 
     const read = await client.callTool({ name: 'get_note', arguments: { id: note.id } });
     expect(read.structuredContent).toEqual({ note });
@@ -172,8 +174,7 @@ describe('MCP server over an in-memory transport', () => {
     await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
     const result = await client.callTool({ name: 'who_knew', arguments: { query: '1243000' } });
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toContain('names no Solana token');
-    vi.unstubAllGlobals();
+    expect(textOf(result)).toContain('is tagged with no coin');
   });
 
   it('answers a failure with one line and an error flag, not a protocol error', async () => {

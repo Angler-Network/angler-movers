@@ -55,10 +55,13 @@ export function createWhoKnew(
 ): WhoKnew {
   const store = createWhoKnewStore(config, warn);
 
-  async function analyseAll(events: readonly NewsEvent[]): Promise<WhoKnewNote[]> {
+  async function analyseAll(
+    events: readonly NewsEvent[],
+    onSkip?: (reason: string) => void,
+  ): Promise<WhoKnewNote[]> {
     const notes: WhoKnewNote[] = [];
     for (const event of events) {
-      const note = await analyzer.analyze(event);
+      const note = await analyzer.analyze(event, onSkip);
       if (note) notes.push(note);
     }
     return notes;
@@ -107,18 +110,24 @@ export function createWhoKnew(
       }
       throw error;
     });
-    const events = news ? await eventsOfNews(config, news, NO_LOG, source) : [];
+    // The arrival says why it skips a tag; that is the reason to give, not a guess.
+    const skipped: string[] = [];
+    const arrivalLog: NewsLog = {
+      info: (message) => skipped.push(message.replace(/^whoknew: news \d+ /, '')),
+      warn: (message) => skipped.push(message.replace(/^whoknew: /, '')),
+    };
+    const events = news ? await eventsOfNews(config, news, arrivalLog, source) : [];
     if (events.length === 0) {
       throw new WhoKnewNotFoundError(
-        `News item ${newsId} names no Solana token that CoinGecko lists, so there is nothing to analyse.`,
+        skipped.length > 0
+          ? `News item ${newsId} gave no token to analyse: ${skipped.join('; ')}.`
+          : `News item ${newsId} is tagged with no coin, so there is nothing to analyse.`,
       );
     }
-    const notes = await analyseAll(events);
+    const noNote: string[] = [];
+    const notes = await analyseAll(events, (reason) => noNote.push(reason));
     if (notes.length === 0) {
-      const symbols = events.map((event) => event.symbol).join(', ');
-      throw new WhoKnewNotFoundError(
-        `News item ${newsId} names ${symbols}, but no pool of it has trades to read, so no note was written.`,
-      );
+      throw new WhoKnewNotFoundError(`News item ${newsId} gave no note: ${noNote.join('; ')}.`);
     }
     for (const note of notes) await store.save(note);
     return notes;

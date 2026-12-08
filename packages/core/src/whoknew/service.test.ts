@@ -44,11 +44,19 @@ describe('whoKnew.find for a news id with no stored note', () => {
     expect(error.message).toBe('Angler has no news item 99999999.');
   });
 
-  it('says why a news item with no Solana token has no note', async () => {
+  it('says that a news item with no coin tag has nothing to analyse', async () => {
     vi.stubGlobal('fetch', async () => Response.json(item(1243000, [])));
     const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
     await expect(whoKnew.find('1243000')).rejects.toThrow(
-      'News item 1243000 names no Solana token that CoinGecko lists',
+      'News item 1243000 is tagged with no coin, so there is nothing to analyse.',
+    );
+  });
+
+  it('gives the reason the arrival skipped the tag, not a guess', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(item(1243001, ['SOL'])));
+    const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
+    await expect(whoKnew.find('1243001')).rejects.toThrow(
+      'News item 1243001 gave no token to analyse: SOL skipped: Angler names no coin for the tag.',
     );
   });
 });

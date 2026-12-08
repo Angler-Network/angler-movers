@@ -54,5 +54,7 @@ export function noteSummary(note: Note): NoteSummary {
 
 export function notesMarkdown(summaries: readonly NoteSummary[]): string {
   if (summaries.length === 0) return 'No notes yet. Call explain_token first.';
-  return summaries.map((s) => `- ${s.id} ${moveLabel(s.move)}: ${s.headline}`).join('\n');
+  return summaries
+    .map((s) => `- ${s.id} ${moveLabel(s.move)} (mint ${s.move.token.mint}): ${s.headline}`)
+    .join('\n');
 }

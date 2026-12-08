@@ -67,6 +67,9 @@ export default async function NoteList() {
               <div className="mt-1">
                 <ChangeBadge move={note.move} />
               </div>
+              <p className="mt-1 break-all font-mono text-caption text-app-muted">
+                Mint {note.move.token.mint}
+              </p>
             </NoteRow>
           ))}
         </ListCard>

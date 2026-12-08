@@ -12,9 +12,13 @@ export interface Analyzer {
   /** Reads what cannot be read later: the token's pools and a snapshot of the pools the buffer lacks. */
   prepare(event: NewsEvent): Promise<Prepared>;
   /** The note, from the buffer as it is now. Null when no pool has trade data. */
-  finish(event: NewsEvent, prepared: Prepared): Promise<WhoKnewNote | null>;
+  finish(
+    event: NewsEvent,
+    prepared: Prepared,
+    onSkip?: (reason: string) => void,
+  ): Promise<WhoKnewNote | null>;
   /** `prepare` and `finish` at once, for an event asked for by hand. */
-  analyze(event: NewsEvent): Promise<WhoKnewNote | null>;
+  analyze(event: NewsEvent, onSkip?: (reason: string) => void): Promise<WhoKnewNote | null>;
 }
 
 /**
@@ -49,11 +53,11 @@ export function createAnalyzer(
     async prepare(event) {
       return prepare(event, await bufferNow(), await deps());
     },
-    async finish(event, prepared) {
-      return finish(event, prepared, await bufferNow(), await deps());
+    async finish(event, prepared, onSkip) {
+      return finish(event, prepared, await bufferNow(), await deps(), onSkip);
     },
-    async analyze(event) {
-      return analyzer.finish(event, await analyzer.prepare(event));
+    async analyze(event, onSkip) {
+      return analyzer.finish(event, await analyzer.prepare(event), onSkip);
     },
   };
   return analyzer;
