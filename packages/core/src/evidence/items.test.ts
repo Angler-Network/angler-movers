@@ -74,10 +74,10 @@ describe('topPool', () => {
     quote.attributes.reserve_in_usd = base.attributes.reserve_in_usd * 10;
     quote.relationships.base_token.data.id = 'solana_SomeOtherToken';
 
-    expect(topPool([quote, base], move.token.mint)?.attributes.address).toBe(
+    expect(topPool([quote, base], move.token.mint, '24h', 0)?.attributes.address).toBe(
       base.attributes.address,
     );
-    expect(topPool([quote], move.token.mint)).toBeUndefined();
+    expect(topPool([quote], move.token.mint, '24h', 0)).toBeUndefined();
   });
 
   /** The pool of the first fixture token, copied with its own address, reserve and volume. */
@@ -99,13 +99,24 @@ describe('topPool', () => {
   ] as const)('does not choose %s (window %s)', async (_, window, volume, winner) => {
     const dead = await poolWith('Dead', 1_000_000, window === '1h' ? { h24: 9 } : {});
     const traded = await poolWith(winner, 10, volume);
-    expect(topPool([dead.pool, traded.pool], dead.mint, window)?.attributes.address).toBe(winner);
+    expect(topPool([dead.pool, traded.pool], dead.mint, window, 0)?.attributes.address).toBe(
+      winner,
+    );
   });
 
   it('falls back to the most liquid pool when no pool traded in the window', async () => {
     const big = await poolWith('Big', 1_000_000, {});
     const small = await poolWith('Small', 10, {});
-    expect(topPool([small.pool, big.pool], big.mint)?.attributes.address).toBe('Big');
+    expect(topPool([small.pool, big.pool], big.mint, '24h', 0)?.attributes.address).toBe('Big');
+  });
+
+  it('skips a drained pool that traded, and every pool when all are under the reserve floor', async () => {
+    const drained = await poolWith('Drained', 0.00000008, { h1: 3_700_000, h24: 3_700_000 });
+    const sound = await poolWith('Sound', 50_000, { h1: 5, h24: 5 });
+    const floor = 10_000;
+    const both = [drained.pool, sound.pool];
+    expect(topPool(both, sound.mint, '1h', floor)?.attributes.address).toBe('Sound');
+    expect(topPool([drained.pool], drained.mint, '1h', floor)).toBeUndefined();
   });
 
   it('says in the item which pool the note is about and that it traded', async () => {
@@ -129,7 +140,7 @@ async function topPoolOf(window: Move['window'] = '24h') {
   const [move] = await fixtureMoves(window);
   if (!move) throw new Error('no fixture token');
   const pools = await sources.coingecko.tokenPools(move.token.mint);
-  const pool = topPool(pools.data.data, move.token.mint);
+  const pool = topPool(pools.data.data, move.token.mint, window, 0);
   if (!pool) throw new Error('no pool');
   return { pools, pool };
 }

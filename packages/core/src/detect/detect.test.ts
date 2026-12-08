@@ -10,6 +10,7 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import { saveWalletFollow } from '../wallet/store.ts';
 import type { Candidate } from './candidates.ts';
 import { detectMoves, scanMoves } from './detect.ts';
+import { NoLiquidPoolError, withPoolChange } from './pool-change.ts';
 import type { SeenEntry } from './seen.ts';
 import { reportedEntries, selectMoves } from './select.ts';
 
@@ -191,6 +192,7 @@ function withPoolH1(
   source: CoingeckoSource,
   mint: string,
   h1: number | undefined,
+  reserve?: number,
 ): CoingeckoSource {
   return {
     ...source,
@@ -205,6 +207,7 @@ function withPoolH1(
             ...pool,
             attributes: {
               ...pool.attributes,
+              ...(reserve === undefined ? {} : { reserve_in_usd: reserve }),
               price_change_percentage: { ...pool.attributes.price_change_percentage, h1 },
             },
           })),
@@ -361,13 +364,19 @@ describe('detectMoves on the recorded fixtures', () => {
   });
 
   it.each([
-    ['an idle top pool', 0, /top pool moved 0% over 1h, under the threshold of 15%/],
-    ['a top pool under the threshold', -4, /under the threshold of 15%/],
-    ['a top pool that went the other way', 25, /against the detected -30%/],
-    ['no pool at all', undefined, /reports no price change over 1h/],
-  ])(
+    ['an idle top pool', 0, /top pool moved 0% over 1h, under the threshold of 15%/, undefined],
+    ['a top pool under the threshold', -4, /under the threshold of 15%/, undefined],
+    ['a top pool that went the other way', 25, /against the detected -30%/, undefined],
+    [
+      'no pool at all',
+      undefined,
+      /no pool of the token holds at least 10000 USD in reserve/,
+      undefined,
+    ],
+    ['a drained pool', -50, /no pool of the token holds at least 10000 USD in reserve/, 1e-8],
+  ] as const)(
     'does not list a move whose pool shows %s, says why, and does not raise it again',
-    async (_name, h1, reason) => {
+    async (_name, h1, reason, reserve) => {
       const [mint] = await listFixtureIds(root, 'tokens');
       if (!mint) throw new Error('fixtures are empty');
       const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
@@ -375,6 +384,7 @@ describe('detectMoves on the recorded fixtures', () => {
         withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint })),
         mint,
         h1,
+        reserve,
       );
       expect(await detectMoves(config, source, { now: NOW, warn })).toEqual([]);
       const skipped = warn.mock.calls.map(([message]) => message).filter((m) => /skipped/.test(m));
@@ -385,6 +395,23 @@ describe('detectMoves on the recorded fixtures', () => {
       expect(warn).not.toHaveBeenCalled();
     },
   );
+
+  it('refuses to explain a token whose only pool is drained, naming the floor', async () => {
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const config = configFor({});
+    const source = withPoolH1(withMarkets(config, [], coinPages({})), mint, 40, 1e-8);
+    const move: Move = {
+      token: { symbol: 'DRY', name: 'Dry', mint },
+      trigger: 'followed',
+      changePct: 40,
+      window: '1h',
+      detectedAt: NOW.toISOString(),
+    };
+    await expect(withPoolChange(source, move, config.evidence.poolMinReserveUsd)).rejects.toThrow(
+      NoLiquidPoolError,
+    );
+  });
 
   it('skips a followed token that fails and still reports the others', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');

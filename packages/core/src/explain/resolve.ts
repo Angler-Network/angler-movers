@@ -141,7 +141,8 @@ export async function resolveMove(
     );
   }
   const reported = window ? undefined : await detectorMove(config, source, token, now);
-  if (reported) return withPoolChange(source, reported);
+  const floor = config.evidence.poolMinReserveUsd;
+  if (reported) return withPoolChange(source, reported, floor);
   const changes = (await changesOf(source, token, markets, network)).filter(
     (change) => !window || change.window === window,
   );
@@ -150,11 +151,15 @@ export async function resolveMove(
     const over = window ? ` over ${window}` : '';
     throw new UnknownTokenError(`CoinGecko has no price change${over} for ${token.symbol}.`);
   }
-  return withPoolChange(source, {
-    token,
-    trigger: 'followed',
-    changePct: largest.changePct,
-    window: largest.window,
-    detectedAt: now.toISOString(),
-  });
+  return withPoolChange(
+    source,
+    {
+      token,
+      trigger: 'followed',
+      changePct: largest.changePct,
+      window: largest.window,
+      detectedAt: now.toISOString(),
+    },
+    floor,
+  );
 }
