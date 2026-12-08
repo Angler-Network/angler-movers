@@ -1,8 +1,8 @@
 # Runs the detector loop and the web view on one data volume.
 # Settings come from .env (copy .env.example); the data folder is fixed here.
+# The image is built by GitHub Actions (.github/workflows/image.yml) on every push to main.
 x-movers: &movers
-  build: .
-  image: angler-movers
+  image: ghcr.io/angler-network/angler-movers:main
   env_file:
     - path: .env
       required: false
