@@ -10,6 +10,7 @@ import {
   type Channel,
   failure,
   fitting,
+  keptSentences,
   noteUrlOf,
   type Postable,
   postJson,
@@ -74,7 +75,11 @@ function embedOf(config: Config, note: Postable): { embed: Embed; short?: ShortP
     return render === renders.at(-1)
       ? {
           embed,
-          short: { link: url !== undefined, attribution: description.includes(coingeckoUrl) },
+          short: {
+            link: url !== undefined,
+            attribution: description.includes(coingeckoUrl),
+            sentences: keptSentences(note),
+          },
         }
       : { embed };
   }
