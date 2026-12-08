@@ -1,13 +1,15 @@
 import type { Evidence, Note, NoteDraft } from '../model.ts';
 import { ATTRIBUTION_TEXT, citedSources, showsCoingecko } from './cited.ts';
 import { DIALECTS, type Dialect, type NoteFormat } from './dialects.ts';
-import { evidenceById, splitPlaceholders } from './placeholders.ts';
+import { evidenceById, splitPlaceholders, toPlainText } from './placeholders.ts';
 import { assertGrounded } from './sections.ts';
 
 export type RenderOptions = {
   coingeckoUrl: string;
   /** Figures are plain text and each sentence keeps one link per source page: a shorter message. */
   compact?: boolean;
+  /** False when the channel shows the headline itself (an embed title): the render starts at the first sentence. */
+  headline?: boolean;
 };
 
 const FULL_NOTE_TEXT = 'Full note';
@@ -38,6 +40,12 @@ function sourceLinks(
   return links.length > 0 ? ` (${links.join(', ')})` : '';
 }
 
+/** The headline as plain text, for a channel field that shows no markup. */
+export function plainHeadline(note: Pick<Note, 'draft' | 'sections' | 'evidence'>): string {
+  assertGrounded(note);
+  return toPlainText(note.draft.headline, evidenceById(note.evidence));
+}
+
 /** Renders a grounded note; refuses a note that fails the grounding check. */
 export function renderNote(
   note: Pick<Note, 'draft' | 'sections' | 'evidence'>,
@@ -57,7 +65,9 @@ export function renderNote(
       .join('\n');
 
   const blocks = [
-    dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect)),
+    ...(options.headline === false
+      ? []
+      : [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))]),
     lines(note.draft.sentences),
     ...(note.sections ?? []).map(
       (section) => `${dialect.bold(dialect.text(section.title))}\n${lines(section.sentences)}`,
@@ -78,13 +88,21 @@ export function renderNote(
 export function renderBrief(
   note: Pick<Note, 'draft' | 'sections' | 'evidence'>,
   format: NoteFormat,
-  options: { coingeckoUrl: string; noteUrl?: string | undefined; keep?: readonly number[] },
+  options: {
+    coingeckoUrl: string;
+    noteUrl?: string | undefined;
+    keep?: readonly number[];
+    headline?: boolean;
+  },
 ): string {
   assertGrounded(note);
   const dialect = DIALECTS[format];
   const byId = evidenceById(note.evidence);
   const kept = (options.keep ?? []).flatMap((index) => note.draft.sentences[index] ?? []);
-  const blocks = [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))];
+  const blocks =
+    options.headline === false
+      ? []
+      : [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))];
   if (kept.length > 0) {
     blocks.push(
       kept

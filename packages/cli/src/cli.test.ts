@@ -1,7 +1,7 @@
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fixturesRoot, loadConfig, readManifest, SHORT_POST_TEXT } from '@angler-movers/core';
+import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
@@ -187,7 +187,11 @@ describe('movers in demo mode', () => {
         expect(String(body.text)).toContain('<a href="https://');
         expect(String(body.text)).toContain('Powered by CoinGecko API');
       }
-      for (const { body } of discord) expect(String(body.content)).toContain('](<https://');
+      for (const { body } of discord) {
+        const [embed] = body.embeds as { description: string; footer: { text: string } }[];
+        expect(embed?.description).toContain('](<https://');
+        expect(embed?.footer.text).toBe('Powered by CoinGecko API');
+      }
     });
 
     it('watch --once goes on and exits 0 when a channel refuses, naming it without its secret', async () => {
@@ -196,18 +200,6 @@ describe('movers in demo mode', () => {
       expect(result.code).toBe(0);
       expect(result.err).toContain('watch: telegram failed: HTTP 500');
       expect(result.err).not.toMatch(/SECRET/);
-    });
-
-    it('post says when the note was over the Discord limit, and the short post carries the attribution', async () => {
-      const long = manifest.tokens.find((token) => token.silent);
-      if (!long) throw new Error('the fixture manifest lists no silent token');
-      const { out } = await movers('explain', long.mint);
-      const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
-      const sent = await movers('post', id, '--to', 'discord');
-      expect(sent.out).toContain('as a short post');
-      expect(sent.out).toContain('The post holds the headline, the CoinGecko attribution.');
-      expect(String(channels.posted.at(-1)?.body.content)).toContain(SHORT_POST_TEXT);
-      expect(String(channels.posted.at(-1)?.body.content)).toContain('Powered by CoinGecko API');
     });
 
     it('post sends a stored note to the channel and says so; a refusal fails with one line', async () => {

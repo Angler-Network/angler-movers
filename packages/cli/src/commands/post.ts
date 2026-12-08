@@ -4,13 +4,13 @@ import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
 import type { Out } from '../log.ts';
 
-function shortContents({ link, attribution }: ShortPost): string {
+export function shortContents({ link, attribution }: ShortPost): string {
   const parts = [
     'the headline',
     link && 'a link to the full note',
     attribution && 'the CoinGecko attribution',
-  ];
-  return parts.filter(Boolean).join(', ');
+  ].filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : `${parts[0]}`;
 }
 
 export async function post(
