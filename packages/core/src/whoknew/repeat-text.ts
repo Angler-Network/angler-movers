@@ -1,4 +1,11 @@
-import { ATTRIBUTION_TEXT, formatValue } from '../note/index.ts';
+import {
+  ATTRIBUTION_TEXT,
+  formatAddress,
+  formatPeriod,
+  formatTime,
+  formatUsd,
+  plural,
+} from '../note/index.ts';
 import type { RepeatEvent, RepeatReport } from './repeat.ts';
 
 /** What every view of the list says before it lists anything. */
@@ -30,13 +37,8 @@ export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly'>) =>
 
 export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmitted'>) =>
   report.windowsOmitted > 0
-    ? `${report.windowsOmitted} more ${report.windowsOmitted === 1 ? 'note' : 'notes'} read, not listed.`
+    ? `${report.windowsOmitted} more ${plural(report.windowsOmitted, 'note')} read, not listed.`
     : '';
-
-const period = (value: string) => formatValue({ kind: 'trades', value, unit: 'period' });
-const time = (value: string) => formatValue({ kind: 'trades', value, unit: 'time' });
-const usd = (value: number) => formatValue({ kind: 'trades', value, unit: 'usd' });
-const short = (value: string) => formatValue({ kind: 'trades', value, unit: 'address' });
 
 /** The list as Markdown for the terminal and for an MCP client: every wallet, amount and transaction is a link. */
 export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: string }): string {
@@ -52,7 +54,7 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     `Notes read: ${report.notesRead}. Listed below: ${windows.length}, of which ${covered} hold the whole window of their publication. ${windowsNote(report)}`.trim(),
     ...windows.map(
       (read) =>
-        `- ${read.symbol}, news ${read.newsId}, published ${time(read.publishedAt)}, window ${period(read.window)}: ${windowText(read.covered)}`,
+        `- ${read.symbol}, news ${read.newsId}, published ${formatTime(read.publishedAt)}, window ${formatPeriod(read.window)}: ${windowText(read.covered)}`,
     ),
     '',
   ];
@@ -60,12 +62,12 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
   else lines.push(REPEAT_TOTAL, '');
   for (const buyer of buyers) {
     lines.push(
-      `- [${short(buyer.wallet)}](${buyer.walletUrl}): ${usd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}`,
+      `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${formatUsd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}`,
     );
     for (const event of buyer.events) {
       const [source] = event.usdSources;
       lines.push(
-        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${time(event.publishedAt)}: [${usd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${usd(event.txUsd)}, [${short(event.tx)}](${event.txUrl}); window ${period(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
+        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); window ${formatPeriod(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
       );
     }
   }

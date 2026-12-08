@@ -6,10 +6,13 @@ import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import {
-  formatValue,
-  LARGE_TRADES_ONLY,
+  amountQualifier,
+  formatAddress,
+  formatPeriod,
+  formatUsd,
   loadConfig,
   newsItems,
+  plural,
   REPEAT_EMPTY,
   REPEAT_INTRO,
   REPEAT_LIMITS,
@@ -22,10 +25,6 @@ import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };
-
-const usd = (value: number) => formatValue({ kind: 'trades', value, unit: 'usd' });
-const period = (value: string) => formatValue({ kind: 'trades', value, unit: 'period' });
-const address = (value: string) => formatValue({ kind: 'trades', value, unit: 'address' });
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
@@ -66,9 +65,9 @@ export default async function RepeatEarlyBuyers() {
             {buyers.map((buyer) => (
               <Card key={buyer.wallet}>
                 <div className="flex flex-wrap items-baseline gap-x-3 text-body">
-                  <External href={buyer.walletUrl}>{address(buyer.wallet)}</External>
+                  <External href={buyer.walletUrl}>{formatAddress(buyer.wallet)}</External>
                   <span className="text-app-muted">
-                    {usd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)}
+                    {formatUsd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)}
                   </span>
                 </div>
                 <ul className="mt-3 divide-y divide-app-hairline">
@@ -84,21 +83,20 @@ export default async function RepeatEarlyBuyers() {
                           href={`/who-knew/${event.noteId}`}
                           className="font-semibold underline"
                         >
-                          {usd(event.usd)}
+                          {formatUsd(event.usd)}
                         </Link>
-                        {event.largeTradesOnly && <> ({LARGE_TRADES_ONLY})</>}, from the pools'
-                        figures{' '}
+                        {amountQualifier(event)}, from the pools' figures{' '}
                         {event.usdSources.map((url, index) => (
                           <span key={url}>
                             {index > 0 && ', '}
                             <External href={url}>source {index + 1}</External>
                           </span>
                         ))}
-                        . Largest transaction {usd(event.txUsd)},{' '}
-                        <External href={event.txUrl}>{address(event.tx)}</External>.
+                        . Largest transaction {formatUsd(event.txUsd)},{' '}
+                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>.
                       </p>
                       <p className="text-app-muted">
-                        Window {period(event.window)}: {windowText(event.covered)}.{' '}
+                        Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
                         <Link href={`/who-knew/${event.noteId}`} className="underline">
                           Who knew note
                         </Link>
@@ -113,7 +111,7 @@ export default async function RepeatEarlyBuyers() {
 
         <Card title="Notes read">
           <p className="mb-2 text-body text-app-muted">
-            {report.notesRead} {report.notesRead === 1 ? 'note' : 'notes'} read; {covered} of the{' '}
+            {report.notesRead} {plural(report.notesRead, 'note')} read; {covered} of the{' '}
             {windows.length} listed hold the whole window of their publication.{' '}
             {windowsNote(report)}
           </p>
@@ -124,7 +122,7 @@ export default async function RepeatEarlyBuyers() {
                   {read.symbol}
                 </Link>{' '}
                 <span className="text-app-muted">
-                  published {formatMoment(read.publishedAt)}, window {period(read.window)}:{' '}
+                  published {formatMoment(read.publishedAt)}, window {formatPeriod(read.window)}:{' '}
                   {windowText(read.covered)}
                 </span>
               </li>

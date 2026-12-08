@@ -13,7 +13,15 @@ export {
   type NoteFixture,
   noteFixtureSchema,
 } from './fixtures.ts';
-export { formatValue } from './format.ts';
+export {
+  ELLIPSIS,
+  formatAddress,
+  formatPeriod,
+  formatTime,
+  formatUsd,
+  formatValue,
+  plural,
+} from './format.ts';
 export {
   checkGrounding,
   describeIssues,

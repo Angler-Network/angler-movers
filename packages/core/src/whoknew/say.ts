@@ -34,8 +34,5 @@ export function say(ids: Ids, template: string, { cite = [], brief = false }: Sa
   return { sentence: { text, evidence }, brief } satisfies Tagged;
 }
 
-/** The noun for a count: a count of one is singular. */
-export const noun = (count: number, word: string) => (count === 1 ? word : `${word}s`);
-
 export const present = (sentences: readonly (Tagged | undefined)[]): Tagged[] =>
   sentences.filter((sentence) => sentence !== undefined);

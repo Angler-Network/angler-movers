@@ -1,6 +1,6 @@
 import { numberKeyed } from '../evidence/draft.ts';
-import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
-import { noun, present, say, type Tagged } from '../whoknew/say.ts';
+import { checkGrounding, describeIssues, plural, UngroundedNoteError } from '../note/index.ts';
+import { present, say, type Tagged } from '../whoknew/say.ts';
 import type { EarlierBuy } from './earlier.ts';
 import { type BuildInput, evidenceItems, type Group, groupBuys } from './evidence.ts';
 import type { EarlyActiveNote } from './model.ts';
@@ -57,7 +57,7 @@ function sentencesOf(
       const walletKey = `w${wallets.indexOf(group.wallet)}.address`;
       return say(
         ids,
-        `Wallet [[${walletKey}]] bought [[g${index}.usd]] in [[g${index}.count]] ${noun(group.count, 'buy')} of at least [[g${index}.min]] each in the pool [[${poolKey(group.pool)}.address]], the latest at [[g${index}.last]]. Its largest purchase was transaction [[g${index}.tx]].`,
+        `Wallet [[${walletKey}]] bought [[g${index}.usd]] in [[g${index}.count]] ${plural(group.count, 'buy')} of at least [[g${index}.min]] each in the pool [[${poolKey(group.pool)}.address]], the latest at [[g${index}.last]]. Its largest purchase was transaction [[g${index}.tx]].`,
       );
     }),
     ...wallets.flatMap((wallet, wi) =>

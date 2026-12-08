@@ -6,7 +6,7 @@ import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
-import { formatValue } from '@/src/core';
+import { formatUsd, formatValue } from '@/src/core';
 import { formatMoment } from '@/src/format';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
@@ -25,8 +25,6 @@ function Result({ hit, label }: { hit: boolean; label: string }) {
     </Badge>
   );
 }
-
-const usd = (value: number) => formatValue({ kind: 'price', value, unit: 'usd' });
 
 export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
   const { token, expected, outcome } = grade;
@@ -56,8 +54,8 @@ export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
           <p className="mt-1 text-lead font-semibold tabular-nums">
             {formatValue({ kind: 'price_change', value: outcome.returnPct, unit: 'pct' })}
             <span className="ml-2 text-small font-normal text-app-muted">
-              {usd(outcome.start.usd)} to {usd(outcome.end.usd)}, {outcome.realizedDirection},{' '}
-              {outcome.realizedBand}
+              {formatUsd(outcome.start.usd)} to {formatUsd(outcome.end.usd)},{' '}
+              {outcome.realizedDirection}, {outcome.realizedBand}
             </span>
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
