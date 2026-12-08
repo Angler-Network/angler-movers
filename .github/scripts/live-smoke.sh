@@ -22,7 +22,7 @@ get() {
 }
 
 get "$base/"
-note="$(grep -m1 -oE 'href="/notes/[^"]+"' "$page" | cut -d'"' -f2 || true)"
+note="$(grep -oE 'href="/notes/[^"]+"' "$page" | sed -n 1p | cut -d'"' -f2 || true)"
 [[ -n "$note" ]] || fail "main page: the store is empty, no note to check"
 grep -q "$attribution" "$page" || fail "main page: no '$attribution' attribution"
 

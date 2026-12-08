@@ -30,6 +30,15 @@ jobs:
         env:
           SMOKE_REASON_FILE: ${{ runner.temp }}/smoke-reason
         run: .github/scripts/live-smoke.sh
+      - if: success() && env.LIVE_BASE_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for n in $(gh issue list --label live-smoke --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "The live smoke check passes again: ${RUN_URL}"
+          done
       - if: failure() && env.LIVE_BASE_URL != ''
         env:
           GH_TOKEN: ${{ github.token }}
