@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Config } from '../config.ts';
-import { createJsonDir, type JsonDir } from '../store/json-dir.ts';
+import { createJsonDir, type JsonDir, storedKeys } from '../store/json-dir.ts';
 import { type EarlyActiveNote, earlyActiveNoteSchema } from './model.ts';
 
 export type EarlyActiveStore = JsonDir<EarlyActiveNote>;
@@ -10,5 +10,11 @@ export function createEarlyActiveStore(
   config: Pick<Config, 'dataDir' | 'early'>,
   warn: (message: string) => void = console.warn,
 ): EarlyActiveStore {
-  return createJsonDir(join(config.dataDir, config.early.storeSubdir), earlyActiveNoteSchema, warn);
+  return createJsonDir(
+    join(config.dataDir, config.early.storeSubdir),
+    earlyActiveNoteSchema,
+    warn,
+    storedKeys,
+    'early',
+  );
 }
