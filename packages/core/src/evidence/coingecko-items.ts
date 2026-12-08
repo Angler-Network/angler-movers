@@ -20,6 +20,7 @@ export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
 export const PRICE_CHANGE_LABEL = 'Price change of the top pool over the window';
 export const PRICE_WINDOW_LABEL = 'Window of the price change';
 export const POOL_CHOICE_LABEL = 'Top pool';
+export const POOL_CREATED_LABEL = 'Creation time of the top pool, which is younger than the window';
 export const TOKEN_LABEL = 'Token';
 export const POOL_VOLUME_LABEL = 'Trading volume of the top pool over the window';
 export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
@@ -70,15 +71,19 @@ export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
 
 /**
  * The most liquid pools that traded in the window. When no pool traded, the most liquid pools, as
- * there is nothing better to read.
+ * there is nothing better to read. A pool with less than `minReserveUsd` in reserve is not a
+ * candidate: its price moves on a few dollars.
  */
 export function topPools(
   pools: readonly Pool[],
   mint: string,
   limit: number,
   window: MoveWindow = '24h',
+  minReserveUsd = 0,
 ): Pool[] {
-  const own = poolsByLiquidity(pools, mint);
+  const own = poolsByLiquidity(pools, mint).filter(
+    (pool) => pool.attributes.reserve_in_usd >= minReserveUsd,
+  );
   const traded = own.filter((pool) => tradedIn(pool, window));
   return (traded.length > 0 ? traded : own).slice(0, limit);
 }
@@ -86,9 +91,18 @@ export function topPools(
 export function topPool(
   pools: readonly Pool[],
   mint: string,
-  window?: MoveWindow,
+  window: MoveWindow,
+  minReserveUsd: number,
 ): Pool | undefined {
-  return topPools(pools, mint, 1, window)[0];
+  return topPools(pools, mint, 1, window, minReserveUsd)[0];
+}
+
+/** The creation time of a pool that is younger than the window: its data starts there, not at the window start. */
+export function youngPoolCreatedAt(pool: Pool, window: MoveWindow, at: string): string | undefined {
+  const { pool_created_at: created } = pool.attributes;
+  if (created === null) return undefined;
+  const windowStart = Date.parse(at) - WINDOWS[window].hours * SEC_PER_HOUR * MS_PER_SEC;
+  return Date.parse(created) > windowStart ? created : undefined;
 }
 
 /** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */
@@ -101,6 +115,7 @@ export function poolItems(
 ): EvidenceDraft[] {
   const { price_change_percentage, reserve_in_usd, volume_usd, name } = pool.attributes;
   const source = sourceOf(response, at, poolPage);
+  const createdAt = youngPoolCreatedAt(pool, window, at);
   const choice = tradedIn(pool, window)
     ? `${name}, the most liquid pool that traded`
     : `${name}, the most liquid pool (no pool of the token traded in the window)`;
@@ -119,6 +134,7 @@ export function poolItems(
     ...entry('liquidity', LIQUIDITY_LABEL, reserve_in_usd, 'usd', source),
     ...entry('volume', POOL_VOLUME_LABEL, volume_usd[WINDOWS[window].poolKey], 'usd', source),
     ...entry('pool', POOL_CHOICE_LABEL, choice, 'text', source),
+    ...(createdAt ? entry('pool', POOL_CREATED_LABEL, createdAt, 'time', source) : []),
   ];
 }
 
@@ -129,17 +145,23 @@ export function poolItems(
  * candle out could be narrower than the change. A pool that traded for less than the window gives the
  * candles it has; empty intervals have no candle, so counting candles would reach back past the window.
  * The range ends at the end of the newest candle, or at `at` when that candle is not over yet.
+ * A pool younger than the window opens its first candle at its creation price, often far from every
+ * price traded after it: that candle is left out, unless it is the only one.
  */
 export function ohlcvItems(
   response: OhlcvResponse,
   window: MoveWindow,
   at: string,
+  poolCreatedAt?: string,
 ): EvidenceDraft[] {
   const all = response.data.data.attributes.ohlcv_list;
   if (all.length === 0) return [];
   const { hours, candles: spec } = WINDOWS[window];
   const newest = Math.max(...all.map(([time]) => time));
-  const candles = all.filter(([time]) => time >= newest - hours * SEC_PER_HOUR);
+  const inWindow = all.filter(([time]) => time >= newest - hours * SEC_PER_HOUR);
+  const created = poolCreatedAt ? Date.parse(poolCreatedAt) / MS_PER_SEC : undefined;
+  const afterCreation = inWindow.filter(([time]) => created === undefined || time > created);
+  const candles = afterCreation.length > 0 ? afterCreation : inWindow;
   const first = Math.min(...candles.map(([time]) => time));
   const candleEnd = newest + candleSeconds(spec.timeframe, spec.aggregate);
   const rangeEnd = Math.max(newest, Math.min(candleEnd, Date.parse(at) / MS_PER_SEC));
