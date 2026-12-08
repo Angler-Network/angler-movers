@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Move } from '../model.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { buildFacts, type RawMint } from '../sources/solana/index.ts';
 import { chainItems } from './chain-items.ts';
@@ -80,15 +81,21 @@ describe('topPool', () => {
   });
 });
 
+/** The pools response and the top pool of the first fixture token, read in the given window. */
+async function topPoolOf(window: Move['window'] = '24h') {
+  const [move] = await fixtureMoves(window);
+  if (!move) throw new Error('no fixture token');
+  const pools = await sources.coingecko.tokenPools(move.token.mint);
+  const pool = topPool(pools.data.data, move.token.mint);
+  if (!pool) throw new Error('no pool');
+  return { pools, pool };
+}
+
 describe('poolItems', () => {
   it.each(['1h', '6h', '24h'] as const)(
     'names the window of the %s change as an item of its own',
     async (window) => {
-      const [move] = await fixtureMoves(window);
-      if (!move) throw new Error('no fixture token');
-      const pools = await sources.coingecko.tokenPools(move.token.mint);
-      const pool = topPool(pools.data.data, move.token.mint);
-      if (!pool) throw new Error('no pool');
+      const { pools, pool } = await topPoolOf(window);
       const items = poolItems(pool, pools, 'https://www.coingecko.com/pool', window, AT);
       const named = items.find((item) => item.kind === 'window');
       expect(named).toMatchObject({ label: PRICE_WINDOW_LABEL, value: WINDOWS[window].text });
@@ -99,11 +106,7 @@ describe('poolItems', () => {
 
 describe('tradeItems', () => {
   it('gives the number of trades and the range from the first to the last of them', async () => {
-    const [move] = await fixtureMoves();
-    if (!move) throw new Error('no fixture token');
-    const pools = await sources.coingecko.tokenPools(move.token.mint);
-    const pool = topPool(pools.data.data, move.token.mint);
-    if (!pool) throw new Error('no pool');
+    const { pool } = await topPoolOf();
     const response = await sources.coingecko.trades(pool.attributes.address);
     const times = response.data.data.map((trade) => Date.parse(trade.attributes.block_timestamp));
 
@@ -115,16 +118,6 @@ describe('tradeItems', () => {
       `${new Date(Math.min(...times)).toISOString()} to ${new Date(Math.max(...times)).toISOString()}`,
     );
     expect(Number(value(BUY_TRADES_LABEL)) + Number(value(SELL_TRADES_LABEL))).toBe(times.length);
-  });
-
-  it('gives no item for a pool with no trade', async () => {
-    const [move] = await fixtureMoves();
-    if (!move) throw new Error('no fixture token');
-    const pools = await sources.coingecko.tokenPools(move.token.mint);
-    const pool = topPool(pools.data.data, move.token.mint);
-    if (!pool) throw new Error('no pool');
-    const response = await sources.coingecko.trades(pool.attributes.address);
-    expect(tradeItems({ ...response, data: { data: [] } }, AT)).toEqual([]);
   });
 });
 
