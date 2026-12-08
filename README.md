@@ -8,7 +8,18 @@ When a token moves sharply, Angler Movers gathers the price action, the liquidit
 
 ## Features
 
-To be written as features land.
+### Command line
+
+Needs Node.js 26 and `npm ci`. With `DEMO_MODE=true` (the default) it runs on the recorded fixtures and needs no key.
+
+```sh
+npm run movers -- explain JUP      # also BONK and WIF in demo mode, or a mint address
+npm run movers -- notes            # the stored notes, newest first
+npm run movers -- post <note-id> --to telegram   # or discord
+npm run movers -- watch            # detector loop, every WATCH_INTERVAL_SEC; --once for one pass
+```
+
+`explain` resolves the symbol through the Coingecko search and the coin page, builds the move from the token's largest current change, collects the evidence, writes the note, stores it and prints it as Markdown with a link on every figure. `watch` stores each note and posts it to the channels whose settings are in `.env`. A failure prints one line and no stack. Notes are JSON files in `MOVERS_DATA_DIR` (a relative path is read from the repo root), and the web view reads the same folder.
 
 ## How Coingecko API is used
 
@@ -22,6 +33,7 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action |
 | `/onchain/networks/solana/pools/{pool}/trades` | Latest trades |
 | `/coins/{id}` | Links and contract addresses |
+| `/search` | Symbol to coin id, for `movers explain <symbol>` |
 
 `/coins/top_gainers_losers` is not used. It has no filter for one chain, so it cannot give Solana movers only.
 
@@ -59,7 +71,7 @@ Both need `LLM_API_KEY` and `LLM_MODEL`. Both return the same structured note, w
 
 ## Web view
 
-`apps/web` is a Next.js app that lists the notes and shows each note with every figure and source clickable. It reads notes through `@angler-movers/core`, on the server. Until the note store lands it shows the notes built from the recorded fixtures.
+`apps/web` is a Next.js app that lists the notes and shows each note with every figure and source clickable. It reads notes through `@angler-movers/core`, on the server. It shows the notes in the store; in demo mode, while the store is empty, it shows the notes built from the recorded fixtures.
 
 ```sh
 npm run build -w apps/web

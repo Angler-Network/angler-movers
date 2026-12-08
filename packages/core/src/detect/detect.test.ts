@@ -8,7 +8,7 @@ import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import type { Candidate } from './candidates.ts';
-import { detectMoves } from './detect.ts';
+import { detectMoves, scanMoves } from './detect.ts';
 import type { SeenEntry } from './seen.ts';
 import { reportedEntries, selectMoves } from './select.ts';
 
@@ -184,6 +184,18 @@ describe('detectMoves on the recorded fixtures', () => {
 
     const later = new Date(NOW.getTime() + (windowsSec['24h'] + 1) * 1000);
     expect((await detectMoves(config, source, { now: later, warn })).length).toBe(first.length);
+  });
+
+  it('reports a move again until it is committed', async () => {
+    const config = configFor();
+    const source = coingeckoSource(config);
+    const first = await scanMoves(config, source, { now: NOW, warn });
+    const [done, ...failed] = first.moves;
+    if (!done || failed.length === 0) throw new Error('needs two fixture moves');
+    await first.commit(done);
+
+    const again = await scanMoves(config, source, { now: new Date(NOW.getTime() + 1000), warn });
+    expect(again.moves.map((m) => m.token.mint)).toEqual(failed.map((m) => m.token.mint));
   });
 
   it('starts from an empty state when the seen file is broken', async () => {

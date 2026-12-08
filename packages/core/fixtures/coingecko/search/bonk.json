@@ -1,0 +1,10 @@
+{
+  "coins": [
+    {
+      "id": "bonk",
+      "name": "Bonk",
+      "symbol": "bonk",
+      "market_cap_rank": 155
+    }
+  ]
+}

@@ -1,7 +1,6 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
+import { writeFileAtomic } from '../atomic-file.ts';
 import { moveSchema } from '../model.ts';
 
 const seenEntrySchema = z.object({
@@ -42,7 +41,7 @@ export async function readSeen(path: string): Promise<SeenEntry[]> {
   }
 }
 
-/** Writes the entries that still count, through a temp file so a crash never leaves half a file. */
+/** Writes the entries that still count. */
 export async function writeSeen(
   path: string,
   entries: readonly SeenEntry[],
@@ -50,8 +49,5 @@ export async function writeSeen(
   now: Date,
 ): Promise<void> {
   const live = entries.filter((e) => expiresAt(e, windowsSec) > now.getTime());
-  await mkdir(dirname(path), { recursive: true });
-  const temp = `${path}.${randomUUID()}.tmp`;
-  await writeFile(temp, `${JSON.stringify({ seen: live })}\n`);
-  await rename(temp, path);
+  await writeFileAtomic(path, `${JSON.stringify({ seen: live })}\n`);
 }

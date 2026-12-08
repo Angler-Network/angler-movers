@@ -1,0 +1,74 @@
+import { parseArgs } from 'node:util';
+import type { ChannelName } from './adapters/index.ts';
+
+export class UsageError extends Error {
+  override name = 'UsageError';
+}
+
+export const USAGE = `Usage: movers <command>
+
+  explain <symbol|mint>            explain the current move of a Solana token
+  watch [--once]                   explain every new move, every WATCH_INTERVAL_SEC
+  notes                            list the stored notes
+  post <note-id> --to <channel>    post a stored note to telegram or discord
+  help                             show this text`;
+
+export type Command =
+  | { name: 'explain'; query: string }
+  | { name: 'watch'; once: boolean }
+  | { name: 'notes' }
+  | { name: 'post'; noteId: string; to: ChannelName }
+  | { name: 'help' };
+
+const CHANNELS: readonly ChannelName[] = ['telegram', 'discord'];
+
+function isChannel(value: string | undefined): value is ChannelName {
+  return CHANNELS.some((name) => name === value);
+}
+
+function only(positionals: string[], what: string): string {
+  const [first, ...rest] = positionals;
+  if (!first || rest.length > 0) throw new UsageError(`Give exactly one ${what}.`);
+  return first;
+}
+
+export function parseCommand(argv: string[]): Command {
+  let parsed: ReturnType<typeof parse>;
+  try {
+    parsed = parse(argv);
+  } catch (error) {
+    throw new UsageError(
+      error instanceof Error ? (error.message.split('.')[0] ?? 'Bad arguments') : 'Bad arguments',
+    );
+  }
+  const { values, positionals } = parsed;
+  const [name, ...args] = positionals;
+  if (!name || name === 'help' || values.help) return { name: 'help' };
+  switch (name) {
+    case 'explain':
+      return { name, query: only(args, 'symbol or mint') };
+    case 'watch':
+      return { name, once: values.once === true };
+    case 'notes':
+      return { name };
+    case 'post': {
+      if (!isChannel(values.to))
+        throw new UsageError(`--to must be one of: ${CHANNELS.join(', ')}.`);
+      return { name, noteId: only(args, 'note id'), to: values.to };
+    }
+    default:
+      throw new UsageError(`Unknown command: ${name}.`);
+  }
+}
+
+function parse(argv: string[]) {
+  return parseArgs({
+    args: argv,
+    allowPositionals: true,
+    options: {
+      to: { type: 'string' },
+      once: { type: 'boolean' },
+      help: { type: 'boolean', short: 'h' },
+    },
+  });
+}

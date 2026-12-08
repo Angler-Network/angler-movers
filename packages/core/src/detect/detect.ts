@@ -1,16 +1,12 @@
 import type { Config } from '../config.ts';
-import { FixtureError } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
 import { readSeen, writeSeen } from './seen.ts';
 import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';
 
 type Detector = Config['detector'];
-
-const NOT_FOUND = 404;
 
 export interface DetectOptions {
   now?: Date;
@@ -29,25 +25,6 @@ async function isolated(
   } catch (error) {
     warn(`detector: skipped ${source}: ${error instanceof Error ? error.name : 'Error'}`);
     return [];
-  }
-}
-
-/** A coin with no page (no fixture in demo mode, 404 live) has no mint to explain: skip it quietly. */
-async function lookupMint(
-  source: CoingeckoSource,
-  id: string,
-  network: string,
-): Promise<string | undefined> {
-  try {
-    return (await source.coin(id)).data.platforms[network] ?? undefined;
-  } catch (error) {
-    if (
-      error instanceof FixtureError ||
-      (error instanceof HttpError && error.status === NOT_FOUND)
-    ) {
-      return undefined;
-    }
-    throw error;
   }
 }
 
@@ -112,16 +89,25 @@ async function followedCandidates(
   return perToken.flat();
 }
 
+/** The moves of one scan. A move stays unreported until `commit` records it. */
+export interface Detection {
+  moves: Move[];
+  /** Records the move as reported, so the next scan skips it. Call it once the move has a stored note. */
+  commit(move: Move): Promise<void>;
+}
+
 /**
  * Finds the tokens that moved at least the threshold in a window and were not reported in it yet,
- * one move per token, and records every window of those tokens over the threshold as reported. Followed tokens are checked on every run,
- * whether or not they appear in the markets or the trending list.
+ * one move per token. Nothing is recorded until `commit`: a move whose note failed comes back on
+ * the next scan. A commit records every window of the token over the threshold, so the token does
+ * not return with its next window. Followed tokens are checked on every run, whether or not they
+ * appear in the markets or the trending list.
  */
-export async function detectMoves(
+export async function scanMoves(
   config: Config,
   source: CoingeckoSource,
   { now = new Date(), warn = console.warn }: DetectOptions = {},
-): Promise<Move[]> {
+): Promise<Detection> {
   const { detector } = config;
   const { network } = config.coingecko;
   const seenPath = `${config.dataDir}/${detector.seenFile}`;
@@ -140,11 +126,33 @@ export async function detectMoves(
     now,
   };
   const moves = selectMoves(candidates, select);
-  await writeSeen(
-    seenPath,
-    [...seen, ...reportedEntries(moves, candidates, select)],
-    detector.windowsSec,
-    now,
-  );
+
+  const committed: Move[] = [];
+  let writing: Promise<void> = Promise.resolve();
+  return {
+    moves,
+    commit(move) {
+      committed.push(move);
+      writing = writing.then(() =>
+        writeSeen(
+          seenPath,
+          [...seen, ...reportedEntries(committed, candidates, select)],
+          detector.windowsSec,
+          now,
+        ),
+      );
+      return writing;
+    },
+  };
+}
+
+/** The moves of a scan, all recorded as reported at once. */
+export async function detectMoves(
+  config: Config,
+  source: CoingeckoSource,
+  options: DetectOptions = {},
+): Promise<Move[]> {
+  const { moves, commit } = await scanMoves(config, source, options);
+  for (const move of moves) await commit(move);
   return moves;
 }

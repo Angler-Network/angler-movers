@@ -1,6 +1,7 @@
 export { type Config, ConfigError, loadConfig } from './config.ts';
 export * from './detect/index.ts';
 export * from './evidence/index.ts';
+export * from './explain/index.ts';
 export { fetchJson, HttpError, SchemaError } from './http.ts';
 export * from './model.ts';
 export * from './note/index.ts';
@@ -13,3 +14,4 @@ export {
   recordMint,
   type TokenFacts,
 } from './sources/solana/index.ts';
+export * from './store/index.ts';

@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
+import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
+
+const config = loadConfig({});
+const MINT_A = 'A'.repeat(32);
+const MINT_B = 'B'.repeat(32);
+
+type Coin = { id: string; name: string; rank: number | null; mint?: string };
+
+function coinPage({ id, name, rank, mint }: Coin) {
+  return {
+    id,
+    symbol: 'dup',
+    name,
+    market_cap_rank: rank,
+    categories: [],
+    platforms: mint ? { solana: mint } : { ethereum: '0x1' },
+    links: { homepage: [], twitter_screen_name: null },
+  };
+}
+
+/** A Coingecko source whose search result and coin pages are the given coins. */
+function sourceOf(coins: Coin[]) {
+  const transport: Transport = async (request) => {
+    const body = request.path.startsWith('/coins/markets')
+      ? []
+      : request.path === '/search'
+        ? {
+            coins: coins.map((c) => ({
+              id: c.id,
+              symbol: 'DUP',
+              name: c.name,
+              market_cap_rank: c.rank,
+            })),
+          }
+        : coinPage(coins.find((c) => request.path === `/coins/${c.id}`) ?? coins[0] ?? fail());
+    return request.schema.parse(body);
+  };
+  return createCoingeckoSource(config, transport);
+}
+
+function fail(): never {
+  throw new Error('no coin');
+}
+
+describe('resolveMove by symbol', () => {
+  it('refuses a symbol that matches two ranked Solana tokens and lists both mints', async () => {
+    const source = sourceOf([
+      { id: 'dup-one', name: 'Dup One', rank: 10, mint: MINT_A },
+      { id: 'dup-two', name: 'Dup Two', rank: 20, mint: MINT_B },
+    ]);
+    const error = await resolveMove(config, source, 'DUP').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AmbiguousTokenError);
+    const { message } = error as Error;
+    expect(message).toContain(`Dup One (${MINT_A})`);
+    expect(message).toContain(`Dup Two (${MINT_B})`);
+    expect(message).not.toContain('\n');
+  });
+
+  it('says there is no token when no ranked coin has a Solana mint', async () => {
+    const source = sourceOf([
+      { id: 'dup-eth', name: 'Dup Eth', rank: 10 },
+      { id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A },
+    ]);
+    await expect(resolveMove(config, source, 'DUP')).rejects.toThrow(UnknownTokenError);
+  });
+});

@@ -7,6 +7,7 @@ import {
   marketsSchema,
   ohlcvSchema,
   ohlcvTimeframeSchema,
+  searchSchema,
   tokenInfoSchema,
   tokenPoolsSchema,
   tokenSchema,
@@ -26,6 +27,7 @@ export const fixtureDirs = {
   ohlcv: ohlcvSchema,
   trades: tradesSchema,
   coins: coinSchema,
+  search: searchSchema,
 } as const;
 
 export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
@@ -75,6 +77,8 @@ export interface CoingeckoSource {
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
+  /** Coins that match a symbol or a name, as Coingecko ranks them. */
+  search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
   /** Public page of one pool, where a reader can check what the pool reports. */
   poolPageUrl(pool: string): string;
 }
@@ -222,6 +226,18 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           fixture: `coins/${id}.json`,
         },
         `${siteUrl}${SITE_PAGE_PREFIX}/coins/${id}`,
+      );
+    },
+    async search(rawSymbol) {
+      const symbol = segment.symbol(rawSymbol);
+      return load(
+        {
+          path: '/search',
+          query: { query: symbol },
+          schema: searchSchema,
+          fixture: `search/${symbol.toLowerCase()}.json`,
+        },
+        `${siteUrl}${SITE_PAGE_PREFIX}/search?q=${symbol}`,
       );
     },
   };

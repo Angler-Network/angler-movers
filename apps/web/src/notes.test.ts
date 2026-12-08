@@ -2,10 +2,19 @@ import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/pr
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { llmFixturesDir, loadConfig, loadNoteFixtures, noteFixtureSchema } from './core.ts';
-import { getNote, listNotes, newestFirst } from './notes.ts';
+import {
+  createNoteStore,
+  llmFixturesDir,
+  loadConfig,
+  loadNoteFixtures,
+  newestFirst,
+  noteFixtureSchema,
+} from './core.ts';
+import { getNote, listNotes } from './notes.ts';
 
-const config = loadConfig({ NODE_ENV: 'test' });
+/** No note store under this folder, so the view falls back to the recorded fixtures. */
+const EMPTY_STORE = join(tmpdir(), 'movers-web-no-store');
+const config = loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: EMPTY_STORE });
 const temp: string[] = [];
 
 afterEach(async () => {
@@ -42,9 +51,29 @@ describe('listNotes', () => {
     await writeFile(broken, JSON.stringify(fixture));
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-    const shown = await listNotes(loadConfig({ NODE_ENV: 'test', MOVERS_FIXTURES_DIR: root }));
+    const shown = await listNotes(
+      loadConfig({
+        NODE_ENV: 'test',
+        MOVERS_DATA_DIR: EMPTY_STORE,
+        MOVERS_FIXTURES_DIR: root,
+      }),
+    );
     expect(shown).toHaveLength(files.length - 1);
     expect(shown.map((note) => note.id)).not.toContain(fixture.move.token.mint);
+  });
+});
+
+describe('listNotes with a stored note', () => {
+  it('shows the store instead of the fixtures', async () => {
+    const [base] = await listNotes(config);
+    if (!base) throw new Error('no fixture');
+    const dataDir = await mkdtemp(join(tmpdir(), 'movers-web-store-'));
+    temp.push(dataDir);
+    await createNoteStore({ dataDir }).save({ ...base, id: 'stored-1' });
+
+    const stored = loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: dataDir });
+    expect((await listNotes(stored)).map((note) => note.id)).toEqual(['stored-1']);
+    expect((await getNote(stored, 'stored-1'))?.id).toBe('stored-1');
   });
 });
 

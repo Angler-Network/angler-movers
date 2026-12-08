@@ -1,6 +1,11 @@
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { base58Address } from './address.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
+
+/** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
+const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 const flag = z
   .string()
@@ -82,7 +87,7 @@ export type Config = ReturnType<typeof buildConfig>;
 function buildConfig(env: z.infer<typeof envSchema>) {
   return {
     demoMode: env.DEMO_MODE,
-    dataDir: env.MOVERS_DATA_DIR,
+    dataDir: resolve(REPO_ROOT, env.MOVERS_DATA_DIR),
     fixturesDir: env.MOVERS_FIXTURES_DIR,
     coingecko: {
       tier: env.COINGECKO_API_TIER,

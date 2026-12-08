@@ -1,0 +1,66 @@
+import type { Config } from '../config.ts';
+import { type Detection, scanMoves } from '../detect/index.ts';
+import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
+import type { Move, Note } from '../model.ts';
+import { type NoteModel, writeNote } from '../note/index.ts';
+import { createNewsSource } from '../sources/angler/index.ts';
+import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { createChainSource } from '../sources/solana/index.ts';
+import { createNoteStore, type NoteStore } from '../store/index.ts';
+import { resolveMove } from './resolve.ts';
+
+export class NoGroundedNoteError extends Error {
+  override name = 'NoGroundedNoteError';
+}
+
+export interface Pipeline {
+  store: NoteStore;
+  /** Resolves a symbol or a mint, explains its current move, stores the note. */
+  explain(query: string): Promise<Note>;
+  /** The moves the detector has not reported yet; commit each one once its note is stored. */
+  detect(warn?: (message: string) => void): Promise<Detection>;
+  /** Null when the model wrote no grounded draft: nothing is stored then. */
+  explainMove(move: Move): Promise<Note | null>;
+}
+
+/** What the pipeline reads from. Tests give it fakes; `defaultDeps` builds the real ones. */
+export interface PipelineDeps {
+  coingecko: CoingeckoSource;
+  sources: EvidenceSources;
+  /** Writes the drafts. Without it, live mode builds the model from `config.llm`. */
+  model?: NoteModel;
+}
+
+function defaultDeps(config: Config): PipelineDeps {
+  const coingecko = coingeckoSource(config);
+  return {
+    coingecko,
+    sources: { coingecko, chain: createChainSource(config), news: createNewsSource(config) },
+  };
+}
+
+/** One instance per process: the Coingecko source keeps a response cache. */
+export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(config)): Pipeline {
+  const { coingecko, sources, model } = deps;
+  const store = createNoteStore(config);
+
+  async function explainMove(move: Move): Promise<Note | null> {
+    // Demo mode shows the recorded evidence, so collecting it would be wasted calls.
+    const evidence = config.demoMode ? [] : await collectEvidence(move, sources, config.evidence);
+    const note = await writeNote(config, move, evidence, model);
+    if (note) await store.save(note);
+    return note;
+  }
+
+  return {
+    store,
+    explainMove,
+    detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
+    async explain(query) {
+      const move = await resolveMove(config, coingecko, query);
+      const note = await explainMove(move);
+      if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
+      return note;
+    },
+  };
+}
