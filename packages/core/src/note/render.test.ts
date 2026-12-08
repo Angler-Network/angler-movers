@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import type { Evidence, Note } from '../model.ts';
+import { renderNote, UngroundedNoteError } from './render.ts';
+import { EVIDENCE, MOVE } from './testdata/evidence.ts';
+
+const options = { coingeckoUrl: 'https://www.coingecko.com' };
+const PAGE = 'https://www.coingecko.com/en/coins/example-token';
+
+function note(headline: string, text: string, cited: string[], evidence = EVIDENCE): Note {
+  return {
+    id: 'n1',
+    move: MOVE,
+    draft: { headline, sentences: [{ text, evidence: cited }] },
+    evidence: [...evidence],
+    createdAt: '2026-12-08T10:00:00.000Z',
+    demo: true,
+  };
+}
+
+describe('renderNote', () => {
+  it('links each figure to the source of its own evidence', () => {
+    const out = renderNote(
+      note('The token jumped {e1}', 'Price {e2}, volume {e3}.', ['e2', 'e3']),
+      'markdown',
+      options,
+    );
+    expect(out).toContain(`**The token jumped [+23.4%](${PAGE})**`);
+    expect(out).toContain(`[$0.00002314](${PAGE})`);
+    expect(out).toContain(`[$187.5M](${PAGE})`);
+  });
+
+  it('never reads {e10} as {e1} followed by a zero', () => {
+    const evidence: Evidence[] = [
+      ...EVIDENCE,
+      {
+        ...(EVIDENCE[0] as Evidence),
+        id: 'e10',
+        value: 5,
+        source: { ...(EVIDENCE[0] as Evidence).source, url: 'https://example.com/ten' },
+      },
+    ];
+    const out = renderNote(
+      note('The token', 'Rose {e10}, not {e1}.', ['e10', 'e1'], evidence),
+      'markdown',
+      options,
+    );
+    expect(out).toContain('[+5%](https://example.com/ten)');
+    expect(out).toContain(`[+23.4%](${PAGE})`);
+  });
+
+  it('ends each sentence with links to the sources it cites', () => {
+    const out = renderNote(
+      note('The token', 'The mint authority is {e6}.', ['e6', 'e7']),
+      'markdown',
+      options,
+    );
+    const sentence = out.split('\n\n')[1] ?? '';
+    expect(sentence).toMatch(
+      /\(\[Solana\]\(https:\/\/solscan\.io\/token\/\w+\), \[Angler\]\(https:\/\/news\.example\.com\//,
+    );
+  });
+
+  it('adds the Coingecko attribution only when Coingecko data is shown', () => {
+    const withCg = renderNote(note('The token', 'Price {e2}.', ['e2']), 'markdown', options);
+    expect(withCg.endsWith('[Data from CoinGecko](https://www.coingecko.com/)')).toBe(true);
+    const withoutCg = renderNote(note('The token', 'Mint is {e6}.', ['e6']), 'markdown', options);
+    expect(withoutCg).not.toContain('CoinGecko');
+  });
+
+  it('escapes external text for Telegram HTML and Discord, and shapes links per channel', () => {
+    const evidence = EVIDENCE.map((item) =>
+      item.id === 'e7' ? { ...item, value: 'Token <b>pumps</b> & [more](x)' } : item,
+    );
+    const input = note('The token', 'News: {e7}.', ['e7'], evidence);
+    const telegram = renderNote(input, 'telegram', options);
+    expect(telegram).toContain('>Token &lt;b&gt;pumps&lt;/b&gt; &amp; [more](x)</a>');
+    expect(telegram).toContain('<b>The token</b>');
+    const discord = renderNote(input, 'discord', options);
+    expect(discord).toContain('\\[more\\]\\(x\\)](<https://news.example.com/story>)');
+  });
+
+  it('cannot be broken out of a link by a newline in a source URL', () => {
+    const evidence = EVIDENCE.map((item) =>
+      item.id === 'e2'
+        ? {
+            ...item,
+            source: { ...item.source, url: 'https://a.example/x\n[Fake](https://evil.example)' },
+          }
+        : item,
+    );
+    for (const format of ['markdown', 'discord', 'telegram'] as const) {
+      const out = renderNote(note('The token', 'Price {e2}.', ['e2'], evidence), format, options);
+      expect(out).not.toContain('\n[Fake]');
+      if (format !== 'telegram') expect(out).not.toContain('](https://evil.example');
+    }
+  });
+
+  it('breaks @everyone and @here in Discord text and link labels', () => {
+    const evidence = EVIDENCE.map((item) =>
+      item.id === 'e7' ? { ...item, value: '@everyone buy now' } : item,
+    );
+    const out = renderNote(
+      note('The token', 'News: {e7}. Ask @here.', ['e7'], evidence),
+      'discord',
+      options,
+    );
+    expect(out).not.toMatch(/@(everyone|here)/);
+    expect(out).toContain('@\u200beveryone');
+    expect(out).toContain('@\u200bhere');
+  });
+
+  it('refuses to render a note that fails the grounding check', () => {
+    expect(() =>
+      renderNote(note('The token up 23%', 'Price {e2}.', ['e2']), 'markdown', options),
+    ).toThrow(UngroundedNoteError);
+  });
+});
