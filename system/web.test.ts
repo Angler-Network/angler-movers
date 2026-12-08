@@ -43,6 +43,14 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     event.symbol,
     ATTRIBUTION,
   ],
+  '/who-knew/active': () => [
+    'Early buyers are active',
+    'Watched wallets: 0',
+    'Coingecko has no wallet stream',
+    'does not show who owns a wallet or why it traded',
+    'keeps no trade buffer',
+    ATTRIBUTION,
+  ],
   '/who-knew/[id]': () => [
     event.symbol,
     'trades before the news came out',

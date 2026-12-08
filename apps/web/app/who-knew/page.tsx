@@ -23,6 +23,9 @@ export default async function WhoKnewList() {
         states the time window its trade data covers and what that data cannot show.{' '}
         <Link href="/who-knew/buyers" className="underline">
           Repeat early buyers
+        </Link>{' '}
+        <Link href="/who-knew/active" className="underline">
+          Early buyers are active
         </Link>
       </p>
       {notes.length === 0 ? (

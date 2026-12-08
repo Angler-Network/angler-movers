@@ -1,12 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { NewsEvent, NewsEventHandler, NewsLog } from '../arrival/event.ts';
+import { createHourCap } from '../hour-cap.ts';
 import type { Analyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';
 import type { WhoKnewStore } from './store.ts';
 
 const MS_PER_SEC = 1000;
-const MS_PER_HOUR = 3_600_000;
 
 export interface Watcher {
   /** Starts the analysis of one event and returns at once: the arrival must not wait for it. */
@@ -48,19 +48,11 @@ export function createWatcher(options: WatcherOptions): Watcher {
     options;
   const now = options.now ?? Date.now;
   const running = new Set<Promise<void>>();
-  const startedAt: number[] = [];
-
-  function overCap(): boolean {
-    const since = now() - MS_PER_HOUR;
-    while (startedAt.length > 0 && (startedAt[0] ?? 0) < since) startedAt.shift();
-    if (startedAt.length >= maxPerHour) return true;
-    startedAt.push(now());
-    return false;
-  }
+  const cap = createHourCap(maxPerHour, now);
 
   async function analyse(event: NewsEvent, saved?: PendingEntry): Promise<void> {
     if (!(await accept(event))) return;
-    if (overCap()) {
+    if (!cap.take()) {
       log.warn(
         `whoknew: news ${event.newsId} ${event.symbol}: over ${maxPerHour} analyses an hour, no note`,
       );

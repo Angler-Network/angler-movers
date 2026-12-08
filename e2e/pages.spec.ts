@@ -67,6 +67,12 @@ const visits: Visit[] = [
     sections: { 'The news': true, 'Buyers before publication': true },
   },
   {
+    name: 'Early buyers are active (nothing watched in the recorded data)',
+    path: '/who-knew/active',
+    status: 200,
+    shows: ['Early buyers are active', 'Watched wallets: 0', 'keeps no trade buffer'],
+  },
+  {
     name: 'unknown Who knew note',
     path: '/who-knew/no-such-note',
     status: 404,

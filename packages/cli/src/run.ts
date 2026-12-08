@@ -13,7 +13,7 @@ import { mcp } from './commands/mcp.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
-import { whoknewBuyers, whoknewShow, whoknewWatch } from './commands/whoknew.ts';
+import { whoknewActive, whoknewBuyers, whoknewShow, whoknewWatch } from './commands/whoknew.ts';
 import { errorLine, secretsOf } from './errors.ts';
 
 export type Io = {
@@ -43,6 +43,8 @@ function execute(
       return whoknewWatch(config, { out: io.out, warn: io.err }, signal);
     case 'whoknew-buyers':
       return whoknewBuyers(config, io.out);
+    case 'whoknew-active':
+      return whoknewActive(config, io.out);
     case 'whoknew':
       return whoknewShow(config, command.query, io.out);
     case 'mcp':
