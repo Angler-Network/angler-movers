@@ -31,7 +31,7 @@ export function discordChannel(config: Config): Channel | undefined {
           timeoutMs: config.httpTimeoutMs,
           secrets,
           reason: (body) => errorBody.safeParse(body).data?.message,
-          ...(posted.short && { short: true as const }),
+          ...(posted.short && { short: posted.short }),
         },
       );
     },

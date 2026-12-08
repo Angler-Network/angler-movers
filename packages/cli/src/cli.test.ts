@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
+import { fixturesRoot, loadConfig, readManifest, SHORT_POST_TEXT } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
@@ -175,6 +175,8 @@ describe('movers in demo mode', () => {
       const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
       const sent = await movers('post', id, '--to', 'discord');
       expect(sent.out).toContain('as a short post');
+      expect(sent.out).toContain('The post holds the headline, the CoinGecko attribution.');
+      expect(String(channels.posted.at(-1)?.body.content)).toContain(SHORT_POST_TEXT);
       expect(String(channels.posted.at(-1)?.body.content)).toContain('Powered by CoinGecko API');
     });
 

@@ -234,7 +234,7 @@ For Claude Desktop, add this to `claude_desktop_config.json` (Settings, Develope
 
 Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHOOK_URL` for Discord. A channel is on when all its variables are set. The adapters call the Telegram Bot API and the Discord webhook with `fetch`.
 
-`watch`, `whoknew watch` and `movers post` send to every channel that is on. A posted note has the same links as the terminal note and ends with the CoinGecko attribution line. A note that is longer than the channel limit (2000 characters for Discord, 4096 for Telegram) first drops the link on each figure for one link per source. If it is still too long, the post is the headline, the link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution line. A Who knew post of that kind also keeps the coverage and the limits. `movers post` says when a post was shortened.
+`watch`, `whoknew watch` and `movers post` send to every channel that is on. A posted note has the same links as the terminal note and ends with the CoinGecko attribution line. A note that is longer than the channel limit (2000 characters for Discord, 4096 for Telegram) first drops the link on each figure for one link per source. If it is still too long, the post is the headline, the link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution line. A Who knew post of that kind also keeps the coverage and the limits. A shortened post says so in its own text, and `movers post` prints what the post holds.
 
 ### Web view
 

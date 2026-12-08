@@ -46,7 +46,7 @@ export function telegramChannel(config: Config): Channel | undefined {
           secrets,
           reason: (body) => replyBody.safeParse(body).data?.description,
           confirmed: (body) => replyBody.safeParse(body).data?.ok === true,
-          ...(posted.short && { short: true as const }),
+          ...(posted.short && { short: posted.short }),
         },
       );
     },
