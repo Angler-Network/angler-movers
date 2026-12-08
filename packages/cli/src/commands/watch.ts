@@ -8,9 +8,8 @@ import {
   type Pipeline,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
-import { noteLine } from './notes.ts';
-
-type Log = { out: (text: string) => void; warn: (text: string) => void };
+import type { Log } from '../log.ts';
+import { noteLine } from './lines.ts';
 
 class WatchFailedError extends Error {
   override name = 'WatchFailedError';

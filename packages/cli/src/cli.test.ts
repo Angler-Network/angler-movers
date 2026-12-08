@@ -5,7 +5,7 @@ import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
-import { eventLine } from './commands/whoknew.ts';
+import { eventLine } from './commands/lines.ts';
 import { errorLine } from './errors.ts';
 import { movers } from './testing.ts';
 
