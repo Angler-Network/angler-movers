@@ -1,4 +1,4 @@
-import type { Config } from '@angler-movers/core';
+import { type Config, failureLine } from '@angler-movers/core';
 import { redact } from './adapters/channel.ts';
 
 export function secretsOf(config: Config): string[] {
@@ -13,7 +13,8 @@ export function secretsOf(config: Config): string[] {
 
 /** One line, no stack, no secret: what the user sees when a command fails. */
 export function errorLine(error: unknown, secrets: readonly string[]): string {
-  const message = error instanceof Error ? error.message : 'Unexpected error.';
+  const message =
+    failureLine(error) ?? (error instanceof Error ? error.message : 'Unexpected error.');
   const firstLine = message.split('\n')[0] ?? '';
   return `movers: ${redact(firstLine, secrets)}`;
 }

@@ -30,6 +30,7 @@ export const {
   demoWallets,
   describeIssues,
   errorName,
+  failureLine,
   evidenceById,
   FixtureError,
   fixturesRoot,

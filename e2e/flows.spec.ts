@@ -54,7 +54,7 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
     route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' }),
   );
   await page.goto('/');
-  await page.getByRole('link', { name: 'Who knew?' }).click();
+  await page.locator('header').getByRole('link', { name: 'Who knew?' }).click();
   await expect(page).toHaveURL('/who-knew');
   await page.locator(`a[href="/who-knew/${whoKnew.id}"]`).click();
   await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
@@ -102,6 +102,7 @@ test.describe('the wallet field', () => {
 
   test.describe('refuses', () => {
     for (const [what, address, message] of [
+      ['an empty field', '', 'Paste a Solana wallet address first.'],
       ['text that is not an address', 'hello <script>', 'That is not a Solana wallet address.'],
       [
         'a valid address that demo mode has no recording for',

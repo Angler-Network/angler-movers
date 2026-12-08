@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.ts';
+import { failureLine } from '../failure.ts';
 import { createNoteModel, LlmTruncatedError } from './provider.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
@@ -81,6 +82,27 @@ describe('createNoteModel', () => {
     expect(request.body.tools[0].input_schema).toMatchObject({ type: 'object' });
     expect(request.body.system).toContain('Solana');
   });
+
+  it.each(['openai', 'anthropic'] as const)(
+    'names the language model when %s rejects the key or cannot be reached',
+    async (provider) => {
+      const rejected = vi.fn<typeof fetch>(async () => new Response('', { status: 401 }));
+      const refused = vi.fn<typeof fetch>(async () => {
+        throw new TypeError('fetch failed');
+      });
+      const lines = await Promise.all(
+        [rejected, refused].map((fetchMock) =>
+          createNoteModel(llmConfig(provider, 'https://llm.example.com'), { fetch: fetchMock })
+            .draft(MOVE, EVIDENCE)
+            .catch(failureLine),
+        ),
+      );
+      expect(lines).toEqual([
+        'The language model rejected the key (HTTP 401). Check LLM_API_KEY and LLM_MODEL.',
+        'The language model could not be reached. Check LLM_BASE_URL.',
+      ]);
+    },
+  );
 
   it('reports a reply cut at the output limit instead of a broken draft', async () => {
     const openai = stubFetch({

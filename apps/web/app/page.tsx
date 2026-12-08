@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
@@ -17,11 +18,24 @@ export default async function NoteList() {
 
   return (
     <>
+      <section className="mb-6">
+        <h1 className="text-xl font-semibold">Why a Solana token moved</h1>
+        <p className="mt-1 text-body text-app-muted">
+          Angler Movers reads the price, the liquidity and the news behind a sharp move and writes a
+          short note. Every figure in it links to its source.
+        </p>
+        <p className="mt-2 text-body">
+          <Link href="/who-knew" className="font-medium underline">
+            Who knew?
+          </Link>{' '}
+          shows what traded in a token's pools before a news item about it came out.
+        </p>
+      </section>
       <FollowWallet
         example={example}
         attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
       />
-      <h1 className="mb-4 mt-8 text-xl font-semibold">Latest moves</h1>
+      <h2 className="mb-4 mt-8 text-xl font-semibold">Latest moves</h2>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet.</p>
       ) : (

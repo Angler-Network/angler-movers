@@ -26,7 +26,7 @@ export function newsCheckItems(
       'news_check',
       LABELS.newsWindow,
       `${window.from.toISOString()} to ${window.to.toISOString()}`,
-      'text',
+      'period',
       source,
     ),
     ...entry('news_check', LABELS.newsCount, count, 'count', source),
@@ -39,7 +39,7 @@ export function newPoolItems(
   poolPage: string,
   at: string,
 ): EvidenceDraft[] {
-  return entry('new_pool', LABELS.poolCreated, createdAt, 'text', sourceOf(response, at, poolPage));
+  return entry('new_pool', LABELS.poolCreated, createdAt, 'time', sourceOf(response, at, poolPage));
 }
 
 export function largeTradeItems(
@@ -50,7 +50,7 @@ export function largeTradeItems(
   at: string,
 ): EvidenceDraft[] {
   const source = sourceOf(response, at, poolPage);
-  const item = (label: string, value: number | string, unit: 'usd' | 'count' | 'text') =>
+  const item = (label: string, value: number | string, unit: 'usd' | 'count' | 'time' | 'text') =>
     entry('large_trades', label, value, unit, source);
   return [
     ...item(LABELS.largeThreshold, thresholdUsd, 'usd'),
@@ -59,8 +59,8 @@ export function largeTradeItems(
     ...item(LABELS.largeSellCount, flow.sellCount, 'count'),
     ...item(LABELS.largeBuyUsd, flow.buyUsd, 'usd'),
     ...item(LABELS.largeSellUsd, flow.sellUsd, 'usd'),
-    ...item(LABELS.largeFirst, iso(flow.firstTradeAt), 'text'),
-    ...item(LABELS.largeLast, iso(flow.lastTradeAt), 'text'),
+    ...item(LABELS.largeFirst, iso(flow.firstTradeAt), 'time'),
+    ...item(LABELS.largeLast, iso(flow.lastTradeAt), 'time'),
     ...item(LABELS.largeCovers, yesNo(flow.coversWindow), 'text'),
   ];
 }

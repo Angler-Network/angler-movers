@@ -162,7 +162,7 @@ describe('a failing source', () => {
       ...sources,
       coingecko: {
         ...sources.coingecko,
-        trades: () => Promise.reject(new HttpError(429, '/onchain/trades')),
+        trades: () => Promise.reject(new HttpError(429, '/onchain/trades', 'coingecko')),
       },
     };
     const partial = await collect(move, broken, (message) => warnings.push(message));
@@ -202,7 +202,7 @@ describe('the top-holders share', () => {
     if (!move) throw new Error('no fixtures');
     for (const topHolders of [
       () => Promise.reject(new FixtureMissingError('top_holders/none.json')),
-      () => Promise.reject(new HttpError(404, '/top_holders')),
+      () => Promise.reject(new HttpError(404, '/top_holders', 'coingecko')),
     ]) {
       const warnings: string[] = [];
       const from = { ...sources, coingecko: { ...sources.coingecko, topHolders } };
@@ -213,7 +213,7 @@ describe('the top-holders share', () => {
   });
 
   it.each([
-    [new HttpError(403, '/top_holders'), 'HttpError 403'],
+    [new HttpError(403, '/top_holders', 'coingecko'), 'HttpError 403'],
     [new FixtureError('Fixture top_holders/x.json no longer matches its schema'), 'FixtureError'],
   ])('logs the call and the error kind on %s, and keeps the other items', async (error, kind) => {
     const [move] = await fixtureMoves();

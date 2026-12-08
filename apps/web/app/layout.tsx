@@ -24,14 +24,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="app-frame">
           <div className="app-shell min-h-dvh bg-app-panel md:min-h-[calc(100dvh-2rem)]">
             <header className="border-b border-app-hairline-strong">
-              <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-3.5">
+              <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3.5">
                 <Link href="/" className="flex items-center gap-2 text-lead font-semibold">
                   <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
                     <Activity className="size-4" aria-hidden />
                   </span>
                   Angler Movers
                 </Link>
-                <nav className="ml-auto flex items-center gap-4 text-caption text-app-muted">
+                <nav className="flex w-full items-center gap-4 whitespace-nowrap text-caption text-app-muted sm:ml-auto sm:w-auto">
                   <Link href="/" className="hover:text-app-ink">
                     Moves
                   </Link>
@@ -41,7 +41,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   <Link href="/grades" className="hover:text-app-ink">
                     Track record
                   </Link>
-                  <span className="hidden sm:inline">Every figure links to its source</span>
                 </nav>
               </div>
             </header>

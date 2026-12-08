@@ -101,7 +101,7 @@ describe('gradeDue', () => {
   });
 
   it('stores a pool that Coingecko no longer has as ungraded at once, and reads nothing again', async () => {
-    const gone = source(() => new HttpError(404, '/x'));
+    const gone = source(() => new HttpError(404, '/x', 'coingecko'));
     const d = deps(gone.coingecko);
     const run = await gradeDue([note], d);
     expect(run.grades[0]?.outcome).toEqual({ status: 'ungraded', reason: 'pool_not_found' });

@@ -30,7 +30,7 @@ export async function fetchRecentNews(
   url.searchParams.set('from', from.toISOString());
   if (to) url.searchParams.set('to', to.toISOString());
   url.searchParams.set('limit', String(limit));
-  const page = await fetchJson(url.toString(), feedPageSchema, NEWS_ENDPOINT, timeoutMs, {
+  const page = await fetchJson(url.toString(), feedPageSchema, NEWS_ENDPOINT, 'angler', timeoutMs, {
     headers: bearer(apiKey),
     ...(signal ? { signal } : {}),
   });
@@ -49,7 +49,7 @@ export async function fetchNewsItem(
 ): Promise<ArrivedNews | undefined> {
   const endpoint = `${NEWS_ENDPOINT}/{id}`;
   const url = routeUrl(baseUrl, `${NEWS_ENDPOINT}/${id}`).toString();
-  const item: FeedItem = await fetchJson(url, feedItemSchema, endpoint, timeoutMs, {
+  const item: FeedItem = await fetchJson(url, feedItemSchema, endpoint, 'angler', timeoutMs, {
     headers: bearer(apiKey),
   });
   return fromFeedItem(item);

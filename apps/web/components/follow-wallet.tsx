@@ -54,7 +54,6 @@ export function FollowWallet({
         <input
           id="wallet-address"
           name="address"
-          required
           autoComplete="off"
           spellCheck={false}
           placeholder={example ?? 'Wallet address'}

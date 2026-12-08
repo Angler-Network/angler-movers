@@ -31,6 +31,15 @@ describe('runPreview', () => {
     await expect(readFile(join(config.dataDir, 'followed-wallets.json'))).rejects.toThrow();
   });
 
+  it('asks for an address when the field is empty', async () => {
+    for (const empty of ['', '   ']) {
+      expect(await runPreview(await demoConfig(), empty)).toEqual({
+        status: 'error',
+        message: 'Paste a Solana wallet address first.',
+      });
+    }
+  });
+
   it('says it is not an address, without echoing the input', async () => {
     const state = await runPreview(await demoConfig(), 'hello <script>');
     expect(state).toEqual({ status: 'error', message: 'That is not a Solana wallet address.' });
