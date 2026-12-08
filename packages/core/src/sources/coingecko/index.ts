@@ -3,6 +3,7 @@ import { fixturesRoot } from '../../fixtures.ts';
 import { type CoingeckoSource, createCoingeckoSource } from './source.ts';
 import { fixtureTransport, liveTransport } from './transport.ts';
 
+export { fixtureDirs } from './fixture-dirs.ts';
 export { InvalidIdError } from './ids.ts';
 export { lookupMint } from './lookup.ts';
 export { isMissing } from './missing.ts';
@@ -16,7 +17,6 @@ export {
 export {
   type CoingeckoSource,
   createCoingeckoSource,
-  fixtureDirs,
   type OhlcvOptions,
   type OhlcvTimeframe,
   type Sourced,

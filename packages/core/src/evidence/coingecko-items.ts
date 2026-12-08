@@ -125,7 +125,7 @@ export function topHolderItems(response: TopHoldersResponse, at: string): Eviden
   const share = holders.reduce((sum, holder) => sum + holder.percentage, 0);
   return entry(
     'holders',
-    `Share of the supply held by the top ${holders.length} holders`,
+    'Share of the supply held by the largest holders',
     Number(share.toFixed(PCT_DECIMALS)),
     'pct',
     sourceOf(response, at),

@@ -18,20 +18,6 @@ import {
 } from './schemas.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
 
-/** Schema of every fixture directory. Tests and the recorder walk this table. */
-export const fixtureDirs = {
-  markets: marketsSchema,
-  trending_pools: trendingPoolsSchema,
-  tokens: tokenSchema,
-  token_info: tokenInfoSchema,
-  token_pools: tokenPoolsSchema,
-  top_holders: topHoldersSchema,
-  ohlcv: ohlcvSchema,
-  trades: tradesSchema,
-  coins: coinSchema,
-  search: searchSchema,
-} as const;
-
 export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
 export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>;
 export interface OhlcvOptions {

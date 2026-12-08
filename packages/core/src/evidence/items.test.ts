@@ -208,7 +208,7 @@ describe('topHolderItems', () => {
       kind: 'holders',
       value: 31.3041,
       unit: 'pct',
-      label: 'Share of the supply held by the top 3 holders',
+      label: 'Share of the supply held by the largest holders',
     });
     expect(item?.source).toMatchObject({
       provider: 'coingecko',
