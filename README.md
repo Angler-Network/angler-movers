@@ -187,7 +187,7 @@ npm run build -w apps/web
 npm run start -w apps/web   # http://localhost:3000
 ```
 
-The page foot shows the CoinGecko attribution when a figure or a source on the page comes from CoinGecko.
+The web view reads the `.env` file in the repository root, like the CLI. The page foot shows the CoinGecko attribution when a figure or a source on the page comes from CoinGecko.
 
 ## Language model
 
@@ -215,7 +215,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | --- | --- | --- |
 | `/coins/markets` (category from `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category, 1h and 24h change) | Solana movers: the category without stablecoins, largest change first | The move that a note explains, and its change |
 | `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens. A second trigger for the move detector. | The move that a note explains |
-| `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, and market cap (fully diluted value if there is no market cap) | Figures in the note |
+| `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, and market cap (fully diluted value if there is no market cap). For `movers follow`, it also maps a held mint to its CoinGecko coin. | Figures in the note. The coins that `follow` watches. |
 | `/onchain/networks/solana/tokens/{address}/pools` | The liquidity of the top pool. It also picks the pool for the two routes below. | A liquidity figure in the note |
 | `/onchain/networks/solana/tokens/{address}/top_holders` (`holders` from `COINGECKO_TOP_HOLDERS`) | Share of the supply that the top holders own. It needs a paid plan (Analyst or above). Without it, the note has no holder figure. | A holder figure in the note |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action: the high and the low over the window | Figures in the note |
