@@ -27,6 +27,7 @@ Core modules (one job each):
 | `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
+| `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
 | `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |

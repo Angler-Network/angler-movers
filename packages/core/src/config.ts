@@ -23,97 +23,117 @@ const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
   return url.protocol === 'https:' || LOOPBACK_HOSTS.has(url.hostname);
 }, 'must use https');
 
-const envSchema = z.object({
-  DEMO_MODE: flag.default(true),
-  MOVERS_DATA_DIR: z.string().default('data'),
-  MOVERS_FIXTURES_DIR: z.string().optional(),
+const envSchema = z
+  .object({
+    DEMO_MODE: flag.default(true),
+    MOVERS_DATA_DIR: z.string().default('data'),
+    MOVERS_FIXTURES_DIR: z.string().optional(),
 
-  COINGECKO_API_TIER: z.enum(['pro', 'demo']).default('pro'),
-  COINGECKO_API_KEY: optionalSecret,
-  COINGECKO_PRO_BASE_URL: z.url().default('https://pro-api.coingecko.com/api/v3'),
-  COINGECKO_DEMO_BASE_URL: z.url().default('https://api.coingecko.com/api/v3'),
-  GECKOTERMINAL_SITE_URL: z.url().default('https://www.geckoterminal.com'),
-  COINGECKO_MARKETS_CATEGORY: z.string().min(1).default('solana-ecosystem'),
-  COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
-  // The top-holders route returns 40 holders at most on Solana.
-  COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
-  // Coingecko terms forbid long storage: 300 s is the ceiling.
-  COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
+    COINGECKO_API_TIER: z.enum(['pro', 'demo']).default('pro'),
+    COINGECKO_API_KEY: optionalSecret,
+    COINGECKO_PRO_BASE_URL: z.url().default('https://pro-api.coingecko.com/api/v3'),
+    COINGECKO_DEMO_BASE_URL: z.url().default('https://api.coingecko.com/api/v3'),
+    GECKOTERMINAL_SITE_URL: z.url().default('https://www.geckoterminal.com'),
+    COINGECKO_MARKETS_CATEGORY: z.string().min(1).default('solana-ecosystem'),
+    COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
+    // The top-holders route returns 40 holders at most on Solana.
+    COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
+    // Coingecko terms forbid long storage: 300 s is the ceiling.
+    COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
 
-  ANGLER_API_BASE_URL: z.url().default('https://api.angler.network'),
-  ANGLER_API_KEY: optionalSecret,
-  ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
+    ANGLER_API_BASE_URL: z.url().default('https://api.angler.network'),
+    ANGLER_API_KEY: optionalSecret,
+    ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
 
-  EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
-  EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
-  EVIDENCE_OHLCV_TIMEFRAME: ohlcvTimeframeSchema.default('hour'),
-  EVIDENCE_OHLCV_AGGREGATE: z.coerce.number().int().min(1).max(60).default(1),
+    EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
+    EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
+    EVIDENCE_OHLCV_TIMEFRAME: ohlcvTimeframeSchema.default('hour'),
+    EVIDENCE_OHLCV_AGGREGATE: z.coerce.number().int().min(1).max(60).default(1),
 
-  SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
-  SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
-  SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
-  SOLANA_TOKEN_PROGRAM_IDS: z
-    .string()
-    .default(
-      'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
-    )
-    .transform((v) =>
-      v
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(base58Address).min(1)),
-  WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
-  WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
+    SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
+    SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
+    SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
+    SOLANA_EXPLORER_ACCOUNT_PATH: z.string().min(1).default('/account/'),
+    SOLANA_EXPLORER_TX_PATH: z.string().min(1).default('/tx/'),
+    SOLANA_TOKEN_PROGRAM_IDS: z
+      .string()
+      .default(
+        'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+      )
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(base58Address).min(1)),
+    WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
+    WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
 
-  LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
-  LLM_BASE_URL: z.url().optional(),
-  LLM_API_KEY: optionalSecret,
-  LLM_MODEL: z.string().optional(),
-  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
-  LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
+    LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
+    LLM_BASE_URL: z.url().optional(),
+    LLM_API_KEY: optionalSecret,
+    LLM_MODEL: z.string().optional(),
+    LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+    LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
 
-  COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
-  COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com/en/api/'),
+    COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
+    COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com/en/api/'),
 
-  TELEGRAM_BOT_TOKEN: optionalSecret,
-  TELEGRAM_CHAT_ID: z.string().optional(),
-  TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
-  DISCORD_WEBHOOK_URL: secretUrl.optional(),
+    TELEGRAM_BOT_TOKEN: optionalSecret,
+    TELEGRAM_CHAT_ID: z.string().optional(),
+    TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
+    DISCORD_WEBHOOK_URL: secretUrl.optional(),
 
-  HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
+    HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
-  MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
-  WATCH_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
-  FOLLOWED_TOKENS: z
-    .string()
-    .default('')
-    .transform((v) =>
-      v
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(base58Address)),
-  MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
+    MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
+    WATCH_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
+    FOLLOWED_TOKENS: z
+      .string()
+      .default('')
+      .transform((v) =>
+        v
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      )
+      .pipe(z.array(base58Address)),
+    MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
 
-  GECKOTERMINAL_API_URL: z.url().default('https://api.geckoterminal.com/api/v2'),
-  GECKOTERMINAL_API_VERSION: z
-    .string()
-    .regex(/^\d{8}$/)
-    .default('20230302'),
-  RECORDER_NEWS_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
-  RECORDER_NEWS_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(10).default(3),
-  RECORDER_MAX_MOVES: z.coerce.number().int().min(1).max(100).default(12),
-  RECORDER_WALLET_TRADES_TRIED: z.coerce.number().int().min(1).max(50).default(5),
-  RECORDER_TOKEN_COUNT: z.coerce.number().int().min(1).max(10).default(3),
-  RECORDER_REQUEST_DELAY_MS: z.coerce.number().int().min(0).default(4_000),
-  RECORDER_RETRY_WAIT_MS: z.coerce.number().int().min(0).default(30_000),
-  RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
-  RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
-  RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
-});
+    GECKOTERMINAL_API_URL: z.url().default('https://api.geckoterminal.com/api/v2'),
+    GECKOTERMINAL_API_VERSION: z
+      .string()
+      .regex(/^\d{8}$/)
+      .default('20230302'),
+    RECORDER_NEWS_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+    RECORDER_NEWS_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(10).default(3),
+    RECORDER_MAX_MOVES: z.coerce.number().int().min(1).max(100).default(12),
+    RECORDER_WALLET_TRADES_TRIED: z.coerce.number().int().min(1).max(50).default(5),
+    RECORDER_TOKEN_COUNT: z.coerce.number().int().min(1).max(10).default(3),
+    RECORDER_REQUEST_DELAY_MS: z.coerce.number().int().min(0).default(4_000),
+    RECORDER_RETRY_WAIT_MS: z.coerce.number().int().min(0).default(30_000),
+    RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
+    RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
+    RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
+
+    PRENEWS_WINDOW_SEC: z.coerce.number().int().min(60).max(86_400).default(900),
+    PRENEWS_TOP_BUYERS: z.coerce.number().int().min(1).max(20).default(5),
+    PRENEWS_LARGE_TRADE_USD: z.coerce.number().positive().default(1000),
+    PRENEWS_POLL_INTERVAL_SEC: z.coerce.number().int().min(1).default(300),
+    PRENEWS_BUFFER_SPAN_SEC: z.coerce.number().int().min(120).max(86_400).default(7_200),
+    PRENEWS_POOLS_PER_TOKEN: z.coerce.number().int().min(1).max(5).default(2),
+    PRENEWS_MAX_POOLS: z.coerce.number().int().min(1).max(100).default(10),
+    PRENEWS_POLL_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(3),
+  })
+  .refine((env) => env.PRENEWS_BUFFER_SPAN_SEC >= 2 * env.PRENEWS_WINDOW_SEC, {
+    path: ['PRENEWS_BUFFER_SPAN_SEC'],
+    message: 'must hold the window and the baseline before it',
+  })
+  .refine((env) => env.PRENEWS_POLL_INTERVAL_SEC >= env.COINGECKO_CACHE_TTL_SEC, {
+    path: ['PRENEWS_POLL_INTERVAL_SEC'],
+    message: 'must not be shorter than the response cache, or a poll would read old trades',
+  });
 
 export type Config = ReturnType<typeof buildConfig>;
 
@@ -140,6 +160,9 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       topHolders: env.COINGECKO_TOP_HOLDERS,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
+      /** The trades route returns 300 trades at most, from the last 24 hours. */
+      tradesPageMax: 300,
+      tradesLookbackSec: 86_400,
     },
     angler: {
       baseUrl: env.ANGLER_API_BASE_URL,
@@ -157,6 +180,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       rpcUrl: env.SOLANA_RPC_URL,
       explorerUrl: env.SOLANA_EXPLORER_URL,
       explorerTokenPath: env.SOLANA_EXPLORER_TOKEN_PATH,
+      explorerAccountPath: env.SOLANA_EXPLORER_ACCOUNT_PATH,
+      explorerTxPath: env.SOLANA_EXPLORER_TX_PATH,
       tokenProgramIds: env.SOLANA_TOKEN_PROGRAM_IDS,
     },
     wallet: {
@@ -187,6 +212,17 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       trendingDuration: '1h',
       windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
       seenFile: 'detector-seen.json',
+    },
+    prenews: {
+      windowSec: env.PRENEWS_WINDOW_SEC,
+      topBuyers: env.PRENEWS_TOP_BUYERS,
+      largeTradeUsd: env.PRENEWS_LARGE_TRADE_USD,
+      pollIntervalSec: env.PRENEWS_POLL_INTERVAL_SEC,
+      bufferSpanSec: env.PRENEWS_BUFFER_SPAN_SEC,
+      poolsPerToken: env.PRENEWS_POOLS_PER_TOKEN,
+      maxPools: env.PRENEWS_MAX_POOLS,
+      pollConcurrency: env.PRENEWS_POLL_CONCURRENCY,
+      bufferFile: 'prenews-trades.json',
     },
     recorder: {
       geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,

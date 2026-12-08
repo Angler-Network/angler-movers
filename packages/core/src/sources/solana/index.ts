@@ -4,7 +4,7 @@ import { createFixtureChainSource } from './fixtures.ts';
 import { createLiveChainSource } from './live.ts';
 import type { ChainSource } from './schema.ts';
 
-export { buildFacts } from './facts.ts';
+export { buildFacts, explorerPageUrl } from './facts.ts';
 export { chainFixturePath } from './fixtures.ts';
 export { recordMint } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';

@@ -127,6 +127,9 @@ export const tradesSchema = z.object({
       attributes: z.object({
         block_timestamp: z.string(),
         tx_hash: z.string(),
+        // Fixtures recorded before the schema listed these two lack them; the live route sends both.
+        tx_from_address: z.string().optional(),
+        is_anomalous: z.boolean().optional(),
         kind: z.enum(['buy', 'sell']),
         from_token_address: z.string(),
         to_token_address: z.string(),

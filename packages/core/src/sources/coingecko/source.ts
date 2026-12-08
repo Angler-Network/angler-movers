@@ -66,6 +66,8 @@ export interface CoingeckoSource {
   topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
+  /** Trades above `minUsd` only: the same 300-trade cap then reaches further back. */
+  largeTrades(pool: string, minUsd: number): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
   /** Coins that match a symbol or a name, as Coingecko ranks them. */
   search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
@@ -214,6 +216,18 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           query: {},
           schema: tradesSchema,
           fixture: `trades/${pool}.json`,
+        },
+        poolPage(pool),
+      );
+    },
+    async largeTrades(rawPool, minUsd) {
+      const pool = segment.pool(rawPool);
+      return load(
+        {
+          path: `${onchain}/pools/${pool}/trades`,
+          query: { trade_volume_in_usd_greater_than: minUsd },
+          schema: tradesSchema,
+          fixture: `trades/${pool}.large.json`,
         },
         poolPage(pool),
       );

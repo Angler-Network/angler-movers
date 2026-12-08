@@ -1,0 +1,122 @@
+import type { Series } from './series.ts';
+import { MS_PER_SEC } from './time.ts';
+import type { Trade } from './trade.ts';
+
+export interface Buyer {
+  wallet: string;
+  /** Everything the wallet bought in the window. */
+  usd: number;
+  /** Its largest single buy. */
+  txHash: string;
+}
+
+export interface FlowFigures {
+  buyUsd: number;
+  sellUsd: number;
+  buyCount: number;
+  sellCount: number;
+  /** Wallets that bought or sold. Trades with no wallet are not counted. */
+  wallets: number;
+  largestBuyers: Buyer[];
+}
+
+export interface Coverage {
+  /** Oldest and newest trade used, after the anomalous trades are dropped; null when none. */
+  firstTradeAt: number | null;
+  lastTradeAt: number | null;
+  /** The range the buffer is complete for. */
+  from: number;
+  to: number;
+  /** The buffer is complete from the start of the window to the publication. */
+  windowCovered: boolean;
+  /** The buffer is complete from the start of the baseline to the publication. */
+  baselineCovered: boolean;
+}
+
+export interface FlowAnalysis {
+  publishedAt: number;
+  /** Start of the window and of the baseline, epoch ms. */
+  windowStart: number;
+  baselineStart: number;
+  window: FlowFigures;
+  baseline: FlowFigures;
+  coverage: Coverage;
+}
+
+export interface AnalysisOptions {
+  windowSec: number;
+  topBuyers: number;
+}
+
+function figures(trades: readonly Trade[], topBuyers: number): FlowFigures {
+  let buyUsd = 0;
+  let sellUsd = 0;
+  let buyCount = 0;
+  let sellCount = 0;
+  const wallets = new Set<string>();
+  const buyers = new Map<string, Buyer & { largest: number }>();
+  for (const trade of trades) {
+    if (trade.wallet) wallets.add(trade.wallet);
+    if (trade.kind === 'sell') {
+      sellUsd += trade.usd;
+      sellCount++;
+      continue;
+    }
+    buyUsd += trade.usd;
+    buyCount++;
+    if (!trade.wallet) continue;
+    const buyer = buyers.get(trade.wallet) ?? {
+      wallet: trade.wallet,
+      usd: 0,
+      txHash: trade.txHash,
+      largest: -1,
+    };
+    buyer.usd += trade.usd;
+    if (trade.usd > buyer.largest) {
+      buyer.largest = trade.usd;
+      buyer.txHash = trade.txHash;
+    }
+    buyers.set(trade.wallet, buyer);
+  }
+  const largestBuyers = [...buyers.values()]
+    .sort((a, b) => b.usd - a.usd || a.wallet.localeCompare(b.wallet))
+    .slice(0, topBuyers)
+    .map(({ wallet, usd, txHash }) => ({ wallet, usd, txHash }));
+  return { buyUsd, sellUsd, buyCount, sellCount, wallets: wallets.size, largestBuyers };
+}
+
+/**
+ * Flow before a publication at `publishedAt` (epoch ms). The window is the `windowSec` before it, the
+ * baseline the same length before the window. Both include their start and leave out their end, so a
+ * trade at the publication time is not "before" it. Only the buffered trades are read: a range the
+ * buffer does not cover is reported through `coverage`, never filled in.
+ */
+export function analyzeFlow(
+  series: Series,
+  publishedAt: number,
+  { windowSec, topBuyers }: AnalysisOptions,
+): FlowAnalysis {
+  const windowMs = windowSec * MS_PER_SEC;
+  const windowStart = publishedAt - windowMs;
+  const baselineStart = windowStart - windowMs;
+  const used = series.trades.filter((trade) => !trade.anomalous);
+  const inWindow = used.filter((trade) => trade.at >= windowStart && trade.at < publishedAt);
+  const inBaseline = used.filter((trade) => trade.at >= baselineStart && trade.at < windowStart);
+  const times = [...inBaseline, ...inWindow].map((trade) => trade.at);
+  const reachesPublication = series.to >= publishedAt;
+  return {
+    publishedAt,
+    windowStart,
+    baselineStart,
+    window: figures(inWindow, topBuyers),
+    baseline: figures(inBaseline, topBuyers),
+    coverage: {
+      firstTradeAt: times.length > 0 ? Math.min(...times) : null,
+      lastTradeAt: times.length > 0 ? Math.max(...times) : null,
+      from: series.from,
+      to: series.to,
+      windowCovered: reachesPublication && series.from <= windowStart,
+      baselineCovered: reachesPublication && series.from <= baselineStart,
+    },
+  };
+}
