@@ -1,7 +1,8 @@
+import type { SubjectMatch } from '../arrival/subject.ts';
 import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
-import type { PoolSummary } from './model.ts';
+import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
 
 type Key = (name: string) => string;
@@ -165,17 +166,40 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   };
 }
 
+/** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
+function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids) {
+  if (!match) return undefined;
+  const where = `the ${match.field} of the news`;
+  const name = match.kind === 'symbol' ? 'its symbol' : 'its name';
+  return say(
+    ids,
+    `Angler tagged the news with [[news.tag]]${hasCoin ? ' and names the coin [[news.coin]]' : ''}. The news is linked to this token because ${name} stands as a whole word in ${where}: [[news.match]].`,
+  );
+}
+
 export interface DraftParts {
   /** Per pool: its key prefix and the series that describes it. */
   pools: readonly { pool: string; flow: SeriesFlow }[];
   demo: boolean;
+  /** What made the news about the coin; absent when the subject rule was off. */
+  match?: SubjectMatch | undefined;
 }
 
 export interface BuiltDraft {
   draft: NoteDraft;
   summary: PoolSummary[];
+  why?: WhoKnewNote['why'];
   /** Indexes of the sentences a short post keeps. */
   brief: number[];
+}
+
+function whyIds(ids: Ids): NonNullable<WhoKnewNote['why']> {
+  const coin = ids.get('news.coin');
+  return {
+    tag: ids.get('news.tag') ?? '',
+    match: ids.get('news.match') ?? '',
+    ...(coin && { coin }),
+  };
 }
 
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
@@ -184,6 +208,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
   const tagged = present([
     say(ids, 'The news [[news.title]] came out at [[news.published]].'),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
+    whySentence(parts.match, ids.has('news.coin'), ids),
     ...parts.pools.flatMap(({ pool, flow }) => poolSentences(pool, flow, parts.demo, ids)),
     say(
       ids,
@@ -195,6 +220,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
   return {
     draft: { headline: headline.sentence.text, sentences: tagged.map((t) => t.sentence) },
     summary: parts.pools.flatMap(({ pool, flow }) => summaryOf(pool, flow, ids) ?? []),
+    ...(ids.has('news.tag') && ids.has('news.match') && { why: whyIds(ids) }),
     brief: tagged.flatMap((t, index) => (t.brief ? [index] : [])),
   };
 }

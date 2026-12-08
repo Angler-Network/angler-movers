@@ -51,7 +51,7 @@ function assembleNote(
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
 ): WhoKnewNote {
-  const { draft, summary, brief } = built;
+  const { draft, summary, brief, why } = built;
   return {
     id: whoKnewNoteId(event.newsId, event.mint),
     news: {
@@ -64,6 +64,7 @@ function assembleNote(
     token: { symbol: event.symbol, mint: event.mint },
     draft,
     summary,
+    ...(why && { why }),
     brief,
     evidence,
     createdAt: at,
@@ -103,7 +104,10 @@ export async function finish(
   if (chosen.length === 0) return null;
 
   const { evidence, ids } = numberKeyed(items, deps.warn);
-  const built = buildDraft({ pools: tradedFirst(chosen), demo: deps.config.demoMode }, ids);
+  const built = buildDraft(
+    { pools: tradedFirst(chosen), demo: deps.config.demoMode, match: event.match },
+    ids,
+  );
   if (!built) return null;
   const grounding = checkGrounding(built.draft, evidence);
   if (!grounding.ok) {

@@ -12,6 +12,14 @@ const newsEventSchema = z.object({
   ingestedAt: z.string().optional(),
   mint: z.string(),
   symbol: z.string(),
+  coinName: z.string().optional(),
+  match: z
+    .object({
+      field: z.enum(['title', 'summary']),
+      kind: z.enum(['symbol', 'name']),
+      quote: z.string(),
+    })
+    .optional(),
 }) satisfies z.ZodType<NewsEvent>;
 
 const preparedSchema = z.object({

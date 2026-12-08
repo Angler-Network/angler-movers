@@ -5,12 +5,14 @@ import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { ExternalAnchor } from '@/components/external-link';
 import { NewsCard } from '@/components/news-card';
 import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
+import { WhyToken } from '@/components/why-token';
 import { evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { getWhoKnew } from '@/src/who-knew';
@@ -63,6 +65,7 @@ export default async function WhoKnewPage({ params }: Props) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="The news">
           <NewsCard url={news.url} title={news.title} publishedAt={news.publishedAt} />
+          {note.why && <WhyToken why={note.why} byId={byId} />}
         </Card>
 
         {(note.summary ?? []).map((summary) => (
@@ -73,9 +76,13 @@ export default async function WhoKnewPage({ params }: Props) {
           <SentenceList sentences={draft.sentences} byId={byId} />
         </Card>
 
-        <Card title="Data behind the note">
-          <EvidenceTable evidence={evidence} />
-        </Card>
+        {note.summary && note.summary.length > 0 ? (
+          <EvidenceGroups evidence={evidence} summary={note.summary} />
+        ) : (
+          <Card title="Data behind the note">
+            <EvidenceTable evidence={evidence} />
+          </Card>
+        )}
       </div>
 
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />
