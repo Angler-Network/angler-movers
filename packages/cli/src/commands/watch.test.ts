@@ -108,13 +108,17 @@ describe('watch', () => {
     expect(committed).toEqual([]);
   });
 
-  it('in once mode does not fail for a demo move with no recorded draft', async () => {
-    const m = move('SKIP');
-    const { pipeline, committed } = scripted([[m]], async () => {
+  it('in once mode does not fail for demo movers with no recorded draft, and names them in one line', async () => {
+    const movers = [move('SKIP'), move('NONE')];
+    const { pipeline, committed } = scripted([movers], async () => {
       throw new DemoFixtureError('none');
     });
-    await watch(config, pipeline, logs().log, { once: true, signal: new AbortController().signal });
-    expect(committed).toEqual(['SKIP']);
+    const { warn, log } = logs();
+    await watch(config, pipeline, log, { once: true, signal: new AbortController().signal });
+    expect(committed).toEqual(['SKIP', 'NONE']);
+    expect(warn).toEqual([
+      'watch: skipped 2 movers with nothing recorded in demo mode: SKIP, NONE',
+    ]);
   });
 
   it('reports a move that its evidence does not show and commits it, so it is not tried again', async () => {

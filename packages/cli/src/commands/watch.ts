@@ -16,12 +16,16 @@ class WatchFailedError extends Error {
   override name = 'WatchFailedError';
 }
 
-/** True when the move is done: it has a stored note, or demo mode has nothing recorded for it. */
+/**
+ * True when the move is done: it has a stored note, or demo mode has nothing recorded for it (its
+ * symbol goes to `unrecorded`, reported once per pass).
+ */
 async function explainOne(
   config: Config,
   pipeline: Pipeline,
   move: Move,
   log: Log,
+  unrecorded: string[],
 ): Promise<boolean> {
   try {
     const note = await pipeline.explainMove(move);
@@ -38,7 +42,7 @@ async function explainOne(
       return true;
     }
     if (error instanceof DemoFixtureError) {
-      log.warn(`watch: skipped ${move.token.symbol}: nothing recorded in demo mode`);
+      unrecorded.push(move.token.symbol);
       return true;
     }
     log.warn(`watch: failed ${move.token.symbol}: ${errorName(error)}`);
@@ -50,9 +54,15 @@ async function explainOne(
 async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<number> {
   const detection = await pipeline.detect(log.warn);
   let failed = 0;
+  const unrecorded: string[] = [];
   for (const move of detection.moves) {
-    if (await explainOne(config, pipeline, move, log)) await detection.commit(move);
+    if (await explainOne(config, pipeline, move, log, unrecorded)) await detection.commit(move);
     else failed++;
+  }
+  if (unrecorded.length > 0) {
+    log.warn(
+      `watch: skipped ${unrecorded.length} ${unrecorded.length === 1 ? 'mover' : 'movers'} with nothing recorded in demo mode: ${unrecorded.join(', ')}`,
+    );
   }
   return failed;
 }
