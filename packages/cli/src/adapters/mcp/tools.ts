@@ -1,5 +1,6 @@
 import {
   type Config,
+  countOlder,
   createEarlyActive,
   earlyActiveMarkdown,
   earlyActiveNoteSchema,
@@ -18,6 +19,7 @@ import {
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { withOlder } from '../../older.ts';
 import { storedNoteLine } from '../../stored-note.ts';
 import {
   attributed,
@@ -137,7 +139,8 @@ ${markdownNote(note)}`
     },
     guard(secrets, async () => {
       const notes = (await pipeline.store.list()).map(noteSummary);
-      return ok({ notes }, attributed(notesMarkdown(notes), config));
+      const older = await pipeline.store.olderCount();
+      return ok({ notes }, withOlder(attributed(notesMarkdown(notes), config), older));
     }),
   );
 
@@ -196,9 +199,10 @@ ${markdownNote(note)}`
     },
     guard(secrets, async () => {
       const report = await whoKnew.repeatBuyers();
+      const { whoKnew: older } = await countOlder(config);
       return ok(
         { report },
-        repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+        withOlder(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }), older),
       );
     }),
   );
@@ -216,13 +220,17 @@ ${markdownNote(note)}`
     guard(secrets, async () => {
       const notes = await early.list();
       const watched = await early.watched();
+      const { early: older } = await countOlder(config);
       return ok(
         { notes, watched },
-        earlyActiveMarkdown(notes, {
-          coingeckoUrl: config.attribution.coingeckoUrl,
-          watched,
-          demo: config.demoMode,
-        }),
+        withOlder(
+          earlyActiveMarkdown(notes, {
+            coingeckoUrl: config.attribution.coingeckoUrl,
+            watched,
+            demo: config.demoMode,
+          }),
+          older,
+        ),
       );
     }),
   );

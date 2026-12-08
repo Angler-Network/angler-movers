@@ -57,6 +57,18 @@ The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes 
 - With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.
 - Back up the volume if you want to keep the notes. The image does not need it.
 
+### Notes from an earlier version
+
+Every stored note (move, Who knew, "Early buyers are active") and every grade holds a `format` number. The number is the version of the note text rules, and the code keeps it in `NOTE_FORMAT` (`packages/core/src/store/format.ts`). Raise it in the change that alters what a note says or checks. A file with no `format` counts as format 0.
+
+The web view, the CLI lists, the MCP lists, the repeat early buyers list and the list of watched wallets show only notes of the current format. Each list says how many it left out: "N older notes written by an earlier version are not shown." The files stay in the volume and nothing deletes them.
+
+After a deploy that raises `NOTE_FORMAT`, the stored notes of the earlier build vanish from the views. To fill them again:
+
+- Move notes: the watcher writes new ones. `movers explain <symbol>` writes one now.
+- Who knew notes: `movers whoknew <news id>` writes the note again over the file of the same id.
+- A note you have read and still trust: add `"format": <current number>` to its file.
+
 ## Run it
 
 GitHub Actions builds the image on every push to `main` (`.github/workflows/image.yml`, on GitHub-hosted runners) and pushes it to the GitHub container registry with two tags:

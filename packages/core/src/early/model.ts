@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { evidenceSchema, noteDraftSchema } from '../model.ts';
+import { formatSchema } from '../store/format.ts';
 
 /**
  * What the agent says when a watched wallet buys a token in a buffered pool and the Angler feed holds
@@ -16,6 +17,7 @@ export const earlyActiveNoteSchema = z.object({
   txs: z.array(z.string()).min(1),
   /** The Who knew notes that show the earlier events of the wallets, for a view to link. */
   earlier: z.array(z.object({ noteId: z.string(), symbol: z.string(), newsId: z.number().int() })),
+  format: formatSchema,
   createdAt: z.iso.datetime(),
   demo: z.boolean(),
 });

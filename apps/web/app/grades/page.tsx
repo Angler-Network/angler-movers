@@ -4,7 +4,8 @@ import { Card } from '@/components/card';
 import { Method } from '@/components/grade-method';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
-import { createGrader, loadConfig, plural, summarizeGrades } from '@/src/core';
+import { OlderNotes } from '@/components/older-notes';
+import { countOlder, createGrader, loadConfig, plural, summarizeGrades } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
@@ -17,6 +18,7 @@ const percent = (share: number | null) =>
 
 export default async function TrackRecord() {
   const config = loadConfig();
+  const older = await countOlder(config);
   const noteIds = new Set((await listNotes(config)).map((note) => note.id));
   // A grade whose note the web view does not show (it failed the grounding check) is not shown either.
   const grades = (await createGrader(config).list()).filter((grade) => noteIds.has(grade.noteId));
@@ -92,6 +94,7 @@ export default async function TrackRecord() {
           </ListCard>
         )}
       </div>
+      <OlderNotes count={older.grades} />
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
   );

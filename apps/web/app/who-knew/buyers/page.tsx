@@ -5,8 +5,10 @@ import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
+import { OlderNotes } from '@/components/older-notes';
 import {
   amountQualifier,
+  countOlder,
   formatAddress,
   formatPeriod,
   formatUsd,
@@ -40,7 +42,11 @@ function External({ href, children }: { href: string; children: React.ReactNode 
 
 export default async function RepeatEarlyBuyers() {
   const config = loadConfig();
-  const [report, notes] = await Promise.all([repeatBuyersReport(config), listWhoKnew(config)]);
+  const [report, notes, older] = await Promise.all([
+    repeatBuyersReport(config),
+    listWhoKnew(config),
+    countOlder(config),
+  ]);
   const { buyers, windows } = report;
   const covered = windows.filter((read) => read.covered).length;
 
@@ -131,6 +137,7 @@ export default async function RepeatEarlyBuyers() {
         </Card>
       </div>
 
+      <OlderNotes count={older.whoKnew} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );

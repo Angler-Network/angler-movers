@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { expectationSchema } from './grade/expectation-schema.ts';
+import { formatSchema } from './store/format.ts';
 
 export const sourceSchema = z.object({
   provider: z.enum(['coingecko', 'angler', 'solana']),
@@ -108,6 +109,7 @@ export const noteSchema = z.object({
   evidence: z.array(evidenceSchema),
   /** What the evidence says the price does after the note; absent when it does not support one. Graded later. */
   expectation: expectationSchema.optional(),
+  format: formatSchema,
   createdAt: z.iso.datetime(),
   demo: z.boolean(),
 });
