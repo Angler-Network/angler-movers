@@ -108,13 +108,13 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
     if (receiver?.status === 'same') {
       return say(
         ids,
-        `Buyer before publication: wallet [[${buyer('wallet')}]] bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]], which credits the token to this wallet.`,
+        `Buyer before publication: wallet [[${buyer('wallet')}]] signed transaction [[${buyer('tx')}]] and received the token in it. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]].`,
         { cite: [buyer('receiver')] },
       );
     }
     return say(
       ids,
-      `Signer of buys before publication: wallet [[${buyer('wallet')}]] signed buys worth [[${buyer('usd')}]] in the window, and its largest was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]]. The data does not show which wallet received the token.`,
+      `Signer of buys before publication: wallet [[${buyer('wallet')}]] signed transaction [[${buyer('tx')}]]. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]]. The data does not show which wallet received the token.`,
     );
   });
 }
@@ -302,6 +302,10 @@ function whyIds(ids: Ids): NonNullable<WhoKnewNote['why']> {
   };
 }
 
+/** The CoinGecko range of trades of each pool: the source of the limit sentences, which state what those trades show. */
+const tradesRanges = (pools: readonly Chosen[]) =>
+  pools.map(({ pool, flow }) => `${pool}.${flow.name}.windowRange`);
+
 /** What the limits say about the signer, from how many of the listed transactions the agent could read. */
 function signerSentence(pools: readonly Chosen[]): string {
   const listed = pools.flatMap(({ receivers }) => receivers);
@@ -328,9 +332,9 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     say(
       ids,
       'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',
-      { cite: ['news.published'], brief: true },
+      { cite: tradesRanges(parts.pools), brief: true },
     ),
-    say(ids, signerSentence(parts.pools), { cite: ['news.published'], brief: true }),
+    say(ids, signerSentence(parts.pools), { cite: tradesRanges(parts.pools), brief: true }),
   ]);
   if (!headline || tagged.length === 0) return undefined;
   return {

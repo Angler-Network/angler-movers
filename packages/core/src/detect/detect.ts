@@ -5,6 +5,7 @@ import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts'
 import { followedMints, readFollowStore } from '../wallet/store.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
+import { withPoolChange } from './pool-change.ts';
 import { readSeen, writeSeen } from './seen.ts';
 import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';
 
@@ -137,7 +138,8 @@ export interface Detection {
  * one move per token. Nothing is recorded until `commit`: a move whose note failed comes back on
  * the next scan. A commit records every window of the token over the threshold, so the token does
  * not return with its next window. Followed tokens are checked on every run, whether or not they
- * appear in the markets or the trending list.
+ * appear in the markets or the trending list. The change of a move is the one its note will state, the
+ * top pool's, so a list and a note show one number.
  */
 export async function scanMoves(
   config: Config,
@@ -155,7 +157,8 @@ export async function scanMoves(
     seen,
     now,
   };
-  const moves = selectMoves(candidates, select);
+  const selected = selectMoves(candidates, select);
+  const moves = await withPoolChange(source, selected, detector.lookupConcurrency, warn);
 
   const committed: Move[] = [];
   let writing: Promise<void> = Promise.resolve();

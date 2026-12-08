@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../config.ts';
+import { topPool } from '../evidence/coingecko-items.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
@@ -311,9 +312,19 @@ describe('detectMoves on the recorded fixtures', () => {
     expect(moves[0]).toMatchObject({
       trigger: 'gainers_losers',
       window: '1h',
-      changePct: -30,
       token: { mint, coingeckoId: coinId },
     });
+  });
+
+  it('reports the change of the top pool, the figure the note states, not the one that triggered the move', async () => {
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
+    const source = withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint }));
+    const pool = topPool((await source.tokenPools(mint)).data.data, mint);
+    const [move] = await detectMoves(config, source, { now: NOW, warn });
+    expect(pool?.attributes.price_change_percentage.h1).not.toBe(-30);
+    expect(move?.changePct).toBe(pool?.attributes.price_change_percentage.h1);
   });
 
   it('skips a followed token that fails and still reports the others', async () => {

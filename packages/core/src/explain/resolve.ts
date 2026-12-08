@@ -3,6 +3,7 @@ import type { Config } from '../config.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
 import { mapLimit } from '../detect/concurrency.ts';
 import { collectCandidates } from '../detect/detect.ts';
+import { withPoolChange } from '../detect/pool-change.ts';
 import { selectMoves } from '../detect/select.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
@@ -103,6 +104,12 @@ async function detectorMove(
   return selectMoves(own, { thresholdPct, windowsSec, seen: [], now })[0];
 }
 
+/** The move with the change its note will state, as in the detector's list. */
+async function poolChanged(source: CoingeckoSource, move: Move): Promise<Move> {
+  const [changed] = await withPoolChange(source, [move], 1, () => {});
+  return changed ?? move;
+}
+
 /**
  * Turns a symbol or a mint into a Move. Without a window it is the move the detector reports for the
  * token, so the detector and `explain` choose the same window; a token the detector does not report
@@ -127,7 +134,7 @@ export async function resolveMove(
     );
   }
   const reported = window ? undefined : await detectorMove(config, source, token, now);
-  if (reported) return reported;
+  if (reported) return poolChanged(source, reported);
   const changes = (await changesOf(source, token, markets, network)).filter(
     (change) => !window || change.window === window,
   );
@@ -136,11 +143,11 @@ export async function resolveMove(
     const over = window ? ` over ${window}` : '';
     throw new UnknownTokenError(`CoinGecko has no price change${over} for ${token.symbol}.`);
   }
-  return {
+  return poolChanged(source, {
     token,
     trigger: 'followed',
     changePct: largest.changePct,
     window: largest.window,
     detectedAt: now.toISOString(),
-  };
+  });
 }

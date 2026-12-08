@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { readManifest } from '../manifest.ts';
+import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createWhoKnew, WhoKnewNotFoundError } from './service.ts';
 
 let dataDir: string;
@@ -35,6 +37,8 @@ const item = (id: number, coins: string[]) => ({
   ingested_at: '2026-12-08T11:30:10Z',
 });
 
+const demo = loadConfig({});
+
 describe('whoKnew.find for a news id with no stored note', () => {
   it('says that Angler has no such news item', async () => {
     vi.stubGlobal('fetch', async () => new Response('{}', { status: 404 }));
@@ -42,6 +46,15 @@ describe('whoKnew.find for a news id with no stored note', () => {
     const error = await whoKnew.find('99999999').catch((e) => e);
     expect(error).toBeInstanceOf(WhoKnewNotFoundError);
     expect(error.message).toBe('Angler has no news item 99999999.');
+  });
+
+  it('names the one recorded news event in demo mode, where no other id can be analysed', async () => {
+    const whoKnew = createWhoKnew(demo, coingeckoSource(demo));
+    const { whoknew } = await readManifest(fixturesRoot(demo));
+    const error = await whoKnew.find('99999').catch((e) => e);
+    expect(error).toBeInstanceOf(WhoKnewNotFoundError);
+    expect(error.message).toContain(`movers whoknew ${whoknew?.newsId}`);
+    expect(error.message).not.toContain('analyses one news item now');
   });
 
   it('says that a news item with no coin tag has nothing to analyse', async () => {

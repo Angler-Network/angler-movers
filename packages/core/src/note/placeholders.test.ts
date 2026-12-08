@@ -52,3 +52,39 @@ describe('showsCoingecko', () => {
     expect(showsCoingecko(note('Mint is {e6}.', ['e6']))).toBe(false);
   });
 });
+
+describe('a figure next to words that already say its sign or its unit', () => {
+  const change = (id: string, value: number): Evidence => ({
+    ...(EVIDENCE[0] as Evidence),
+    id,
+    value,
+  });
+  const share: Evidence = {
+    ...(EVIDENCE[0] as Evidence),
+    id: 'e21',
+    kind: 'holders',
+    value: 59.69,
+  };
+  const evidence = evidenceById([
+    ...EVIDENCE,
+    change('e20', -34.69),
+    share,
+    { ...(EVIDENCE[1] as Evidence), id: 'e22', value: 0.0008332 },
+  ]);
+
+  it.each([
+    ['QI fell {e20} over the last day', 'QI fell 34.69% over the last day'],
+    ['QI down {e20}', 'QI down 34.69%'],
+    ['It rose by {e1} in the pool', 'It rose by 23.4% in the pool'],
+    ['The change of the top pool is up {e1} percent.', 'The change of the top pool is up 23.4%.'],
+    ['It showed a change of {e1}', 'It showed a change of +23.4%'],
+    ['The change was {e20} percent', 'The change was -34.69%'],
+    ['Holders hold {e21} percent of supply', 'Holders hold 59.69% of supply'],
+    [
+      'A high of {e22} USD and a low of {e2} US dollars',
+      'A high of $0.0008332 and a low of $0.00002314',
+    ],
+  ])('writes %j as %j', (text, expected) => {
+    expect(toPlainText(text, evidence)).toBe(expected);
+  });
+});

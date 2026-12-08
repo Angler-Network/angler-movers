@@ -23,11 +23,11 @@ function note(headline: string, text: string, cited: string[], evidence = EVIDEN
 describe('renderNote', () => {
   it('links each figure to the source of its own evidence', () => {
     const out = renderNote(
-      note('The token jumped {e1}', 'Price {e2}, volume {e3}.', ['e2', 'e3']),
+      note('The token moved {e1}', 'Price {e2}, volume {e3}.', ['e2', 'e3']),
       'markdown',
       options,
     );
-    expect(out).toContain(`**The token jumped [+23.4%](${PAGE})**`);
+    expect(out).toContain(`**The token moved [+23.4%](${PAGE})**`);
     expect(out).toContain(`[$0.00002314](${PAGE})`);
     expect(out).toContain(`[$187.5M](${PAGE})`);
   });
@@ -47,8 +47,15 @@ describe('renderNote', () => {
       'markdown',
       options,
     );
-    expect(out).toContain('[+5%](https://example.com/ten)');
+    expect(out).toContain('Rose [5%](https://example.com/ten)');
     expect(out).toContain(`[+23.4%](${PAGE})`);
+  });
+
+  it('leaves parentheses plain in Markdown, and escapes them where Discord would read them', () => {
+    const input = note('The token', 'Sells ({e5}) outnumbered buys.', ['e5']);
+    expect(renderNote(input, 'markdown', options)).toContain('Sells (');
+    expect(renderNote(input, 'markdown', options)).not.toMatch(/\\[()]/);
+    expect(renderNote(input, 'discord', options)).toContain('Sells \\(');
   });
 
   it('ends each sentence with links to the sources it cites', () => {

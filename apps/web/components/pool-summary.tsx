@@ -53,8 +53,9 @@ function PriceAfter({
 }
 
 /**
- * CoinGecko names the signer of a transaction. The wallet is a buyer where the transaction shows it
- * received the token; when another wallet did, that wallet is shown and the signer named.
+ * CoinGecko names the signer of a transaction, and the amounts are the signer's. The cell says what
+ * the transaction showed about who received the token: the signer did, another wallet did, or it
+ * was not read. The sentences of the note use the same words.
  */
 function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>) {
   const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
@@ -66,7 +67,13 @@ function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<stri
       </>
     );
   }
-  if (receiver.value === byId.get(buyer.wallet)?.value) return figure(buyer.wallet);
+  if (receiver.value === byId.get(buyer.wallet)?.value) {
+    return (
+      <>
+        {figure(buyer.wallet)} <span className="text-app-muted">signed and received</span>
+      </>
+    );
+  }
   return (
     <>
       {figure(buyer.receiver)}{' '}
