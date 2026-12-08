@@ -9,8 +9,8 @@ import {
   seenOutlivesPoll,
 } from './arrival/env.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
+import { csvList, secureUrl } from './env-schema.ts';
 import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
-import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
@@ -33,11 +33,7 @@ const flag = z
 
 const optionalSecret = z.string().optional();
 
-/** A token travels in this URL: https only, and plain http only to the local machine (tests). */
-const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
-  const url = new URL(value);
-  return url.protocol === 'https:' || LOOPBACK_HOSTS.has(url.hostname);
-}, 'must use https');
+const secretUrl = secureUrl('https');
 
 const envSchema = z
   .object({
@@ -89,16 +85,7 @@ const envSchema = z
 
     MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
     WATCH_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
-    FOLLOWED_TOKENS: z
-      .string()
-      .default('')
-      .transform((v) =>
-        v
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-      )
-      .pipe(z.array(base58Address)),
+    FOLLOWED_TOKENS: csvList('').pipe(z.array(base58Address)),
     MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
 
     ...recorderEnvShape,

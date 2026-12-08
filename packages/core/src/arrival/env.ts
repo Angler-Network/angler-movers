@@ -1,13 +1,9 @@
 import { z } from 'zod';
-import { LOOPBACK_HOSTS } from '../loopback.ts';
+import { csvList, secureUrl } from '../env-schema.ts';
 
 const SEC_PER_HOUR = 3_600;
 
-/** The ticket travels in this connection: wss only, and plain ws only to the local machine (tests). */
-const wsUrl = z.url({ protocol: /^wss?$/ }).refine((value) => {
-  const url = new URL(value);
-  return url.protocol === 'wss:' || LOOPBACK_HOSTS.has(url.hostname);
-}, 'must use wss');
+const wsUrl = secureUrl('wss');
 
 /** Env keys of the news arrival; `config.ts` merges them into the one env schema. */
 export const arrivalEnvSchema = z.object({
@@ -22,16 +18,9 @@ export const arrivalEnvSchema = z.object({
   WHOKNEW_SEEN_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
   // The text where the coin's name or symbol must appear as a whole word for the coin to be the
   // subject of the news. `none` turns the rule off.
-  WHOKNEW_SUBJECT_FIELDS: z
-    .string()
-    .default('title,summary')
-    .transform((value) =>
-      value
-        .split(',')
-        .map((field) => field.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(z.enum(['title', 'summary', 'none']))),
+  WHOKNEW_SUBJECT_FIELDS: csvList('title,summary').pipe(
+    z.array(z.enum(['title', 'summary', 'none'])),
+  ),
 });
 
 export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {

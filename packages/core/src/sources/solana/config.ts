@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { base58Address } from '../../address.ts';
+import { csvList } from '../../env-schema.ts';
 
 /** Env variables of the Solana reader, the explorer links and the wallet follow. */
 export const solanaEnvShape = {
@@ -8,18 +9,9 @@ export const solanaEnvShape = {
   SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
   SOLANA_EXPLORER_ACCOUNT_PATH: z.string().min(1).default('/account/'),
   SOLANA_EXPLORER_TX_PATH: z.string().min(1).default('/tx/'),
-  SOLANA_TOKEN_PROGRAM_IDS: z
-    .string()
-    .default(
-      'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
-    )
-    .transform((v) =>
-      v
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-    )
-    .pipe(z.array(base58Address).min(1)),
+  SOLANA_TOKEN_PROGRAM_IDS: csvList(
+    'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+  ).pipe(z.array(base58Address).min(1)),
   WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
   WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
 };
