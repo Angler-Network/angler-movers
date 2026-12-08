@@ -79,7 +79,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     store,
     explainMove,
     evidence: (query) =>
-      demoOnly(config, async () => {
+      demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query);
         if (config.demoMode) {
           const recorded = await loadDemoFixture(config, move);
@@ -89,7 +89,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
       }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     explain: (query) =>
-      demoOnly(config, async () => {
+      demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query);
         const recent = await recentNote(move);
         if (recent) return recent;
