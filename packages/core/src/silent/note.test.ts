@@ -41,7 +41,7 @@ describe('a note of a silent move', () => {
     const out = renderNote(await silentNote(), 'markdown', options);
     expect(out).toContain('**Silent move**');
     expect(out).toMatch(
-      /No news in the Angler feed in \[2026-12-07T10:00:00.000Z to 2026-12-08T10:00:00.000Z\]\(https:\/\/api.example.com\/v1\/news/,
+      /No news in the Angler feed in \[10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026\]\(https:\/\/api.example.com\/v1\/news/,
     );
     expect(out).toMatch(
       /returned \[0\]\(https:\/\/api.example.com[^)]*\) items for this token in this window/,
