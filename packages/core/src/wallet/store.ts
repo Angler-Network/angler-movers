@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
 import { writeFileAtomic } from '../atomic-file.ts';
+import { isMissingFile } from '../fs-error.ts';
 import { type FollowedToken, followedTokenSchema } from './schema.ts';
 
 const storeSchema = z.object({
@@ -25,8 +26,7 @@ export async function readFollowStore(path: string): Promise<FollowStore> {
   try {
     text = await readFile(path, 'utf8');
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
-      return { wallets: {} };
+    if (isMissingFile(error)) return { wallets: {} };
     throw new FollowStoreError('The followed-wallets file cannot be read');
   }
   let json: unknown;

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isMissingFile } from '../../fs-error.ts';
 import { SchemaError } from '../../http.ts';
 import { newsFixtureFile } from './fixture-name.ts';
 import {
@@ -23,7 +24,7 @@ async function readPage(dir: string, symbol: string): Promise<ApiNewsPage> {
   try {
     raw = await readFile(join(dir, name), 'utf8');
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { items: [] };
+    if (isMissingFile(error)) return { items: [] };
     throw error;
   }
   let json: unknown;

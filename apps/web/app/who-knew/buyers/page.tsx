@@ -1,6 +1,7 @@
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import {
@@ -47,13 +48,7 @@ export default async function RepeatEarlyBuyers() {
 
   return (
     <>
-      <Link
-        href="/who-knew"
-        className="mb-4 inline-flex items-center gap-1 text-[13px] text-app-muted hover:text-app-ink"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        All Who knew notes
-      </Link>
+      <BackLink href="/who-knew">All Who knew notes</BackLink>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}

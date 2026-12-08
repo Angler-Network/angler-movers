@@ -1,10 +1,10 @@
-import type { Evidence } from '@angler-movers/core';
 import { ExternalLink, Newspaper } from 'lucide-react';
 import { formatMoment, hostOf } from '@/src/format';
 
-/** One news evidence item, in the layout of an Angler News card. */
-export function NewsCard({ item }: { item: Evidence }) {
-  const { url, publishedAt } = item.source;
+type News = { url: string; title: string; publishedAt?: string | undefined };
+
+/** One news item, in the layout of an Angler News card. */
+export function NewsCard({ url, title, publishedAt }: News) {
   return (
     <article className="border-b border-app-hairline py-(--news-padding) last:border-b-0">
       <div className="flex min-w-0 items-center gap-2 text-[12px] text-app-muted">
@@ -12,7 +12,7 @@ export function NewsCard({ item }: { item: Evidence }) {
         <span className="min-w-0 truncate font-medium text-app-ink">{hostOf(url)}</span>
         {publishedAt && (
           <time dateTime={publishedAt} className="ml-auto shrink-0 tabular-nums">
-            {formatMoment(publishedAt)}
+            Published {formatMoment(publishedAt)}
           </time>
         )}
       </div>
@@ -23,7 +23,7 @@ export function NewsCard({ item }: { item: Evidence }) {
           rel="noopener noreferrer"
           className="inline-flex items-start gap-1.5 hover:underline"
         >
-          {String(item.value)}
+          {title}
           <ExternalLink className="mt-1 size-3.5 shrink-0 text-app-faint" aria-hidden />
         </a>
       </h3>

@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
+import { isMissingFile } from '../fs-error.ts';
 import { seriesSchema } from './series.ts';
 
 export const poolBufferSchema = z.object({
@@ -17,9 +18,6 @@ export type BufferState = { pools: Record<string, PoolBuffer> };
 const bufferFileSchema = z.object({ pools: z.record(z.string(), z.unknown()) });
 
 export const emptyBuffer = (): BufferState => ({ pools: {} });
-
-const isMissingFile = (error: unknown) =>
-  error instanceof Error && 'code' in error && error.code === 'ENOENT';
 
 /**
  * A missing file is an empty buffer. A file that cannot be read or parsed is an empty buffer too,
