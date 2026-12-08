@@ -3,17 +3,24 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
 import { loadConfig } from '@/src/core';
 import { formatMoment } from '@/src/format';
+import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Who knew?' };
 
-export default async function WhoKnewList() {
+export default async function WhoKnewList({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const config = loadConfig();
-  const notes = await listWhoKnew(config);
+  const page = pageOf((await searchParams).page);
+  const { rows: notes, remaining } = paged(await listWhoKnew(config), page, config.webPageSize);
 
   return (
     <>
@@ -58,6 +65,11 @@ export default async function WhoKnewList() {
           ))}
         </ListCard>
       )}
+      <ShowMore
+        href={`/who-knew?page=${page + 1}`}
+        remaining={remaining}
+        size={config.webPageSize}
+      />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );

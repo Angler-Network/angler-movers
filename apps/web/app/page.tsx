@@ -4,16 +4,24 @@ import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ATTRIBUTION_TEXT, demoWallets, evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
+import { paged, pageOf } from '@/src/paging';
 
 export const dynamic = 'force-dynamic';
 
-export default async function NoteList() {
+export default async function NoteList({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const config = loadConfig();
-  const notes = await listNotes(config);
+  const page = pageOf((await searchParams).page);
+  const all = await listNotes(config);
+  const { rows: notes, remaining } = paged(all, page, config.webPageSize);
   const [example] = config.demoMode ? await demoWallets(config) : [];
 
   return (
@@ -74,6 +82,7 @@ export default async function NoteList() {
           ))}
         </ListCard>
       )}
+      <ShowMore href={`/?page=${page + 1}`} remaining={remaining} size={config.webPageSize} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );
