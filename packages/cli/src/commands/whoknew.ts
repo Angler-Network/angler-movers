@@ -16,6 +16,8 @@ import {
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 
+const errorName = (error: unknown) => (error instanceof Error ? error.name : 'error');
+
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
 /** News text comes from third parties: a control character in a title or a URL must not reach the terminal. */
@@ -90,6 +92,8 @@ export async function whoknewWatch(config: Config, log: Log, signal: AbortSignal
             log.out(earlyLine(note));
             await deliver(config, { ...note, path: `who-knew/active#${note.id}` }, (text) =>
               log.warn(`early: ${text}`),
+            ).catch((error: unknown) =>
+              log.warn(`early: note ${note.id} not posted (${errorName(error)})`),
             );
           }
         },

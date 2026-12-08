@@ -15,6 +15,8 @@ export interface BuildInput {
   candidate: Candidate;
   /** The Angler read: the window, the items the feed held in it, and the request that was made. */
   check: { from: Date; to: Date; count: number; queryUrl: string };
+  /** Only buys of at least this many USD are read: the figures count those. */
+  minBuyUsd: number;
   /** The earlier events of each wallet, from the stored Who knew notes. */
   earlier: ReadonlyMap<string, readonly EarlierBuy[]>;
   poolPageUrl: (pool: string) => string;
@@ -95,12 +97,8 @@ function poolItems(read: PoolRead, index: number, input: BuildInput): Keyed[] {
   ];
 }
 
-function groupItems(
-  group: Group,
-  index: number,
-  read: PoolRead,
-  { explorer, poolPageUrl }: BuildInput,
-): Keyed[] {
+function groupItems(group: Group, index: number, read: PoolRead, input: BuildInput): Keyed[] {
+  const { explorer, poolPageUrl } = input;
   const source: Source = {
     provider: 'coingecko',
     url: poolPageUrl(group.pool),
@@ -116,8 +114,9 @@ function groupItems(
   const key = `g${index}`;
   const scope = read.largeOnly ? 'large trades only' : 'all trades';
   const label = (what: string) =>
-    `${what} by the watched wallet in the look-back window (${scope})`;
+    `${what} by the watched wallet in the look-back window (${scope}, buys of at least ${input.minBuyUsd} USD)`;
   return [
+    ...keyed(`${key}.min`, entry('trades', 'Smallest buy counted', input.minBuyUsd, 'usd', source)),
     ...keyed(`${key}.usd`, entry('trades', label('Amount bought'), group.usd, 'usd', source)),
     ...keyed(
       `${key}.count`,
@@ -244,7 +243,7 @@ export function buildEarlyActive(input: BuildInput): EarlyActiveNote {
       const walletKey = `w${wallets.indexOf(group.wallet)}.address`;
       return say(
         ids,
-        `Wallet [[${walletKey}]] bought [[g${index}.usd]] in [[g${index}.count]] ${noun(group.count, 'buy')} in the pool [[${poolKey(group.pool)}.address]], the latest at [[g${index}.last]]. Its largest purchase was transaction [[g${index}.tx]].`,
+        `Wallet [[${walletKey}]] bought [[g${index}.usd]] in [[g${index}.count]] ${noun(group.count, 'buy')} of at least [[g${index}.min]] each in the pool [[${poolKey(group.pool)}.address]], the latest at [[g${index}.last]]. Its largest purchase was transaction [[g${index}.tx]].`,
       );
     }),
     ...wallets.flatMap((wallet, wi) =>

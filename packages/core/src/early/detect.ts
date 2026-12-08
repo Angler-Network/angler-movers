@@ -54,22 +54,49 @@ export async function watchedWallets(
 /**
  * Looks for purchases of the watched wallets in the buffered pools, and writes a note for a token
  * whose Angler feed held no item in the window. The feed is read once per token and pass, within
- * `maxPerHour` reads; a read that failed is tried again on the next pass. A purchase is decided
- * once: a stored note lists its transactions, and a token with news is not read again for the same
- * purchases while the process runs.
+ * `maxPerHour` reads; a read that failed gives its slot back and is tried again on the next pass. A
+ * purchase is decided once: a stored note lists its transactions, and a token with news is not read
+ * again for the same purchases while the process runs. A token that got a note waits
+ * `tokenCooldownSec` for the next one: purchases made meanwhile that are still inside the look-back
+ * window are listed by it.
  */
 export function createDetector(deps: DetectorDeps): Detector {
   const { config, coingecko, news, store, warn } = deps;
   const now = deps.now ?? Date.now;
   const cap = createHourCap(config.early.maxPerHour, now);
   const decided = new Set<string>();
+  let watched: { key: string; wallets: Map<string, EarlierBuy[]> } | undefined;
+
+  /** The watched wallets, worked out again only when the stored Who knew notes changed. */
+  async function wallets(): Promise<Map<string, EarlierBuy[]>> {
+    const notes = await deps.notes();
+    const key = notes.map((note) => note.id).join('|');
+    if (watched?.key !== key) watched = { key, wallets: await watchedWallets(notes) };
+    return watched.wallets;
+  }
+
+  async function read(mint: string, at: number) {
+    const token = await coingecko.token(mint);
+    const { symbol } = token.data.data.attributes;
+    const to = new Date(at);
+    const from = new Date(at - config.early.newsWindowSec * MS_PER_SEC);
+    const feed = await news.newsFeed(symbol, from, to);
+    return { token, symbol, from, to, count: itemsInWindow(feed.published, from, to) };
+  }
 
   return {
     async pass(buffer) {
-      const earlier = await watchedWallets(await deps.notes());
+      const earlier = await wallets();
       if (earlier.size === 0) return [];
-      const reported = new Set((await store.list()).flatMap((note) => note.txs));
+      const stored = await store.list();
+      const reported = new Set(stored.flatMap((note) => note.txs));
       const at = now();
+      const cooldownMs = config.early.tokenCooldownSec * MS_PER_SEC;
+      const cooling = new Set(
+        stored
+          .filter((note) => Date.parse(note.createdAt) + cooldownMs > at)
+          .map((note) => note.token.mint),
+      );
       const candidates = watchedBuys(buffer, new Set(earlier.keys()), at, {
         lookbackMs: config.early.lookbackSec * MS_PER_SEC,
         minBuyUsd: config.early.minBuyUsd,
@@ -77,7 +104,7 @@ export function createDetector(deps: DetectorDeps): Detector {
         const buys = candidate.buys.filter(
           (buy) => !reported.has(buy.txHash) && !decided.has(buy.txHash),
         );
-        return buys.length === 0 ? [] : [{ ...candidate, buys }];
+        return buys.length === 0 || cooling.has(candidate.mint) ? [] : [{ ...candidate, buys }];
       });
 
       const notes: EarlyActiveNote[] = [];
@@ -86,15 +113,20 @@ export function createDetector(deps: DetectorDeps): Detector {
           warn(`early: over ${config.early.maxPerHour} Angler checks an hour, a token waits`);
           break;
         }
+        let checked: Awaited<ReturnType<typeof read>>;
         try {
-          const token = await coingecko.token(candidate.mint);
-          const { symbol } = token.data.data.attributes;
-          const to = new Date(at);
-          const from = new Date(at - config.early.newsWindowSec * MS_PER_SEC);
-          const feed = await news.newsFeed(symbol, from, to);
-          const count = itemsInWindow(feed.published, from, to);
-          for (const buy of candidate.buys) decided.add(buy.txHash);
-          if (!isSilent({ read: true, items: count })) continue;
+          checked = await read(candidate.mint, at);
+        } catch (error) {
+          cap.refund();
+          warn(
+            `early: ${candidate.mint}: read failed (${error instanceof Error ? error.name : 'error'}), tried again next pass`,
+          );
+          continue;
+        }
+        for (const buy of candidate.buys) decided.add(buy.txHash);
+        if (!isSilent({ read: true, items: checked.count })) continue;
+        const { token, symbol, from, to, count } = checked;
+        try {
           const note = buildEarlyActive({
             token: {
               symbol,
@@ -114,6 +146,7 @@ export function createDetector(deps: DetectorDeps): Detector {
               queryUrl: newsQueryUrl(config.angler, symbol, from, to),
             },
             earlier,
+            minBuyUsd: config.early.minBuyUsd,
             poolPageUrl: coingecko.poolPageUrl,
             explorer: {
               url: config.solana.explorerUrl,
@@ -128,7 +161,7 @@ export function createDetector(deps: DetectorDeps): Detector {
           notes.push(note);
         } catch (error) {
           warn(
-            `early: ${candidate.mint}: ${error instanceof Error ? error.name : 'error'}, tried again next pass`,
+            `early: ${candidate.mint}: no note (${error instanceof Error ? error.name : 'error'})`,
           );
         }
       }

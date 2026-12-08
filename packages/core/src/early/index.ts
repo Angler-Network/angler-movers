@@ -2,7 +2,7 @@ export { buildEarlyActive } from './build.ts';
 export { createDetector, type Detector, watchedWallets } from './detect.ts';
 export { type EarlyActiveNote, earlyActiveNoteSchema } from './model.ts';
 export { createEarlyActive, type EarlyActive } from './service.ts';
-export { type Candidate, isSignal, watchedBuys } from './signal.ts';
+export { type Candidate, watchedBuys } from './signal.ts';
 export type { EarlyActiveStore } from './store.ts';
 export {
   EARLY_DEMO_EMPTY,

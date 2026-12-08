@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { BufferState } from '../prenews/index.ts';
 import { SEC, T } from '../prenews/testing.ts';
-import { isSignal, watchedBuys } from './signal.ts';
+import { watchedBuys } from './signal.ts';
 
 const settings = { lookbackMs: 600 * SEC, minBuyUsd: 100 };
 const NOW = T;
@@ -62,16 +62,5 @@ describe('watchedBuys', () => {
     });
     const [whole] = bought(buffer([buy(NOW - SEC)], { large: true }));
     expect(whole?.reads[0]).toMatchObject({ covered: true, from: start, largeOnly: true });
-  });
-});
-
-describe('isSignal', () => {
-  const [candidate] = bought(buffer([buy(NOW - SEC)]));
-  it.each([
-    ['the feed was read and holds no item', { read: true, items: 0 } as const, true],
-    ['the feed holds an item', { read: true, items: 1 } as const, false],
-    ['the feed was not read', { read: false } as const, false],
-  ])('%s', (_name, check, expected) => {
-    expect(candidate && isSignal(candidate, check)).toBe(expected);
   });
 });

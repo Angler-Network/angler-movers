@@ -1,5 +1,4 @@
 import type { BufferState, Series } from '../prenews/index.ts';
-import { isSilent, type NewsCheck } from '../silent/decide.ts';
 
 export interface SignalSettings {
   lookbackMs: number;
@@ -83,9 +82,4 @@ export function watchedBuys(
     byMint.set(held.mint, known);
   }
   return [...byMint.values()];
-}
-
-/** A signal needs a purchase of a watched wallet in a buffered pool and a feed that was read and holds no item for the token. */
-export function isSignal(candidate: Candidate, check: NewsCheck): boolean {
-  return candidate.buys.length > 0 && isSilent(check);
 }

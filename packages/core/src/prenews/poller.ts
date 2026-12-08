@@ -23,9 +23,15 @@ export async function runTradePoller(
     try {
       state = await pollOnce(state, await scope(), deps);
       await writeBuffer(path, state);
-      await onPass?.(state);
     } catch (error) {
       warn(`Trade buffer: pass failed (${error instanceof Error ? error.name : 'error'})`);
+    }
+    try {
+      await onPass?.(state);
+    } catch (error) {
+      warn(
+        `Trade buffer: after-pass step failed (${error instanceof Error ? error.name : 'error'})`,
+      );
     }
     await sleep(config.prenews.pollIntervalSec * MS_PER_SEC, undefined, { signal }).catch(
       () => undefined,
