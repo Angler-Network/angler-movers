@@ -1,0 +1,53 @@
+{
+  "items": [
+    {
+      "id": 9004,
+      "source_id": 100,
+      "url": "https://example.com/angler-fixtures/jup-1",
+      "title": "Example: Jupiter announces governance vote on fee changes",
+      "summary_short": "Example summary: the Jupiter DAO opened a vote on swap fee settings.",
+      "lang": "en",
+      "coins": [
+        "JUP"
+      ],
+      "importance_score": 82,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T18:15:00Z",
+      "ingested_at": "2026-12-07T18:16:00Z"
+    },
+    {
+      "id": 9005,
+      "source_id": 101,
+      "url": "https://example.com/angler-fixtures/jup-2",
+      "title": "Example: Jupiter aggregator volume reaches a new high",
+      "summary_short": "Example summary: aggregated swap volume on Jupiter hit a new daily high.",
+      "lang": "en",
+      "coins": [
+        "JUP",
+        "SOL"
+      ],
+      "importance_score": 69,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T15:15:00Z",
+      "ingested_at": "2026-12-07T15:16:00Z"
+    },
+    {
+      "id": 9006,
+      "source_id": 102,
+      "url": "https://example.com/angler-fixtures/jup-3",
+      "title": "Example: Solana DEX aggregators compared",
+      "summary_short": "Example summary: an overview of Solana DEX aggregators.",
+      "lang": "en",
+      "coins": [
+        "JUP"
+      ],
+      "importance_score": 33,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T12:15:00Z",
+      "ingested_at": "2026-12-07T12:16:00Z"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+/** The fields we use from the Angler `NewsItem` schema. `url` is optional there; see `toNewsItem`. */
+const apiNewsItemSchema = z.object({
+  id: z.number().int(),
+  url: z.url().optional(),
+  title: z.string(),
+  summary_short: z.string().optional(),
+  coins: z.array(z.string()).default([]),
+  importance_score: z.number().int().min(0).max(100),
+  published_at: z.iso.datetime(),
+});
+
+/** Response of `GET /v1/news`. */
+export const apiNewsPageSchema = z.object({
+  items: z.array(apiNewsItemSchema),
+});
+export type ApiNewsPage = z.infer<typeof apiNewsPageSchema>;
+
+/** A news item that can back a claim: it always has a URL a reader can open. */
+export type NewsItem = {
+  id: number;
+  url: string;
+  title: string;
+  summary?: string | undefined;
+  coins: string[];
+  importanceScore: number;
+  publishedAt: string;
+};
+
+export function toNewsItems(page: ApiNewsPage): NewsItem[] {
+  return page.items.flatMap((item) =>
+    item.url === undefined
+      ? []
+      : [
+          {
+            id: item.id,
+            url: item.url,
+            title: item.title,
+            summary: item.summary_short,
+            coins: item.coins,
+            importanceScore: item.importance_score,
+            publishedAt: item.published_at,
+          },
+        ],
+  );
+}
+
+export interface NewsSource {
+  newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]>;
+}

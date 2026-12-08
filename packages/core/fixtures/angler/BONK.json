@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": 9001,
+      "source_id": 100,
+      "url": "https://example.com/angler-fixtures/bonk-1",
+      "title": "Example: BONK volume climbs as Solana memecoins rally",
+      "summary_short": "Example summary: trading volume in BONK rose alongside other Solana memecoins.",
+      "lang": "en",
+      "coins": [
+        "BONK",
+        "SOL"
+      ],
+      "importance_score": 71,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T18:15:00Z",
+      "ingested_at": "2026-12-07T18:16:00Z"
+    },
+    {
+      "id": 9002,
+      "source_id": 101,
+      "url": "https://example.com/angler-fixtures/bonk-2",
+      "title": "Example: Exchange lists BONK perpetual contract",
+      "summary_short": "Example summary: a venue added a BONK perpetual market.",
+      "lang": "en",
+      "coins": [
+        "BONK"
+      ],
+      "importance_score": 64,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T15:15:00Z",
+      "ingested_at": "2026-12-07T15:16:00Z"
+    },
+    {
+      "id": 9003,
+      "source_id": 102,
+      "url": "https://example.com/angler-fixtures/bonk-3",
+      "title": "Example: Solana memecoin weekly recap",
+      "summary_short": "Example summary: a weekly recap of Solana memecoin activity.",
+      "lang": "en",
+      "coins": [
+        "BONK",
+        "WIF",
+        "SOL"
+      ],
+      "importance_score": 38,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T12:15:00Z",
+      "ingested_at": "2026-12-07T12:16:00Z"
+    }
+  ]
+}

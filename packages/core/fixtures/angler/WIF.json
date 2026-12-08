@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "id": 9007,
+      "source_id": 100,
+      "url": "https://example.com/angler-fixtures/wif-1",
+      "title": "Example: dogwifhat trading picks up on Solana",
+      "summary_short": "Example summary: WIF saw rising trading activity on Solana DEXs.",
+      "lang": "en",
+      "coins": [
+        "WIF",
+        "SOL"
+      ],
+      "importance_score": 67,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T18:15:00Z",
+      "ingested_at": "2026-12-07T18:16:00Z"
+    },
+    {
+      "id": 9008,
+      "source_id": 101,
+      "url": "https://example.com/angler-fixtures/wif-2",
+      "title": "Example: Large WIF wallet moves tokens to an exchange",
+      "summary_short": "Example summary: a large holder transferred WIF to an exchange address.",
+      "lang": "en",
+      "coins": [
+        "WIF"
+      ],
+      "importance_score": 74,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T15:15:00Z",
+      "ingested_at": "2026-12-07T15:16:00Z"
+    },
+    {
+      "id": 9009,
+      "source_id": 102,
+      "url": "https://example.com/angler-fixtures/wif-3",
+      "title": "Example: Solana memecoin weekly recap",
+      "summary_short": "Example summary: a weekly recap of Solana memecoin activity.",
+      "lang": "en",
+      "coins": [
+        "BONK",
+        "WIF",
+        "SOL"
+      ],
+      "importance_score": 38,
+      "is_unique": true,
+      "late": false,
+      "published_at": "2026-12-07T12:15:00Z",
+      "ingested_at": "2026-12-07T12:16:00Z"
+    }
+  ]
+}
