@@ -25,7 +25,8 @@
       "symbol": "PUMP",
       "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
       "coingeckoId": "pump-fun",
-      "silent": true
+      "silent": true,
+      "gradesRecordedAt": "2026-12-08T13:19:14.332Z"
     }
   ]
 }
