@@ -5,6 +5,7 @@ import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { NoteModel } from '../note/provider.ts';
+import { groundedDraft } from '../note/testing.ts';
 import { tempDir } from '../testing.ts';
 import { recordDrafts } from './drafts.ts';
 import { NothingRecordedError } from './run.ts';
@@ -17,19 +18,23 @@ async function staged() {
   return loadConfig({ MOVERS_FIXTURES_DIR: staging });
 }
 
-const NEW_DRAFT = {
-  headline: 'The token moved',
-  sentences: [{ text: 'Nothing explains it.', evidence: ['e1'] }],
-};
-
 describe('recordDrafts', () => {
   it('writes every draft again on the recorded evidence and leaves the rest of the set alone', async () => {
     const config = await staged();
     const before = await loadNoteFixtures(llmFixturesDir(config));
-    const model: NoteModel = { draft: async () => NEW_DRAFT };
+    let calls = 0;
+    const model: NoteModel = {
+      draft: async (move, evidence) => {
+        calls++;
+        return groundedDraft(move, evidence);
+      },
+    };
     await recordDrafts(config, { model, warn: () => {} });
     const after = await loadNoteFixtures(llmFixturesDir(config));
-    expect(after.map(({ draft }) => draft)).toEqual(before.map(() => NEW_DRAFT));
+    expect(calls).toBe(before.length);
+    expect(after.map(({ draft }) => draft)).toEqual(
+      after.map(({ move, evidence }) => groundedDraft(move, evidence)),
+    );
     expect(after.map(({ evidence, move }) => [move, evidence])).toEqual(
       before.map(({ evidence, move }) => [move, evidence]),
     );
@@ -40,7 +45,8 @@ describe('recordDrafts', () => {
     const before = JSON.stringify(await loadNoteFixtures(llmFixturesDir(config)));
     let calls = 0;
     const model: NoteModel = {
-      draft: async () => (++calls === 1 ? NEW_DRAFT : { headline: 'Up 23%', sentences: [] }),
+      draft: async (move, evidence) =>
+        ++calls === 1 ? groundedDraft(move, evidence) : { headline: 'Up 23%', sentences: [] },
     };
     await expect(recordDrafts(config, { model, warn: () => {} })).rejects.toBeInstanceOf(
       NothingRecordedError,

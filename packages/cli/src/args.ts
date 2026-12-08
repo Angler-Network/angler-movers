@@ -1,4 +1,5 @@
 import { parseArgs } from 'node:util';
+import { type Move, moveSchema } from '@angler-movers/core';
 import type { ChannelName } from './adapters/index.ts';
 
 export class UsageError extends Error {
@@ -7,7 +8,8 @@ export class UsageError extends Error {
 
 export const USAGE = `Usage: movers <command>
 
-  explain <symbol|mint>            explain the current move of a Solana token
+  explain <symbol|mint> [--window <1h|6h|24h>]
+                                   explain the current move of a Solana token, in one window
   watch [--once]                   explain every new move, every WATCH_INTERVAL_SEC
   grade                            grade the notes whose hour is over against the pool price
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
@@ -21,7 +23,7 @@ export const USAGE = `Usage: movers <command>
   help                             show this text`;
 
 export type Command =
-  | { name: 'explain'; query: string }
+  | { name: 'explain'; query: string; window?: Move['window'] }
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
   | { name: 'whoknew-buyers' }
@@ -59,8 +61,13 @@ export function parseCommand(argv: string[]): Command {
   const [name, ...args] = positionals;
   if (!name || name === 'help' || values.help) return { name: 'help' };
   switch (name) {
-    case 'explain':
-      return { name, query: only(args, 'symbol or mint') };
+    case 'explain': {
+      const query = only(args, 'symbol or mint');
+      if (values.window === undefined) return { name, query };
+      const window = moveSchema.shape.window.safeParse(values.window);
+      if (!window.success) throw new UsageError('--window must be one of: 1h, 6h, 24h.');
+      return { name, query, window: window.data };
+    }
     case 'follow':
       return { name, wallet: only(args, 'wallet address') };
     case 'watch':
@@ -91,6 +98,7 @@ function parse(argv: string[]) {
     allowPositionals: true,
     options: {
       to: { type: 'string' },
+      window: { type: 'string' },
       once: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },

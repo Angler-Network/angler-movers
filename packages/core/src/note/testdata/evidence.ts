@@ -32,7 +32,7 @@ export const EVIDENCE: Evidence[] = [
   item(
     'e1',
     'price_change',
-    'Price change over the window',
+    'Price change of the top pool over the window',
     23.4,
     'pct',
     'coingecko',

@@ -7,7 +7,7 @@ const FETCHED_AT = '2026-12-08T10:00:00.000Z';
 export const CHANGE: Evidence = {
   id: 'e1',
   kind: 'price_change',
-  label: 'Price change over the window',
+  label: 'Price change of the top pool over the window',
   value: 23.4,
   unit: 'pct',
   source: { provider: 'coingecko', url: PAGE, endpoint: '/coins/markets', fetchedAt: FETCHED_AT },

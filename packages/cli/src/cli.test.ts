@@ -18,6 +18,7 @@ if (!recorded || !manifest.wallet || !recordedEvent)
 describe('parseCommand', () => {
   it.each([
     [['explain'], 'explain without a token'],
+    [['explain', 'ABC', '--window', '2h'], 'explain in a window that does not exist'],
     [['follow'], 'follow without a wallet'],
     [['post', 'abc'], 'post without a channel'],
     [['post', 'abc', '--to', 'slack'], 'post to an unknown channel'],
@@ -27,6 +28,15 @@ describe('parseCommand', () => {
     [['notes', '--bogus'], 'an unknown flag'],
   ])('refuses a bad line with a usage error: %j (%s)', (argv) => {
     expect(() => parseCommand(argv)).toThrow(UsageError);
+  });
+
+  it('reads the window of an explain', () => {
+    expect(parseCommand(['explain', 'ABC', '--window', '6h'])).toEqual({
+      name: 'explain',
+      query: 'ABC',
+      window: '6h',
+    });
+    expect(parseCommand(['explain', 'ABC'])).toEqual({ name: 'explain', query: 'ABC' });
   });
 });
 
