@@ -60,8 +60,8 @@ describe('note store', () => {
     await writeFile(join(dataDir, 'notes', 'broken.json'), '{');
     expect((await store.list()).map((n) => n.id)).toEqual(['good']);
     expect(warnings).toEqual([
-      'store: skipped bad.json: not a valid note',
-      'store: skipped broken.json: not a valid note',
+      'store: skipped bad.json: not valid',
+      'store: skipped broken.json: not valid',
     ]);
   });
 

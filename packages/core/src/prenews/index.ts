@@ -10,10 +10,19 @@ export {
   type BufferState,
   emptyBuffer,
   type PoolBuffer,
+  poolBufferSchema,
   readBuffer,
   writeBuffer,
 } from './buffer-file.ts';
-export { type ExplorerPaths, type FlowEvidenceContext, poolFlowItems } from './evidence.ts';
+export {
+  type ExplorerPaths,
+  type FlowEvidenceContext,
+  type KeyedDraft,
+  poolFlow,
+  poolFlowItems,
+  type SeriesFlow,
+  type SeriesName,
+} from './evidence.ts';
 export { type PollDeps, pollOnce } from './poll.ts';
 export { runTradePoller } from './poller.ts';
 export { type PoolRef, resolveScope } from './scope.ts';

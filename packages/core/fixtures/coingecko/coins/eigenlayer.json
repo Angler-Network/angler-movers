@@ -1,0 +1,31 @@
+{
+  "id": "eigenlayer",
+  "symbol": "eigen",
+  "name": "EigenCloud (prev. EigenLayer)",
+  "market_cap_rank": 281,
+  "asset_platform_id": "ethereum",
+  "categories": [
+    "Artificial Intelligence (AI)",
+    "Infrastructure",
+    "Ethereum Ecosystem",
+    "Base Ecosystem",
+    "Data Availability",
+    "Restaking",
+    "Polychain Capital Portfolio",
+    "AI Framework",
+    "Made in USA",
+    "x402 Ecosystem"
+  ],
+  "platforms": {
+    "ethereum": "0xec53bf9167f50cdeb3ae105f56099aaab9061f83",
+    "base": "0x2081ab0d9ec9e4303234ab26d86b20b3367946ee"
+  },
+  "links": {
+    "homepage": [
+      "https://www.eigencloud.xyz/",
+      "https://www.eigenlayer.xyz/",
+      "https://eigenfoundation.org/"
+    ],
+    "twitter_screen_name": "eigenlayer"
+  }
+}

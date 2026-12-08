@@ -1,1 +1,1 @@
-export { type Detection, detectMoves, scanMoves } from './detect.ts';
+export { type Detection, detectMoves, followedList, scanMoves } from './detect.ts';

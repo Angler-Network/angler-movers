@@ -1,0 +1,784 @@
+{
+  "data": [
+    {
+      "id": "solana_Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+      "attributes": {
+        "address": "Bzc9NZfMqkXR6fz1DBph7BDf9BroyEf6pnzESP7v5iiw",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2024-10-18T06:09:47Z",
+        "base_token_price_usd": 0.05988104039,
+        "fdv_usd": 59875858.125759,
+        "market_cap_usd": 59875858.1389532,
+        "reserve_in_usd": 3700408.4256,
+        "price_change_percentage": {
+          "h1": -0.3,
+          "h6": -0.5,
+          "h24": -2.54
+        },
+        "volume_usd": {
+          "h1": 89013.1173589586,
+          "h6": 306153.700448114,
+          "h24": 543367.366189351
+        },
+        "transactions": {
+          "h1": {
+            "buys": 95,
+            "sells": 31
+          },
+          "h24": {
+            "buys": 754,
+            "sells": 726
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_Tuy6gMupGQN7wCZ8rVP1EuLRYB132VSo9Smy4AJvQgn",
+      "attributes": {
+        "address": "Tuy6gMupGQN7wCZ8rVP1EuLRYB132VSo9Smy4AJvQgn",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2025-06-03T19:41:28Z",
+        "base_token_price_usd": 0.05967908504,
+        "fdv_usd": 59673920.2535112,
+        "market_cap_usd": 59673920.2666609,
+        "reserve_in_usd": 425860.4048,
+        "price_change_percentage": {
+          "h1": -0.96,
+          "h6": -0.45,
+          "h24": -2.58
+        },
+        "volume_usd": {
+          "h1": 9327.0959253015,
+          "h6": 29539.3803278756,
+          "h24": 82813.0109120214
+        },
+        "transactions": {
+          "h1": {
+            "buys": 50,
+            "sells": 40
+          },
+          "h24": {
+            "buys": 812,
+            "sells": 936
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_C9U2Ksk6KKWvLEeo5yUQ7Xu46X7NzeBJtd9PBfuXaUSM",
+      "attributes": {
+        "address": "C9U2Ksk6KKWvLEeo5yUQ7Xu46X7NzeBJtd9PBfuXaUSM",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2026-05-01T00:01:49Z",
+        "base_token_price_usd": 0.05945616978,
+        "fdv_usd": 59451024.2851898,
+        "market_cap_usd": 59451024.2982903,
+        "reserve_in_usd": 100397.3588,
+        "price_change_percentage": {
+          "h1": -1.11,
+          "h6": -0.84,
+          "h24": -2.99
+        },
+        "volume_usd": {
+          "h1": 296.7185583296,
+          "h6": 1033.8692650293,
+          "h24": 5362.2814789636
+        },
+        "transactions": {
+          "h1": {
+            "buys": 47,
+            "sells": 46
+          },
+          "h24": {
+            "buys": 1034,
+            "sells": 1119
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_56jyDYmrQo5mFZUEbuUDNYiWGFGPsyr3gQhoTcyzQ96g",
+      "attributes": {
+        "address": "56jyDYmrQo5mFZUEbuUDNYiWGFGPsyr3gQhoTcyzQ96g",
+        "name": "Fartcoin / Buttcoin",
+        "pool_created_at": "2026-07-21T17:16:34Z",
+        "base_token_price_usd": 0.0598809247,
+        "fdv_usd": 59875742.4457711,
+        "market_cap_usd": 59875742.4589653,
+        "reserve_in_usd": 34030.6274,
+        "price_change_percentage": {
+          "h1": -0.5,
+          "h6": -0.52,
+          "h24": -2.17
+        },
+        "volume_usd": {
+          "h1": 269.2722748453,
+          "h6": 3739.4141491126,
+          "h24": 12400.024728905
+        },
+        "transactions": {
+          "h1": {
+            "buys": 2,
+            "sells": 34
+          },
+          "h24": {
+            "buys": 297,
+            "sells": 317
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_6wJ7W3oHj7ex6MVFp2o26NSof3aey7U8Brs8E371WCXA",
+      "attributes": {
+        "address": "6wJ7W3oHj7ex6MVFp2o26NSof3aey7U8Brs8E371WCXA",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2024-10-28T17:17:21Z",
+        "base_token_price_usd": 0.05974708914,
+        "fdv_usd": 59741918.4682559,
+        "market_cap_usd": 59741918.4814205,
+        "reserve_in_usd": 53380.0539,
+        "price_change_percentage": {
+          "h1": -1.04,
+          "h6": -0.75,
+          "h24": -2.8
+        },
+        "volume_usd": {
+          "h1": 153.3576366745,
+          "h6": 2239.9456511264,
+          "h24": 7447.302415247
+        },
+        "transactions": {
+          "h1": {
+            "buys": 2,
+            "sells": 4
+          },
+          "h24": {
+            "buys": 183,
+            "sells": 169
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_5VDJrH51a9LJPfCRDyonYTBeVRkE6RPHyUoTgPnvbPaH",
+      "attributes": {
+        "address": "5VDJrH51a9LJPfCRDyonYTBeVRkE6RPHyUoTgPnvbPaH",
+        "name": "farter / Fartcoin",
+        "pool_created_at": "2026-12-08T01:04:01Z",
+        "base_token_price_usd": 0.000004070778144,
+        "fdv_usd": 60069805.7869556,
+        "market_cap_usd": 60069805.8001925,
+        "reserve_in_usd": 3276.7827,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.22,
+          "h24": -0.8
+        },
+        "volume_usd": {
+          "h1": 167.3895580297,
+          "h6": 955.0503013639,
+          "h24": 11458.8463473777
+        },
+        "transactions": {
+          "h1": {
+            "buys": 2,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 126,
+            "sells": 154
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_4oS7DCH17Ud7JRcb3GvNGKqb3kTecZgP2GAhvquFeVLY"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_7wkFP7EHYTgeUG5ouX64ftTsMuXpR1gFCJK6knyp22Rd",
+      "attributes": {
+        "address": "7wkFP7EHYTgeUG5ouX64ftTsMuXpR1gFCJK6knyp22Rd",
+        "name": "Fartcoin / USDC",
+        "pool_created_at": "2024-12-19T02:54:00Z",
+        "base_token_price_usd": 0.05976491513,
+        "fdv_usd": 59759742.9155473,
+        "market_cap_usd": 59759742.9287159,
+        "reserve_in_usd": 16546.7782,
+        "price_change_percentage": {
+          "h1": -0.99,
+          "h6": -0.39,
+          "h24": -2.55
+        },
+        "volume_usd": {
+          "h1": 33.9672181647,
+          "h6": 329.5624632939,
+          "h24": 1747.3975370687
+        },
+        "transactions": {
+          "h1": {
+            "buys": 4,
+            "sells": 8
+          },
+          "h24": {
+            "buys": 291,
+            "sells": 289
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_7RLNLxVdVevhdh46ARajyaUkBkVLUx6yen7zWeBxLmPx",
+      "attributes": {
+        "address": "7RLNLxVdVevhdh46ARajyaUkBkVLUx6yen7zWeBxLmPx",
+        "name": "Fartcoin / STINK",
+        "pool_created_at": "2026-09-07T03:51:54Z",
+        "base_token_price_usd": 0.06037034374,
+        "fdv_usd": 60365119.1301478,
+        "market_cap_usd": 60365119.1434498,
+        "reserve_in_usd": 10639.5097,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": 0,
+          "h24": -5.12
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 1.4773019812,
+          "h24": 1660.1944016104
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 7,
+            "sells": 11
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_FwzRabYpaNEbQBCTXsRZyExP9cjiw2zLasQTs5SnMind",
+      "attributes": {
+        "address": "FwzRabYpaNEbQBCTXsRZyExP9cjiw2zLasQTs5SnMind",
+        "name": "Fartcoin / USELESS",
+        "pool_created_at": "2025-06-18T10:15:27Z",
+        "base_token_price_usd": 0.05968881613,
+        "fdv_usd": 59683650.5013569,
+        "market_cap_usd": 59683650.5145087,
+        "reserve_in_usd": 17855.6118,
+        "price_change_percentage": {
+          "h1": -1.12,
+          "h6": -0.14,
+          "h24": -2.48
+        },
+        "volume_usd": {
+          "h1": 42.0072617027,
+          "h6": 320.3102406048,
+          "h24": 919.8540632159
+        },
+        "transactions": {
+          "h1": {
+            "buys": 18,
+            "sells": 9
+          },
+          "h24": {
+            "buys": 200,
+            "sells": 368
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_CDsYRLCJU7MCvgmvTfKzedcgqnJCq2DtqcZc5tamCWgN",
+      "attributes": {
+        "address": "CDsYRLCJU7MCvgmvTfKzedcgqnJCq2DtqcZc5tamCWgN",
+        "name": "FSTR / Fartcoin",
+        "pool_created_at": "2025-08-09T14:18:51Z",
+        "base_token_price_usd": 0.00006734805851,
+        "fdv_usd": 59704517.6926448,
+        "market_cap_usd": 59704517.7058012,
+        "reserve_in_usd": 11379.9742,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -1.34,
+          "h24": -6.49
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 77.9907031274,
+          "h24": 171.6621814741
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 26,
+            "sells": 22
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_FSTRgYfDaudjDwFg5A9LQpDMq5vxqhskHq4rkjUMwERE"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_J5jzvT22u1Mt6de4gkBhEsTSTjBfYS7A6aF5jzu9ihkC",
+      "attributes": {
+        "address": "J5jzvT22u1Mt6de4gkBhEsTSTjBfYS7A6aF5jzu9ihkC",
+        "name": "Fartcoin / USDC",
+        "pool_created_at": "2026-05-01T00:00:07Z",
+        "base_token_price_usd": 0.05985032783,
+        "fdv_usd": 59845148.2237055,
+        "market_cap_usd": 59845148.2368929,
+        "reserve_in_usd": 9695.0723,
+        "price_change_percentage": {
+          "h1": -0.53,
+          "h6": -0.15,
+          "h24": -2.2
+        },
+        "volume_usd": {
+          "h1": 11.0434918976,
+          "h6": 67.3242857378,
+          "h24": 190.3431836261
+        },
+        "transactions": {
+          "h1": {
+            "buys": 37,
+            "sells": 54
+          },
+          "h24": {
+            "buys": 1085,
+            "sells": 800
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_6sbt9LnjtEZac17fQkNCjBcq6F5ZGnzq22W4ir1RLkDi",
+      "attributes": {
+        "address": "6sbt9LnjtEZac17fQkNCjBcq6F5ZGnzq22W4ir1RLkDi",
+        "name": "Fartcoin / JitoSOL",
+        "pool_created_at": "2025-04-08T03:54:25Z",
+        "base_token_price_usd": 0.05968726222,
+        "fdv_usd": 59682096.7258364,
+        "market_cap_usd": 59682096.7389879,
+        "reserve_in_usd": 9995.5382,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.18,
+          "h24": -2.26
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 51.5153456468,
+          "h24": 181.1025424667
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 47,
+            "sells": 56
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_4wRT4yYS3k5yysMuABGvNp3Kg5R43c3dxLPv8fvEn29N",
+      "attributes": {
+        "address": "4wRT4yYS3k5yysMuABGvNp3Kg5R43c3dxLPv8fvEn29N",
+        "name": "PYUSD / Fartcoin",
+        "pool_created_at": "2024-12-19T08:11:23Z",
+        "base_token_price_usd": 0.999521583,
+        "fdv_usd": 59441699.639554,
+        "market_cap_usd": 59441699.6526525,
+        "reserve_in_usd": 8659.8332,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.76,
+          "h24": -4.19
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 19.8207504794,
+          "h24": 205.7530753219
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 37,
+            "sells": 73
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_FdjBRWXzieV1Qtn8FLDWWk2HK1HSQWYduo8y4F1e8GWu",
+      "attributes": {
+        "address": "FdjBRWXzieV1Qtn8FLDWWk2HK1HSQWYduo8y4F1e8GWu",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2024-10-18T12:38:25Z",
+        "base_token_price_usd": 0.05974373822,
+        "fdv_usd": 59738567.8382534,
+        "market_cap_usd": 59738567.8514173,
+        "reserve_in_usd": 4915.1089,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.18,
+          "h24": -2.13
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 75.6432742701,
+          "h24": 284.0276517643
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 57,
+            "sells": 94
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_BdrMFJ9QsyP9ESjXbsntqDK73tCFH5tn3sc2u46QYskU",
+      "attributes": {
+        "address": "BdrMFJ9QsyP9ESjXbsntqDK73tCFH5tn3sc2u46QYskU",
+        "name": "mSOL / Fartcoin",
+        "pool_created_at": "2024-12-19T06:44:47Z",
+        "base_token_price_usd": 85.8494488889,
+        "fdv_usd": 59904036.3351971,
+        "market_cap_usd": 59904036.3483975,
+        "reserve_in_usd": 8374.8056,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": 0.3,
+          "h24": -1.95
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 44.9500771325,
+          "h24": 149.9595016237
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 43,
+            "sells": 57
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_mSoLzYCxHdYgdzU16g5QSh3i5K3z3KZK7ytfqcJm7So"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_AmmpSnW5xVeKHTAU9fMjyKEMPgrzmUj3ah5vgvHhAB5J",
+      "attributes": {
+        "address": "AmmpSnW5xVeKHTAU9fMjyKEMPgrzmUj3ah5vgvHhAB5J",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2025-03-20T17:00:51Z",
+        "base_token_price_usd": 0.05979943752,
+        "fdv_usd": 59794262.317888,
+        "market_cap_usd": 59794262.3310642,
+        "reserve_in_usd": 4228.6046,
+        "price_change_percentage": {
+          "h1": -0.92,
+          "h6": -0.8,
+          "h24": -2.1
+        },
+        "volume_usd": {
+          "h1": 8.810001158,
+          "h6": 42.6103274876,
+          "h24": 182.8272863781
+        },
+        "transactions": {
+          "h1": {
+            "buys": 4,
+            "sells": 4
+          },
+          "h24": {
+            "buys": 99,
+            "sells": 127
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_YxyQcW66neHiMYLfThmVs776SHFczwFMjJh1Noi4BQv",
+      "attributes": {
+        "address": "YxyQcW66neHiMYLfThmVs776SHFczwFMjJh1Noi4BQv",
+        "name": "Fartcoin / FSTR",
+        "pool_created_at": "2025-02-05T04:28:00Z",
+        "base_token_price_usd": 0.05963215133,
+        "fdv_usd": 59626990.6052791,
+        "market_cap_usd": 59626990.6184185,
+        "reserve_in_usd": 7509.0115,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.89,
+          "h24": -6.29
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 36.5116259432,
+          "h24": 56.8497533979
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 7,
+            "sells": 15
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_jNyK1NpdRC5KmeQPPYy5FhW4avFJKfxtuRCHw4jZbZ4",
+      "attributes": {
+        "address": "jNyK1NpdRC5KmeQPPYy5FhW4avFJKfxtuRCHw4jZbZ4",
+        "name": "LBR / Fartcoin",
+        "pool_created_at": "2025-11-30T10:21:13Z",
+        "base_token_price_usd": 0.07824492938,
+        "fdv_usd": 60185392.9786568,
+        "market_cap_usd": 60185392.9919192,
+        "reserve_in_usd": 7935.6606,
+        "price_change_percentage": {
+          "h1": 0.03,
+          "h6": 0.77,
+          "h24": -2.14
+        },
+        "volume_usd": {
+          "h1": 5.5521247921,
+          "h6": 21.0626035885,
+          "h24": 51.1432061549
+        },
+        "transactions": {
+          "h1": {
+            "buys": 10,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 51,
+            "sells": 84
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_5AYico85btxsizXgoYVKeWSubCEKKhKRiP4Ugmxcu1jm"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_ErA8VMGF57NomHij8Gyzpjj3RcZW2vB9JKcbn3uzhgEq",
+      "attributes": {
+        "address": "ErA8VMGF57NomHij8Gyzpjj3RcZW2vB9JKcbn3uzhgEq",
+        "name": "GAS / Fartcoin",
+        "pool_created_at": "2026-10-11T15:34:25Z",
+        "base_token_price_usd": 0.01348462706,
+        "fdv_usd": 59778109.6434473,
+        "market_cap_usd": 59778109.65662,
+        "reserve_in_usd": 3918.9422,
+        "price_change_percentage": {
+          "h1": -0.61,
+          "h6": -0.43,
+          "h24": -3.14
+        },
+        "volume_usd": {
+          "h1": 0.7610809825,
+          "h6": 33.7424510213,
+          "h24": 90.4089223654
+        },
+        "transactions": {
+          "h1": {
+            "buys": 2,
+            "sells": 1
+          },
+          "h24": {
+            "buys": 58,
+            "sells": 72
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_EbzFkGNV1wv2YU9ax3EwBHC3Bz67GmqnA647QcEhDUSD"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_4tzcBaHpoH1wceywe7vzcYkgBesSi2WjygQr7oHSbCBt",
+      "attributes": {
+        "address": "4tzcBaHpoH1wceywe7vzcYkgBesSi2WjygQr7oHSbCBt",
+        "name": "Fartcoin / SOL",
+        "pool_created_at": "2024-12-09T22:42:03Z",
+        "base_token_price_usd": 0.05991177347,
+        "fdv_usd": 59906588.5460366,
+        "market_cap_usd": 59906588.5592376,
+        "reserve_in_usd": 2882.7917,
+        "price_change_percentage": {
+          "h1": 0,
+          "h6": -0.7,
+          "h24": -4.5
+        },
+        "volume_usd": {
+          "h1": 0,
+          "h6": 31.6288810235,
+          "h24": 95.8653792825
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 0
+          },
+          "h24": {
+            "buys": 3,
+            "sells": 10
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump"
+          }
+        }
+      }
+    }
+  ]
+}

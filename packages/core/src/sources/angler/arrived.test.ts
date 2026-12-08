@@ -1,8 +1,9 @@
 import { createServer, type Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SchemaError } from '../../http.ts';
-import { fromEnrichedMessage } from './arrived.ts';
+import { fromApiItem, fromEnrichedMessage } from './arrived.ts';
 import { fetchNewsItem } from './feed.ts';
+import { apiNewsPageSchema } from './schema.ts';
 import { enrichedChannels, mintTicket } from './ticket.ts';
 
 const message = (item: Record<string, unknown>) => ({
@@ -60,6 +61,37 @@ describe('enriched channel message', () => {
     ['a bad publish time', message({ published_at: 'yesterday' })],
   ])('rejects %s', (_name, data) => {
     expect(fromEnrichedMessage(data)).toBeUndefined();
+  });
+});
+
+describe('items of a news page and of a fixture', () => {
+  const page = (entities?: unknown) =>
+    apiNewsPageSchema.parse({
+      items: [
+        {
+          id: 7,
+          url: 'https://example.com/7',
+          title: 'Quantum Inu rallies',
+          summary_short: 'QI rises',
+          coins: ['QI'],
+          importance_score: 10,
+          published_at: '2026-12-08T11:29:31Z',
+          ...(entities !== undefined && { entities }),
+        },
+      ],
+    }).items;
+
+  it('keeps the coin names and the summary, so the recorder applies the same name rule as the arrival', () => {
+    const [item] = page([{ type: 'coin', name: 'Quantum Inu', symbol: 'QI' }]);
+    expect(item && fromApiItem(item)).toMatchObject({
+      coinNames: { QI: 'Quantum Inu' },
+      summary: 'QI rises',
+    });
+  });
+
+  it('gives no names to a page recorded before entities were kept: the symbol alone matches', () => {
+    const [item] = page();
+    expect(item && fromApiItem(item)?.coinNames).toBeUndefined();
   });
 });
 

@@ -1,0 +1,23 @@
+{
+  "id": "bulla-3",
+  "symbol": "bulla",
+  "name": "BULLA",
+  "market_cap_rank": 1905,
+  "asset_platform_id": "binance-smart-chain",
+  "categories": [
+    "BNB Chain Ecosystem",
+    "Meme",
+    "Parody Meme",
+    "Celebrity-Themed",
+    "Binance Alpha Spotlight"
+  ],
+  "platforms": {
+    "binance-smart-chain": "0x595e21b20e78674f8a64c1566a20b2b316bc3511"
+  },
+  "links": {
+    "homepage": [
+      "https://bullamascot.io/"
+    ],
+    "twitter_screen_name": "BULLAMASCOT"
+  }
+}

@@ -11,9 +11,11 @@ import {
   type Transport,
 } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
+import { analyzeFlow } from './analyze.ts';
 import { type BufferState, emptyBuffer } from './buffer-file.ts';
 import { pollOnce } from './poll.ts';
 import { resolveScope } from './scope.ts';
+import type { Series } from './series.ts';
 import { SEC, T, trade } from './testing.ts';
 import { toTrades } from './trade.ts';
 
@@ -180,6 +182,24 @@ describe('pollOnce', () => {
     const state = await pollOnce(emptyBuffer(), scope, depsOf(source, 0, demo));
     const series = state.pools[POOL]?.all;
     expect(series).toMatchObject({ from: t.at, to: t.at });
+  });
+
+  it('in demo mode a recorded page keeps its older trades, and still covers no window', async () => {
+    const trades = [trade(900), trade(500), trade(10)];
+    const { source } = fakeSource({ [route]: trades.map((t) => raw(t)) }, demo);
+    const state = await pollOnce(emptyBuffer(), scope, depsOf(source, 0, demo));
+    const series = state.pools[POOL]?.all;
+    expect(series?.trades).toHaveLength(3);
+    expect(series).toMatchObject({ from: trades[2]?.at, to: trades[2]?.at });
+    const full = Array.from({ length: 300 }, (_, i) => trade(1800 - i * 8));
+    const page = fakeSource({ [route]: full.map((t) => raw(t)) }, demo);
+    const second = await pollOnce(emptyBuffer(), scope, depsOf(page.source, 0, demo));
+    // A full page is complete from its oldest second on, so the oldest trade is cut.
+    expect(second.pools[POOL]?.all?.trades).toHaveLength(299);
+    const [analysis] = [
+      analyzeFlow(second.pools[POOL]?.all as Series, T, { windowSec: 600, topBuyers: 1 }),
+    ];
+    expect(analysis.coverage.windowCovered).toBe(false);
   });
 
   it('keeps the old series when a call fails, warns with the error name only, and the next poll closes the gap', async () => {

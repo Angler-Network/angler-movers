@@ -4,12 +4,13 @@ This page tells the person who runs the live instance how to start Angler Movers
 
 ## What runs
 
-One image has two commands. They share the same code and the same data folder.
+One image has three commands. They share the same code and the same data folder.
 
 | Process | Command | Job | Port |
 | --- | --- | --- | --- |
 | Web view | `next start` (the image default) | Shows the stored notes. Each figure links to its source. | 3000 (HTTP) |
 | Watcher | `movers watch` | Finds moves, writes notes, stores them, posts them to Telegram and Discord. | none |
+| Who knew watcher | `movers whoknew watch` | Listens for news about Solana tokens, keeps the trade buffer of the pools in scope, writes a Who knew note for each news event, stores it and posts it. | none |
 
 The MCP server (`movers mcp`) is a third command. It talks over stdio, so it opens no port. An MCP client starts it with `docker run -i --rm`. See [Run the MCP server](#run-the-mcp-server).
 
@@ -30,7 +31,7 @@ The image sets two variables that you must not override:
 
 An `.env` file made from `.env.example` has `MOVERS_DATA_DIR=data`. If you pass that file with `docker run --env-file`, set `-e MOVERS_DATA_DIR=/data` after it. `compose.yaml` does this for you.
 
-Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and the watcher the same variables.
+Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error.
 
 ## Memory
 
@@ -40,15 +41,17 @@ Measured on 8 December 2026 with Docker 29.7.2, in demo mode, on the image in th
 | --- | --- | --- | --- |
 | Web view | 208 MB | 235 MB | 132 MiB |
 | Watcher | n/a | 134 MB | 67 MiB |
+| Who knew watcher | not measured | not measured | not measured |
 
 Live mode adds the size of the API answers and the model reply. We did not measure live mode. Use these limits as a start and watch the real use:
 
 - Web view: 512 MB.
 - Watcher: 256 MB.
+- Who knew watcher: 256 MB to start. It keeps the trade buffer in memory while it polls: `PRENEWS_MAX_POOLS` pools, each with up to `PRENEWS_BUFFER_SPAN_SEC` seconds of trades.
 
 ## Data volume
 
-The notes, the list of seen moves (`detector-seen.json`) and the followed wallets (`followed-wallets.json`) are JSON files in `/data`. The web view and the watcher must mount the same volume. If they do not, the web view shows no new notes.
+The notes, the Who knew notes (`whoknew/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`) and the Who knew events that wait for their note (`whoknew-pending.json`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
 
 - Use a named volume (`-v movers-data:/data`). Docker gives it to the user `node`.
 - With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.
@@ -71,13 +74,13 @@ docker pull ghcr.io/angler-network/angler-movers:main
 
 ### With Docker Compose
 
-`compose.yaml` runs the web view and the watcher on one volume. It reads `.env` if the file exists.
+`compose.yaml` runs the web view, the watcher and the Who knew watcher on one volume. It reads `.env` if the file exists.
 
 ```sh
 cp .env.example .env      # then fill in the keys, or keep DEMO_MODE=true
 docker compose pull
 docker compose up -d
-docker compose logs -f watch
+docker compose logs -f watch whoknew
 ```
 
 The web view listens on port 3000 of the host. If that port is busy, set `WEB_PORT`, for example `WEB_PORT=8080 docker compose up -d`. To stop it, run `docker compose down`. The volume stays. Add `-v` to delete it.
@@ -94,9 +97,13 @@ docker run -d --name movers-web -p 3000:3000 \
 docker run -d --name movers-watch \
   --env-file .env -e MOVERS_DATA_DIR=/data \
   -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers watch
+
+docker run -d --name movers-whoknew \
+  --env-file .env -e MOVERS_DATA_DIR=/data \
+  -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers whoknew watch
 ```
 
-The watcher image has the web health check too. It reports `unhealthy` for the watcher because the watcher has no port. Ignore it, or add `--no-healthcheck` to the watcher command.
+The image has the web health check too. It reports `unhealthy` for a watcher because a watcher has no port. Ignore it, or add `--no-healthcheck` to the watcher command.
 
 ### Try it in demo mode
 
@@ -129,6 +136,16 @@ The live instance needs these settings:
 
 Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120, at most 300). This cache keeps the number of calls inside the plan. Do not set the value to 0 in a long-running process.
 
+## Who knew watcher
+
+`movers whoknew watch` writes the notes of the Who knew pages (`/who-knew`). Run one instance only: two would poll the same pools twice and write the same notes twice.
+
+- It needs `DEMO_MODE=false`, `ANGLER_API_KEY` and the Coingecko key. It does not need the language model: it writes each note from templates.
+- It polls the trades of the pools in scope (followed tokens first, then trending pools) every `PRENEWS_POLL_INTERVAL_SEC` seconds, two calls per pool. With the defaults (10 pools, 300 seconds) that is 240 calls an hour. Each news event then costs about 9 or 10 Coingecko calls with an empty buffer, and 4 to 6 when the pool is in the buffer. `WHOKNEW_MAX_PER_HOUR` (default 30) caps the analyses an hour.
+- A note is written `WHOKNEW_ANALYSIS_DELAY_SEC` seconds after the publication, so the price after it has candles. If the container stops during that wait, the event is kept in `whoknew-pending.json` and written at the next start.
+- It posts each note to the channels that are set up, like the watcher does. A post longer than the channel limit keeps the headline, the coverage and the limits, with a link to the full note when `NOTE_BASE_URL` is set.
+- The first minutes after a start have an empty buffer: a note for news that arrives then says so, and its window is partial.
+
 ## Language model
 
 The note writer calls any OpenAI-compatible chat completions endpoint. To use a gateway, set these variables:
@@ -150,7 +167,7 @@ Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` t
 | Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing notes. Required in live mode. |
 | Telegram bot token and chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Posts to Telegram. Both are needed. |
 | Discord webhook URL | `DISCORD_WEBHOOK_URL` | Posts to Discord. |
-| Angler API key | `ANGLER_API_KEY` | News in notes. Without it, live notes have no news. |
+| Angler API key | `ANGLER_API_KEY` | News in notes. Without it, live notes have no news, and the Who knew watcher does not start. |
 | Solana RPC URL | `SOLANA_RPC_URL` | Optional. The public node is enough for supply, authorities and wallet accounts. |
 | Tokens to follow | `FOLLOWED_TOKENS` | Optional. Comma-separated mints. |
 | A host name, TLS and a reverse proxy | none | The web view serves plain HTTP and has no login. |

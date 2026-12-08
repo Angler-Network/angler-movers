@@ -18,15 +18,17 @@ export interface RecentNews {
   dropped: number;
 }
 
-/** Items published since `from`, with the tags and the ingest time the list route carries. */
+/** Items published since `from` (and before `to`, when given), with the tags and the ingest time the list route carries. */
 export async function fetchRecentNews(
   { baseUrl, apiKey, timeoutMs }: ConnectOptions,
   from: Date,
   limit: number,
   signal?: AbortSignal,
+  to?: Date,
 ): Promise<RecentNews> {
   const url = routeUrl(baseUrl, NEWS_ENDPOINT);
   url.searchParams.set('from', from.toISOString());
+  if (to) url.searchParams.set('to', to.toISOString());
   url.searchParams.set('limit', String(limit));
   const page = await fetchJson(url.toString(), feedPageSchema, NEWS_ENDPOINT, timeoutMs, {
     headers: bearer(apiKey),

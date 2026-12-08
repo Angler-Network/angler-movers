@@ -1,0 +1,28 @@
+{
+  "coins": [
+    {
+      "id": "tradr-2x-long-sndk-daily-etf-rstock",
+      "symbol": "RSNXX",
+      "name": "Tradr 2X Long SNDK Daily ETF Tokenized Stock (Reality)",
+      "market_cap_rank": 1265
+    },
+    {
+      "id": "tradr-2x-long-sndk-etf-bstocks-tokenized-stock",
+      "symbol": "SNXXB",
+      "name": "Tradr 2X Long SNDK ETF (bStocks Tokenized ETF)",
+      "market_cap_rank": 1551
+    },
+    {
+      "id": "td-synnex-xstock",
+      "symbol": "SNXX",
+      "name": "TD Synnex xStock",
+      "market_cap_rank": null
+    },
+    {
+      "id": "sndk-2x-long-etf-xstock",
+      "symbol": "SNXXX",
+      "name": "SNDK 2x Long ETF xStock",
+      "market_cap_rank": null
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "coins": [
+    {
+      "id": "sophon",
+      "symbol": "SOPH",
+      "name": "Sophon",
+      "market_cap_rank": 1636
+    },
+    {
+      "id": "sophiaverse",
+      "symbol": "SOPH",
+      "name": "SophiaVerse",
+      "market_cap_rank": 5041
+    },
+    {
+      "id": "wrapped-soph",
+      "symbol": "WSOPH",
+      "name": "Wrapped SOPH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "sophon-bridged-usdc-sophon",
+      "symbol": "USDC",
+      "name": "Sophon Bridged USDC (Sophon)",
+      "market_cap_rank": null
+    }
+  ]
+}

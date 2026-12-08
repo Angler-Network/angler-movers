@@ -1,0 +1,28 @@
+{
+  "id": "io",
+  "symbol": "io",
+  "name": "io.net",
+  "market_cap_rank": 510,
+  "asset_platform_id": "solana",
+  "categories": [
+    "Artificial Intelligence (AI)",
+    "Internet of Things (IOT)",
+    "Binance Launchpool",
+    "Solana Ecosystem",
+    "DePIN",
+    "Animoca Brands Portfolio",
+    "Multicoin Capital Portfolio",
+    "Delphi Ventures Portfolio",
+    "OKX Ventures Portfolio",
+    "Made in USA"
+  ],
+  "platforms": {
+    "solana": "BZLbGTNCSFfoth2GYDtwr7e4imWzpR5jqcUuGEwr646K"
+  },
+  "links": {
+    "homepage": [
+      "https://io.net"
+    ],
+    "twitter_screen_name": "ionet"
+  }
+}

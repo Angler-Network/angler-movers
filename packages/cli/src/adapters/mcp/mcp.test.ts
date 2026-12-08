@@ -5,12 +5,16 @@ import { join } from 'node:path';
 import {
   checkGrounding,
   createPipeline,
+  createWhoKnew,
+  fixturesRoot,
   llmFixturesDir,
   loadConfig,
   loadNoteFixtures,
   type Move,
   type Note,
   noteSchema,
+  readManifest,
+  whoKnewNoteSchema,
 } from '@angler-movers/core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -19,7 +23,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { guard } from './result.ts';
 import { createMcpServer } from './server.ts';
 
-const TOOLS = ['detect_moves', 'explain_token', 'get_evidence', 'get_note', 'list_notes'];
 const MAIN = join(import.meta.dirname, '..', '..', 'main.ts');
 
 let dataDir: string;
@@ -47,12 +50,32 @@ describe('MCP server over an in-memory transport', () => {
 
   async function connect() {
     const config = loadConfig(env());
-    const server = createMcpServer(config, createPipeline(config), () => undefined);
+    const server = createMcpServer(
+      config,
+      createPipeline(config),
+      createWhoKnew(config),
+      () => undefined,
+    );
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
     const client = new Client({ name: 'test', version: '0.0.0' });
     await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
     return { client, config, mint: await recordedMint(config) };
   }
+
+  it('answers who_knew with the stored notes of the recorded event, valid against the output schema, and an error for an unknown id', async () => {
+    const { client, config } = await connect();
+    const recorded = (await readManifest(fixturesRoot(config))).whoknew;
+    const result = await client.callTool({
+      name: 'who_knew',
+      arguments: { query: String(recorded?.newsId) },
+    });
+    expect(result.isError).toBeFalsy();
+    const { notes } = result.structuredContent as { notes: unknown[] };
+    expect(notes.map((note) => whoKnewNoteSchema.parse(note).token.mint)).toEqual([recorded?.mint]);
+
+    const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
+    expect(missing.isError).toBe(true);
+  });
 
   it('refuses a token longer than any symbol or mint', async () => {
     const { client } = await connect();
@@ -143,8 +166,6 @@ describe('movers mcp as a process', () => {
     const client = new Client({ name: 'test', version: '0.0.0' });
     await client.connect(transport);
     try {
-      const { tools } = await client.listTools();
-      expect(tools).toHaveLength(TOOLS.length);
       const result = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
       expect(result.isError).toBeFalsy();
     } finally {

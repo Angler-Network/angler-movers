@@ -12,10 +12,19 @@ import {
   toPlainText,
 } from '@angler-movers/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { cleanEnv, FIXTURES, recordedTokens, repo, visibleText, withoutLinks } from './support.ts';
+import {
+  cleanEnv,
+  FIXTURES,
+  recordedTokens,
+  recordedWhoKnew,
+  repo,
+  visibleText,
+  withoutLinks,
+} from './support.ts';
 
 const web = join(repo, 'apps/web');
 const tokens = await recordedTokens();
+const event = await recordedWhoKnew();
 const ATTRIBUTION = 'Powered by CoinGecko API';
 
 type Visit = { symbol: string; headline: string } | undefined;
@@ -24,6 +33,16 @@ type Visit = { symbol: string; headline: string } | undefined;
 const expected: Record<string, (visit: Visit) => string[]> = {
   '/': () => ['Latest moves', ...tokens.map((token) => token.symbol), ATTRIBUTION],
   '/grades': () => ['Track record', 'Hit rate', 'Method'],
+  '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
+  '/who-knew/[id]': () => [
+    event.symbol,
+    'trades before the news came out',
+    'The news',
+    'Buyers before publication',
+    'does not show who owns the wallets or why they traded',
+    'Data behind the note',
+    ATTRIBUTION,
+  ],
   '/notes/[id]': (visit) => [
     visit?.symbol ?? '',
     visit?.headline ?? '',
@@ -142,14 +161,17 @@ describe('next start on the production build, with no key in the environment', (
     for (const route of found) {
       const check = expected[route];
       if (!check) throw new Error(`${route} has no expected content: add it to \`expected\``);
-      const visits = route.includes('[id]')
-        ? await Promise.all(
-            tokens.map(async ({ mint }) => ({
-              path: route.replace('[id]', mint),
-              note: await recordedNote(mint),
-            })),
-          )
-        : [{ path: route, note: undefined }];
+      const visits =
+        route === '/who-knew/[id]'
+          ? [{ path: `/who-knew/${event.newsId}-${event.mint}`, note: undefined }]
+          : route.includes('[id]')
+            ? await Promise.all(
+                tokens.map(async ({ mint }) => ({
+                  path: route.replace('[id]', mint),
+                  note: await recordedNote(mint),
+                })),
+              )
+            : [{ path: route, note: undefined }];
       for (const { path, note } of visits) {
         const { status, html } = await page(path);
         expect(status, path).toBe(200);
@@ -181,5 +203,6 @@ describe('next start on the production build, with no key in the environment', (
 
   it('answers 404 for a note that does not exist', async () => {
     expect((await page('/notes/no-such-note')).status).toBe(404);
+    expect((await page('/who-knew/no-such-note')).status).toBe(404);
   });
 });

@@ -29,8 +29,9 @@ const FRESH = { fresh: true } as const;
 
 /**
  * What a poll may claim to cover. Live: up to just before the call, less the index lag, because the
- * route can trail the chain. Demo: a recorded file has no fetch time, so it covers up to its newest
- * trade only and, with no lookback, no range at all: a recording never proves a window was complete.
+ * route can trail the chain. Demo: a recorded file has no fetch time, so it is read up to its newest
+ * trade and keeps every trade it holds, but `fetchInto` gives it no range at all: a recording never
+ * proves a window was complete.
  */
 function observation(trades: readonly Trade[], startedAt: number, deps: PollDeps) {
   const rules = seriesRules(deps.config);
@@ -38,7 +39,7 @@ function observation(trades: readonly Trade[], startedAt: number, deps: PollDeps
     return { at: startedAt - deps.config.prenews.indexLagSec * MS_PER_SEC, rules };
   }
   const newest = trades.reduce((max, trade) => Math.max(max, trade.at), -Infinity);
-  return { at: newest, rules: { ...rules, lookbackMs: 0 } };
+  return { at: newest, rules: { ...rules, spanMs: rules.lookbackMs } };
 }
 
 /** One call. A failure keeps the series as it was: the hole shows in the coverage of the next poll. A trade page nobody recorded (demo mode) is skipped without a warning. */
@@ -54,7 +55,8 @@ async function fetchInto(
     const trades = toTrades(response.data);
     if (deps.config.demoMode && trades.length === 0) return previous;
     const { at, rules } = observation(trades, startedAt, deps);
-    return observe(previous, { trades, at, endpoint: response.endpoint }, rules);
+    const series = observe(previous, { trades, at, endpoint: response.endpoint }, rules);
+    return deps.config.demoMode ? { ...series, from: series.to } : series;
   } catch (error) {
     if (!isMissing(error)) {
       deps.warn(`Trade buffer: ${call} failed (${error instanceof Error ? error.name : 'error'})`);

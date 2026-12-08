@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import { seriesSchema } from './series.ts';
 
-const poolBufferSchema = z.object({
+export const poolBufferSchema = z.object({
   mint: z.string(),
   /** Every trade the route returned. */
   all: seriesSchema.optional(),

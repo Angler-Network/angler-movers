@@ -1,0 +1,33 @@
+{
+  "id": "sophon",
+  "symbol": "soph",
+  "name": "Sophon",
+  "market_cap_rank": 1636,
+  "asset_platform_id": "ethereum",
+  "categories": [
+    "Smart Contract Platform",
+    "BNB Chain Ecosystem",
+    "Polygon Ecosystem",
+    "Arbitrum Ecosystem",
+    "Ethereum Ecosystem",
+    "Layer 2 (L2)",
+    "Base Ecosystem",
+    "Binance HODLer Airdrops",
+    "Binance Alpha Spotlight",
+    "Base Native"
+  ],
+  "platforms": {
+    "ethereum": "0x6b7774cb12ed7573a7586e7d0e62a2a563ddd3f0",
+    "polygon-pos": "0xeb971fd26783f32694dbb392dd7289de23109148",
+    "sophon": "0x000000000000000000000000000000000000800a",
+    "arbitrum-one": "0x31dba3c96481fde3cd81c2aaf51f2d8bf618c742",
+    "binance-smart-chain": "0x31dba3c96481fde3cd81c2aaf51f2d8bf618c742",
+    "base": "0x31dba3c96481fde3cd81c2aaf51f2d8bf618c742"
+  },
+  "links": {
+    "homepage": [
+      "https://sophon.xyz/"
+    ],
+    "twitter_screen_name": "sophon"
+  }
+}

@@ -13,7 +13,21 @@ export const sourceSchema = z.object({
 });
 export type Source = z.infer<typeof sourceSchema>;
 
-export const unitSchema = z.enum(['usd', 'pct', 'count', 'tokens', 'text']);
+/**
+ * `address`: a wallet, a transaction or a pool, shown shortened and linked in full. `time`: an ISO
+ * instant. `period`: two ISO instants, `<from> to <to>`. Both are shown in UTC without seconds; the
+ * stored value keeps the full ISO text.
+ */
+export const unitSchema = z.enum([
+  'usd',
+  'pct',
+  'count',
+  'tokens',
+  'text',
+  'address',
+  'time',
+  'period',
+]);
 
 /** One stored fact. A note may only state figures that are evidence values. */
 export const evidenceSchema = z.object({

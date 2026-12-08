@@ -10,11 +10,16 @@ import {
 } from './arrival/env.ts';
 import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
-import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
+import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
+import {
+  buildWhoKnewConfig,
+  spanHoldsBaselineAndDelay,
+  whoKnewEnvShape,
+} from './whoknew/config.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -98,6 +103,7 @@ const envSchema = z
     ...recorderEnvShape,
     ...prenewsEnvShape,
     ...silentEnvShape,
+    ...whoKnewEnvShape,
     ...gradeEnvShape,
     ...solanaEnvShape,
   })
@@ -109,9 +115,10 @@ const envSchema = z
     path: ['WHOKNEW_RECONNECT_MAX_MS'],
     message: 'must not be below WHOKNEW_RECONNECT_MIN_MS',
   })
-  .refine(spanHoldsBaseline, {
+  .refine(spanHoldsBaselineAndDelay, {
     path: ['PRENEWS_BUFFER_SPAN_SEC'],
-    message: 'must hold the window and the baseline before it',
+    message:
+      'must hold the window and the baseline before it, and the wait before a note (WHOKNEW_ANALYSIS_DELAY_SEC)',
   })
   .refine(flatBelowLarge, {
     path: ['GRADE_LARGE_PCT'],
@@ -186,6 +193,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
+    whoKnew: buildWhoKnewConfig(env),
     grade: buildGradeConfig(env),
     ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),

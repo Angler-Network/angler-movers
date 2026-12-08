@@ -1,6 +1,6 @@
-import { type Config, renderNote } from '@angler-movers/core';
+import type { Config } from '@angler-movers/core';
 import { z } from 'zod';
-import { assertFits, type Channel, failure, postJson } from './channel.ts';
+import { type Channel, failure, fitting, postJson } from './channel.ts';
 
 /** Telegram sendMessage: text of 1 to 4096 characters, counted after entity parsing. */
 export const TELEGRAM_MESSAGE_LIMIT = 4096;
@@ -29,8 +29,7 @@ export function telegramChannel(config: Config): Channel | undefined {
     async send(note) {
       let text: string;
       try {
-        text = renderNote(note, 'telegram', { coingeckoUrl: config.attribution.coingeckoUrl });
-        assertFits(visibleText(text), TELEGRAM_MESSAGE_LIMIT, 'telegram');
+        text = fitting(config, note, 'telegram', 'telegram', TELEGRAM_MESSAGE_LIMIT, visibleText);
       } catch (error) {
         return failure(error, secrets);
       }

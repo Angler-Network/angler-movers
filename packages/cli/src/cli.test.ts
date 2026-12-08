@@ -11,7 +11,9 @@ import { run } from './run.ts';
 
 const manifest = await readManifest(fixturesRoot(loadConfig({})));
 const [recorded] = manifest.tokens;
-if (!recorded || !manifest.wallet) throw new Error('the fixture manifest lists no token or wallet');
+const recordedEvent = manifest.whoknew;
+if (!recorded || !manifest.wallet || !recordedEvent)
+  throw new Error('the fixture manifest lists no token, wallet or Who knew event');
 
 describe('parseCommand', () => {
   it.each([
@@ -20,7 +22,7 @@ describe('parseCommand', () => {
     [['post', 'abc'], 'post without a channel'],
     [['post', 'abc', '--to', 'slack'], 'post to an unknown channel'],
     [['whoknew'], 'whoknew without a subcommand'],
-    [['whoknew', 'stop'], 'whoknew with an unknown subcommand'],
+    [['whoknew', 'a', 'b'], 'whoknew with two arguments'],
     [['nope'], 'an unknown command'],
     [['notes', '--bogus'], 'an unknown flag'],
   ])('refuses a bad line with a usage error: %j (%s)', (argv) => {
@@ -92,12 +94,14 @@ describe('movers in demo mode', () => {
   it('replays the recorded news as events and says why a tag was skipped', async () => {
     const watched = await movers('whoknew', 'watch');
     expect(watched.code).toBe(0);
+    const eventLine =
+      /^\d{4}-\d\d-\d\dT[\d:]+Z {2}\S+ {2}[1-9A-HJ-NP-Za-km-z]{32,44} {2}news \d+ {2}.+ {2}https:\/\//;
     const lines = watched.out.split('\n');
-    expect(watched.out).not.toBe('');
-    for (const line of lines)
-      expect(line).toMatch(
-        /^\d{4}-\d\d-\d\dT[\d:]+Z {2}\S+ {2}[1-9A-HJ-NP-Za-km-z]{32,44} {2}news \d+ {2}.+ {2}https:\/\//,
-      );
+    expect(lines.filter((line) => eventLine.test(line)).length).toBeGreaterThan(0);
+    // The one other kind of line is the Who knew note of the recorded event.
+    const others = lines.filter((line) => !eventLine.test(line));
+    expect(others).toHaveLength(1);
+    expect(others[0]).toContain(`news ${recordedEvent.newsId}`);
     expect(watched.err).toMatch(/skipped/);
   });
 

@@ -1,0 +1,98 @@
+{
+  "items": [
+    {
+      "id": 1230554,
+      "url": "https://www.techflowpost.com/zh-CN/newsletter/148825",
+      "title": "Binance 将调整 12 个永续合约最小价格变动单位",
+      "lang": "zh",
+      "translations": {
+        "en": {
+          "title": "Binance will adjust the minimum price tick size for 12 perpetual contracts"
+        }
+      },
+      "summary_short": "Binance will adjust the minimum price tick size of 12 USDⓈ-M perpetual futures contracts on 9 December at 14:30 Beijing time (06:30 UTC). Tick sizes change for AKE, RVN, SOPH and TOWNS (0.000001 to 0.0000001), BULLA, AZTEC and C98 (0.00001 to 0.000001), FARTCOIN, EIGEN, IO and ON (0.0001 to 0.00001), and SNXX (0.001 to 0.01). Binance says the change does not affect contract trading or existing orders; orders placed before the change keep the old tick size.",
+      "entities": [
+        {
+          "type": "coin",
+          "name": "Sophon",
+          "symbol": "SOPH"
+        },
+        {
+          "type": "coin",
+          "name": "Aztec",
+          "symbol": "AZTEC"
+        },
+        {
+          "type": "coin",
+          "name": "Ravencoin",
+          "symbol": "RVN"
+        },
+        {
+          "type": "coin",
+          "name": "EigenCloud (prev. EigenLayer)",
+          "symbol": "EIGEN"
+        },
+        {
+          "type": "coin",
+          "name": "io.net",
+          "symbol": "IO"
+        },
+        {
+          "type": "coin",
+          "name": "BULLA",
+          "symbol": "BULLA"
+        },
+        {
+          "type": "coin",
+          "name": "Fartcoin",
+          "symbol": "FARTCOIN"
+        },
+        {
+          "type": "coin",
+          "name": "TOWNS",
+          "symbol": "TOWNS"
+        },
+        {
+          "type": "coin",
+          "name": "ON",
+          "symbol": "ON"
+        },
+        {
+          "type": "coin",
+          "name": "Coin98",
+          "symbol": "C98"
+        },
+        {
+          "type": "coin",
+          "name": "AKE",
+          "symbol": "AKE"
+        },
+        {
+          "type": "coin",
+          "name": "SNXX",
+          "symbol": "SNXX"
+        },
+        {
+          "type": "company",
+          "name": "Binance"
+        }
+      ],
+      "coins": [
+        "SOPH",
+        "AZTEC",
+        "RVN",
+        "EIGEN",
+        "IO",
+        "BULLA",
+        "FARTCOIN",
+        "TOWNS",
+        "ON",
+        "C98",
+        "AKE",
+        "SNXX"
+      ],
+      "importance_score": 12,
+      "published_at": "2026-12-08T06:03:02Z"
+    }
+  ]
+}

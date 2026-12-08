@@ -30,6 +30,8 @@ Core modules (one job each):
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
 | `silent` | "Silent mover": decides that a move has no item in the Angler feed in a window (a feed that failed or was not read is never silent), collects the candidate onchain causes the data shows (new pool, large trades; holders and liquidity come from the Coingecko items), and builds the "Silent move" section from the evidence with fixed wording. The model never sees these items and never writes the section. |
+| `whoknew` | "Who knew?" note: reads the token's pools when an event arrives (buffer, or one snapshot for a pool the buffer lacks), builds the flow evidence and the price after (pool candles), and writes the note from templates, not from the model. Stored in `MOVERS_DATA_DIR/whoknew`. `WhoKnew` is the one service the CLI, the MCP tool and the web view call. |
+
 | `grade` | Self-grading: `expect` derives an expected direction and size band from the evidence of a note, by one rule with its thresholds in config; the note stores the rule inputs. `grade` is a pure function that compares the price at the note with the price one delay later, read from the pool's minute candles. `run` grades the due notes and stores each grade (`MOVERS_DATA_DIR/grades`); `summary` computes the hit rate and the period. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
@@ -65,7 +67,23 @@ Angler `news.enriched` channel ─┐
 - The poll reads the last minutes of `/v1/news` and fills the gaps that a disconnect leaves. Both paths share one processor, so an item is never handled twice.
 - A tag becomes an event only when Coingecko search returns ranked coins with that symbol **and the name Angler gives for the coin**, the best ranked of them (a same-name copycat never wins) is **native to Solana** (`asset_platform_id` is `solana`), and its page lists the Solana mint. A symbol alone is not an identity: `BTC` is also a Solana copycat. A bridged coin (AAVE, ENA, STRK) is skipped as `bridged`: the news is about its home market, not its Solana wrapper pool. Every skip is logged with its reason.
 - An item flagged `late` is skipped. Its ingest time and flag come from `GET /v1/news/{id}`, because the realtime message has neither.
-- A fixture holds no entities, so demo mode has no name: any single ranked native Solana coin with the symbol maps, and its events carry no ingest time.
+- A recorded news page keeps the entities and the summary Angler gave, so demo mode applies the same name and subject rules as the live arrival. A page recorded before that holds no entities: any single ranked native Solana coin with the symbol maps. Events from a fixture carry no ingest time.
+- A coin must be the **subject** of the news: its Angler name (any case) or its symbol (as tagged) stands as a whole word in the title or the summary (`WHOKNEW_SUBJECT_FIELDS`). An article that names five coins in passing is about none of them. The skip is logged as `not the subject`.
+
+## Who knew note
+
+```
+NewsEvent ─► prepare (pools; snapshot of a pool the buffer lacks)
+                 │  wait WHOKNEW_ANALYSIS_DELAY_SEC after the publication
+                 ▼
+buffer file ─► finish: analyzeFlow per pool ─► keyed evidence ─► templates with {eN} ─► grounding check ─► store
+```
+
+- The agent writes the note with fixed sentence templates; the model is not called. Each figure is a placeholder of a stored evidence item, so the grounding check applies as for any note, and the wording rule ("buyers before publication", no accusation, the window and its limits) is in the templates, under test.
+- The series that describes a pool is the one whose data holds the whole window, else the series of all trades, else the large trades. A note compares with the baseline only when both windows are covered.
+- An event is kept in `whoknew-pending.json` from its arrival to its note, with what was read at arrival, so a stop during the wait does not lose it. At most `WHOKNEW_MAX_PER_HOUR` analyses start in an hour.
+- The note carries a `summary` (per pool, the ids of the evidence items to show in tables) and a `brief` (the sentences a short post keeps: the coverage and the limits).
+- Demo mode analyses the one event in `manifest.json` (`whoknew`) on its recorded files. A recording never gets a coverage range, so no window counts as covered, and the clock of the analysis is the recording time.
 
 ## Grounding model
 

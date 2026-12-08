@@ -28,5 +28,12 @@
       "silent": true,
       "gradesRecordedAt": "2026-12-08T13:19:14.332Z"
     }
-  ]
+  ],
+  "whoknew": {
+    "newsId": 1230554,
+    "symbol": "FARTCOIN",
+    "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+    "recordedAt": "2026-12-08T13:49:46.238Z",
+    "largeTradeUsd": 100
+  }
 }

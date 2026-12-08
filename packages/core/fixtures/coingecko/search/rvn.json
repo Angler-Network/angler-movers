@@ -1,0 +1,28 @@
+{
+  "coins": [
+    {
+      "id": "ravencoin",
+      "symbol": "RVN",
+      "name": "Ravencoin",
+      "market_cap_rank": 1027
+    },
+    {
+      "id": "rovyn-fi",
+      "symbol": "RVN",
+      "name": "Rovyn.fi",
+      "market_cap_rank": 13232
+    },
+    {
+      "id": "vanguard-real-estate-etf-rstock",
+      "symbol": "RVNQ",
+      "name": "Vanguard Real Estate ETF Tokenized Stock (Reality)",
+      "market_cap_rank": 14747
+    },
+    {
+      "id": "viper-energy-inc-rstock",
+      "symbol": "RVNOM",
+      "name": "Viper Energy Tokenized Stock (Reality)",
+      "market_cap_rank": null
+    }
+  ]
+}

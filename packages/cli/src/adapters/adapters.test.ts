@@ -1,4 +1,4 @@
-import { loadConfig } from '@angler-movers/core';
+import { createWhoKnew, loadConfig, renderNote } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISCORD_CONTENT_LIMIT } from './discord.ts';
 import { fakeChannelServer, type Posted, type Reply } from './fake-server.ts';
@@ -130,7 +130,7 @@ describe('telegram channel', () => {
   });
 
   it('refuses a note over the limit and sends nothing', async () => {
-    const result = await telegram().send(buildNote('x'.repeat(TELEGRAM_MESSAGE_LIMIT)));
+    const result = await telegram().send(buildNote('x'.repeat(TELEGRAM_MESSAGE_LIMIT + 1)));
     expect(result.ok).toBe(false);
     expect(result.ok ? '' : result.error).toContain('over the telegram limit');
     expect(seen).toEqual([]);
@@ -167,6 +167,21 @@ describe('discord channel', () => {
   it('returns an error on 5xx', async () => {
     reply = { status: 503, body: {} };
     expect(await discord().send(buildNote())).toEqual({ ok: false, error: 'HTTP 503' });
+  });
+
+  it('keeps the coverage and the limits of a Who knew note that overflows, in the short post', async () => {
+    reply = { status: 204, body: {} };
+    const [note] = await createWhoKnew(loadConfig({ DEMO_MODE: 'true' })).list();
+    if (!note) throw new Error('the demo set holds no Who knew note');
+    const full = renderNote(note, 'discord', { coingeckoUrl: 'https://www.coingecko.com/en/api/' });
+    expect(full.length).toBeGreaterThan(DISCORD_CONTENT_LIMIT);
+
+    expect(await discord().send({ ...note, page: 'who-knew' })).toEqual({ ok: true });
+    const content = String(seen[0]?.body.content);
+    expect(content.length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
+    expect(content).toContain('does not show who owns the wallets or why they traded');
+    expect(content).toContain('do not cover the whole window');
+    expect(content).toContain('Powered by CoinGecko API');
   });
 
   it('refuses a note over the limit and sends nothing', async () => {

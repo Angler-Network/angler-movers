@@ -3,11 +3,14 @@ import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
+import { isSubject, type SubjectField } from './subject.ts';
 
 export interface ProcessorDeps {
   source: CoingeckoSource;
   network: string;
   lookupConcurrency: number;
+  /** Where the coin's name or symbol must stand for the coin to be the subject. Empty: any tagged coin. */
+  subjectFields: readonly SubjectField[];
   seen: SeenStore;
   emit: NewsEventHandler;
   log: NewsLog;
@@ -23,7 +26,7 @@ export type NewsProcessor = (news: ArrivedNews) => Promise<void>;
  * repeat it. A failure that is not a decision (a timeout) stores nothing, and the next poll retries.
  */
 export function createProcessor(deps: ProcessorDeps): NewsProcessor {
-  const { source, network, lookupConcurrency, seen, emit, log, detail } = deps;
+  const { source, network, lookupConcurrency, subjectFields, seen, emit, log, detail } = deps;
   const inFlight = new Set<number>();
 
   async function run(news: ArrivedNews): Promise<void> {
@@ -42,6 +45,11 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
       const name = news.coinNames?.[symbol];
       if (news.coinNames && !name) {
         log.info(`whoknew: news ${news.id} ${symbol} skipped: Angler names no coin for the tag`);
+        await decide(symbol);
+        continue;
+      }
+      if (!isSubject(news, symbol, name, subjectFields)) {
+        log.info(`whoknew: news ${news.id} ${symbol} skipped: not the subject`);
         await decide(symbol);
         continue;
       }

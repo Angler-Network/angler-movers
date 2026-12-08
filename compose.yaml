@@ -1,4 +1,4 @@
-# Runs the detector loop and the web view on one data volume.
+# Runs the detector loop, the Who knew watcher and the web view on one data volume.
 # Settings come from .env (copy .env.example); the data folder is fixed here.
 # The image is built by GitHub Actions (.github/workflows/image.yml) on every push to main.
 x-movers: &movers
@@ -21,6 +21,14 @@ services:
   watch:
     <<: *movers
     command: ["movers", "watch"]
+    working_dir: /app
+    healthcheck:
+      disable: true
+
+  # News arrival, the trade buffer and the Who knew notes. Live mode needs ANGLER_API_KEY.
+  whoknew:
+    <<: *movers
+    command: ["movers", "whoknew", "watch"]
     working_dir: /app
     healthcheck:
       disable: true

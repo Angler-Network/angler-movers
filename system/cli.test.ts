@@ -2,7 +2,14 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkGrounding, type Note, noteSchema } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { cleanEnv, dataDir, movers, recordedTokens, withoutLinks } from './support.ts';
+import {
+  cleanEnv,
+  dataDir,
+  movers,
+  recordedTokens,
+  recordedWhoKnew,
+  withoutLinks,
+} from './support.ts';
 
 const tokens = await recordedTokens();
 
@@ -73,16 +80,38 @@ describe('movers grade', () => {
   });
 });
 
-describe('movers whoknew watch', () => {
-  it('prints each recorded news item that names a Solana token, and says why it skipped the others', async () => {
+describe('movers whoknew', () => {
+  it('watch prints each recorded news item that names a Solana token, then the note of the recorded event, and says why it skipped the others', async () => {
+    const event = await recordedWhoKnew();
     const result = await movers(
       ['whoknew', 'watch'],
       cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
     );
     expect(result.code, result.stderr).toBe(0);
     const lines = result.stdout.split('\n').filter(Boolean);
-    expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(line).toMatch(/ {2}https:\/\/\S+$/);
+    const events = lines.filter((line) => / {2}https:\/\/\S+$/.test(line));
+    expect(events.length).toBeGreaterThan(0);
+    const notes = lines.filter((line) => !events.includes(line));
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toContain(`news ${event.newsId}`);
     expect(result.stderr).toMatch(/skipped/);
+  });
+
+  it('prints the Who knew note of the recorded event: buyers linked to the explorer, the coverage, the limits and the attribution', async () => {
+    const event = await recordedWhoKnew();
+    const result = await movers(
+      ['whoknew', String(event.newsId)],
+      cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
+    );
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Buyer before publication');
+    expect(result.stdout).toContain('](https://solscan.io/account/');
+    expect(result.stdout).toContain('do not cover the whole window');
+    expect(result.stdout).toContain('does not show who owns the wallets or why they traded');
+    expect(result.stdout).toContain('Powered by CoinGecko API');
+
+    const none = await movers(['whoknew', '1'], cleanEnv({ MOVERS_DATA_DIR: await dataDir() }));
+    expect(none.code).toBe(1);
+    expect(none.stderr.trim().split('\n')).toHaveLength(1);
   });
 });

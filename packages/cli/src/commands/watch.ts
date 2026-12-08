@@ -1,26 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import {
-  type Config,
-  DemoFixtureError,
-  type Move,
-  type Note,
-  type Pipeline,
-} from '@angler-movers/core';
-import { enabledChannels } from '../adapters/index.ts';
+import { type Config, DemoFixtureError, type Move, type Pipeline } from '@angler-movers/core';
+import { deliver } from '../adapters/index.ts';
 import { noteLine } from './notes.ts';
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
 export class WatchFailedError extends Error {
   override name = 'WatchFailedError';
-}
-
-/** The one place a finished note leaves the process: every enabled channel gets it. */
-async function deliver(config: Config, note: Note, log: Log): Promise<void> {
-  for (const channel of enabledChannels(config)) {
-    const result = await channel.send(note);
-    if (!result.ok) log.warn(`watch: ${channel.name} failed: ${result.error}`);
-  }
 }
 
 /** True when the move is done: it has a stored note, or demo mode has nothing recorded for it. */
@@ -37,7 +23,7 @@ async function explainOne(
       return false;
     }
     log.out(noteLine(note));
-    await deliver(config, note, log);
+    await deliver(config, note, (text) => log.warn(`watch: ${text}`));
     return true;
   } catch (error) {
     if (error instanceof DemoFixtureError) {

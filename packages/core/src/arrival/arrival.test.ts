@@ -11,6 +11,7 @@ import type { NewsEvent } from './event.ts';
 import { pollOnce } from './poll.ts';
 import { createProcessor } from './process.ts';
 import { openSeenStore } from './seen.ts';
+import type { SubjectField } from './subject.ts';
 
 const config = loadConfig({});
 const KEY = 'angler-test-key';
@@ -86,7 +87,10 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-function harness(detail?: (id: number) => Promise<ArrivedNews | undefined>) {
+function harness(
+  detail?: (id: number) => Promise<ArrivedNews | undefined>,
+  subjectFields: readonly SubjectField[] = [],
+) {
   const events: NewsEvent[] = [];
   const info: string[] = [];
   const warn: string[] = [];
@@ -95,6 +99,7 @@ function harness(detail?: (id: number) => Promise<ArrivedNews | undefined>) {
       source: createCoingeckoSource(config, transport),
       network: 'solana',
       lookupConcurrency: 2,
+      subjectFields,
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void events.push(event),
       log: { info: (m) => void info.push(m), warn: (m) => void warn.push(m) },
@@ -102,6 +107,46 @@ function harness(detail?: (id: number) => Promise<ArrivedNews | undefined>) {
     });
   return { events, info, warn, build };
 }
+
+describe('news processor: the subject rule', () => {
+  const rows: [string, Partial<ArrivedNews>, SubjectField[], boolean][] = [
+    ['the symbol is in the title', { title: 'ONE jumps after a launch' }, ['title'], true],
+    [
+      'the title is about something else',
+      { title: 'Latency of perpetual venues' },
+      ['title'],
+      false,
+    ],
+    ['the symbol is inside a longer word', { title: 'PHONE sales rise' }, ['title'], false],
+    ['the symbol in lowercase is not a ticker', { title: 'one more day' }, ['title'], false],
+    [
+      'the name is in the title, in any case',
+      { title: 'One ships a launch', coinNames: { ONE: 'one' } },
+      ['title'],
+      true,
+    ],
+    [
+      'only the summary names it, and summary is checked',
+      { summary: 'ONE rises' },
+      ['title', 'summary'],
+      true,
+    ],
+    [
+      'only the summary names it, and only title is checked',
+      { summary: 'ONE rises' },
+      ['title'],
+      false,
+    ],
+    ['the rule is off', { title: 'Latency of perpetual venues' }, [], true],
+  ];
+  it.each(rows)('%s', async (_name, extra, fields, emitted) => {
+    const h = harness(undefined, fields);
+    const process = await h.build();
+    await process(news(1, ['ONE'], { title: 'Plain', ...extra }));
+    expect(h.events).toHaveLength(emitted ? 1 : 0);
+    if (!emitted) expect(h.info.join()).toContain('not the subject');
+  });
+});
 
 describe('news processor', () => {
   it('emits one event per tag that maps to a mint and skips the others with a reason', async () => {
@@ -164,6 +209,7 @@ describe('news processor', () => {
       source: createCoingeckoSource(config, transport),
       network: 'solana',
       lookupConcurrency: 2,
+      subjectFields: [],
       seen: await openSeenStore(path, 24, NO_LOG),
       emit: async () => {
         saved = (await readFile(path, 'utf8')).includes('1:ONE');
@@ -211,6 +257,7 @@ describe('news processor', () => {
       source: createCoingeckoSource(config, broken),
       network: 'solana',
       lookupConcurrency: 2,
+      subjectFields: [],
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void h.events.push(event),
       log: { info: () => undefined, warn: () => undefined },
@@ -226,6 +273,7 @@ describe('news processor', () => {
       source: createCoingeckoSource(config, transport),
       network: 'solana',
       lookupConcurrency: 2,
+      subjectFields: [],
       seen: await openSeenStore(undefined, 24, NO_LOG),
       emit: () => Promise.reject(new Error('analysis down')),
       log: { info: () => undefined, warn: (m) => void warn.push(m) },

@@ -8,16 +8,21 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
       {evidence.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-2">
           <span className="w-8 shrink-0 text-[11px] uppercase text-app-faint">{item.id}</span>
-          <span title={item.label} className="min-w-0 flex-1 truncate text-app-muted">
+          <span
+            title={item.label}
+            className="min-w-0 flex-1 text-app-muted [overflow-wrap:anywhere]"
+          >
             {item.label}
           </span>
           <a
             href={item.source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="shrink-0 font-semibold tabular-nums hover:underline"
+            className="min-w-0 max-w-[55%] text-right font-semibold tabular-nums [overflow-wrap:anywhere] hover:underline"
           >
-            {formatValue(item)}
+            {item.unit === 'time' || item.unit === 'period'
+              ? String(item.value)
+              : formatValue(item)}
           </a>
           <span className="w-20 shrink-0 text-right text-[11px] text-app-faint">
             {PROVIDER_NAMES[item.source.provider]}

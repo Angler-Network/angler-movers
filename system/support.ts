@@ -26,6 +26,17 @@ export async function recordedTokens(): Promise<Recorded[]> {
   return manifest.tokens;
 }
 
+export type RecordedEvent = { newsId: number; symbol: string; mint: string };
+
+/** The Who knew event the recorded set holds, read from its manifest. */
+export async function recordedWhoKnew(): Promise<RecordedEvent> {
+  const manifest = JSON.parse(await readFile(join(FIXTURES, 'manifest.json'), 'utf8')) as {
+    whoknew?: RecordedEvent;
+  };
+  if (!manifest.whoknew) throw new Error('The recorded set has no Who knew event.');
+  return manifest.whoknew;
+}
+
 const dirs: string[] = [];
 afterEach(async () => {
   await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));

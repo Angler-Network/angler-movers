@@ -1,0 +1,35 @@
+{
+  "id": "coin98",
+  "symbol": "c98",
+  "name": "Coin98",
+  "market_cap_rank": 1229,
+  "asset_platform_id": "binance-smart-chain",
+  "categories": [
+    "Decentralized Finance (DeFi)",
+    "BNB Chain Ecosystem",
+    "Perpetuals",
+    "Solana Ecosystem",
+    "Wallets",
+    "Polygon Ecosystem",
+    "Ethereum Ecosystem",
+    "Binance Launchpad",
+    "DWF Labs Portfolio",
+    "Multicoin Capital Portfolio",
+    "Alameda Research Portfolio",
+    "Viction Ecosystem",
+    "YZi Labs (Prev. Binance Labs) Portfolio"
+  ],
+  "platforms": {
+    "binance-smart-chain": "0xaec945e04baf28b135fa7c640f624f8d90f1c3a6",
+    "tomochain": "0x0fd0288aaae91eaf935e2ec14b23486f86516c8c",
+    "ethereum": "0xae12c5930881c53715b369cec7606b70d8eb229f",
+    "solana": "C98A4nkJXhpVZNAZdHUA95RpTF3T4whtQubL3YobiUX9",
+    "polygon-pos": "0x77f56cf9365955486b12c4816992388ee8606f0e"
+  },
+  "links": {
+    "homepage": [
+      "https://coin98.com/"
+    ],
+    "twitter_screen_name": "coin98_wallet"
+  }
+}

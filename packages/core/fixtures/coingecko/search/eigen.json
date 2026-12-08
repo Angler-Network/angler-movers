@@ -1,0 +1,100 @@
+{
+  "coins": [
+    {
+      "id": "eigenlayer",
+      "symbol": "EIGEN",
+      "name": "EigenCloud (prev. EigenLayer)",
+      "market_cap_rank": 281
+    },
+    {
+      "id": "eigenpie",
+      "symbol": "EGP",
+      "name": "Eigenpie",
+      "market_cap_rank": 5876
+    },
+    {
+      "id": "eigencode",
+      "symbol": "CODE",
+      "name": "EIGENCODE",
+      "market_cap_rank": 13027
+    },
+    {
+      "id": "beigene-ltd-rstock",
+      "symbol": "RONC",
+      "name": "BeiGene Ltd Tokenized Stock (Reality)",
+      "market_cap_rank": 13906
+    },
+    {
+      "id": "eigenpie-reth",
+      "symbol": "MRETH",
+      "name": "Eigenpie rETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-meth",
+      "symbol": "MMETH",
+      "name": "Eigenpie mETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-ethx",
+      "symbol": "METHX",
+      "name": "Eigenpie ETHx",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-oeth",
+      "symbol": "MOETH",
+      "name": "Eigenpie oETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-wbeth",
+      "symbol": "MWBETH",
+      "name": "Eigenpie wBETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-cbeth",
+      "symbol": "MCBETH",
+      "name": "Eigenpie cbETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-oseth",
+      "symbol": "MOSETH",
+      "name": "Eigenpie OsETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-lseth",
+      "symbol": "MLSETH",
+      "name": "Eigenpie LsETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-frxeth",
+      "symbol": "MSFRXETH",
+      "name": "Eigenpie frxETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "eigenpie-ankreth",
+      "symbol": "MANKRETH",
+      "name": "Eigenpie ankrETH",
+      "market_cap_rank": null
+    },
+    {
+      "id": "ether-fi-staked-eigen",
+      "symbol": "EEIGEN",
+      "name": "ether.fi Staked EIGEN",
+      "market_cap_rank": null
+    },
+    {
+      "id": "inception-restaked-eigen",
+      "symbol": "INEIGEN",
+      "name": "Inception Restaked EIGEN",
+      "market_cap_rank": null
+    }
+  ]
+}

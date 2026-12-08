@@ -1,4 +1,20 @@
-import type { Note } from '@angler-movers/core';
+import {
+  type Config,
+  type Note,
+  type NoteFormat,
+  renderBrief,
+  renderNote,
+} from '@angler-movers/core';
+
+/**
+ * What a channel posts: a move note or a Who knew note. `page` is the web path that holds the full
+ * note; a move note has the default.
+ */
+export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
+  page?: string | undefined;
+  /** The sentences a short post keeps; a Who knew note names its coverage and its limits. */
+  brief?: readonly number[] | undefined;
+};
 
 export type ChannelName = 'telegram' | 'discord';
 
@@ -7,7 +23,7 @@ export type SendResult = { ok: true } | { ok: false; error: string };
 
 export type Channel = {
   readonly name: ChannelName;
-  send: (note: Note) => Promise<SendResult>;
+  send: (note: Postable) => Promise<SendResult>;
 };
 
 export class MessageTooLongError extends Error {
@@ -21,6 +37,41 @@ export function assertFits(text: string, limit: number, channel: ChannelName): v
       `Note is ${text.length} characters, over the ${channel} limit of ${limit}.`,
     );
   }
+}
+
+/**
+ * The longest render that fits `limit`, as `measure` counts it. The full note has a link on every
+ * figure. The second try keeps one link per source page of a sentence, and the third is the
+ * headline with a link to the full note. A note that fits in none of them is refused.
+ */
+export function fitting(
+  config: Config,
+  note: Postable,
+  format: NoteFormat,
+  channel: ChannelName,
+  limit: number,
+  measure: (render: string) => string = (render) => render,
+): string {
+  const options = { coingeckoUrl: config.attribution.coingeckoUrl };
+  const renders = [
+    () => renderNote(note, format, options),
+    () => renderNote(note, format, { ...options, compact: true }),
+    () =>
+      renderBrief(note, format, {
+        ...options,
+        ...(note.brief && { keep: note.brief }),
+        noteUrl:
+          config.noteBaseUrl &&
+          `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.page ?? 'notes'}/${note.id}`,
+      }),
+  ];
+  let last = '';
+  for (const render of renders) {
+    last = render();
+    if (measure(last).length <= limit) return last;
+  }
+  assertFits(measure(last), limit, channel);
+  return last;
 }
 
 const REDACTED = '[redacted]';

@@ -3,6 +3,9 @@ import type { Evidence } from '../model.ts';
 const LOCALE = 'en-US';
 const COMPACT_FROM = 1000;
 const SMALL_PRICE_DIGITS = 4;
+/** An address shows its first and last characters; the link behind it holds the whole. */
+const ADDRESS_EDGE = 4;
+const ELLIPSIS = '…';
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
@@ -32,10 +35,50 @@ function formatUsd(value: number): string {
   return usdSmall.format(value);
 }
 
+const clock = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+const day = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+const PERIOD_SEPARATOR = ' to ';
+
+/** `11:29 UTC, 8 Dec 2026`. An ISO text that does not parse is shown as stored. */
+function formatTime(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  return `${clock.format(at)} UTC, ${day.format(at)}`;
+}
+
+/** `11:14 to 11:29 UTC, 8 Dec 2026`; across two days both days are named. */
+function formatPeriod(value: string): string {
+  const [from, to] = value.split(PERIOD_SEPARATOR).map((part) => new Date(part));
+  if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return value;
+  if (day.format(from) === day.format(to)) {
+    return `${clock.format(from)}${PERIOD_SEPARATOR}${clock.format(to)} UTC, ${day.format(to)}`;
+  }
+  return `${formatTime(from.toISOString())}${PERIOD_SEPARATOR}${formatTime(to.toISOString())}`;
+}
+
+function shorten(address: string): string {
+  if (address.length <= 2 * ADDRESS_EDGE + ELLIPSIS.length) return address;
+  return `${address.slice(0, ADDRESS_EDGE)}${ELLIPSIS}${address.slice(-ADDRESS_EDGE)}`;
+}
+
 /** Display text of an evidence value. A string value is shown as stored. */
 export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>): string {
   const { kind, value, unit } = evidence;
-  if (typeof value === 'string') return value;
+  if (typeof value === 'string') {
+    if (unit === 'address') return shorten(value);
+    if (unit === 'time') return formatTime(value);
+    return unit === 'period' ? formatPeriod(value) : value;
+  }
   switch (unit) {
     case 'usd':
       return formatUsd(value);
@@ -45,6 +88,10 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
     case 'tokens':
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);
     case 'text':
+      return String(value);
+    case 'address':
+    case 'time':
+    case 'period':
       return String(value);
   }
 }

@@ -4,7 +4,7 @@ import { createLiveNewsSource } from './live.ts';
 import type { NewsSource } from './schema.ts';
 
 export type { ArrivedNews } from './arrived.ts';
-export { fromEnrichedMessage } from './arrived.ts';
+export { fromApiItem, fromEnrichedMessage } from './arrived.ts';
 export { fetchNewsItem, fetchRecentNews, type RecentNews } from './feed.ts';
 export { fixtureNewsFeed } from './fixtures-feed.ts';
 export {

@@ -72,7 +72,10 @@ async function trendingCandidates(
 }
 
 /** `FOLLOWED_TOKENS` plus the mints of the followed wallets, read on every run so a new follow counts at once. */
-async function followedList(config: Config, warn: (message: string) => void): Promise<string[]> {
+export async function followedList(
+  config: Config,
+  warn: (message: string) => void,
+): Promise<string[]> {
   const storePath = `${config.dataDir}/${config.wallet.followedFile}`;
   try {
     const stored = followedMints(await readFollowStore(storePath));

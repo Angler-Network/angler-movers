@@ -1,9 +1,14 @@
 import { join } from 'node:path';
 import { type Config, ConfigError } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
-import { fetchNewsItem, fixtureNewsFeed, mintTicket } from '../sources/angler/index.ts';
+import {
+  type ArrivedNews,
+  fetchNewsItem,
+  fixtureNewsFeed,
+  mintTicket,
+} from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import type { NewsEventHandler, NewsLog } from './event.ts';
+import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 import { runPoll } from './poll.ts';
 import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from './process.ts';
 import { listenRealtime } from './realtime.ts';
@@ -34,6 +39,7 @@ export function createNewsArrival(
       source,
       network: config.coingecko.network,
       lookupConcurrency: config.detector.lookupConcurrency,
+      subjectFields: arrival.subjectFields,
       seen,
       emit,
       log,
@@ -85,4 +91,28 @@ export function createNewsArrival(
   }
 
   return { run: (signal) => (config.demoMode ? replay() : listen(signal)) };
+}
+
+/**
+ * The events of one news item that was asked for by hand, decided afresh: nothing is remembered,
+ * so an item the arrival has seen gives its events again.
+ */
+export async function eventsOfNews(
+  config: Config,
+  news: ArrivedNews,
+  log: NewsLog,
+  source: CoingeckoSource = coingeckoSource(config),
+): Promise<NewsEvent[]> {
+  const events: NewsEvent[] = [];
+  const process = createProcessor({
+    source,
+    network: config.coingecko.network,
+    lookupConcurrency: config.detector.lookupConcurrency,
+    subjectFields: config.arrival.subjectFields,
+    seen: await openSeenStore(undefined, config.arrival.seenTtlHours, log),
+    emit: (event) => void events.push(event),
+    log,
+  });
+  await process(news);
+  return events;
 }

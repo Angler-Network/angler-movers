@@ -1,0 +1,22 @@
+{
+  "coins": [
+    {
+      "id": "bulla-3",
+      "symbol": "BULLA",
+      "name": "BULLA",
+      "market_cap_rank": 1905
+    },
+    {
+      "id": "hasbulla-s-cat",
+      "symbol": "BARSIK",
+      "name": "Hasbulla's Cat",
+      "market_cap_rank": 5687
+    },
+    {
+      "id": "frax-bullas",
+      "symbol": "FRXBULLAS",
+      "name": "FRAX Bullas",
+      "market_cap_rank": null
+    }
+  ]
+}

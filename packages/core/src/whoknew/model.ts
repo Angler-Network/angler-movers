@@ -1,0 +1,59 @@
+import { z } from 'zod';
+import { evidenceSchema, noteDraftSchema } from '../model.ts';
+
+/** An evidence id: every cell of a summary table is a stored item, never a computed value. */
+const evidenceId = z.string().regex(/^e\d+$/);
+
+/** The figures of one pool, as ids of evidence items: what a view shows in tables above the sentences. */
+export const poolSummarySchema = z.object({
+  pool: evidenceId,
+  series: z.enum(['all', 'large']),
+  /** No trade in the window: a view shows one line. */
+  empty: z.boolean(),
+  window: evidenceId.optional(),
+  covered: evidenceId.optional(),
+  buyUsd: evidenceId.optional(),
+  buyCount: evidenceId.optional(),
+  sellUsd: evidenceId.optional(),
+  sellCount: evidenceId.optional(),
+  wallets: evidenceId.optional(),
+  buyers: z.array(z.object({ wallet: evidenceId, usd: evidenceId, tx: evidenceId })),
+  after: z
+    .object({
+      range: evidenceId.optional(),
+      open: evidenceId.optional(),
+      close: evidenceId.optional(),
+      change: evidenceId.optional(),
+    })
+    .optional(),
+});
+export type PoolSummary = z.infer<typeof poolSummarySchema>;
+
+/**
+ * What the agent says about the trades of a token before one news item: one note per news item and
+ * token. The agent builds the draft from stored evidence; the model writes none of it. The id is
+ * stable (`<news id>-<mint>`), so the same event never makes a second note.
+ */
+export const whoKnewNoteSchema = z.object({
+  id: z.string(),
+  news: z.object({
+    id: z.number().int(),
+    title: z.string(),
+    url: z.httpUrl(),
+    publishedAt: z.iso.datetime(),
+    /** Absent in demo mode: a fixture holds no ingest time. */
+    ingestedAt: z.iso.datetime().optional(),
+  }),
+  token: z.object({ symbol: z.string(), mint: z.string() }),
+  draft: noteDraftSchema,
+  /** Absent in notes stored before the summary existed. */
+  summary: z.array(poolSummarySchema).optional(),
+  /** Indexes of the sentences a short post keeps: the coverage and the limits. */
+  brief: z.array(z.number().int().min(0)).optional(),
+  evidence: z.array(evidenceSchema),
+  createdAt: z.iso.datetime(),
+  demo: z.boolean(),
+});
+export type WhoKnewNote = z.infer<typeof whoKnewNoteSchema>;
+
+export const whoKnewNoteId = (newsId: number, mint: string) => `${newsId}-${mint}`;

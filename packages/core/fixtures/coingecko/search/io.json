@@ -1,0 +1,154 @@
+{
+  "coins": [
+    {
+      "id": "blackrock-usd-institutional-digital-liquidity-fund",
+      "symbol": "BUIDL",
+      "name": "BlackRock USD Institutional Digital Liquidity Fund",
+      "market_cap_rank": 42
+    },
+    {
+      "id": "superstate-short-duration-us-government-securities-fund-ustb",
+      "symbol": "USTB",
+      "name": "Invesco Short Duration US Government Securities Fund",
+      "market_cap_rank": 73
+    },
+    {
+      "id": "vision-3",
+      "symbol": "VSN",
+      "name": "Vision",
+      "market_cap_rank": 180
+    },
+    {
+      "id": "iota",
+      "symbol": "IOTA",
+      "name": "IOTA",
+      "market_cap_rank": 191
+    },
+    {
+      "id": "theo-short-duration-us-treasury-fund",
+      "symbol": "THBILL",
+      "name": "Theo Short Duration US Treasury Fund",
+      "market_cap_rank": 205
+    },
+    {
+      "id": "basic-attention-token",
+      "symbol": "BAT",
+      "name": "Basic Attention",
+      "market_cap_rank": 244
+    },
+    {
+      "id": "aioz-network",
+      "symbol": "AIOZ",
+      "name": "AIOZ Network",
+      "market_cap_rank": 274
+    },
+    {
+      "id": "okzoo",
+      "symbol": "AIOT",
+      "name": "OKZOO",
+      "market_cap_rank": 361
+    },
+    {
+      "id": "hydradx",
+      "symbol": "HDX",
+      "name": "Hydration",
+      "market_cap_rank": 464
+    },
+    {
+      "id": "io",
+      "symbol": "IO",
+      "name": "io.net",
+      "market_cap_rank": 510
+    },
+    {
+      "id": "bas",
+      "symbol": "BAS",
+      "name": "BNB Attestation Service",
+      "market_cap_rank": 545
+    },
+    {
+      "id": "bio-protocol",
+      "symbol": "BIO",
+      "name": "Bio Protocol",
+      "market_cap_rank": 564
+    },
+    {
+      "id": "precious-metals-usd",
+      "symbol": "PMUSD",
+      "name": "Precious Metals USD",
+      "market_cap_rank": 621
+    },
+    {
+      "id": "sandisk-corporation-xstock",
+      "symbol": "SNDKX",
+      "name": "Sandisk Corporation xStock",
+      "market_cap_rank": 657
+    },
+    {
+      "id": "loaded-lions",
+      "symbol": "LION",
+      "name": "Loaded Lions",
+      "market_cap_rank": 659
+    },
+    {
+      "id": "nillion",
+      "symbol": "NIL",
+      "name": "Nillion",
+      "market_cap_rank": 668
+    },
+    {
+      "id": "constitutiondao",
+      "symbol": "PEOPLE",
+      "name": "ConstitutionDAO",
+      "market_cap_rank": 678
+    },
+    {
+      "id": "usdpt-western-union",
+      "symbol": "USDPT",
+      "name": "USDPT | Western Union",
+      "market_cap_rank": 683
+    },
+    {
+      "id": "iota-2",
+      "symbol": "SN9",
+      "name": "iota",
+      "market_cap_rank": 686
+    },
+    {
+      "id": "ondo-magnificent-7-and-crypto-portfolio",
+      "symbol": "MAG7XON",
+      "name": "Ondo Magnificent 7 and Crypto Portfolio",
+      "market_cap_rank": 687
+    },
+    {
+      "id": "neet",
+      "symbol": "NEET",
+      "name": "Not in Employment, Education, or Training",
+      "market_cap_rank": 703
+    },
+    {
+      "id": "iostoken",
+      "symbol": "IOST",
+      "name": "IOST",
+      "market_cap_rank": 721
+    },
+    {
+      "id": "iotex",
+      "symbol": "IOTX",
+      "name": "IoTeX",
+      "market_cap_rank": 733
+    },
+    {
+      "id": "ondo-ai-leaders-portfolio",
+      "symbol": "BRAINON",
+      "name": "Ondo AI Leaders Portfolio",
+      "market_cap_rank": 773
+    },
+    {
+      "id": "auction",
+      "symbol": "AUCTION",
+      "name": "Bounce",
+      "market_cap_rank": 841
+    }
+  ]
+}
