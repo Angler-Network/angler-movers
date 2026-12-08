@@ -26,7 +26,7 @@ import {
 } from './markdown.ts';
 import { guard, ok } from './result.ts';
 
-export class NoteNotFoundError extends Error {
+class NoteNotFoundError extends Error {
   override name = 'NoteNotFoundError';
 }
 

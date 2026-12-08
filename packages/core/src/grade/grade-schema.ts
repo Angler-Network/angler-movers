@@ -11,7 +11,7 @@ const priceSchema = z.object({
 });
 export type GradedPrice = z.infer<typeof priceSchema>;
 
-export const UNGRADED_REASONS = [
+const UNGRADED_REASONS = [
   'start_missing',
   'start_too_old',
   'end_missing',
@@ -38,7 +38,7 @@ const ungradedOutcome = z.object({
   reason: z.enum(UNGRADED_REASONS),
 });
 
-export const outcomeSchema = z.discriminatedUnion('status', [gradedOutcome, ungradedOutcome]);
+const outcomeSchema = z.discriminatedUnion('status', [gradedOutcome, ungradedOutcome]);
 export type Outcome = z.infer<typeof outcomeSchema>;
 export type GradedOutcome = z.infer<typeof gradedOutcome>;
 

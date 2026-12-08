@@ -2,10 +2,10 @@ import { z } from 'zod';
 import { fetchJson } from '../../http.ts';
 import { bearer, type LiveOptions, routeUrl } from './live.ts';
 
-export const TICKET_ENDPOINT = '/v1/ws/ticket';
+const TICKET_ENDPOINT = '/v1/ws/ticket';
 
 /** The channel of enriched items: the only one that carries the coin tags. */
-export const ENRICHED_CHANNEL = 'news.enriched';
+const ENRICHED_CHANNEL = 'news.enriched';
 
 /** `news.enriched` is `news.enriched.p.<id>` for a user with a plan. */
 const ENRICHED_PLAN_PREFIX = `${ENRICHED_CHANNEL}.p.`;

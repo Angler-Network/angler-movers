@@ -3,7 +3,7 @@ import type { Channel, Postable } from './channel.ts';
 import { discordChannel } from './discord.ts';
 import { telegramChannel } from './telegram.ts';
 
-export type { Channel, ChannelName, Postable, SendResult } from './channel.ts';
+export type { Channel, ChannelName, Postable } from './channel.ts';
 
 /** The channels whose settings are present. `movers watch` and `movers post` read this list. */
 export function enabledChannels(config: Config): Channel[] {

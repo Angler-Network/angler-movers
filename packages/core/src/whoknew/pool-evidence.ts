@@ -15,7 +15,7 @@ import { iso, MS_PER_SEC } from '../time.ts';
 import { afterItems, candleSeconds } from './after.ts';
 import { chooseFlow } from './sentences.ts';
 
-export type ReadSource = Pick<
+type ReadSource = Pick<
   CoingeckoSource,
   'tokenPools' | 'trades' | 'largeTrades' | 'ohlcv' | 'poolPageUrl'
 >;
@@ -37,7 +37,7 @@ export interface Prepared {
 export const hasTrades = (buffer: BufferState, pool: string) =>
   Boolean(buffer.pools[pool]?.all ?? buffer.pools[pool]?.large);
 
-export const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
+const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
 export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
   const source = (url: string) => anglerSource(url, at, event.publishedAt);
