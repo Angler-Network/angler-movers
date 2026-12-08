@@ -19,6 +19,8 @@ export interface WalletPreview {
   skipped: number;
   /** Mints Coingecko refused to answer for (429): not looked up either. */
   rateLimited: number;
+  /** Mints whose CoinGecko answer could not be read: not looked up either. */
+  unreadable: number;
 }
 
 export interface FollowDeps {
@@ -54,7 +56,7 @@ export async function previewWallet(
   const { accounts } = await reader.tokenAccounts(wallet.data);
   const mints = largestFirst(balancesByMint(accounts));
   const looked = mints.slice(0, maxMints);
-  const { followed, uncovered, rateLimited } = await resolveMints(
+  const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
     coingecko,
     config.coingecko.stablecoinCategoryName,
     looked,
@@ -66,6 +68,7 @@ export async function previewWallet(
     uncovered,
     skipped: mints.length - looked.length,
     rateLimited,
+    unreadable,
   };
 }
 
