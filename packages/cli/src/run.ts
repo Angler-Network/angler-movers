@@ -1,6 +1,7 @@
 import { type Config, createPipeline, loadConfig, type Pipeline } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
 import { explain } from './commands/explain.ts';
+import { follow } from './commands/follow.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
@@ -21,6 +22,8 @@ function execute(
   switch (command.name) {
     case 'explain':
       return explain(config, pipeline, command.query, io.out);
+    case 'follow':
+      return follow(config, command.wallet, io.out);
     case 'notes':
       return notes(pipeline, io.out);
     case 'post':

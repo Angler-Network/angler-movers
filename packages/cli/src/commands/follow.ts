@@ -1,0 +1,41 @@
+import {
+  ATTRIBUTION_TEXT,
+  type Config,
+  demoWallets,
+  FixtureError,
+  followWallet,
+} from '@angler-movers/core';
+
+/** In demo mode only a recorded wallet can be read: name the ones that can. */
+async function demoHint(config: Config): Promise<string> {
+  const recorded = await demoWallets(config);
+  return `Demo mode can follow only a recorded wallet: ${recorded.join(', ')}`;
+}
+
+export async function follow(
+  config: Config,
+  address: string,
+  out: (text: string) => void,
+): Promise<void> {
+  let result: Awaited<ReturnType<typeof followWallet>>;
+  try {
+    result = await followWallet(config, address);
+  } catch (error) {
+    if (config.demoMode && error instanceof FixtureError) throw new Error(await demoHint(config));
+    throw error;
+  }
+  const { followed, uncovered, skipped } = result;
+  out(
+    followed.length === 0
+      ? 'No Coingecko coin found in this wallet. Nothing to follow.'
+      : `Following ${followed.length} ${followed.length === 1 ? 'token' : 'tokens'} of this wallet:`,
+  );
+  for (const token of followed) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
+  if (uncovered.length > 0) {
+    out(`Not followed: ${uncovered.length} held mints that are not a Coingecko coin.`);
+  }
+  if (skipped > 0) out(`Not looked up: ${skipped} more held mints (WALLET_MAX_MINTS).`);
+  out('Stablecoins and empty accounts are left out.');
+  out(`${ATTRIBUTION_TEXT}: ${config.attribution.coingeckoUrl}`);
+  if (config.demoMode) out('Demo mode: recorded wallet data.');
+}

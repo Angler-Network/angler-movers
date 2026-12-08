@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,11 +15,13 @@ describe('parseCommand', () => {
       noteId: 'abc',
       to: 'discord',
     });
+    expect(parseCommand(['follow', 'abc'])).toEqual({ name: 'follow', wallet: 'abc' });
     expect(parseCommand([])).toEqual({ name: 'help' });
   });
 
   it('refuses a bad line with a usage error', () => {
     expect(() => parseCommand(['explain'])).toThrow(UsageError);
+    expect(() => parseCommand(['follow'])).toThrow(UsageError);
     expect(() => parseCommand(['post', 'abc'])).toThrow(UsageError);
     expect(() => parseCommand(['post', 'abc', '--to', 'slack'])).toThrow(UsageError);
     expect(() => parseCommand(['nope'])).toThrow(UsageError);
@@ -83,5 +85,24 @@ describe('movers in demo mode', () => {
     const result = await movers('post', id, '--to', 'telegram');
     expect(result.code).toBe(1);
     expect(result.err).toContain('telegram is not set up');
+  });
+
+  it('follows the recorded wallet and keeps its coins in the data dir', async () => {
+    const wallet = 'AFwjsnQbacHEETvhqYuESR9GhGsgcUaWK55po5d9m9Y1';
+    const result = await movers('follow', wallet);
+    expect(result.code).toBe(0);
+    expect(result.out).toContain('Following 2 tokens');
+    expect(result.out).toContain('Data provided by CoinGecko');
+    expect(await readFile(join(dataDir, 'followed-wallets.json'), 'utf8')).toContain(wallet);
+  });
+
+  it('fails with one line for a bad address, and names the recorded wallet in demo mode', async () => {
+    const bad = await movers('follow', 'hello');
+    expect(bad.code).toBe(1);
+    expect(bad.err).toBe('movers: Not a Solana wallet address');
+    const unknown = await movers('follow', '2'.repeat(44));
+    expect(unknown.code).toBe(1);
+    expect(unknown.err).toContain('Demo mode can follow only a recorded wallet: AFwjsnQ');
+    expect(unknown.err.split('\n')).toHaveLength(1);
   });
 });
