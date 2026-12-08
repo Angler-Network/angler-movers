@@ -10,7 +10,7 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import { createChainSource } from '../sources/solana/index.ts';
 import { createNoteStore, type NoteStore } from '../store/index.ts';
 import { MS_PER_SEC } from '../time.ts';
-import { demoOnly } from './demo-only.ts';
+import { demoOnly, recordedWindowOnly } from './demo-only.ts';
 import { resolveMove } from './resolve.ts';
 
 export class NoGroundedNoteError extends Error {
@@ -28,9 +28,10 @@ export interface Pipeline {
    * Resolves a symbol or a mint, explains its current move, stores the note. The move is the
    * window asked for, else the largest change of the token. A note of the same token (and of the
    * window asked for) that is younger than its window is returned instead of a new one: the note a
-   * detector scan wrote keeps its window.
+   * detector scan wrote keeps its window. With `force` the stored note is not returned and a new
+   * one is written: a note written while a source failed would otherwise stay for its whole window.
    */
-  explain(query: string, window?: Move['window']): Promise<Note>;
+  explain(query: string, window?: Move['window'], options?: { force?: boolean }): Promise<Note>;
   /** The moves the detector has not reported yet; commit each one once its note is stored. */
   detect(warn?: (message: string) => void): Promise<Detection>;
   /**
@@ -116,10 +117,11 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         return { move, evidence: await collectFor(move) };
       }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
-    explain: (query, window) =>
+    explain: (query, window, { force = false } = {}) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
-        const recent = await recentNote(move.token.mint, window);
+        if (config.demoMode && window) await recordedWindowOnly(config, move);
+        const recent = force ? undefined : await recentNote(move.token.mint, window);
         if (recent) return recent;
         const note = await explainWith(move, false);
         if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);

@@ -74,10 +74,10 @@ describe('topPool', () => {
     quote.attributes.reserve_in_usd = base.attributes.reserve_in_usd * 10;
     quote.relationships.base_token.data.id = 'solana_SomeOtherToken';
 
-    expect(topPool([quote, base], move.token.mint)?.attributes.address).toBe(
+    expect(topPool([quote, base], move.token.mint, '24h', 0)?.attributes.address).toBe(
       base.attributes.address,
     );
-    expect(topPool([quote], move.token.mint)).toBeUndefined();
+    expect(topPool([quote], move.token.mint, '24h', 0)).toBeUndefined();
   });
 
   /** The pool of the first fixture token, copied with its own address, reserve and volume. */
@@ -99,13 +99,24 @@ describe('topPool', () => {
   ] as const)('does not choose %s (window %s)', async (_, window, volume, winner) => {
     const dead = await poolWith('Dead', 1_000_000, window === '1h' ? { h24: 9 } : {});
     const traded = await poolWith(winner, 10, volume);
-    expect(topPool([dead.pool, traded.pool], dead.mint, window)?.attributes.address).toBe(winner);
+    expect(topPool([dead.pool, traded.pool], dead.mint, window, 0)?.attributes.address).toBe(
+      winner,
+    );
   });
 
   it('falls back to the most liquid pool when no pool traded in the window', async () => {
     const big = await poolWith('Big', 1_000_000, {});
     const small = await poolWith('Small', 10, {});
-    expect(topPool([small.pool, big.pool], big.mint)?.attributes.address).toBe('Big');
+    expect(topPool([small.pool, big.pool], big.mint, '24h', 0)?.attributes.address).toBe('Big');
+  });
+
+  it('skips a drained pool that traded, and every pool when all are under the reserve floor', async () => {
+    const drained = await poolWith('Drained', 0.00000008, { h1: 3_700_000, h24: 3_700_000 });
+    const sound = await poolWith('Sound', 50_000, { h1: 5, h24: 5 });
+    const floor = 10_000;
+    const both = [drained.pool, sound.pool];
+    expect(topPool(both, sound.mint, '1h', floor)?.attributes.address).toBe('Sound');
+    expect(topPool([drained.pool], drained.mint, '1h', floor)).toBeUndefined();
   });
 
   it('says in the item which pool the note is about and that it traded', async () => {
@@ -129,7 +140,7 @@ async function topPoolOf(window: Move['window'] = '24h') {
   const [move] = await fixtureMoves(window);
   if (!move) throw new Error('no fixture token');
   const pools = await sources.coingecko.tokenPools(move.token.mint);
-  const pool = topPool(pools.data.data, move.token.mint);
+  const pool = topPool(pools.data.data, move.token.mint, window, 0);
   if (!pool) throw new Error('no pool');
   return { pools, pool };
 }
@@ -207,6 +218,20 @@ describe('ohlcvItems', () => {
     expect(values(ohlcvItems(response(list), '6h', AT)).slice(0, 2)).toEqual([900, 1]);
     const older = response([candle(100 * hour, 50, 40), candle(80 * hour, 900, 1)]);
     expect(values(ohlcvItems(older, '6h', AT)).slice(0, 2)).toEqual([50, 40]);
+  });
+
+  it('leaves out the launch candle of a pool younger than the window (issue 173)', () => {
+    const start = Date.parse('2026-12-08T01:00:00Z') / 1000;
+    const launch = candle(start, 0.27, 0.00002455);
+    const list = [launch, candle(start + hour, 0.275, 0.273), candle(start + 2 * hour, 0.3, 0.27)];
+    const created = '2026-12-08T01:08:29Z';
+    const at = '2026-12-08T03:30:00.000Z';
+    const [high, low, range] = ohlcvItems(response(list), '24h', at, created);
+    expect([high?.value, low?.value]).toEqual([0.3, 0.27]);
+    expect(range?.value).toBe('2026-12-08T02:00:00.000Z to 2026-12-08T03:30:00.000Z');
+    expect(values(ohlcvItems(response([launch]), '24h', at, created)).slice(0, 2)).toEqual([
+      0.27, 0.00002455,
+    ]);
   });
 
   it('states the range of its candles: first start to the end of the newest, or the fetch time', () => {
