@@ -2,7 +2,7 @@ import { checkGrounding, type Move, type Note, noteSchema } from '@angler-movers
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanEnv, dataDir, MAIN, recordedTokens, repo } from './support.ts';
+import { cleanEnv, dataDir, MAIN, recordedTokens, repo, withoutLinks } from './support.ts';
 
 const [first] = await recordedTokens();
 if (!first) throw new Error('the fixture manifest lists no token');
@@ -17,7 +17,10 @@ afterEach(async () => {
   client = undefined;
 });
 
-/** `movers mcp` as an MCP client starts it: a process on stdio, with no key in its environment. */
+/**
+ * `movers mcp` as an MCP client starts it: a process on stdio. The SDK adds HOME, USER, SHELL and the
+ * like to the environment it is given; there is still no key in it.
+ */
 async function connect() {
   const transport = new StdioClientTransport({
     command: process.execPath,
@@ -60,6 +63,7 @@ describe('movers mcp, over stdio', () => {
     expect(checkGrounding(note.draft, note.evidence)).toEqual({ ok: true });
     expect(textOf(explained)).toContain('](https://');
     expect(textOf(explained)).toContain('Powered by CoinGecko API');
+    expect(withoutLinks(textOf(explained)), 'explain_token text').not.toMatch(/\p{N}/u);
 
     const evidence = await mcp.callTool({ name: 'get_evidence', arguments: { token: first.mint } });
     expect(evidence.isError).toBeFalsy();

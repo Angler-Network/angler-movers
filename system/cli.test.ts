@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkGrounding, type Note, noteSchema } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { cleanEnv, dataDir, movers, recordedTokens } from './support.ts';
+import { cleanEnv, dataDir, movers, recordedTokens, withoutLinks } from './support.ts';
 
 const tokens = await recordedTokens();
 
@@ -21,15 +21,6 @@ function expectGrounded(note: Note) {
   for (const item of note.evidence) expect(item.source.url, item.id).toMatch(/^https:\/\//);
 }
 
-/** What is left of the printed note once its links are removed: no numeral may be left. */
-function textOutsideLinks(stdout: string): string {
-  return stdout
-    .split('\n')
-    .filter((line) => !line.startsWith('Stored as note'))
-    .join('\n')
-    .replace(/\[[^\]]*\]\([^)]*\)/g, '');
-}
-
 describe('movers explain, from a clean environment', () => {
   it.each(tokens.map((token) => [token.symbol]))(
     'writes a grounded note for %s with a link behind every figure',
@@ -40,7 +31,10 @@ describe('movers explain, from a clean environment', () => {
       expect(result.code, result.stderr).toBe(0);
       expect(result.stdout).toContain('](https://');
       expect(result.stdout).toContain('Powered by CoinGecko API');
-      expect(textOutsideLinks(result.stdout)).not.toMatch(/\p{N}/u);
+      expect(
+        withoutLinks(result.stdout.replace(/^Stored as note.*$/m, '')),
+        'printed note',
+      ).not.toMatch(/\p{N}/u);
 
       const [note, ...rest] = await storedNotes(dir);
       expect(rest).toEqual([]);

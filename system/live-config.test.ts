@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { cleanEnv, dataDir, movers } from './support.ts';
+import { fakeChannelServer } from '../packages/cli/src/adapters/fake-server.ts';
+import { cleanEnv, dataDir, movers, recordedTokens } from './support.ts';
 
 const KEY = 'cg-key-that-must-not-print';
 const WALLET = '3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6';
@@ -47,5 +48,36 @@ describe('live mode with a key missing', () => {
     expect(result.code).toBe(1);
     expect(result.stderr.trim()).toBe('movers: Invalid environment: ANGLER_API_BASE_URL');
     expect(result.stdout + result.stderr).not.toContain(KEY);
+  });
+
+  it('fails with one line and no stack when Coingecko rejects the key that is set', async () => {
+    const [first] = await recordedTokens();
+    const coingecko = await fakeChannelServer(() => ({
+      status: 401,
+      body: { status: 'unauthorized' },
+    }));
+    try {
+      const env = cleanEnv({
+        MOVERS_DATA_DIR: await dataDir(),
+        DEMO_MODE: 'false',
+        COINGECKO_API_KEY: KEY,
+        COINGECKO_PRO_BASE_URL: coingecko.origin,
+        ANGLER_API_KEY: 'angler-key-that-must-not-print',
+        LLM_API_KEY: 'llm-key-that-must-not-print',
+        LLM_MODEL: 'model',
+      });
+      const result = await movers(['explain', first?.symbol ?? ''], env);
+
+      expect(result.code).toBe(1);
+      expect(result.stderr.trim().split('\n')).toHaveLength(1);
+      expect(result.stderr).toMatch(/^movers: .*401/);
+      const shown = result.stdout + result.stderr;
+      for (const secret of [KEY, 'angler-key', 'llm-key']) expect(shown).not.toContain(secret);
+      expect(shown).not.toMatch(/\n\s+at /);
+      expect(result.stdout).toBe('');
+      expect(coingecko.posted.length).toBeGreaterThan(0);
+    } finally {
+      await coingecko.close();
+    }
   });
 });

@@ -54,3 +54,28 @@ export async function movers(args: string[], env: Record<string, string>): Promi
     return { code: failed.code ?? -1, stdout: failed.stdout ?? '', stderr: failed.stderr ?? '' };
   }
 }
+
+/**
+ * What a reader sees of a note once its links are removed (a Markdown, Discord or HTML link, with its
+ * text). A figure is only ever a link, so no numeral may be left.
+ */
+export function withoutLinks(text: string): string {
+  return text
+    .replace(/<a\b[^>]*>.*?<\/a>/gs, '')
+    .replace(/\[[^\]]*\]\(<[^>]*>\)/g, '')
+    .replace(/\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/<[^>]*>/g, '');
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#x27': "'" };
+
+/** The text a visitor reads: scripts, styles, comments and tags removed, entities decoded. */
+export function visibleText(html: string): string {
+  return html
+    .replace(/<(script|style)\b.*?<\/\1>/gs, '')
+    .replace(/<!--.*?-->/gs, '')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(amp|lt|gt|quot|#x27);/g, (_, name: string) => ENTITIES[name] ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
