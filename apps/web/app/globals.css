@@ -3,6 +3,19 @@
 @theme {
   --font-sans: var(--font-sora), system-ui, sans-serif;
 
+  /* Sizes only: the line height is inherited, as it was with the literal sizes these replace. */
+  --text-micro: 11px;
+  --text-caption: 12px;
+  --text-small: 13px;
+  --text-body: 14px;
+  --text-lead: 15px;
+
+  --radius-card: 1rem;
+  --spacing-card-x: 1.25rem;
+  --spacing-card-y: 1rem;
+  --spacing-avatar-list: 2.5rem;
+  --spacing-avatar-detail: 3rem;
+
   --color-app-accent: rgb(var(--app-accent));
   --color-app-card: rgb(var(--app-card));
   --color-app-chip: rgb(var(--app-chip));
