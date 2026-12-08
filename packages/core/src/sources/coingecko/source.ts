@@ -75,12 +75,15 @@ export interface CoingeckoSource {
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
+  /** Public page of one pool, where a reader can check what the pool reports. */
+  poolPageUrl(pool: string): string;
 }
 
 export function createCoingeckoSource(config: Config, transport: Transport): CoingeckoSource {
   const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency } = config.coingecko;
   const onchain = `/onchain/networks/${network}`;
   const terminal = `${terminalUrl}/${network}`;
+  const poolPage = (pool: string) => `${terminal}/pools/${pool}`;
 
   function marketsRequest(category: string, perPage: number) {
     return {
@@ -193,7 +196,7 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           schema: ohlcvSchema,
           fixture: `ohlcv/${pool}.${timeframe}.json`,
         },
-        `${terminal}/pools/${pool}`,
+        poolPage(pool),
       );
     },
     async trades(rawPool) {
@@ -205,9 +208,10 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           schema: tradesSchema,
           fixture: `trades/${pool}.json`,
         },
-        `${terminal}/pools/${pool}`,
+        poolPage(pool),
       );
     },
+    poolPageUrl: (rawPool) => poolPage(segment.pool(rawPool)),
     async coin(rawId) {
       const id = segment.coin(rawId);
       return load(

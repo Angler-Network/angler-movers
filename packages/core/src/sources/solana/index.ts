@@ -5,7 +5,7 @@ import { createLiveChainSource } from './live.ts';
 import type { ChainSource } from './schema.ts';
 
 export { buildFacts, sharePct } from './facts.ts';
-export { recordMint } from './record.ts';
+export { recordMint, TOP_HOLDERS } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
 export type { ChainSource, Fact, Holder, Holders, RawMint, TokenFacts } from './schema.ts';
 

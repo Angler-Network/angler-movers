@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { base58Address } from './address.ts';
+import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 
 const flag = z
   .string()
@@ -27,6 +28,11 @@ const envSchema = z.object({
   ANGLER_API_BASE_URL: z.url().default('https://api.angler.network'),
   ANGLER_API_KEY: optionalSecret,
   ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
+
+  EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
+  EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
+  EVIDENCE_OHLCV_TIMEFRAME: ohlcvTimeframeSchema.default('hour'),
+  EVIDENCE_OHLCV_AGGREGATE: z.coerce.number().int().min(1).max(60).default(1),
 
   SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
   SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
@@ -89,6 +95,12 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       baseUrl: env.ANGLER_API_BASE_URL,
       apiKey: env.ANGLER_API_KEY,
       newsLimit: env.ANGLER_NEWS_LIMIT,
+    },
+    evidence: {
+      newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
+      headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
+      ohlcvTimeframe: env.EVIDENCE_OHLCV_TIMEFRAME,
+      ohlcvAggregate: env.EVIDENCE_OHLCV_AGGREGATE,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     solana: {

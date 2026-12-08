@@ -1,0 +1,58 @@
+import type { Config } from '../config.ts';
+import type { Move } from '../model.ts';
+import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { attempt, type Context } from './attempt.ts';
+import { ohlcvItems, poolItems, tokenItems, topPool, tradeItems } from './coingecko-items.ts';
+import type { EvidenceDraft } from './draft.ts';
+import { WINDOWS } from './window.ts';
+
+async function fromToken(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const response = await attempt('coingecko', 'token', ctx, () => source.token(move.token.mint));
+  return response ? tokenItems(response, ctx.at) : [];
+}
+
+/** Needs the top pool first: the candles and the trades are read from that pool. */
+async function fromTopPool(
+  move: Move,
+  source: CoingeckoSource,
+  limits: Config['evidence'],
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const { mint } = move.token;
+  const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
+  const pool = pools && topPool(pools.data.data, mint);
+  if (!pools || !pool) return [];
+  const address = pool.attributes.address;
+  const [ohlcv, trades] = await Promise.all([
+    attempt('coingecko', 'ohlcv', ctx, () =>
+      source.ohlcv(address, {
+        timeframe: limits.ohlcvTimeframe,
+        aggregate: limits.ohlcvAggregate,
+        limit: WINDOWS[move.window].hours,
+      }),
+    ),
+    attempt('coingecko', 'trades', ctx, () => source.trades(address)),
+  ]);
+  return [
+    ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
+    ...(ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at) : []),
+    ...(trades ? tradeItems(trades, ctx.at) : []),
+  ];
+}
+
+export async function collectCoingecko(
+  move: Move,
+  source: CoingeckoSource,
+  limits: Config['evidence'],
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const parts = await Promise.all([
+    fromToken(move, source, ctx),
+    fromTopPool(move, source, limits, ctx),
+  ]);
+  return parts.flat();
+}
