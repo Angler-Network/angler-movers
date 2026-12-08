@@ -51,7 +51,7 @@ Live mode adds the size of the API answers and the model reply. We did not measu
 
 ## Data volume
 
-The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes (`early-active/`), the grades (`grades/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`) and the Who knew events that wait for their note (`whoknew-pending.json`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
+The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes (`early-active/`), the grades (`grades/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`, which records the note format each id was decided under: after a format change the start-up back-fill decides those ids again) and the Who knew events that wait for their note (`whoknew-pending.json`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
 
 - Use a named volume (`-v movers-data:/data`). Docker gives it to the user `node`.
 - With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.
