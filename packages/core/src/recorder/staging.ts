@@ -22,9 +22,11 @@ export async function removeFiles(dir: string, paths: readonly string[]): Promis
 
 /**
  * Replaces the fixtures directory with the staged one. The old set is renamed away first and
- * deleted only after the new set is in place, so a failure leaves one complete set.
+ * deleted only after the new set is in place, so a failure leaves one complete set. A failed
+ * delete of the old set is not a failed swap: the new set is live, so it returns the leftover
+ * path instead of throwing.
  */
-export async function swapIn(root: string, staging: string): Promise<void> {
+export async function swapIn(root: string, staging: string): Promise<string | undefined> {
   const target = resolve(root);
   const previous = `${staging}.previous`;
   let hadPrevious = true;
@@ -40,5 +42,11 @@ export async function swapIn(root: string, staging: string): Promise<void> {
     if (hadPrevious) await rename(previous, target);
     throw error;
   }
-  if (hadPrevious) await rm(previous, { recursive: true, force: true });
+  if (!hadPrevious) return undefined;
+  try {
+    await rm(previous, { recursive: true, force: true });
+    return undefined;
+  } catch {
+    return previous;
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "address": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "name": "The Black Bull",
+      "symbol": "ANSEM",
+      "coingecko_coin_id": "the-black-bull",
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "holders": {
+        "count": 153173,
+        "distribution_percentage": {
+          "top_10": 59.2789,
+          "11_20": 3.6696,
+          "21_40": 4.9297,
+          "rest": 32.1218
+        },
+        "last_updated": "2026-12-08T11:05:58Z"
+      }
+    }
+  }
+}

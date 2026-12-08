@@ -5,7 +5,9 @@ import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { recordNoteFixture, saveNoteFixture } from '../note/record.ts';
-import { createNewsSource, type NewsLiveOptions, recordNews } from '../sources/angler/index.ts';
+import { newsFixtureFile } from '../sources/angler/fixture-name.ts';
+import { createNewsSource } from '../sources/angler/index.ts';
+import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import {
   type CoingeckoSource,
   coingeckoSource,
@@ -22,11 +24,11 @@ import { removeFiles, writeJson } from './staging.ts';
 
 export type LiveSources = {
   coingecko: CoingeckoSource;
-  news: NewsLiveOptions;
+  /** The news page of one coin in a window, undefined when the symbol cannot name a fixture file. */
+  news: (symbol: string, from: Date, to: Date) => Promise<ApiNewsPage | undefined>;
   rpc: Rpc;
 };
 
-const MS_PER_HOUR = 3_600_000;
 const LONGEST_WINDOW_HOURS = Math.max(...Object.values(WINDOWS).map((w) => w.hours));
 
 /** Error name and message: they name the route and the field, never a key or a URL with one. */
@@ -41,8 +43,8 @@ export type TokenOutcome = { recorded: true } | { recorded: false; reason: strin
 
 /**
  * Records every source for one move into the staging directory, builds its evidence from what was
- * just written, and asks the model for a draft. A move without news, without a draft that passes
- * the grounding check, or with a failing source leaves no file behind.
+ * just written, and asks the model for a draft. A move without a grounded draft, or with a failing
+ * source, leaves no file behind. `news` is the page to record, or undefined for a move with none.
  * `config.fixturesDir` is the staging directory and `config.demoMode` is true, so the evidence is
  * collected from the recorded files: the set is proven to reproduce the evidence before it ships.
  */
@@ -50,6 +52,7 @@ export async function recordMove(
   config: Config,
   live: LiveSources,
   move: Move,
+  news: ApiNewsPage | undefined,
   now: Date,
   model: NoteModel | undefined,
   warn: (message: string) => void,
@@ -63,11 +66,6 @@ export async function recordMove(
   };
   try {
     const { mint, symbol } = move.token;
-    const to = new Date(move.detectedAt);
-    const from = new Date(to.getTime() - config.recorder.newsLookbackHours * MS_PER_HOUR);
-    const news = await recordNews(live.news, symbol, from, to);
-    if (!news || news.citable === 0) return { recorded: false, reason: 'no news in the lookback' };
-
     const coingecko = await recordToken(live.coingecko, mint, {
       ohlcv: {
         timeframe: config.evidence.ohlcvTimeframe,
@@ -81,7 +79,8 @@ export async function recordMove(
     const holders = config.coingecko.apiKey ? await recordTopHolders(live.coingecko, mint) : [];
     const chain = await recordMint(live.rpc, mint, now);
     for (const file of [...coingecko, ...holders]) await write(`coingecko/${file.path}`, file.json);
-    await write(`angler/${news.path}`, news.json);
+    const newsFile = newsFixtureFile(symbol);
+    if (news && newsFile) await write(`angler/${newsFile}`, news);
     await write(chainFixturePath(mint), chain);
 
     const evidence = await collectEvidence(

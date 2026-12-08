@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "address": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+      "name": "pqc.market",
+      "symbol": "PQC",
+      "coingecko_coin_id": "pqc-market",
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "holders": {
+        "count": 3986,
+        "distribution_percentage": {
+          "top_10": 42.129,
+          "11_20": 9.8511,
+          "21_40": 11.3873,
+          "rest": 36.6326
+        },
+        "last_updated": "2026-12-08T11:05:13Z"
+      }
+    }
+  }
+}

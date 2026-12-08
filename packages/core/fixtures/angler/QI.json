@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": 1125906,
+      "url": "https://www.odaily.news/zh-CN/newsflash/541830",
+      "title": "今日热门Meme：Solana上QI市值突破144万美元",
+      "lang": "zh",
+      "translations": {
+        "en": {
+          "title": "Today's Hot Meme: QI on Solana Market Cap Surpasses $1.44 Million"
+        }
+      },
+      "summary_short": "Meme coin QI on Solana reached a market cap above $1.44 million, per Odaily's daily hot-meme monitor. QI is a Shiba Inu image with quantum theme, named Quantum Inu, launched via PQC Market. Source account @QIParodyCTO says the launch origin is proven with WOTS, Merkle and SHA-256, and ties the token to Musk's post on upgrading cryptography.",
+      "coins": [
+        "QI",
+        "SOL"
+      ],
+      "importance_score": 14,
+      "published_at": "2026-12-03T07:54:44Z"
+    }
+  ]
+}

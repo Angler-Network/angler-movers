@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -5,6 +6,7 @@ import { loadConfig } from '../src/config.ts';
 import { fixturesRoot } from '../src/fixtures.ts';
 import { createNoteModel } from '../src/note/index.ts';
 import {
+  createPacer,
   createStaging,
   NothingRecordedError,
   onchainProvider,
@@ -12,8 +14,18 @@ import {
   recordingTransport,
   swapIn,
 } from '../src/recorder/index.ts';
+import { recordNews } from '../src/sources/angler/index.ts';
 import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
 import { createRpc } from '../src/sources/solana/index.ts';
+
+/** Removes a scratch path without throwing: a failed cleanup must not hide the error of the run. */
+async function discard(path: string): Promise<void> {
+  try {
+    await rm(path, { recursive: true, force: true });
+  } catch {
+    console.error(`Could not remove ${path}`);
+  }
+}
 
 /**
  * Records one fresh fixture set from the live APIs and replaces `packages/core/fixtures` with it.
@@ -26,6 +38,13 @@ async function main(): Promise<void> {
   const staging = await createStaging(root);
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
+  const onSignal = (signal: NodeJS.Signals) => {
+    rmSync(staging, { recursive: true, force: true });
+    rmSync(dataDir, { recursive: true, force: true });
+    process.exit(128 + (signal === 'SIGINT' ? 2 : 15));
+  };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
   try {
     const config = loadConfig({
       ...process.env,
@@ -36,31 +55,35 @@ async function main(): Promise<void> {
     if (!config.angler.apiKey) {
       throw new Error('ANGLER_API_KEY is empty: the recorder picks tokens that have news');
     }
-    const keyless = !config.coingecko.apiKey;
-    const provider = onchainProvider(config);
     console.log(
-      keyless
-        ? 'Coingecko: no key, public API; onchain routes from GeckoTerminal public API'
-        : 'Coingecko: keyed API',
+      config.coingecko.apiKey
+        ? 'Coingecko: keyed API'
+        : 'Coingecko: no key, public API; onchain routes from GeckoTerminal public API',
     );
     const model = config.llm.apiKey && config.llm.model ? createNoteModel(config.llm) : undefined;
     if (!model) console.log('LLM not configured: no note drafts are recorded');
 
+    const pacer = createPacer(config.recorder);
+    const newsOptions = { ...config.angler, timeoutMs: config.httpTimeoutMs };
     const manifest = await recordFixtures(
       config,
       {
-        coingecko: createCoingeckoSource(config, recordingTransport(config)),
-        news: { ...config.angler, timeoutMs: config.httpTimeoutMs },
+        coingecko: createCoingeckoSource(config, recordingTransport(config, pacer)),
+        news: async (symbol, from, to) =>
+          (await pacer(() => recordNews(newsOptions, symbol, from, to)))?.json,
         rpc: createRpc(config.solana.rpcUrl, config.httpTimeoutMs),
       },
-      { now: new Date(), onchainProvider: provider, model, warn: console.log },
+      { now: new Date(), onchainProvider: onchainProvider(config), model, warn: console.log },
     );
-    await swapIn(root, staging);
+    const leftover = await swapIn(root, staging);
     swapped = true;
+    if (leftover) console.error(`The old set could not be removed: ${leftover}`);
     console.log(`Recorded ${manifest.tokens.map((t) => t.symbol).join(', ')} into ${root}`);
   } finally {
-    await rm(dataDir, { recursive: true, force: true });
-    if (!swapped) await rm(staging, { recursive: true, force: true });
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
+    await discard(dataDir);
+    if (!swapped) await discard(staging);
   }
 }
 

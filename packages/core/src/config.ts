@@ -100,10 +100,13 @@ const envSchema = z.object({
 
   GECKOTERMINAL_API_URL: z.url().default('https://api.geckoterminal.com/api/v2'),
   RECORDER_NEWS_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  RECORDER_NEWS_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(10).default(3),
+  RECORDER_MAX_MOVES: z.coerce.number().int().min(1).max(100).default(12),
+  RECORDER_WALLET_TRADES_TRIED: z.coerce.number().int().min(1).max(50).default(5),
   RECORDER_TOKEN_COUNT: z.coerce.number().int().min(1).max(10).default(3),
   RECORDER_REQUEST_DELAY_MS: z.coerce.number().int().min(0).default(4_000),
   RECORDER_RETRY_WAIT_MS: z.coerce.number().int().min(0).default(30_000),
-  RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(10).default(5),
+  RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
   RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
   RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
 });
@@ -184,6 +187,9 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     recorder: {
       geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,
       newsLookbackHours: env.RECORDER_NEWS_LOOKBACK_HOURS,
+      newsLookbackSteps: env.RECORDER_NEWS_LOOKBACK_STEPS,
+      maxMoves: env.RECORDER_MAX_MOVES,
+      walletTradesTried: env.RECORDER_WALLET_TRADES_TRIED,
       tokenCount: env.RECORDER_TOKEN_COUNT,
       requestDelayMs: env.RECORDER_REQUEST_DELAY_MS,
       retryWaitMs: env.RECORDER_RETRY_WAIT_MS,

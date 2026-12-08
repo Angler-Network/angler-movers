@@ -1,12 +1,22 @@
 {
-  "recordedAt": "2026-12-08T10:54:56.492Z",
+  "recordedAt": "2026-12-08T11:06:52.791Z",
   "onchainProvider": "coingecko",
   "tokens": [
     {
-      "symbol": "STRN",
-      "mint": "P4asCbwfds3stH1Qj2G7PzHti1zX6UxPTiiVqae635z",
-      "coingeckoId": null
+      "symbol": "QI",
+      "mint": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "coingeckoId": "quantum-inu-2"
+    },
+    {
+      "symbol": "ANSEM",
+      "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "coingeckoId": "the-black-bull"
+    },
+    {
+      "symbol": "PQC",
+      "mint": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+      "coingeckoId": "pqc-market"
     }
   ],
-  "wallet": "GmZxJ8yc6qMXy6ocNGxBuzTKGF5J9tz4xoWbXZso3EBp"
+  "wallet": "3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6"
 }

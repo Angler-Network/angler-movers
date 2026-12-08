@@ -1,8 +1,8 @@
 {
-  "fetchedAt": "2026-12-08T10:54:56.492Z",
+  "fetchedAt": "2026-12-08T11:06:52.791Z",
   "account": {
     "context": {
-      "slot": 478965573
+      "slot": 478968921
     },
     "value": {
       "data": {
@@ -10,7 +10,7 @@
           "type": "mint",
           "info": {
             "decimals": 6,
-            "supply": "1000000000000000",
+            "supply": "952604415218378",
             "mintAuthority": null,
             "freezeAuthority": null
           }

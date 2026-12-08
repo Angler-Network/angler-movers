@@ -1,0 +1,21 @@
+{
+  "fetchedAt": "2026-12-08T11:06:52.791Z",
+  "account": {
+    "context": {
+      "slot": 478968981
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "type": "mint",
+          "info": {
+            "decimals": 6,
+            "supply": "956631291481328",
+            "mintAuthority": null,
+            "freezeAuthority": null
+          }
+        }
+      }
+    }
+  }
+}

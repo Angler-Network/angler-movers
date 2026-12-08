@@ -1,0 +1,60 @@
+{
+  "data": {
+    "id": "solana_9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+    "attributes": {
+      "last_updated_at": "2026-12-08T11:05:58.354Z",
+      "holders": [
+        {
+          "rank": 1,
+          "address": "7oU9nR9VEvFPwvp2PpXo2LQc6A92QRhcUTwhLWT7MsDM",
+          "percentage": 49.2308
+        },
+        {
+          "rank": 2,
+          "address": "87ZDLDDbMAqmHJwsAgNjpJVCf9gZvwMJJMbFbXNTrkva",
+          "percentage": 2.608
+        },
+        {
+          "rank": 3,
+          "address": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+          "percentage": 1.8293
+        },
+        {
+          "rank": 4,
+          "address": "9SLPTL41SPsYkgdsMzdfJsxymEANKr5bYoBsQzJyKpKS",
+          "percentage": 1.2011
+        },
+        {
+          "rank": 5,
+          "address": "79F6D51MSKfjdK621TLnVgz35U3srZj1W8b9dxwBHAT1",
+          "percentage": 1.0904
+        },
+        {
+          "rank": 6,
+          "address": "CLM6E4zpTviEC77nWKogpVLQoXx9tgoQCYJ8NibxKg1Q",
+          "percentage": 0.8714
+        },
+        {
+          "rank": 7,
+          "address": "CfmbsuBmZiHqFCDD6Msq3MYYWM4yhsCcbH66zsJUAhiA",
+          "percentage": 0.7553
+        },
+        {
+          "rank": 8,
+          "address": "2g9wfpmnsaU6eQsX6dRCXf9Mhiw9BbimzWoQWFRuB97Q",
+          "percentage": 0.6823
+        },
+        {
+          "rank": 9,
+          "address": "77v5PKZU6s5kMg8TXq2nknmTC7i8tnhbHnqLtS3nDRzE",
+          "percentage": 0.5249
+        },
+        {
+          "rank": 10,
+          "address": "FPFzoyxg5co9FsqxYB6ZQHYKa4Q32XMsk8xTXTffhMiU",
+          "percentage": 0.4854
+        }
+      ]
+    }
+  }
+}

@@ -4,9 +4,14 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../config.ts';
+import { HttpError } from '../http.ts';
 import { manifestSchema } from '../manifest.ts';
+import { createPacer } from './pace.ts';
 import { createStaging, swapIn, writeJson } from './staging.ts';
 import { onchainProvider, recordingTransport } from './transport.ts';
+
+const transportFor = (config: ReturnType<typeof loadConfig>) =>
+  recordingTransport(config, createPacer(config.recorder));
 
 const dirs: string[] = [];
 async function tempDir(): Promise<string> {
@@ -42,6 +47,55 @@ describe('fixture swap', () => {
   });
 });
 
+describe('fixture swap failure', () => {
+  it('keeps the old set when the staged directory is missing', async () => {
+    const parent = await tempDir();
+    const root = join(parent, 'fixtures');
+    await mkdir(root, { recursive: true });
+    await writeFile(join(root, 'kept.json'), '{}');
+
+    await expect(swapIn(root, join(parent, 'fixtures.staging-none'))).rejects.toThrow();
+
+    expect(await readdir(root)).toEqual(['kept.json']);
+    expect((await readdir(parent)).sort()).toEqual(['fixtures']);
+  });
+});
+
+describe('pacer', () => {
+  const settings = loadConfig({
+    RECORDER_REQUEST_DELAY_MS: '0',
+    RECORDER_RETRY_WAIT_MS: '0',
+  }).recorder;
+
+  it('runs one task at a time, in order', async () => {
+    const pace = createPacer(settings);
+    const log: string[] = [];
+    const task = (name: string) => async () => {
+      log.push(`start ${name}`);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      log.push(`end ${name}`);
+    };
+    await Promise.all([pace(task('a')), pace(task('b'))]);
+    expect(log).toEqual(['start a', 'end a', 'start b', 'end b']);
+  });
+
+  it('retries a task that fails with HTTP 429 once, and passes any other error on at once', async () => {
+    const pace = createPacer(settings);
+    let calls = 0;
+    const flaky = async () => {
+      calls += 1;
+      if (calls === 1) throw new HttpError(429, '/news');
+      return 'ok';
+    };
+    expect(await pace(flaky)).toBe('ok');
+    const unauthorized = vi.fn(async () => {
+      throw new HttpError(401, '/news');
+    });
+    await expect(pace(unauthorized)).rejects.toThrow(HttpError);
+    expect(unauthorized).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('manifest', () => {
   it('needs at least one token with a valid mint', () => {
     const base = { recordedAt: '2026-12-08T10:00:00.000Z', onchainProvider: 'coingecko' };
@@ -73,7 +127,7 @@ describe('recording transport', () => {
   it('without a key reads onchain routes from GeckoTerminal and sends no key', async () => {
     const fetchMock = stubFetch([]);
     const config = loadConfig(env);
-    const transport = recordingTransport(config);
+    const transport = transportFor(config);
     await transport(request('/onchain/networks/solana/trending_pools'));
     await transport(request('/coins/markets'));
 
@@ -97,7 +151,7 @@ describe('recording transport', () => {
   it('with a key reads every route from Coingecko with the key header', async () => {
     const fetchMock = stubFetch([]);
     const config = loadConfig({ ...env, COINGECKO_API_KEY: 'cg-test' });
-    await recordingTransport(config)(request('/onchain/networks/solana/trending_pools'));
+    await transportFor(config)(request('/onchain/networks/solana/trending_pools'));
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe(`${config.coingecko.baseUrl}/onchain/networks/solana/trending_pools?a=1`);
@@ -108,7 +162,7 @@ describe('recording transport', () => {
   it('waits and retries on HTTP 429, then fails after the retry limit', async () => {
     const limited = () => new Response('slow down', { status: 429 });
     const fetchMock = stubFetch([limited(), limited(), Response.json({ ok: true })]);
-    const transport = recordingTransport(loadConfig(env));
+    const transport = transportFor(loadConfig({ ...env, RECORDER_MAX_RETRIES: '2' }));
     expect(await transport(request('/coins/a'))).toEqual({ ok: true });
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
@@ -116,19 +170,19 @@ describe('recording transport', () => {
     vi.stubGlobal('fetch', always);
     const retries = loadConfig({ ...env, RECORDER_MAX_RETRIES: '2' }).recorder.maxRetries;
     await expect(
-      recordingTransport(loadConfig({ ...env, RECORDER_MAX_RETRIES: '2' }))(request('/coins/b')),
+      transportFor(loadConfig({ ...env, RECORDER_MAX_RETRIES: '2' }))(request('/coins/b')),
     ).rejects.toThrow('429');
     expect(always).toHaveBeenCalledTimes(retries + 1);
   });
 
   it('asks once for a route within a run', async () => {
     const fetchMock = stubFetch([]);
-    const transport = recordingTransport(loadConfig(env));
+    const transport = transportFor(loadConfig(env));
     await Promise.all([transport(request('/coins/a')), transport(request('/coins/a'))]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('refuses a keyless run on the pro tier', () => {
-    expect(() => recordingTransport(loadConfig({ COINGECKO_API_TIER: 'pro' }))).toThrow('demo');
+    expect(() => transportFor(loadConfig({ COINGECKO_API_TIER: 'pro' }))).toThrow('demo');
   });
 });

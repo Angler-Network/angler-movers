@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "name": "Quantum Inu",
+      "symbol": "QI",
+      "coingecko_coin_id": "quantum-inu-2",
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "holders": {
+        "count": 9983,
+        "distribution_percentage": {
+          "top_10": 25.7112,
+          "11_20": 9.1999,
+          "21_40": 12.1878,
+          "rest": 52.9011
+        },
+        "last_updated": "2026-12-08T11:06:42Z"
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "data": [
+    {
+      "id": "solana_FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+      "attributes": {
+        "address": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+        "name": "ANSEM / SOL",
+        "pool_created_at": "2026-06-16T21:05:48Z",
+        "base_token_price_usd": 0.02014761506,
+        "fdv_usd": 20094244.3810673,
+        "market_cap_usd": 20094477.8621333,
+        "reserve_in_usd": 734222.7977,
+        "price_change_percentage": {
+          "h1": -6.59,
+          "h6": -3.9,
+          "h24": 19.64
+        },
+        "volume_usd": {
+          "h1": 32077.0780932931,
+          "h6": 174718.391108031,
+          "h24": 701943.3115034
+        },
+        "transactions": {
+          "h1": {
+            "buys": 270,
+            "sells": 60
+          },
+          "h24": {
+            "buys": 2917,
+            "sells": 3235
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_6e7V9eegCHw997T72MxgwwJipZ6GJyZF8NvjkzT1rvpN",
+      "attributes": {
+        "address": "6e7V9eegCHw997T72MxgwwJipZ6GJyZF8NvjkzT1rvpN",
+        "name": "ANSEM / SOL",
+        "pool_created_at": "2026-06-28T06:38:56Z",
+        "base_token_price_usd": 0.02007022305,
+        "fdv_usd": 20017057.3811444,
+        "market_cap_usd": 20017289.9653515,
+        "reserve_in_usd": 115427.4937,
+        "price_change_percentage": {
+          "h1": -7.11,
+          "h6": -4.24,
+          "h24": 18.98
+        },
+        "volume_usd": {
+          "h1": 11130.4602430181,
+          "h6": 69403.3758607885,
+          "h24": 329146.14474466
+        },
+        "transactions": {
+          "h1": {
+            "buys": 305,
+            "sells": 71
+          },
+          "h24": {
+            "buys": 2812,
+            "sells": 4028
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_AUvX4hEMi9t43aqovA5tEAA5AZ7yugcpHa8SkJVEoEKa",
+      "attributes": {
+        "address": "AUvX4hEMi9t43aqovA5tEAA5AZ7yugcpHa8SkJVEoEKa",
+        "name": "ANSEM / SOL",
+        "pool_created_at": "2026-06-27T14:16:26Z",
+        "base_token_price_usd": 0.01987384748,
+        "fdv_usd": 19821202.0065852,
+        "market_cap_usd": 19821432.3150898,
+        "reserve_in_usd": 18470.961,
+        "price_change_percentage": {
+          "h1": -4.46,
+          "h6": -6.48,
+          "h24": 17.81
+        },
+        "volume_usd": {
+          "h1": 364.124849747,
+          "h6": 2089.650741847,
+          "h24": 8056.1469201183
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 4
+          },
+          "h24": {
+            "buys": 110,
+            "sells": 40
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump"
+          }
+        }
+      }
+    }
+  ]
+}

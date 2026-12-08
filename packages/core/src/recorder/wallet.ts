@@ -16,9 +16,6 @@ const transactionResultSchema = z
   })
   .nullable();
 
-/** Most trades of one token tried before the recorder gives up on it. */
-const TRADES_TRIED = 5;
-
 export interface RecordedWallet {
   owner: string;
   /** Relative to the fixtures root. */
@@ -38,18 +35,24 @@ export async function recordWallet(
   rpc: Rpc,
   mints: readonly string[],
   now: Date,
+  warn: (message: string) => void,
 ): Promise<RecordedWallet | undefined> {
   for (const mint of mints) {
     const [pool] = (await recorded.tokenPools(mint)).data.data;
     if (!pool) continue;
     const trades = (await recorded.trades(pool.attributes.address)).data.data;
-    for (const trade of trades.slice(0, TRADES_TRIED)) {
-      const owner = await feePayer(rpc, trade.attributes.tx_hash);
-      if (!owner) continue;
-      const json = await recordWalletAccounts(rpc, owner, config.solana.tokenProgramIds, now);
-      const held = balancesByMint(json.accounts);
-      if (json.accounts.length <= config.wallet.maxMints && mints.some((m) => held.has(m))) {
-        return { owner, path: `solana/wallets/${owner}.json`, json };
+    for (const trade of trades.slice(0, config.recorder.walletTradesTried)) {
+      try {
+        const owner = await feePayer(rpc, trade.attributes.tx_hash);
+        if (!owner) continue;
+        const json = await recordWalletAccounts(rpc, owner, config.solana.tokenProgramIds, now);
+        const held = balancesByMint(json.accounts);
+        if (json.accounts.length <= config.wallet.maxMints && mints.some((m) => held.has(m))) {
+          return { owner, path: `solana/wallets/${owner}.json`, json };
+        }
+      } catch (error) {
+        // A public node refuses or limits some calls: that swap is skipped, the next one is tried.
+        warn(`wallet: a swap was skipped (${error instanceof Error ? error.name : 'Error'})`);
       }
     }
   }

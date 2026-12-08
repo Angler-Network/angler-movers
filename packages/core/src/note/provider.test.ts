@@ -48,6 +48,7 @@ describe('createNoteModel', () => {
     const request = await stub.lastRequest();
     expect(request.url).toBe('https://llm.example.com/v1/chat/completions');
     expect(request.body.model).toBe('model-test');
+    expect(request.body.stream).toBe(false);
     expect(request.body.response_format).toMatchObject({
       type: 'json_schema',
       json_schema: { strict: true, schema: { required: ['headline', 'sentences'] } },
