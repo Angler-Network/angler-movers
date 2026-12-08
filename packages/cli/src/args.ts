@@ -12,6 +12,7 @@ export const USAGE = `Usage: movers <command>
   grade                            grade the notes whose hour is over against the pool price
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
   whoknew buyers                   wallets among the largest buyers before more than one news item
+  whoknew active                   watched wallets buying a token with no news in the Angler feed
   whoknew watch                    as news arrives, write a Who knew note for each Solana token it names
   follow <wallet>                  also watch the Coingecko coins a Solana wallet holds
   notes                            list the stored notes
@@ -24,6 +25,7 @@ export type Command =
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
   | { name: 'whoknew-buyers' }
+  | { name: 'whoknew-active' }
   | { name: 'whoknew'; query: string }
   | { name: 'grade' }
   | { name: 'follow'; wallet: string }
@@ -66,7 +68,8 @@ export function parseCommand(argv: string[]): Command {
     case 'whoknew': {
       const query = only(args, 'news id or token');
       if (query === 'watch') return { name: 'whoknew-watch' };
-      return query === 'buyers' ? { name: 'whoknew-buyers' } : { name, query };
+      if (query === 'buyers') return { name: 'whoknew-buyers' };
+      return query === 'active' ? { name: 'whoknew-active' } : { name, query };
     }
     case 'grade':
     case 'notes':

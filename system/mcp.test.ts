@@ -52,6 +52,7 @@ describe('movers mcp, over stdio', () => {
     const { tools } = await mcp.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual([
       'detect_moves',
+      'early_buyers_active',
       'explain_token',
       'get_evidence',
       'get_note',
@@ -94,6 +95,14 @@ describe('movers mcp, over stdio', () => {
     expect(repeat.isError).toBeFalsy();
     expect(structured<{ report: { windows: unknown[] } }>(repeat).report.windows).toHaveLength(1);
     expect(textOf(repeat)).toContain('does not show who owns a wallet or why it bought');
+
+    const active = await mcp.callTool({ name: 'early_buyers_active', arguments: {} });
+    expect(active.isError).toBeFalsy();
+    expect(structured<{ notes: unknown[]; watched: number }>(active)).toEqual({
+      notes: [],
+      watched: 0,
+    });
+    expect(textOf(active)).toContain('Coingecko has no wallet stream');
 
     const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);

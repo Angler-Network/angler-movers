@@ -5,11 +5,14 @@ import { ATTRIBUTION_TEXT, showsCoingecko } from '@/src/core';
 export function CoingeckoAttribution({
   notes,
   url,
+  always = false,
 }: {
   notes: readonly Pick<Note, 'draft' | 'evidence'>[];
   url: string;
+  /** The page names Coingecko data even when no note on it cites any. */
+  always?: boolean;
 }) {
-  if (!notes.some(showsCoingecko)) return null;
+  if (!always && !notes.some(showsCoingecko)) return null;
   return (
     <p className="mt-8 text-center text-[12px] text-app-muted">
       <a href={url} target="_blank" rel="noopener noreferrer" className="underline">

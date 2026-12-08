@@ -11,6 +11,10 @@ const core: typeof import('@angler-movers/core') = await import(
 
 export const {
   ATTRIBUTION_TEXT,
+  EARLY_DEMO_EMPTY,
+  EARLY_EMPTY,
+  EARLY_INTRO,
+  EARLY_LIMITS,
   PROVIDER_NAMES,
   LARGE_TRADES_ONLY,
   REPEAT_EMPTY,
@@ -19,6 +23,7 @@ export const {
   REPEAT_TOTAL,
   checkGrounding,
   citedSources,
+  createEarlyActive,
   createGrader,
   createWalletPreview,
   createWhoKnew,

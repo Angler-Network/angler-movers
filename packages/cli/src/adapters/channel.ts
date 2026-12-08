@@ -12,6 +12,8 @@ import {
  */
 export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
   page?: string | undefined;
+  /** Path under the note base URL of the full note, when `<page>/<id>` is not it. */
+  path?: string | undefined;
   /** The sentences a short post keeps; a Who knew note names its coverage and its limits. */
   brief?: readonly number[] | undefined;
 };
@@ -62,7 +64,7 @@ export function fitting(
         ...(note.brief && { keep: note.brief }),
         noteUrl:
           config.noteBaseUrl &&
-          `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.page ?? 'notes'}/${note.id}`,
+          `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.path ?? `${note.page ?? 'notes'}/${note.id}`}`,
       }),
   ];
   let last = '';

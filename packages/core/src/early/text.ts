@@ -1,0 +1,44 @@
+import { ATTRIBUTION_TEXT, renderNote } from '../note/index.ts';
+import type { EarlyActiveNote } from './model.ts';
+
+export const EARLY_INTRO =
+  'Wallets that were among the largest buyers before more than one news item, buying a token now while the Angler feed holds no item for it. Each entry states what the data shows, the window it covers and its limits.';
+
+export const EARLY_LIMITS =
+  'Only pools that the agent buffers are read: Coingecko has no wallet stream, and the trades route returns only recent trades. The data does not show who owns a wallet or why it traded.';
+
+export const EARLY_EMPTY =
+  'No watched wallet bought, in a pool the agent buffers, a token with no item in the Angler feed.';
+
+export const EARLY_DEMO_EMPTY =
+  'Demo mode reads recorded data and keeps no trade buffer, and the recorded news has no wallet that was among the largest buyers before more than one item, so no wallet is watched.';
+
+/** The notes as Markdown for the terminal and for an MCP client: every figure is a link. */
+export function earlyActiveMarkdown(
+  notes: readonly EarlyActiveNote[],
+  options: { coingeckoUrl: string; watched: number; demo: boolean },
+): string {
+  const lines = [
+    '**Early buyers are active**',
+    '',
+    EARLY_INTRO,
+    EARLY_LIMITS,
+    '',
+    `Watched wallets: ${options.watched}.`,
+    '',
+  ];
+  if (notes.length === 0)
+    lines.push(options.demo && options.watched === 0 ? EARLY_DEMO_EMPTY : EARLY_EMPTY);
+  for (const note of notes) {
+    lines.push(
+      renderNote(note, 'markdown', { coingeckoUrl: options.coingeckoUrl }),
+      ...(note.earlier.length > 0
+        ? [`Earlier Who knew notes: ${note.earlier.map((e) => e.noteId).join(', ')}`]
+        : []),
+      `Early buyers note ${note.id}.`,
+      '',
+    );
+  }
+  lines.push(`[${ATTRIBUTION_TEXT}](${options.coingeckoUrl})`);
+  return lines.join('\n');
+}

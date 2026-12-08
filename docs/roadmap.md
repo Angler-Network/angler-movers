@@ -30,6 +30,7 @@ Added by lead decision on 8 December, on top of everything above. Nothing built 
 - Pre-news flow: for the window before `published_at`, buy and sell volume, wallet count and largest buyers, against the same pool's earlier flow; the covered window is part of the result.
 - Note section and its own view (web, CLI, MCP), every figure sourced, every wallet linked to an explorer, the "buyers before publication" wording.
 - Repeat early buyers: wallets that were among the largest buyers before more than one news item, kept in the store. Every view of the list states the windows its data covers.
+- Early buyers are active: a repeat early buyer buys, in a buffered pool, a token with no item in the Angler feed. Only buffered pools are read; the note states the Angler check, the buffer range and the limits.
 - Demo mode: one recorded news event with its trades, recorded by the fixture recorder.
 
 ## Phase 3c: self-grading (8 to 12 December)

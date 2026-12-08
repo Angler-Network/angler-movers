@@ -96,6 +96,20 @@ describe('movers whoknew buyers', () => {
   });
 });
 
+describe('movers whoknew active', () => {
+  it('says plainly that no wallet is watched in the recorded data, states the limits and attributes Coingecko', async () => {
+    const result = await movers(
+      ['whoknew', 'active'],
+      cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
+    );
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Watched wallets: 0.');
+    expect(result.stdout).toContain('Coingecko has no wallet stream');
+    expect(result.stdout).toContain('so no wallet is watched');
+    expect(result.stdout).toContain('Powered by CoinGecko API');
+  });
+});
+
 describe('movers whoknew', () => {
   it('watch prints each recorded news item that names a Solana token, then the note of the recorded event, and says why it skipped the others', async () => {
     const event = await recordedWhoKnew();

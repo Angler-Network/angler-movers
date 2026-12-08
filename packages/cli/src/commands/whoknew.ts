@@ -1,8 +1,11 @@
 import {
   type Config,
   coingeckoSource,
+  createEarlyActive,
   createNewsArrival,
   createWhoKnew,
+  type EarlyActiveNote,
+  earlyActiveMarkdown,
   followedList,
   type NewsEvent,
   renderNote,
@@ -12,6 +15,8 @@ import {
   type WhoKnewNote,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
+
+const errorName = (error: unknown) => (error instanceof Error ? error.name : 'error');
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
@@ -35,6 +40,12 @@ export function eventLine(event: NewsEvent): string {
 
 export function whoKnewLine(note: WhoKnewNote): string {
   return [note.id, note.createdAt, note.token.symbol, `news ${note.news.id}`, note.news.title]
+    .map(plain)
+    .join('  ');
+}
+
+export function earlyLine(note: EarlyActiveNote): string {
+  return [note.id, note.createdAt, note.token.symbol, 'early buyers are active']
     .map(plain)
     .join('  ');
 }
@@ -69,12 +80,23 @@ export async function whoknewWatch(config: Config, log: Log, signal: AbortSignal
     newsLog,
     source,
   );
+  const detector = createEarlyActive(config, whoKnew, source, log.warn).detector();
   const poller = config.demoMode
     ? Promise.resolve()
     : runTradePoller(
         { source, config, warn: log.warn, now: Date.now },
         async () => resolveScope(source, config, await followedList(config, log.warn), log.warn),
         signal,
+        async (buffer) => {
+          for (const note of await detector.pass(buffer)) {
+            log.out(earlyLine(note));
+            await deliver(config, { ...note, path: `who-knew/active#${note.id}` }, (text) =>
+              log.warn(`early: ${text}`),
+            ).catch((error: unknown) =>
+              log.warn(`early: note ${note.id} not posted (${errorName(error)})`),
+            );
+          }
+        },
       );
   await Promise.all([arrival.run(signal), poller]);
   await watcher.idle();
@@ -99,4 +121,17 @@ export async function whoknewShow(
 export async function whoknewBuyers(config: Config, out: (text: string) => void): Promise<void> {
   const report = await createWhoKnew(config).repeatBuyers();
   out(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }));
+}
+
+/** The notes of watched wallets buying a token with no news in the Angler feed, and how many wallets are watched. */
+export async function whoknewActive(config: Config, out: (text: string) => void): Promise<void> {
+  const whoKnew = createWhoKnew(config);
+  const early = createEarlyActive(config, whoKnew);
+  out(
+    earlyActiveMarkdown(await early.list(), {
+      coingeckoUrl: config.attribution.coingeckoUrl,
+      watched: await early.watched(),
+      demo: config.demoMode,
+    }),
+  );
 }

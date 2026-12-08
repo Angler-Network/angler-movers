@@ -8,6 +8,7 @@ import {
   reconnectRangeHolds,
   seenOutlivesPoll,
 } from './arrival/env.ts';
+import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
 import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
@@ -104,6 +105,7 @@ const envSchema = z
     ...prenewsEnvShape,
     ...silentEnvShape,
     ...whoKnewEnvShape,
+    ...earlyEnvShape,
     ...gradeEnvShape,
     ...solanaEnvShape,
   })
@@ -194,6 +196,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
     whoKnew: buildWhoKnewConfig(env),
+    early: buildEarlyConfig(env),
     grade: buildGradeConfig(env),
     ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),
