@@ -3,7 +3,8 @@ import { createFixtureNewsSource } from './fixtures.ts';
 import { createLiveNewsSource } from './live.ts';
 import type { NewsSource } from './schema.ts';
 
-export { NEWS_ENDPOINT } from './live.ts';
+export { type LiveOptions as NewsLiveOptions, NEWS_ENDPOINT } from './live.ts';
+export { type RecordedNews, recordNews } from './record.ts';
 export type { NewsItem, NewsSource } from './schema.ts';
 
 export function createNewsSource(config: Config): NewsSource {

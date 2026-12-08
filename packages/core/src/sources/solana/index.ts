@@ -5,6 +5,7 @@ import { createLiveChainSource } from './live.ts';
 import type { ChainSource } from './schema.ts';
 
 export { buildFacts } from './facts.ts';
+export { chainFixturePath } from './fixtures.ts';
 export { recordMint } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
 export type { ChainSource, Fact, RawMint, TokenFacts } from './schema.ts';

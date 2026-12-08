@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigError, loadConfig } from '../../config.ts';
 import { FixtureError, fixturesRoot, listFixtureIds } from '../../fixtures.ts';
 import { SchemaError } from '../../http.ts';
+import { readManifest } from '../../manifest.ts';
 import {
   coingeckoSource,
   createCoingeckoSource,
@@ -10,7 +11,12 @@ import {
   InvalidIdError,
   liveTransport,
 } from './index.ts';
-import { marketsSchema, ohlcvTimeframeSchema, trendingDurationSchema } from './schemas.ts';
+import {
+  marketsSchema,
+  ohlcvTimeframeSchema,
+  tokenInfoSchema,
+  trendingDurationSchema,
+} from './schemas.ts';
 
 const demo = loadConfig({});
 const root = `${fixturesRoot(demo)}/coingecko`;
@@ -22,9 +28,16 @@ afterEach(() => {
 
 describe('recorded fixtures', () => {
   it('every fixture file still parses with the schema of its route', async () => {
-    const dirs = await readdir(root);
-    expect(dirs.sort()).toEqual(Object.keys(fixtureDirs).sort());
-    for (const [dir, schema] of Object.entries(fixtureDirs)) {
+    const { onchainProvider, tokens } = await readManifest(fixturesRoot(demo));
+    // The top-holders route needs a paid plan: only a keyed recording has it. A coin page exists
+    // only for a token that Coingecko links to a coin.
+    const recorded = Object.entries(fixtureDirs).filter(
+      ([dir]) =>
+        (dir !== 'top_holders' || onchainProvider === 'coingecko') &&
+        (dir !== 'coins' || tokens.some((token) => token.coingeckoId)),
+    );
+    expect((await readdir(root)).sort()).toEqual(recorded.map(([dir]) => dir).sort());
+    for (const [dir, schema] of recorded) {
       const names = await readdir(`${root}/${dir}`);
       expect(names.length, `no fixture in ${dir}`).toBeGreaterThan(0);
       for (const name of names) {
@@ -40,12 +53,13 @@ describe('recorded fixtures', () => {
     const [mint] = await listFixtureIds(root, 'tokens');
     const [poolAndTimeframe] = await listFixtureIds(root, 'ohlcv');
     const [duration] = await listFixtureIds(root, 'trending_pools');
-    const [coinId] = await listFixtureIds(root, 'coins');
     const [pool, timeframeName] = (poolAndTimeframe ?? '').split('.');
-    if (!mint || !pool || !timeframeName || !duration || !coinId) {
+    if (!mint || !pool || !timeframeName || !duration) {
       throw new Error('fixtures are empty');
     }
     const timeframe = ohlcvTimeframeSchema.parse(timeframeName);
+    const { tokens } = await readManifest(fixturesRoot(demo));
+    const symbol = tokens[0]?.symbol ?? '';
 
     const results = await Promise.all([
       source.markets(),
@@ -55,12 +69,40 @@ describe('recorded fixtures', () => {
       source.tokenPools(mint),
       source.ohlcv(pool, { timeframe, aggregate: 1, limit: 24 }),
       source.trades(pool),
-      source.coin(coinId),
+      source.search(symbol),
     ]);
     for (const result of results) {
       expect(result.pageUrl).toMatch(/^https:\/\//);
       expect(result.endpoint).toMatch(/^\//);
     }
+  });
+});
+
+describe('token info', () => {
+  it('reads a distribution with no 21 to 40 share, which a token with 20 holders or fewer has', () => {
+    const info = {
+      data: {
+        attributes: {
+          address: 'a',
+          name: 'n',
+          symbol: 's',
+          coingecko_coin_id: null,
+          mint_authority: null,
+          freeze_authority: null,
+          holders: {
+            count: 19,
+            distribution_percentage: {
+              top_10: '88.3',
+              '11_20': '0.0',
+              '21_40': null,
+              rest: '11.7',
+            },
+            last_updated: '2026-12-08T10:00:00Z',
+          },
+        },
+      },
+    };
+    expect(tokenInfoSchema.safeParse(info).success).toBe(true);
   });
 });
 

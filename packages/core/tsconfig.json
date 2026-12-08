@@ -1,9 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "../../node_modules/.cache/tsc/core",
     "tsBuildInfoFile": "../../node_modules/.cache/tsc/core.tsbuildinfo"
   },
-  "include": ["src"]
+  "include": ["src", "scripts"]
 }

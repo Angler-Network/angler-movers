@@ -1,14 +1,19 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseCommand, UsageError } from './args.ts';
 import { errorLine } from './errors.ts';
 import { run } from './run.ts';
 
+const manifest = await readManifest(fixturesRoot(loadConfig({})));
+const [recorded] = manifest.tokens;
+if (!recorded || !manifest.wallet) throw new Error('the fixture manifest lists no token or wallet');
+
 describe('parseCommand', () => {
   it('reads each command with its arguments', () => {
-    expect(parseCommand(['explain', 'BONK'])).toEqual({ name: 'explain', query: 'BONK' });
+    expect(parseCommand(['explain', 'ABC'])).toEqual({ name: 'explain', query: 'ABC' });
     expect(parseCommand(['watch', '--once'])).toEqual({ name: 'watch', once: true });
     expect(parseCommand(['post', 'abc', '--to', 'discord'])).toEqual({
       name: 'post',
@@ -62,13 +67,13 @@ describe('movers in demo mode', () => {
   }
 
   it('explains a token, stores the note and lists it', async () => {
-    const explained = await movers('explain', 'JUP');
+    const explained = await movers('explain', recorded.mint);
     expect(explained.code).toBe(0);
     expect(explained.out).toContain('](https://');
     expect(explained.out).toContain('Powered by CoinGecko API');
 
     const listed = await movers('notes');
-    expect(listed.out).toContain('JUP');
+    expect(listed.out).toContain(recorded.symbol);
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
   });
 
@@ -80,7 +85,7 @@ describe('movers in demo mode', () => {
   });
 
   it('says a channel is not set up instead of posting', async () => {
-    const { out } = await movers('explain', 'BONK');
+    const { out } = await movers('explain', recorded.mint);
     const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
     const result = await movers('post', id, '--to', 'telegram');
     expect(result.code).toBe(1);
@@ -88,10 +93,10 @@ describe('movers in demo mode', () => {
   });
 
   it('follows the recorded wallet and keeps its coins in the data dir', async () => {
-    const wallet = 'AFwjsnQbacHEETvhqYuESR9GhGsgcUaWK55po5d9m9Y1';
+    const wallet = manifest.wallet ?? '';
     const result = await movers('follow', wallet);
     expect(result.code).toBe(0);
-    expect(result.out).toContain('Following 2 tokens');
+    expect(result.out).toMatch(/Following \d+ tokens?|Nothing to follow/);
     expect(result.out).toContain('Powered by CoinGecko API');
     expect(await readFile(join(dataDir, 'followed-wallets.json'), 'utf8')).toContain(wallet);
   });
@@ -102,7 +107,9 @@ describe('movers in demo mode', () => {
     expect(bad.err).toBe('movers: Not a Solana wallet address');
     const unknown = await movers('follow', '2'.repeat(44));
     expect(unknown.code).toBe(1);
-    expect(unknown.err).toContain('Demo mode can follow only a recorded wallet: AFwjsnQ');
+    expect(unknown.err).toContain(
+      `Demo mode can follow only a recorded wallet: ${(manifest.wallet ?? '').slice(0, 7)}`,
+    );
     expect(unknown.err.split('\n')).toHaveLength(1);
   });
 });

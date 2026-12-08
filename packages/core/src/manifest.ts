@@ -1,0 +1,28 @@
+import { z } from 'zod';
+import { base58Address } from './address.ts';
+import { readFixture } from './fixtures.ts';
+
+export const MANIFEST_FILE = 'manifest.json';
+
+/** The tokens the recorder picked. Loaders and tests read this, so no coin is named in code. */
+export const manifestSchema = z.object({
+  recordedAt: z.iso.datetime(),
+  /** Who answered the onchain routes: Coingecko with a key, or GeckoTerminal's public API without one. */
+  onchainProvider: z.enum(['coingecko', 'geckoterminal']),
+  /** A public wallet that holds one of the tokens: the one demo mode can follow. Found from a recorded swap. */
+  wallet: base58Address.optional(),
+  tokens: z
+    .array(
+      z.object({
+        symbol: z.string().min(1),
+        mint: base58Address,
+        coingeckoId: z.string().nullable(),
+      }),
+    )
+    .min(1),
+});
+export type Manifest = z.infer<typeof manifestSchema>;
+
+export function readManifest(root: string): Promise<Manifest> {
+  return readFixture(root, MANIFEST_FILE, manifestSchema);
+}

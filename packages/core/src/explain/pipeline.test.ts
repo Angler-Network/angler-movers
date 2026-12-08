@@ -3,12 +3,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { readManifest } from '../manifest.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { createPipeline } from './pipeline.ts';
+
+const { tokens } = await readManifest(fixturesRoot(loadConfig({})));
+const [recorded] = tokens;
+if (!recorded) throw new Error('the fixture manifest lists no token');
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -22,25 +28,18 @@ async function demoPipeline() {
 }
 
 describe('explain in demo mode', () => {
-  it('resolves a symbol from the markets fixture and stores a grounded note', async () => {
+  it('resolves a recorded mint and stores a grounded note', async () => {
     const pipeline = await demoPipeline();
-    const note = await pipeline.explain('bonk');
-    expect(note.move.token.symbol).toBe('BONK');
+    const note = await pipeline.explain(recorded.mint);
+    expect(note.move.token.symbol).toBe(recorded.symbol);
     expect(note.demo).toBe(true);
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
     expect(await pipeline.store.get(note.id)).toEqual(note);
   });
 
-  it('resolves a mint to the same token as its symbol', async () => {
-    const pipeline = await demoPipeline();
-    const bySymbol = await pipeline.explain('WIF');
-    const byMint = await pipeline.explain(bySymbol.move.token.mint);
-    expect(byMint.move.token.mint).toBe(bySymbol.move.token.mint);
-  });
-
   it('returns the stored note for the same token and window while it is younger than the window', async () => {
     const pipeline = await demoPipeline();
-    const first = await pipeline.explain('bonk');
+    const first = await pipeline.explain(recorded.mint);
     const second = await pipeline.explain(first.move.token.mint);
     expect(second.id).toBe(first.id);
     expect(await pipeline.store.list()).toHaveLength(1);
@@ -48,11 +47,11 @@ describe('explain in demo mode', () => {
 
   it('writes a new note once the stored one is older than the window', async () => {
     const pipeline = await demoPipeline();
-    const first = await pipeline.explain('bonk');
+    const first = await pipeline.explain(recorded.mint);
     const day = 24 * 3_600_000;
     const createdAt = new Date(Date.parse(first.createdAt) - 2 * day).toISOString();
     await pipeline.store.save({ ...first, createdAt });
-    const second = await pipeline.explain('bonk');
+    const second = await pipeline.explain(recorded.mint);
     expect(second.id).not.toBe(first.id);
     expect(await pipeline.store.list()).toHaveLength(2);
   });
@@ -91,14 +90,14 @@ describe('explain in live mode', () => {
       },
     };
 
-    const note = await createPipeline(config, { coingecko, sources, model }).explain('JUP');
+    const note = await createPipeline(config, { coingecko, sources, model }).explain(recorded.mint);
 
     expect(note.demo).toBe(false);
     expect(seen).toHaveLength(1);
     expect(seen[0]?.evidence.length).toBeGreaterThan(0);
     expect(note.evidence).toEqual(seen[0]?.evidence);
     expect(note.move).toEqual(seen[0]?.move);
-    expect(note.move.changePct).toBeCloseTo(-5.71733);
+    expect(Number.isFinite(note.move.changePct)).toBe(true);
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
   });
 });

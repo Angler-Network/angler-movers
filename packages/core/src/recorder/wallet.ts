@@ -1,0 +1,66 @@
+import { z } from 'zod';
+import { base58Address } from '../address.ts';
+import type { Config } from '../config.ts';
+import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import type { Rpc } from '../sources/solana/index.ts';
+import { balancesByMint, recordWalletAccounts } from '../wallet/index.ts';
+
+/** `getTransaction` with `jsonParsed`: the first account key pays the fee, so it is the swapper. */
+const transactionResultSchema = z
+  .object({
+    transaction: z.object({
+      message: z.object({
+        accountKeys: z.array(z.object({ pubkey: base58Address })).min(1),
+      }),
+    }),
+  })
+  .nullable();
+
+/** Most trades of one token tried before the recorder gives up on it. */
+const TRADES_TRIED = 5;
+
+export interface RecordedWallet {
+  owner: string;
+  /** Relative to the fixtures root. */
+  path: string;
+  json: Awaited<ReturnType<typeof recordWalletAccounts>>;
+}
+
+/**
+ * Finds a real wallet that holds one of the recorded tokens, so no wallet address is picked by hand:
+ * the fee payer of a recent swap in the token's main pool. A wallet with more token accounts than
+ * `WALLET_MAX_MINTS` is a bot or an exchange: it is skipped. Returns undefined when no trade leads
+ * to a fitting wallet.
+ */
+export async function recordWallet(
+  config: Config,
+  recorded: CoingeckoSource,
+  rpc: Rpc,
+  mints: readonly string[],
+  now: Date,
+): Promise<RecordedWallet | undefined> {
+  for (const mint of mints) {
+    const [pool] = (await recorded.tokenPools(mint)).data.data;
+    if (!pool) continue;
+    const trades = (await recorded.trades(pool.attributes.address)).data.data;
+    for (const trade of trades.slice(0, TRADES_TRIED)) {
+      const owner = await feePayer(rpc, trade.attributes.tx_hash);
+      if (!owner) continue;
+      const json = await recordWalletAccounts(rpc, owner, config.solana.tokenProgramIds, now);
+      const held = balancesByMint(json.accounts);
+      if (json.accounts.length <= config.wallet.maxMints && mints.some((m) => held.has(m))) {
+        return { owner, path: `solana/wallets/${owner}.json`, json };
+      }
+    }
+  }
+  return undefined;
+}
+
+async function feePayer(rpc: Rpc, signature: string): Promise<string | undefined> {
+  const result = await rpc(
+    'getTransaction',
+    [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }],
+    transactionResultSchema,
+  );
+  return result?.transaction.message.accountKeys[0]?.pubkey;
+}

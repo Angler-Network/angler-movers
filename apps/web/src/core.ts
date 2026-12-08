@@ -20,6 +20,7 @@ export const {
   describeIssues,
   evidenceById,
   FixtureError,
+  fixturesRoot,
   formatValue,
   InvalidWalletError,
   llmFixturesDir,

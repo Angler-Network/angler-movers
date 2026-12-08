@@ -1,0 +1,81 @@
+{
+  "fetchedAt": "2026-12-08T10:54:56.492Z",
+  "accounts": [
+    {
+      "mint": "3WGasNngTLbGb4A61akRD2PNEx69dNfVTa9BziTvJrxA",
+      "amount": "0"
+    },
+    {
+      "mint": "P4asCbwfds3stH1Qj2G7PzHti1zX6UxPTiiVqae635z",
+      "amount": "2439510040436"
+    },
+    {
+      "mint": "4nV5gNwwP68zUDat26ySChREqVaQaLudfJBkSgEzpump",
+      "amount": "253392"
+    },
+    {
+      "mint": "EGe6qwK1b3jZa1yAV5R8fJsnJss877rP38L2ByHByZn4",
+      "amount": "464539989"
+    },
+    {
+      "mint": "HQYLt1Ne2xQdknmZjbnTffSKFYX2ZHCkBG3WBJQYpump",
+      "amount": "524256818"
+    },
+    {
+      "mint": "E2hYmgX5hst6V1KmGBtz46gQ33UtUarmiEMc6QRCpump",
+      "amount": "7260838902"
+    },
+    {
+      "mint": "HJBZZzHnU11X4FdmfDnqAGpcz5cCd3hZnyLpAGxQgT7C",
+      "amount": "285321527"
+    },
+    {
+      "mint": "7au7hZMSaKbdzqV3tTLMe9tLbED1GCpxdDrR9cbpump",
+      "amount": "46985077"
+    },
+    {
+      "mint": "2KuxmBhSzMdfDtesHn7R56DhAQS46atT7nHUX3Y1YiBY",
+      "amount": "412164850"
+    },
+    {
+      "mint": "55RwtHpoNB81SgfiNvogeZTMfik2SfMGa5FaxKcXpump",
+      "amount": "1000000000"
+    },
+    {
+      "mint": "8p1FGbnZDqrbpSgGXC9jtx51Wo6qYKQQExXDVqc1pump",
+      "amount": "910000000"
+    },
+    {
+      "mint": "3imrncJTnsiEXUDuqjHmopQxtbLse8EjJzC1PQQSpump",
+      "amount": "106422473"
+    },
+    {
+      "mint": "GGYD8GfFEVVpqT3nrQobo5oXfMR3ZZ93htoXK8pepump",
+      "amount": "100000000"
+    },
+    {
+      "mint": "14et1A4eMoaTXMZtk4D6npLEd2y58qJzF9txz2wapump",
+      "amount": "1000000000"
+    },
+    {
+      "mint": "EVASJxNTfg5P8qrj3crg11pQNDva6fqzfHavZ9NLpump",
+      "amount": "167280803"
+    },
+    {
+      "mint": "CtnZ7E5UNxVsziX3Qdf1XWqb2VwTk9S5r3kfcpNoNoCy",
+      "amount": "49816986"
+    },
+    {
+      "mint": "9TKbd3VFaMSXsEAicD9JVQWpWwAoLi4fSgWmZL2cpump",
+      "amount": "88280359"
+    },
+    {
+      "mint": "HAP9FcXubD88SjRHMY1kr5iukpRZgeMAgCBam3Vtpump",
+      "amount": "57789896"
+    },
+    {
+      "mint": "BY6jnzjbQ1eVYtGsDpWx9BKFNeTQLHmv77Qj3SG7pump",
+      "amount": "1000000000"
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
+import { fixturesRoot } from '../../fixtures.ts';
+import { readManifest } from '../../manifest.ts';
 import { createNewsSource } from './index.ts';
 import { apiNewsPageSchema, toNewsItems } from './schema.ts';
 
 const FROM = new Date('2026-12-07T00:00:00Z');
 const TO = new Date('2026-12-08T00:00:00Z');
-const TOKENS = ['BONK', 'JUP', 'WIF'];
+const SYMBOL = 'ABC';
+const manifest = await readManifest(fixturesRoot(loadConfig({ DEMO_MODE: 'true' })));
+const TOKENS = manifest.tokens.map((t) => t.symbol);
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -42,7 +46,7 @@ describe('angler live mode', () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
     const source = createNewsSource(loadConfig(liveEnv));
-    expect(await source.newsForCoin('BONK', FROM, TO)).toEqual([]);
+    expect(await source.newsForCoin(SYMBOL, FROM, TO)).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -54,7 +58,7 @@ describe('angler live mode', () => {
             id: 1,
             url: 'https://example.com/a',
             title: 'A',
-            coins: ['BONK'],
+            coins: [SYMBOL],
             importance_score: 50,
             published_at: '2026-12-07T10:00:00Z',
           },
@@ -70,16 +74,20 @@ describe('angler live mode', () => {
         ANGLER_API_BASE_URL: 'https://news.example.com/api',
       }),
     );
-    const news = await source.newsForCoin('bonk', FROM, TO);
+    const news = await source.newsForCoin(SYMBOL.toLowerCase(), FROM, TO);
     expect(news.map((n) => n.id)).toEqual([1]);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-    expect(new URL(url).searchParams.get('coin')).toBe('BONK');
+    expect(new URL(url).searchParams.get('coin')).toBe(SYMBOL);
     expect(new URL(url).pathname).toBe('/api/v1/news');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer ang_test');
   });
 });
 
 describe('angler response schema', () => {
+  it('reads a null item list, which the API sends for a coin with no news, as no news', () => {
+    expect(toNewsItems(apiNewsPageSchema.parse({ items: null }))).toEqual([]);
+  });
+
   it('rejects an item with an out-of-range importance score', () => {
     const result = apiNewsPageSchema.safeParse({
       items: [{ id: 1, title: 'x', importance_score: 500, published_at: '2026-12-07T10:00:00Z' }],

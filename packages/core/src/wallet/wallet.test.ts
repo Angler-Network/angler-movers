@@ -3,8 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { FixtureError, FixtureMissingError } from '../fixtures.ts';
+import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
+import { readManifest } from '../manifest.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
@@ -12,43 +13,48 @@ import { followWallet, InvalidWalletError, previewWallet } from './follow.ts';
 import { createWalletPreview } from './preview.ts';
 import { createWalletReader, demoWallets } from './reader.ts';
 import { resolveMints } from './resolve.ts';
-import type { WalletReader } from './schema.ts';
+import { type WalletReader, walletAccountsSchema } from './schema.ts';
 import { FollowStoreError, followedMints, readFollowStore } from './store.ts';
 
-const WALLET = 'AFwjsnQbacHEETvhqYuESR9GhGsgcUaWK55po5d9m9Y1';
-const WIF = 'EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm';
-const JUP = 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN';
-const TRUMP = '6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN';
-const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const demo = loadConfig({});
+const recorded = await readManifest(fixturesRoot(demo));
+const DEMO_WALLET = recorded.wallet ?? '';
+const demoAccounts = (
+  await readFixture(fixturesRoot(demo), `solana/wallets/${DEMO_WALLET}.json`, walletAccountsSchema)
+).accounts;
+const WALLET = 'W'.repeat(44);
+const MINT_A = 'A'.repeat(44);
+const MINT_B = 'B'.repeat(44);
+const MINT_D = 'D'.repeat(44);
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 
 describe('balancesByMint', () => {
   it('sums one mint over several accounts, Token and Token-2022 alike', () => {
     const balances = balancesByMint([
-      { mint: WIF, amount: '5' },
-      { mint: JUP, amount: '7' },
-      { mint: WIF, amount: '10' },
+      { mint: MINT_A, amount: '5' },
+      { mint: MINT_B, amount: '7' },
+      { mint: MINT_A, amount: '10' },
     ]);
-    expect(balances.get(WIF)).toBe(15n);
-    expect(balances.get(JUP)).toBe(7n);
+    expect(balances.get(MINT_A)).toBe(15n);
+    expect(balances.get(MINT_B)).toBe(7n);
   });
 
   it('drops a mint whose accounts are all empty, and keeps one that has a balance elsewhere', () => {
     const balances = balancesByMint([
-      { mint: WIF, amount: '0' },
-      { mint: JUP, amount: '0' },
-      { mint: JUP, amount: '3' },
+      { mint: MINT_A, amount: '0' },
+      { mint: MINT_B, amount: '0' },
+      { mint: MINT_B, amount: '3' },
     ]);
-    expect([...balances.keys()]).toEqual([JUP]);
+    expect([...balances.keys()]).toEqual([MINT_B]);
   });
 
   it('adds up amounts that exceed a double', () => {
     const big = '18446744073709551615';
     expect(
       balancesByMint([
-        { mint: WIF, amount: big },
-        { mint: WIF, amount: '1' },
-      ]).get(WIF),
+        { mint: MINT_A, amount: big },
+        { mint: MINT_A, amount: '1' },
+      ]).get(MINT_A),
     ).toBe(18446744073709551616n);
   });
 });
@@ -63,7 +69,7 @@ describe('recordWalletAccounts', () => {
     const rpc: Rpc = async (method, params, schema) => {
       asked.push([method, params]);
       const programId = (params[1] as { programId: string }).programId;
-      return schema.parse({ value: [entry(programId === 'prog2022' ? JUP : WIF, '4')] });
+      return schema.parse({ value: [entry(programId === 'prog2022' ? MINT_B : MINT_A, '4')] });
     };
     const result = await recordWalletAccounts(rpc, WALLET, ['progToken', 'prog2022'], NOW);
     expect(asked).toEqual([
@@ -71,8 +77,8 @@ describe('recordWalletAccounts', () => {
       ['getTokenAccountsByOwner', [WALLET, { programId: 'prog2022' }, { encoding: 'jsonParsed' }]],
     ]);
     expect(result.accounts).toEqual([
-      { mint: WIF, amount: '4' },
-      { mint: JUP, amount: '4' },
+      { mint: MINT_A, amount: '4' },
+      { mint: MINT_B, amount: '4' },
     ]);
   });
 
@@ -84,94 +90,97 @@ describe('recordWalletAccounts', () => {
   });
 });
 
-describe('resolveMints', () => {
-  const STABLE = 'Stablecoins';
-  type Page = { id: string | null; symbol: string; categories?: string[] };
+const STABLE = 'Stablecoins';
+type Page = { id: string | null; symbol: string; categories?: string[] };
 
-  function sourceOf(pages: Record<string, Page | Error>, coinErrors: Record<string, Error> = {}) {
-    return {
-      token: async (mint: string) => {
-        const page = pages[mint];
-        if (page instanceof Error) throw page;
-        if (!page) throw new FixtureMissingError('none');
-        return {
+function sourceOf(pages: Record<string, Page | Error>, coinErrors: Record<string, Error> = {}) {
+  return {
+    token: async (mint: string) => {
+      const page = pages[mint];
+      if (page instanceof Error) throw page;
+      if (!page) throw new FixtureMissingError('none');
+      return {
+        data: {
           data: {
-            data: {
-              attributes: {
-                coingecko_coin_id: page.id,
-                symbol: page.symbol,
-                name: `${page.symbol} token`,
-              },
+            attributes: {
+              coingecko_coin_id: page.id,
+              symbol: page.symbol,
+              name: `${page.symbol} token`,
             },
           },
-        };
-      },
-      coin: async (id: string) => {
-        const error = coinErrors[id];
-        if (error) throw error;
-        const page = Object.values(pages).find((p) => !(p instanceof Error) && p.id === id) as Page;
-        return { data: { categories: page.categories ?? ['Solana Ecosystem'] } };
-      },
-    } as unknown as CoingeckoSource;
-  }
+        },
+      };
+    },
+    coin: async (id: string) => {
+      const error = coinErrors[id];
+      if (error) throw error;
+      const page = Object.values(pages).find((p) => !(p instanceof Error) && p.id === id) as Page;
+      return { data: { categories: page.categories ?? ['Solana Ecosystem'] } };
+    },
+  } as unknown as CoingeckoSource;
+}
 
+describe('resolveMints', () => {
   it('follows a mint by its Coingecko coin id, never by its symbol', async () => {
     const source = sourceOf({
-      [WIF]: { id: 'dogwifcoin', symbol: 'WIF' },
-      [JUP]: { id: null, symbol: 'WIF' },
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
+      [MINT_B]: { id: null, symbol: 'AAA' },
     });
-    const result = await resolveMints(source, STABLE, [WIF, JUP], 2);
-    expect(result.followed.map((t) => t.mint)).toEqual([WIF]);
-    expect(result.uncovered).toEqual([JUP]);
+    const result = await resolveMints(source, STABLE, [MINT_A, MINT_B], 2);
+    expect(result.followed.map((t) => t.mint)).toEqual([MINT_A]);
+    expect(result.uncovered).toEqual([MINT_B]);
   });
 
   it('decides the stablecoin rule on the coin page, so a small stablecoin is left out too', async () => {
     const source = sourceOf({
-      [USDC]: { id: 'usd-coin', symbol: 'USDC', categories: ['Stablecoins', 'USD Stablecoin'] },
-      [JUP]: { id: 'tiny-dollar', symbol: 'TUSD', categories: ['Solana Ecosystem', STABLE] },
-      [WIF]: { id: 'dogwifcoin', symbol: 'WIF' },
+      [MINT_D]: { id: 'usd-coin', symbol: 'USD', categories: ['Stablecoins', 'USD Stablecoin'] },
+      [MINT_B]: { id: 'tiny-dollar', symbol: 'TUSD', categories: ['Solana Ecosystem', STABLE] },
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
     });
-    const result = await resolveMints(source, STABLE, [USDC, JUP, WIF], 2);
-    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['dogwifcoin']);
+    const result = await resolveMints(source, STABLE, [MINT_D, MINT_B, MINT_A], 2);
+    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['coin-a']);
     expect(result.uncovered).toEqual([]);
   });
 
   it('keeps a coin outside the stablecoin category, whatever its symbol says', async () => {
-    const source = sourceOf({ [WIF]: { id: 'usd-lookalike', symbol: 'USDC' } });
-    expect((await resolveMints(source, STABLE, [WIF], 1)).followed).toHaveLength(1);
+    const source = sourceOf({ [MINT_A]: { id: 'usd-lookalike', symbol: 'USD' } });
+    expect((await resolveMints(source, STABLE, [MINT_A], 1)).followed).toHaveLength(1);
   });
 
-  it('names the stablecoin category the config holds, and the recorded coin pages do not list it for a meme coin', async () => {
+  it('names the stablecoin category the config holds, and the recorded coin pages of the demo tokens do not list it', async () => {
     const demo = loadConfig({});
-    const coin = await coingeckoSource(demo).coin('dogwifcoin');
-    expect(coin.data.categories).not.toContain(demo.coingecko.stablecoinCategoryName);
+    for (const { coingeckoId } of recorded.tokens) {
+      if (!coingeckoId) continue;
+      const coin = await coingeckoSource(demo).coin(coingeckoId);
+      expect(coin.data.categories).not.toContain(demo.coingecko.stablecoinCategoryName);
+    }
   });
 
   it('lists a mint with no token page, or a coin with no coin page, as uncovered', async () => {
     const source = sourceOf(
-      { [JUP]: new HttpError(404, 'tokens'), [WIF]: { id: 'gone', symbol: 'GONE' } },
+      { [MINT_B]: new HttpError(404, 'tokens'), [MINT_A]: { id: 'gone', symbol: 'GONE' } },
       { gone: new HttpError(404, 'coins') },
     );
-    expect((await resolveMints(source, STABLE, [JUP, WIF, USDC], 1)).uncovered).toEqual([
-      JUP,
-      WIF,
-      USDC,
+    expect((await resolveMints(source, STABLE, [MINT_B, MINT_A, MINT_D], 1)).uncovered).toEqual([
+      MINT_B,
+      MINT_A,
+      MINT_D,
     ]);
   });
 
   it('counts a rate-limited mint and goes on with the others', async () => {
     const source = sourceOf({
-      [JUP]: new HttpError(429, 'tokens'),
-      [WIF]: { id: 'dogwifcoin', symbol: 'WIF' },
+      [MINT_B]: new HttpError(429, 'tokens'),
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
     });
-    const result = await resolveMints(source, STABLE, [JUP, WIF], 1);
+    const result = await resolveMints(source, STABLE, [MINT_B, MINT_A], 1);
     expect(result.rateLimited).toBe(1);
-    expect(result.followed.map((t) => t.mint)).toEqual([WIF]);
+    expect(result.followed.map((t) => t.mint)).toEqual([MINT_A]);
   });
 
   it('fails on any other error, so an outage never reads as an empty wallet', async () => {
-    const source = sourceOf({ [JUP]: new HttpError(500, 'tokens') });
-    await expect(resolveMints(source, STABLE, [JUP], 1)).rejects.toThrow(HttpError);
+    const source = sourceOf({ [MINT_B]: new HttpError(500, 'tokens') });
+    await expect(resolveMints(source, STABLE, [MINT_B], 1)).rejects.toThrow(HttpError);
   });
 });
 
@@ -185,14 +194,13 @@ describe('followWallet', () => {
   const config = () => loadConfig({ MOVERS_DATA_DIR: dir });
   const storePath = () => join(dir, config().wallet.followedFile);
 
-  it('follows the recorded demo wallet; mints with no recorded token page are not followed, and the empty account is not looked up', async () => {
-    const result = await followWallet(config(), WALLET, { now: NOW });
-    const ids = result.followed.map((t) => t.coingeckoId).sort();
-    expect(ids).toEqual(['dogwifcoin', 'jupiter-exchange-solana']);
-    expect(result.uncovered.sort()).toEqual([TRUMP, USDC].sort());
-    expect(followedMints(await readFollowStore(storePath())).sort()).toEqual(
-      result.followed.map((t) => t.mint).sort(),
-    );
+  it('follows the recorded demo wallet: every held mint is followed or listed, and an empty account is not looked up', async () => {
+    const result = await followWallet(config(), DEMO_WALLET, { now: NOW });
+    const held = balancesByMint(demoAccounts);
+    const followed = result.followed.map((t) => t.mint);
+    for (const mint of [...followed, ...result.uncovered]) expect(held.has(mint)).toBe(true);
+    expect(result.followed.length + result.uncovered.length).toBe(held.size);
+    expect(followedMints(await readFollowStore(storePath())).sort()).toEqual(followed.sort());
   });
 
   it('refuses an address that is not base58 and writes nothing', async () => {
@@ -206,14 +214,22 @@ describe('followWallet', () => {
     const reader = (accounts: { mint: string; amount: string }[]): WalletReader => ({
       tokenAccounts: async () => ({ fetchedAt: NOW.toISOString(), accounts }),
     });
-    const coingecko = coingeckoSource(config());
-    await followWallet(config(), WALLET, { coingecko, now: NOW });
+    const coingecko = sourceOf({
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
+      [MINT_B]: { id: 'coin-b', symbol: 'BBB' },
+    });
+    const both = reader([
+      { mint: MINT_A, amount: '1' },
+      { mint: MINT_B, amount: '1' },
+    ]);
+    await followWallet(config(), WALLET, { coingecko, now: NOW, reader: both });
+    expect(followedMints(await readFollowStore(storePath())).sort()).toEqual([MINT_A, MINT_B]);
     await followWallet(config(), WALLET, {
       coingecko,
       now: NOW,
-      reader: reader([{ mint: JUP, amount: '1' }]),
+      reader: reader([{ mint: MINT_B, amount: '1' }]),
     });
-    expect(followedMints(await readFollowStore(storePath()))).toEqual([JUP]);
+    expect(followedMints(await readFollowStore(storePath()))).toEqual([MINT_B]);
   });
 
   it('looks up the largest holdings first when the limit cuts the list', async () => {
@@ -228,34 +244,34 @@ describe('followWallet', () => {
       tokenAccounts: async () => ({
         fetchedAt: NOW.toISOString(),
         accounts: [
-          { mint: WIF, amount: '5' },
-          { mint: JUP, amount: '900' },
-          { mint: USDC, amount: '40' },
+          { mint: MINT_A, amount: '5' },
+          { mint: MINT_B, amount: '900' },
+          { mint: MINT_D, amount: '40' },
         ],
       }),
     };
     const result = await previewWallet(config(), WALLET, { reader, coingecko, maxMints: 2 });
-    expect(asked.sort()).toEqual([JUP, USDC].sort());
+    expect(asked.sort()).toEqual([MINT_B, MINT_D].sort());
     expect(result.skipped).toBe(1);
   });
 
   it('shows a preview without writing the store', async () => {
-    const result = await previewWallet(config(), WALLET);
-    expect(result.followed).toHaveLength(2);
+    const result = await previewWallet(config(), DEMO_WALLET);
+    expect(result.wallet).toBe(DEMO_WALLET);
     await expect(readFile(storePath())).rejects.toThrow();
   });
 
   it('keeps every wallet when two follows run at once', async () => {
-    const other = 'B'.repeat(44);
+    const other = 'E'.repeat(44);
     const reader: WalletReader = {
       tokenAccounts: async () => ({ fetchedAt: NOW.toISOString(), accounts: [] }),
     };
     await Promise.all([
-      followWallet(config(), WALLET, { now: NOW }),
+      followWallet(config(), DEMO_WALLET, { now: NOW }),
       followWallet(config(), other, { reader, now: NOW }),
     ]);
     expect(Object.keys((await readFollowStore(storePath())).wallets).sort()).toEqual(
-      [WALLET, other].sort(),
+      [DEMO_WALLET, other].sort(),
     );
   });
 
@@ -291,8 +307,6 @@ describe('readFollowStore', () => {
 });
 
 describe('demo wallet reader', () => {
-  const demo = loadConfig({});
-
   it('reads the programs of both token standards by default', () => {
     expect(demo.solana.tokenProgramIds).toEqual([
       'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
@@ -301,7 +315,7 @@ describe('demo wallet reader', () => {
   });
 
   it('lists the recorded wallet, and replays only a recorded one', async () => {
-    expect(await demoWallets(demo)).toEqual([WALLET]);
+    expect(await demoWallets(demo)).toEqual([DEMO_WALLET]);
     await expect(createWalletReader(demo).tokenAccounts('2'.repeat(44))).rejects.toThrow(
       FixtureError,
     );

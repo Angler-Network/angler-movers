@@ -23,6 +23,8 @@ Core modules (one job each):
 | `sources/angler` | Angler news client: news by coin and time window. |
 | `sources/solana` | Solana RPC reader: supply, mint and freeze authority. |
 | `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
+| `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
+| `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
@@ -64,7 +66,7 @@ Limit: the check cannot catch a figure spelled in words ("twenty percent", "doub
 
 ## Demo mode
 
-`DEMO_MODE=true` (the default) runs everything on fixtures committed under `packages/core/fixtures`: Coingecko, Angler, Solana RPC and the LLM draft. A judge runs `npm ci && npm run movers -- explain <token>` with no key. Fixtures are recorded from the real APIs and shaped by the same Zod schemas, so a fixture that drifts from the API fails the schema tests.
+`DEMO_MODE=true` (the default) runs everything on fixtures committed under `packages/core/fixtures`: Coingecko, Angler, Solana RPC and the LLM draft. A judge runs `npm ci && npm run movers -- explain <token>` with no key. Fixtures are recorded from the real APIs by one committed script that picks the tokens at record time, and shaped by the same Zod schemas, so a fixture that drifts from the API fails the schema tests.
 
 In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never mix live prices with fixture news.
 

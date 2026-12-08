@@ -98,7 +98,8 @@ export const tokenInfoSchema = z.object({
           distribution_percentage: z.object({
             top_10: decimal,
             '11_20': decimal,
-            '21_40': decimal,
+            // null for a token with 20 holders or fewer.
+            '21_40': decimal.nullable(),
             rest: decimal,
           }),
           last_updated: z.string(),

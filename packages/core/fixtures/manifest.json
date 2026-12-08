@@ -1,0 +1,12 @@
+{
+  "recordedAt": "2026-12-08T10:54:56.492Z",
+  "onchainProvider": "coingecko",
+  "tokens": [
+    {
+      "symbol": "STRN",
+      "mint": "P4asCbwfds3stH1Qj2G7PzHti1zX6UxPTiiVqae635z",
+      "coingeckoId": null
+    }
+  ],
+  "wallet": "GmZxJ8yc6qMXy6ocNGxBuzTKGF5J9tz4xoWbXZso3EBp"
+}
