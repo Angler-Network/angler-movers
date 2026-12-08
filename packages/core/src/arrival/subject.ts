@@ -43,6 +43,26 @@ function find(
 }
 
 /**
+ * Where a coin first stands in the title as a whole word, by its symbol or its name in any case, or
+ * undefined when the title does not name it. Case does not matter here: Angler lists "Manifesting"
+ * under the symbol MANIFEST while the headline says "Manifest".
+ */
+export function titleIndex(
+  news: Pick<ArrivedNews, 'title'>,
+  symbol: string | null | undefined,
+  name: string | undefined,
+): number | undefined {
+  const text = plainText(news.title);
+  const at = [
+    symbol ? find(text, symbol, 'i') : undefined,
+    name ? find(text, name, 'i') : undefined,
+  ]
+    .flatMap((found) => (found ? [found.index] : []))
+    .sort((a, b) => a - b);
+  return at[0];
+}
+
+/**
  * The first sentence of a text. A period ends it only after a lowercase letter, a digit or a
  * closing mark and before a capital, a digit or an opening mark, so "U.S. SEC" and "0.5 percent"
  * stay whole.

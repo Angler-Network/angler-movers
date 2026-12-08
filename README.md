@@ -55,7 +55,7 @@ npm ci
 node -p "const m = JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')); [m.tokens.map((t) => t.symbol).join(' '), m.whoknew.newsId, m.whoknew.symbol, m.wallet].join('\n')"
 ```
 
-The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1247221`, `JUP` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
+The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1226490`, `RAY` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
 
 Run the commands with values from the manifest:
 
@@ -235,7 +235,7 @@ For Claude Desktop, add this to `claude_desktop_config.json` (Settings, Develope
 }
 ```
 
-`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about JUP?" (a symbol from the manifest), or "List the moves you detect."
+`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about RAY?" (a symbol from the manifest), or "List the moves you detect."
 
 ### Telegram and Discord
 

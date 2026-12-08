@@ -269,8 +269,14 @@ describe('discord channel', () => {
       reply = { status: 204, body: {} };
       const [note] = await createWhoKnew(loadConfig({ DEMO_MODE: 'true' })).list();
       if (!note) throw new Error('the demo set holds no Who knew note');
+      // The recorded note may be short: repeat its sentences after the brief ones, so it is over the limit whatever the recording.
+      const { sentences } = note.draft;
+      const long = {
+        ...note,
+        draft: { ...note.draft, sentences: [...sentences, ...Array(12).fill(sentences).flat()] },
+      };
       const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com' });
-      expect(await channel.send({ ...note, page: 'who-knew' })).toEqual({
+      expect(await channel.send({ ...long, page: 'who-knew' })).toEqual({
         ok: true,
         short: { link: true, attribution: true, sentences: note.brief?.length },
       });

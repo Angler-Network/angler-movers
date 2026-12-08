@@ -3,10 +3,10 @@
   "onchainProvider": "coingecko",
   "wallet": "3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6",
   "whoknew": {
-    "newsId": 1247221,
-    "symbol": "JUP",
-    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
-    "recordedAt": "2026-12-08T22:10:23.436Z",
+    "newsId": 1226490,
+    "symbol": "RAY",
+    "mint": "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    "recordedAt": "2026-12-08T22:34:10.796Z",
     "largeTradeUsd": 100
   },
   "tokens": [
