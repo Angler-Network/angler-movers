@@ -10,7 +10,7 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import { createChainSource } from '../sources/solana/index.ts';
 import { createNoteStore, type NoteStore } from '../store/index.ts';
 import { MS_PER_SEC } from '../time.ts';
-import { demoOnly } from './demo-only.ts';
+import { demoOnly, recordedWindowOnly } from './demo-only.ts';
 import { resolveMove } from './resolve.ts';
 
 export class NoGroundedNoteError extends Error {
@@ -119,6 +119,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     explain: (query, window) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
+        if (config.demoMode && window) await recordedWindowOnly(config, move);
         const recent = await recentNote(move.token.mint, window);
         if (recent) return recent;
         const note = await explainWith(move, false);
