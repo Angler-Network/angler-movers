@@ -38,7 +38,13 @@ const visits: Visit[] = [
     name: 'track record',
     path: '/grades',
     status: 200,
-    shows: ['Track record', 'Hit rate', 'too few to rate', 'Demo mode: the candles are recorded'],
+    shows: [
+      'Track record',
+      'Hit rate',
+      'too few to rate',
+      'written by this version',
+      'Demo mode: the candles are recorded',
+    ],
   },
   ...noteVisits,
   {

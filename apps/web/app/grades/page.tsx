@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { Card } from '@/components/card';
 import { Method } from '@/components/grade-method';
+import { GradeProgressList } from '@/components/grade-progress';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import {
   countOlder,
   createGrader,
+  gradeProgress,
   loadConfig,
   plural,
   STALL_RULE_CHANGE,
@@ -26,10 +28,12 @@ const percent = (share: number | null) =>
 export default async function TrackRecord() {
   const config = loadConfig();
   const older = await countOlder(config);
-  const noteIds = new Set((await listNotes(config)).map((note) => note.id));
+  const notes = await listNotes(config);
+  const noteIds = new Set(notes.map((note) => note.id));
   // A grade whose note the web view does not show (it failed the grounding check) is not shown either.
   const grades = (await createGrader(config).list()).filter((grade) => noteIds.has(grade.noteId));
   const summary = summarizeGrades(grades);
+  const progress = gradeProgress(notes, grades, config.grade, new Date());
   const rated = summary.moving.graded >= config.grade.minRated;
 
   return (
@@ -77,6 +81,7 @@ export default async function TrackRecord() {
               </li>
             )}
           </ul>
+          <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
           {summary.period && (
             <p className="mt-1 text-small text-app-muted">
               Period covered: {formatMoment(summary.period.from)} to{' '}
