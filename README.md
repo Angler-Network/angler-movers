@@ -2,53 +2,45 @@
 
 An AI agent that tells you why a Solana token moved, and shows its sources.
 
-**Who knew?** When news about a Solana token comes out, Angler Movers reads the trades in the token's top pools from before the article was published. A Who knew note says when the news came out and links the article. It gives the buy and sell volume, the number of trades and wallets, and the largest buyers, each wallet and transaction linked to an explorer. It compares them with the pool's earlier flow and shows what the pool price did after the news. These are buyers before publication. The agent never says that anyone traded on inside information. Each note states the time window that its trade data covers, and what that data cannot show. The trades route returns only recent trades, so the agent keeps a rolling buffer of trades for the pools it follows. For a pool that is not in the buffer, a note uses one snapshot of what the route returns, and says how little it covers.
+- **Who knew?** When news about a Solana token comes out, the agent shows what traded in the token's top pools before the article was published, and which wallets bought.
+- **Every figure has a source.** The model never writes a number. A check rejects a note with a figure that has no stored data point behind it.
+- **Where to see it.** Web view, command line, Telegram, Discord and an MCP server. Live instance: <https://movers.angler.network>.
 
-**Silent movers.** Some tokens move with no news. When the Angler feed has no item for a moving token in a set time window, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window, and gives the number of Angler items it found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent. Then the section lists the onchain facts that the data shows, each with its source: a pool created shortly before the move, the large trades in the window of the move (count, value, buy and sell split, and the time range they cover), the share of the supply that the top holders own, and the current liquidity of the top pool. CoinGecko gives no liquidity history, so the section states the current reserve and no change. The section lists candidates and does not claim a cause. `SILENT_*` in `.env.example` set the window and the limits.
+Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
-**Self-grading.** A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note, and the note stores the inputs of the rule. One hour later (`GRADE_DELAY_SEC`) the agent reads the minute candles of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. The web page `/grades` shows the running hit rate with the up or down calls apart from the flat ones and the rate of a rule that always says flat, the number of graded notes, the period it covers, and for each note the link to the note and to the price source. A pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted.
+## Who knew?
 
-When a token moves sharply, Angler Movers collects the price action, the liquidity, the onchain facts and the news about it. Then it writes a short note. Every number in the note links to the data behind it. Every claim links to the article behind it. The agent posts the note to Telegram or Discord. It also gives its tools to any MCP client.
+A Who knew note says when a news item came out and links the article. It gives the buy and sell volume before that time, the number of trades and wallets, and the largest buyers. Each wallet and each transaction links to an explorer. The note compares the flow with the earlier flow of the same pool, and shows what the pool price did after the news.
 
-Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track.
+The wording is fixed. The note names "buyers before publication" and "repeat early buyers". It never says that anyone traded on inside information. It does not show who owns a wallet or why it traded.
 
-The note is grounded by design. The language model never writes a figure. It writes a placeholder, and the renderer fills in the stored value and its link. A check rejects any note with a number that has no source. [docs/architecture.md](docs/architecture.md) explains the design.
+Limit: the CoinGecko trades route returns only recent trades, at most 300 per call. On a busy pool that is about one minute. So the agent keeps a rolling buffer of the trades of the pools it follows (followed tokens, then trending pools). For a pool that is not in the buffer, a note uses one snapshot of what the route returns. Every note states the time window that its trades cover and says if the data holds the whole window.
 
 ## What it looks like
 
-A note in the web view. Each figure and each source is a link. The table lists the data behind the note.
+All pictures are the production build in demo mode, from the recorded data.
 
-![A note in the web view: every figure links to its source](docs/screenshots/web-note.png)
+A Who knew note: the article, then what the trades before it show. The recording does not cover a complete window, and the note says so.
 
-The same note in the terminal.
+![A Who knew note: the news, the buyers before publication, the price after, the grounded text](docs/screenshots/whoknew-event.png)
 
-![The movers explain command in the terminal](docs/screenshots/cli.png)
+A move note with a silent move. Each figure and each source is a link.
 
-The tools of the MCP server, listed and called by an MCP client.
+![A note in the web view: every figure links to its source](docs/screenshots/note.png)
 
-![An MCP client lists the five tools and calls explain_token](docs/screenshots/mcp.png)
+The track record page. It grades the recorded notes against the recorded candles.
 
-The track record page, in demo mode. It grades the recorded notes against the recorded candles.
+![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/track-record.png)
 
-![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/web-grades.png)
+The repeat early buyers page. The recorded set holds one news event, so no wallet repeats and the page says so.
 
-In the terminal and MCP pictures, the links are shortened to fit the picture. The real output has the full URL on each figure.
-
-A Who knew note in the web view: the article, then what the trades before it show. The recording is marked as not covering a complete window.
-
-![A Who knew note in the web view](docs/screenshots/whoknew-note.png)
-
-The list of Who knew notes.
-
-![The list of Who knew notes in the web view](docs/screenshots/whoknew-list.png)
-
-![Repeat early buyers in the web view (demo data: the recorded set has no repeat wallet)](docs/screenshots/whoknew-buyers.png)
+![Repeat early buyers in the web view](docs/screenshots/repeat-buyers.png)
 
 ## Quick start (demo mode)
 
-Demo mode runs on recorded data in this repository. It needs no key, no account and no `.env` file. It prints `.env not found. Continuing without it.` on every command. This is normal.
+Demo mode runs on data recorded in this repository. It needs no key, no account and no `.env` file. Every command prints `.env not found. Continuing without it.` This is normal. Demo mode answers only for the recorded tokens and the recorded news item.
 
-You need Node.js 26 and npm. The `.nvmrc` file names the version, so `nvm use` selects it.
+You need Node.js 26 and npm. The `.nvmrc` file names the version.
 
 ```sh
 git clone https://github.com/Angler-Network/angler-movers.git
@@ -57,147 +49,165 @@ nvm use
 npm ci
 ```
 
-List the tokens that have recorded data. Then explain one of them.
+`packages/core/fixtures/manifest.json` lists what is recorded. Read the symbols, the Who knew news id and the demo wallet from it:
 
 ```sh
-ls packages/core/fixtures/coingecko/search
-SYMBOL=$(ls packages/core/fixtures/coingecko/search | head -n 1 | cut -d. -f1)
-npm run movers -- explain "$SYMBOL"
+node -p "const m = JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')); [m.tokens.map((t) => t.symbol).join(' '), m.whoknew.newsId, m.whoknew.symbol, m.wallet].join('\n')"
 ```
 
-The command prints the note as Markdown, with a link on every figure. It also stores the note. Read the stored notes with `npm run movers -- notes`.
+The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1230554`, `FARTCOIN` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
 
-To see the note in the web view, build the app and start it. Then open <http://localhost:3000>.
+Run the commands with values from the manifest:
+
+```sh
+SYMBOL=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens[0].symbol")
+NEWS_ID=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")
+
+npm run movers -- whoknew "$NEWS_ID"   # the Who knew note of the recorded news item
+npm run movers -- whoknew buyers       # repeat early buyers (the demo set has none)
+npm run movers -- whoknew active       # early buyers are active (the demo set watches no wallet)
+npm run movers -- explain "$SYMBOL"    # a move note, with a link on every figure
+npm run movers -- notes                # the stored notes
+npm run movers -- grade                # grade the stored notes against the recorded candles
+```
+
+Each command prints Markdown on the terminal. `explain` also stores its note in `data/`. The `explain` note ends with `Stored as note <id> (demo mode: recorded data).`
+
+To see the web view, build the app and start it. Then open <http://localhost:3000>.
 
 ```sh
 npm run build -w apps/web
 npm run start -w apps/web
 ```
 
-Demo mode answers only for the recorded tokens. For any other token it prints `No fixture recorded for ...` and stops.
+| Page | What it shows |
+| --- | --- |
+| `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
+| `/who-knew` | The Who knew notes. `/who-knew/<id>` shows one. |
+| `/who-knew/buyers` | The repeat early buyers |
+| `/who-knew/active` | Early buyers that are active |
+| `/grades` | The track record |
 
-## Setup
+Stop the server with `Ctrl+C`.
 
-### Requirements
+## Live mode
 
-- Node.js 26 or newer (see `.nvmrc`). The agent runs TypeScript files directly, so there is no build step except for the web app.
-- npm, which comes with Node.js.
-
-### Environment
-
-Copy `.env.example` to `.env`. The file has every variable with its default, and a comment for each one. A blank value counts as unset. `.env` is ignored by git. Never put a real key in `.env.example`.
+Copy `.env.example` to `.env`. It has every variable with its default and a comment for each one. A blank value counts as unset. `.env` is ignored by git. Never put a real key in `.env.example`.
 
 ```sh
 cp .env.example .env
 ```
 
-`DEMO_MODE=true` is the default. These variables are for live mode (`DEMO_MODE=false`):
+Set `DEMO_MODE=false` and these variables:
 
-| Variable | Needed | Use |
+| Variable | Needed | What changes |
 | --- | --- | --- |
-| `COINGECKO_API_KEY` | Yes | CoinGecko API key. Set `COINGECKO_API_TIER` to `pro` (paid plan) or `demo` (free key). |
-| `LLM_API_KEY`, `LLM_MODEL` | Yes | The language model that writes the notes. See [Language model](#language-model). |
-| `ANGLER_API_KEY` | No | Angler news. Without it, live notes carry no news. They never mix live prices with recorded news. |
-| `SOLANA_RPC_URL` | No | A Solana RPC node. The default is the public node. |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to a Telegram chat. |
-| `DISCORD_WEBHOOK_URL` | No | Post notes to a Discord channel. |
-| `MOVE_THRESHOLD_PCT`, `WATCH_INTERVAL_SEC`, `FOLLOWED_TOKENS` | No | The move detector. |
+| `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | Yes | All prices, pools, candles and trades come live from CoinGecko. The tier is `pro` (paid plan) or `demo` (free key). The top holders route needs a paid plan. |
+| `LLM_API_KEY`, `LLM_MODEL` | Yes | A language model writes the move notes. See [Language model](#language-model). `LLM_PROVIDER` and `LLM_BASE_URL` choose the provider. |
+| `ANGLER_API_KEY` | For news | News comes from the Angler API. Without the key, live move notes carry no news (they never mix live prices with recorded news), and `movers whoknew watch` stops with a configuration error. |
+| `SOLANA_RPC_URL` | No | The default is the public Solana node. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to Telegram. |
+| `DISCORD_WEBHOOK_URL` | No | Post notes to Discord. |
+| `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `WATCH_INTERVAL_SEC` | No | The move detector. |
 
-If a required variable is missing, the command stops and names the variable. It never prints the value of a key.
+If a required variable is missing, the command stops and names the variable. It never prints the value of a key. The web view and the MCP server read the same `.env`.
 
-### Check the install
+## Features
+
+### Move notes
+
+The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana category without stablecoins, the trending pools and the tokens you follow (`FOLLOWED_TOKENS` and followed wallets). A token is a move when its change in a window is at least `MOVE_THRESHOLD_PCT`. For each move it collects the price action, the liquidity, the holders, the onchain facts and the news, and writes a short note. Every figure and every claim links to the data or the article behind it.
+
+- `movers explain <symbol|mint>` writes one note now.
+- `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. In demo mode `watch` skips a move that has no recorded data.
+- `movers notes` lists the stored notes. `movers post <note-id> --to telegram|discord` posts one.
+
+Limits: the trades in a move note are the latest trades that the route returns (at most 300). A note states a cause only when the data shows one. When it does not, it says so.
+
+### Silent movers
+
+Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent.
+
+The section lists the onchain facts that the data shows, each with its source: a pool created shortly before the move, the large trades in the window of the move (count, value, buy and sell split, and the time range they cover), the share of the supply that the top holders own, and the current liquidity of the top pool. CoinGecko has no liquidity history, so the section states the current reserve and no change. It lists candidates and does not claim a cause. A fixed template writes it, not the model. `SILENT_*` in `.env.example` set the limits.
+
+### Repeat early buyers
+
+A wallet is a repeat early buyer when it was among the largest buyers before the publication of more than one news item. `movers whoknew buyers`, the MCP tool `repeat_early_buyers` and the page `/who-knew/buyers` list them. The list is computed from the stored Who knew notes each time, so it keeps no state of its own. A wallet is ranked by the number of distinct news items.
+
+Each event shows the USD bought (a lower bound when a pool is described by its large trades only), the largest single transaction linked to the explorer, the window, and whether the trade data holds the whole window. The list reads the newest `WHOKNEW_REPEAT_MAX_WINDOWS` notes and says how many more exist.
+
+Limits: it shows what the trade data holds. It does not show who owns a wallet or why it bought. The recorded demo set holds one event, so the demo list says that no wallet repeats.
+
+### Early buyers are active
+
+A note "Early buyers are active" says that a wallet from the repeat early buyers list is buying a token now, in a pool that the agent buffers, while the Angler feed holds no item for that token in `EARLY_ACTIVE_NEWS_WINDOW_SEC`. `movers whoknew active`, the MCP tool `early_buyers_active` and the page `/who-knew/active` show the stored notes. `movers whoknew watch` writes them: it runs the check after each trade poll and posts each note to the channels that are set up.
+
+A note gives the purchases (USD, transaction, time), the earlier events of the wallet, the Angler check ("the Angler feed returned 0 items for this token in the window") and the range that the trade buffer covers. Only buys of at least `EARLY_ACTIVE_MIN_BUY_USD` count. A purchase is reported once. A token gets at most one note per `EARLY_ACTIVE_TOKEN_COOLDOWN_SEC`. The agent reads the Angler feed at most `EARLY_ACTIVE_MAX_PER_HOUR` times an hour.
+
+Limits: CoinGecko has no wallet stream, so only buffered pools are read, and only the trades that the buffer holds. The data does not show who owns a wallet or why it traded. The recorded demo set has no repeat wallet, so the demo page says that no wallet is watched and shows no made-up purchase.
+
+### Who knew watcher
+
+`movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
+
+1. It listens to the Angler realtime channel and polls the news list as a fallback.
+2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity: only the best ranked coin of the name that Angler gives, native to Solana, and the subject of the news (its name or symbol is a whole word in the title or summary) maps. Every skip is logged with its reason.
+3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC` so that the price after the news has candles, then stores the note, prints one line and posts the note.
+
+In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
+
+Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
+
+### Self-grading
+
+A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note. The note stores the inputs of the rule. No model takes part.
+
+One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the minute candles of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` shows the hit rate with the up and down calls apart from the flat ones, the rate of a rule that always says flat, the number of graded notes, the period, and for each note the link to the note and to the price source.
+
+Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles.
+
+### Wallet follow
+
+`movers follow <wallet>` reads the public token accounts of a Solana wallet and follows the CoinGecko coins in it. It needs the address only. It signs nothing and holds no key.
+
+- It keeps the `WALLET_MAX_MINTS` largest holdings. It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
+- It leaves out stablecoins, by the CoinGecko category of the coin.
+- If CoinGecko rate limits one mint, the command counts that mint and goes on.
+- It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` and `whoknew watch` read it on every pass.
+
+The "Follow a wallet" field in the web view is a preview. It shows what `movers follow` would follow, stores nothing and uses the lower `WALLET_PREVIEW_MAX_MINTS` limit.
+
+In demo mode only the recorded wallet works (`wallet` in the manifest):
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
-```
-
-## Commands
-
-```sh
-npm run movers -- explain <symbol|mint>          # one note for one token
-npm run movers -- watch [--once]                 # detect moves, write and post notes
-npm run movers -- whoknew <news-id|symbol|mint>  # what traded before a news item, from its Who knew note
-npm run movers -- whoknew buyers                 # wallets among the largest buyers before more than one news item
-npm run movers -- whoknew active                 # watched wallets buying a token with no news in the Angler feed
-npm run movers -- whoknew watch                  # as news arrives, write a Who knew note for each Solana token it names
-npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
-npm run movers -- notes                          # the stored notes, newest first
-npm run movers -- grade                          # grade the notes whose hour is over
-npm run movers -- post <note-id> --to telegram   # or discord
-npm run movers -- mcp                            # serve the tools over stdio
-```
-
-`explain` finds the coin through the CoinGecko search and the coin page. It builds the move from the largest current change of the token. It collects the evidence, writes the note, stores the note and prints it. A failure prints one line and no stack.
-
-`watch` checks for moves every `WATCH_INTERVAL_SEC` seconds. Use `--once` for one pass. For each new move it stores a note. It posts the note to each channel that is set up in `.env`. In demo mode, `watch` skips a detected move that has no recorded data.
-
-`grade` grades each stored note that has an expectation, no grade yet, and an hour that is over (`GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC`). It stores the grades in `MOVERS_DATA_DIR/grades`. `watch` runs the same step after every pass, and a failed grading never stops the watch. In demo mode, with no stored note, it grades the recorded notes.
-
-`post` sends a stored note to one channel. The channel must be set up in `.env`.
-
-`whoknew <news-id|symbol|mint>` prints the Who knew notes of a news id (digits) or of a token. In demo mode it answers for the one recorded news event (see `manifest.json`, key `whoknew`), from the recorded trades. In live mode it prints a stored note; for a news id without a note it reads the item from Angler, analyses the token's pools now and stores the note. A note made later reaches less far back, and says so.
-
-`whoknew buyers` lists the repeat early buyers: the wallets that were among the largest buyers before the publication of more than one news item. The list is computed from the stored Who knew notes that pass the grounding check, each time (in demo mode, the recorded note), so it keeps no state of its own. A wallet is ranked by the number of distinct news items, not of events. Each event shows the USD bought (the sum of the figures of the pools of the token that list the wallet, linked to their source; "large trades only" and a lower bound when a pool is described by its large trades), its largest single transaction with its USD (linked to the explorer), the window and whether the trade data holds the whole window. The view lists the windows of the newest `WHOKNEW_REPEAT_MAX_WINDOWS` notes and says how many more were read. It says what it does not show: who owns a wallet or why it bought. The recorded demo set holds one event, so the demo list says that no wallet repeats.
-
-`whoknew active` lists the notes "Early buyers are active": a wallet of the repeat early buyers list buys a token in a pool that the agent buffers, and the Angler feed holds no item for that token in `EARLY_ACTIVE_NEWS_WINDOW_SEC`. `movers whoknew watch` runs the check after each trade poll, reads the feed at most `EARLY_ACTIVE_MAX_PER_HOUR` times an hour (on top of `WHOKNEW_MAX_PER_HOUR` for the Who knew analyses; a read that fails does not use a slot), and posts a note to the enabled channels. A purchase is reported once, and a token gets at most one note per `EARLY_ACTIVE_TOKEN_COOLDOWN_SEC`: purchases made meanwhile that are still inside the look-back window go into the next note. Only buys of at least `EARLY_ACTIVE_MIN_BUY_USD` are read, and the note's figures count those buys; the note says so. A note gives the purchases (USD, transaction, time), the earlier events of the wallet (the news item, its Who knew note), the Angler check ("the Angler feed returned 0 items for this token in the window"), the range the trade buffer covers and whether it reaches the start of the look-back window. It says what it does not show: Coingecko has no wallet stream, so only buffered pools are read, and the data does not show who owns a wallet or why it traded. The recorded demo set holds no wallet that repeats, so the demo page says that no wallet is watched; it shows no made-up purchase.
-
-`whoknew watch` runs the news arrival and, in live mode, the trade poller for the pools in scope (followed tokens, then trending pools; see `PRENEWS_*`). For each news event it reads the token's pools at once, waits `WHOKNEW_ANALYSIS_DELAY_SEC` after the publication so that the price after it has candles, then stores the note, prints one line and posts the note to each channel that is set up. Demo mode replays the recorded news and writes the note of the recorded event.
-
-Notes are JSON files in `MOVERS_DATA_DIR`. Who knew notes are in its `whoknew` subfolder. A relative path is read from the repository root. The web view reads the same folder.
-
-### Follow a wallet
-
-`movers follow <wallet address>` reads the public token accounts of a Solana wallet. It needs the address only. It signs nothing. [How Solana is used](#how-solana-is-used) has the details.
-
-- It keeps the `WALLET_MAX_MINTS` largest holdings. It compares base-unit amounts. Amounts with different decimals are not comparable, so this limit only stops spam tokens from pushing out real holdings.
-- It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
-- It leaves out stablecoins. The CoinGecko category of the coin decides this, one coin at a time.
-- If CoinGecko rate limits (429) one mint, the command counts that mint and skips it. It still resolves the rest of the wallet.
-- It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` reads this file on every pass. It watches these tokens like the ones in `FOLLOWED_TOKENS`.
-- If you follow the same wallet again, the new result replaces the stored one.
-
-The "Follow a wallet" field in the web view is a preview. It shows what `movers follow` would follow. It stores nothing, because any visitor can open the page. It uses the lower `WALLET_PREVIEW_MAX_MINTS` limit. It keeps the answer for each address for `COINGECKO_CACHE_TTL_SEC` seconds.
-
-In demo mode, only the recorded wallet works. Its address is the `wallet` in `packages/core/fixtures/manifest.json` and the file name in `packages/core/fixtures/solana/wallets`. The recorder finds it from data: it is the fee payer of a recent swap in the trades of a demo token, and it must hold that token. It is a public wallet. Its token accounts are read from the public Solana RPC at record time. A mint with no recorded CoinGecko page shows as not followed.
-
-```sh
-WALLET=$(ls packages/core/fixtures/solana/wallets | head -n 1 | cut -d. -f1)
+WALLET=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).wallet")
 npm run movers -- follow "$WALLET"
 ```
 
-### Telegram and Discord
-
-Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHOOK_URL` for Discord. A channel is on when all its variables are set. The adapters call the Telegram Bot API and the Discord webhook with `fetch`. They need no extra library.
-
-Each posted note has the same links as the terminal note. Each note that shows CoinGecko data ends with the attribution line.
-
 ### MCP server
 
-`movers mcp` gives the tools of the agent to an MCP client over stdio. It uses the same pipeline as the command line. A note from a tool is the same grounded note, with a link on every figure. Each result has structured content (typed, with an output schema) and the Markdown render.
+`movers mcp` gives the tools of the agent to an MCP client over stdio. It uses the same code as the command line. Each result has structured content (typed, with an output schema) and the Markdown render.
 
 | Tool | Input | Result |
 | --- | --- | --- |
 | `detect_moves` | none | The moves not reported yet. It does not mark them as seen. |
-| `explain_token` | `token`: a symbol or a mint | A grounded note. The note is stored. |
+| `explain_token` | `token`: symbol or mint | A grounded note. The note is stored. |
 | `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
 | `get_note` | `id` | One stored note. |
-| `repeat_early_buyers` | none | The wallets that were among the largest buyers before the publication of more than one news item, from the stored Who knew notes, with the windows read. |
-| `who_knew` | `query`: a news id (digits), or a token symbol or mint | The Who knew notes of that news or token: buyers before publication, each wallet and transaction linked to an explorer, the price after, and the window the trade data covers. |
+| `who_knew` | `query`: a news id, or a token symbol or mint | The Who knew notes: buyers before publication, each wallet and transaction linked, the price after, and the window the trade data covers. |
+| `repeat_early_buyers` | none | The repeat early buyers, with the windows read. |
+| `early_buyers_active` | none | The "Early buyers are active" notes, and how many wallets are watched. |
 
 A failure returns one line and an error flag. It never returns a stack or a key.
 
-Stdout carries the protocol only. Do not start the server with `npm run`, because npm prints a header on stdout. Start Node on the file. Use the absolute path of this repository, and run `npm ci` there once.
-
-Claude Code:
+Stdout carries the protocol only. Do not start the server with `npm run`, because npm prints a header on stdout. Start Node on the file, with the absolute path of the repository, after `npm ci`.
 
 ```sh
 claude mcp add angler-movers -e DEMO_MODE=true -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
 ```
 
-Claude Desktop: add this to `claude_desktop_config.json` (Settings, Developer, Edit Config). Then restart the app.
+For Claude Desktop, add this to `claude_desktop_config.json` (Settings, Developer, Edit Config) and restart the app:
 
 ```json
 {
@@ -211,146 +221,168 @@ Claude Desktop: add this to `claude_desktop_config.json` (Settings, Developer, E
 }
 ```
 
-`DEMO_MODE=true` uses the recorded data and needs no key. For live data, set `DEMO_MODE` to `false`. Add the variables from the table above to `env`, or to the `claude mcp add` command with `-e KEY=value`.
+`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about FARTCOIN?" (a symbol from the manifest), or "List the moves you detect."
 
-Then ask the client, for example: "Why did this token move?" Use a symbol from the recorded set. Or ask: "List the moves you detect."
+### Telegram and Discord
+
+Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHOOK_URL` for Discord. A channel is on when all its variables are set. The adapters call the Telegram Bot API and the Discord webhook with `fetch`.
+
+`watch`, `whoknew watch` and `movers post` send to every channel that is on. A posted note has the same links as the terminal note and ends with the CoinGecko attribution line. A Who knew post that is longer than the channel limit keeps the headline, the coverage and the limits, and links to the full note when `NOTE_BASE_URL` is set.
 
 ### Web view
 
-`apps/web` is a Next.js app. It lists the notes. It shows each note with every figure and every source as a link. The page `/who-knew/buyers` lists the repeat early buyers. The page `/who-knew` lists the Who knew notes, and `/who-knew/<id>` shows one: the article, what the trades before it show, and the data behind it. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
+`apps/web` is a Next.js app that reads the stored notes on the server, through `@angler-movers/core`. Each figure and each source is a link. The "Data behind the note" table lists every stored data point. The page foot shows the CoinGecko attribution. In demo mode, while the store is empty, it shows the notes built from the recorded data. The web view has no login and draws no chart.
 
-`apps/web` is a Next.js app. It lists the notes, and the page `/grades` shows the track record. It shows each note with every figure and every source as a link. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
-
-```sh
-npm run build -w apps/web
-npm run start -w apps/web   # http://localhost:3000
-```
-
-The web view reads the `.env` file in the repository root, like the CLI. The page foot shows the CoinGecko attribution when a figure or a source on the page comes from CoinGecko.
-
-### Docker
-
-The repository has a `Dockerfile` and a `compose.yaml` that run the web view and the watcher. GitHub Actions builds the image on every push to `main` and publishes it as `ghcr.io/angler-network/angler-movers:main`; `compose.yaml` pulls that image. [docs/deploy.md](docs/deploy.md) explains how to use them.
-
-## Demo fixtures
-
-Demo mode runs on one recorded set in `packages/core/fixtures`. No coin is named in the code: `fixtures/manifest.json` lists the tokens of the set (symbol, mint, CoinGecko id), and the loaders and tests read it.
-
-To record a fresh set:
+## Commands
 
 ```sh
-npm run record-fixtures
+npm run movers -- explain <symbol|mint>          # one note for one token
+npm run movers -- watch [--once]                 # detect moves, write and post notes, grade
+npm run movers -- notes                          # the stored notes, newest first
+npm run movers -- post <note-id> --to telegram   # or discord
+npm run movers -- whoknew <news-id|symbol|mint>  # the Who knew notes of a news item or a token
+npm run movers -- whoknew buyers                 # repeat early buyers
+npm run movers -- whoknew active                 # early buyers are active
+npm run movers -- whoknew watch                  # news arrival, trade buffer, Who knew notes
+npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
+npm run movers -- grade                          # grade the notes whose hour is over
+npm run movers -- mcp                            # serve the tools over stdio
 ```
 
-The command reads the keys from `.env` and needs `ANGLER_API_KEY`. `LLM_API_KEY`, `LLM_MODEL` (and `LLM_BASE_URL` for a server that is not OpenAI) are also needed to record the note drafts. It does these steps:
-
-1. It runs the move detector on the live CoinGecko markets and trending pools.
-2. It tries at most `RECORDER_MAX_MOVES` of the largest moves and reads their Angler news once. It records `RECORDER_TOKEN_COUNT` tokens in this order: coins (a CoinGecko coin id) with news, the narrowest news window first (`RECORDER_NEWS_LOOKBACK_HOURS`, widened step by step up to `RECORDER_NEWS_LOOKBACK_STEPS` times); then coins with no news, whose notes have no news item; last, tokens with news but no coin id. A move also needs a symbol that can name a news fixture and a draft that passes the grounding check. If Angler refuses the key (HTTP 401 or 403) the run stops.
-3. For each of them it records the CoinGecko responses (token, info, pools, candles, trades, the symbol search, the coin page when there is one, and the top holders when a key is set), the Angler news page, the Solana RPC facts and the note draft. The evidence of each note is built from the files it just wrote. At the end it records the token accounts of one wallet found from a recorded swap.
-4. It replaces the whole `fixtures` directory with the new set. If a step fails before the end, the old set stays.
-
-To add the silent move to the committed set and keep its other tokens, run `npm run record-fixtures -- --silent`. It copies the set, runs the detector on live data, and records the first move (largest first) that has a CoinGecko coin id and no Angler item in the silent window (`SILENT_NEWS_WINDOW_SEC`). The move is not picked by hand. It also records the trades above `PRENEWS_LARGE_TRADE_USD` of the main pool, and marks the token with `"silent": true` in `manifest.json`. A full run records the large trades for every token it records.
-
-The Who knew demo event is recorded separately and is added to the committed set:
-
-```sh
-npm run record-fixtures -- --whoknew
-```
-
-It needs `ANGLER_API_KEY` and a CoinGecko key. It reads the news about the coins of the CoinGecko Solana category (`COINGECKO_MARKETS_PER_PAGE`, 250 for this command) and the whole Angler feed, for the last `RECORDER_WHOKNEW_LOOKBACK_HOURS` hours, then for twice that, up to `RECORDER_WHOKNEW_LOOKBACK_STEPS` times and never past the 24 hours the trades route reaches. An item counts only when the arrival's rules map it to a Solana token: the coin name Angler gives, and the token must be the subject of the news (its name or symbol is a whole word in the title or the summary, `WHOKNEW_SUBJECT_FIELDS`). For each such event it reads the pools' trades, large trades (above `RECORDER_WHOKNEW_LARGE_TRADE_USD`, 100 by default: a lower value reaches further back on a busy pool; `manifest.json` keeps it) and candles live, once, and ranks the events by the USD bought before the publication in all pools, then by buyer wallets. An event needs `RECORDER_WHOKNEW_MIN_BUY_USD` and a price after. The best of the first step that has one is kept. The trades are recorded as the route returned them, wallets included, at the recording time stored in `manifest.json`. Demo mode never counts them as a complete window. No token is named in the code. A full `record-fixtures` run replaces the set, so run `--whoknew` after it.
-
-To record the candles that grade the notes of the committed set, run `npm run record-fixtures -- --grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes were recorded. For each recorded note whose hour is over, it records the minute candles of the pool that the note read, around that hour. It stamps the token in `manifest.json` with `gradesRecordedAt`. It leaves a note whose hour is not over for a later run, and it does not read again a token that has its candles. No token is picked by hand.
-
-`RECORDER_*` in `.env.example` set the number of tokens and the pauses between requests. With `COINGECKO_API_KEY` set, every route comes from CoinGecko, and the top-holders route (paid plan) is recorded. Without a key the recorder uses the public CoinGecko API, which refuses the onchain routes; it then reads those routes from the public GeckoTerminal API, which serves the same data in the same shape, skips the top holders, and `manifest.json` says so in `onchainProvider`. The recorder keeps the call count small: one request per route, one at a time (Angler and CoinGecko share the pause), and a retry only after an HTTP 429 (`RECORDER_MAX_RETRIES`, one by default).
+Notes are JSON files in `MOVERS_DATA_DIR` (Who knew notes in its `whoknew` subfolder). A relative path is read from the repository root. The web view reads the same folder. A failure prints one line and no stack.
 
 ## Language model
 
-The note writer works with two providers. Set `LLM_PROVIDER` in `.env`:
+The move-note writer works with two providers. Set `LLM_PROVIDER`:
 
-- `openai`: the OpenAI API, or any OpenAI-compatible server. Set `LLM_BASE_URL` for a server other than OpenAI. A strict JSON Schema response format constrains the reply.
-- `anthropic`: the Anthropic API. A forced tool call constrains the reply. Its input is the note.
+- `openai`: the OpenAI API, or any OpenAI-compatible server (`LLM_BASE_URL`). A strict JSON Schema response format constrains the reply.
+- `anthropic`: the Anthropic API. A forced tool call constrains the reply.
 
-Both need `LLM_API_KEY` and `LLM_MODEL`. Both return the same structured note. The agent validates the note and runs the grounding check. The check rejects a note with any of these faults:
+Both need `LLM_API_KEY` and `LLM_MODEL`. The model gets the evidence list and writes a headline and sentences with placeholders (`{e3}`), never a figure. The grounding check rejects a note with any of these faults:
 
 - a numeral outside a placeholder;
 - an unknown evidence id;
 - a figure that its sentence does not cite;
 - a sentence with no source.
 
-If a note fails, the agent retries once with the errors. If it fails again, the agent drops the note.
-
-Demo mode needs no key. It uses the recorded drafts in `packages/core/fixtures/llm`.
+If a note fails, the agent retries once with the errors. If it fails again, the agent drops the note. The renderer fills in each stored value with its link. The Who knew notes, the silent section and the grades use fixed templates and rules: the model does not write them. Demo mode uses the recorded drafts in `packages/core/fixtures/llm`. [docs/architecture.md](docs/architecture.md) has the design and its limits.
 
 ## How CoinGecko API is used
 
-Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is the core of this agent. It gives the movers, the price action, the liquidity and the holders. The client is in `packages/core/src/sources/coingecko`. Every response is validated with a Zod schema.
+Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is the core of this agent: the movers, the price action, the liquidity, the holders, the trades before the news and the grading candles. The client is in `packages/core/src/sources/coingecko`. Every response is validated with a Zod schema. The network is `solana`.
 
-| Route | Use | Shown as |
+| Route | What it gives | Used for |
 | --- | --- | --- |
-| `/coins/markets` (category from `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category, 1h and 24h change) | Solana movers: the category without stablecoins, largest change first | The move that a note explains, and its change |
-| `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens. A second trigger for the move detector. | The move that a note explains |
-| `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, and market cap (fully diluted value if there is no market cap). For `movers follow`, it also maps a held mint to its CoinGecko coin. | Figures in the note. The coins that `follow` watches. |
-| `/onchain/networks/solana/tokens/{address}/pools` | The liquidity of the top pool, and `pool_created_at` of each pool (a new pool is a candidate cause of a silent move). It also picks the pool for the routes below. | A liquidity figure in the note. The "new pool" line of a silent move. |
-| `/onchain/networks/solana/tokens/{address}/top_holders` (`holders` from `COINGECKO_TOP_HOLDERS`) | Share of the supply that the top holders own. It needs a paid plan (Analyst or above). Without it, the note has no holder figure. | A holder figure in the note |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action: the high and the low over the window | Figures in the note |
-| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades: how many are buys and how many are sells. For Who knew, also the wallet (`tx_from_address`) and the amount of each trade, and a second call with `trade_volume_in_usd_greater_than` that reaches further back. A rolling buffer joins the calls. | Figures in the note. The buy and sell volume, the wallets and the largest buyers of a Who knew note. |
+| `/coins/markets` (the category in `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category; 1h and 24h change) | Solana coins by market cap, with price change | The move detector: the category without stablecoins, largest change first |
+| `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens | A second trigger for the detector. The pools in scope for the trade buffer. |
+| `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, market cap (or fully diluted value) | Figures in a note. Followed wallets and tokens. |
+| `/onchain/networks/solana/tokens/{address}/pools` | The pools of a token: liquidity, and `pool_created_at` | The liquidity figure. The "new pool" line of a silent move. The pool choice for the routes below. |
+| `/onchain/networks/solana/tokens/{address}/top_holders` | Share of the supply of the top holders (`COINGECKO_TOP_HOLDERS`; paid plan) | A holder figure. Without it, the note has none. |
+| `/onchain/networks/solana/tokens/{address}/info` | Token info | The fixture recorder only. No figure in a note comes from it. |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Hour candles | The high and the low over the window of a move |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | Minute candles (`aggregate`, `before_timestamp`) | The price after the news in a Who knew note. The two prices of a grade. |
+| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades (at most 300): side, USD value, wallet (`tx_from_address`), transaction, time | Buy and sell counts of a move note. The rolling buffer, the buyers and the flow of Who knew notes. |
+| `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades. The same cap of 300 then reaches further back. | The large trades of a silent move. The buffer's second call. A pool described by its large trades. |
+| `/coins/{id}` | The coin page: contract addresses, categories | Maps a coin to its Solana mint (news tags, markets). Leaves out stablecoins when a wallet is followed. |
+| `/search` | Symbol to coin id | `movers explain <symbol>`, and the mapping of news tags |
 
-| `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5&before_timestamp=` | Self-grading: the candles around the hour after a note, from which the price at the note and the price one hour later are read. A gap in the candles is never filled. | The track record page, and the grade of a note |
-| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades: how many are buys and how many are sells | Figures in the note |
-| `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades, which reach further back than the plain route: count, value, buy and sell split, and time range, for a silent move | The "large trades" line of a silent move |
-| `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | The candles after a publication | The price after the news in a Who knew note |
-| `/coins/{id}` | Links and contract addresses. The categories of a held coin, to leave out stablecoins. | The link on a figure. The result of `follow`. |
-| `/search` | Symbol to coin id, for `movers explain <symbol>` | The token that a note explains |
-
-The client also has `/onchain/networks/solana/tokens/{address}/info`. Only the fixture recorder calls it. No figure in a note comes from it.
-
-`/coins/top_gainers_losers` is not used. It has no filter for one chain, so it cannot give Solana movers only.
+`/coins/top_gainers_losers` is not used: it has no filter for one chain, so it cannot give Solana movers only. The `/onchain/.../new_pools` route is not used either: a new pool is found from `pool_created_at` of the token's pools.
 
 Each result keeps the route that gave it and a public page (CoinGecko or GeckoTerminal). A figure in a note links to that page, so a reader can check it. The key never appears in a link.
 
-Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds at most. The ceiling is 300. With `DEMO_MODE=true`, the same client reads the responses recorded in `packages/core/fixtures/coingecko`.
+### Cache
+
+Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120, at most 300). The trade poller skips the cache, because it states how far its data reaches. With `DEMO_MODE=true`, the same client reads the responses recorded in `packages/core/fixtures/coingecko`.
+
+### Call budget
+
+The live instance has the hackathon key. `GET /key` on 8 December 2026 showed 500 requests a minute and 500,000 call credits a month, which is about 694 calls an hour for a whole month. The numbers below come from the defaults in `.env.example`. We computed them from the code and did not measure them on the live instance.
+
+| Source of calls | Calls an hour at the defaults |
+| --- | --- |
+| Trade buffer (`whoknew watch`): each poll reads the trending pools, the pools of each followed token, and two calls (trades, large trades) for each of at most `PRENEWS_MAX_POOLS` (10) pools, every `PRENEWS_POLL_INTERVAL_SEC` (300) seconds | about 250, plus 12 for each followed token |
+| One Who knew analysis (token pools, candles, trades of the pools not in the buffer) | 4 to 10, at most `WHOKNEW_MAX_PER_HOUR` (30) analyses: at most 300 |
+| Tag mapping of each news item (`/search` and `/coins/{id}`) | 1 search, and 1 coin page for each ranked candidate of the symbol |
+| Move detector (`watch`): markets (2 calls), trending pools, a token and pools call for each followed token, a coin call for each market mover over the threshold, every `WATCH_INTERVAL_SEC` (300) seconds | at least 36 |
+| Evidence of one new move: token, pools, top holders, hour candles, trades; plus large trades for a silent move | 5 or 6 for each move |
+| Grading: one minute-candle call for each due note, at most `GRADE_MAX_PER_RUN` (20) a run | one for each note an hour after it |
+
+With no followed token and few moves, the total is about 300 calls an hour, and about 600 on a busy news hour at the cap. The rate limit of 500 a minute is far away. The monthly credit is the limit to watch. Lower the pool count (`PRENEWS_MAX_POOLS`), raise `PRENEWS_POLL_INTERVAL_SEC`, or lower `WHOKNEW_MAX_PER_HOUR` to spend less.
 
 ### Attribution
 
-The agent follows the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide). The guide allows one line for CoinGecko data and for GeckoTerminal onchain data. Every place that shows this data also shows the text "Powered by CoinGecko API", with a link to <https://www.coingecko.com/en/api/>. The variable `COINGECKO_ATTRIBUTION_URL` sets the link.
+The agent follows the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide). The guide allows one line for CoinGecko data and for GeckoTerminal onchain data. Every place that shows this data also shows "Powered by CoinGecko API", with a link to <https://www.coingecko.com/en/api/> (`COINGECKO_ATTRIBUTION_URL`):
 
-- The end of each rendered note: terminal, MCP result, Telegram and Discord post.
-- The foot of the web view.
-- The output of `movers follow`.
+- the end of each rendered note: terminal, MCP result, Telegram and Discord post;
+- the foot of the web view;
+- the output of `movers follow`.
 
-Each source badge in a note names its provider (CoinGecko, Angler or Solana). It links to the page behind the figure: a CoinGecko page for coin data, a GeckoTerminal page for pool data. `COINGECKO_SITE_URL` and `GECKOTERMINAL_SITE_URL` set those page links.
+Each source badge in a note names its provider (CoinGecko, Angler or Solana) and links to the page behind the figure: a CoinGecko page for coin data, a GeckoTerminal page for pool data.
 
 ## How Solana is used
 
-Solana gives the facts that the price feed does not have. The agent reads them over JSON-RPC with `fetch`. It validates each reply with a Zod schema. It needs no Solana library.
-
-The default node is the public mainnet node (`SOLANA_RPC_URL`). If the node limits a call (HTTP 429 or a rate-limit code), the error says so and tells you to set a keyed `SOLANA_RPC_URL`. The error never prints the URL, because the URL may hold a key.
+Solana gives the facts that the price feed does not have. The agent reads them over JSON-RPC with `fetch`, validates each reply with a Zod schema, and needs no Solana library. The default node is the public mainnet node (`SOLANA_RPC_URL`). If the node limits a call, the error says so and tells you to set a keyed `SOLANA_RPC_URL`. The error never prints the URL, because the URL may hold a key.
 
 | RPC method | Use |
 | --- | --- |
-| `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority of the token. A revoked authority shows as `revoked`. Each is a stored fact with a link to the token page in an explorer (`SOLANA_EXPLORER_URL`). |
+| `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority. A revoked authority shows as `revoked`. Each is a stored fact in the note. |
 | `getTokenAccountsByOwner` for the Token program and the Token-2022 program | The token accounts of a wallet, for `movers follow` and the web preview. |
 
-The share of the supply that the top holders own comes from CoinGecko, not from RPC.
+- **Mints.** A Solana token is identified by its mint, never by its symbol. The Who knew mapping and the wallet follow both go from a mint to a CoinGecko coin, and a mint that CoinGecko does not know is never followed.
+- **Explorer links.** Every mint, buyer wallet and transaction in a note links to an explorer (`SOLANA_EXPLORER_URL`, Solscan by default).
+- **Wallet follow.** A user sets the tokens to follow with a Solana wallet address. The agent reads the public token accounts only. It never asks for a signature and never holds a key. There is no wallet connect in the web view.
+- The share of the supply that the top holders own comes from CoinGecko, not from RPC.
 
-### Wallet follow
+## Demo fixtures
 
-A user sets the tokens to follow with a Solana wallet address. The agent reads the public token accounts of that wallet. It adds up the amount of each mint over both token programs and drops empty accounts. A token is a coin only when CoinGecko resolves its mint to a coin. The agent then watches those coins for moves. See [Follow a wallet](#follow-a-wallet).
+Demo mode runs on one recorded set in `packages/core/fixtures`: CoinGecko responses, Angler news pages, Solana RPC facts, the note drafts, and the minute candles that grade the notes. No coin is named in the code: `manifest.json` lists the tokens, and the loaders and the tests read it.
 
-The agent never asks for a signature. It never holds a key. It reads public data only.
+```sh
+npm run record-fixtures              # a full new set (replaces the old one if the run ends well)
+npm run record-fixtures -- --silent  # add the silent move to the set
+npm run record-fixtures -- --whoknew # record the Who knew event
+npm run record-fixtures -- --grades  # record the candles that grade the notes
+```
+
+The recorder picks the tokens from live data and never by hand. It needs `ANGLER_API_KEY` and, for the note drafts, `LLM_API_KEY` and `LLM_MODEL`. A full run replaces the set, so run `--silent`, `--whoknew` and `--grades` after it (`--grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes). `RECORDER_*` in `.env.example` set the counts, the pauses and the retries. Without a CoinGecko key the recorder reads the onchain routes from the public GeckoTerminal API and skips the top holders; `manifest.json` says so in `onchainProvider`.
+
+## Tests and CI
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+```
+
+A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The layers:
+
+- **Unit** (`npm test`): the grounding check, the move detector, the grader, the Who knew analysis and the repeat buyers, the schemas of external responses.
+- **Contract** (`npm test`): `fixtures.contract.test.ts` parses every fixture file with the schema of its directory, so a fixture that drifts from the API fails.
+- **Integration** (`npm test`): each `movers` command runs through `run()`, with fake Coingecko, Angler, Solana, model, Telegram and Discord servers on a local port. No test uses the real network.
+- **System** (`npm run test:system`): the built artifact from outside, in demo mode with no key: `next start`, each command as a new process, the MCP server over stdio, the Telegram and Discord adapters. Run `npm run build -w apps/web` first.
+- **E2E** (`npm run test:e2e`): Chromium on the production build, on a desktop and a phone screen. It follows what a user does, visits every page and state, and runs axe on each page. Run `npm run build -w apps/web` and `npx playwright install chromium` first.
+- **Live smoke** (`.github/workflows/live-smoke.yml`): every hour, a GitHub Action loads the live instance (`LIVE_BASE_URL`), checks the main page, one stored note, its data source link and the attribution, and opens an issue if a check fails.
+
+GitHub Actions runs lint, typecheck, tests with coverage, the web build, the system job, the e2e job and gitleaks on every pull request (`.github/workflows/ci.yml`).
+
+## Deploy
+
+GitHub Actions builds the image on every push to `main` and pushes it to `ghcr.io/angler-network/angler-movers` (tags `main` and `sha-<commit>`). `compose.yaml` runs three services from that image on one data volume: `web`, `watch` (`movers watch`) and `whoknew` (`movers whoknew watch`). [docs/deploy.md](docs/deploy.md) has the variables, the volume, the memory, the call budget of the watchers and the security notes.
 
 ## What is new in this repository
 
 The code in this repository was written from 8 December 2026 for the hackathon. These parts come from our existing Angler products:
 
 - **News data.** It comes from the Angler API, our existing crypto and finance news product. This repository uses it as an external data source. It does not contain the news product.
-- **Visual design.** The colors, the type, the components and the chart style are adapted from our Angler News and Angler Terminal web apps.
-  - `apps/web/app/globals.css`: the light theme tokens of Angler News (`--app-*` colors, the Sora type, the framed shell). Only the tokens that the web view uses remain.
+- **Visual design.** The colors, the type and the components are adapted from our Angler News web app. Only what the web view uses remains.
+  - `apps/web/app/globals.css`: the light theme tokens of Angler News (`--app-*` colors, the Sora type, the framed shell).
   - `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link). It has none of the auth, backend or market parts.
-  - `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar (a circle with the first letters of the ticker, in a neutral color).
-- **Wallet logic.** `packages/core/src/wallet` applies the rules of the wallet coin filter of Angler News (angler-news pull requests 108, 109 and 110). Token amounts add up per mint over both token programs, and empty accounts are dropped. A token is a coin only when its mint resolves to a coin, never by its symbol. Stablecoins are left out, by the CoinGecko category of the coin. A failed read is an error, never an empty wallet. The code is new. Angler's coin registry and Jupiter are not used. The mint lookup and the stablecoin mark come from CoinGecko data.
+  - `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar.
+- **Wallet logic.** `packages/core/src/wallet` applies the rules of the wallet coin filter of Angler News (angler-news pull requests 108, 109 and 110). Token amounts add up per mint over both token programs, and empty accounts are dropped. A token is a coin only when its mint resolves to a coin, never by its symbol. Stablecoins are left out, by the CoinGecko category of the coin. A failed read is an error, never an empty wallet. The code is new. Angler's coin registry and Jupiter are not used.
 
-Everything else is new work: the move detector, the evidence collector, the note writer and its grounding check, the CoinGecko, Angler and Solana clients, the recorded demo data, the CLI, the Telegram and Discord adapters, the MCP server and the web logic.
+`@angler-network/charts` is not used: the web view draws no chart.
+
+Everything else is new work: the move detector, the evidence collector, the note writer and its grounding check, the Who knew pipeline, the repeat early buyers and their watch, the self-grading, the CoinGecko, Angler and Solana clients, the recorded demo data, the CLI, the Telegram and Discord adapters, the MCP server and the web logic.
 
 ## License
 
