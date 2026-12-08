@@ -1,13 +1,13 @@
-import { mkdir, mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import { type Rpc, RpcError } from '../sources/solana/index.ts';
+import { tempDir } from '../testing.ts';
 import { NothingRecordedError, recordFixtures } from './run.ts';
 import { createStaging } from './staging.ts';
 import { committedSource, rpc, tokens, WALLET } from './testing.ts';
@@ -47,14 +47,8 @@ function liveSources(overrides: Partial<LiveSources> = {}): LiveSources {
   return { coingecko: committedSource(), news: async () => freshNews, rpc, ...overrides };
 }
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 async function staged(env: Record<string, string> = {}) {
-  const parent = await mkdtemp(join(tmpdir(), 'recorder-flow-'));
-  dirs.push(parent);
+  const parent = await tempDir('recorder-flow-');
   const root = join(parent, 'fixtures');
   await mkdir(root);
   const staging = await createStaging(root);

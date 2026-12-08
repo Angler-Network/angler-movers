@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage } from 'node:http';
-import type { AddressInfo } from 'node:net';
+
+import { listenLoopback } from '../testing.ts';
 
 export type Posted = { url: string; body: Record<string, unknown> };
 export type Reply = { status: number; body: unknown };
@@ -28,13 +29,5 @@ export async function fakeChannelServer(
     response.writeHead(status, { 'content-type': 'application/json' });
     response.end(JSON.stringify(body));
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  return {
-    posted,
-    origin: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-    async close() {
-      server.closeAllConnections();
-      await new Promise<void>((resolve) => server.close(() => resolve()));
-    },
-  };
+  return { posted, ...(await listenLoopback(server)) };
 }

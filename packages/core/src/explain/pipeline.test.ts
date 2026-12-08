@@ -1,7 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
@@ -10,20 +7,15 @@ import { checkGrounding } from '../note/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
+import { tempDir } from '../testing.ts';
 import { createPipeline } from './pipeline.ts';
 
 const { tokens } = await readManifest(fixturesRoot(loadConfig({})));
 const [recorded] = tokens;
 if (!recorded) throw new Error('the fixture manifest lists no token');
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 async function demoPipeline() {
-  const dataDir = await mkdtemp(join(tmpdir(), 'movers-explain-'));
-  dirs.push(dataDir);
+  const dataDir = await tempDir('movers-explain-');
   return createPipeline(loadConfig({ MOVERS_DATA_DIR: dataDir }));
 }
 
@@ -65,8 +57,7 @@ describe('explain in demo mode', () => {
 
 describe('explain in live mode', () => {
   it('collects evidence, has the model write from it, and stores that note', async () => {
-    const dataDir = await mkdtemp(join(tmpdir(), 'movers-live-'));
-    dirs.push(dataDir);
+    const dataDir = await tempDir('movers-live-');
     const config = loadConfig({
       DEMO_MODE: 'false',
       COINGECKO_API_KEY: 'test-key',

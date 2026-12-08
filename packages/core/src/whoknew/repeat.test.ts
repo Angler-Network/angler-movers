@@ -87,6 +87,15 @@ const large = (...buyers: Buy[]) => ({ buyers, covered: false, series: 'large' a
 const read = (notes: WhoKnewNote[], maxWindows = 20) => repeatEarlyBuyers(notes, { maxWindows });
 const later = '2026-12-08T13:00:00.000Z';
 
+/** The second news item of a wallet that bought before two: covered, a $5 buy. */
+const laterNote = () =>
+  noteOf({
+    newsId: 2,
+    symbol: 'AAA',
+    publishedAt: later,
+    pools: [covered({ wallet: 'W', usd: 5 })],
+  });
+
 describe('repeatEarlyBuyers', () => {
   it('lists a wallet only when it is a largest buyer before two news items', () => {
     const { buyers, notesRead } = read([
@@ -203,12 +212,7 @@ describe('repeatEarlyBuyers', () => {
         symbol: 'AAA',
         pools: [covered({ wallet: 'W', usd: 5 }), partial()],
       }),
-      noteOf({
-        newsId: 2,
-        symbol: 'AAA',
-        publishedAt: later,
-        pools: [covered({ wallet: 'W', usd: 5 })],
-      }),
+      laterNote(),
     ]);
     expect(buyers[0]?.events.map((e) => [e.newsId, e.covered])).toEqual([
       [2, true],
@@ -223,12 +227,7 @@ describe('repeatEarlyBuyers', () => {
   it('marks an event whose pool is described by large trades only as a lower bound', () => {
     const { buyers } = read([
       noteOf({ newsId: 1, symbol: 'AAA', pools: [large({ wallet: 'W', usd: 5 })] }),
-      noteOf({
-        newsId: 2,
-        symbol: 'AAA',
-        publishedAt: later,
-        pools: [covered({ wallet: 'W', usd: 5 })],
-      }),
+      laterNote(),
     ]);
     expect(buyers[0]?.events.map((e) => [e.newsId, e.largeTradesOnly])).toEqual([
       [2, false],
