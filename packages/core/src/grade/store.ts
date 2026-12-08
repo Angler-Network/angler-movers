@@ -22,6 +22,7 @@ export function createGradeStore(
     gradeSchema,
     warn,
     gradeKeys,
+    'grades',
   );
   return {
     has: async (noteId) => (await dir.get(noteId)) !== undefined,

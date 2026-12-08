@@ -43,6 +43,8 @@ export function createJsonDir<T>(
   schema: z.ZodType<T>,
   warn: (message: string) => void,
   keys: ItemKeys<T>,
+  /** Names the store in the warning for a skipped file. */
+  label: string,
 ): JsonDir<T> {
   const fileOf = (id: string) => join(dir, `${id}${EXTENSION}`);
 
@@ -72,7 +74,7 @@ export function createJsonDir<T>(
       }
       const items = await Promise.all(names.map((name) => read(join(dir, name))));
       names.forEach((name, i) => {
-        if (!items[i]) warn(`store: skipped ${name}: not valid`);
+        if (!items[i]) warn(`${label}: skipped ${name}: not valid`);
       });
       return newestBy(
         items.filter((item) => item !== undefined),

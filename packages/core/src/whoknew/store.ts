@@ -15,5 +15,6 @@ export function createWhoKnewStore(
     whoKnewNoteSchema,
     warn,
     storedKeys,
+    'whoknew',
   );
 }
