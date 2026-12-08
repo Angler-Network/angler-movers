@@ -1,4 +1,5 @@
 import { type EvidenceDraft, entry } from '../evidence/draft.ts';
+import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
 import {
@@ -49,17 +50,7 @@ const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
 /** The figures are the pool's, from the Coingecko trades route; `url` is where a reader checks them. */
 function tradesSource(series: Series, url: string): Source {
-  return { provider: 'coingecko', url, endpoint: series.endpoint, fetchedAt: iso(series.to) };
-}
-
-/** A wallet or a transaction: the explorer is where a reader checks it onchain. */
-function explorerSource(series: Series, url: string, page: 'account' | 'tx'): Source {
-  return {
-    provider: 'solana',
-    url,
-    endpoint: `solana:explorer/${page}`,
-    fetchedAt: iso(series.to),
-  };
+  return sourceOf({ endpoint: series.endpoint, pageUrl: url }, iso(series.to));
 }
 
 /**
@@ -108,7 +99,7 @@ function buyerItems(
           `${rank}: wallet`,
           buyer.wallet,
           'address',
-          explorerSource(series, wallet, 'account'),
+          explorerSource(wallet, 'account', iso(series.to)),
         ),
       ),
       ...keyed(
@@ -126,7 +117,7 @@ function buyerItems(
           `${rank}: largest buy transaction`,
           buyer.txHash,
           'address',
-          explorerSource(series, tx, 'tx'),
+          explorerSource(tx, 'tx', iso(series.to)),
         ),
       ),
     ];

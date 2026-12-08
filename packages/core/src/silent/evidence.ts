@@ -1,13 +1,11 @@
 import {
   holderShare,
   type PoolsResponse,
-  sourceOf,
   type TopHoldersResponse,
   type TradesResponse,
 } from '../evidence/coingecko-items.ts';
 import { type EvidenceDraft, entry } from '../evidence/draft.ts';
-import type { Source } from '../model.ts';
-import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
+import { anglerSource, sourceOf } from '../evidence/source.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
 
@@ -24,12 +22,7 @@ export function newsCheckItems(
   queryUrl: string,
   at: string,
 ): EvidenceDraft[] {
-  const source: Source = {
-    provider: 'angler',
-    url: queryUrl,
-    endpoint: NEWS_ENDPOINT,
-    fetchedAt: at,
-  };
+  const source = anglerSource(queryUrl, at);
   return [
     ...entry(
       'news_check',

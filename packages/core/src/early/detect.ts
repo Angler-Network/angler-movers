@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
+import { sourceOf } from '../evidence/source.ts';
 import { createHourCap } from '../hour-cap.ts';
 import { checkGrounding } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
@@ -132,12 +133,7 @@ export function createDetector(deps: DetectorDeps): Detector {
             token: {
               symbol,
               mint: candidate.mint,
-              source: {
-                provider: 'coingecko',
-                url: token.pageUrl,
-                endpoint: token.endpoint,
-                fetchedAt: to.toISOString(),
-              },
+              source: sourceOf(token, to.toISOString()),
             },
             candidate,
             check: {

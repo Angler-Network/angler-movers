@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import { entry } from '../evidence/draft.ts';
-import type { Source } from '../model.ts';
+import { sourceOf } from '../evidence/source.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import type { OhlcvTimeframe, Sourced } from '../sources/coingecko/index.ts';
 import type { ohlcvSchema } from '../sources/coingecko/schemas.ts';
@@ -51,12 +51,7 @@ export function afterItems(
   const first = candles[0];
   const last = candles.at(-1);
   if (!first || !last || first[1] <= 0) return [];
-  const source: Source = {
-    provider: 'coingecko',
-    url: response.pageUrl,
-    endpoint: response.endpoint,
-    fetchedAt,
-  };
+  const source = sourceOf(response, fetchedAt);
   const high = Math.max(...candles.map((candle) => candle[2]));
   const low = Math.min(...candles.map((candle) => candle[3]));
   const range = `${iso(first[0] * MS_PER_SEC)} to ${iso((last[0] + candleSec) * MS_PER_SEC)}`;
