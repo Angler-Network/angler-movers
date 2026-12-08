@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { PoolsResponse, TopHoldersResponse } from '../evidence/coingecko-items.ts';
+import {
+  type PoolsResponse,
+  type TopHoldersResponse,
+  topPool,
+} from '../evidence/coingecko-items.ts';
 import { AT, demo, fixtureMoves, sources } from '../evidence/testing.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import type { Move } from '../model.ts';
@@ -84,13 +88,15 @@ function youngPools(): PoolsResponse {
 }
 
 function input(overrides: Partial<SilentInput>, warnings: string[] = []): SilentInput {
+  const young = youngPools();
   return {
     move,
     settings,
     feed: feed([]),
     holders: undefined,
     coingecko: { ...sources.coingecko, largeTrades: largeTrades(recentLarge) },
-    pools: youngPools(),
+    pools: young,
+    top: topPool(young.data.data, move.token.mint, move.window, 0),
     ctx: { at: AT, warn: (message) => warnings.push(message) },
     ...overrides,
   };
