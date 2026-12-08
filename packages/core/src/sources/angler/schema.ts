@@ -1,11 +1,16 @@
 import { z } from 'zod';
 
-/** An entity Angler found in an item: a coin has the name CoinGecko lists it under. */
+/**
+ * An entity Angler found in an item: a coin has the name CoinGecko lists it under. `role` says how
+ * much the item is about it (`primary` or `mentioned`); a page recorded before it was kept has none.
+ */
 export const entitySchema = z.object({
   type: z.string(),
   name: z.string(),
   symbol: z.string().nullish(),
+  role: z.string().nullish(),
 });
+export type NewsEntity = z.infer<typeof entitySchema>;
 
 /** The fields we use from the Angler `NewsItem` schema. `url` is optional there; see `toNewsItem`. */
 export const apiNewsItemSchema = z.object({

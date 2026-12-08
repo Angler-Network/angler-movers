@@ -17,8 +17,8 @@ const message = (item: Record<string, unknown>) => ({
       { symbol: 'SOL', relevance: 0.5 },
     ],
     entities: [
-      { type: 'coin', name: 'Quantum Inu', symbol: 'QI' },
-      { type: 'coin', name: 'Solana', symbol: 'SOL' },
+      { type: 'coin', name: 'Quantum Inu', symbol: 'QI', role: 'primary' },
+      { type: 'coin', name: 'Solana', symbol: 'SOL', role: 'mentioned' },
       { type: 'company', name: 'Odaily' },
     ],
     ...item,
@@ -37,6 +37,12 @@ describe('enriched channel message', () => {
       publishedAt: '2026-12-08T11:29:31Z',
       coins: ['QI', 'SOL'],
       coinNames: { QI: 'Quantum Inu', SOL: 'Solana' },
+      // The roles reach the subject rule from the realtime channel (#170).
+      entities: [
+        { type: 'coin', name: 'Quantum Inu', symbol: 'QI', role: 'primary' },
+        { type: 'coin', name: 'Solana', symbol: 'SOL', role: 'mentioned' },
+        { type: 'company', name: 'Odaily' },
+      ],
     });
     expect(fromEnrichedMessage(message({ title_en: 'Fallback' }))?.title).toBe('Fallback');
   });

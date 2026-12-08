@@ -1,4 +1,4 @@
-import { eventsOfNews, type NewsEvent } from '../arrival/index.ts';
+import { eventsOfNews, type NewsEvent, soleSubject } from '../arrival/index.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { readFixture } from '../fixtures.ts';
@@ -69,8 +69,8 @@ async function newsAbout(
  * (never past the 24 hours the trades route reaches). For an item that maps to a Solana token the
  * arrival's rules apply (the Angler coin name, the subject rule). The trades and candles of its
  * pools are read live and written as they were read. Events are ranked by the USD bought before
- * the publication in all pools, then by buyer wallets; an event under `whoknewMinBuyUsd` is not
- * recorded. The first step with a qualifying event wins, and the best of it is kept when demo
+ * the publication in all pools, then by buyer wallets, after the events whose news has no other
+ * primary subject; an event under `whoknewMinBuyUsd` is not recorded. The first step with a qualifying event wins, and the best of it is kept when demo
  * mode, on those files alone, writes a note with a buyer and the price after. Throws when no step
  * has one.
  */
@@ -122,12 +122,15 @@ export async function recordWhoKnew(
       const events = await eventsOfNews(config, news, log, reads.source).catch(() => []);
       for (const event of events) {
         const score = await scoreOf(config, event, { reads, transfers }, { now, warn });
-        if (score) attempts.push({ event, reads, transfers, ...score });
+        if (score) {
+          const sole = soleSubject(news, event.symbol, event.coinName);
+          attempts.push({ event, reads, transfers, sole, ...score });
+        }
       }
     }
     const best = attempts
       .filter(({ usd }) => usd >= whoknewMinBuyUsd)
-      .sort((a, b) => b.usd - a.usd || b.wallets - a.wallets);
+      .sort((a, b) => Number(b.sole) - Number(a.sole) || b.usd - a.usd || b.wallets - a.wallets);
     warn(
       `step ${hours} h: ${attempts.length} events with trade data, ${best.length} bought at least ${whoknewMinBuyUsd} USD before publication`,
     );
@@ -146,6 +149,8 @@ interface Attempt {
   event: NewsEvent;
   reads: ReturnType<typeof recordReads>;
   transfers: ReturnType<typeof recordTransfers>;
+  /** No other asset is a primary subject of the news in Angler's entities: the token is what it is about. */
+  sole: boolean;
   /** USD bought before the publication, all pools. */
   usd: number;
   wallets: number;

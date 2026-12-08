@@ -9,7 +9,7 @@ export { fetchNewsItem, fetchRecentNews } from './feed.ts';
 export { fixtureNewsFeed } from './fixtures-feed.ts';
 export { NEWS_ENDPOINT, NewsNotReadError, type NewsRequest, newsRequest } from './live.ts';
 export { recordNews } from './record.ts';
-export type { NewsFeed, NewsItem, NewsSource } from './schema.ts';
+export type { NewsEntity, NewsFeed, NewsItem, NewsSource } from './schema.ts';
 export { type ConnectOptions, enrichedChannels, mintTicket, type Ticket } from './ticket.ts';
 
 export function createNewsSource(config: Config): NewsSource {

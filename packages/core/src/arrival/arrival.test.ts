@@ -154,6 +154,38 @@ describe('news processor: the subject rule', () => {
   });
 });
 
+describe('news processor: Angler entities (#170)', () => {
+  it('skips a tag whose symbol is a primary entity of another asset, with the reason, once', async () => {
+    const h = harness(undefined, ['title']);
+    const process = await h.build();
+    const item = news(1, ['ONE'], {
+      title: 'ONE LAUNCHES A MODEL, CUTS TOKEN PRICES 30%',
+      coinNames: { ONE: 'one' },
+      entities: [
+        { type: 'equity', name: 'One Corp', symbol: 'ONE', role: 'primary' },
+        { type: 'coin', name: 'one', symbol: 'ONE', role: 'primary' },
+      ],
+    });
+    await process(item);
+    await process(item);
+    expect(h.events).toEqual([]);
+    expect(h.info).toEqual(['whoknew: news 1 ONE skipped: ONE is One Corp here']);
+  });
+
+  it('emits the tag when the coin is a primary entity and nothing else is', async () => {
+    const h = harness(undefined, ['title']);
+    const process = await h.build();
+    await process(
+      news(2, ['ONE'], {
+        title: 'ONE ships a launch',
+        coinNames: { ONE: 'one' },
+        entities: [{ type: 'coin', name: 'one', symbol: 'ONE', role: 'primary' }],
+      }),
+    );
+    expect(h.events.map((event) => event.symbol)).toEqual(['ONE']);
+  });
+});
+
 describe('news processor', () => {
   it('emits one event per tag that maps to a mint and skips the others with a reason', async () => {
     const h = harness();
