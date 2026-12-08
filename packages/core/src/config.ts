@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-const flag = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
-
-const optionalSecret = z
+const flag = z
   .string()
-  .optional()
-  .transform((v) => (v ? v : undefined));
+  .transform((v) => v.toLowerCase())
+  .pipe(z.enum(['true', 'false', '1', '0']))
+  .transform((v) => v === 'true' || v === '1');
+
+const optionalSecret = z.string().optional();
 
 const envSchema = z.object({
   DEMO_MODE: flag.default(true),
@@ -19,6 +20,7 @@ const envSchema = z.object({
 
   ANGLER_API_BASE_URL: z.url().default('https://api.angler.network'),
   ANGLER_API_KEY: optionalSecret,
+  ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
 
   SOLANA_RPC_URL: z.url().default('https://api.mainnet-beta.solana.com'),
 
@@ -29,6 +31,8 @@ const envSchema = z.object({
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
   DISCORD_WEBHOOK_URL: optionalSecret,
+
+  HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
   MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
   WATCH_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
@@ -57,7 +61,12 @@ function buildConfig(env: z.infer<typeof envSchema>) {
         env.COINGECKO_API_TIER === 'pro' ? env.COINGECKO_PRO_BASE_URL : env.COINGECKO_DEMO_BASE_URL,
       keyHeader: env.COINGECKO_API_TIER === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',
     },
-    angler: { baseUrl: env.ANGLER_API_BASE_URL, apiKey: env.ANGLER_API_KEY },
+    angler: {
+      baseUrl: env.ANGLER_API_BASE_URL,
+      apiKey: env.ANGLER_API_KEY,
+      newsLimit: env.ANGLER_NEWS_LIMIT,
+    },
+    httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     solana: { rpcUrl: env.SOLANA_RPC_URL },
     llm: { baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL },
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
@@ -74,9 +83,19 @@ export class ConfigError extends Error {
   override name = 'ConfigError';
 }
 
+/** An empty or blank variable counts as unset, so a blanked line in `.env` falls back to the default. */
+function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [name, value] of Object.entries(env)) {
+    const trimmed = value?.trim();
+    if (trimmed) out[name] = trimmed;
+  }
+  return out;
+}
+
 /** Live mode needs the Coingecko key and an LLM; demo mode runs on fixtures with no key. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const parsed = envSchema.safeParse(env);
+  const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {
     const fields = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
     throw new ConfigError(`Invalid environment: ${fields}`);

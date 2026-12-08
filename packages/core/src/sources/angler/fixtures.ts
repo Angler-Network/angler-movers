@@ -21,7 +21,13 @@ export function createFixtureNewsSource(fixturesRoot?: string): NewsSource {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
         throw error;
       }
-      const parsed = apiNewsPageSchema.safeParse(JSON.parse(raw));
+      let json: unknown;
+      try {
+        json = JSON.parse(raw);
+      } catch {
+        throw new SchemaError(`Angler fixture ${symbol} is not valid JSON`);
+      }
+      const parsed = apiNewsPageSchema.safeParse(json);
       if (!parsed.success) {
         throw new SchemaError(`Invalid Angler fixture ${symbol}: ${parsed.error.message}`);
       }

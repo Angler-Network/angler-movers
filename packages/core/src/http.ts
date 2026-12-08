@@ -15,16 +15,17 @@ export class SchemaError extends Error {
   override name = 'SchemaError';
 }
 
-const TIMEOUT_MS = 15_000;
-
 /** Fetches JSON and validates it at the boundary. `endpoint` is a key-free label for errors. */
 export async function fetchJson<T extends z.ZodType>(
   url: string,
   schema: T,
   endpoint: string,
+  timeoutMs: number,
   init: RequestInit = {},
 ): Promise<z.infer<T>> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const timeout = AbortSignal.timeout(timeoutMs);
+  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  const response = await fetch(url, { ...init, signal });
   if (!response.ok) throw new HttpError(response.status, endpoint);
   const parsed = schema.safeParse(await response.json());
   if (!parsed.success) {
