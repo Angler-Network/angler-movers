@@ -1,7 +1,7 @@
 import type { Config } from '../config.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
-import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
+import { anglerSource } from './source.ts';
 
 const ELLIPSIS = '…';
 
@@ -35,12 +35,7 @@ export function newsItems(
     .flatMap((item) => {
       const title = headline(item, limits.headlineMaxChars);
       if (!title) return [];
-      return entry('news', 'News headline', title, 'text', {
-        provider: 'angler',
-        url: item.url,
-        endpoint: NEWS_ENDPOINT,
-        fetchedAt: at,
-      });
+      return entry('news', 'News headline', title, 'text', anglerSource(item.url, at));
     })
     .slice(0, limits.newsMaxItems);
 }

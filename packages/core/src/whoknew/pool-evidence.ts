@@ -1,7 +1,7 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
-import type { Source } from '../model.ts';
+import { anglerSource, sourceOf } from '../evidence/source.ts';
 import {
   type BufferState,
   type FlowEvidenceContext,
@@ -10,7 +10,6 @@ import {
   poolFlow,
   type SeriesFlow,
 } from '../prenews/index.ts';
-import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { afterItems, candleSeconds } from './after.ts';
 import { chooseFlow } from './sentences.ts';
@@ -43,13 +42,7 @@ export const iso = (ms: number) => new Date(ms).toISOString();
 export const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
 export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
-  const source = (url: string): Source => ({
-    provider: 'angler',
-    url,
-    endpoint: NEWS_ENDPOINT,
-    fetchedAt: at,
-    publishedAt: event.publishedAt,
-  });
+  const source = (url: string) => anglerSource(url, at, event.publishedAt);
   const item = (label: string, value: string, unit: 'text' | 'time' = 'time') => ({
     kind: 'news' as const,
     label,
@@ -123,12 +116,10 @@ export const tokenItem = ({ event, prepared, at }: NoteInput): KeyedDraft =>
     label: 'Token',
     value: event.symbol,
     unit: 'text',
-    source: {
-      provider: 'coingecko',
-      url: prepared.tokenPage.url,
-      endpoint: prepared.tokenPage.endpoint,
-      fetchedAt: at,
-    },
+    source: sourceOf(
+      { endpoint: prepared.tokenPage.endpoint, pageUrl: prepared.tokenPage.url },
+      at,
+    ),
   });
 
 /** The evidence of one pool, or undefined when neither the buffer nor the snapshot holds its trades. */
@@ -152,12 +143,7 @@ export async function poolEvidence(
         label: 'Pool',
         value: ref.pool,
         unit: 'address',
-        source: {
-          provider: 'coingecko',
-          url: page,
-          endpoint: prepared.tokenPage.endpoint,
-          fetchedAt: at,
-        },
+        source: sourceOf({ endpoint: prepared.tokenPage.endpoint, pageUrl: page }, at),
       }),
       ...flow.items.map(({ key, draft }) => keyed(`${pool}.${flow.name}.${key}`, draft)),
       ...after.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),

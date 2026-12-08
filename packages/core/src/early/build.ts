@@ -1,4 +1,5 @@
 import { type EvidenceDraft, entry, numberKeyed } from '../evidence/draft.ts';
+import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import type { ExplorerPaths } from '../prenews/index.ts';
@@ -65,12 +66,7 @@ function groupBuys(buys: readonly Buy[]): Group[] {
 
 function poolItems(read: PoolRead, index: number, input: BuildInput): Keyed[] {
   const page = input.poolPageUrl(read.pool);
-  const source: Source = {
-    provider: 'coingecko',
-    url: page,
-    endpoint: read.endpoint,
-    fetchedAt: iso(read.to),
-  };
+  const source = sourceOf({ endpoint: read.endpoint, pageUrl: page }, iso(read.to));
   const key = `p${index}`;
   return [
     ...keyed(`${key}.address`, entry('trades', 'Pool', read.pool, 'address', source)),
@@ -99,18 +95,12 @@ function poolItems(read: PoolRead, index: number, input: BuildInput): Keyed[] {
 
 function groupItems(group: Group, index: number, read: PoolRead, input: BuildInput): Keyed[] {
   const { explorer, poolPageUrl } = input;
-  const source: Source = {
-    provider: 'coingecko',
-    url: poolPageUrl(group.pool),
-    endpoint: read.endpoint,
-    fetchedAt: iso(read.to),
-  };
-  const tx = (hash: string): Source => ({
-    provider: 'solana',
-    url: explorerPageUrl(explorer.url, explorer.txPath, hash),
-    endpoint: 'solana:explorer/tx',
-    fetchedAt: iso(read.to),
-  });
+  const source = sourceOf(
+    { endpoint: read.endpoint, pageUrl: poolPageUrl(group.pool) },
+    iso(read.to),
+  );
+  const tx = (hash: string) =>
+    explorerSource(explorerPageUrl(explorer.url, explorer.txPath, hash), 'tx', iso(read.to));
   const key = `g${index}`;
   const scope = read.largeOnly ? 'large trades only' : 'all trades';
   const label = (what: string) =>
@@ -140,12 +130,11 @@ function groupItems(group: Group, index: number, read: PoolRead, input: BuildInp
 }
 
 function walletItems(wallet: string, index: number, at: string, { explorer }: BuildInput): Keyed[] {
-  const source: Source = {
-    provider: 'solana',
-    url: explorerPageUrl(explorer.url, explorer.accountPath, wallet),
-    endpoint: 'solana:explorer/account',
-    fetchedAt: at,
-  };
+  const source = explorerSource(
+    explorerPageUrl(explorer.url, explorer.accountPath, wallet),
+    'account',
+    at,
+  );
   return keyed(`w${index}.address`, entry('trades', 'Watched wallet', wallet, 'address', source));
 }
 

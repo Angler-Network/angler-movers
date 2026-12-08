@@ -1,6 +1,6 @@
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
-import { sourceOf } from '../evidence/coingecko-items.ts';
+import { sourceOf } from '../evidence/source.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move, Source } from '../model.ts';
@@ -121,12 +121,14 @@ export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Prom
     run.grades.push(grade);
   };
   /** The page and route of a pool that gave no response to cite. */
-  const unreadSource = (pool: string): Source => ({
-    provider: 'coingecko',
-    url: coingecko.poolPageUrl(pool),
-    endpoint: `/onchain/networks/${config.coingecko.network}/pools/${pool}/ohlcv/minute`,
-    fetchedAt: now.toISOString(),
-  });
+  const unreadSource = (pool: string): Source =>
+    sourceOf(
+      {
+        endpoint: `/onchain/networks/${config.coingecko.network}/pools/${pool}/ohlcv/minute`,
+        pageUrl: coingecko.poolPageUrl(pool),
+      },
+      now.toISOString(),
+    );
 
   for (const note of notes) {
     if (signal?.aborted) break;
