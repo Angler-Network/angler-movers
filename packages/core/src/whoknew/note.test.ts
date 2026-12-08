@@ -150,7 +150,7 @@ describe('Who knew note', () => {
   ])(
     'calls a wallet a buyer only where the transaction shows it: %s',
     async (_name, transfers, yes, no) => {
-      const n = await note(liveConfig, covered, { candles }, transfers);
+      const n = await note(liveConfig, covered, { candles }, event, undefined, transfers);
       const out = text(n);
       for (const phrase of yes) expect(out).toContain(phrase);
       for (const phrase of no) expect(out).not.toContain(phrase);
@@ -170,7 +170,7 @@ describe('Who knew note', () => {
         return received(tx, credit('RealOwnerWallet'));
       },
     };
-    const n = await note(liveConfig, covered, { candles }, counting);
+    const n = await note(liveConfig, covered, { candles }, event, undefined, counting);
     const value = (id: string | undefined) => n?.evidence.find((i) => i.id === id)?.value;
     const [first] = n?.summary?.[0]?.buyers ?? [];
     expect([value(first?.wallet), value(first?.receiver)]).toEqual([
@@ -181,7 +181,7 @@ describe('Who knew note', () => {
 
     reads = 0;
     const capped = { ...liveConfig, whoKnew: { ...liveConfig.whoKnew, receiverMaxCalls: 1 } };
-    const few = await note(capped, covered, { candles }, counting);
+    const few = await note(capped, covered, { candles }, event, undefined, counting);
     expect(reads).toBe(1);
     expect(few?.summary?.[0]?.buyers.map((b) => b.receiver !== undefined)).toEqual([true, false]);
   });
@@ -194,14 +194,14 @@ describe('Who knew note', () => {
         throw new RpcUnavailableError('limited');
       },
     };
-    const n = await note(liveConfig, covered, { candles }, limited);
+    const n = await note(liveConfig, covered, { candles }, event, undefined, limited);
     expect(reads).toBe(1);
     expect(text(n)).toContain('the wallets are signers');
 
     const some: TransferSource = {
       transfer: async (tx) => received(tx, tx === 'BigBuyerTx' ? credit('BigBuyerWallet') : []),
     };
-    const half = text(await note(liveConfig, covered, { candles }, some));
+    const half = text(await note(liveConfig, covered, { candles }, event, undefined, some));
     expect(half).toContain('in some of the listed transactions only');
     expect(half).not.toContain('read each listed transaction');
   });

@@ -127,7 +127,7 @@ export function createDetector(deps: DetectorDeps): Detector {
 
   /**
    * The buys that a watched wallet signed and that credit the token to it, or whose transaction could
-   * not be read: Coingecko names the signer, and a transaction that credits another wallet is not a
+   * not be read: CoinGecko names the signer, and a transaction that credits another wallet is not a
    * purchase of this one. Each read is one Solana RPC call, `receiverMaxCalls` at most in a pass.
    */
   async function ownBuys(candidate: Candidate, budget: { left: number }): Promise<Candidate> {

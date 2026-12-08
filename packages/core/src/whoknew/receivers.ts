@@ -27,7 +27,7 @@ export interface Receivers {
 }
 
 /**
- * Coingecko names the signer of a transaction, not the wallet that received the token: a routed or
+ * CoinGecko names the signer of a transaction, not the wallet that received the token: a routed or
  * bot transaction credits another wallet. The largest purchase of each listed buyer is read once on
  * Solana RPC. A transaction that cannot be read, or that credits several other wallets, is left
  * unresolved and the note calls the wallet a signer.

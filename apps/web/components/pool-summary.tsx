@@ -19,7 +19,7 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
 }
 
 /**
- * Coingecko names the signer of a transaction. The wallet is a buyer where the transaction shows it
+ * CoinGecko names the signer of a transaction. The wallet is a buyer where the transaction shows it
  * received the token; when another wallet did, that wallet is shown and the signer named.
  */
 function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>) {

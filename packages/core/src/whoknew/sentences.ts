@@ -239,7 +239,7 @@ function signerSentence(pools: readonly Chosen[]): string {
   const listed = pools.flatMap(({ receivers }) => receivers);
   const found = listed.filter((receiver) => receiver !== undefined).length;
   const lead =
-    'Coingecko names the wallet that signed each transaction, which can differ from the wallet that received the token.';
+    'CoinGecko names the wallet that signed each transaction, which can differ from the wallet that received the token.';
   if (listed.length === 0) return lead;
   if (found === listed.length) {
     return `${lead} The agent read each listed transaction on Solana to find the receiving wallet.`;

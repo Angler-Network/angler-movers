@@ -338,7 +338,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | RPC method | Use |
 | --- | --- |
 | `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority. A revoked authority shows as `revoked`. Each is a stored fact in the note. |
-| `getTransaction` (parsed) on a buy of a listed buyer | Which wallet received the token. Coingecko's `tx_from_address` is the transaction signer, and a routed or bot transaction credits another wallet. The agent takes the owner whose balance of the mint grew. The note calls a wallet a buyer only where the transaction shows it; else it says "signer". At most `WHOKNEW_RECEIVER_MAX_CALLS` (10) calls for one note, and the same bound for one pass of "Early buyers are active". |
+| `getTransaction` (parsed) on a buy of a listed buyer | Which wallet received the token. CoinGecko's `tx_from_address` is the transaction signer, and a routed or bot transaction credits another wallet. The agent takes the owner whose balance of the mint grew. The note calls a wallet a buyer only where the transaction shows it; else it says "signer". At most `WHOKNEW_RECEIVER_MAX_CALLS` (10) calls for one note, and the same bound for one pass of "Early buyers are active". |
 | `getTokenAccountsByOwner` for the Token program and the Token-2022 program | The token accounts of a wallet, for `movers follow` and the web preview. |
 
 - **Mints.** A Solana token is identified by its mint, never by its symbol. The Who knew mapping and the wallet follow both go from a mint to a CoinGecko coin, and a mint that CoinGecko does not know is never followed.
