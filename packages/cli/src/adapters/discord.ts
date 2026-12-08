@@ -18,19 +18,20 @@ export function discordChannel(config: Config): Channel | undefined {
   return {
     name: 'discord',
     async send(note) {
-      let content: string;
+      let posted: ReturnType<typeof fitting>;
       try {
-        content = fitting(config, note, 'discord', 'discord', DISCORD_CONTENT_LIMIT);
+        posted = fitting(config, note, 'discord', 'discord', DISCORD_CONTENT_LIMIT);
       } catch (error) {
         return failure(error, secrets);
       }
       return postJson(
         webhookUrl,
-        { content, allowed_mentions: { parse: [] } },
+        { content: posted.text, allowed_mentions: { parse: [] } },
         {
           timeoutMs: config.httpTimeoutMs,
           secrets,
           reason: (body) => errorBody.safeParse(body).data?.message,
+          ...(posted.short && { short: true as const }),
         },
       );
     },

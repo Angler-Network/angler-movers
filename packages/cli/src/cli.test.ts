@@ -168,6 +168,16 @@ describe('movers in demo mode', () => {
       expect(result.err).not.toMatch(/SECRET/);
     });
 
+    it('post says when the note was over the Discord limit, and the short post carries the attribution', async () => {
+      const long = manifest.tokens.find((token) => token.silent);
+      if (!long) throw new Error('the fixture manifest lists no silent token');
+      const { out } = await movers('explain', long.mint);
+      const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
+      const sent = await movers('post', id, '--to', 'discord');
+      expect(sent.out).toContain('as a short post');
+      expect(String(channels.posted.at(-1)?.body.content)).toContain('Powered by CoinGecko API');
+    });
+
     it('post sends a stored note to the channel and says so; a refusal fails with one line', async () => {
       const { out } = await movers('explain', recorded.mint);
       const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';

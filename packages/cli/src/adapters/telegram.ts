@@ -27,9 +27,9 @@ export function telegramChannel(config: Config): Channel | undefined {
   return {
     name: 'telegram',
     async send(note) {
-      let text: string;
+      let posted: ReturnType<typeof fitting>;
       try {
-        text = fitting(config, note, 'telegram', 'telegram', TELEGRAM_MESSAGE_LIMIT, visibleText);
+        posted = fitting(config, note, 'telegram', 'telegram', TELEGRAM_MESSAGE_LIMIT, visibleText);
       } catch (error) {
         return failure(error, secrets);
       }
@@ -37,7 +37,7 @@ export function telegramChannel(config: Config): Channel | undefined {
         url,
         {
           chat_id: chatId,
-          text,
+          text: posted.text,
           parse_mode: 'HTML',
           link_preview_options: { is_disabled: true },
         },
@@ -46,6 +46,7 @@ export function telegramChannel(config: Config): Channel | undefined {
           secrets,
           reason: (body) => replyBody.safeParse(body).data?.description,
           confirmed: (body) => replyBody.safeParse(body).data?.ok === true,
+          ...(posted.short && { short: true as const }),
         },
       );
     },
