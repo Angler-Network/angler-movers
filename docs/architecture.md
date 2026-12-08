@@ -5,7 +5,7 @@ Angler Movers finds a sharp move on a Solana token, collects the facts about it,
 ## Components
 
 ```
-packages/core      library: config, data clients, detector, evidence, note writer, store
+packages/core      library: config, data clients, detector, evidence, note writer, Who knew, store
 packages/cli       the `movers` command, and thin adapters: MCP server, Telegram, Discord
 apps/web           Next.js view of the stored notes, with every source clickable
 ```
@@ -19,9 +19,10 @@ Core modules (one job each):
 | `config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
 | `http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
 | `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
-| `sources/coingecko` | Coingecko client: markets, onchain pools, OHLCV, trades, token info, top holders. |
+| `sources/coingecko` | Coingecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
 | `sources/angler` | Angler news client: news by coin and time window. |
-| `sources/solana` | Solana RPC reader: supply, mint and freeze authority. |
+| `sources/solana` | Solana RPC reader: supply, mint and freeze authority, and the token accounts of a wallet. |
+| `wallet` | Wallet follow: reads the token accounts of a wallet, resolves mints to Coingecko coins, leaves out stablecoins, stores the followed tokens (`followed-wallets.json`). The web preview uses the same code with a lower limit. |
 | `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
 | `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
@@ -31,8 +32,8 @@ Core modules (one job each):
 | `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
 | `silent` | "Silent mover": decides that a move has no item in the Angler feed in a window (a feed that failed or was not read is never silent), collects the candidate onchain causes the data shows (new pool, large trades; holders and liquidity come from the Coingecko items), and builds the "Silent move" section from the evidence with fixed wording. The model never sees these items and never writes the section. |
 | `whoknew` | "Who knew?" note: reads the token's pools when an event arrives (buffer, or one snapshot for a pool the buffer lacks), builds the flow evidence and the price after (pool candles), and writes the note from templates, not from the model. Stored in `MOVERS_DATA_DIR/whoknew`. `WhoKnew` is the one service the CLI, the MCP tool and the web view call. |
-
 | `grade` | Self-grading: `expect` derives an expected direction and size band from the evidence of a note, by one rule with its thresholds in config; the note stores the rule inputs. `grade` is a pure function that compares the price at the note with the price one delay later, read from the pool's minute candles. `run` grades the due notes and stores each grade (`MOVERS_DATA_DIR/grades`); `summary` computes the hit rate and the period. |
+| `early` | "Early buyers are active": after each trade poll of `whoknew watch`, finds buys by a repeat early buyer in a buffered pool, checks that the Angler feed holds no item for the token, and builds a note from templates. Stored in `MOVERS_DATA_DIR/early-active`. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
 | `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |
@@ -131,7 +132,7 @@ In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never 
 
 ## Tests
 
-A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The suite has three layers, all in `npm test`:
+A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The suite has these layers. The first three run in `npm test`:
 
 - Unit tests of the pure modules: the grounding check, the move detector, the grader, the schemas of external responses.
 - Contract: `packages/core/src/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
@@ -139,6 +140,8 @@ A test stays only if it can catch a regression that a user or a judge would see,
 
 - System: `npm run test:system` (CI job `system`) uses the built artifact from outside, in demo mode with no key in the environment: `next start` on the production build (every route found in `apps/web/app` answers 200 with its content and the Coingecko attribution), each `movers` command as a new process, the MCP server through the official SDK client over stdio, the Telegram and Discord adapters posting to a local server, and the live-mode error of each command with a key missing. It needs `npm run build -w apps/web` first and stays out of `npm test`.
 - E2E: `npm run test:e2e` (CI job `e2e`) drives Chromium on the production build in demo mode with no key, on a desktop and a phone screen. It follows what a user does (list, note, a source link in a new tab, Who knew from the list to an event and a buyer's explorer link, the header, the wallet field with a good, a bad and an unrecorded address), visits every page and state (note with news, with no news, silent move, the Who knew list and its partial-coverage event, unknown notes), and on each page checks that nothing scrolls sideways and that axe finds no serious or critical violation. Screenshots are kept as CI artifacts and are never compared. It needs `npm run build -w apps/web` and `npx playwright install chromium` first.
+
+- Live smoke: `.github/workflows/live-smoke.yml` loads the live instance every hour and opens an issue when the main page, a note, its data source link or the attribution is missing. It is a monitor and not a test of the code.
 
 `npm run test:coverage` prints the coverage and writes `coverage/`. CI shows the numbers in the job summary and keeps the report as an artifact. There is no target.
 
@@ -154,7 +157,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | Biome | 2.6.10 | Lint and format in one tool; `noExplicitAny` is an error. |
 | Vitest | 5.1.2 | Tests. |
 | gitleaks | 8.30.1 | Secret scan in the pre-commit hook and in CI. |
-| Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card and chart components port directly. |
+| Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card ports directly. The web view draws no chart. |
 | `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
 | Telegram | Bot API over `fetch` | One `sendMessage` call needs no library; grammY (1.48) would add a dependency and a polling framework this adapter never uses. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |
