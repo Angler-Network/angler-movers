@@ -1,5 +1,6 @@
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, plural, UngroundedNoteError } from '../note/index.ts';
+import { NOTE_FORMAT } from '../store/format.ts';
 import { present, say, type Tagged } from '../whoknew/say.ts';
 import type { EarlierBuy } from './earlier.ts';
 import { type BuildInput, evidenceItems, type Group, groupBuys } from './evidence.ts';
@@ -109,6 +110,7 @@ export function buildEarlyActive(input: BuildInput): EarlyActiveNote {
       const found = [...earlier.values()].flat().find((e) => e.noteId === noteId);
       return found ? [{ noteId, symbol: found.symbol, newsId: found.newsId }] : [];
     }),
+    format: NOTE_FORMAT,
     createdAt: at,
     demo,
   };

@@ -53,6 +53,8 @@ const envSchema = z
     COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
     // The top-holders route returns 40 holders at most on Solana.
     COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
+    // The simple token price route takes 30 addresses on the demo plan and 100 on a paid one.
+    COINGECKO_PRICE_BATCH: z.coerce.number().int().min(1).max(100).default(30),
     // CoinGecko terms forbid long storage: 300 s is the ceiling.
     COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
 
@@ -144,6 +146,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       stablecoinCategoryName: 'Stablecoins',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       topHolders: env.COINGECKO_TOP_HOLDERS,
+      priceBatch: env.COINGECKO_PRICE_BATCH,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
       /** The trades route returns 300 trades at most, from the last 24 hours. */
       tradesPageMax: 300,

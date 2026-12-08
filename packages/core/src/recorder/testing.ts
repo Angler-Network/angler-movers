@@ -49,7 +49,9 @@ export const rpc: Rpc = async (method, _params, schema) => {
     getTransaction: { transaction: { message: { accountKeys: [{ pubkey: WALLET }] } } },
     getTokenAccountsByOwner: {
       value: tokens.map(({ mint }) => ({
-        account: { data: { parsed: { info: { mint, tokenAmount: { amount: '5' } } } } },
+        account: {
+          data: { parsed: { info: { mint, tokenAmount: { amount: '5', decimals: 6 } } } },
+        },
       })),
     },
   };

@@ -184,7 +184,7 @@ Limits: a pool has no candle in a minute with no trades. The agent never fills s
 
 `movers follow <wallet>` reads the public token accounts of a Solana wallet and follows the CoinGecko coins in it. It needs the address only. It signs nothing and holds no key.
 
-- It keeps the `WALLET_MAX_MINTS` largest holdings. It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
+- It keeps the `WALLET_MAX_MINTS` most valuable holdings: token amount (in whole tokens, by decimals) times the CoinGecko USD price, and by token amount alone where CoinGecko has no price. It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
 - It leaves out stablecoins, by the CoinGecko category of the coin.
 - If CoinGecko rate limits one mint, the command counts that mint and goes on.
 - It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` and `whoknew watch` read it on every pass.
@@ -291,6 +291,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/coins/markets` (the category in `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category; 1h and 24h change) | Solana coins by market cap, with price change | The move detector: the category without stablecoins, largest change first |
 | `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens | A second trigger for the detector. The pools in scope for the trade buffer. |
 | `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, market cap (or fully diluted value) | Figures in a note. Followed wallets and tokens. |
+| `/onchain/simple/networks/solana/token_price/{addresses}` (`COINGECKO_PRICE_BATCH` mints per call) | USD price of many mints | Wallet follow only, when a wallet holds more mints than `WALLET_MAX_MINTS`: it ranks the holdings by value. No figure in a note comes from it. |
 | `/onchain/networks/solana/tokens/{address}/pools` | The pools of a token: liquidity, and `pool_created_at` | The liquidity figure. The "new pool" line of a silent move. The pool choice for the routes below. |
 | `/onchain/networks/solana/tokens/{address}/top_holders` | Share of the supply of the top holders (`COINGECKO_TOP_HOLDERS`; paid plan) | A holder figure. Without it, the note has none. |
 | `/onchain/networks/solana/tokens/{address}/info` | Token info | The fixture recorder only. No figure in a note comes from it. |

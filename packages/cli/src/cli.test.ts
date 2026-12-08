@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest, SHORT_POST_TEXT } from '@angler-movers/core';
@@ -89,6 +89,19 @@ describe('movers in demo mode', () => {
     expect(listed.out).toContain(recorded.symbol);
     expect(listed.out).toContain(recorded.mint);
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
+  });
+
+  it('leaves a note written before the format number out of the list and says so', async () => {
+    await movers('explain', recorded.mint);
+    const notesDir = join(dataDir, 'notes');
+    const [file] = await readdir(notesDir);
+    const path = join(notesDir, file ?? '');
+    const { format: _, ...unversioned } = JSON.parse(await readFile(path, 'utf8'));
+    await writeFile(path, JSON.stringify(unversioned));
+
+    const listed = await movers('notes');
+    expect(listed.out).not.toContain(recorded.mint);
+    expect(listed.out).toContain('1 older note written by an earlier version is not shown.');
   });
 
   it('says that a repeated explain returned the stored note, with its time', async () => {

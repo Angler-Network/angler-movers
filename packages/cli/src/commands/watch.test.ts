@@ -4,6 +4,7 @@ import {
   type Grader,
   loadConfig,
   type Move,
+  NOTE_FORMAT,
   type Note,
   type Pipeline,
 } from '@angler-movers/core';
@@ -35,6 +36,7 @@ function noteOf(m: Move): Note {
     move: m,
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     evidence: [{ id: 'e1', kind: 'price_change', label: 'c', value: 20, unit: 'pct', source }],
+    format: NOTE_FORMAT,
     createdAt: m.detectedAt,
     demo: true,
   };
@@ -44,7 +46,12 @@ function noteOf(m: Move): Note {
 function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note | null>) {
   const committed: string[] = [];
   const pipeline: Pipeline = {
-    store: { save: async () => undefined, list: async () => [], get: async () => undefined },
+    store: {
+      save: async () => undefined,
+      list: async () => [],
+      olderCount: async () => 0,
+      get: async () => undefined,
+    },
     explain: async () => {
       throw new Error('not used');
     },

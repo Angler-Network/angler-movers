@@ -59,7 +59,7 @@ export async function runPreview(config: Config, address: string): Promise<Previ
           : undefined,
       notLookedText:
         notLooked > 0
-          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (limit, rate limit or an unreadable answer).`
+          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (the most valuable are looked up first; or a rate limit, or an unreadable answer).`
           : undefined,
     };
   } catch (error) {

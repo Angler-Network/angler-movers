@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+/**
+ * The version of the note text rules. Bump it when a change makes the notes of earlier builds wrong
+ * to show (a new wording rule, a new check). Stored notes keep the number of the build that wrote
+ * them; views show only the current one. 1 is what `main` wrote on 8 December 2026.
+ */
+export const NOTE_FORMAT = 1;
+
+/** Absent in a file written before the number existed: that is format 0. */
+export const formatSchema = z.number().int().nonnegative().default(0);
+
+export const isCurrent = (format: number): boolean => format === NOTE_FORMAT;
+
+export function olderLine(count: number): string | undefined {
+  if (count === 0) return undefined;
+  return count === 1
+    ? '1 older note written by an earlier version is not shown.'
+    : `${count} older notes written by an earlier version are not shown.`;
+}

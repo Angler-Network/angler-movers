@@ -12,6 +12,7 @@ export { fetchJson, HttpError, SchemaError, UnreachableError } from './http.ts';
 export { type Manifest, readManifest } from './manifest.ts';
 export * from './model.ts';
 export * from './note/index.ts';
+export { countOlder, type OlderCounts } from './older.ts';
 export * from './prenews/index.ts';
 export * from './silent/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';

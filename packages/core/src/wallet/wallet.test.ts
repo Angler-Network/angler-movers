@@ -25,25 +25,26 @@ const demoAccounts = (
 const WALLET = 'W'.repeat(44);
 const MINT_A = 'A'.repeat(44);
 const MINT_B = 'B'.repeat(44);
+const MINT_C = 'C'.repeat(44);
 const MINT_D = 'D'.repeat(44);
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 
 describe('balancesByMint', () => {
   it('sums one mint over several accounts, Token and Token-2022 alike', () => {
     const balances = balancesByMint([
-      { mint: MINT_A, amount: '5' },
-      { mint: MINT_B, amount: '7' },
-      { mint: MINT_A, amount: '10' },
+      { mint: MINT_A, amount: '5', decimals: 6 },
+      { mint: MINT_B, amount: '7', decimals: 6 },
+      { mint: MINT_A, amount: '10', decimals: 6 },
     ]);
-    expect(balances.get(MINT_A)).toBe(15n);
-    expect(balances.get(MINT_B)).toBe(7n);
+    expect(balances.get(MINT_A)?.amount).toBe(15n);
+    expect(balances.get(MINT_B)?.amount).toBe(7n);
   });
 
   it('drops a mint whose accounts are all empty, and keeps one that has a balance elsewhere', () => {
     const balances = balancesByMint([
-      { mint: MINT_A, amount: '0' },
-      { mint: MINT_B, amount: '0' },
-      { mint: MINT_B, amount: '3' },
+      { mint: MINT_A, amount: '0', decimals: 6 },
+      { mint: MINT_B, amount: '0', decimals: 6 },
+      { mint: MINT_B, amount: '3', decimals: 6 },
     ]);
     expect([...balances.keys()]).toEqual([MINT_B]);
   });
@@ -52,16 +53,16 @@ describe('balancesByMint', () => {
     const big = '18446744073709551615';
     expect(
       balancesByMint([
-        { mint: MINT_A, amount: big },
-        { mint: MINT_A, amount: '1' },
-      ]).get(MINT_A),
+        { mint: MINT_A, amount: big, decimals: 6 },
+        { mint: MINT_A, amount: '1', decimals: 6 },
+      ]).get(MINT_A)?.amount,
     ).toBe(18446744073709551616n);
   });
 });
 
 describe('recordWalletAccounts', () => {
   const entry = (mint: string, amount: string) => ({
-    account: { data: { parsed: { info: { mint, tokenAmount: { amount } } } } },
+    account: { data: { parsed: { info: { mint, tokenAmount: { amount, decimals: 6 } } } } },
   });
 
   it('asks each token program in turn, so Token-2022 accounts are read too', async () => {
@@ -77,8 +78,8 @@ describe('recordWalletAccounts', () => {
       ['getTokenAccountsByOwner', [WALLET, { programId: 'prog2022' }, { encoding: 'jsonParsed' }]],
     ]);
     expect(result.accounts).toEqual([
-      { mint: MINT_A, amount: '4' },
-      { mint: MINT_B, amount: '4' },
+      { mint: MINT_A, amount: '4', decimals: 6 },
+      { mint: MINT_B, amount: '4', decimals: 6 },
     ]);
   });
 });
@@ -209,7 +210,9 @@ describe('followWallet', () => {
   });
 
   it('replaces what was stored for the wallet when it is followed again', async () => {
-    const reader = (accounts: { mint: string; amount: string }[]): WalletReader => ({
+    const reader = (
+      accounts: { mint: string; amount: string; decimals: number }[],
+    ): WalletReader => ({
       tokenAccounts: async () => ({ fetchedAt: NOW.toISOString(), accounts }),
     });
     const coingecko = sourceOf({
@@ -217,40 +220,74 @@ describe('followWallet', () => {
       [MINT_B]: { id: 'coin-b', symbol: 'BBB' },
     });
     const both = reader([
-      { mint: MINT_A, amount: '1' },
-      { mint: MINT_B, amount: '1' },
+      { mint: MINT_A, amount: '1', decimals: 6 },
+      { mint: MINT_B, amount: '1', decimals: 6 },
     ]);
     await followWallet(config(), WALLET, { coingecko, now: NOW, reader: both });
     expect(followedMints(await readFollowStore(storePath())).sort()).toEqual([MINT_A, MINT_B]);
     await followWallet(config(), WALLET, {
       coingecko,
       now: NOW,
-      reader: reader([{ mint: MINT_B, amount: '1' }]),
+      reader: reader([{ mint: MINT_B, amount: '1', decimals: 6 }]),
     });
     expect(followedMints(await readFollowStore(storePath()))).toEqual([MINT_B]);
   });
 
-  it('looks up the largest holdings first when the limit cuts the list', async () => {
-    const asked: string[] = [];
-    const coingecko = {
-      token: async (mint: string) => {
-        asked.push(mint);
-        throw new FixtureMissingError('none');
-      },
-    } as unknown as CoingeckoSource;
+  describe('when the limit cuts the list', () => {
+    const MINT_E = 'E'.repeat(44);
+    // Raw base units say A, then D. Whole tokens say A, E, D. Value says B, C, A, then E, D.
+    const accounts = [
+      { mint: MINT_A, amount: '20000000000', decimals: 9 },
+      { mint: MINT_B, amount: '2000000', decimals: 6 },
+      { mint: MINT_C, amount: '1000000', decimals: 6 },
+      { mint: MINT_D, amount: '3000000000', decimals: 9 },
+      { mint: MINT_E, amount: '5000000', decimals: 6 },
+    ];
     const reader: WalletReader = {
-      tokenAccounts: async () => ({
-        fetchedAt: NOW.toISOString(),
-        accounts: [
-          { mint: MINT_A, amount: '5' },
-          { mint: MINT_B, amount: '900' },
-          { mint: MINT_D, amount: '40' },
-        ],
-      }),
+      tokenAccounts: async () => ({ fetchedAt: NOW.toISOString(), accounts }),
     };
-    const result = await previewWallet(config(), WALLET, { reader, coingecko, maxMints: 2 });
-    expect(asked.sort()).toEqual([MINT_B, MINT_D].sort());
-    expect(result.skipped).toBe(1);
+    const batched = () => loadConfig({ COINGECKO_PRICE_BATCH: '2' });
+    const run = async (prices: Record<string, string | null> | Error, maxMints: number) => {
+      const asked: string[] = [];
+      const priced: string[][] = [];
+      const coingecko = {
+        token: async (mint: string) => {
+          asked.push(mint);
+          throw new FixtureMissingError('none');
+        },
+        tokenPrices: async (mints: string[]) => {
+          priced.push(mints);
+          if (prices instanceof Error) throw prices;
+          return { data: { data: { attributes: { token_prices: prices } } } };
+        },
+      } as unknown as CoingeckoSource;
+      const result = await previewWallet(batched(), WALLET, { reader, coingecko, maxMints });
+      return { asked: asked.sort(), priced, result };
+    };
+
+    it.each([
+      {
+        name: 'by value when CoinGecko prices the mints, unpriced ones last',
+        prices: { [MINT_A]: '0.001', [MINT_B]: '100', [MINT_C]: '50', [MINT_E]: null },
+        kept: [MINT_B, MINT_C],
+      },
+      {
+        name: 'by token amount, not base units, when no price comes',
+        prices: new HttpError(429, '/token_price', 'coingecko'),
+        kept: [MINT_A, MINT_E],
+      },
+    ])('keeps $name', async ({ prices, kept }) => {
+      const { asked, priced, result } = await run(prices, 2);
+      expect(asked).toEqual([...kept].sort());
+      expect(result.skipped).toBe(3);
+      expect(priced.map((batch) => batch.length)).toEqual([2, 2, 1]);
+    });
+
+    it('asks for no price when every held mint is looked up anyway', async () => {
+      const { priced, asked } = await run({}, 5);
+      expect(priced).toEqual([]);
+      expect(asked).toHaveLength(5);
+    });
   });
 
   it('shows a preview without writing the store', async () => {

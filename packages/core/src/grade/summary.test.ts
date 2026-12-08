@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NOTE_FORMAT } from '../store/format.ts';
 import type { Grade } from './grade-schema.ts';
 import { summarize } from './summary.ts';
 import { NOTED_AT, POOL } from './testing.ts';
@@ -18,6 +19,7 @@ const base = {
     minTrades: 10,
   },
   candleSec: 300,
+  format: NOTE_FORMAT,
   source: {
     provider: 'coingecko',
     url: `https://www.geckoterminal.com/solana/pools/${POOL}`,
