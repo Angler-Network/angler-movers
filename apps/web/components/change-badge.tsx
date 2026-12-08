@@ -10,7 +10,7 @@ export function ChangeBadge({ move }: { move: Pick<Move, 'changePct' | 'window'>
       className={`inline-flex items-center gap-1 text-[13px] font-semibold tabular-nums ${up ? 'text-app-up' : 'text-app-down'}`}
     >
       <Icon className="size-3.5" aria-hidden />
-      {formatValue({ value: move.changePct, unit: 'pct' })}
+      {formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' })}
       <span className="font-normal text-app-faint">{move.window}</span>
     </span>
   );

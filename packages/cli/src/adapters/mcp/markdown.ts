@@ -24,8 +24,8 @@ export function movesMarkdown(moves: readonly Move[]): string {
 }
 
 export function evidenceMarkdown(move: Move, evidence: readonly Evidence[]): string {
-  const lines = evidence.map(({ id, label, value, unit, source }) => {
-    const shown = formatValue({ value, unit });
+  const lines = evidence.map(({ id, kind, label, value, unit, source }) => {
+    const shown = formatValue({ kind, value, unit });
     return `- ${id} ${label}: ${shown} ([${PROVIDER_NAMES[source.provider]}](${source.url}))`;
   });
   return [`Evidence for ${moveLabel(move)}`, ...lines].join('\n');

@@ -6,10 +6,12 @@ const SMALL_PRICE_DIGITS = 4;
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
-const percent = new Intl.NumberFormat(LOCALE, {
+const change = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: 2,
   signDisplay: 'exceptZero',
 });
+/** A share of supply has no direction, so it carries no sign. */
+const share = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 const usdLarge = new Intl.NumberFormat(LOCALE, {
   style: 'currency',
   currency: 'USD',
@@ -31,14 +33,14 @@ function formatUsd(value: number): string {
 }
 
 /** Display text of an evidence value. A string value is shown as stored. */
-export function formatValue(evidence: Pick<Evidence, 'value' | 'unit'>): string {
-  const { value, unit } = evidence;
+export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>): string {
+  const { kind, value, unit } = evidence;
   if (typeof value === 'string') return value;
   switch (unit) {
     case 'usd':
       return formatUsd(value);
     case 'pct':
-      return `${percent.format(value)}%`;
+      return `${(kind === 'price_change' ? change : share).format(value)}%`;
     case 'count':
     case 'tokens':
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);
