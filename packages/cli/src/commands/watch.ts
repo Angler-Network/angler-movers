@@ -1,5 +1,11 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { type Config, DemoFixtureError, type Move, type Pipeline } from '@angler-movers/core';
+import {
+  type Config,
+  DemoFixtureError,
+  errorName,
+  type Move,
+  type Pipeline,
+} from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import { noteLine } from './notes.ts';
 
@@ -30,9 +36,7 @@ async function explainOne(
       log.warn(`watch: skipped ${move.token.symbol}: nothing recorded in demo mode`);
       return true;
     }
-    log.warn(
-      `watch: failed ${move.token.symbol}: ${error instanceof Error ? error.name : 'Error'}`,
-    );
+    log.warn(`watch: failed ${move.token.symbol}: ${errorName(error)}`);
     return false;
   }
 }
@@ -70,7 +74,7 @@ export async function watch(
       failed = await pass(config, pipeline, log);
     } catch (error) {
       if (once) throw error;
-      log.warn(`watch: pass failed: ${error instanceof Error ? error.name : 'Error'}`);
+      log.warn(`watch: pass failed: ${errorName(error)}`);
     }
     await grade?.(signal);
     if (once) {

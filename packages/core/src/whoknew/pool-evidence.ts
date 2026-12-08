@@ -1,5 +1,6 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import type { Source } from '../model.ts';
 import {
   type BufferState,
@@ -98,10 +99,7 @@ async function priceAfter(
       fetchedAt: iso(at),
     });
   } catch (error) {
-    if (!isMissing(error))
-      warn(
-        `whoknew: candles of a pool not read (${error instanceof Error ? error.name : 'error'})`,
-      );
+    if (!isMissing(error)) warn(`whoknew: candles of a pool not read (${errorName(error)})`);
     return [];
   }
 }

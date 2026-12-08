@@ -1,4 +1,5 @@
 import type { Grade, GradeRun, Grader } from '@angler-movers/core';
+import { errorName } from '@angler-movers/core';
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
@@ -30,6 +31,6 @@ export async function gradingPass(grader: Grader, log: Log, signal: AbortSignal)
     const run = await grader.run({ warn: log.warn, signal });
     for (const item of run.grades) log.out(gradeLine(item));
   } catch (error) {
-    log.warn(`grade: pass failed: ${error instanceof Error ? error.name : 'Error'}`);
+    log.warn(`grade: pass failed: ${errorName(error)}`);
   }
 }

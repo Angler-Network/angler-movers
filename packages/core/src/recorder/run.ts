@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { detectMoves } from '../detect/index.ts';
+import { errorName } from '../error-name.ts';
 import { MS_PER_HOUR } from '../evidence/window.ts';
 import { HttpError } from '../http.ts';
 import { MANIFEST_FILE, type Manifest } from '../manifest.ts';
@@ -43,9 +44,7 @@ export async function readNews(
       candidates.push({ move, page: await live.news(move.token.symbol, from, to) });
     } catch (error) {
       if (error instanceof HttpError && AUTH_STATUSES.has(error.status)) throw error;
-      warn(
-        `skipped ${move.token.symbol}: news not read (${error instanceof Error ? error.name : 'Error'})`,
-      );
+      warn(`skipped ${move.token.symbol}: news not read (${errorName(error)})`);
     }
   }
   return candidates;
@@ -115,7 +114,7 @@ export async function recordFixtures(
     now,
     warn,
   ).catch((error) => {
-    warn(`wallet: not recorded (${error instanceof Error ? error.name : 'Error'})`);
+    warn(`wallet: not recorded (${errorName(error)})`);
     return undefined;
   });
   if (wallet) await writeJson(staging, wallet.path, wallet.json);
