@@ -1,4 +1,7 @@
+import { APIConnectionError as AnthropicConnectionError } from '@anthropic-ai/sdk';
+import { APIConnectionError as OpenAiConnectionError } from 'openai';
 import type { Config } from '../config.ts';
+import { HttpError, UnreachableError } from '../http.ts';
 import type { Evidence, Move } from '../model.ts';
 import { createAnthropicModel } from './anthropic.ts';
 import { createOpenAiModel } from './openai.ts';
@@ -29,12 +32,32 @@ export class LlmTruncatedError extends Error {
 
 export type ModelOptions = { fetch?: typeof fetch };
 
+/** Both SDKs throw an error with the HTTP status, or a connection error with none: say which service failed. */
+function namingTheService(model: NoteModel): NoteModel {
+  return {
+    async draft(...args) {
+      try {
+        return await model.draft(...args);
+      } catch (error) {
+        const status = (error as { status?: unknown } | null)?.status;
+        if (typeof status === 'number') throw new HttpError(status, 'the model', 'llm');
+        if (error instanceof OpenAiConnectionError || error instanceof AnthropicConnectionError) {
+          throw new UnreachableError('llm');
+        }
+        throw error;
+      }
+    },
+  };
+}
+
 export function createNoteModel(llm: Config['llm'], options: ModelOptions = {}): NoteModel {
   if (!llm.apiKey || !llm.model) {
     throw new LlmConfigError('Writing notes needs LLM_API_KEY and LLM_MODEL.');
   }
   const settings = { ...llm, apiKey: llm.apiKey, model: llm.model };
-  return llm.provider === 'anthropic'
-    ? createAnthropicModel(settings, options)
-    : createOpenAiModel(settings, options);
+  return namingTheService(
+    llm.provider === 'anthropic'
+      ? createAnthropicModel(settings, options)
+      : createOpenAiModel(settings, options),
+  );
 }

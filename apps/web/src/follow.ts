@@ -3,6 +3,7 @@ import {
   createWalletPreview,
   errorName,
   FixtureError,
+  failureLine,
   InvalidWalletError,
   plural,
 } from './core.ts';
@@ -14,15 +15,15 @@ const MESSAGES = {
   failed: 'The wallet could not be read. Try again later.',
 } as const;
 
-/** One message for each failure, never the error text: it may name a provider URL. */
+/** One message for each failure, never the raw error text: it may name a provider URL. A failed service call names the service and the setting to check. */
 function failure(error: unknown): PreviewState {
   const message =
     error instanceof InvalidWalletError
       ? MESSAGES.invalid
       : error instanceof FixtureError
         ? MESSAGES.demo
-        : MESSAGES.failed;
-  if (message === MESSAGES.failed) {
+        : (failureLine(error) ?? MESSAGES.failed);
+  if (message !== MESSAGES.invalid && message !== MESSAGES.demo) {
     console.error(`wallet preview failed: ${errorName(error)}`);
   }
   return { status: 'error', message };

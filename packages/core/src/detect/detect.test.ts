@@ -354,7 +354,7 @@ describe('detectMoves on the recorded fixtures', () => {
     const source: CoingeckoSource = {
       ...real,
       markets: async () => {
-        throw new HttpError(500, '/coins/markets');
+        throw new HttpError(500, '/coins/markets', 'coingecko');
       },
     };
 

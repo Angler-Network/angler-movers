@@ -131,7 +131,7 @@ describe('recordFixtures', () => {
   it('stops at once when Angler refuses the key, instead of skipping every move', async () => {
     const { config } = await staged();
     const news = vi.fn(async () => {
-      throw new HttpError(401, '/v1/news');
+      throw new HttpError(401, '/v1/news', 'coingecko');
     });
     await expect(recordFixtures(config, liveSources({ news }), options())).rejects.toThrow(
       HttpError,

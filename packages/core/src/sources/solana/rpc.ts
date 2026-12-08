@@ -46,7 +46,7 @@ export function createRpc(url: string, timeoutMs: number): Rpc {
     const endpoint = `solana:${method}`;
     let response: z.infer<typeof envelopeSchema>;
     try {
-      response = await fetchJson(url, envelopeSchema, endpoint, timeoutMs, {
+      response = await fetchJson(url, envelopeSchema, endpoint, 'solana', timeoutMs, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),

@@ -66,7 +66,7 @@ const PAGES: Record<string, unknown> = {
 const transport: Transport = async (request) => {
   const key = request.path === '/search' ? `/search?query=${request.query.query}` : request.path;
   const page = PAGES[key];
-  if (!page) throw new HttpError(404, request.path);
+  if (!page) throw new HttpError(404, request.path, 'coingecko');
   return request.schema.parse(page);
 };
 
@@ -251,7 +251,7 @@ describe('news processor', () => {
   it('keeps an item undecided when Coingecko fails, so the next poll tries again', async () => {
     const h = harness();
     const broken: Transport = async () => {
-      throw new HttpError(503, '/search');
+      throw new HttpError(503, '/search', 'coingecko');
     };
     const process = createProcessor({
       source: createCoingeckoSource(config, broken),
