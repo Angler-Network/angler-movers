@@ -22,8 +22,8 @@ export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
 export type ChannelName = 'telegram' | 'discord';
 
 /** A failed post is a value, not an exception: the watch loop reads it and goes on. */
-/** What a shortened post holds besides the headline: the note was over the channel limit. */
-export type ShortPost = { link: boolean; attribution: boolean };
+/** What a shortened post holds besides the headline: the note was over the channel limit. `sentences` is how many sentences of the note it keeps. */
+export type ShortPost = { link: boolean; attribution: boolean; sentences: number };
 
 export type SendResult = { ok: true; short?: ShortPost } | { ok: false; error: string };
 
@@ -45,10 +45,19 @@ function assertFits(text: string, limit: number, channel: ChannelName): void {
   }
 }
 
+/** The sentences of the note that a short post keeps. */
+export function keptSentences(note: Postable): number {
+  return (note.brief ?? []).filter((index) => note.draft.sentences[index]).length;
+}
+
 /** What the shortened text holds, read from the text and not from the settings that built it. */
 function shortPost(text: string, coingeckoUrl: string, note: Postable): ShortPost {
   const noteUrl = note.path ?? `${note.page ?? 'notes'}/${note.id}`;
-  return { link: text.includes(noteUrl), attribution: text.includes(coingeckoUrl) };
+  return {
+    link: text.includes(noteUrl),
+    attribution: text.includes(coingeckoUrl),
+    sentences: keptSentences(note),
+  };
 }
 
 /** Where the full note stands on the web, when the note base URL is set. */

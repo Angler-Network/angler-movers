@@ -5,6 +5,7 @@ import {
   FixtureError,
   failureLine,
   InvalidWalletError,
+  nothingToFollowLine,
   plural,
 } from './core.ts';
 import type { PreviewState } from './follow-state.ts';
@@ -51,7 +52,7 @@ export async function runPreview(config: Config, address: string): Promise<Previ
       notLooked,
       headline:
         tokens.length === 0
-          ? 'No CoinGecko coin found in this wallet.'
+          ? nothingToFollowLine(result.held)
           : `Would follow ${tokens.length} ${plural(tokens.length, 'token')}: ${tokens.map((t) => t.symbol).join(', ')}.`,
       uncoveredText:
         uncovered > 0

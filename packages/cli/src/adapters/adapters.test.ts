@@ -138,7 +138,7 @@ describe('telegram channel', () => {
     const note = buildNote();
     note.draft.sentences = Array.from({ length: 80 }, () => ({ text: sentence, evidence: ['e1'] }));
     const result = await telegram().send(note);
-    expect(result).toEqual({ ok: true, short: { link: false, attribution: true } });
+    expect(result).toEqual({ ok: true, short: { link: false, attribution: true, sentences: 0 } });
     const text = String(seen[0]?.body.text);
     expect(text.length).toBeLessThanOrEqual(TELEGRAM_MESSAGE_LIMIT);
     expect(text).toContain(SHORT_POST_TEXT);
@@ -255,7 +255,7 @@ describe('discord channel', () => {
       const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com/' });
       expect(await channel.send(noteOf(20))).toEqual({
         ok: true,
-        short: { link: true, attribution: true },
+        short: { link: true, attribution: true, sentences: 0 },
       });
       const embed = sentEmbed();
       expect(embed.description).toContain(SHORT_POST_TEXT);
@@ -272,8 +272,9 @@ describe('discord channel', () => {
       const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com' });
       expect(await channel.send({ ...note, page: 'who-knew' })).toEqual({
         ok: true,
-        short: { link: true, attribution: true },
+        short: { link: true, attribution: true, sentences: note.brief?.length },
       });
+      expect(note.brief?.length).toBeGreaterThan(0);
       const { description } = sentEmbed();
       expect(description).toContain(SHORT_POST_TEXT);
       expect(description).toContain(note.news.title);
@@ -286,7 +287,7 @@ describe('discord channel', () => {
       reply = { status: 204, body: {} };
       expect(await discord().send(noteOf(20))).toEqual({
         ok: true,
-        short: { link: false, attribution: true },
+        short: { link: false, attribution: true, sentences: 0 },
       });
       expect(sentEmbed().description).toContain(SHORT_POST_TEXT);
       expect(sentEmbed().description).not.toContain('Full note');

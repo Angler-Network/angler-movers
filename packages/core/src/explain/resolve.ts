@@ -5,8 +5,11 @@ import { mapLimit } from '../detect/concurrency.ts';
 import { collectCandidates } from '../detect/detect.ts';
 import { withPoolChange } from '../detect/pool-change.ts';
 import { selectMoves } from '../detect/select.ts';
+import { HttpError } from '../http.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
+
+const NOT_FOUND = 404;
 
 export class UnknownTokenError extends Error {
   override name = 'UnknownTokenError';
@@ -50,8 +53,18 @@ async function tokenFromSymbol(
   return { symbol: coin.symbol.toUpperCase(), name: coin.name, mint, coingeckoId: coin.id };
 }
 
+/** A 404 for a valid address means CoinGecko knows no token there: a wallet, a program or an unlisted mint. */
 async function tokenFromMint(source: CoingeckoSource, mint: string): Promise<TokenRef> {
-  const { attributes } = (await source.token(mint)).data.data;
+  const { attributes } = (
+    await source.token(mint).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === NOT_FOUND) {
+        throw new UnknownTokenError(
+          `${mint} is not a Solana token that CoinGecko lists. Check the address.`,
+        );
+      }
+      throw error;
+    })
+  ).data.data;
   return {
     symbol: attributes.symbol.toUpperCase(),
     name: attributes.name,
