@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.jks
+*.keystore
+!debug.keystore
+google-services.json
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Expo and React Native
+.expo/
+web-build/
+expo-env.d.ts
+*.apk
+*.aab
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+.gradle/
+.cxx/
+*.hprof
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+*.log
+
+# Agent tooling
+.orca/
+.claude/settings.local.json
