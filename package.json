@@ -16,6 +16,7 @@
     "typecheck": "node node_modules/typescript/bin/tsc -b && npm run typecheck -w apps/web",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:system": "vitest run --config vitest.system.config.ts",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
     "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
   },

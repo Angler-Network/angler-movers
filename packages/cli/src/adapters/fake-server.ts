@@ -19,9 +19,10 @@ export async function fakeChannelServer(
 ) {
   const posted: Posted[] = [];
   const server = createServer(async (request, response) => {
+    const raw = await readBody(request);
     posted.push({
       url: request.url ?? '',
-      body: JSON.parse(await readBody(request)) as Record<string, unknown>,
+      body: (raw ? JSON.parse(raw) : {}) as Record<string, unknown>,
     });
     const { status, body } = reply();
     response.writeHead(status, { 'content-type': 'application/json' });
