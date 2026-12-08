@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
+import { HttpError, SchemaError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
@@ -159,6 +159,17 @@ describe('resolveMints', () => {
     });
     const result = await resolveMints(source, STABLE, [MINT_B, MINT_A], 1);
     expect(result.rateLimited).toBe(1);
+    expect(result.followed.map((t) => t.mint)).toEqual([MINT_A]);
+  });
+
+  it('counts a mint whose answer cannot be read and goes on with the others', async () => {
+    const source = sourceOf({
+      [MINT_B]: new SchemaError('Unexpected response from tokens: data.attributes.decimals'),
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
+    });
+    const result = await resolveMints(source, STABLE, [MINT_B, MINT_A], 1);
+    expect(result.unreadable).toBe(1);
+    expect(result.uncovered).toEqual([]);
     expect(result.followed.map((t) => t.mint)).toEqual([MINT_A]);
   });
 

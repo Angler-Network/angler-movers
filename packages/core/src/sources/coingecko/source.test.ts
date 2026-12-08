@@ -3,13 +3,63 @@ import { ConfigError, loadConfig } from '../../config.ts';
 import { FixtureError } from '../../fixtures.ts';
 import { SchemaError } from '../../http.ts';
 import { coingeckoSource, createCoingeckoSource, InvalidIdError, liveTransport } from './index.ts';
-import { marketsSchema, tokenInfoSchema } from './schemas.ts';
+import { marketsSchema, tokenInfoSchema, tokenSchema } from './schemas.ts';
 
 const demo = loadConfig({});
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
+});
+
+describe('token', () => {
+  // The answer for a dead token, as CoinGecko sent it for 66cTqfiLaJfroyPWPpdBFn1pNrGAz174KpGCixwquxct.
+  const deadToken = {
+    data: {
+      id: 'solana_66cTqfiLaJfroyPWPpdBFn1pNrGAz174KpGCixwquxct',
+      type: 'token',
+      attributes: {
+        address: '66cTqfiLaJfroyPWPpdBFn1pNrGAz174KpGCixwquxct',
+        name: 'pimpcoin',
+        symbol: 'pimp',
+        decimals: 6,
+        image_url: 'https://assets.geckoterminal.com/2nh4nw9hi78d3e18i3g323c75elm',
+        coingecko_coin_id: null,
+        total_supply: '958700639633345.0',
+        normalized_total_supply: '958700639.633345',
+        price_usd: null,
+        fdv_usd: null,
+        total_reserve_in_usd: null,
+        volume_usd: { h24: null },
+        market_cap_usd: null,
+      },
+      relationships: { top_pools: { data: [] } },
+    },
+  };
+
+  it('reads a dead token whose price, FDV and volume are null', () => {
+    expect(tokenSchema.safeParse(deadToken).success).toBe(true);
+  });
+
+  it('names the failing field when an answer does not match, on one line', async () => {
+    const live = loadConfig({
+      DEMO_MODE: 'false',
+      COINGECKO_API_KEY: 'key-that-must-not-leak',
+      LLM_BASE_URL: 'https://llm.example.com/v1',
+      LLM_API_KEY: 'x',
+      LLM_MODEL: 'x',
+    });
+    const broken = structuredClone(deadToken);
+    (broken.data.attributes as Record<string, unknown>).decimals = 'six';
+    vi.stubGlobal('fetch', async () => Response.json(broken));
+    const source = createCoingeckoSource(live, liveTransport(live));
+    const error = await source
+      .token('66cTqfiLaJfroyPWPpdBFn1pNrGAz174KpGCixwquxct')
+      .catch((e) => e);
+    expect(error).toBeInstanceOf(SchemaError);
+    expect(error.message).toContain('data.attributes.decimals');
+    expect(error.message).not.toContain('\n');
+  });
 });
 
 describe('token info', () => {
