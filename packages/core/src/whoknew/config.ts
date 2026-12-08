@@ -4,8 +4,9 @@ import { z } from 'zod';
 export const whoKnewEnvShape = {
   // The analysis waits this long after the publication, so the price after it has candles.
   WHOKNEW_ANALYSIS_DELAY_SEC: z.coerce.number().int().min(0).max(3_600).default(600),
-  // Candles after the publication are read up to this far from it.
-  WHOKNEW_AFTER_WINDOW_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
+  // The price after the publication is measured over this long from it. A note written before it has
+  // passed says so, and the watcher reads the candles again once it has.
+  WHOKNEW_AFTER_HORIZON_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
   // Each analysis costs CoinGecko calls; past this many in an hour, an event gets no note.
   WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
   // A wallet that bought less than this in the window is not listed as a buyer before publication.
@@ -18,17 +19,21 @@ export const whoKnewEnvShape = {
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
 
-/** The buffer must hold the window and the baseline before it, and what a note waits for. */
+/** The buffer must hold the window and the baseline before it, and the wait until the note is written and until its price after is read again. */
 export const spanHoldsBaselineAndDelay = (env: {
   PRENEWS_BUFFER_SPAN_SEC: number;
   PRENEWS_WINDOW_SEC: number;
   WHOKNEW_ANALYSIS_DELAY_SEC: number;
-}) => env.PRENEWS_BUFFER_SPAN_SEC >= 2 * env.PRENEWS_WINDOW_SEC + env.WHOKNEW_ANALYSIS_DELAY_SEC;
+  WHOKNEW_AFTER_HORIZON_SEC: number;
+}) =>
+  env.PRENEWS_BUFFER_SPAN_SEC >=
+  2 * env.PRENEWS_WINDOW_SEC +
+    Math.max(env.WHOKNEW_ANALYSIS_DELAY_SEC, env.WHOKNEW_AFTER_HORIZON_SEC);
 
 export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
   return {
     analysisDelaySec: env.WHOKNEW_ANALYSIS_DELAY_SEC,
-    afterWindowSec: env.WHOKNEW_AFTER_WINDOW_SEC,
+    afterHorizonSec: env.WHOKNEW_AFTER_HORIZON_SEC,
     ohlcvTimeframe: 'minute',
     ohlcvAggregate: 1,
     /** The most candles one OHLCV call returns. */

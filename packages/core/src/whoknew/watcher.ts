@@ -4,7 +4,7 @@ import { errorName } from '../error-name.ts';
 import { createHourCap } from '../hour-cap.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { Analyzer } from './analyzer.ts';
-import type { WhoKnewNote } from './model.ts';
+import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';
 import type { WhoKnewStore } from './store.ts';
 
@@ -25,6 +25,8 @@ export interface WatcherOptions {
   signal: AbortSignal;
   /** Wait after the publication before the note is written; demo mode waits for nothing. */
   delaySec: number;
+  /** Wait after the horizon of the price after has ended before its candles are read again. */
+  refreshLagSec: number;
   demo: boolean;
   /** Analyses that may start in an hour: each costs CoinGecko calls. */
   maxPerHour: number;
@@ -42,13 +44,51 @@ export interface WatcherOptions {
  * the process was down is written at once.
  */
 export function createWatcher(options: WatcherOptions): Watcher {
-  const { analyzer, store, pending, log, signal, delaySec, demo, maxPerHour, accept, onNote } =
-    options;
+  const {
+    analyzer,
+    store,
+    pending,
+    log,
+    signal,
+    delaySec,
+    refreshLagSec,
+    demo,
+    maxPerHour,
+    accept,
+    onNote,
+  } = options;
   const now = options.now ?? Date.now;
   const running = new Set<Promise<void>>();
   const cap = createHourCap(maxPerHour, now);
 
+  const waitUntil = (dueAt: number) =>
+    sleep(demo ? 0 : Math.max(0, dueAt - now()), undefined, { signal }).catch(() => undefined);
+
+  /**
+   * Reads the candles again once the horizon of the price after has passed, and stores the note it
+   * gives in place of the first one, which keeps its time. The note is not posted again. If the stop
+   * comes first the entry stays pending.
+   */
+  async function refreshAfter(event: NewsEvent, saved: PendingEntry): Promise<void> {
+    await waitUntil(saved.dueAt);
+    if (signal.aborted) return;
+    const first = await store.get(whoKnewNoteId(event.newsId, event.mint));
+    const prepared = saved.prepared;
+    const again = first && prepared ? await analyzer.finish(event, prepared) : null;
+    if (again?.priceAfter) {
+      await store.save({
+        ...again,
+        createdAt: first?.createdAt ?? again.createdAt,
+        priceAfter: { ...again.priceAfter, refreshedAt: again.createdAt },
+      });
+    } else {
+      log.warn(`whoknew: news ${event.newsId} ${event.symbol}: price after not read again`);
+    }
+    await pending.remove(event);
+  }
+
   async function analyse(event: NewsEvent, saved?: PendingEntry): Promise<void> {
+    if (saved?.refresh) return refreshAfter(event, saved);
     if (!(await accept(event))) return;
     if (!cap.take()) {
       log.warn(
@@ -61,18 +101,36 @@ export function createWatcher(options: WatcherOptions): Watcher {
     await pending.put({ event, dueAt, ...(saved?.prepared && { prepared: saved.prepared }) });
     const prepared = saved?.prepared ?? (await analyzer.prepare(event));
     if (!saved?.prepared) await pending.put({ event, dueAt, prepared });
-    await sleep(demo ? 0 : Math.max(0, dueAt - now()), undefined, { signal }).catch(
-      () => undefined,
-    );
+    await waitUntil(dueAt);
     if (signal.aborted) return;
     const note = await analyzer.finish(event, prepared);
-    await pending.remove(event);
     if (!note) {
+      await pending.remove(event);
       log.warn(`whoknew: news ${event.newsId} ${event.symbol}: no trade data, no note written`);
       return;
     }
+    const horizonEndsAt =
+      note.priceAfter && !note.priceAfter.complete && !demo
+        ? Date.parse(note.priceAfter.horizonEndsAt)
+        : undefined;
+    if (horizonEndsAt === undefined) await pending.remove(event);
+    else
+      await pending.put({
+        event,
+        dueAt: horizonEndsAt + refreshLagSec * MS_PER_SEC,
+        prepared,
+        refresh: true,
+      });
     await store.save(note);
     await onNote(note);
+    if (horizonEndsAt !== undefined) {
+      await refreshAfter(event, {
+        event,
+        dueAt: horizonEndsAt + refreshLagSec * MS_PER_SEC,
+        prepared,
+        refresh: true,
+      });
+    }
   }
 
   function start(event: NewsEvent, saved?: PendingEntry): void {

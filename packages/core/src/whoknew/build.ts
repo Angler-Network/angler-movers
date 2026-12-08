@@ -3,7 +3,7 @@ import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import { type BufferState, type KeyedDraft, pollOnce } from '../prenews/index.ts';
-import { iso } from '../time.ts';
+import { iso, MS_PER_SEC } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
@@ -51,6 +51,8 @@ function assembleNote(
   evidence: WhoKnewNote['evidence'],
 ): WhoKnewNote {
   const { draft, summary, brief, why } = built;
+  const horizonEnd =
+    Date.parse(event.publishedAt) + deps.config.whoKnew.afterHorizonSec * MS_PER_SEC;
   return {
     id: whoKnewNoteId(event.newsId, event.mint),
     news: {
@@ -66,6 +68,7 @@ function assembleNote(
     ...(why && { why }),
     brief,
     evidence,
+    priceAfter: { horizonEndsAt: iso(horizonEnd), complete: Date.parse(at) >= horizonEnd },
     createdAt: at,
     demo: deps.config.demoMode,
   };

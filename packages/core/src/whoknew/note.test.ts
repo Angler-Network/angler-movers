@@ -60,9 +60,16 @@ async function note(
   about: NewsEvent = event,
   onSkip?: (reason: string) => void,
   transfers: TransferSource = creditsSigner,
+  now = NOW,
 ) {
   const source = fakeCoingecko(config, data);
-  const deps: BuildDeps = { config, source, transfers, warn: () => undefined, now: () => NOW };
+  const deps: BuildDeps = {
+    config,
+    source,
+    transfers,
+    warn: () => undefined,
+    now: () => now,
+  };
   return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
 }
 
@@ -239,7 +246,43 @@ describe('Who knew note', () => {
       forming?.evidence.find((i) => i.label === 'Pool price change after publication')?.value,
     ).toBeCloseTo(50, 5);
     const none = await note(liveConfig, covered, { candles: [] });
-    expect(none?.evidence.some((i) => i.label.includes('after publication'))).toBe(false);
+    expect(none?.evidence.some((i) => i.label === 'Pool price change after publication')).toBe(
+      false,
+    );
+    expect(text(none)).toContain('no whole candle after publication');
+  });
+
+  it('says how little of the horizon one late candle covers, as the pool was silent until minute 5', async () => {
+    const n = await note(liveConfig, covered, { candles: [candle(5, 1, 0.9)] });
+    const out = text(n);
+    expect(out).toContain('over 12:05 to 12:06 UTC, 8 Dec 2026, measured on 1 candle,');
+    expect(out).toContain('12:00 to 13:00 UTC, 8 Dec 2026');
+    expect(out).toContain(
+      'It had not passed when the data was read, so the price after covers only part of it',
+    );
+    expect(n?.priceAfter).toEqual({
+      horizonEndsAt: new Date(T + 3600 * SEC).toISOString(),
+      complete: false,
+    });
+  });
+
+  it('measures over the horizon only, and says it had passed, when the note is written later', async () => {
+    const later = [...candles, candle(59, 1.5, 3), candle(60, 3, 9)];
+    const n = await note(
+      liveConfig,
+      covered,
+      { candles: later },
+      event,
+      undefined,
+      creditsSigner,
+      T + 61 * 60 * SEC,
+    );
+    const value = (label: string) => n?.evidence.find((i) => i.label === label)?.value;
+    expect(value('Number of candles used after publication')).toBe(4);
+    expect(value('Pool price at the end of the last candle used')).toBe(3);
+    expect(value('Pool price change after publication')).toBeCloseTo(200, 5);
+    expect(text(n)).toContain('and it had passed when the data was read');
+    expect(n?.priceAfter?.complete).toBe(true);
   });
 
   const coverage: [string, BufferState, Data, string[], string[]][] = [

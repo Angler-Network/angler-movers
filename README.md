@@ -161,7 +161,8 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 
 1. It listens to the Angler realtime channel and polls the news list as a fallback.
 2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or summary. Every skip is logged with its reason.
-3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC` so that the price after the news has candles, then stores the note, prints one line and posts the note.
+3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC`, then stores the note, prints one line and posts the note.
+4. The price after the news is measured over a fixed horizon from the publication (`WHOKNEW_AFTER_HORIZON_SEC`, 60 minutes): from the first minute candle that starts at or after it to the last candle that ended within the horizon. A pool with no trade has no candle for that minute, so the first candle can start well after the news; the note gives the range and the number of candles. A note written before the horizon ends says so, and the watcher reads the candles of each pool again once, after the horizon (one more OHLCV call per pool), and replaces the stored note without posting it again.
 
 In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
 

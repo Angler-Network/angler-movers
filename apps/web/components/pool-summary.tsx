@@ -116,10 +116,19 @@ export function PoolSummaryCard({ summary, byId }: Props) {
       {summary.after && (
         <p className="mt-4 text-body">
           <span className="text-app-muted">
-            Price after the news, {figure(summary.after.range)}:{' '}
+            Price after the news, {figure(summary.after.range)}, {figure(summary.after.candles)}{' '}
+            {plural(Number(byId.get(summary.after.candles ?? '')?.value), 'candle')}:{' '}
           </span>
           {figure(summary.after.open)} to {figure(summary.after.close)},{' '}
           {figure(summary.after.change)}
+          <span className="text-app-muted">
+            {' '}
+            (horizon {figure(summary.after.horizon)}
+            {byId.get(summary.after.complete ?? '')?.value === 'no'
+              ? ', not over when read: part of it'
+              : ''}
+            )
+          </span>
         </p>
       )}
     </Card>

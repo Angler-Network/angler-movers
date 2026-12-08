@@ -109,7 +109,7 @@ const envSchema = z
   .refine(spanHoldsBaselineAndDelay, {
     path: ['PRENEWS_BUFFER_SPAN_SEC'],
     message:
-      'must hold the window and the baseline before it, and the wait before a note (WHOKNEW_ANALYSIS_DELAY_SEC)',
+      'must hold the window and the baseline before it, and the longer of the wait before a note (WHOKNEW_ANALYSIS_DELAY_SEC) and the price-after horizon (WHOKNEW_AFTER_HORIZON_SEC)',
   })
   .refine(flatBelowLarge, {
     path: ['GRADE_LARGE_PCT'],

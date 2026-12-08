@@ -34,6 +34,10 @@ const poolSummarySchema = z.object({
   ),
   after: z
     .object({
+      /** The horizon and whether it had passed when the candles were read. Absent in notes stored before they were kept. */
+      horizon: evidenceId.optional(),
+      complete: evidenceId.optional(),
+      candles: evidenceId.optional(),
       range: evidenceId.optional(),
       open: evidenceId.optional(),
       close: evidenceId.optional(),
@@ -67,6 +71,18 @@ export const whoKnewNoteSchema = z.object({
   /** Indexes of the sentences a short post keeps: the coverage and the limits. */
   brief: z.array(z.number().int().min(0)).optional(),
   evidence: z.array(evidenceSchema),
+  /**
+   * The price after is measured over a fixed horizon from the publication. `complete` is false when
+   * the note was written before the horizon ended: the watcher reads the candles again once, and
+   * sets `refreshedAt`. Absent in notes stored before the horizon was kept.
+   */
+  priceAfter: z
+    .object({
+      horizonEndsAt: z.iso.datetime(),
+      complete: z.boolean(),
+      refreshedAt: z.iso.datetime().optional(),
+    })
+    .optional(),
   createdAt: z.iso.datetime(),
   demo: z.boolean(),
 });

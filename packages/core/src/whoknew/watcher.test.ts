@@ -77,6 +77,7 @@ async function watcherAt(
     log: { info: (m) => void log.push(m), warn: (m) => void log.push(m) },
     signal,
     delaySec: over.delaySec ?? 3600,
+    refreshLagSec: 30,
     demo: false,
     maxPerHour: over.maxPerHour ?? 30,
     accept: async () => true,
@@ -109,6 +110,47 @@ describe('watcher', () => {
     third.watcher.resume();
     await third.watcher.idle();
     expect(third.notes).toHaveLength(0);
+  });
+
+  it('reads the price after again once the horizon has passed: the first note is replaced, not posted twice, and a stop in between loses nothing', async () => {
+    const { analyzer, calls } = fakeAnalyzer();
+    const horizonEndsAt = new Date(T + 3600 * SEC).toISOString();
+    const timed: Analyzer = {
+      ...analyzer,
+      async finish(e) {
+        calls.finish++;
+        return {
+          ...noteOf(e),
+          createdAt: new Date(T + calls.finish * 1000).toISOString(),
+          priceAfter: { horizonEndsAt, complete: calls.finish > 1 },
+        };
+      },
+    };
+    const stop = new AbortController();
+    const first = await watcherAt(T + 700 * SEC, stop.signal, timed, { delaySec: 600 });
+    first.watcher.handle(event);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(first.notes.map((n) => n.priceAfter?.complete)).toEqual([false]);
+    stop.abort();
+    await first.watcher.idle();
+
+    const second = await watcherAt(T + 4000 * SEC, new AbortController().signal, timed, {
+      delaySec: 600,
+    });
+    second.watcher.resume();
+    await second.watcher.idle();
+    expect(second.notes).toHaveLength(0);
+    const stored = await createWhoKnewStore({ dataDir: dir, whoKnew: liveConfig.whoKnew }).list();
+    expect(stored).toHaveLength(1);
+    expect(stored[0]?.priceAfter).toMatchObject({ complete: true });
+    expect(stored[0]?.priceAfter?.refreshedAt).toBeDefined();
+    expect(stored[0]?.createdAt).toBe(new Date(T + 1000).toISOString());
+    expect(calls.finish).toBe(2);
+
+    const third = await watcherAt(T + 4000 * SEC, new AbortController().signal, timed);
+    third.watcher.resume();
+    await third.watcher.idle();
+    expect(calls.finish).toBe(2);
   });
 
   it('writes no note past the cap of analyses an hour, and says so', async () => {

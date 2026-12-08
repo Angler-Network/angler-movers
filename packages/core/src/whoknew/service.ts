@@ -170,6 +170,7 @@ export function createWhoKnew(
         store,
         pending,
         delaySec: config.whoKnew.analysisDelaySec,
+        refreshLagSec: config.prenews.indexLagSec,
         demo: config.demoMode,
         maxPerHour: config.whoKnew.maxPerHour,
         accept: async (event) => !config.demoMode || recordedEvent(event),

@@ -12,7 +12,7 @@ import {
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
-import { afterItems, candleSeconds } from './after.ts';
+import { type After, afterItems, candleSeconds } from './after.ts';
 import { resolveReceivers } from './receivers.ts';
 import { type Chosen, chooseFlow } from './sentences.ts';
 
@@ -94,8 +94,8 @@ async function priceAfter(
   publishedAt: number,
   at: number,
   { config, source, warn }: BuildDeps,
-): Promise<KeyedDraft[]> {
-  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterWindowSec } = config.whoKnew;
+): Promise<After> {
+  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterHorizonSec } = config.whoKnew;
   const candleSec = candleSeconds(ohlcvTimeframe, ohlcvAggregate);
   const elapsedSec = Math.max(0, (at - publishedAt) / MS_PER_SEC);
   const limit = Math.min(ohlcvMaxCandles, Math.ceil(elapsedSec / candleSec) + 1);
@@ -107,13 +107,13 @@ async function priceAfter(
     });
     return afterItems(response, {
       publishedAt,
-      windowSec: afterWindowSec,
+      horizonSec: afterHorizonSec,
       candleSec,
       fetchedAt: iso(at),
     });
   } catch (error) {
     if (!isMissing(error)) warn(`whoknew: candles of a pool not read (${errorName(error)})`);
-    return [];
+    return { items: [], candles: 0, complete: false };
   }
 }
 
@@ -165,7 +165,12 @@ export async function poolEvidence(
     budget: input.receiverBudget,
   });
   return {
-    chosen: { pool, flow, receivers: receivers.byBuyer },
+    chosen: {
+      pool,
+      flow,
+      receivers: receivers.byBuyer,
+      after: { candles: after.candles, complete: after.complete },
+    },
     items: [
       keyed(`${pool}.address`, {
         kind: 'trades',
@@ -177,7 +182,7 @@ export async function poolEvidence(
       ...[...flow.items, ...receivers.items].map(({ key, draft }) =>
         keyed(`${pool}.${flow.name}.${key}`, draft),
       ),
-      ...after.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),
+      ...after.items.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),
     ],
   };
 }

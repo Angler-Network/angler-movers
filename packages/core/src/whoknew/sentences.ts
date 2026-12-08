@@ -3,6 +3,7 @@ import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
 import type { Receiver } from '../sources/solana/index.ts';
+import type { After } from './after.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
 
@@ -97,18 +98,24 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
   });
 }
 
-function afterSentence(pool: string, ids: Ids) {
+function afterSentences(pool: string, { candles, complete }: Chosen['after'], ids: Ids) {
   const key = (name: string) => `${pool}.after.${name}`;
-  return (
-    say(
-      ids,
-      `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
-    ) ??
-    say(
-      ids,
-      `The data has no whole candle after publication for the pool [[${pool}.address]], so it shows no price change after it.`,
-    )
+  const horizon = complete
+    ? `The horizon of the price after publication is [[${key('horizon')}]], and it had passed when the data was read.`
+    : `The horizon of the price after publication is [[${key('horizon')}]]. It had not passed when the data was read, so the price after covers only part of it.`;
+  const measured = say(
+    ids,
+    `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], measured on [[${key('candles')}]] ${plural(candles, 'candle')}, a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
   );
+  const note = say(ids, horizon, { cite: [key('complete')] });
+  if (measured) return [measured, note];
+  return [
+    say(
+      ids,
+      `The data has no whole candle after publication for the pool [[${pool}.address]]${note ? ' within the horizon' : ''}, so it shows no price change after it.`,
+    ),
+    note,
+  ];
 }
 
 /** A pool with no trade in the window gets one line, not a page of zeros. */
@@ -123,12 +130,19 @@ function emptySentence(pool: string, key: Key, covered: boolean, ids: Ids) {
 }
 
 /** What one pool's trades showed before the publication, then what its price did after. */
-function poolSentences({ pool, flow, receivers }: Chosen, demo: boolean, ids: Ids): Tagged[] {
+function poolSentences(
+  { pool, flow, receivers, after }: Chosen,
+  demo: boolean,
+  ids: Ids,
+): Tagged[] {
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const { windowCovered } = flow.analysis.coverage;
   const { buyCount, sellCount } = flow.analysis.window;
   if (buyCount + sellCount === 0) {
-    return present([emptySentence(pool, key, windowCovered, ids), afterSentence(pool, ids)]);
+    return present([
+      emptySentence(pool, key, windowCovered, ids),
+      ...afterSentences(pool, after, ids),
+    ]);
   }
   const size = flow.name === 'large' ? 'large ' : '';
   return present([
@@ -148,7 +162,7 @@ function poolSentences({ pool, flow, receivers }: Chosen, demo: boolean, ids: Id
     ),
     baselineSentence(key, flow, ids),
     ...buyerSentences(key, flow, receivers, ids),
-    afterSentence(pool, ids),
+    ...afterSentences(pool, after, ids),
   ]);
 }
 
@@ -183,6 +197,9 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
     }),
     ...(after('change') !== undefined && {
       after: {
+        horizon: after('horizon'),
+        complete: after('complete'),
+        candles: after('candles'),
         range: after('range'),
         open: after('open'),
         close: after('close'),
@@ -208,6 +225,7 @@ export interface Chosen {
   pool: string;
   flow: SeriesFlow;
   receivers: Receivers;
+  after: Pick<After, 'candles' | 'complete'>;
 }
 
 export interface DraftParts {
