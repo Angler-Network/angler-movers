@@ -38,7 +38,13 @@ const visits: Visit[] = [
     name: 'track record',
     path: '/grades',
     status: 200,
-    shows: ['Track record', 'Hit rate', 'too few to rate', 'Demo mode: the candles are recorded'],
+    shows: [
+      'Track record',
+      'Hit rate',
+      'too few to rate',
+      'written by this version',
+      'Demo mode: the candles are recorded',
+    ],
   },
   ...noteVisits,
   {
@@ -82,13 +88,19 @@ const visits: Visit[] = [
     name: 'unknown Who knew note',
     path: '/who-knew/no-such-note',
     status: 404,
-    shows: ['This note does not exist.'],
+    shows: ['This note does not exist.', 'Powered by CoinGecko API'],
   },
   {
     name: 'unknown note',
     path: '/notes/no-such-note',
     status: 404,
-    shows: ['This note does not exist.', 'All moves'],
+    shows: ['This note does not exist.', 'Moves', 'Track record', 'Powered by CoinGecko API'],
+  },
+  {
+    name: 'unknown address (a typo of /who-knew)',
+    path: '/whoknew',
+    status: 404,
+    shows: ['This page does not exist.', 'Who knew?', 'Track record', 'Powered by CoinGecko API'],
   },
 ];
 

@@ -8,8 +8,9 @@ export class UsageError extends Error {
 
 export const USAGE = `Usage: movers <command>
 
-  explain <symbol|mint> [--window <1h|6h|24h>]
-                                   explain the current move of a Solana token, in one window
+  explain <symbol|mint> [--window <1h|6h|24h>] [--force]
+                                   explain the current move of a Solana token, in one window;
+                                   --force writes a new note even if one is younger than its window
   watch [--once]                   explain every new move, every WATCH_INTERVAL_SEC
   grade                            grade the notes whose hour is over against the pool price
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
@@ -23,7 +24,7 @@ export const USAGE = `Usage: movers <command>
   help                             show this text`;
 
 export type Command =
-  | { name: 'explain'; query: string; window?: Move['window'] }
+  | { name: 'explain'; query: string; window?: Move['window']; force?: true }
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
   | { name: 'whoknew-buyers' }
@@ -63,10 +64,11 @@ export function parseCommand(argv: string[]): Command {
   switch (name) {
     case 'explain': {
       const query = only(args, 'symbol or mint');
-      if (values.window === undefined) return { name, query };
+      const force = values.force === true ? { force: true as const } : {};
+      if (values.window === undefined) return { name, query, ...force };
       const window = moveSchema.shape.window.safeParse(values.window);
       if (!window.success) throw new UsageError('--window must be one of: 1h, 6h, 24h.');
-      return { name, query, window: window.data };
+      return { name, query, window: window.data, ...force };
     }
     case 'follow':
       return { name, wallet: only(args, 'wallet address') };
@@ -100,6 +102,7 @@ function parse(argv: string[]) {
       to: { type: 'string' },
       window: { type: 'string' },
       once: { type: 'boolean' },
+      force: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });
