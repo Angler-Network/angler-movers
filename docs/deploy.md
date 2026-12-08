@@ -1,0 +1,147 @@
+# Deploy
+
+This page tells the person who runs the live instance how to start Angler Movers from the Docker image. It does not deploy anything. The lead does that after approval.
+
+## What runs
+
+One image has two commands. They share the same code and the same data folder.
+
+| Process | Command | Job | Port |
+| --- | --- | --- | --- |
+| Web view | `next start` (the image default) | Shows the stored notes. Each figure links to its source. | 3000 (HTTP) |
+| Watcher | `movers watch` | Finds moves, writes notes, stores them, posts them to Telegram and Discord. | none |
+
+The MCP server (`movers mcp`) is a third command. It talks over stdio, so it opens no port. An MCP client starts it with `docker run -i --rm`. See [Run the MCP server](#run-the-mcp-server).
+
+### Why one image
+
+Both processes load the same `packages/core` source, the same fixtures and the same `node_modules`. The web app loads core at run time, so it needs the full workspace. Two images would copy the same 500 MB of dependencies twice. One image is smaller on disk and has one build to check.
+
+The image uses `node:26-alpine3.25` (Node 26.14.0, checked on 8 December 2026). It is 941 MB. The same image on `node:26-trixie-slim` is 1.05 GB. The image runs as the user `node` (uid 1000). It has no secrets: all settings come from environment variables at run time.
+
+## Environment variables
+
+`.env.example` lists every variable, with its default and a comment. Do not copy the list here.
+
+The image sets two variables that you must not override:
+
+- `MOVERS_DATA_DIR=/data` is the data volume.
+- `PORT=3000` is the port of the web view. Map it to another host port with `-p`.
+
+An `.env` file made from `.env.example` has `MOVERS_DATA_DIR=data`. If you pass that file with `docker run --env-file`, set `-e MOVERS_DATA_DIR=/data` after it. `compose.yaml` does this for you.
+
+Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and the watcher the same variables.
+
+## Memory
+
+Measured on 8 December 2026 with Docker 29.7.2, in demo mode, on the image in this repository. The numbers are the resident set size (RSS) of the Node process. The second number is the cgroup memory that `docker stats` shows.
+
+| Process | After start | After 35 requests, or one full pass | `docker stats` |
+| --- | --- | --- | --- |
+| Web view | 208 MB | 235 MB | 132 MiB |
+| Watcher | n/a | 134 MB | 67 MiB |
+
+Live mode adds the size of the API answers and the model reply. We did not measure live mode. Use these limits as a start and watch the real use:
+
+- Web view: 512 MB.
+- Watcher: 256 MB.
+
+## Data volume
+
+The notes, the list of seen moves (`detector-seen.json`) and the followed wallets (`followed-wallets.json`) are JSON files in `/data`. The web view and the watcher must mount the same volume. If they do not, the web view shows no new notes.
+
+- Use a named volume (`-v movers-data:/data`). Docker gives it to the user `node`.
+- With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.
+- Back up the volume if you want to keep the notes. The image does not need it.
+
+## Run it
+
+Build the image once. This builds Node packages, so it takes about two minutes.
+
+```sh
+docker build -t angler-movers .
+```
+
+### With Docker Compose
+
+`compose.yaml` runs the web view and the watcher on one volume. It reads `.env` if the file exists.
+
+```sh
+cp .env.example .env      # then fill in the keys, or keep DEMO_MODE=true
+docker compose up -d
+docker compose logs -f watch
+```
+
+The web view listens on port 3000 of the host. If that port is busy, set `WEB_PORT`, for example `WEB_PORT=8080 docker compose up -d`. To stop it, run `docker compose down`. The volume stays. Add `-v` to delete it.
+
+### With plain Docker
+
+```sh
+docker volume create movers-data
+
+docker run -d --name movers-web -p 3000:3000 \
+  --env-file .env -e MOVERS_DATA_DIR=/data \
+  -v movers-data:/data angler-movers
+
+docker run -d --name movers-watch \
+  --env-file .env -e MOVERS_DATA_DIR=/data \
+  -v movers-data:/data angler-movers movers watch
+```
+
+The watcher image has the web health check too. It reports `unhealthy` for the watcher because the watcher has no port. Ignore it, or add `--no-healthcheck` to the watcher command.
+
+### Try it in demo mode
+
+No key is needed. This prints a note from the recorded fixtures:
+
+```sh
+docker run --rm -v movers-data:/data angler-movers movers explain JUP
+```
+
+`BONK` and `WIF` also work. Then open `http://localhost:3000`. The web view lists the stored note.
+
+### Run the MCP server
+
+```sh
+docker run -i --rm -v movers-data:/data -e DEMO_MODE=true angler-movers movers mcp
+```
+
+Put this command in the MCP client settings. Keep `-i` and do not use `-t`: stdout carries the protocol only.
+
+## Health check
+
+The image checks `GET /` on `PORT` every 30 seconds. `docker ps` shows `healthy` when the web view answers. The page reads the data folder, so a broken volume also fails the check.
+
+## Language model
+
+The note writer calls any OpenAI-compatible chat completions endpoint. To use a gateway, set these variables:
+
+```sh
+LLM_PROVIDER=openai
+LLM_BASE_URL=https://gateway.example.com/v1
+LLM_API_KEY=<key of the gateway>
+LLM_MODEL=<model name that the gateway serves>
+```
+
+Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` to use the Anthropic API. `LLM_TIMEOUT_MS` (default 60000) sets how long the watcher waits for the model.
+
+## What the lead must provide
+
+| Item | Variable | Needed for |
+| --- | --- | --- |
+| Coingecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. |
+| Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing notes. Required in live mode. |
+| Telegram bot token and chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Posts to Telegram. Both are needed. |
+| Discord webhook URL | `DISCORD_WEBHOOK_URL` | Posts to Discord. |
+| Angler API key | `ANGLER_API_KEY` | News in notes. Without it, live notes have no news. |
+| Solana RPC URL with a key | `SOLANA_RPC_URL` | Top holders. Public nodes refuse this call. |
+| Tokens to follow | `FOLLOWED_TOKENS` | Optional. Comma-separated mints. |
+| A host name, TLS and a reverse proxy | none | The web view serves plain HTTP and has no login. |
+
+A channel is on only when all its settings are set. The watcher posts to every channel that is on.
+
+## Security notes
+
+- The web view has no login. Any visitor can read the notes and use the wallet preview. Put it behind a reverse proxy that adds TLS.
+- Never put a key in the image, in `compose.yaml` or in a log. Give keys to the container through `.env` or the secret store of the host.
+- `.dockerignore` keeps `.env*`, `data/` and `node_modules` out of the build.

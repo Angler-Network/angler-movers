@@ -1,0 +1,17 @@
+.git
+.github
+.githooks
+.claude
+.orca
+.env
+.env.*
+data
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/coverage
+docs/screenshots
+*.log
+Dockerfile
+compose.yaml
+.dockerignore

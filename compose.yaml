@@ -1,0 +1,29 @@
+# Runs the detector loop and the web view on one data volume.
+# Settings come from .env (copy .env.example); the data folder is fixed here.
+x-movers: &movers
+  build: .
+  image: angler-movers
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    MOVERS_DATA_DIR: /data
+  volumes:
+    - movers-data:/data
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *movers
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+
+  watch:
+    <<: *movers
+    command: ["movers", "watch"]
+    working_dir: /app
+    healthcheck:
+      disable: true
+
+volumes:
+  movers-data:
