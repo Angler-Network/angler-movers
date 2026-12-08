@@ -14,6 +14,7 @@ import {
   type Note,
   noteSchema,
   readManifest,
+  repeatReportSchema,
   whoKnewNoteSchema,
 } from '@angler-movers/core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -75,6 +76,14 @@ describe('MCP server over an in-memory transport', () => {
 
     const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
     expect(missing.isError).toBe(true);
+  });
+
+  it('answers repeat_early_buyers with a report valid against the output schema', async () => {
+    const { client } = await connect();
+    const result = await client.callTool({ name: 'repeat_early_buyers', arguments: {} });
+    expect(result.isError).toBeFalsy();
+    const { report } = result.structuredContent as { report: unknown };
+    expect(repeatReportSchema.parse(report).windows.length).toBeGreaterThan(0);
   });
 
   it('refuses a token longer than any symbol or mint', async () => {

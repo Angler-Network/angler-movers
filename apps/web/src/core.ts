@@ -12,6 +12,9 @@ const core: typeof import('@angler-movers/core') = await import(
 export const {
   ATTRIBUTION_TEXT,
   PROVIDER_NAMES,
+  REPEAT_EMPTY,
+  REPEAT_INTRO,
+  REPEAT_LIMITS,
   checkGrounding,
   citedSources,
   createGrader,
@@ -33,6 +36,7 @@ export const {
   noteSchema,
   readManifest,
   showsCoingecko,
+  windowText,
   splitPlaceholders,
   summarizeGrades,
   thresholdsOf,

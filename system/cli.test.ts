@@ -80,6 +80,22 @@ describe('movers grade', () => {
   });
 });
 
+describe('movers whoknew buyers', () => {
+  it('states the windows read and the limits, says plainly that the one recorded event has no repeat wallet, and attributes Coingecko', async () => {
+    const event = await recordedWhoKnew();
+    const result = await movers(
+      ['whoknew', 'buyers'],
+      cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
+    );
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toContain('does not show who owns a wallet or why it bought');
+    expect(result.stdout).toContain('returns only recent trades');
+    expect(result.stdout).toContain(`${event.symbol}, news ${event.newsId}`);
+    expect(result.stdout).toContain('No wallet is among the largest buyers');
+    expect(result.stdout).toContain('Powered by CoinGecko API');
+  });
+});
+
 describe('movers whoknew', () => {
   it('watch prints each recorded news item that names a Solana token, then the note of the recorded event, and says why it skipped the others', async () => {
     const event = await recordedWhoKnew();

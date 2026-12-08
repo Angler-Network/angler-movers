@@ -1,4 +1,4 @@
-import type { Config, Evidence, WhoKnewNote } from '@angler-movers/core';
+import type { Config, Evidence, RepeatReport, WhoKnewNote } from '@angler-movers/core';
 import { checkGrounding, createWhoKnew, describeIssues } from './core.ts';
 
 function grounded(notes: readonly WhoKnewNote[]): WhoKnewNote[] {
@@ -25,4 +25,9 @@ export function windowCoverage(
 ): 'complete' | 'partial' {
   const flags = evidence.filter((item) => item.label.startsWith('Data covers the whole window'));
   return flags.length > 0 && flags.every((item) => item.value === 'yes') ? 'complete' : 'partial';
+}
+
+/** The wallets among the largest buyers before more than one news item, from the notes the page lists. */
+export async function repeatBuyersReport(config: Config): Promise<RepeatReport> {
+  return createWhoKnew(config).repeatBuyers();
 }

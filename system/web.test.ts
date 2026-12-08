@@ -34,6 +34,15 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   '/': () => ['Latest moves', ...tokens.map((token) => token.symbol), ATTRIBUTION],
   '/grades': () => ['Track record', 'Hit rate', 'Method'],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
+  '/who-knew/buyers': () => [
+    'Repeat early buyers',
+    'does not show who owns a wallet or why it bought',
+    'returns only recent trades',
+    'Notes read',
+    'No wallet is among the largest buyers before the publication of two news items',
+    event.symbol,
+    ATTRIBUTION,
+  ],
   '/who-knew/[id]': () => [
     event.symbol,
     'trades before the news came out',

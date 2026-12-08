@@ -6,6 +6,7 @@ import {
   followedList,
   type NewsEvent,
   renderNote,
+  repeatMarkdown,
   resolveScope,
   runTradePoller,
   type WhoKnewNote,
@@ -92,4 +93,10 @@ export async function whoknewShow(
       `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data, not a complete window)' : ''}.`,
     );
   }
+}
+
+/** The wallets among the largest buyers before more than one news item, with the windows read. */
+export async function whoknewBuyers(config: Config, out: (text: string) => void): Promise<void> {
+  const report = await createWhoKnew(config).repeatBuyers();
+  out(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }));
 }

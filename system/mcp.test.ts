@@ -56,6 +56,7 @@ describe('movers mcp, over stdio', () => {
       'get_evidence',
       'get_note',
       'list_notes',
+      'repeat_early_buyers',
       'who_knew',
     ]);
 
@@ -88,6 +89,11 @@ describe('movers mcp, over stdio', () => {
     expect(knew.isError).toBeFalsy();
     expect(textOf(knew)).toContain('Buyer before publication');
     expect(withoutLinks(textOf(knew)), 'who_knew text').not.toMatch(/\p{N}/u);
+
+    const repeat = await mcp.callTool({ name: 'repeat_early_buyers', arguments: {} });
+    expect(repeat.isError).toBeFalsy();
+    expect(structured<{ report: { windows: unknown[] } }>(repeat).report.windows).toHaveLength(1);
+    expect(textOf(repeat)).toContain('does not show who owns a wallet or why it bought');
 
     const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);

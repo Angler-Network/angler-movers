@@ -9,6 +9,7 @@ import { newestFirst } from '../store/json-dir.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
 import { openPending } from './pending.ts';
+import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 import { createWatcher, type Watcher, type WatcherOptions } from './watcher.ts';
 
@@ -27,6 +28,8 @@ export interface WhoKnew {
    * which costs calls; without it nothing is read or written. Throws when nothing matches.
    */
   find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
+  /** The wallets among the largest buyers before more than one news item, from the notes `list` returns. */
+  repeatBuyers(): Promise<RepeatReport>;
   /** The handler that `createNewsArrival` calls for each event. Resumes the events a stop left pending. */
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
 }
@@ -101,6 +104,10 @@ export function createWhoKnew(
   return {
     store,
     list,
+    async repeatBuyers() {
+      return repeatEarlyBuyers(await list());
+    },
+
     async get(id) {
       return (
         (await store.get(id)) ??

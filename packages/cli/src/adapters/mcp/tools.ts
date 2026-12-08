@@ -6,6 +6,8 @@ import {
   noteSchema,
   type Pipeline,
   renderNote,
+  repeatMarkdown,
+  repeatReportSchema,
   type WhoKnew,
   whoKnewNoteSchema,
 } from '@angler-movers/core';
@@ -143,6 +145,24 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     guard(secrets, async ({ query }: { query: string }) => {
       const notes = await whoKnew.find(query, { fetch: false });
       return ok({ notes }, notes.map(markdownNote).join('\n\n---\n\n'));
+    }),
+  );
+
+  server.registerTool(
+    'repeat_early_buyers',
+    {
+      title: 'Repeat early buyers',
+      description:
+        'Wallets that were among the largest buyers before the publication of more than one news item, from the stored Who knew notes. Each event has its USD bought, its largest transaction, the window before publication and whether the trade data holds the whole window. It shows what the data holds, not who owns a wallet or why it bought. Also returns the windows of every note read.',
+      outputSchema: { report: repeatReportSchema },
+      annotations: READ_ONLY,
+    },
+    guard(secrets, async () => {
+      const report = await whoKnew.repeatBuyers();
+      return ok(
+        { report },
+        repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+      );
     }),
   );
 }
