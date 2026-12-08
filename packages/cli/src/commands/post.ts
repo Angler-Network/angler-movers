@@ -1,7 +1,17 @@
 import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
+import type { ShortPost } from '../adapters/channel.ts';
 import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
 import type { Out } from '../log.ts';
+
+function shortContents({ link, attribution }: ShortPost): string {
+  const parts = [
+    'the headline',
+    link && 'a link to the full note',
+    attribution && 'the CoinGecko attribution',
+  ];
+  return parts.filter(Boolean).join(', ');
+}
 
 export async function post(
   config: Config,
@@ -21,5 +31,9 @@ export async function post(
   if (!channel) throw new UsageError(`Channel ${to} is not set up: fill its variables in .env.`);
   const result = await channel.send(note);
   if (!result.ok) throw new Error(`Posting to ${to} failed: ${result.error}`);
-  out(`Posted note ${note.id} to ${to}.`);
+  out(
+    result.short
+      ? `Posted note ${note.id} to ${to} as a short post: the full note is over the ${to} limit. The post holds ${shortContents(result.short)}.${result.short.link ? '' : ' Set NOTE_BASE_URL to add a link to the full note.'}`
+      : `Posted note ${note.id} to ${to}.`,
+  );
 }

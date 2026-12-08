@@ -12,6 +12,8 @@ export type RenderOptions = {
 };
 
 const FULL_NOTE_TEXT = 'Full note';
+export const SHORT_POST_TEXT =
+  'Shortened to fit the channel limit: the full note has more figures and every source.';
 
 function fillPlaceholders(
   text: string,
@@ -95,8 +97,10 @@ export function renderBrief(
         .join('\n'),
     );
   }
+  blocks.push(dialect.text(SHORT_POST_TEXT));
   if (options.noteUrl) blocks.push(dialect.link(FULL_NOTE_TEXT, options.noteUrl));
-  if (showsCoingecko({ ...note, draft: { ...note.draft, sentences: kept }, sections: [] })) {
+  // A short post still stands for a note built on CoinGecko data: it carries the attribution too.
+  if (note.evidence.some((item) => item.source.provider === 'coingecko')) {
     blocks.push(dialect.link(ATTRIBUTION_TEXT, options.coingeckoUrl));
   }
   return blocks.join('\n\n');
