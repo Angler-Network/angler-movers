@@ -32,6 +32,17 @@ describe('subjectMatch', () => {
     );
   });
 
+  it('quotes the words a reader sees: no link, emphasis or line break of the Markdown', () => {
+    const markdown = {
+      title: 'x',
+      summary:
+        'See [the notice](https://example.com/n) for\n\n**FARTCOIN** and `EIGEN`\ttick sizes',
+    };
+    expect(subjectMatch(markdown, 'FARTCOIN', undefined, ['summary'])?.quote).toBe(
+      'See the notice for FARTCOIN and EIGEN tick sizes',
+    );
+  });
+
   it('reads only the fields it is given', () => {
     expect(subjectMatch(news, 'FARTCOIN', 'Fartcoin', ['title'])).toBeUndefined();
   });

@@ -17,6 +17,13 @@ export interface SubjectMatch {
 /** Angler's summary is Markdown: a backslash before a punctuation mark only escapes it. */
 const withoutEscapes = (text: string) => text.replace(/\\([\\`*_{}[\]()#+\-.!~|])/g, '$1');
 
+/** The words as a reader sees them: links and emphasis marks of the Markdown removed, runs of white space one space. */
+const plainText = (text: string) =>
+  withoutEscapes(text)
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*`~]+/g, '')
+    .replace(/\s+/g, ' ');
+
 /** Characters kept on each side of the match in its quote. */
 const QUOTE_CONTEXT = 50;
 
@@ -50,7 +57,7 @@ export function subjectMatch(
   for (const field of fields) {
     const raw = news[field];
     if (!raw) continue;
-    const text = withoutEscapes(raw);
+    const text = plainText(raw);
     const bySymbol = find(text, symbol, '');
     if (bySymbol)
       return { field, kind: 'symbol', quote: quoteOf(text, bySymbol.index, bySymbol.length) };

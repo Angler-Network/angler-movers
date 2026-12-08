@@ -26,8 +26,13 @@ export function EvidenceGroups({
   const byId = new Map(evidence.map((item) => [item.id, item]));
   return (
     <details className={`${SURFACE} px-card-x py-card-y`}>
-      <summary className="cursor-pointer text-caption font-semibold uppercase tracking-wide text-app-faint">
-        Data behind the note ({evidence.length} stored figures, each linked to its source)
+      <summary className="cursor-pointer">
+        <h2 className="inline text-caption font-semibold uppercase tracking-wide text-app-faint">
+          Data behind the note
+        </h2>{' '}
+        <span className="text-small text-app-muted">
+          ({evidence.length} stored figures, each linked to its source)
+        </span>
       </summary>
       <div className="mt-3 space-y-5">
         {general.length > 0 && (
