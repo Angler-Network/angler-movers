@@ -1,3 +1,10 @@
+export {
+  ATTRIBUTION_TEXT,
+  type CitedSource,
+  citedSources,
+  PROVIDER_NAMES,
+  showsCoingecko,
+} from './cited.ts';
 export { DemoFixtureError } from './demo.ts';
 export type { NoteFormat } from './dialects.ts';
 export {
@@ -6,8 +13,22 @@ export {
   type NoteFixture,
   noteFixtureSchema,
 } from './fixtures.ts';
-export { checkGrounding, type GroundingIssue, type GroundingResult } from './grounding.ts';
+export { formatValue } from './format.ts';
+export {
+  checkGrounding,
+  describeIssues,
+  type GroundingIssue,
+  type GroundingResult,
+  placeholderPattern,
+} from './grounding.ts';
+export {
+  evidenceById,
+  type NoteSegment,
+  splitPlaceholders,
+  toPlainText,
+  UngroundedNoteError,
+} from './placeholders.ts';
 export { createNoteModel, LlmConfigError, LlmTruncatedError, type NoteModel } from './provider.ts';
 export { recordNoteFixture, saveNoteFixture } from './record.ts';
-export { renderNote, UngroundedNoteError } from './render.ts';
+export { renderNote } from './render.ts';
 export { writeDraft, writeNote } from './write.ts';

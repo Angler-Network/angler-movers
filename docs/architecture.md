@@ -88,6 +88,10 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 
 Next.js type-checks with the TypeScript JS API, which TypeScript 7 does not ship. The web app keeps its own `typescript` 6 dev dependency for `next build`; CI type-checks with TypeScript 7.
 
+`npm run typecheck` covers the web code: it runs `tsc -b` for the packages, then `tsc --noEmit` in `apps/web` (its own `tsconfig.json`, because Next needs DOM types, JSX and bundler resolution, which the shared base config does not set). Both run through `node_modules/typescript/bin/tsc`, not the `tsc` command: the `typescript` 6 alias installs a second `tsc` that shadows TypeScript 7 in `node_modules/.bin`.
+
+The web app loads core at run time with a dynamic import (`apps/web/src/core.ts`), not through the bundler. Core is TypeScript source that Node runs as is, and it finds its fixtures through `import.meta.dirname`, which the bundler does not set.
+
 ## Configuration
 
 `packages/core/src/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults there; keys have none. Logs and errors name a missing variable, never its value.

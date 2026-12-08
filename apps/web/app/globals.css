@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-sora), system-ui, sans-serif;
+
+  --color-app-accent: rgb(var(--app-accent));
+  --color-app-card: rgb(var(--app-card));
+  --color-app-chip: rgb(var(--app-chip));
+  --color-app-down: rgb(var(--app-down));
+  --color-app-faint: rgb(var(--app-faint));
+  --color-app-focus: rgb(var(--app-focus));
+  --color-app-hairline: rgb(var(--app-hairline));
+  --color-app-hairline-strong: rgb(var(--app-hairline-strong));
+  --color-app-ink: rgb(var(--app-ink));
+  --color-app-muted: rgb(var(--app-muted));
+  --color-app-on-accent: rgb(var(--app-on-accent));
+  --color-app-panel: rgb(var(--app-panel));
+  --color-app-selected: rgb(var(--app-selected));
+  --color-app-up: rgb(var(--app-up));
+}
+
+/* Angler News light theme, as the channels of its `--app-*` tokens. */
+:root {
+  --app-panel: 233 238 247;
+  --app-card: 255 255 255;
+  --app-chip: 238 242 248;
+  --app-hairline: 226 232 241;
+  --app-hairline-strong: 210 218 231;
+  --app-ink: 19 35 58;
+  --app-muted: 76 90 111;
+  --app-faint: 92 107 127;
+  --app-selected: 198 218 243;
+  --app-focus: 125 156 199;
+  --app-up: 38 166 154;
+  --app-down: 239 83 80;
+  --app-accent: 11 19 32;
+  --app-on-accent: 255 255 255;
+  --app-frame-glow: 42 63 87;
+  --app-frame: 11 22 34;
+  --app-frame-deep: 4 11 19;
+  --news-padding: 1rem;
+  color-scheme: light;
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: rgb(var(--app-hairline));
+  }
+}
+
+body {
+  min-height: 100dvh;
+  background: radial-gradient(
+    ellipse 70% 45% at 50% 0%,
+    rgb(var(--app-frame-glow)) 0%,
+    rgb(var(--app-frame)) 50%,
+    rgb(var(--app-frame-deep)) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .app-frame {
+    padding: 1rem;
+  }
+
+  .app-shell {
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: 28px;
+    box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.65);
+  }
+}
