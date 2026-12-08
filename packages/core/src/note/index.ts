@@ -17,8 +17,10 @@ export { formatValue } from './format.ts';
 export {
   checkGrounding,
   describeIssues,
+  type Groundable,
   type GroundingIssue,
   type GroundingResult,
+  groundedOnly,
   placeholderPattern,
 } from './grounding.ts';
 export {

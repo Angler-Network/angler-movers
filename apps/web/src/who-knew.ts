@@ -5,24 +5,17 @@ import type {
   RepeatReport,
   WhoKnewNote,
 } from '@angler-movers/core';
-import { checkGrounding, createEarlyActive, createWhoKnew, describeIssues } from './core.ts';
-
-function grounded(notes: readonly WhoKnewNote[]): WhoKnewNote[] {
-  return notes.filter((note) => {
-    const result = checkGrounding(note.draft, note.evidence);
-    if (!result.ok) console.warn(`Note ${note.id} is not shown:\n${describeIssues(result.issues)}`);
-    return result.ok;
-  });
-}
+import { createEarlyActive, createWhoKnew } from './core.ts';
+import { shown } from './shown.ts';
 
 /** Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the grounding check is not shown. */
 export async function listWhoKnew(config: Config): Promise<WhoKnewNote[]> {
-  return grounded(await createWhoKnew(config).list());
+  return shown(await createWhoKnew(config).list());
 }
 
 export async function getWhoKnew(config: Config, id: string): Promise<WhoKnewNote | undefined> {
   const note = await createWhoKnew(config).get(id);
-  return note && grounded([note])[0];
+  return note && shown([note])[0];
 }
 
 /** "complete" only when every series the note describes holds the whole window. */
@@ -43,10 +36,6 @@ export async function earlyActiveReport(
   config: Config,
 ): Promise<{ notes: EarlyActiveNote[]; watched: number }> {
   const early = createEarlyActive(config, createWhoKnew(config));
-  const notes = (await early.list()).filter((note) => {
-    const result = checkGrounding(note.draft, note.evidence);
-    if (!result.ok) console.warn(`Note ${note.id} is not shown:\n${describeIssues(result.issues)}`);
-    return result.ok;
-  });
+  const notes = shown(await early.list());
   return { notes, watched: await early.watched() };
 }
