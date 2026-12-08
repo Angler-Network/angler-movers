@@ -1,7 +1,8 @@
 import type { NoteDraft } from '../model.ts';
+import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
 import type { PoolSummary } from './model.ts';
-import { type Ids, noun, present, say, type Tagged } from './say.ts';
+import { type Ids, present, say, type Tagged } from './say.ts';
 
 type Key = (name: string) => string;
 
@@ -45,7 +46,7 @@ function baselineSentence(key: Key, flow: SeriesFlow, ids: Ids) {
   if (windowCovered && baselineCovered) {
     return say(
       ids,
-      `In the baseline window [[${key('baselineRange')}]] before it, buys were [[${key('baseline.buyUsd')}]] and sells [[${key('baseline.sellUsd')}]], made by [[${key('baseline.wallets')}]] ${noun(flow.analysis.baseline.wallets, 'wallet')}.`,
+      `In the baseline window [[${key('baselineRange')}]] before it, buys were [[${key('baseline.buyUsd')}]] and sells [[${key('baseline.sellUsd')}]], made by [[${key('baseline.wallets')}]] ${plural(flow.analysis.baseline.wallets, 'wallet')}.`,
     );
   }
   return say(
@@ -60,7 +61,7 @@ function buyerSentences(key: Key, flow: SeriesFlow, ids: Ids) {
     return [
       say(
         ids,
-        `The data lists no buyer wallet before publication, out of [[${key('window.buyCount')}]] buy ${noun(flow.analysis.window.buyCount, 'trade')}.`,
+        `The data lists no buyer wallet before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
       ),
     ];
   }
@@ -119,7 +120,7 @@ function poolSentences(pool: string, flow: SeriesFlow, demo: boolean, ids: Ids):
     coverageSentence(key, windowCovered, demo, ids),
     say(
       ids,
-      `Before publication the data holds [[${key('window.buyCount')}]] ${size}buy ${noun(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] ${size}sell ${noun(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${noun(flow.analysis.window.wallets, 'wallet')}.`,
+      `Before publication the data holds [[${key('window.buyCount')}]] ${size}buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] ${size}sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
     ),
     baselineSentence(key, flow, ids),
     ...buyerSentences(key, flow, ids),

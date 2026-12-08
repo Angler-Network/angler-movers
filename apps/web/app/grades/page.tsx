@@ -4,7 +4,7 @@ import { Card } from '@/components/card';
 import { Method } from '@/components/grade-method';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
-import { createGrader, loadConfig, summarizeGrades } from '@/src/core';
+import { createGrader, loadConfig, plural, summarizeGrades } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
@@ -29,9 +29,9 @@ export default async function TrackRecord() {
         <Card title="Hit rate">
           <p className="text-3xl font-semibold tabular-nums">{percent(summary.directionRate)}</p>
           <p className="mt-1 text-small text-app-muted">
-            of {summary.graded} graded {summary.graded === 1 ? 'note' : 'notes'} had the right
-            direction. A rule that always said flat would have scored{' '}
-            {percent(summary.alwaysFlatRate)} on the same notes.
+            of {summary.graded} graded {plural(summary.graded, 'note')} had the right direction. A
+            rule that always said flat would have scored {percent(summary.alwaysFlatRate)} on the
+            same notes.
           </p>
           <ul className="mt-2 text-small text-app-muted">
             <li>

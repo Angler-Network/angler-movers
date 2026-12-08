@@ -5,7 +5,7 @@ const COMPACT_FROM = 1000;
 const SMALL_PRICE_DIGITS = 4;
 /** An address shows its first and last characters; the link behind it holds the whole. */
 const ADDRESS_EDGE = 4;
-const ELLIPSIS = '…';
+export const ELLIPSIS = '…';
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
@@ -28,7 +28,7 @@ const usdSmall = new Intl.NumberFormat(LOCALE, {
   maximumSignificantDigits: SMALL_PRICE_DIGITS,
 });
 
-function formatUsd(value: number): string {
+export function formatUsd(value: number): string {
   const size = Math.abs(value);
   if (size >= COMPACT_FROM) return usdLarge.format(value);
   if (size >= 1 || size === 0) return usdNormal.format(value);
@@ -50,14 +50,14 @@ const day = new Intl.DateTimeFormat('en-GB', {
 const PERIOD_SEPARATOR = ' to ';
 
 /** `11:29 UTC, 8 Dec 2026`. An ISO text that does not parse is shown as stored. */
-function formatTime(iso: string): string {
+export function formatTime(iso: string): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
   return `${clock.format(at)} UTC, ${day.format(at)}`;
 }
 
 /** `11:14 to 11:29 UTC, 8 Dec 2026`; across two days both days are named. */
-function formatPeriod(value: string): string {
+export function formatPeriod(value: string): string {
   const [from, to] = value.split(PERIOD_SEPARATOR).map((part) => new Date(part));
   if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return value;
   if (day.format(from) === day.format(to)) {
@@ -66,16 +66,21 @@ function formatPeriod(value: string): string {
   return `${formatTime(from.toISOString())}${PERIOD_SEPARATOR}${formatTime(to.toISOString())}`;
 }
 
-function shorten(address: string): string {
+/** An address shortened to its first and last characters. */
+export function formatAddress(address: string): string {
   if (address.length <= 2 * ADDRESS_EDGE + ELLIPSIS.length) return address;
   return `${address.slice(0, ADDRESS_EDGE)}${ELLIPSIS}${address.slice(-ADDRESS_EDGE)}`;
 }
+
+/** The noun for a count: a count of one is singular. The plural is the singular and an `s` unless given. */
+export const plural = (count: number, singular: string, pluralForm = `${singular}s`) =>
+  count === 1 ? singular : pluralForm;
 
 /** Display text of an evidence value. A string value is shown as stored. */
 export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>): string {
   const { kind, value, unit } = evidence;
   if (typeof value === 'string') {
-    if (unit === 'address') return shorten(value);
+    if (unit === 'address') return formatAddress(value);
     if (unit === 'time') return formatTime(value);
     return unit === 'period' ? formatPeriod(value) : value;
   }

@@ -8,6 +8,10 @@ export type PreviewState =
       uncovered: number;
       /** Mints past the lookup limit, and mints Coingecko limited. */
       notLooked: number;
+      /** What the page says about the result, worded here because the page is a client component. */
+      headline: string;
+      uncoveredText: string | undefined;
+      notLookedText: string | undefined;
     };
 
 export const idle: PreviewState = { status: 'idle' };

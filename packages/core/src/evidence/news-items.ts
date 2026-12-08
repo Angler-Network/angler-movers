@@ -1,9 +1,8 @@
 import type { Config } from '../config.ts';
+import { ELLIPSIS } from '../note/format.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { anglerSource } from './source.ts';
-
-const ELLIPSIS = '…';
 
 /** Most important first, then newest. */
 function byImportance(a: NewsItem, b: NewsItem): number {

@@ -1,5 +1,11 @@
 import type { Config } from '@angler-movers/core';
-import { createWalletPreview, errorName, FixtureError, InvalidWalletError } from './core.ts';
+import {
+  createWalletPreview,
+  errorName,
+  FixtureError,
+  InvalidWalletError,
+  plural,
+} from './core.ts';
 import type { PreviewState } from './follow-state.ts';
 
 const MESSAGES = {
@@ -32,11 +38,26 @@ export async function runPreview(config: Config, address: string): Promise<Previ
   try {
     preview ??= createWalletPreview(config);
     const result = await preview(address);
+    const tokens = result.followed.map(({ symbol, name }) => ({ symbol, name }));
+    const uncovered = result.uncovered.length;
+    const notLooked = result.skipped + result.rateLimited;
     return {
       status: 'done',
-      tokens: result.followed.map(({ symbol, name }) => ({ symbol, name })),
-      uncovered: result.uncovered.length,
-      notLooked: result.skipped + result.rateLimited,
+      tokens,
+      uncovered,
+      notLooked,
+      headline:
+        tokens.length === 0
+          ? 'No Coingecko coin found in this wallet.'
+          : `Would follow ${tokens.length} ${plural(tokens.length, 'token')}: ${tokens.map((t) => t.symbol).join(', ')}.`,
+      uncoveredText:
+        uncovered > 0
+          ? `${uncovered} held ${plural(uncovered, 'token is', 'tokens are')} not a Coingecko coin and ${plural(uncovered, 'is', 'are')} not followed. Stablecoins are left out.`
+          : undefined,
+      notLookedText:
+        notLooked > 0
+          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (limit or rate limit).`
+          : undefined,
     };
   } catch (error) {
     return failure(error);

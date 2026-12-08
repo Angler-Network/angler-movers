@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatValue } from './format.ts';
+import { formatValue, plural } from './format.ts';
 
 describe('formatValue', () => {
   it.each([
@@ -31,5 +31,17 @@ describe('formatValue', () => {
     ['period', 'not a period', 'not a period'],
   ] as const)('shows a %s in UTC without seconds or milliseconds: %s', (unit, value, shown) => {
     expect(formatValue({ kind: 'trades', value, unit })).toBe(shown);
+  });
+});
+
+describe('plural', () => {
+  it.each([
+    [1, 'trade', undefined, 'trade'],
+    [0, 'trade', undefined, 'trades'],
+    [2, 'trade', undefined, 'trades'],
+    [1, 'token is', 'tokens are', 'token is'],
+    [3, 'token is', 'tokens are', 'tokens are'],
+  ] as const)('a count of %i of "%s" is "%s"', (count, singular, pluralForm, shown) => {
+    expect(plural(count, singular, pluralForm)).toBe(shown);
   });
 });

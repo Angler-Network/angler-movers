@@ -15,26 +15,12 @@ function Result({ state, attribution }: { state: PreviewState; attribution: Attr
       </p>
     );
   }
-  const { tokens, uncovered, notLooked } = state;
+  const { tokens, headline, uncoveredText, notLookedText } = state;
   return (
     <div role="status" className="mt-3 space-y-1 text-small">
-      <p>
-        {tokens.length === 0
-          ? 'No Coingecko coin found in this wallet.'
-          : `Would follow ${tokens.length} ${tokens.length === 1 ? 'token' : 'tokens'}: ${tokens.map((t) => t.symbol).join(', ')}.`}
-      </p>
-      {uncovered > 0 && (
-        <p className="text-app-muted">
-          {uncovered} held {uncovered === 1 ? 'token is' : 'tokens are'} not a Coingecko coin and{' '}
-          {uncovered === 1 ? 'is' : 'are'} not followed. Stablecoins are left out.
-        </p>
-      )}
-      {notLooked > 0 && (
-        <p className="text-app-muted">
-          {notLooked} more held {notLooked === 1 ? 'token was' : 'tokens were'} not looked up (limit
-          or rate limit).
-        </p>
-      )}
+      <p>{headline}</p>
+      {uncoveredText && <p className="text-app-muted">{uncoveredText}</p>}
+      {notLookedText && <p className="text-app-muted">{notLookedText}</p>}
       {tokens.length > 0 && (
         <p className="text-app-muted">
           Nothing is stored. To follow them, run <code>movers follow &lt;address&gt;</code>.
