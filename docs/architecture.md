@@ -30,6 +30,7 @@ Core modules (one job each):
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
 | `silent` | "Silent mover": decides that a move has no item in the Angler feed in a window (a feed that failed or was not read is never silent), collects the candidate onchain causes the data shows (new pool, large trades; holders and liquidity come from the Coingecko items), and builds the "Silent move" section from the evidence with fixed wording. The model never sees these items and never writes the section. |
+| `grade` | Self-grading: `expect` derives an expected direction and size band from the evidence of a note, by one rule with its thresholds in config; the note stores the rule inputs. `grade` is a pure function that compares the price at the note with the price one delay later, read from the pool's minute candles. `run` grades the due notes and stores each grade (`MOVERS_DATA_DIR/grades`); `summary` computes the hit rate and the period. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
 | `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |
@@ -84,6 +85,23 @@ Limits of the silent section: the Angler feed is queried by the token's symbol, 
 So every numeral in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
 
 Limit: the check cannot catch a figure spelled in words ("twenty percent", "doubled") or a wrong direction word ("fell" next to a positive change), because that needs a word list or a reading of meaning, and the repository rules forbid hardcoded lists. The prompt forbids spelled-out figures, and the rendered figure keeps its sign and its link, so a reader sees a contradiction. The guarantee is "no numeral without a source", not "every claim is true".
+
+## Self-grading
+
+```
+Note.evidence ──► expect (rule, thresholds from config) ──► Note.expectation {direction, band, inputs}
+                                                                      │  one delay later
+Coingecko pool OHLCV minute ◄── grader ◄──────────────────────────────┘
+        │
+        └─► price at the note, price one delay later ──► Grade {hit or miss on direction and band, both candle times, source}
+```
+
+- The rule: a move goes on at its own pace (the change over its window, divided by the hours of the window) when the latest trades agree with its direction (`GRADE_FLOW_CONFIRM_SHARE`), and stalls when they do not. The expected size of the next hour falls in a band: flat, small or large (`GRADE_FLAT_PCT`, `GRADE_LARGE_PCT`). Without the price change, the trades (at least `GRADE_MIN_TRADES`) or the pool, a note has no expectation and is not graded. No model takes part. The thresholds are stored with the expectation, so a later config change never re-grades a note.
+- A price is the close of the last candle that ended at or before its time and at most `GRADE_MAX_CANDLE_AGE_SEC` before it. A pool has no candle in a minute with no trades, so a gap is common. A gap is never filled: when no candle qualifies, the grade is stored as ungraded with its reason, and it is not in the hit rate.
+- The same pool serves both prices: the pool whose page is the source of the note's price change. One call (`before_timestamp` at the end of the hour) returns the candles of both moments.
+- A grade is stored once. A note not yet old enough (`GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC`) is left for the next run without a call. A read that fails is tried again on the next run.
+- Demo mode: the recorder's `--grades` pass records the candles of each recorded note's pool once its hour is over. With no stored grade, the page computes the grades from the fixtures.
+- Limits: one pool per note; the direction of a move over the window, not the cause; a small sample. The hit rate says how often the rule was right, not that it makes money.
 
 ## Demo mode
 

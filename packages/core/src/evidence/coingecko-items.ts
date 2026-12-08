@@ -14,8 +14,11 @@ export type Pool = PoolsResponse['data']['data'][number];
 /** Coingecko sends the shares with four decimals; a sum of floats keeps no more than that. */
 const PCT_DECIMALS = 4;
 
-/** Labels the silent section looks the items up by. */
+/** Labels that later steps (the silent section, the expectation rule) look the items up by. */
 export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
+export const PRICE_CHANGE_LABEL = 'Price change over the window';
+export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
+export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
@@ -74,7 +77,7 @@ export function poolItems(
   return [
     ...entry(
       'price_change',
-      'Price change over the window',
+      PRICE_CHANGE_LABEL,
       price_change_percentage[WINDOWS[window].poolKey],
       'pct',
       source,
@@ -113,14 +116,8 @@ export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[
   const source = sourceOf(response, at);
   const buys = trades.filter((trade) => trade.attributes.kind === 'buy').length;
   return [
-    ...entry('trades', 'Buy trades among the latest trades', buys, 'count', source),
-    ...entry(
-      'trades',
-      'Sell trades among the latest trades',
-      trades.length - buys,
-      'count',
-      source,
-    ),
+    ...entry('trades', BUY_TRADES_LABEL, buys, 'count', source),
+    ...entry('trades', SELL_TRADES_LABEL, trades.length - buys, 'count', source),
   ];
 }
 

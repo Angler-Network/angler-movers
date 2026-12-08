@@ -6,6 +6,8 @@ An AI agent that tells you why a Solana token moved, and shows its sources.
 
 **Silent movers.** Some tokens move with no news. When the Angler feed has no item for a moving token in a set time window, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window, and gives the number of Angler items it found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent. Then the section lists the onchain facts that the data shows, each with its source: a pool created shortly before the move, the large trades in the window of the move (count, value, buy and sell split, and the time range they cover), the share of the supply that the top holders own, and the current liquidity of the top pool. CoinGecko gives no liquidity history, so the section states the current reserve and no change. The section lists candidates and does not claim a cause. `SILENT_*` in `.env.example` set the window and the limits.
 
+**Self-grading.** A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note, and the note stores the inputs of the rule. One hour later (`GRADE_DELAY_SEC`) the agent reads the minute candles of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. The web page `/grades` shows the running hit rate, the number of graded notes, the period it covers, and for each note the link to the note and to the price source. A pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted.
+
 When a token moves sharply, Angler Movers collects the price action, the liquidity, the onchain facts and the news about it. Then it writes a short note. Every number in the note links to the data behind it. Every claim links to the article behind it. The agent posts the note to Telegram or Discord. It also gives its tools to any MCP client.
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track.
@@ -25,6 +27,10 @@ The same note in the terminal.
 The tools of the MCP server, listed and called by an MCP client.
 
 ![An MCP client lists the five tools and calls explain_token](docs/screenshots/mcp.png)
+
+The track record page, in demo mode. It grades the recorded notes against the recorded candles.
+
+![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/web-grades.png)
 
 In the terminal and MCP pictures, the links are shortened to fit the picture. The real output has the full URL on each figure.
 
@@ -105,6 +111,7 @@ npm run movers -- watch [--once]                 # detect moves, write and post 
 npm run movers -- whoknew watch                  # print each news item that names a Solana token
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- notes                          # the stored notes, newest first
+npm run movers -- grade                          # grade the notes whose hour is over
 npm run movers -- post <note-id> --to telegram   # or discord
 npm run movers -- mcp                            # serve the tools over stdio
 ```
@@ -112,6 +119,8 @@ npm run movers -- mcp                            # serve the tools over stdio
 `explain` finds the coin through the CoinGecko search and the coin page. It builds the move from the largest current change of the token. It collects the evidence, writes the note, stores the note and prints it. A failure prints one line and no stack.
 
 `watch` checks for moves every `WATCH_INTERVAL_SEC` seconds. Use `--once` for one pass. For each new move it stores a note. It posts the note to each channel that is set up in `.env`. In demo mode, `watch` skips a detected move that has no recorded data.
+
+`grade` grades each stored note that has an expectation, no grade yet, and an hour that is over (`GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC`). It stores the grades in `MOVERS_DATA_DIR/grades`. `watch` runs the same step after every pass, and a failed grading never stops the watch. In demo mode, with no stored note, it grades the recorded notes.
 
 `post` sends a stored note to one channel. The channel must be set up in `.env`.
 
@@ -185,7 +194,7 @@ Then ask the client, for example: "Why did this token move?" Use a symbol from t
 
 ### Web view
 
-`apps/web` is a Next.js app. It lists the notes. It shows each note with every figure and every source as a link. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
+`apps/web` is a Next.js app. It lists the notes, and the page `/grades` shows the track record. It shows each note with every figure and every source as a link. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
 
 ```sh
 npm run build -w apps/web
@@ -216,6 +225,8 @@ The command reads the keys from `.env` and needs `ANGLER_API_KEY`. `LLM_API_KEY`
 4. It replaces the whole `fixtures` directory with the new set. If a step fails before the end, the old set stays.
 
 To add the silent move to the committed set and keep its other tokens, run `npm run record-fixtures -- --silent`. It copies the set, runs the detector on live data, and records the first move (largest first) that has a CoinGecko coin id and no Angler item in the silent window (`SILENT_NEWS_WINDOW_SEC`). The move is not picked by hand. It also records the trades above `PRENEWS_LARGE_TRADE_USD` of the main pool, and marks the token with `"silent": true` in `manifest.json`. A full run records the large trades for every token it records.
+
+To record the candles that grade the notes of the committed set, run `npm run record-fixtures -- --grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes were recorded. For each recorded note whose hour is over, it records the minute candles of the pool that the note read, around that hour. It stamps the token in `manifest.json` with `gradesRecordedAt`. It leaves a note whose hour is not over for a later run, and it does not read again a token that has its candles. No token is picked by hand.
 
 `RECORDER_*` in `.env.example` set the number of tokens and the pauses between requests. With `COINGECKO_API_KEY` set, every route comes from CoinGecko, and the top-holders route (paid plan) is recorded. Without a key the recorder uses the public CoinGecko API, which refuses the onchain routes; it then reads those routes from the public GeckoTerminal API, which serves the same data in the same shape, skips the top holders, and `manifest.json` says so in `onchainProvider`. The recorder keeps the call count small: one request per route, one at a time (Angler and CoinGecko share the pause), and a retry only after an HTTP 429 (`RECORDER_MAX_RETRIES`, one by default).
 
@@ -249,6 +260,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/networks/solana/tokens/{address}/pools` | The liquidity of the top pool, and `pool_created_at` of each pool (a new pool is a candidate cause of a silent move). It also picks the pool for the routes below. | A liquidity figure in the note. The "new pool" line of a silent move. |
 | `/onchain/networks/solana/tokens/{address}/top_holders` (`holders` from `COINGECKO_TOP_HOLDERS`) | Share of the supply that the top holders own. It needs a paid plan (Analyst or above). Without it, the note has no holder figure. | A holder figure in the note |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action: the high and the low over the window | Figures in the note |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5&before_timestamp=` | Self-grading: the candles around the hour after a note, from which the price at the note and the price one hour later are read. A gap in the candles is never filled. | The track record page, and the grade of a note |
 | `/onchain/networks/solana/pools/{pool}/trades` | The latest trades: how many are buys and how many are sells | Figures in the note |
 | `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades, which reach further back than the plain route: count, value, buy and sell split, and time range, for a silent move | The "large trades" line of a silent move |
 | `/coins/{id}` | Links and contract addresses. The categories of a held coin, to leave out stablecoins. | The link on a figure. The result of `follow`. |

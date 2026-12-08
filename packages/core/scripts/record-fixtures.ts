@@ -11,6 +11,7 @@ import {
   NothingRecordedError,
   onchainProvider,
   recordFixtures,
+  recordGrades,
   recordingTransport,
   recordSilentMove,
   restoreInterrupted,
@@ -34,6 +35,8 @@ async function discard(path: string): Promise<void> {
 
 /** `--silent` keeps the committed set and adds one silent move to it. */
 const SILENT_FLAG = '--silent';
+/** `--grades` keeps the committed set and adds the candles that grade its notes, once their hour is over. */
+const GRADES_FLAG = '--grades';
 
 /**
  * Records one fresh fixture set from the live APIs and replaces `packages/core/fixtures` with it.
@@ -44,8 +47,9 @@ const SILENT_FLAG = '--silent';
 async function main(): Promise<void> {
   const root = fixturesRoot(loadConfig({ ...process.env, DEMO_MODE: 'true' }));
   const silentOnly = process.argv.includes(SILENT_FLAG);
+  const gradesOnly = process.argv.includes(GRADES_FLAG);
   const staging = await createStaging(root);
-  if (silentOnly) await cp(root, staging, { recursive: true });
+  if (silentOnly || gradesOnly) await cp(root, staging, { recursive: true });
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
   const onSignal = (signal: NodeJS.Signals) => {
@@ -63,7 +67,7 @@ async function main(): Promise<void> {
       MOVERS_FIXTURES_DIR: staging,
       MOVERS_DATA_DIR: dataDir,
     });
-    if (!config.angler.apiKey) {
+    if (!config.angler.apiKey && !gradesOnly) {
       throw new Error('ANGLER_API_KEY is empty: the recorder picks tokens that have news');
     }
     console.log(
@@ -85,8 +89,9 @@ async function main(): Promise<void> {
     const now = new Date();
     if (silentOnly && !model)
       throw new Error('LLM is not configured: the silent move needs a note draft');
-    const manifest =
-      silentOnly && model
+    const manifest = gradesOnly
+      ? await recordGrades(config, live, { now, warn: console.log })
+      : silentOnly && model
         ? await recordSilentMove(config, live, { now, model, warn: console.log })
         : await recordFixtures(config, live, {
             now,

@@ -23,6 +23,7 @@ describe('parseCommand', () => {
     });
     expect(parseCommand(['follow', 'abc'])).toEqual({ name: 'follow', wallet: 'abc' });
     expect(parseCommand(['whoknew', 'watch'])).toEqual({ name: 'whoknew-watch' });
+    expect(parseCommand(['grade'])).toEqual({ name: 'grade' });
     expect(parseCommand([])).toEqual({ name: 'help' });
   });
 

@@ -97,7 +97,7 @@ describe('ohlcvItems', () => {
       data: { data: { attributes: { ohlcv_list: list } } },
       endpoint: '/onchain/networks/solana/pools/p/ohlcv/hour',
       pageUrl: 'https://www.geckoterminal.com/solana/pools/p',
-      fixture: 'ohlcv/p.hour.json',
+      fixture: 'ohlcv/p.hour.1.json',
     }) as OhlcvResponse;
   const hour = 3600;
 

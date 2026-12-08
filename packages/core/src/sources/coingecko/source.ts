@@ -25,6 +25,8 @@ export interface OhlcvOptions {
   timeframe: OhlcvTimeframe;
   aggregate: number;
   limit: number;
+  /** Seconds since the epoch: only candles that opened before this time. The newest candles when absent. */
+  beforeTimestamp?: number;
 }
 
 /** A response with what a note needs to cite it. */
@@ -200,15 +202,20 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         `${terminal}/tokens/${mint}`,
       );
     },
-    async ohlcv(rawPool, { timeframe: rawTimeframe, aggregate, limit }) {
+    async ohlcv(rawPool, { timeframe: rawTimeframe, aggregate, limit, beforeTimestamp }) {
       const pool = segment.pool(rawPool);
       const timeframe = ohlcvTimeframeSchema.parse(rawTimeframe);
       return load(
         {
           path: `${onchain}/pools/${pool}/ohlcv/${timeframe}`,
-          query: { aggregate, limit, currency: vsCurrency },
+          query: {
+            aggregate,
+            limit,
+            currency: vsCurrency,
+            ...(beforeTimestamp !== undefined && { before_timestamp: beforeTimestamp }),
+          },
           schema: ohlcvSchema,
-          fixture: `ohlcv/${pool}.${timeframe}.json`,
+          fixture: `ohlcv/${pool}.${timeframe}.${aggregate}.json`,
         },
         poolPage(pool),
       );

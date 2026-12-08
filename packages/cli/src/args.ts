@@ -9,6 +9,7 @@ export const USAGE = `Usage: movers <command>
 
   explain <symbol|mint>            explain the current move of a Solana token
   watch [--once]                   explain every new move, every WATCH_INTERVAL_SEC
+  grade                            grade the notes whose hour is over against the pool price
   whoknew watch                    print each news item that names a Solana token, as it arrives
   follow <wallet>                  also watch the Coingecko coins a Solana wallet holds
   notes                            list the stored notes
@@ -20,6 +21,7 @@ export type Command =
   | { name: 'explain'; query: string }
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
+  | { name: 'grade' }
   | { name: 'follow'; wallet: string }
   | { name: 'notes' }
   | { name: 'post'; noteId: string; to: ChannelName }
@@ -61,6 +63,7 @@ export function parseCommand(argv: string[]): Command {
       if (only(args, 'subcommand') !== 'watch') throw new UsageError('Use: whoknew watch.');
       return { name: 'whoknew-watch' };
     }
+    case 'grade':
     case 'notes':
     case 'mcp':
       return { name };

@@ -31,9 +31,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   </span>
                   Angler Movers
                 </Link>
-                <span className="ml-auto text-[12px] text-app-muted">
-                  Every figure links to its source
-                </span>
+                <nav className="ml-auto flex items-center gap-4 text-[12px] text-app-muted">
+                  <Link href="/grades" className="hover:text-app-ink">
+                    Track record
+                  </Link>
+                  <span className="hidden sm:inline">Every figure links to its source</span>
+                </nav>
               </div>
             </header>
             <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>

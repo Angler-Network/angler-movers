@@ -14,6 +14,7 @@ export const {
   PROVIDER_NAMES,
   checkGrounding,
   citedSources,
+  createGrader,
   createWalletPreview,
   createNoteStore,
   demoWallets,
@@ -31,5 +32,6 @@ export const {
   noteSchema,
   showsCoingecko,
   splitPlaceholders,
+  summarizeGrades,
   toPlainText,
 } = core;

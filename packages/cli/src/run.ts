@@ -1,7 +1,14 @@
-import { type Config, createPipeline, loadConfig, type Pipeline } from '@angler-movers/core';
+import {
+  type Config,
+  createGrader,
+  createPipeline,
+  loadConfig,
+  type Pipeline,
+} from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
+import { grade, gradingPass } from './commands/grade.ts';
 import { mcp } from './commands/mcp.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
@@ -26,6 +33,8 @@ function execute(
       return explain(config, pipeline, command.query, io.out);
     case 'follow':
       return follow(config, command.wallet, io.out);
+    case 'grade':
+      return grade(createGrader(config), { out: io.out, warn: io.err });
     case 'notes':
       return notes(pipeline, io.out);
     case 'post':
@@ -34,8 +43,15 @@ function execute(
       return whoknewWatch(config, { out: io.out, warn: io.err }, signal);
     case 'mcp':
       return mcp(config, pipeline, io.err, signal);
-    case 'watch':
-      return watch(config, pipeline, { out: io.out, warn: io.err }, { once: command.once, signal });
+    case 'watch': {
+      const log = { out: io.out, warn: io.err };
+      const grader = createGrader(config);
+      return watch(config, pipeline, log, {
+        once: command.once,
+        signal,
+        grade: () => gradingPass(grader, log),
+      });
+    }
   }
 }
 

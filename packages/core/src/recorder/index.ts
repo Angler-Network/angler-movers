@@ -1,3 +1,4 @@
+export { recordGrades } from './grades.ts';
 export { createPacer, type Pacer } from './pace.ts';
 export { NothingRecordedError, recordFixtures } from './run.ts';
 export { recordSilentMove } from './silent.ts';

@@ -8,6 +8,7 @@ import {
   reconnectRangeHolds,
   seenOutlivesPoll,
 } from './arrival/env.ts';
+import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
@@ -116,6 +117,7 @@ const envSchema = z
     ...recorderEnvShape,
     ...prenewsEnvShape,
     ...silentEnvShape,
+    ...gradeEnvShape,
   })
   .refine(seenOutlivesPoll, {
     path: ['WHOKNEW_SEEN_TTL_HOURS'],
@@ -128,6 +130,10 @@ const envSchema = z
   .refine(spanHoldsBaseline, {
     path: ['PRENEWS_BUFFER_SPAN_SEC'],
     message: 'must hold the window and the baseline before it',
+  })
+  .refine(flatBelowLarge, {
+    path: ['GRADE_LARGE_PCT'],
+    message: 'must be above GRADE_FLAT_PCT',
   });
 export type Config = ReturnType<typeof buildConfig>;
 
@@ -211,6 +217,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
+    grade: buildGradeConfig(env),
     recorder: buildRecorderConfig(env),
   } as const;
 }
