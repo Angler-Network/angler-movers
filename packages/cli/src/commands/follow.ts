@@ -4,6 +4,7 @@ import {
   demoWallets,
   FixtureError,
   followWallet,
+  nothingToFollowLine,
   plural,
 } from '@angler-movers/core';
 import type { Out } from '../log.ts';
@@ -22,10 +23,10 @@ export async function follow(config: Config, address: string, out: Out): Promise
     if (config.demoMode && error instanceof FixtureError) throw new Error(await demoHint(config));
     throw error;
   }
-  const { followed, uncovered, skipped, rateLimited, unreadable } = result;
+  const { held, followed, uncovered, skipped, rateLimited, unreadable } = result;
   out(
     followed.length === 0
-      ? 'No CoinGecko coin found in this wallet. Nothing to follow.'
+      ? nothingToFollowLine(held)
       : `Following ${followed.length} ${plural(followed.length, 'token')} of this wallet:`,
   );
   for (const token of followed) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);

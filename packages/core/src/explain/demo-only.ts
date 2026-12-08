@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import { FixtureMissingError, fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
+import { DemoFixtureError } from '../note/index.ts';
 
 export class DemoNotRecordedError extends Error {
   override name = 'DemoNotRecordedError';
@@ -13,7 +14,8 @@ export async function recordedSymbols(config: Config): Promise<string[]> {
 
 /**
  * In demo mode a token that was not recorded has no fixture, and the missing file is an internal
- * detail: say which tokens were recorded instead.
+ * detail: say which tokens were recorded instead. The token of the Who knew event has market
+ * fixtures but no recorded move: the same sentence, with the command that does work for it.
  */
 export async function demoOnly<T>(
   config: Config,
@@ -23,15 +25,21 @@ export async function demoOnly<T>(
   try {
     return await run();
   } catch (error) {
-    if (!config.demoMode || !(error instanceof FixtureMissingError)) throw error;
-    const { tokens } = await readManifest(fixturesRoot(config));
+    const unrecorded = error instanceof FixtureMissingError || error instanceof DemoFixtureError;
+    if (!config.demoMode || !unrecorded) throw error;
+    const { tokens, whoknew } = await readManifest(fixturesRoot(config));
     // A recorded token with a file missing is a broken recording, not an unrecorded token: say so.
     const wanted = query.toLowerCase();
     if (tokens.some(({ symbol, mint }) => mint === query || symbol.toLowerCase() === wanted)) {
       throw error;
     }
+    const only = `Demo mode has recorded data for ${tokens.map((token) => token.symbol).join(', ')} only.`;
+    const event =
+      whoknew && (whoknew.mint === query || whoknew.symbol.toLowerCase() === wanted)
+        ? ` ${whoknew.symbol} is the Who knew demo event, not a recorded move: movers whoknew ${whoknew.newsId}.`
+        : '';
     throw new DemoNotRecordedError(
-      `Demo mode has recorded data for ${tokens.map((token) => token.symbol).join(', ')} only. Set DEMO_MODE=false and add your keys to explain other tokens.`,
+      `${only}${event} Set DEMO_MODE=false and add your keys to explain other tokens.`,
     );
   }
 }

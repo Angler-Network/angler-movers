@@ -49,6 +49,7 @@ export const {
   noteFixtureSchema,
   NOTE_FORMAT,
   noteSchema,
+  nothingToFollowLine,
   olderLine,
   plural,
   priceAfterUpdated,

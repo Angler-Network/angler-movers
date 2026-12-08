@@ -8,6 +8,7 @@ import {
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
+import { rangeIssues } from './range-check.ts';
 
 type Where = GroundingIssue['where'];
 type Text = { where: Where; text: string };
@@ -187,7 +188,7 @@ const MOVING_VERBS =
   'rose|fell|dropped|climbed|jumped|surged|slid|declined|gained|lost|increased|decreased';
 /** "The change fell": a change is not a thing that rises or falls, the token or its price does. */
 const CHANGE_AS_SUBJECT = new RegExp(
-  `\\b(?:change|move|movement)(?:\\s+of\\s+(?:the\\s+)?(?:top\\s+)?pool)?\\s+(?:${MOVING_VERBS})\\b`,
+  `\\b(?:change|move|movement)(?:\\s+(?:of|in)\\s+(?:the\\s+)?(?:top\\s+)?(?:pool|\\{e\\d+\\}))*\\s+(?:${MOVING_VERBS})\\b`,
   'i',
 );
 
@@ -208,8 +209,9 @@ function subjectIssues(texts: readonly Text[]): GroundingIssue[] {
 
 /**
  * Rejects a draft whose words disagree with its figures in a way the grounding check cannot see: a
- * change with no window, trade counts with no time range, "fell" next to a positive change, and a
- * "from X to Y" pair of prices that the percent does not connect.
+ * change with no window, trade counts with no time range, "fell" next to a positive change, a
+ * "from X to Y" pair of prices that the percent does not connect, and a low-high range that is
+ * narrower than the change stated beside it.
  */
 export function checkConsistency(
   draft: NoteDraft,
@@ -223,5 +225,6 @@ export function checkConsistency(
     ...directionIssues(texts, evidence),
     ...subjectIssues(texts),
     ...pairIssues(texts, evidence),
+    ...rangeIssues(texts, evidence),
   ];
 }

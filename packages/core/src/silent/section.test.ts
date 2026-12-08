@@ -49,7 +49,9 @@ describe('silentSection causes', () => {
     const bare = textOf({ pool: false, large: false, liquidity: false }).join('\n');
     expect(bare).not.toMatch(/new pool|Trades above|largest holders|reserve/);
     const full = textOf({ holderShare: 70 }).join('\n');
-    expect(full).toMatch(/new pool of this token was created at 04:00 UTC, 8 Dec 2026/);
+    expect(full).toMatch(
+      /new pool of this token, which holds \$42\.4K in reserve now, was created at 04:00 UTC, 8 Dec 2026/,
+    );
     expect(full).toMatch(
       /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,
     );

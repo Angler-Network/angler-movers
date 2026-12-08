@@ -5,6 +5,7 @@ import {
   TRADES_RANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
+import { moveHeadline } from './headline.ts';
 import type { NoteModel } from './provider.ts';
 
 const labelled = (evidence: readonly Evidence[], label: string) =>
@@ -23,7 +24,7 @@ export function groundedDraft(move: Move, evidence: readonly Evidence[]): NoteDr
   const over = window ? ` over the last {${window.id}}` : '';
   const inPool = pool ? ` in {${pool.id}}` : '';
   return {
-    headline: `${move.token.symbol} moved${over}`,
+    headline: moveHeadline(evidence) ?? `${move.token.symbol} moved${over}`,
     sentences: [
       {
         text: `The change${over}${inPool} was {${id}}.`,

@@ -9,6 +9,7 @@ import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
 import { checkFigureKinds } from './figure-kind.ts';
 import { checkGrounding, type GroundingIssue } from './grounding.ts';
+import { moveHeadline } from './headline.ts';
 import type { Feedback } from './prompt.ts';
 import { createNoteModel, type NoteModel } from './provider.ts';
 import { assertGrounded } from './sections.ts';
@@ -24,13 +25,11 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
     const problem = `the output does not match the note shape: ${z.prettifyError(parsed.error)}`;
     return { ok: false, issues: [{ where: 'output', problem }] };
   }
-  const grounding = checkGrounding(parsed.data, evidence);
+  const draft = { ...parsed.data, headline: moveHeadline(evidence) ?? parsed.data.headline };
+  const grounding = checkGrounding(draft, evidence);
   if (!grounding.ok) return grounding;
-  const issues = [
-    ...checkFigureKinds(parsed.data, evidence),
-    ...checkConsistency(parsed.data, evidence),
-  ];
-  return issues.length === 0 ? { ok: true, draft: parsed.data } : { ok: false, issues };
+  const issues = [...checkFigureKinds(draft, evidence), ...checkConsistency(draft, evidence)];
+  return issues.length === 0 ? { ok: true, draft } : { ok: false, issues };
 }
 
 /** Returns a grounded draft, or null when the model fails the check on every attempt. */

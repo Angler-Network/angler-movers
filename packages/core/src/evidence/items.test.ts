@@ -192,23 +192,35 @@ describe('ohlcvItems', () => {
       fixture: 'ohlcv/p.hour.1.json',
     }) as OhlcvResponse;
   const hour = 3600;
+  const values = (items: ReturnType<typeof ohlcvItems>) => items.map((item) => item.value);
 
-  it('takes high and low from the candles inside the window only', () => {
+  it('keeps the candle that holds the start of the window, and no older one', () => {
     const list = [
       candle(0, 1000, 0.001),
-      ...[1, 2, 3, 4, 5, 6].map((i) => candle(i * hour, 10 + i, 5 + i)),
+      ...[1, 2, 3, 4, 5, 6, 7].map((i) => candle(i * hour, 10 + i, 5 + i)),
     ];
-    expect(ohlcvItems(response(list), '6h', AT).map((item) => item.value)).toEqual([16, 6]);
+    expect(values(ohlcvItems(response(list), '6h', AT)).slice(0, 2)).toEqual([17, 6]);
   });
 
   it('does not reach back past the window when empty hours have no candle', () => {
     const list = [candle(100 * hour, 50, 40), candle(98 * hour, 900, 1)];
-    expect(ohlcvItems(response(list), '6h', AT).map((item) => item.value)).toEqual([900, 1]);
-    expect(
-      ohlcvItems(response([candle(100 * hour, 50, 40), candle(80 * hour, 900, 1)]), '6h', AT).map(
-        (item) => item.value,
-      ),
-    ).toEqual([50, 40]);
+    expect(values(ohlcvItems(response(list), '6h', AT)).slice(0, 2)).toEqual([900, 1]);
+    const older = response([candle(100 * hour, 50, 40), candle(80 * hour, 900, 1)]);
+    expect(values(ohlcvItems(older, '6h', AT)).slice(0, 2)).toEqual([50, 40]);
+  });
+
+  it('states the range of its candles: first start to the end of the newest, or the fetch time', () => {
+    const start = Date.parse('2026-12-08T10:00:00Z') / 1000;
+    const list = [candle(start, 5, 4), candle(start + 300, 6, 3)];
+    const range = (at: string) => ohlcvItems(response(list), '1h', at)[2];
+    expect(range('2026-12-08T10:09:00.000Z')?.value).toBe(
+      '2026-12-08T10:00:00.000Z to 2026-12-08T10:09:00.000Z',
+    );
+    expect(range('2026-12-08T10:20:00.000Z')).toMatchObject({
+      kind: 'window',
+      unit: 'period',
+      value: '2026-12-08T10:00:00.000Z to 2026-12-08T10:10:00.000Z',
+    });
   });
 });
 

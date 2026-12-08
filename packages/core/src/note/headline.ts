@@ -1,0 +1,23 @@
+import {
+  PRICE_CHANGE_LABEL,
+  PRICE_WINDOW_LABEL,
+  TOKEN_LABEL,
+} from '../evidence/coingecko-items.ts';
+import type { Evidence } from '../model.ts';
+
+/**
+ * The headline of a move note: the token, its signed change and the window, for every move and every
+ * silent move, so a list of notes reads in one style. A symbol with a digit ("401k") is a stored
+ * item like any figure, because a numeral may not appear in the text itself. Undefined when the
+ * evidence lacks one of the three: the model's own headline stands.
+ */
+export function moveHeadline(evidence: readonly Evidence[]): string | undefined {
+  const find = (kind: Evidence['kind'], label: string) =>
+    evidence.find((item) => item.kind === kind && item.label === label);
+  const token = find('token', TOKEN_LABEL);
+  const change = find('price_change', PRICE_CHANGE_LABEL);
+  const window = find('window', PRICE_WINDOW_LABEL);
+  return token && change && window
+    ? `{${token.id}}: {${change.id}} over the last {${window.id}}`
+    : undefined;
+}

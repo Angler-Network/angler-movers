@@ -2,6 +2,7 @@ import type { NewsEvent } from '../arrival/event.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
+import { candleSeconds } from '../evidence/window.ts';
 import {
   type BufferState,
   type FlowEvidenceContext,
@@ -12,7 +13,7 @@ import {
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
-import { type After, afterItems, candleSeconds } from './after.ts';
+import { type After, afterItems } from './after.ts';
 import { resolveReceivers } from './receivers.ts';
 import { type Chosen, chooseFlow } from './sentences.ts';
 

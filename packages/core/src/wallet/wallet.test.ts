@@ -9,7 +9,7 @@ import { readManifest } from '../manifest.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
-import { followWallet, InvalidWalletError, previewWallet } from './follow.ts';
+import { followWallet, InvalidWalletError, nothingToFollowLine, previewWallet } from './follow.ts';
 import { createWalletPreview } from './preview.ts';
 import { createWalletReader, demoWallets } from './reader.ts';
 import { resolveMints } from './resolve.ts';
@@ -84,7 +84,7 @@ describe('recordWalletAccounts', () => {
   });
 });
 
-const STABLE = 'Stablecoins';
+const STABLE = 'stablecoin';
 type Page = { id: string | null; symbol: string; categories?: string[] };
 
 function sourceOf(pages: Record<string, Page | Error>, coinErrors: Record<string, Error> = {}) {
@@ -125,14 +125,19 @@ describe('resolveMints', () => {
     expect(result.uncovered).toEqual([MINT_B]);
   });
 
-  it('decides the stablecoin rule on the coin page, so a small stablecoin is left out too', async () => {
+  it('leaves out a stablecoin by any of its categories, so a bridged or small one goes too', async () => {
     const source = sourceOf({
       [MINT_D]: { id: 'usd-coin', symbol: 'USD', categories: ['Stablecoins', 'USD Stablecoin'] },
-      [MINT_B]: { id: 'tiny-dollar', symbol: 'TUSD', categories: ['Solana Ecosystem', STABLE] },
+      [MINT_B]: {
+        id: 'tether-wormhole',
+        symbol: 'USDT',
+        categories: ['Solana Ecosystem', 'Bridged USDT', 'Bridged Stablecoin'],
+      },
+      [MINT_C]: { id: 'issuer', symbol: 'ISS', categories: ['Stablecoin Issuer'] },
       [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
     });
-    const result = await resolveMints(source, STABLE, [MINT_D, MINT_B, MINT_A], 2);
-    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['coin-a']);
+    const result = await resolveMints(source, STABLE, [MINT_D, MINT_B, MINT_C, MINT_A], 2);
+    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['issuer', 'coin-a']);
     expect(result.uncovered).toEqual([]);
   });
 
@@ -200,6 +205,20 @@ describe('followWallet', () => {
     for (const mint of [...followed, ...result.uncovered]) expect(held.has(mint)).toBe(true);
     expect(result.followed.length + result.uncovered.length).toBe(held.size);
     expect(followedMints(await readFollowStore(storePath())).sort()).toEqual(followed.sort());
+  });
+
+  it('tells a wallet that holds nothing from a wallet that holds no coin to follow', async () => {
+    const reader = (amount: string): WalletReader => ({
+      tokenAccounts: async () => ({
+        fetchedAt: NOW.toISOString(),
+        accounts: [{ mint: MINT_A, amount, decimals: 6 }],
+      }),
+    });
+    const coingecko = sourceOf({ [MINT_A]: { id: null, symbol: 'AAA' } });
+    const empty = await previewWallet(config(), WALLET, { coingecko, reader: reader('0') });
+    const unknown = await previewWallet(config(), WALLET, { coingecko, reader: reader('5') });
+    expect(nothingToFollowLine(empty.held)).toBe('This wallet holds no tokens. Nothing to follow.');
+    expect(nothingToFollowLine(unknown.held)).toContain('among the 1 token this wallet holds');
   });
 
   it('refuses an address that is not base58 and writes nothing', async () => {

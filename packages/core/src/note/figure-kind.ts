@@ -37,6 +37,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   holder_concentration: [],
   window: [],
   pool: [],
+  token: [],
 };
 
 /** Words before a figure that can describe it: from the last pause, at most this many. */

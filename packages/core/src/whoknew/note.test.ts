@@ -390,8 +390,8 @@ describe('Who knew note', () => {
       'a busy pool: a full page of recent trades holds none of the window, in one line',
       empty,
       { trades: recent, large: recent },
-      ['The data holds no trade of the pool', 'These trades do not cover the whole window.'],
-      ['The trade data covers the whole window', 'the data holds'],
+      ['starts at', 'trades before it were not read', 'shows no figure for it'],
+      ['holds no trade', 'The trade data covers the whole window', 'the data holds'],
     ],
   ];
   it.each(coverage)('states what the data covers: %s', async (_name, buffer, data, yes, no) => {
@@ -505,6 +505,24 @@ describe('Who knew note', () => {
     expect(checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? [])).toEqual({
       ok: true,
     });
+  });
+
+  it('reads every trade the route returned at arrival, even ones older than the buffer span', async () => {
+    // The JUP shape: a full page reaching back far beyond the span, the window long before "now".
+    const inWindow = Array.from({ length: 35 }, (_, i) => trade(20 + i * 15, { usd: 300 }));
+    const before = Array.from({ length: 5 }, (_, i) => trade(1100 + i, { usd: 50 }));
+    const after = Array.from({ length: 260 }, (_, i) => trade(-60 - i * 60, { usd: 20 }));
+    const n = await note(
+      liveConfig,
+      empty,
+      { trades: [...inWindow, ...before, ...after] },
+      event,
+      undefined,
+      creditsSigner,
+      T + 5 * 3600 * SEC,
+    );
+    expect(text(n)).toContain('the data holds 35 buy trades');
+    expect(text(n)).not.toContain('The data holds no trade');
   });
 
   it('uses the singular for a count of one', async () => {

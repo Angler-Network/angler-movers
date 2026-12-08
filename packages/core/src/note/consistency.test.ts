@@ -87,6 +87,14 @@ describe('checkConsistency', () => {
       problem: 'the change does not rise or fall, the token or its price does',
     },
     {
+      name: 'a price change of the top pool that rises',
+      note: draft(GOOD_HEADLINE, [
+        'The price change of the top pool in {e3} fell {e1} over the last {e2}.',
+        ['e1', 'e2', 'e3'],
+      ]),
+      problem: 'the change does not rise or fall, the token or its price does',
+    },
+    {
       name: 'a headline with no window',
       note: draft('It fell', ['The price fell {e1} over the last {e2}.', ['e1', 'e2']]),
       problem: 'does not name the window of the price change',
