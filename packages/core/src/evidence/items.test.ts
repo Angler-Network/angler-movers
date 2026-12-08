@@ -220,6 +220,20 @@ describe('ohlcvItems', () => {
     expect(values(ohlcvItems(older, '6h', AT)).slice(0, 2)).toEqual([50, 40]);
   });
 
+  it('leaves out the launch candle of a pool younger than the window (issue 173)', () => {
+    const start = Date.parse('2026-12-08T01:00:00Z') / 1000;
+    const launch = candle(start, 0.27, 0.00002455);
+    const list = [launch, candle(start + hour, 0.275, 0.273), candle(start + 2 * hour, 0.3, 0.27)];
+    const created = '2026-12-08T01:08:29Z';
+    const at = '2026-12-08T03:30:00.000Z';
+    const [high, low, range] = ohlcvItems(response(list), '24h', at, created);
+    expect([high?.value, low?.value]).toEqual([0.3, 0.27]);
+    expect(range?.value).toBe('2026-12-08T02:00:00.000Z to 2026-12-08T03:30:00.000Z');
+    expect(values(ohlcvItems(response([launch]), '24h', at, created)).slice(0, 2)).toEqual([
+      0.27, 0.00002455,
+    ]);
+  });
+
   it('states the range of its candles: first start to the end of the newest, or the fetch time', () => {
     const start = Date.parse('2026-12-08T10:00:00Z') / 1000;
     const list = [candle(start, 5, 4), candle(start + 300, 6, 3)];

@@ -59,6 +59,18 @@ describe('explain in demo mode', () => {
     expect(await pipeline.store.list()).toHaveLength(2);
   });
 
+  it('names the recorded window and stores nothing for a window that was not recorded', async () => {
+    const pipeline = await demoPipeline();
+    const first = await pipeline.explain(recorded.mint);
+    const { window } = first.move;
+    const other = (['1h', '6h', '24h'] as const).find((name) => name !== window);
+    const error = await pipeline.explain(recorded.mint, other).catch((e) => e);
+    expect(error).toBeInstanceOf(DemoNotRecordedError);
+    expect(error.message).toContain(`the ${window} window of ${recorded.symbol} only`);
+    expect((await pipeline.explain(recorded.mint, window)).id).toBe(first.id);
+    expect(await pipeline.store.list()).toHaveLength(1);
+  });
+
   it('says so when demo mode has no data for the symbol', async () => {
     const pipeline = await demoPipeline();
     const error = await pipeline.explain('NOPE').catch((e) => e);

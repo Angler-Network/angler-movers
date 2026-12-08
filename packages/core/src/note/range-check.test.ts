@@ -3,6 +3,7 @@ import {
   CANDLES_RANGE_LABEL,
   HIGH_LABEL,
   LOW_LABEL,
+  POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
@@ -74,6 +75,27 @@ describe('rangeIssues', () => {
       evidence: etchy(0.0030836, 0.0048108),
       text: texts('ETCHY fell {e1}.', 'The high was {e2}.'),
       problems: [/without the time range of its candles/],
+    },
+    {
+      name: 'a range of a pool younger than the window without its creation time is rejected',
+      evidence: [
+        ...etchy(0.0030836, 0.0048108),
+        item('e5', 'pool', POOL_CREATED_LABEL, '2026-12-08T01:08:29Z', 'time'),
+      ],
+      text: texts('ETCHY fell {e1}.', 'Over {e4}, the low was {e3} and the high was {e2}.'),
+      problems: [/without saying when the pool was created/],
+    },
+    {
+      name: 'the same range with the creation time is accepted',
+      evidence: [
+        ...etchy(0.0030836, 0.0048108),
+        item('e5', 'pool', POOL_CREATED_LABEL, '2026-12-08T01:08:29Z', 'time'),
+      ],
+      text: texts(
+        'ETCHY fell {e1}.',
+        'The pool was created at {e5}; over {e4} after that, the low was {e3} and the high was {e2}.',
+      ),
+      problems: [],
     },
   ];
 

@@ -1,7 +1,8 @@
 import type { Config } from '../config.ts';
 import { FixtureMissingError, fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
-import { DemoFixtureError } from '../note/index.ts';
+import type { Move } from '../model.ts';
+import { DemoFixtureError, loadDemoFixture } from '../note/index.ts';
 
 export class DemoNotRecordedError extends Error {
   override name = 'DemoNotRecordedError';
@@ -42,4 +43,16 @@ export async function demoOnly<T>(
       `${only}${event} Set DEMO_MODE=false and add your keys to explain other tokens.`,
     );
   }
+}
+
+/**
+ * A recording holds one window of a token. A note for another window would be the recorded note
+ * again under a new id, so demo mode says which window it has and writes nothing.
+ */
+export async function recordedWindowOnly(config: Config, move: Move): Promise<void> {
+  const recorded = (await loadDemoFixture(config, move)).move.window;
+  if (recorded === move.window) return;
+  throw new DemoNotRecordedError(
+    `Demo mode has recorded data for the ${recorded} window of ${move.token.symbol} only. Set DEMO_MODE=false and add your keys to explain other windows.`,
+  );
 }

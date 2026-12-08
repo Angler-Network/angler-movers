@@ -1,4 +1,4 @@
-import { HttpError, type Service, UnreachableError } from './http.ts';
+import { HttpError, NotJsonError, type Service, UnreachableError } from './http.ts';
 
 const LATER = 'Run again later.';
 
@@ -65,6 +65,9 @@ export function failureLine(
   { fix = true }: { fix?: boolean } = {},
 ): string | undefined {
   if (error instanceof HttpError) return statusLine(error, fix);
+  if (error instanceof NotJsonError) {
+    return `${SERVICES[error.service].name} answered with a page that is not data (maintenance?).${fix ? ` ${LATER}` : ''}`;
+  }
   if (error instanceof UnreachableError) {
     const { name, reach, slow } = SERVICES[error.service];
     if (error.timedOut) return `${name} did not answer in time.${fix ? ` ${slow}` : ''}`;
