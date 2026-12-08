@@ -40,7 +40,7 @@ export async function runPreview(config: Config, address: string): Promise<Previ
     const result = await preview(address);
     const tokens = result.followed.map(({ symbol, name }) => ({ symbol, name }));
     const uncovered = result.uncovered.length;
-    const notLooked = result.skipped + result.rateLimited;
+    const notLooked = result.skipped + result.rateLimited + result.unreadable;
     return {
       status: 'done',
       tokens,
@@ -56,7 +56,7 @@ export async function runPreview(config: Config, address: string): Promise<Previ
           : undefined,
       notLookedText:
         notLooked > 0
-          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (limit or rate limit).`
+          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (limit, rate limit or an unreadable answer).`
           : undefined,
     };
   } catch (error) {

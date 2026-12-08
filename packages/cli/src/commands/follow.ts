@@ -22,7 +22,7 @@ export async function follow(config: Config, address: string, out: Out): Promise
     if (config.demoMode && error instanceof FixtureError) throw new Error(await demoHint(config));
     throw error;
   }
-  const { followed, uncovered, skipped, rateLimited } = result;
+  const { followed, uncovered, skipped, rateLimited, unreadable } = result;
   out(
     followed.length === 0
       ? 'No Coingecko coin found in this wallet. Nothing to follow.'
@@ -36,6 +36,11 @@ export async function follow(config: Config, address: string, out: Out): Promise
   if (rateLimited > 0) {
     out(
       `Not looked up: ${rateLimited} held mints, because Coingecko limited the calls (rate limited). Run again later.`,
+    );
+  }
+  if (unreadable > 0) {
+    out(
+      `Not looked up: ${unreadable} held mints, because CoinGecko sent an answer the agent could not read.`,
     );
   }
   out('Stablecoins and empty accounts are left out.');
