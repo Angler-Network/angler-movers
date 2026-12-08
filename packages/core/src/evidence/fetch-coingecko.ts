@@ -50,7 +50,7 @@ async function fromTopPool(
 ): Promise<PoolPart> {
   const { mint } = move.token;
   const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
-  const pool = pools && topPool(pools.data.data, mint);
+  const pool = pools && topPool(pools.data.data, mint, move.window);
   if (!pools || !pool) return { drafts: [], pools };
   const address = pool.attributes.address;
   const [ohlcv, trades] = await Promise.all([

@@ -50,6 +50,7 @@ export const evidenceSchema = z.object({
     'large_trades',
     'holder_concentration',
     'window',
+    'pool',
   ]),
   label: z.string(),
   value: z.union([z.number(), z.string()]),

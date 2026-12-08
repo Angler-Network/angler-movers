@@ -19,6 +19,8 @@ const PCT_DECIMALS = 4;
 export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
 export const PRICE_CHANGE_LABEL = 'Price change of the top pool over the window';
 export const PRICE_WINDOW_LABEL = 'Window of the price change';
+export const POOL_CHOICE_LABEL = 'Top pool';
+export const POOL_VOLUME_LABEL = 'Trading volume of the top pool over the window';
 export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
 export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
 export const TRADES_COUNT_LABEL = 'Number of latest trades';
@@ -51,15 +53,37 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
  * quote token reports the price, trades and candles of the other token. The id of a base token is
  * `<network>_<mint>`.
  */
-export function topPools(pools: readonly Pool[], mint: string, limit: number): Pool[] {
+export function poolsByLiquidity(pools: readonly Pool[], mint: string): Pool[] {
   return pools
     .filter((pool) => pool.relationships.base_token.data.id.endsWith(`_${mint}`))
-    .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd)
-    .slice(0, limit);
+    .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd);
 }
 
-export function topPool(pools: readonly Pool[], mint: string): Pool | undefined {
-  return topPools(pools, mint, 1)[0];
+/** A pool with reserve and no trade has a price that does not move: its change says nothing about the token. */
+export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
+  pool.attributes.volume_usd[WINDOWS[window].poolKey] > 0;
+
+/**
+ * The most liquid pools that traded in the window. When no pool traded, the most liquid pools, as
+ * there is nothing better to read.
+ */
+export function topPools(
+  pools: readonly Pool[],
+  mint: string,
+  limit: number,
+  window: MoveWindow = '24h',
+): Pool[] {
+  const own = poolsByLiquidity(pools, mint);
+  const traded = own.filter((pool) => tradedIn(pool, window));
+  return (traded.length > 0 ? traded : own).slice(0, limit);
+}
+
+export function topPool(
+  pools: readonly Pool[],
+  mint: string,
+  window?: MoveWindow,
+): Pool | undefined {
+  return topPools(pools, mint, 1, window)[0];
 }
 
 /** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */
@@ -70,8 +94,11 @@ export function poolItems(
   window: MoveWindow,
   at: string,
 ): EvidenceDraft[] {
-  const { price_change_percentage, reserve_in_usd } = pool.attributes;
+  const { price_change_percentage, reserve_in_usd, volume_usd, name } = pool.attributes;
   const source = sourceOf(response, at, poolPage);
+  const choice = tradedIn(pool, window)
+    ? `${name}, the most liquid pool that traded`
+    : `${name}, the most liquid pool (no pool of the token traded in the window)`;
   const change = entry(
     'price_change',
     PRICE_CHANGE_LABEL,
@@ -85,6 +112,8 @@ export function poolItems(
       ? entry('window', PRICE_WINDOW_LABEL, WINDOWS[window].text, 'text', source)
       : []),
     ...entry('liquidity', LIQUIDITY_LABEL, reserve_in_usd, 'usd', source),
+    ...entry('volume', POOL_VOLUME_LABEL, volume_usd[WINDOWS[window].poolKey], 'usd', source),
+    ...entry('pool', POOL_CHOICE_LABEL, choice, 'text', source),
   ];
 }
 
