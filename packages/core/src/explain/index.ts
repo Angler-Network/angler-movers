@@ -1,6 +1,7 @@
 export { DemoNotRecordedError, recordedSymbols } from './demo-only.ts';
 export {
   createPipeline,
+  MoveSkippedError,
   NoGroundedNoteError,
   type Pipeline,
   type PipelineDeps,

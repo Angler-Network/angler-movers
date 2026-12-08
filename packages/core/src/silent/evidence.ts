@@ -34,6 +34,14 @@ export function newsCheckItems(
   ];
 }
 
+/**
+ * The Angler feed could not be read (a failed call, or no key): the one fact the note may state
+ * about the news. It links the public feed, like the check does.
+ */
+export function feedUnreadItems(pageUrl: string, at: string): EvidenceDraft[] {
+  return entry('news_check', LABELS.feedRead, 'no', 'text', anglerSource(pageUrl, at));
+}
+
 export function newPoolItems(
   createdAt: string,
   response: PoolsResponse,

@@ -1,6 +1,6 @@
 import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteSection } from '../model.ts';
-import { hasSilentSection } from './hint.ts';
+import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
 
 type Sentence = NoteSection['sentences'][number];
@@ -87,4 +87,24 @@ export function silentSection(
     ),
   ];
   return { title: SECTION_TITLE, sentences: [...opening, ...causes] };
+}
+
+export const UNREAD_TITLE = 'News not checked';
+
+/**
+ * What the note says when the Angler feed could not be read: the news is not checked, which is not
+ * the same as "no news". The wording is fixed so a model cannot turn the gap into a finding.
+ */
+export function unreadSection(evidence: readonly Evidence[]): NoteSection | undefined {
+  const item = evidence.find((e) => e.kind === 'news_check' && e.label === LABELS.feedRead);
+  if (!item || !feedUnread(evidence)) return undefined;
+  return {
+    title: UNREAD_TITLE,
+    sentences: [
+      {
+        text: 'The Angler feed could not be read, so the news for this token is not checked. This note makes no claim about the news.',
+        evidence: [item.id],
+      },
+    ],
+  };
 }

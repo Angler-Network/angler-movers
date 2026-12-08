@@ -1,6 +1,6 @@
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
-import { collectSilent, type SilentSettings } from '../silent/index.ts';
+import { collectSilent, feedUnreadItems, type SilentSettings } from '../silent/index.ts';
 import { type NewsFeed, NewsNotReadError, type NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
@@ -31,12 +31,18 @@ async function collectChain(move: Move, source: ChainSource, ctx: Context) {
   return facts ? chainItems(facts) : [];
 }
 
-type NewsPart = { drafts: EvidenceDraft[]; feed: NewsFeed | undefined };
+type NewsPart = {
+  drafts: EvidenceDraft[];
+  feed: NewsFeed | undefined;
+  /** The feed was asked for with the silent check on and gave nothing: a failed call or no key. */
+  unread: boolean;
+};
 
 /**
  * One read of the Angler feed. With the silent check on it covers the longer of the move window and
  * the silent window, and the news items are cut back to the move window. A feed that cannot be read
- * for lack of a key gives no news and no warning, as before.
+ * for lack of a key gives no news and no warning; with a failed call, the log names the setting. Either
+ * way the note says the news is not checked.
  */
 async function collectNews(
   move: Move,
@@ -51,7 +57,11 @@ async function collectNews(
     const news = await attempt('angler', 'news', ctx, () =>
       source.newsForCoin(move.token.symbol, moveFrom, to),
     );
-    return { drafts: news ? newsItems(news, ctx.at, limits) : [], feed: undefined };
+    return {
+      drafts: news ? newsItems(news, ctx.at, limits) : [],
+      feed: undefined,
+      unread: false,
+    };
   }
   const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
   const feed = await attempt('angler', 'news', ctx, () =>
@@ -61,7 +71,11 @@ async function collectNews(
     }),
   );
   const inWindow = feed?.items.filter((item) => Date.parse(item.publishedAt) >= moveFrom.getTime());
-  return { drafts: inWindow ? newsItems(inWindow, ctx.at, limits) : [], feed };
+  return {
+    drafts: inWindow ? newsItems(inWindow, ctx.at, limits) : [],
+    feed,
+    unread: feed === undefined,
+  };
 }
 
 /**
@@ -92,5 +106,9 @@ export async function collectEvidence(
         ctx,
       })
     : [];
-  return numberEvidence([...coingecko.drafts, ...chain, ...news.drafts, ...silentItems], warn);
+  const unread = silent && news.unread ? feedUnreadItems(silent.news.newsPageUrl, ctx.at) : [];
+  return numberEvidence(
+    [...coingecko.drafts, ...chain, ...news.drafts, ...silentItems, ...unread],
+    warn,
+  );
 }

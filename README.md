@@ -128,7 +128,7 @@ Limits: the trades in a move note are the latest trades that the route returns (
 
 ### Silent movers
 
-Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. The count comes from an Angler API request that needs a key, so the source links the public Angler news feed (`ANGLER_NEWS_PAGE_URL`; no page of one coin exists) and keeps the request, without the key, as its endpoint. If the Angler feed cannot be read, the move is not called silent.
+Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. The count comes from an Angler API request that needs a key, so the source links the public Angler news feed (`ANGLER_NEWS_PAGE_URL`; no page of one coin exists) and keeps the request, without the key, as its endpoint. If the Angler feed cannot be read (a failed call or no key), the move is not called silent. The note then has a "News not checked" section that says the feed could not be read, and the log names the setting to check (for a rejected key, `ANGLER_API_KEY`).
 
 The section lists the onchain facts that the data shows, each with its source:
 
@@ -176,9 +176,9 @@ Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the 
 
 A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note. The note stores the inputs of the rule. No model takes part.
 
-One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the 5-minute candles (`GRADE_CANDLE_MINUTES`) of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` shows the hit rate with the up and down calls apart from the flat ones, the rate of a rule that always says flat, the number of graded notes, the period, and for each note the link to the note and to the price source.
+One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the 5-minute candles (`GRADE_CANDLE_MINUTES`) of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` leads with the hit rate of the up and down calls, shows the flat calls apart, gives the rate of a rule that always says flat on the same notes, the number of graded notes, the period, and for each note the link to the note and to the price source.
 
-Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles of an earlier hour, and says so. The page shows a hit rate from `GRADE_MIN_RATED` (10) graded notes; below that it says the sample is too small.
+Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles of an earlier hour, and says so. The page shows a hit rate from `GRADE_MIN_RATED` (10) graded up or down calls; below that it says the sample is too small. When the latest trades disagree with a move, the note has no expectation and is not graded (until 8 December 2026 the rule expected a flat hour there and was right in 0 of 17 graded notes).
 
 ### Wallet follow
 

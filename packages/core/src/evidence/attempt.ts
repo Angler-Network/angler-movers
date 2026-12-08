@@ -1,4 +1,5 @@
 import { errorName } from '../error-name.ts';
+import { failureLine } from '../failure.ts';
 import type { Source } from '../model.ts';
 
 export type Context = {
@@ -9,7 +10,8 @@ export type Context = {
 
 /**
  * Runs one fetch. A failure drops that fetch and the collection goes on. The log names the provider,
- * the call and the kind of error. It never prints the error message: that can carry a URL or a key.
+ * the call and, for a failed service call, the line that names the setting to check; for any other
+ * error its kind. It never prints the error message: that can carry a URL or a key.
  */
 export async function attempt<T>(
   provider: Source['provider'],
@@ -20,7 +22,12 @@ export async function attempt<T>(
   try {
     return await run();
   } catch (error) {
-    ctx.warn(`Evidence source failed: ${provider} ${call} (${errorName(error)})`);
+    const line = failureLine(error);
+    ctx.warn(
+      line
+        ? `Evidence source failed: ${provider} ${call}. ${line}`
+        : `Evidence source failed: ${provider} ${call} (${errorName(error)})`,
+    );
     return undefined;
   }
 }
