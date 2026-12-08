@@ -22,7 +22,7 @@ function earlierSentence(
 }
 
 const LIMITS =
-  'This note covers only the pools that the agent buffers: Coingecko has no wallet stream, so purchases in other pools are not seen. The data does not show who owns the wallets or why they traded.';
+  'This note covers only the pools that the agent buffers: CoinGecko has no wallet stream, so purchases in other pools are not seen. The data does not show who owns the wallets or why they traded.';
 
 /** The sentences of the note, in order. A sentence whose figure has no evidence is left out. */
 function sentencesOf(

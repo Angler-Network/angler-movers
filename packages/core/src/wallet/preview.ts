@@ -6,7 +6,7 @@ import { type FollowDeps, previewWallet, type WalletPreview } from './follow.ts'
 
 /**
  * The preview for a page any visitor can open: a lower mint limit, and one answer per address for
- * the Coingecko cache time, shared by visitors who ask at once. A failure is not kept. Keep one
+ * the CoinGecko cache time, shared by visitors who ask at once. A failure is not kept. Keep one
  * instance per process.
  */
 export function createWalletPreview(config: Config, deps: FollowDeps = {}) {

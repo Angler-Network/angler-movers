@@ -9,7 +9,7 @@ export interface Request<S extends z.ZodType> {
   path: string;
   query: Record<string, string | number>;
   schema: S;
-  /** Where the response lives in demo mode, relative to the Coingecko fixtures directory. */
+  /** Where the response lives in demo mode, relative to the CoinGecko fixtures directory. */
   fixture: string;
   /** Skip the response cache: the caller states how old the data is. */
   fresh?: boolean;
@@ -28,7 +28,7 @@ export function endpointOf(request: Request<z.ZodType>): string {
   return `${request.path}${queryString(request.query)}`;
 }
 
-/** Calls Coingecko and keeps each response in memory for `cacheTtlSec` at most. */
+/** Calls CoinGecko and keeps each response in memory for `cacheTtlSec` at most. */
 export function liveTransport(config: Config): Transport {
   const { baseUrl, apiKey, keyHeader, cacheTtlSec } = config.coingecko;
   const { httpTimeoutMs } = config;

@@ -13,7 +13,7 @@ import {
 import { z } from 'zod';
 import { moveLabel } from '../../move-label.ts';
 
-/** Coingecko data is attributed wherever it is shown. */
+/** CoinGecko data is attributed wherever it is shown. */
 export function attributed(markdown: string, config: Pick<Config, 'attribution'>): string {
   return `${markdown}\n\n[${ATTRIBUTION_TEXT}](${config.attribution.coingeckoUrl})`;
 }

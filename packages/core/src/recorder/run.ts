@@ -66,7 +66,7 @@ export function triable(moves: readonly Move[], maxMoves: number): Move[] {
 /**
  * Picks the demo tokens from live data and records one set into `config.fixturesDir`. The detector
  * runs on the live markets and trending pools; of its largest moves (at most `recorder.maxMoves`)
- * the ones with news and a Coingecko coin id come first, then coins with no news, then tokens with
+ * the ones with news and a CoinGecko coin id come first, then coins with no news, then tokens with
  * news but no coin id. They are recorded until `recorder.tokenCount` tokens are done. Throws when
  * no token is recorded.
  */

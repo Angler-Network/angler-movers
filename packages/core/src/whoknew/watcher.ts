@@ -26,7 +26,7 @@ export interface WatcherOptions {
   /** Wait after the publication before the note is written; demo mode waits for nothing. */
   delaySec: number;
   demo: boolean;
-  /** Analyses that may start in an hour: each costs Coingecko calls. */
+  /** Analyses that may start in an hour: each costs CoinGecko calls. */
   maxPerHour: number;
   /** Events it returns false for are not analysed. */
   accept: (event: NewsEvent) => Promise<boolean>;

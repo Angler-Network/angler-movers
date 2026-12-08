@@ -42,7 +42,7 @@ function native(coin: Coin | undefined, network: string): string | undefined {
 }
 
 /**
- * The Solana token that a news tag names, by Coingecko search and coin page. A tag is not an
+ * The Solana token that a news tag names, by CoinGecko search and coin page. A tag is not an
  * identity (BTC is also a Solana copycat), so with `name`, the coin Angler names, only the best
  * ranked coin of that name and symbol counts. Only a coin native to Solana maps: the news is about
  * the market of a bridged coin's home chain, not about its Solana wrapper pool. Without a name
@@ -61,7 +61,7 @@ export async function mapSymbol(
   try {
     const all = await candidatesOf(source, symbol);
     const candidates = name === undefined ? all : realCoin(all, name);
-    if (candidates.length === 0) return { skip: `no ranked Coingecko coin${label}` };
+    if (candidates.length === 0) return { skip: `no ranked CoinGecko coin${label}` };
     const pages = await mapLimit(candidates, concurrency, (c) => pageOf(source, c.id));
     const found = pages.flatMap((page) => {
       const mint = native(page, network);
@@ -90,7 +90,7 @@ export async function mapSymbol(
     };
   } catch (error) {
     if (error instanceof InvalidIdError || isMissing(error)) {
-      return { skip: 'Coingecko has no data for it' };
+      return { skip: 'CoinGecko has no data for it' };
     }
     throw error;
   }

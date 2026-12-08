@@ -369,7 +369,7 @@ A test stays only if it can catch a regression that a user or a judge would see,
 
 - **Unit** (`npm test`): the grounding check, the move detector, the grader, the Who knew analysis and the repeat buyers, the schemas of external responses.
 - **Contract** (`npm test`): `fixtures.contract.test.ts` parses every fixture file with the schema of its directory, so a fixture that drifts from the API fails.
-- **Integration** (`npm test`): each `movers` command runs through `run()`, with fake Coingecko, Angler, Solana, model, Telegram and Discord servers on a local port. No test uses the real network.
+- **Integration** (`npm test`): each `movers` command runs through `run()`, with fake CoinGecko, Angler, Solana, model, Telegram and Discord servers on a local port. No test uses the real network.
 - **System** (`npm run test:system`): the built artifact from outside, in demo mode with no key: `next start`, each command as a new process, the MCP server over stdio, the Telegram and Discord adapters. Run `npm run build -w apps/web` first.
 - **E2E** (`npm run test:e2e`): Chromium on the production build, on a desktop and a phone screen. It follows what a user does, visits every page and state, and runs axe on each page. Run `npm run build -w apps/web` and `npx playwright install chromium` first.
 - **Live smoke** (`.github/workflows/live-smoke.yml`): every hour, a GitHub Action loads the live instance (`LIVE_BASE_URL`), checks the main page, one stored note, its data source link and the attribution, and opens an issue if a check fails.

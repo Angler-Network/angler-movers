@@ -82,7 +82,7 @@ export interface FakeData {
   noTrades?: boolean;
 }
 
-/** A Coingecko source whose routes answer from `data`, each answer run through the route's schema. */
+/** A CoinGecko source whose routes answer from `data`, each answer run through the route's schema. */
 export function fakeCoingecko(config: Config, data: FakeData) {
   const respond = (request: Request<z.ZodType>): unknown => {
     if (request.path.endsWith('/pools')) return { data: [pool] };

@@ -51,7 +51,7 @@ describe('a note of a silent move', () => {
     expect(out).not.toMatch(FORBIDDEN);
   });
 
-  it('shows the Coingecko attribution when only the section cites Coingecko', async () => {
+  it('shows the CoinGecko attribution when only the section cites CoinGecko', async () => {
     const out = renderNote(await silentNote(), 'markdown', options);
     expect(out).toContain('Powered by CoinGecko API');
   });

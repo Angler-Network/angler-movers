@@ -32,7 +32,7 @@ grep -q "$attribution" "$page" || fail "main page: no '$attribution' attribution
 
 get "$base$note"
 sources="$(grep -oE 'href="https://(www\.)?(geckoterminal|coingecko)\.com/[^"]*"' "$page" | grep -vF '/en/api' || true)"
-[[ -n "$sources" ]] || fail "$note: no Coingecko data source link"
+[[ -n "$sources" ]] || fail "$note: no CoinGecko data source link"
 grep -q "$attribution" "$page" || fail "$note: no '$attribution' attribution"
 
 echo "live smoke passed: $base/ and $base$note (commit ${commit:-unknown})"

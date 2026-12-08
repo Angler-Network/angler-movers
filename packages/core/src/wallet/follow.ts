@@ -17,7 +17,7 @@ export interface WalletPreview {
   uncovered: string[];
   /** Held mints beyond the limit: not looked up, so neither followed nor listed. */
   skipped: number;
-  /** Mints Coingecko refused to answer for (429): not looked up either. */
+  /** Mints CoinGecko refused to answer for (429): not looked up either. */
   rateLimited: number;
   /** Mints whose CoinGecko answer could not be read: not looked up either. */
   unreadable: number;
@@ -38,7 +38,7 @@ function largestFirst(balances: ReadonlyMap<string, bigint>): string[] {
 
 /**
  * What following a wallet would do, without storing anything: reads its token accounts, drops empty
- * balances, keeps the largest `maxMints` by base-unit amount, resolves them to Coingecko coins and
+ * balances, keeps the largest `maxMints` by base-unit amount, resolves them to CoinGecko coins and
  * drops stablecoins.
  */
 export async function previewWallet(
@@ -73,7 +73,7 @@ export async function previewWallet(
 }
 
 /**
- * Follows the Coingecko coins a wallet holds: the preview, then the store, so the detector watches
+ * Follows the CoinGecko coins a wallet holds: the preview, then the store, so the detector watches
  * them. Following a wallet again replaces what was stored for it. The store is written only after
  * every step worked. Only the CLI calls this; the web view shows the preview.
  */

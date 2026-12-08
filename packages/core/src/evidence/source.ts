@@ -1,7 +1,7 @@
 import type { Source } from '../model.ts';
 import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
 
-/** The Coingecko page and route a response came from; `url` names the page of a pool or a token instead. */
+/** The CoinGecko page and route a response came from; `url` names the page of a pool or a token instead. */
 export const sourceOf = (
   { endpoint, pageUrl }: { endpoint: string; pageUrl: string },
   at: string,

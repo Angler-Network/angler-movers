@@ -87,8 +87,8 @@ async function main(): Promise<void> {
     }
     console.log(
       config.coingecko.apiKey
-        ? 'Coingecko: keyed API'
-        : 'Coingecko: no key, public API; onchain routes from GeckoTerminal public API',
+        ? 'CoinGecko: keyed API'
+        : 'CoinGecko: no key, public API; onchain routes from GeckoTerminal public API',
     );
     const pacer = createPacer(config.recorder);
     const newsOptions = { ...config.angler, timeoutMs: config.httpTimeoutMs };

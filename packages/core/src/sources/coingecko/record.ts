@@ -6,7 +6,7 @@ import type { CoingeckoSource, OhlcvOptions, TrendingDuration } from './types.ts
  * what the agent reads. The values are those the real API returned.
  */
 export interface RecordedFile {
-  /** Relative to the Coingecko fixtures directory. */
+  /** Relative to the CoinGecko fixtures directory. */
   path: string;
   json: unknown;
 }
@@ -39,7 +39,7 @@ export async function recordMarketData(
 
 /**
  * Every response the agent reads for one token: token, info, pools, candles and trades of its
- * main pool, the symbol search that resolves it, and the coin page when Coingecko lists one. Call this on a live source, then write
+ * main pool, the symbol search that resolves it, and the coin page when CoinGecko lists one. Call this on a live source, then write
  * each file under `<fixtures>/coingecko/<path>`.
  */
 export async function recordToken(

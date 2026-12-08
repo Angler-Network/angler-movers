@@ -18,7 +18,7 @@ describe('loadConfig', () => {
 
   it.each([
     [
-      'a blank Coingecko key',
+      'a blank CoinGecko key',
       { COINGECKO_API_KEY: ' ', LLM_API_KEY: 'x', LLM_MODEL: 'm' },
       'COINGECKO_API_KEY',
     ],

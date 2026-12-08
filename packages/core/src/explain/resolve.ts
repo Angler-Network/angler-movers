@@ -57,7 +57,7 @@ async function tokenFromMint(source: CoingeckoSource, mint: string): Promise<Tok
   };
 }
 
-/** The Coingecko markets row of the coin when it has one, else the windows of its pools. */
+/** The CoinGecko markets row of the coin when it has one, else the windows of its pools. */
 async function changesOf(
   source: CoingeckoSource,
   token: TokenRef,
@@ -81,7 +81,7 @@ async function changesOf(
 
 /**
  * Turns a symbol or a mint into a Move with the token's largest current change. The symbol is
- * searched on Coingecko and the mint read from its coin page, so no token is named in code.
+ * searched on CoinGecko and the mint read from its coin page, so no token is named in code.
  */
 export async function resolveMove(
   config: Config,
@@ -96,12 +96,12 @@ export async function resolveMove(
     : await tokenFromSymbol(source, query, network, config.detector.lookupConcurrency);
   if (!token) {
     throw new UnknownTokenError(
-      `Coingecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
+      `CoinGecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
     );
   }
   const changes = await changesOf(source, token, markets, network);
   const [largest] = changes.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
-  if (!largest) throw new UnknownTokenError(`Coingecko has no price change for ${token.symbol}.`);
+  if (!largest) throw new UnknownTokenError(`CoinGecko has no price change for ${token.symbol}.`);
   return {
     token,
     trigger: 'followed',

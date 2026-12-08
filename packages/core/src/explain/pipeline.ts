@@ -47,7 +47,7 @@ function defaultDeps(config: Config): PipelineDeps {
   };
 }
 
-/** One instance per process: the Coingecko source keeps a response cache. */
+/** One instance per process: the CoinGecko source keeps a response cache. */
 export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(config)): Pipeline {
   const { coingecko, sources, model } = deps;
   const store = createNoteStore(config);

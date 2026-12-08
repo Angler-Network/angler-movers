@@ -9,9 +9,9 @@ export type OnchainProvider = 'coingecko' | 'geckoterminal';
 const ONCHAIN_PREFIX = '/onchain';
 
 /**
- * Where the recorder reads. With a Coingecko key every route comes from Coingecko. Without one the
+ * Where the recorder reads. With a CoinGecko key every route comes from CoinGecko. Without one the
  * public API refuses the onchain routes (HTTP 401), so those come from GeckoTerminal's public API,
- * which serves the same data in the same shape; the other routes stay on the keyless Coingecko API.
+ * which serves the same data in the same shape; the other routes stay on the keyless CoinGecko API.
  */
 function target(config: Config, request: Request<z.ZodType>) {
   const { apiKey, baseUrl, keyHeader } = config.coingecko;
@@ -42,7 +42,7 @@ export function onchainProvider(config: Config): OnchainProvider {
 export function recordingTransport(config: Config, pacer: Pacer): Transport {
   const { apiKey, tier } = config.coingecko;
   if (!apiKey && tier !== 'demo') {
-    throw new ConfigError('Recording without a Coingecko key needs COINGECKO_API_TIER=demo');
+    throw new ConfigError('Recording without a CoinGecko key needs COINGECKO_API_TIER=demo');
   }
   const answers = new Map<string, Promise<unknown>>();
 

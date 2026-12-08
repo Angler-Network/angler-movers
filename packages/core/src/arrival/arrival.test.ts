@@ -175,7 +175,7 @@ describe('news processor', () => {
     await process(news(2, ['DUP', 'ONE'], { coinNames: { DUP: 'dup-b' } }));
     expect(h.events.map((e) => [e.newsId, e.symbol, e.mint])).toEqual([[2, 'DUP', 'MintB']]);
     expect(h.info).toEqual([
-      'whoknew: news 1 ONE skipped: no ranked Coingecko coin named Bitcoin',
+      'whoknew: news 1 ONE skipped: no ranked CoinGecko coin named Bitcoin',
       'whoknew: news 1 OFF skipped: the coin named Off has no Solana mint',
       'whoknew: news 2 ONE skipped: Angler names no coin for the tag',
     ]);
@@ -248,7 +248,7 @@ describe('news processor', () => {
     expect(second.info).toHaveLength(0);
   });
 
-  it('keeps an item undecided when Coingecko fails, so the next poll tries again', async () => {
+  it('keeps an item undecided when CoinGecko fails, so the next poll tries again', async () => {
     const h = harness();
     const broken: Transport = async () => {
       throw new HttpError(503, '/search', 'coingecko');

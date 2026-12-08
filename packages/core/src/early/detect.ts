@@ -28,7 +28,7 @@ export interface DetectorDeps {
   now?: () => number;
 }
 
-/** What one Angler read of a token gave: its Coingecko page, the window and the items in it. */
+/** What one Angler read of a token gave: its CoinGecko page, the window and the items in it. */
 interface Checked {
   token: Awaited<ReturnType<CoingeckoSource['token']>>;
   symbol: string;

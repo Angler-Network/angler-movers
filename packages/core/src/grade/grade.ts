@@ -3,7 +3,7 @@ import { bandOf, directionOf } from './bands.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { GradedPrice, Outcome } from './grade-schema.ts';
 
-/** One OHLCV row as Coingecko sends it: opening time (s), open, high, low, close, volume. */
+/** One OHLCV row as CoinGecko sends it: opening time (s), open, high, low, close, volume. */
 export type Candle = readonly [number, number, number, number, number, number];
 
 export type GradeSettings = {

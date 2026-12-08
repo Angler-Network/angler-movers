@@ -49,7 +49,7 @@ describe('silentSection causes', () => {
     expect(full).toMatch(
       /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,
     );
-    expect(full).toMatch(/largest holders Coingecko lists, 10 in all, hold 70%/);
+    expect(full).toMatch(/largest holders CoinGecko lists, 10 in all, hold 70%/);
   });
 
   it('has no section for a token with a news item, even when the Angler check is there', () => {

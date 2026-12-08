@@ -11,7 +11,7 @@ function coverage(covers: Evidence | undefined): Sentence[] {
   const covered = covers.value === 'yes';
   return [
     {
-      text: `The Coingecko trades route returns only recent trades, so older large trades are not counted. These trades ${covered ? 'cover' : 'do not cover'} the whole window of the move.`,
+      text: `The CoinGecko trades route returns only recent trades, so older large trades are not counted. These trades ${covered ? 'cover' : 'do not cover'} the whole window of the move.`,
       evidence: [covers.id],
     },
   ];
@@ -73,14 +73,14 @@ export function silentSection(
     ),
     ...coverage(large(LABELS.largeCovers)),
     ...sentence(
-      'The largest holders Coingecko lists, {holders} in all, hold {share} of the supply together. The list can include pool and exchange accounts.',
+      'The largest holders CoinGecko lists, {holders} in all, hold {share} of the supply together. The list can include pool and exchange accounts.',
       {
         holders: find('holder_concentration', LABELS.holdersCount),
         share: find('holder_concentration', LABELS.holdersShare),
       },
     ),
     ...sentence(
-      'The top pool holds {liquidity} in reserve now. Coingecko gives no liquidity history, so no change in liquidity is stated.',
+      'The top pool holds {liquidity} in reserve now. CoinGecko gives no liquidity history, so no change in liquidity is stated.',
       { liquidity: find('liquidity', LIQUIDITY_LABEL) },
     ),
   ];

@@ -32,14 +32,14 @@ export interface Sourced<T> {
   endpoint: string;
   /** Public page where a reader can check the data. */
   pageUrl: string;
-  /** Path of the recorded copy, relative to the Coingecko fixtures directory. */
+  /** Path of the recorded copy, relative to the CoinGecko fixtures directory. */
   fixture: string;
 }
 
 export interface CoingeckoSource {
   /** Solana movers: the category without stablecoins, the largest 1h or 24h change first. */
   markets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
-  /** The category list as Coingecko returns it. */
+  /** The category list as CoinGecko returns it. */
   categoryMarkets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
   /** The stablecoin category, which `markets` leaves out. */
   stablecoins(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
@@ -58,7 +58,7 @@ export interface CoingeckoSource {
     options?: TradesOptions,
   ): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
-  /** Coins that match a symbol or a name, as Coingecko ranks them. */
+  /** Coins that match a symbol or a name, as CoinGecko ranks them. */
   search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
   /** Public page of one pool, where a reader can check what the pool reports. */
   poolPageUrl(pool: string): string;

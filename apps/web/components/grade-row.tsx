@@ -14,7 +14,7 @@ const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'
   start_too_old: 'The last candle before the note ended too long before it.',
   end_missing: 'No candle ended before the end of the hour.',
   end_too_old: 'The last candle before the end of the hour ended too long before it.',
-  pool_not_found: 'Coingecko no longer has the pool.',
+  pool_not_found: 'CoinGecko no longer has the pool.',
   read_failed: 'The candles could not be read.',
 };
 
@@ -74,7 +74,7 @@ export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
           href={grade.source.url}
           className="inline-flex items-center gap-1 underline"
         >
-          Price source: Coingecko pool candles
+          Price source: CoinGecko pool candles
           <ExternalLink className="size-3" aria-hidden />
         </ExternalAnchor>
       </p>

@@ -103,7 +103,7 @@ function buildGrade(
 /**
  * Grades every note that has an expectation, no grade yet and is old enough, at most
  * `GRADE_MAX_PER_RUN` reads per run. A grade is stored once: an ungraded one too, because the
- * candles of a past hour never come later. A pool that Coingecko no longer has, and a read that
+ * candles of a past hour never come later. A pool that CoinGecko no longer has, and a read that
  * failed `GRADE_MAX_ATTEMPTS` runs in a row, end as ungraded, so no note is read forever.
  */
 export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Promise<GradeRun> {

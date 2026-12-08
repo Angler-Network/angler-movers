@@ -31,7 +31,7 @@ function defaultDeps(config: Config): GraderDeps {
   };
 }
 
-/** One instance per process: the Coingecko source keeps a response cache. */
+/** One instance per process: the CoinGecko source keeps a response cache. */
 export function createGrader(config: Config, deps: GraderDeps = defaultDeps(config)): Grader {
   const attempts = new Map<string, number>();
 

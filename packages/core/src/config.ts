@@ -53,7 +53,7 @@ const envSchema = z
     COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
     // The top-holders route returns 40 holders at most on Solana.
     COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
-    // Coingecko terms forbid long storage: 300 s is the ceiling.
+    // CoinGecko terms forbid long storage: 300 s is the ceiling.
     COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
 
     ANGLER_API_BASE_URL: z.url().default('https://api.angler.network'),
@@ -207,7 +207,7 @@ function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   return out;
 }
 
-/** Live mode needs the Coingecko key and an LLM; demo mode runs on fixtures with no key. */
+/** Live mode needs the CoinGecko key and an LLM; demo mode runs on fixtures with no key. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {

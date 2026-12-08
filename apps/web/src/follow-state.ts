@@ -4,9 +4,9 @@ export type PreviewState =
   | {
       status: 'done';
       tokens: { symbol: string; name: string }[];
-      /** Mints that are not a Coingecko coin: shown as a count, never followed. */
+      /** Mints that are not a CoinGecko coin: shown as a count, never followed. */
       uncovered: number;
-      /** Mints past the lookup limit, and mints Coingecko limited. */
+      /** Mints past the lookup limit, and mints CoinGecko limited. */
       notLooked: number;
       /** What the page says about the result, worded here because the page is a client component. */
       headline: string;

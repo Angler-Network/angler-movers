@@ -2,7 +2,7 @@ import type { Note } from '@angler-movers/core';
 import { AttributionLine } from '@/components/attribution-line';
 import { ATTRIBUTION_TEXT, showsCoingecko } from '@/src/core';
 
-/** Shown when a figure or a cited source on the page comes from Coingecko. */
+/** Shown when a figure or a cited source on the page comes from CoinGecko. */
 export function CoingeckoAttribution({
   notes = [],
   url,
@@ -11,7 +11,7 @@ export function CoingeckoAttribution({
 }: {
   notes?: readonly Pick<Note, 'draft' | 'evidence'>[];
   url: string;
-  /** The page names Coingecko data even when no note on it cites any. */
+  /** The page names CoinGecko data even when no note on it cites any. */
   always?: boolean;
   /** The place of the line on the page. */
   className?: string;

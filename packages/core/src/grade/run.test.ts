@@ -100,7 +100,7 @@ describe('gradeDue', () => {
     expect(failing.calls).toHaveLength(calls);
   });
 
-  it('stores a pool that Coingecko no longer has as ungraded at once, and reads nothing again', async () => {
+  it('stores a pool that CoinGecko no longer has as ungraded at once, and reads nothing again', async () => {
     const gone = source(() => new HttpError(404, '/x', 'coingecko'));
     const d = deps(gone.coingecko);
     const run = await gradeDue([note], d);

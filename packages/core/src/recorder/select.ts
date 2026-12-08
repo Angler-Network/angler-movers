@@ -37,7 +37,7 @@ function newsStep(page: ApiNewsPage, { hours, steps, to }: Lookback): number | u
 }
 
 /**
- * Orders the moves for recording. First the coins (a move with a Coingecko coin id) that have news,
+ * Orders the moves for recording. First the coins (a move with a CoinGecko coin id) that have news,
  * the narrowest window first; then the coins with no news; last the tokens with news but no coin id.
  * A token with neither is left out: nothing about it can be shown in demo mode. Inside a group the
  * order of `candidates` stays, and the detector sends them largest move first.

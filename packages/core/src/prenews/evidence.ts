@@ -47,7 +47,7 @@ const keyed = (key: string, drafts: EvidenceDraft[]): KeyedDraft[] =>
 
 const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
-/** The figures are the pool's, from the Coingecko trades route; `url` is where a reader checks them. */
+/** The figures are the pool's, from the CoinGecko trades route; `url` is where a reader checks them. */
 function tradesSource(series: Series, url: string): Source {
   return sourceOf({ endpoint: series.endpoint, pageUrl: url }, iso(series.to));
 }

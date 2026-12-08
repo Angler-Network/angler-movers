@@ -14,7 +14,7 @@ export const USAGE = `Usage: movers <command>
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
   whoknew watch                    as news arrives, write a Who knew note for each Solana token it names
-  follow <wallet>                  also watch the Coingecko coins a Solana wallet holds
+  follow <wallet>                  also watch the CoinGecko coins a Solana wallet holds
   notes                            list the stored notes
   post <note-id> --to <channel>    post a stored note to telegram or discord
   mcp                              serve the tools to an MCP client over stdio
