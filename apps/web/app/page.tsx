@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { Badge } from '@/components/badge';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
@@ -15,7 +16,7 @@ import {
   loadConfig,
   toPlainText,
 } from '@/src/core';
-import { formatMoment } from '@/src/format';
+import { formatMoment, shortMint } from '@/src/format';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 
@@ -64,6 +65,13 @@ export default async function NoteList({
               top={
                 <>
                   <span className="text-small font-semibold">{note.move.token.symbol}</span>
+                  <span
+                    title={note.move.token.mint}
+                    className="font-mono text-caption text-app-muted"
+                  >
+                    {shortMint(note.move.token.mint)}
+                  </span>
+                  <Badge>{note.move.window}</Badge>
                   <span className="truncate text-caption text-app-muted">
                     {note.move.token.name}
                   </span>
@@ -81,7 +89,7 @@ export default async function NoteList({
                 {toPlainText(note.draft.headline, evidenceById(note.evidence))}
               </p>
               <div className="mt-1">
-                <ChangeBadge move={note.move} />
+                <ChangeBadge move={note.move} withWindow={false} />
               </div>
               <p className="mt-1 break-all font-mono text-caption text-app-muted">
                 Mint {note.move.token.mint}
