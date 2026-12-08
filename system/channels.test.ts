@@ -71,11 +71,18 @@ describe('the Telegram and Discord adapters, posting to a local server', () => {
     }
     for (const { body } of discord) {
       expect(body.allowed_mentions).toEqual({ parse: [] });
-      expect(String(body.content)).toMatch(/\[[^\]]+\]\(<https:\/\/[^>]+>\)/);
-      expect(String(body.content)).toContain('Powered by CoinGecko API');
+      const [embed] = body.embeds as {
+        title: string;
+        description: string;
+        footer: { text: string };
+      }[];
+      expect(embed?.description).toMatch(/\[[^\]]+\]\(<https:\/\/[^>]+>\)/);
+      expect(embed?.description).toContain('Powered by CoinGecko API');
+      expect(embed?.footer.text).toBe('Powered by CoinGecko API');
       // Discord shows each figure as plain text, so the check is that it is a stored figure.
-      const content = String(body.content);
-      const [, stored] = [...figures].find(([symbol]) => content.startsWith(`**${symbol} `)) ?? [];
+      const content = `${embed?.title}\n${embed?.description}`;
+      const [, stored] =
+        [...figures].find(([symbol]) => embed?.title.startsWith(`${symbol} `)) ?? [];
       expect(stored, 'a stored note behind the post').toBeDefined();
       for (const shown of numbers(withoutLinks(content))) expect(stored).toContain(shown);
     }

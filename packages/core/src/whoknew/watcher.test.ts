@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
 import { SEC, T } from '../prenews/testing.ts';
 import { NOTE_FORMAT } from '../store/format.ts';
@@ -163,7 +163,7 @@ describe('watcher', () => {
       const stop = new AbortController();
       const first = await watcherAt(T + 700 * SEC, stop.signal, timed, { delaySec: 600 });
       first.watcher.handle(event);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.waitFor(() => expect(first.notes).toHaveLength(1));
       expect(first.notes.map((n) => n.priceAfter?.complete)).toEqual([false]);
       stop.abort();
       await first.watcher.idle();
@@ -188,7 +188,7 @@ describe('watcher', () => {
       const stop = new AbortController();
       const first = await watcherAt(T + 700 * SEC, stop.signal, failing.timed, { delaySec: 600 });
       first.watcher.handle(event);
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await vi.waitFor(async () => expect(await storeOf().list()).toHaveLength(1));
       stop.abort();
       await first.watcher.idle();
 
