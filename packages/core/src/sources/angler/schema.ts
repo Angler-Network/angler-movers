@@ -35,21 +35,22 @@ const linkSchema = z.httpUrl();
 
 /** Keeps only items with an http(s) link: a publisher URL becomes a link in every channel. */
 export function toNewsItems(page: ApiNewsPage): NewsItem[] {
-  return page.items.flatMap((item) =>
-    !linkSchema.safeParse(item.url).success || item.url === undefined
+  return page.items.flatMap((item) => {
+    const link = linkSchema.safeParse(item.url);
+    return !link.success
       ? []
       : [
           {
             id: item.id,
-            url: item.url,
+            url: link.data,
             title: item.translations?.en?.title ?? item.title,
             summary: item.summary_short,
             coins: item.coins,
             importanceScore: item.importance_score,
             publishedAt: item.published_at,
           },
-        ],
-  );
+        ];
+  });
 }
 
 export interface NewsSource {

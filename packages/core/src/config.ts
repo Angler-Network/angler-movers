@@ -83,7 +83,6 @@ export class ConfigError extends Error {
   override name = 'ConfigError';
 }
 
-/** Live mode needs the Coingecko key and an LLM; demo mode runs on fixtures with no key. */
 /** An empty or blank variable counts as unset, so a blanked line in `.env` falls back to the default. */
 function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   const out: Record<string, string> = {};
@@ -94,6 +93,7 @@ function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   return out;
 }
 
+/** Live mode needs the Coingecko key and an LLM; demo mode runs on fixtures with no key. */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {
