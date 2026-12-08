@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConfigError, loadConfig } from '../config.ts';
-import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
+import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
@@ -146,6 +146,20 @@ describe('selectMoves seen-state', () => {
   });
 });
 
+/** The recorded set may hold no coin page, so a stub serves the pages these tests read: coin id to mint. */
+function coinPages(pages: Record<string, string>): CoingeckoSource['coin'] {
+  return async (id) => {
+    const mint = pages[id];
+    if (!mint) throw new FixtureMissingError(`coins/${id}.json`);
+    return {
+      data: { platforms: { solana: mint } },
+      endpoint: '/coins/x',
+      pageUrl: 'https://example.com',
+      fixture: `coins/${id}.json`,
+    } as unknown as Awaited<ReturnType<CoingeckoSource['coin']>>;
+  };
+}
+
 describe('detectMoves on the recorded fixtures', () => {
   let dir: string;
   const demo = loadConfig({});
@@ -275,12 +289,11 @@ describe('detectMoves on the recorded fixtures', () => {
   });
 
   it('finds a gainer or loser through its coin page, and skips a coin with no fixture', async () => {
-    const [coinId] = await listFixtureIds(root, 'coins');
-    if (!coinId) throw new Error('fixtures are empty');
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const coinId = 'coin-a';
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
     const real = coingeckoSource(config);
-    const coin = await real.coin(coinId);
-    const mint = coin.data.platforms[config.coingecko.network];
     const row = (id: string, change1h: number) => ({
       id,
       symbol: id,
@@ -302,6 +315,7 @@ describe('detectMoves on the recorded fixtures', () => {
         ...(await real.trendingPools(duration)),
         data: { data: [] },
       }),
+      coin: coinPages({ [coinId]: mint }),
     };
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
@@ -342,8 +356,10 @@ describe('detectMoves on the recorded fixtures', () => {
   it('skips a coin lookup that fails and still reports the other coins', async () => {
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
     const real = coingeckoSource(config);
-    const [goodId, failingId] = await listFixtureIds(root, 'coins');
-    if (!goodId || !failingId) throw new Error('fixtures are empty');
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const [goodId, failingId] = ['coin-a', 'coin-b'] as const;
+    const pages = coinPages({ [goodId]: mint, [failingId]: mint });
     const row = (id: string, change1h: number) => ({
       id,
       symbol: id,
@@ -367,7 +383,7 @@ describe('detectMoves on the recorded fixtures', () => {
       }),
       coin: async (id) => {
         if (id === failingId) throw new HttpError(429, '/coins/x');
-        return real.coin(id);
+        return pages(id);
       },
     };
 

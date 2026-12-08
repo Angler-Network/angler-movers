@@ -1,0 +1,19 @@
+{
+  "data": {
+    "attributes": {
+      "address": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+      "name": "pqc.market",
+      "symbol": "PQC",
+      "decimals": 6,
+      "coingecko_coin_id": "pqc-market",
+      "normalized_total_supply": 956631291.481328,
+      "price_usd": 0.00007657587315,
+      "fdv_usd": 73254.8764292021,
+      "market_cap_usd": 73254.8764292021,
+      "total_reserve_in_usd": 19289.58738749378,
+      "volume_usd": {
+        "h24": 79815.7803429115
+      }
+    }
+  }
+}

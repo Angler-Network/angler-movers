@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { demoWallets, loadConfig } from './core.ts';
+import { demoWallets, fixturesRoot, loadConfig } from './core.ts';
 import { runPreview } from './follow.ts';
 
 const temp: string[] = [];
@@ -21,9 +21,13 @@ describe('runPreview', () => {
     const config = await demoConfig();
     const [wallet] = await demoWallets(config);
     const state = await runPreview(config, wallet ?? '');
-    expect(state).toMatchObject({ status: 'done', uncovered: 2, notLooked: 0 });
     if (state.status !== 'done') throw new Error('not done');
-    expect(state.tokens.map((t) => t.symbol).sort()).toEqual(['$WIF', 'JUP']);
+    const recorded = JSON.parse(
+      await readFile(`${fixturesRoot(config)}/solana/wallets/${wallet}.json`, 'utf8'),
+    ) as { accounts: { mint: string; amount: string }[] };
+    const held = new Set(recorded.accounts.filter((a) => a.amount !== '0').map((a) => a.mint));
+    expect(state.notLooked).toBe(0);
+    expect(state.tokens.length + state.uncovered).toBe(held.size);
     await expect(readFile(join(config.dataDir, 'followed-wallets.json'))).rejects.toThrow();
   });
 

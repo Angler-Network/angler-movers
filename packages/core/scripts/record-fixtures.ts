@@ -1,0 +1,102 @@
+import { rmSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { constants, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { loadConfig } from '../src/config.ts';
+import { fixturesRoot } from '../src/fixtures.ts';
+import { createNoteModel } from '../src/note/index.ts';
+import {
+  createPacer,
+  createStaging,
+  NothingRecordedError,
+  onchainProvider,
+  recordFixtures,
+  recordingTransport,
+  restoreInterrupted,
+  swapIn,
+} from '../src/recorder/index.ts';
+import { recordNews } from '../src/sources/angler/index.ts';
+import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
+import { createRpc } from '../src/sources/solana/index.ts';
+
+/** A process killed by a signal exits with this base plus the signal number. */
+const SIGNAL_EXIT_BASE = 128;
+
+/** Removes a scratch path without throwing: a failed cleanup must not hide the error of the run. */
+async function discard(path: string): Promise<void> {
+  try {
+    await rm(path, { recursive: true, force: true });
+  } catch {
+    console.error(`Could not remove ${path}`);
+  }
+}
+
+/**
+ * Records one fresh fixture set from the live APIs and replaces `packages/core/fixtures` with it.
+ * Reads every key from the environment and writes none of them anywhere.
+ * `DEMO_MODE` is forced on for the config only: it makes the evidence collector read the staged
+ * files; the live sources below are built by hand and never look at it.
+ */
+async function main(): Promise<void> {
+  const root = fixturesRoot(loadConfig({ ...process.env, DEMO_MODE: 'true' }));
+  const staging = await createStaging(root);
+  const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
+  let swapped = false;
+  const onSignal = (signal: NodeJS.Signals) => {
+    restoreInterrupted(root, staging);
+    rmSync(staging, { recursive: true, force: true });
+    rmSync(dataDir, { recursive: true, force: true });
+    process.exit(SIGNAL_EXIT_BASE + constants.signals[signal]);
+  };
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
+  try {
+    const config = loadConfig({
+      ...process.env,
+      DEMO_MODE: 'true',
+      MOVERS_FIXTURES_DIR: staging,
+      MOVERS_DATA_DIR: dataDir,
+    });
+    if (!config.angler.apiKey) {
+      throw new Error('ANGLER_API_KEY is empty: the recorder picks tokens that have news');
+    }
+    console.log(
+      config.coingecko.apiKey
+        ? 'Coingecko: keyed API'
+        : 'Coingecko: no key, public API; onchain routes from GeckoTerminal public API',
+    );
+    const model = config.llm.apiKey && config.llm.model ? createNoteModel(config.llm) : undefined;
+    if (!model) console.log('LLM not configured: no note drafts are recorded');
+
+    const pacer = createPacer(config.recorder);
+    const newsOptions = { ...config.angler, timeoutMs: config.httpTimeoutMs };
+    const manifest = await recordFixtures(
+      config,
+      {
+        coingecko: createCoingeckoSource(config, recordingTransport(config, pacer)),
+        news: async (symbol, from, to) =>
+          (await pacer(() => recordNews(newsOptions, symbol, from, to)))?.json,
+        rpc: createRpc(config.solana.rpcUrl, config.httpTimeoutMs),
+      },
+      { now: new Date(), onchainProvider: onchainProvider(config), model, warn: console.log },
+    );
+    const leftover = await swapIn(root, staging);
+    swapped = true;
+    if (leftover) console.error(`The old set could not be removed: ${leftover}`);
+    console.log(`Recorded ${manifest.tokens.map((t) => t.symbol).join(', ')} into ${root}`);
+  } finally {
+    process.off('SIGINT', onSignal);
+    process.off('SIGTERM', onSignal);
+    await discard(dataDir);
+    if (!swapped) await discard(staging);
+  }
+}
+
+main().catch((error: unknown) => {
+  const known = error instanceof Error;
+  console.error(
+    `record-fixtures failed: ${known ? `${error.name}: ${error.message}` : 'unknown error'}`,
+  );
+  if (error instanceof NothingRecordedError) console.error('The current fixtures are unchanged.');
+  process.exitCode = 1;
+});

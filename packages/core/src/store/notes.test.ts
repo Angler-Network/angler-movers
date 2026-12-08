@@ -19,20 +19,20 @@ async function tempStore(warn: (message: string) => void = () => undefined) {
 function note(id: string, createdAt: string): Note {
   const source = {
     provider: 'coingecko' as const,
-    url: 'https://www.coingecko.com/en/coins/bonk',
+    url: 'https://www.coingecko.com/en/coins/abc',
     endpoint: '/coins/markets',
     fetchedAt: createdAt,
   };
   return {
     id,
     move: {
-      token: { symbol: 'BONK', name: 'Bonk', mint: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263' },
+      token: { symbol: 'ABC', name: 'Alpha', mint: 'A'.repeat(44) },
       trigger: 'followed',
       changePct: 12,
       window: '24h',
       detectedAt: createdAt,
     },
-    draft: { headline: 'Bonk {e1}', sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }] },
+    draft: { headline: 'Alpha {e1}', sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }] },
     evidence: [{ id: 'e1', kind: 'price_change', label: 'Change', value: 12, unit: 'pct', source }],
     createdAt,
     demo: true,

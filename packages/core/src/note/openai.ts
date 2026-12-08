@@ -26,6 +26,8 @@ export function createOpenAiModel(settings: LlmSettings, options: ModelOptions):
       const { system, messages } = buildConversation(move, evidence, feedback);
       const completion = await client.chat.completions.create({
         model: settings.model,
+        // Some OpenAI-compatible gateways stream unless told not to; the parser below needs one JSON body.
+        stream: false,
         messages: [{ role: 'system', content: system }, ...messages],
         response_format: {
           type: 'json_schema',

@@ -1,0 +1,22 @@
+{
+  "coins": [
+    {
+      "id": "pqc-market",
+      "symbol": "PQC",
+      "name": "pqc.market",
+      "market_cap_rank": 5563
+    },
+    {
+      "id": "post-quantum-coin",
+      "symbol": "PQC",
+      "name": "Post-Quantum Coin",
+      "market_cap_rank": 9367
+    },
+    {
+      "id": "hp-inc-coinbase-tokenized-stock",
+      "symbol": "HPQC",
+      "name": "HP Inc. (Coinbase Tokenized Stock)",
+      "market_cap_rank": null
+    }
+  ]
+}

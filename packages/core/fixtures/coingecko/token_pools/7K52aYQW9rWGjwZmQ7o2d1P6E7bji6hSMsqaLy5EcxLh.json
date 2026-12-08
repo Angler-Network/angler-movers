@@ -1,0 +1,121 @@
+{
+  "data": [
+    {
+      "id": "solana_6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
+      "attributes": {
+        "address": "6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
+        "name": "PQC / SOL",
+        "pool_created_at": "2026-10-08T02:44:04Z",
+        "base_token_price_usd": 0.00007657587315,
+        "fdv_usd": 73254.8764277948,
+        "market_cap_usd": 73254.8764277948,
+        "reserve_in_usd": 30775.7456,
+        "price_change_percentage": {
+          "h1": 1.78,
+          "h6": -12.78,
+          "h24": -52.45
+        },
+        "volume_usd": {
+          "h1": 1903.4503480421,
+          "h6": 10065.4349640702,
+          "h24": 77031.5003883019
+        },
+        "transactions": {
+          "h1": {
+            "buys": 40,
+            "sells": 53
+          },
+          "h24": {
+            "buys": 1252,
+            "sells": 969
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_AsHnCFAJHtD7UWsD3vggRuKQ848Q5yYvqnTub7HJMry3",
+      "attributes": {
+        "address": "AsHnCFAJHtD7UWsD3vggRuKQ848Q5yYvqnTub7HJMry3",
+        "name": "PQC / SOL",
+        "pool_created_at": "2026-10-08T16:13:12Z",
+        "base_token_price_usd": 0.00007238436359,
+        "fdv_usd": 69245.1472241557,
+        "market_cap_usd": 69245.1472241557,
+        "reserve_in_usd": 756.241,
+        "price_change_percentage": {
+          "h1": -2.23,
+          "h6": -12.07,
+          "h24": -56.87
+        },
+        "volume_usd": {
+          "h1": 5.6192669728,
+          "h6": 138.0191311987,
+          "h24": 1292.0695217263
+        },
+        "transactions": {
+          "h1": {
+            "buys": 0,
+            "sells": 3
+          },
+          "h24": {
+            "buys": 39,
+            "sells": 49
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_HJWekDWAXKsQLw8FCTAaWyMxUB8B37kiqKhP2YzuJ5en",
+      "attributes": {
+        "address": "HJWekDWAXKsQLw8FCTAaWyMxUB8B37kiqKhP2YzuJ5en",
+        "name": "OPEQ / PQC",
+        "pool_created_at": "2026-12-04T10:28:41Z",
+        "base_token_price_usd": 0.0001123177534,
+        "fdv_usd": 69382.5391768331,
+        "market_cap_usd": 69382.5391768331,
+        "reserve_in_usd": 545.5464,
+        "price_change_percentage": {
+          "h1": -2.85,
+          "h6": -17.39,
+          "h24": -55.29
+        },
+        "volume_usd": {
+          "h1": 30.6415928013,
+          "h6": 110.2865860515,
+          "h24": 586.7538726483
+        },
+        "transactions": {
+          "h1": {
+            "buys": 1,
+            "sells": 11
+          },
+          "h24": {
+            "buys": 72,
+            "sells": 108
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_9tpHqTJ2d8jMZJjZzsf9MCfnCEmbAjsqjPJ56PzSpump"
+          }
+        }
+      }
+    }
+  ]
+}

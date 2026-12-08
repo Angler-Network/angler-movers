@@ -1,0 +1,19 @@
+{
+  "id": "pqc-market",
+  "symbol": "pqc",
+  "name": "pqc.market",
+  "market_cap_rank": 5563,
+  "categories": [
+    "Solana Ecosystem",
+    "Pump.fun Ecosystem"
+  ],
+  "platforms": {
+    "solana": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh"
+  },
+  "links": {
+    "homepage": [
+      "https://pqc.market"
+    ],
+    "twitter_screen_name": "pqcmarket"
+  }
+}

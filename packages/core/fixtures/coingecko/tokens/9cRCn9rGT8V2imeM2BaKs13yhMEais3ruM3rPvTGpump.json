@@ -1,1 +1,19 @@
-{"data":{"attributes":{"address":"9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump","name":"The Black Bull","symbol":"ANSEM","decimals":6,"coingecko_coin_id":"the-black-bull","normalized_total_supply":997351022.333311,"price_usd":0.02134876029,"fdv_usd":21292207.8981708,"market_cap_usd":21292455.196373,"total_reserve_in_usd":619743.8129955258,"volume_usd":{"h24":1021721.92569704}}}}
+{
+  "data": {
+    "attributes": {
+      "address": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+      "name": "The Black Bull",
+      "symbol": "ANSEM",
+      "decimals": 6,
+      "coingecko_coin_id": "the-black-bull",
+      "normalized_total_supply": 997351017.538613,
+      "price_usd": 0.02014761506,
+      "fdv_usd": 20094244.3785737,
+      "market_cap_usd": 20094477.8596397,
+      "total_reserve_in_usd": 601376.8321417444,
+      "volume_usd": {
+        "h24": 1068432.72633814
+      }
+    }
+  }
+}

@@ -127,7 +127,7 @@ Notes are JSON files in `MOVERS_DATA_DIR`. A relative path is read from the repo
 
 The "Follow a wallet" field in the web view is a preview. It shows what `movers follow` would follow. It stores nothing, because any visitor can open the page. It uses the lower `WALLET_PREVIEW_MAX_MINTS` limit. It keeps the answer for each address for `COINGECKO_CACHE_TTL_SEC` seconds.
 
-In demo mode, only the recorded wallet works. Its address is the file name in `packages/core/fixtures/solana/wallets`. It is a public wallet. Its token accounts were read from the public Solana RPC on 8 December 2026. A mint with no recorded CoinGecko page shows as not followed.
+In demo mode, only the recorded wallet works. Its address is the `wallet` in `packages/core/fixtures/manifest.json` and the file name in `packages/core/fixtures/solana/wallets`. The recorder finds it from data: it is the fee payer of a recent swap in the trades of a demo token, and it must hold that token. It is a public wallet. Its token accounts are read from the public Solana RPC at record time. A mint with no recorded CoinGecko page shows as not followed.
 
 ```sh
 WALLET=$(ls packages/core/fixtures/solana/wallets | head -n 1 | cut -d. -f1)
@@ -194,6 +194,25 @@ The web view reads the `.env` file in the repository root, like the CLI. The pag
 ### Docker
 
 The repository has a `Dockerfile` and a `compose.yaml` that run the web view and the watcher. [docs/deploy.md](docs/deploy.md) explains how to use them.
+
+## Demo fixtures
+
+Demo mode runs on one recorded set in `packages/core/fixtures`. No coin is named in the code: `fixtures/manifest.json` lists the tokens of the set (symbol, mint, CoinGecko id), and the loaders and tests read it.
+
+To record a fresh set:
+
+```sh
+npm run record-fixtures
+```
+
+The command reads the keys from `.env` and needs `ANGLER_API_KEY`. `LLM_API_KEY`, `LLM_MODEL` (and `LLM_BASE_URL` for a server that is not OpenAI) are also needed to record the note drafts. It does these steps:
+
+1. It runs the move detector on the live CoinGecko markets and trending pools.
+2. It tries at most `RECORDER_MAX_MOVES` of the largest moves and reads their Angler news once. It records `RECORDER_TOKEN_COUNT` tokens in this order: coins (a CoinGecko coin id) with news, the narrowest news window first (`RECORDER_NEWS_LOOKBACK_HOURS`, widened step by step up to `RECORDER_NEWS_LOOKBACK_STEPS` times); then coins with no news, whose notes have no news item; last, tokens with news but no coin id. A move also needs a symbol that can name a news fixture and a draft that passes the grounding check. If Angler refuses the key (HTTP 401 or 403) the run stops.
+3. For each of them it records the CoinGecko responses (token, info, pools, candles, trades, the symbol search, the coin page when there is one, and the top holders when a key is set), the Angler news page, the Solana RPC facts and the note draft. The evidence of each note is built from the files it just wrote. At the end it records the token accounts of one wallet found from a recorded swap.
+4. It replaces the whole `fixtures` directory with the new set. If a step fails before the end, the old set stays.
+
+`RECORDER_*` in `.env.example` set the number of tokens and the pauses between requests. With `COINGECKO_API_KEY` set, every route comes from CoinGecko, and the top-holders route (paid plan) is recorded. Without a key the recorder uses the public CoinGecko API, which refuses the onchain routes; it then reads those routes from the public GeckoTerminal API, which serves the same data in the same shape, skips the top holders, and `manifest.json` says so in `onchainProvider`. The recorder keeps the call count small: one request per route, one at a time (Angler and CoinGecko share the pause), and a retry only after an HTTP 429 (`RECORDER_MAX_RETRIES`, one by default).
 
 ## Language model
 

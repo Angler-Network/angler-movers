@@ -1,0 +1,49 @@
+{
+  "fetchedAt": "2026-12-08T11:07:51.677Z",
+  "accounts": [
+    {
+      "mint": "4sJxa3ecWeJJDvqYeTp3ohbZ1zHc6m7cCY4v6BBYwQFR",
+      "amount": "425133758"
+    },
+    {
+      "mint": "5ppAtVKPTeWnkdYMBoXHv9ia62NU1nPPYmaNgtF9tjVL",
+      "amount": "1612456252"
+    },
+    {
+      "mint": "A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS",
+      "amount": "203556"
+    },
+    {
+      "mint": "B4hMGD12LrKhpMJfwDZjq7YFKaRBdj5xENkVwEV8i1MN",
+      "amount": "455994388161"
+    },
+    {
+      "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "amount": "1"
+    },
+    {
+      "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "amount": "1070"
+    },
+    {
+      "mint": "9MGMMbtNPaVKjp2iwydnTM9rZTnGnB77xgUMQnASbJjP",
+      "amount": "428123657"
+    },
+    {
+      "mint": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "amount": "100336507380"
+    },
+    {
+      "mint": "6SjiDj8z9BrMdUCiYAYbJ4pqGM2ofpgWpKd8fuTG1qu8",
+      "amount": "101703242057"
+    },
+    {
+      "mint": "2V1VcRwbu9qpdfApnZ8iMwX8dTjZJK8eRy55jR5Upump",
+      "amount": "2207677939268"
+    },
+    {
+      "mint": "4it4auVMDWy5Bf4VhvYPhfV4LERvei5sTmyeKm5fj1Ru",
+      "amount": "509955104368"
+    }
+  ]
+}

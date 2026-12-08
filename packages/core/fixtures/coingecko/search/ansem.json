@@ -1,0 +1,88 @@
+{
+  "coins": [
+    {
+      "id": "the-black-bull",
+      "symbol": "ANSEM",
+      "name": "The Black Bull",
+      "market_cap_rank": 1084
+    },
+    {
+      "id": "ansem-s-cat",
+      "symbol": "HOBBES",
+      "name": "Ansem's Cat",
+      "market_cap_rank": 5964
+    },
+    {
+      "id": "ansem-s-minutes",
+      "symbol": "ANSEM",
+      "name": "Ansem's minutes",
+      "market_cap_rank": 8498
+    },
+    {
+      "id": "soylanamanletcaptainz",
+      "symbol": "ANSEM",
+      "name": "SoylanaManletCaptainZ",
+      "market_cap_rank": 8609
+    },
+    {
+      "id": "the-black-calf",
+      "symbol": "BABYANSEM",
+      "name": "The Black Calf",
+      "market_cap_rank": 12132
+    },
+    {
+      "id": "the-black-queen",
+      "symbol": "ANSEMWIFE",
+      "name": "The Black Queen",
+      "market_cap_rank": 12241
+    },
+    {
+      "id": "ansemius-bulleus",
+      "symbol": "ANSEMIUS",
+      "name": "Ansemius Bulleus",
+      "market_cap_rank": 12248
+    },
+    {
+      "id": "ansem-army",
+      "symbol": "🐂🀄️",
+      "name": "ANSEM ARMY",
+      "market_cap_rank": 12924
+    },
+    {
+      "id": "ansem-tips",
+      "symbol": "TIPANSEM",
+      "name": "ansem.tips",
+      "market_cap_rank": 13472
+    },
+    {
+      "id": "ansems-dog",
+      "symbol": "ZEUS",
+      "name": "Ansems Dog",
+      "market_cap_rank": 13691
+    },
+    {
+      "id": "ansem-vs-alon",
+      "symbol": "AVA",
+      "name": "Ansem Vs Alon",
+      "market_cap_rank": 14106
+    },
+    {
+      "id": "ansem-fart-dust",
+      "symbol": "AFD",
+      "name": "Ansem Fart Dust",
+      "market_cap_rank": 14181
+    },
+    {
+      "id": "ansem-cat",
+      "symbol": "ANSEMCAT",
+      "name": "Ansem Cat",
+      "market_cap_rank": null
+    },
+    {
+      "id": "unit-ansem",
+      "symbol": "UANSEM",
+      "name": "Unit Ansem",
+      "market_cap_rank": null
+    }
+  ]
+}

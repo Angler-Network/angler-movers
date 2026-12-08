@@ -13,9 +13,12 @@ const apiNewsItemSchema = z.object({
   published_at: z.iso.datetime(),
 });
 
-/** Response of `GET /v1/news`. */
+/** Response of `GET /v1/news`. The API sends `items: null`, not an empty list, for a coin with no news. */
 export const apiNewsPageSchema = z.object({
-  items: z.array(apiNewsItemSchema),
+  items: z
+    .array(apiNewsItemSchema)
+    .nullable()
+    .transform((items) => items ?? []),
 });
 export type ApiNewsPage = z.infer<typeof apiNewsPageSchema>;
 

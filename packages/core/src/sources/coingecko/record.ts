@@ -34,7 +34,7 @@ export async function recordMarketData(
 
 /**
  * Every response the agent reads for one token: token, info, pools, candles and trades of its
- * main pool, and the coin page when Coingecko lists one. Call this on a live source, then write
+ * main pool, the symbol search that resolves it, and the coin page when Coingecko lists one. Call this on a live source, then write
  * each file under `<fixtures>/coingecko/<path>`.
  */
 export async function recordToken(
@@ -47,10 +47,12 @@ export async function recordToken(
     source.tokenInfo(mint),
     source.tokenPools(mint),
   ]);
+  const search = await source.search(token.data.data.attributes.symbol);
   const keptPools = { data: pools.data.data.slice(0, options.maxPools) };
   const mainPool = keptPools.data[0]?.attributes.address;
   const files: RecordedFile[] = [
     { path: token.fixture, json: token.data },
+    { path: search.fixture, json: search.data },
     { path: info.fixture, json: info.data },
     { path: pools.fixture, json: keptPools },
   ];

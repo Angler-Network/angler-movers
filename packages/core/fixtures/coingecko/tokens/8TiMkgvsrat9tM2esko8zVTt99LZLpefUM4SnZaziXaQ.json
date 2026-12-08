@@ -1,0 +1,19 @@
+{
+  "data": {
+    "attributes": {
+      "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "name": "Quantum Inu",
+      "symbol": "QI",
+      "decimals": 6,
+      "coingecko_coin_id": "quantum-inu-2",
+      "normalized_total_supply": 952604415.218378,
+      "price_usd": 0.0006157159826,
+      "fdv_usd": 586533.763571696,
+      "market_cap_usd": 586533.763571696,
+      "total_reserve_in_usd": 57304.10463414044,
+      "volume_usd": {
+        "h24": 237002.800115757
+      }
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "move": {
+    "token": {
+      "symbol": "QI",
+      "name": "Quantum Inu",
+      "mint": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+      "coingeckoId": "quantum-inu-2"
+    },
+    "trigger": "trending_pool",
+    "changePct": -34.687,
+    "window": "24h",
+    "detectedAt": "2026-12-08T11:06:52.791Z"
+  },
+  "evidence": [
+    {
+      "kind": "price",
+      "label": "Price",
+      "value": 0.0006157159826,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e1"
+    },
+    {
+      "kind": "volume",
+      "label": "Trading volume over the last day",
+      "value": 237002.800115757,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e2"
+    },
+    {
+      "kind": "market_cap",
+      "label": "Market cap",
+      "value": 586533.763571696,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e3"
+    },
+    {
+      "kind": "price_change",
+      "label": "Price change over the window",
+      "value": -34.69,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e4"
+    },
+    {
+      "kind": "liquidity",
+      "label": "Liquidity of the top pool",
+      "value": 85934.5271,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e5"
+    },
+    {
+      "kind": "ohlcv",
+      "label": "Highest price over the window",
+      "value": 0.0009230151834077873,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/ohlcv/hour?aggregate=1&limit=24&currency=usd",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e6"
+    },
+    {
+      "kind": "ohlcv",
+      "label": "Lowest price over the window",
+      "value": 0.0005631632573212121,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/ohlcv/hour?aggregate=1&limit=24&currency=usd",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e7"
+    },
+    {
+      "kind": "trades",
+      "label": "Buy trades among the latest trades",
+      "value": 16,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e8"
+    },
+    {
+      "kind": "trades",
+      "label": "Sell trades among the latest trades",
+      "value": 4,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e9"
+    },
+    {
+      "kind": "holders",
+      "label": "Number of holders the share covers",
+      "value": 10,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e10"
+    },
+    {
+      "kind": "holders",
+      "label": "Share of the supply held by the largest holders",
+      "value": 25.7112,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e11"
+    },
+    {
+      "kind": "supply",
+      "label": "Total supply",
+      "value": 952604415.218378,
+      "unit": "tokens",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e12"
+    },
+    {
+      "kind": "authority",
+      "label": "Mint authority",
+      "value": "revoked",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e13"
+    },
+    {
+      "kind": "authority",
+      "label": "Freeze authority",
+      "value": "revoked",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e14"
+    },
+    {
+      "kind": "news",
+      "label": "News headline",
+      "value": "Today's Hot Meme: QI on Solana Market Cap Surpasses $1.44 Million",
+      "unit": "text",
+      "source": {
+        "provider": "angler",
+        "url": "https://www.odaily.news/zh-CN/newsflash/541830",
+        "endpoint": "/v1/news",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e15"
+    }
+  ],
+  "draft": {
+    "headline": "QI down {e4} over the window",
+    "sentences": [
+      {
+        "text": "QI fell {e4} over the window and now trades at {e1}.",
+        "evidence": [
+          "e1",
+          "e4"
+        ]
+      },
+      {
+        "text": "The window range ran from a high of {e6} to a low of {e7}, so price sits near the bottom of that range.",
+        "evidence": [
+          "e6",
+          "e7",
+          "e1"
+        ]
+      },
+      {
+        "text": "Recent trades lean toward buying, with {e8} buys against {e9} sells, so the latest flow does not show heavy selling.",
+        "evidence": [
+          "e8",
+          "e9"
+        ]
+      },
+      {
+        "text": "The top pool holds {e5} in liquidity against {e2} in daily volume, and market cap is {e3}.",
+        "evidence": [
+          "e5",
+          "e2",
+          "e3"
+        ]
+      },
+      {
+        "text": "The evidence does not give a cause for the drop; the news headline {e15} is not an explanation, and no supply or authority change appears since mint and freeze authority are both revoked.",
+        "evidence": [
+          "e15",
+          "e13",
+          "e14"
+        ]
+      }
+    ]
+  }
+}

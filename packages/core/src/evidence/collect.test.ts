@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { FixtureError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
+import { FixtureError, FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
 import { topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS } from './window.ts';
+
+// A recording made without a paid plan has no top-holders response; one made with a key has it.
+const holderMints = new Set(await listFixtureIds(`${fixturesRoot(demo)}/coingecko`, 'top_holders'));
 
 const options = { now: () => new Date(AT) };
 const secretUrl = 'https://rpc.example.com/?api-key=SECRET';
@@ -50,7 +53,9 @@ describe('collectEvidence on fixtures', () => {
       ] as const) {
         expect(kinds.has(kind), `${move.token.symbol} has no ${kind}`).toBe(true);
       }
-      expect(kinds.has('holders'), 'no recorded token has a top-holders fixture').toBe(false);
+      expect(kinds.has('holders'), `${move.token.symbol} holders item`).toBe(
+        holderMints.has(move.token.mint),
+      );
     }
   });
 
@@ -124,7 +129,7 @@ describe('a failing source', () => {
       const broken: EvidenceSources = {
         coingecko: {
           ...sources.coingecko,
-          ...(failed === 'coingecko' && { token: fail, tokenPools: fail }),
+          ...(failed === 'coingecko' && { token: fail, tokenPools: fail, topHolders: fail }),
         },
         chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
         news: failed === 'angler' ? { newsForCoin: fail } : sources.news,
@@ -167,31 +172,36 @@ describe('a failing source', () => {
   });
 });
 
+const [holdersMint] = holderMints;
+
 describe('the top-holders share', () => {
   const holderItems = (items: Evidence[]) => items.filter((item) => item.kind === 'holders');
 
-  it('is added for a token with a recorded response, linked to the token page, with no warning', async () => {
-    const [mint] = await listFixtureIds(`${fixturesRoot(demo)}/coingecko`, 'top_holders');
-    const [base] = await fixtureMoves();
-    if (!mint || !base) throw new Error('no fixtures');
-    const warnings: string[] = [];
-    const items = await collect({ ...base, token: { ...base.token, mint } }, sources, (m) =>
-      warnings.push(m),
-    );
-    const [count, item, ...rest] = holderItems(items);
-    expect(rest).toEqual([]);
-    expect(count).toMatchObject({ unit: 'count' });
-    expect(item).toMatchObject({ unit: 'pct', source: { provider: 'coingecko' } });
-    expect(item?.source.url).toMatch(new RegExp(`/tokens/${mint}$`));
-    expect(item?.source.endpoint).toContain('/top_holders');
-    expect(warnings.filter((message) => message.includes('top_holders'))).toEqual([]);
-  });
+  it.skipIf(!holdersMint)(
+    'is added for a token with a recorded response, linked to the token page, with no warning',
+    async () => {
+      const mint = holdersMint ?? '';
+      const [base] = await fixtureMoves();
+      if (!base) throw new Error('no fixtures');
+      const warnings: string[] = [];
+      const items = await collect({ ...base, token: { ...base.token, mint } }, sources, (m) =>
+        warnings.push(m),
+      );
+      const [count, item, ...rest] = holderItems(items);
+      expect(rest).toEqual([]);
+      expect(count).toMatchObject({ unit: 'count' });
+      expect(item).toMatchObject({ unit: 'pct', source: { provider: 'coingecko' } });
+      expect(item?.source.url).toMatch(new RegExp(`/tokens/${mint}$`));
+      expect(item?.source.endpoint).toContain('/top_holders');
+      expect(warnings.filter((message) => message.includes('top_holders'))).toEqual([]);
+    },
+  );
 
   it('is absent without a recorded response or a 404, and neither logs a warning', async () => {
     const [move] = await fixtureMoves();
     if (!move) throw new Error('no fixtures');
     for (const topHolders of [
-      sources.coingecko.topHolders,
+      () => Promise.reject(new FixtureMissingError('top_holders/none.json')),
       () => Promise.reject(new HttpError(404, '/top_holders')),
     ]) {
       const warnings: string[] = [];
@@ -215,7 +225,7 @@ describe('the top-holders share', () => {
       coingecko: { ...sources.coingecko, topHolders: () => Promise.reject(error) },
     };
     const partial = await collect(move, from, (m) => warnings.push(m));
-    expect(withoutIds(partial)).toEqual(withoutIds(full));
+    expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'holders')));
     expect(warnings).toEqual([`Evidence source failed: coingecko top_holders (${kind})`]);
   });
 });

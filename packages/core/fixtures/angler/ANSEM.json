@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": 1172497,
+      "url": "https://www.techflowpost.com/zh-CN/newsletter/148334",
+      "title": "Ansem：ANSEM 金库及代币运营资金将采用 BitGo 多签冷存储托管",
+      "lang": "zh",
+      "translations": {
+        "en": {
+          "title": "Ansem: ANSEM treasury and token operating funds will be held in BitGo multisig cold storage custody"
+        }
+      },
+      "summary_short": "Ansem says all ANSEM treasury and token operating funds will be custodied in BitGo multisig cold storage going forward. The announcement was posted on 5 December per the item.",
+      "coins": [
+        "ANSEM"
+      ],
+      "importance_score": 18,
+      "published_at": "2026-12-04T19:55:16Z"
+    }
+  ]
+}

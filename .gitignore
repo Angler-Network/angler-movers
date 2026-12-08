@@ -47,5 +47,9 @@ android/local.properties
 .next/
 next-env.d.ts
 
+# Fixture recorder scratch directories
+packages/core/fixtures.staging-*
+*.previous
+
 # Local agent data (notes store)
 /data/
