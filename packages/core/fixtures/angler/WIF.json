@@ -1,55 +1,81 @@
 {
   "items": [
     {
-      "id": 9007,
-      "source_id": 100,
-      "url": "https://example.com/angler-fixtures/wif-1",
-      "title": "Example: dogwifhat trading picks up on Solana",
-      "summary_short": "Example summary: WIF saw rising trading activity on Solana DEXs.",
-      "lang": "en",
+      "id": 989441,
+      "url": "https://t.me/channelpanews/188207",
+      "title": "加密市场涨跌互现，RWA板块涨近4%，PayFi板块跌超1%\n\nPANews 11月27日消息，根据SoSoValue数据，加密市场板块涨跌互现，RWA板块表现突出，24小时上涨3.96%，其中，Sky（SKY）上涨9.07%，Ondo…",
+      "summary_short": "Crypto sectors traded mixed over 24 hours, with the RWA sector up 3.96%, led by Sky (SKY) +9.07% and Ondo Finance (ONDO) +1.26%, per SoSoValue data. DeFi rose 1.00% with Jupiter (JUP) +4.47%; Layer2 +0.42% (Polygon/POL +1.71%); CeFi +0.33% (Aster/ASTER +1.57%); Meme +0.05% (dogwifhat/WIF +5.22%). PayFi fell more than 1%, Layer1 slipped 0.23% with Zcash (ZEC) down 9.5%.",
       "coins": [
-        "WIF",
-        "SOL"
+        "SKY",
+        "ONDO",
+        "ASTER",
+        "ZEC",
+        "POL",
+        "JUP",
+        "WIF"
       ],
-      "importance_score": 67,
-      "is_unique": true,
-      "late": false,
-      "published_at": "2026-12-07T18:15:00Z",
-      "ingested_at": "2026-12-07T18:16:00Z"
+      "importance_score": 12,
+      "published_at": "2026-11-27T02:00:53Z"
     },
     {
-      "id": 9008,
-      "source_id": 101,
-      "url": "https://example.com/angler-fixtures/wif-2",
-      "title": "Example: Large WIF wallet moves tokens to an exchange",
-      "summary_short": "Example summary: a large holder transferred WIF to an exchange address.",
-      "lang": "en",
+      "id": 864958,
+      "url": "https://www.odaily.news/zh-CN/newsflash/537271",
+      "title": "持仓半年、价值6179万美元多仓遭清算，某巨鲸亏损1117万美元",
+      "summary_short": "A crypto whale holding positions for six months was liquidated for $61.79 million across multiple altcoins, realizing an $11.17 million loss. The liquidated assets include ETH, XRP, DOGE, CRV, BCH, WLD, NEAR, WIF, and ENA.",
+      "coins": [
+        "XRP",
+        "ETH",
+        "DOGE",
+        "NEAR",
+        "BCH",
+        "CRV",
+        "WLD",
+        "WIF",
+        "ENA"
+      ],
+      "importance_score": 18,
+      "published_at": "2026-11-21T07:21:39Z"
+    },
+    {
+      "id": 646595,
+      "url": "https://financefeeds.com/savings-wiped-out-by-crypto-crashes/",
+      "title": "Savings Wiped Out by Crypto Crashes: How Portfolio…",
+      "summary_short": "A portfolio-risk article recaps 2025 crypto thefts, citing Chainalysis estimates of $3.4 billion in losses, including approximately $1.5 billion from the Bybit hack. It discusses diversification and position sizing as ways to limit exposure to individual assets and custodians.",
+      "coins": [
+        "PEPE",
+        "BTC",
+        "WIF"
+      ],
+      "importance_score": 5,
+      "published_at": "2026-11-12T15:07:04Z"
+    },
+    {
+      "id": 588955,
+      "url": "https://www.newsbtc.com/news/valour-lists-eight-new-crypto-etps-including-canton-morpho-and-raydium/",
+      "title": "Valour Lists Eight New Crypto ETPs Including Canton, Morpho and Raydium",
+      "summary_short": "DeFi Technologies subsidiary Valour listed eight new crypto ETPs on Sweden's Spotlight Stock Market. The SEK-denominated products track assets including RAY, BONK, WIF, MORPHO, and PUMP.",
+      "coins": [
+        "BONK",
+        "RAY",
+        "PUMP",
+        "MORPHO",
+        "CC",
+        "VVV",
+        "WIF"
+      ],
+      "importance_score": 12,
+      "published_at": "2026-11-10T15:00:00Z"
+    },
+    {
+      "id": 523988,
+      "url": "https://www.tokenpost.kr/news/cryptocurrency/434495",
+      "title": "도그위프햇(WIF) 24시간 1.57% 하락해 0.1627달러",
+      "summary_short": "dogwifhat (WIF) fell 1.57% over 24 hours to around $0.1627 amid mixed open interest and funding rate data across exchanges.",
       "coins": [
         "WIF"
       ],
-      "importance_score": 74,
-      "is_unique": true,
-      "late": false,
-      "published_at": "2026-12-07T15:15:00Z",
-      "ingested_at": "2026-12-07T15:16:00Z"
-    },
-    {
-      "id": 9009,
-      "source_id": 102,
-      "url": "https://example.com/angler-fixtures/wif-3",
-      "title": "Example: Solana memecoin weekly recap",
-      "summary_short": "Example summary: a weekly recap of Solana memecoin activity.",
-      "lang": "en",
-      "coins": [
-        "BONK",
-        "WIF",
-        "SOL"
-      ],
-      "importance_score": 38,
-      "is_unique": true,
-      "late": false,
-      "published_at": "2026-12-07T12:15:00Z",
-      "ingested_at": "2026-12-07T12:16:00Z"
+      "importance_score": 12,
+      "published_at": "2026-11-07T12:20:14Z"
     }
   ]
 }
