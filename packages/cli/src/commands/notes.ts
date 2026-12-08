@@ -1,12 +1,8 @@
-import { evidenceById, type Note, type Pipeline, toPlainText } from '@angler-movers/core';
-import { moveLabel } from '../move-label.ts';
+import type { Pipeline } from '@angler-movers/core';
+import type { Out } from '../log.ts';
+import { noteLine } from './lines.ts';
 
-export function noteLine(note: Note): string {
-  const headline = toPlainText(note.draft.headline, evidenceById(note.evidence));
-  return `${note.id}  ${note.createdAt}  ${moveLabel(note.move)}  ${headline}`;
-}
-
-export async function notes(pipeline: Pipeline, out: (text: string) => void): Promise<void> {
+export async function notes(pipeline: Pipeline, out: Out): Promise<void> {
   const stored = await pipeline.store.list();
   out(
     stored.length === 0
