@@ -10,28 +10,49 @@ import { type Ids, present, say, type Tagged } from './say.ts';
 type Key = (name: string) => string;
 
 const tradedUsd = (flow: SeriesFlow) => flow.analysis.window.buyUsd + flow.analysis.window.sellUsd;
+const tradesInWindow = (flow: SeriesFlow) =>
+  flow.analysis.window.buyCount + flow.analysis.window.sellCount > 0;
 
 /**
- * The series a pool is described by: the one whose data holds the whole window; else the one that
- * has the most USD traded in the window, because on a busy pool the series of all trades starts
- * after the window while the large trades reach back into it; a tie goes to all trades. The note and
- * the recorder both read the note, so they share this choice.
+ * The series a pool is described by. A series that holds trades in the window wins over one that
+ * holds none, even if the empty one covers the window: "no trade above the threshold" must not
+ * hide the smaller trades of the other series. Among the candidates, the one whose data holds the
+ * whole window; else the one that has the most USD traded in the window, because on a busy pool
+ * the series of all trades starts after the window while the large trades reach back into it; a
+ * tie goes to all trades. The note and the recorder both read the note, so they share this choice.
  */
 export function chooseFlow(flows: readonly SeriesFlow[]): SeriesFlow | undefined {
-  const covering = flows.find((flow) => flow.analysis.coverage.windowCovered);
+  const traded = flows.filter(tradesInWindow);
+  const candidates = traded.length > 0 ? traded : flows;
+  const covering = candidates.find((flow) => flow.analysis.coverage.windowCovered);
   if (covering) return covering;
-  return flows.reduce<SeriesFlow | undefined>(
+  return candidates.reduce<SeriesFlow | undefined>(
     (best, flow) => (best === undefined || tradedUsd(flow) > tradedUsd(best) ? flow : best),
-    flows.find((flow) => flow.name === 'all'),
+    candidates.find((flow) => flow.name === 'all'),
   );
 }
 
-function coverageSentence(key: Key, covered: boolean, demo: boolean, ids: Ids) {
+/** The series in words: "all trades" or "trades above [[min]] only", with its evidence placeholder. */
+const seriesName = (flow: SeriesFlow, key: Key) =>
+  flow.name === 'large' ? `trades above [[${key('series.minUsd')}]] only` : 'all trades';
+
+function coverageSentence(key: Key, flow: SeriesFlow, demo: boolean, ids: Ids) {
   const options = { cite: [key('windowCovered')], brief: true };
+  const covered = flow.analysis.coverage.windowCovered;
+  const large = flow.name === 'large';
   if (demo) {
     return say(
       ids,
-      'This is recorded demo data, so it is never counted as a complete window: these trades do not cover the whole window.',
+      `This is recorded demo data, so it is never counted as a complete window: these trades${large ? ` above [[${key('series.minUsd')}]]` : ''} do not cover the whole window.`,
+      options,
+    );
+  }
+  if (large) {
+    return say(
+      ids,
+      covered
+        ? `The data of trades above [[${key('series.minUsd')}]] covers the whole window. It does not cover smaller trades.`
+        : `These trades above [[${key('series.minUsd')}]] do not cover the whole window, so the figures describe part of it. They do not cover smaller trades.`,
       options,
     );
   }
@@ -49,12 +70,12 @@ function baselineSentence(key: Key, flow: SeriesFlow, ids: Ids) {
   if (windowCovered && baselineCovered) {
     return say(
       ids,
-      `In the baseline window [[${key('baselineRange')}]] before it, buys were [[${key('baseline.buyUsd')}]] and sells [[${key('baseline.sellUsd')}]], made by [[${key('baseline.wallets')}]] ${plural(flow.analysis.baseline.wallets, 'wallet')}.`,
+      `In the baseline window [[${key('baselineRange')}]] before it, among ${seriesName(flow, key)}, buys were [[${key('baseline.buyUsd')}]] and sells [[${key('baseline.sellUsd')}]], made by [[${key('baseline.wallets')}]] ${plural(flow.analysis.baseline.wallets, 'wallet')}.`,
     );
   }
   return say(
     ids,
-    `The data does not hold the baseline window [[${key('baselineRange')}]], so the flow is not compared with the flow before it.`,
+    `Among ${seriesName(flow, key)}, the data does not hold the baseline window [[${key('baselineRange')}]], so the flow is not compared with the flow before it.`,
   );
 }
 
@@ -128,14 +149,16 @@ export function afterSentences(
 }
 
 /** A pool with no trade in the window gets one line, not a page of zeros. */
-function emptySentence(pool: string, key: Key, covered: boolean, ids: Ids) {
-  return say(
-    ids,
-    covered
-      ? `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`
-      : `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication. These trades do not cover the whole window.`,
-    { cite: [key('windowCovered')], brief: true },
-  );
+function emptySentence(pool: string, flow: SeriesFlow, key: Key, ids: Ids) {
+  const covered = flow.analysis.coverage.windowCovered;
+  const found =
+    flow.name === 'large'
+      ? `The data holds no trade above [[${key('series.minUsd')}]] of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication. It does not cover smaller trades.`
+      : `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`;
+  return say(ids, covered ? found : `${found} These trades do not cover the whole window.`, {
+    cite: [key('windowCovered')],
+    brief: true,
+  });
 }
 
 /** What one pool's trades showed before the publication, then what its price did after. */
@@ -145,29 +168,19 @@ function poolSentences(
   ids: Ids,
 ): Tagged[] {
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
-  const { windowCovered } = flow.analysis.coverage;
   const { buyCount, sellCount } = flow.analysis.window;
   if (buyCount + sellCount === 0) {
-    return present([
-      emptySentence(pool, key, windowCovered, ids),
-      ...afterSentences(pool, after, ids),
-    ]);
+    return present([emptySentence(pool, flow, key, ids), ...afterSentences(pool, after, ids)]);
   }
-  const size = flow.name === 'large' ? 'large ' : '';
   return present([
     say(
       ids,
-      `Trades of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`,
+      `Trades of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication (${seriesName(flow, key)}).`,
     ),
-    flow.name === 'large'
-      ? say(ids, 'The figures below count only the large trades of the pool.', {
-          cite: [key('windowCovered')],
-        })
-      : undefined,
-    coverageSentence(key, windowCovered, demo, ids),
+    coverageSentence(key, flow, demo, ids),
     say(
       ids,
-      `Before publication the data holds [[${key('window.buyCount')}]] ${size}buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] ${size}sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
+      `Before publication, among ${seriesName(flow, key)}, the data holds [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
     ),
     baselineSentence(key, flow, ids),
     ...buyerSentences(key, flow, receivers, ids),
@@ -185,6 +198,7 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   return {
     pool: address,
     series: flow.name,
+    minTrade: id(key('series.minUsd')),
     empty: buyCount + sellCount === 0,
     window: id(key('windowRange')),
     covered: id(key('windowCovered')),

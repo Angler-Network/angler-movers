@@ -195,6 +195,18 @@ function seriesFlow(
         ),
       ),
       ...buyerItems(analysis.window, inWindow, series, source, ctx),
+      ...(name === 'large'
+        ? keyed(
+            'series.minUsd',
+            entry(
+              'trades',
+              `Smallest trade in the large-trades series (${scope})`,
+              ctx.largeTradeUsd,
+              'usd',
+              source,
+            ),
+          )
+        : []),
     ],
   };
 }
