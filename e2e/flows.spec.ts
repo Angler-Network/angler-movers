@@ -1,6 +1,6 @@
 import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { manifest, recordedNote, shot } from './support.ts';
+import { manifest, recordedNote, shot, whoKnew } from './support.ts';
 
 const [first] = manifest.tokens;
 if (!first || !manifest.wallet) throw new Error('the fixture manifest lists no token or wallet');
@@ -44,6 +44,34 @@ test('list to a note, a source in a new tab at the right address, and back', asy
   await expect(page).toHaveURL('/grades');
   await page.getByRole('link', { name: 'Angler Movers' }).click();
   await expect(page).toHaveURL('/');
+});
+
+test('Who knew: list to an event, a buyer in the explorer in a new tab, and back', async ({
+  page,
+  context,
+}, testInfo) => {
+  await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' }),
+  );
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Who knew?' }).click();
+  await expect(page).toHaveURL('/who-knew');
+  await page.locator(`a[href="/who-knew/${whoKnew.id}"]`).click();
+  await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
+  // The data of the recorded event does not span the window, and the page must say so.
+  await expect(page.locator('main')).toContainText('These trades do not cover the whole window');
+
+  const buyer = page.locator('main table tbody tr td:first-child a').first();
+  await expect(buyer).toHaveAttribute('rel', /noopener/);
+  const href = (await buyer.getAttribute('href')) ?? '';
+  expect(href).toMatch(/^https:\/\/solscan\.io\/account\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
+  const [popup] = await Promise.all([context.waitForEvent('page'), buyer.click()]);
+  expect(popup.url()).toBe(new URL(href).href);
+  await popup.close();
+
+  await page.getByRole('link', { name: 'All Who knew notes' }).click();
+  await expect(page).toHaveURL('/who-knew');
+  await shot(page, testInfo, 'who-knew-back-on-the-list');
 });
 
 test.describe('the wallet field', () => {

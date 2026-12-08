@@ -5,6 +5,7 @@ import {
   hasNews,
   manifest,
   shot,
+  whoKnew,
 } from './support.ts';
 
 type Visit = {
@@ -34,6 +35,31 @@ const visits: Visit[] = [
   },
   { name: 'track record', path: '/grades', status: 200, shows: ['Track record', 'Hit rate'] },
   ...noteVisits,
+  {
+    name: 'Who knew list',
+    path: '/who-knew',
+    status: 200,
+    shows: ['Who knew?', whoKnew.symbol, 'Published', 'Partial data'],
+  },
+  {
+    name: `Who knew note of ${whoKnew.symbol} (partial coverage)`,
+    path: `/who-knew/${whoKnew.id}`,
+    status: 200,
+    shows: [
+      whoKnew.symbol,
+      'Partial data',
+      'Does not cover the whole window',
+      'These trades do not cover the whole window',
+      'Data behind the note',
+    ],
+    sections: { 'The news': true, 'Buyers before publication': true },
+  },
+  {
+    name: 'unknown Who knew note',
+    path: '/who-knew/no-such-note',
+    status: 404,
+    shows: ['This note does not exist.'],
+  },
   {
     name: 'unknown note',
     path: '/notes/no-such-note',

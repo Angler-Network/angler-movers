@@ -8,6 +8,7 @@ const read = (file: string): unknown => JSON.parse(readFileSync(join(FIXTURES, f
 
 type Manifest = {
   wallet?: string;
+  whoknew?: { newsId: number; symbol: string; mint: string };
   tokens: { symbol: string; mint: string; silent?: true }[];
 };
 type RecordedNote = {
@@ -17,6 +18,11 @@ type RecordedNote = {
 
 /** The recorded set, from its manifest: no coin is named in a test. */
 export const manifest = read('manifest.json') as Manifest;
+/** The Who knew event of the recorded set, and the address of its page. */
+export const whoKnew = (() => {
+  if (!manifest.whoknew) throw new Error('The recorded set has no Who knew event.');
+  return { ...manifest.whoknew, id: `${manifest.whoknew.newsId}-${manifest.whoknew.mint}` };
+})();
 export const recordedNote = (mint: string) => read(`llm/${mint}.json`) as RecordedNote;
 export const hasNews = (mint: string) =>
   recordedNote(mint).evidence.some((item) => item.kind === 'news');
