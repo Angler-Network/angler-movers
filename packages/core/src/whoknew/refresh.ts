@@ -60,6 +60,7 @@ export async function refreshPriceAfter(
   const out: WhoKnewNote['draft']['sentences'] = [];
   const moved = new Map<number, number>();
   const placed = parts.map((): number[] => []);
+  const briefNew: number[] = [];
   note.draft.sentences.forEach((sentence, index) => {
     const owner = parts.findIndex((part) => part.sentences.includes(index));
     if (owner < 0) {
@@ -70,6 +71,7 @@ export async function refreshPriceAfter(
     if (index !== Math.min(...(parts[owner]?.sentences ?? []))) return;
     for (const tagged of sentences[owner] ?? []) {
       placed[owner]?.push(out.length);
+      if (tagged.brief) briefNew.push(out.length);
       out.push(tagged.sentence);
     }
   });
@@ -87,10 +89,13 @@ export async function refreshPriceAfter(
     evidence: [...kept, ...added],
     ...(summary && { summary }),
     ...(note.brief && {
-      brief: note.brief.flatMap((index) => {
-        const next = moved.get(index);
-        return next === undefined ? [] : [next];
-      }),
+      brief: [
+        ...note.brief.flatMap((index) => {
+          const next = moved.get(index);
+          return next === undefined ? [] : [next];
+        }),
+        ...briefNew,
+      ].sort((a, b) => a - b),
     }),
     priceAfter: {
       horizonEndsAt: note.priceAfter.horizonEndsAt,

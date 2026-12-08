@@ -145,7 +145,7 @@ export function afterSentences(
         ),
         note,
       ];
-  return present(found).map((tagged) => ({ ...tagged, after: pool }));
+  return present(found).map((tagged) => ({ ...tagged, after: pool, brief: true }));
 }
 
 /** A pool with no trade in the window gets one line, not a page of zeros. */
@@ -325,7 +325,7 @@ function signerSentence(pools: readonly Chosen[]): string {
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
   const tagged = present([
-    say(ids, 'The news [[news.title]] came out at [[news.published]].'),
+    say(ids, 'The news [[news.title]] came out at [[news.published]].', { brief: true }),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
     ...parts.pools.flatMap((chosen) => poolSentences(chosen, parts.demo, ids)),

@@ -1,6 +1,10 @@
 import { createWhoKnew, loadConfig, renderNote, SHORT_POST_TEXT } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DISCORD_CONTENT_LIMIT } from './discord.ts';
+import {
+  DISCORD_CONTENT_LIMIT,
+  DISCORD_EMBED_DESCRIPTION_LIMIT,
+  DISCORD_EMBED_TOTAL_LIMIT,
+} from './discord.ts';
 import { fakeChannelServer, type Posted, type Reply } from './fake-server.ts';
 import { enabledChannels } from './index.ts';
 import { TELEGRAM_MESSAGE_LIMIT } from './telegram.ts';
@@ -155,16 +159,38 @@ describe('telegram channel', () => {
   });
 });
 
+type SentEmbed = { title: string; url?: string; description: string; footer?: { text: string } };
+const sentEmbed = (): SentEmbed => {
+  const [embed] = (seen[0]?.body.embeds ?? []) as SentEmbed[];
+  if (!embed) throw new Error('no embed was posted');
+  return embed;
+};
+const embedLength = ({ title, description, footer }: SentEmbed) =>
+  title.length + description.length + (footer?.text.length ?? 0);
+
 describe('discord channel', () => {
-  it('posts the Discord render as content, with mentions off', async () => {
+  it('posts the note as an embed: headline as the title, body with its sources, attribution in the footer, mentions off', async () => {
     reply = { status: 204, body: {} };
-    expect(await discord().send(buildNote())).toEqual({ ok: true });
+    const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com/' });
+    expect(await channel.send(buildNote())).toEqual({ ok: true });
     expect(seen).toHaveLength(1);
     expect(seen[0]?.url).toBe(`/api/webhooks/42/${WEBHOOK_TOKEN}`);
     expect(seen[0]?.body.allowed_mentions).toEqual({ parse: [] });
-    const content = String(seen[0]?.body.content);
-    expect(content).toContain(`[+23.4%](<${PAGE}>)`);
-    expect(content).toContain('](<https://www.coingecko.com/en/api/>)');
+    expect(seen[0]?.body.content).toBeUndefined();
+    expect(sentEmbed()).toEqual({
+      title: 'Example Token rose 23.4%',
+      url: 'https://movers.example.com/notes/n1',
+      description: expect.stringContaining(`[+23.4%](<${PAGE}>)`),
+      footer: { text: 'Powered by CoinGecko API' },
+    });
+    expect(sentEmbed().description).not.toContain('Example Token rose');
+    expect(sentEmbed().description).toContain('](<https://www.coingecko.com/en/api/>)');
+  });
+
+  it('leaves the title unlinked when no web address is set', async () => {
+    reply = { status: 204, body: {} };
+    expect(await discord().send(buildNote())).toEqual({ ok: true });
+    expect(sentEmbed().url).toBeUndefined();
   });
 
   it('returns an error without the webhook URL when Discord answers 4xx', async () => {
@@ -181,32 +207,29 @@ describe('discord channel', () => {
     expect(await discord().send(buildNote())).toEqual({ ok: false, error: 'HTTP 503' });
   });
 
-  it('keeps the coverage and the limits of a Who knew note that overflows, in the short post', async () => {
+  it('posts a Who knew note over 2000 characters whole when its compact render fits the embed', async () => {
     reply = { status: 204, body: {} };
     const [note] = await createWhoKnew(loadConfig({ DEMO_MODE: 'true' })).list();
     if (!note) throw new Error('the demo set holds no Who knew note');
-    const full = renderNote(note, 'discord', { coingeckoUrl: 'https://www.coingecko.com/en/api/' });
+    const trimmed = {
+      ...note,
+      page: 'who-knew',
+      draft: { ...note.draft, sentences: note.draft.sentences.slice(0, 10) },
+    };
+    const full = renderNote(trimmed, 'discord', {
+      coingeckoUrl: 'https://www.coingecko.com/en/api/',
+    });
     expect(full.length).toBeGreaterThan(DISCORD_CONTENT_LIMIT);
 
-    expect(await discord().send({ ...note, page: 'who-knew' })).toEqual({
-      ok: true,
-      short: { link: false, attribution: true },
-    });
-    const content = String(seen[0]?.body.content);
-    expect(content.length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
-    expect(content).toContain('does not show who owns the wallets or why they traded');
-    expect(content).toContain('do not cover the whole window');
-    expect(content).toContain('Powered by CoinGecko API');
+    const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com' });
+    expect(await channel.send(trimmed)).toEqual({ ok: true });
+    const embed = sentEmbed();
+    expect(embed.url).toBe(`https://movers.example.com/who-knew/${note.id}`);
+    expect(embedLength(embed)).toBeLessThanOrEqual(DISCORD_EMBED_TOTAL_LIMIT);
+    expect(embed.description).not.toContain(SHORT_POST_TEXT);
   });
 
-  it('refuses a note over the limit and sends nothing', async () => {
-    const result = await discord().send(buildNote('x'.repeat(DISCORD_CONTENT_LIMIT)));
-    expect(result.ok).toBe(false);
-    expect(result.ok ? '' : result.error).toContain('over the discord limit');
-    expect(seen).toEqual([]);
-  });
-
-  describe('a note whose full render passes the limit', () => {
+  describe('a note over the embed limits', () => {
     const LONG_PAGE = `${PAGE}?${'q'.repeat(150)}`;
     const noteOf = (sentences: number) => {
       const note = buildNote('Example Token rose {e1}', [
@@ -218,28 +241,45 @@ describe('discord channel', () => {
         sections: [{ title: 'Silent move', sentences: Array(sentences).fill(sentence) }],
       };
     };
-    const sent = () => String(seen[0]?.body.content);
 
-    it('posts the render with one source link per sentence and plain figures', async () => {
+    it('posts the render with one source link per sentence and plain figures when that fits', async () => {
       reply = { status: 204, body: {} };
-      expect(await discord().send(noteOf(4))).toEqual({ ok: true });
-      expect(sent().length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
-      expect(sent()).toContain('**Silent move**');
-      expect(sent()).toContain('Price +23.4%, then +23.4%, then +23.4%.');
+      expect(await discord().send(noteOf(6))).toEqual({ ok: true });
+      expect(sentEmbed().description.length).toBeLessThanOrEqual(DISCORD_EMBED_DESCRIPTION_LIMIT);
+      expect(sentEmbed().description).toContain('**Silent move**');
+      expect(sentEmbed().description).toContain('Price +23.4%, then +23.4%, then +23.4%.');
     });
 
-    it('posts the headline with a link to the full note when even that is too long', async () => {
+    it('falls back to the short post, with a link to the full note, when even that is too long', async () => {
       reply = { status: 204, body: {} };
       const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com/' });
       expect(await channel.send(noteOf(20))).toEqual({
         ok: true,
         short: { link: true, attribution: true },
       });
-      expect(sent()).toContain(SHORT_POST_TEXT);
-      expect(sent().length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
-      expect(sent()).toContain('[Full note](<https://movers.example.com/notes/n1>)');
-      expect(sent()).toContain('Powered by CoinGecko API');
-      expect(sent()).not.toContain('Silent move');
+      const embed = sentEmbed();
+      expect(embed.description).toContain(SHORT_POST_TEXT);
+      expect(embed.description).toContain('[Full note](<https://movers.example.com/notes/n1>)');
+      expect(embed.description).toContain('Powered by CoinGecko API');
+      expect(embed.description).not.toContain('Silent move');
+      expect(embedLength(embed)).toBeLessThanOrEqual(DISCORD_EMBED_TOTAL_LIMIT);
+    });
+
+    it('keeps the news line, the price after, the coverage and the limits of a Who knew note in the short post', async () => {
+      reply = { status: 204, body: {} };
+      const [note] = await createWhoKnew(loadConfig({ DEMO_MODE: 'true' })).list();
+      if (!note) throw new Error('the demo set holds no Who knew note');
+      const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com' });
+      expect(await channel.send({ ...note, page: 'who-knew' })).toEqual({
+        ok: true,
+        short: { link: true, attribution: true },
+      });
+      const { description } = sentEmbed();
+      expect(description).toContain(SHORT_POST_TEXT);
+      expect(description).toContain(note.news.title);
+      expect(description).toContain('After publication the pool price went from');
+      expect(description).toContain('does not show who owns the wallets or why they traded');
+      expect(description).toContain('do not cover the whole window');
     });
 
     it('posts the headline alone when no web address is set', async () => {
@@ -248,10 +288,16 @@ describe('discord channel', () => {
         ok: true,
         short: { link: false, attribution: true },
       });
-      expect(sent()).toContain(SHORT_POST_TEXT);
-      expect(sent()).toContain('Powered by CoinGecko API');
-      expect(sent()).not.toContain('Full note');
-      expect(sent()).toContain('Example Token rose');
+      expect(sentEmbed().description).toContain(SHORT_POST_TEXT);
+      expect(sentEmbed().description).not.toContain('Full note');
+      expect(sentEmbed().title).toBe('Example Token rose 23.4%');
+    });
+
+    it('refuses a headline over the title limit and sends nothing', async () => {
+      const result = await discord().send(buildNote('x'.repeat(DISCORD_CONTENT_LIMIT)));
+      expect(result.ok).toBe(false);
+      expect(result.ok ? '' : result.error).toContain('over the discord limit');
+      expect(seen).toEqual([]);
     });
   });
 });

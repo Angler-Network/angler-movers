@@ -312,7 +312,12 @@ describe('Who knew note', () => {
       const stay = first.draft.sentences.filter((_, index) => !old.has(index));
       for (const sentence of stay) expect(again.draft.sentences).toContainEqual(sentence);
       const brief = (n: Note) => (n.brief ?? []).map((i) => n.draft.sentences[i]?.text);
-      expect(brief(again)).toEqual(brief(first));
+      const notAfter = (t: string | undefined) =>
+        !t?.includes('price after publication') && !t?.startsWith('After publication');
+      expect(brief(again).filter(notAfter)).toEqual(brief(first).filter(notAfter));
+      expect(brief(again).some((t) => t?.startsWith('After publication the pool price'))).toBe(
+        true,
+      );
 
       const after = text(again);
       expect(after).toContain('measured on 3 candles');
