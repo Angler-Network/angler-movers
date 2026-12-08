@@ -51,6 +51,13 @@ function shortPost(text: string, coingeckoUrl: string, note: Postable): ShortPos
   return { link: text.includes(noteUrl), attribution: text.includes(coingeckoUrl) };
 }
 
+/** Where the full note stands on the web, when the note base URL is set. */
+export function noteUrlOf(config: Config, note: Postable): string | undefined {
+  return config.noteBaseUrl
+    ? `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.path ?? `${note.page ?? 'notes'}/${note.id}`}`
+    : undefined;
+}
+
 /**
  * The longest render that fits `limit`, as `measure` counts it. The full note has a link on every
  * figure. The second try keeps one link per source page of a sentence, and the third is the
@@ -73,9 +80,7 @@ export function fitting(
       renderBrief(note, format, {
         ...options,
         ...(note.brief && { keep: note.brief }),
-        noteUrl:
-          config.noteBaseUrl &&
-          `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.path ?? `${note.page ?? 'notes'}/${note.id}`}`,
+        noteUrl: noteUrlOf(config, note),
       }),
   ];
   let last = '';
