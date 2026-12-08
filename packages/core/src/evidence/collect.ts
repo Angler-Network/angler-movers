@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
-import type { NewsSource } from '../sources/angler/index.ts';
+import { collectSilent, type SilentSettings } from '../silent/index.ts';
+import { type NewsFeed, NewsNotReadError, type NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
 import { attempt, type Context } from './attempt.ts';
@@ -18,6 +19,8 @@ export type EvidenceSources = {
 
 export type CollectOptions = {
   now?: () => Date;
+  /** Adds the silent-mover items to a move with no news in the Angler feed. Without it, none. */
+  silent?: SilentSettings;
   /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
 };
@@ -27,18 +30,37 @@ async function collectChain(move: Move, source: ChainSource, ctx: Context) {
   return facts ? chainItems(facts) : [];
 }
 
+type NewsPart = { drafts: EvidenceDraft[]; feed: NewsFeed | undefined };
+
+/**
+ * One read of the Angler feed. With the silent check on it covers the longer of the move window and
+ * the silent window, and the news items are cut back to the move window. A feed that cannot be read
+ * for lack of a key gives no news and no warning, as before.
+ */
 async function collectNews(
   move: Move,
   source: NewsSource,
   limits: Config['evidence'],
+  silent: SilentSettings | undefined,
   ctx: Context,
-) {
+): Promise<NewsPart> {
   const to = new Date(move.detectedAt);
-  const from = new Date(to.getTime() - WINDOWS[move.window].hours * MS_PER_HOUR);
-  const news = await attempt('angler', 'news', ctx, () =>
-    source.newsForCoin(move.token.symbol, from, to),
+  const moveFrom = new Date(to.getTime() - WINDOWS[move.window].hours * MS_PER_HOUR);
+  if (!silent) {
+    const news = await attempt('angler', 'news', ctx, () =>
+      source.newsForCoin(move.token.symbol, moveFrom, to),
+    );
+    return { drafts: news ? newsItems(news, ctx.at, limits) : [], feed: undefined };
+  }
+  const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
+  const feed = await attempt('angler', 'news', ctx, () =>
+    source.newsFeed(move.token.symbol, from, to).catch((error: unknown) => {
+      if (error instanceof NewsNotReadError) return undefined;
+      throw error;
+    }),
   );
-  return news ? newsItems(news, ctx.at, limits) : [];
+  const inWindow = feed?.items.filter((item) => Date.parse(item.publishedAt) >= moveFrom.getTime());
+  return { drafts: inWindow ? newsItems(inWindow, ctx.at, limits) : [], feed };
 }
 
 /**
@@ -51,12 +73,23 @@ export async function collectEvidence(
   limits: Config['evidence'],
   options: CollectOptions = {},
 ): Promise<Evidence[]> {
-  const { now = () => new Date(), warn = console.warn } = options;
+  const { now = () => new Date(), warn = console.warn, silent } = options;
   const ctx: Context = { at: now().toISOString(), warn };
-  const parts: EvidenceDraft[][] = await Promise.all([
+  const [coingecko, chain, news] = await Promise.all([
     collectCoingecko(move, sources.coingecko, limits, ctx),
     collectChain(move, sources.chain, ctx),
-    collectNews(move, sources.news, limits, ctx),
+    collectNews(move, sources.news, limits, silent, ctx),
   ]);
-  return numberEvidence(parts.flat(), warn);
+  const silentItems = silent
+    ? await collectSilent({
+        move,
+        settings: silent,
+        feed: news.feed,
+        coingecko: sources.coingecko,
+        pools: coingecko.pools,
+        holders: coingecko.holders,
+        ctx,
+      })
+    : [];
+  return numberEvidence([...coingecko.drafts, ...chain, ...news.drafts, ...silentItems], warn);
 }

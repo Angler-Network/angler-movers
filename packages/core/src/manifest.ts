@@ -17,6 +17,8 @@ export const manifestSchema = z.object({
         symbol: z.string().min(1),
         mint: base58Address,
         coingeckoId: z.string().nullable(),
+        /** The silent move: no Angler news in the silent window when it was recorded. */
+        silent: z.literal(true).optional(),
       }),
     )
     .min(1),

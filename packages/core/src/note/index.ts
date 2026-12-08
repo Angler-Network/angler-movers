@@ -30,5 +30,6 @@ export {
 } from './placeholders.ts';
 export { createNoteModel, LlmConfigError, LlmTruncatedError, type NoteModel } from './provider.ts';
 export { recordNoteFixture, saveNoteFixture } from './record.ts';
-export { renderNote } from './render.ts';
+export { renderBrief, renderNote } from './render.ts';
+export { allSentences } from './sections.ts';
 export { writeDraft, writeNote } from './write.ts';

@@ -1,5 +1,5 @@
 import { rmSync } from 'node:fs';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { constants, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadConfig } from '../src/config.ts';
@@ -12,6 +12,7 @@ import {
   onchainProvider,
   recordFixtures,
   recordingTransport,
+  recordSilentMove,
   restoreInterrupted,
   swapIn,
 } from '../src/recorder/index.ts';
@@ -31,6 +32,9 @@ async function discard(path: string): Promise<void> {
   }
 }
 
+/** `--silent` keeps the committed set and adds one silent move to it. */
+const SILENT_FLAG = '--silent';
+
 /**
  * Records one fresh fixture set from the live APIs and replaces `packages/core/fixtures` with it.
  * Reads every key from the environment and writes none of them anywhere.
@@ -39,7 +43,9 @@ async function discard(path: string): Promise<void> {
  */
 async function main(): Promise<void> {
   const root = fixturesRoot(loadConfig({ ...process.env, DEMO_MODE: 'true' }));
+  const silentOnly = process.argv.includes(SILENT_FLAG);
   const staging = await createStaging(root);
+  if (silentOnly) await cp(root, staging, { recursive: true });
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
   const onSignal = (signal: NodeJS.Signals) => {
@@ -70,16 +76,24 @@ async function main(): Promise<void> {
 
     const pacer = createPacer(config.recorder);
     const newsOptions = { ...config.angler, timeoutMs: config.httpTimeoutMs };
-    const manifest = await recordFixtures(
-      config,
-      {
-        coingecko: createCoingeckoSource(config, recordingTransport(config, pacer)),
-        news: async (symbol, from, to) =>
-          (await pacer(() => recordNews(newsOptions, symbol, from, to)))?.json,
-        rpc: createRpc(config.solana.rpcUrl, config.httpTimeoutMs),
-      },
-      { now: new Date(), onchainProvider: onchainProvider(config), model, warn: console.log },
-    );
+    const live = {
+      coingecko: createCoingeckoSource(config, recordingTransport(config, pacer)),
+      news: async (symbol: string, from: Date, to: Date) =>
+        (await pacer(() => recordNews(newsOptions, symbol, from, to)))?.json,
+      rpc: createRpc(config.solana.rpcUrl, config.httpTimeoutMs),
+    };
+    const now = new Date();
+    if (silentOnly && !model)
+      throw new Error('LLM is not configured: the silent move needs a note draft');
+    const manifest =
+      silentOnly && model
+        ? await recordSilentMove(config, live, { now, model, warn: console.log })
+        : await recordFixtures(config, live, {
+            now,
+            onchainProvider: onchainProvider(config),
+            model,
+            warn: console.log,
+          });
     const leftover = await swapIn(root, staging);
     swapped = true;
     if (leftover) console.error(`The old set could not be removed: ${leftover}`);

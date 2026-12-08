@@ -2,10 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Config } from '../config.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
+import { silentSection } from '../silent/index.ts';
 import { loadDemoFixture } from './demo.ts';
 import { checkGrounding, type GroundingIssue } from './grounding.ts';
 import type { Feedback } from './prompt.ts';
 import { createNoteModel, type NoteModel } from './provider.ts';
+import { assertGrounded } from './sections.ts';
 
 /** The first try plus one retry that shows the model its errors. */
 const MAX_ATTEMPTS = 2;
@@ -67,12 +69,16 @@ export async function writeNote(
       : { move, evidence, model: createNoteModel(config.llm) };
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
-  return {
+  const silent = silentSection(source.evidence);
+  const note: Note = {
     id: randomUUID(),
     move: source.move,
     draft,
+    ...(silent && { sections: [silent] }),
     evidence: [...source.evidence],
     createdAt: new Date().toISOString(),
     demo: config.demoMode,
   };
+  assertGrounded(note);
+  return note;
 }

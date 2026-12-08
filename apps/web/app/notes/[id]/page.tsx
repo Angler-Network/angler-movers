@@ -9,7 +9,7 @@ import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
-import { SourceLinks } from '@/components/source-links';
+import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
@@ -65,18 +65,14 @@ export default async function NotePage({ params }: Props) {
 
       <div className="grid gap-4">
         <Card>
-          <ul className="divide-y divide-app-hairline">
-            {draft.sentences.map((sentence) => (
-              <li
-                key={`${sentence.evidence.join()}:${sentence.text}`}
-                className="py-3 text-[15px] leading-relaxed first:pt-1"
-              >
-                <NoteText text={sentence.text} byId={byId} />
-                <SourceLinks ids={sentence.evidence} byId={byId} />
-              </li>
-            ))}
-          </ul>
+          <SentenceList sentences={draft.sentences} byId={byId} />
         </Card>
+
+        {(note.sections ?? []).map((section) => (
+          <Card key={section.title} title={section.title}>
+            <SentenceList sentences={section.sentences} byId={byId} />
+          </Card>
+        ))}
 
         {news.length > 0 && (
           <Card title="News">

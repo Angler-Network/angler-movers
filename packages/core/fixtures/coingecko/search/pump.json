@@ -1,0 +1,154 @@
+{
+  "coins": [
+    {
+      "id": "pump-fun",
+      "symbol": "PUMP",
+      "name": "Pump.fun",
+      "market_cap_rank": 71
+    },
+    {
+      "id": "pumpcade",
+      "symbol": "PUMPCADE",
+      "name": "PUMPCADE",
+      "market_cap_rank": 922
+    },
+    {
+      "id": "clawpump-tech",
+      "symbol": "CLAW",
+      "name": "clawpump.tech",
+      "market_cap_rank": 1764
+    },
+    {
+      "id": "pumpstop",
+      "symbol": "XCAT",
+      "name": "PUMPSTOP",
+      "market_cap_rank": 1790
+    },
+    {
+      "id": "solpump",
+      "symbol": "SOLPUMP",
+      "name": "SOLPUMP",
+      "market_cap_rank": 2432
+    },
+    {
+      "id": "big-pump",
+      "symbol": "PUMP",
+      "name": "Big Pump",
+      "market_cap_rank": 3087
+    },
+    {
+      "id": "pumpkin-pepe",
+      "symbol": "PUMPE",
+      "name": "Pumpkin Pepe",
+      "market_cap_rank": 3936
+    },
+    {
+      "id": "pumpmindvirus",
+      "symbol": "PMV",
+      "name": "PumpMindVirus",
+      "market_cap_rank": 5270
+    },
+    {
+      "id": "pumpfun-pepe",
+      "symbol": "PFP",
+      "name": "Pumpfun Pepe",
+      "market_cap_rank": 5356
+    },
+    {
+      "id": "pandapump",
+      "symbol": "PPUMP",
+      "name": "PandaPump",
+      "market_cap_rank": 5657
+    },
+    {
+      "id": "pumpmas",
+      "symbol": "PUMPMAS",
+      "name": "PumpMas",
+      "market_cap_rank": 6293
+    },
+    {
+      "id": "pumper",
+      "symbol": "PUMPER",
+      "name": "Pumper",
+      "market_cap_rank": 6410
+    },
+    {
+      "id": "pumpkin-4",
+      "symbol": "PKIN",
+      "name": "Pumpkin",
+      "market_cap_rank": 6504
+    },
+    {
+      "id": "lil-pump",
+      "symbol": "LILPUMP",
+      "name": "Lil Pump",
+      "market_cap_rank": 7232
+    },
+    {
+      "id": "pumpfun-pirates",
+      "symbol": "AHOY",
+      "name": "PUMPFUN PIRATES",
+      "market_cap_rank": 8019
+    },
+    {
+      "id": "launch-on-pump",
+      "symbol": "LAUNCH",
+      "name": "Launch On Pump",
+      "market_cap_rank": 9063
+    },
+    {
+      "id": "pumpcorn",
+      "symbol": "PUMPCORN",
+      "name": "PUMPCORN",
+      "market_cap_rank": 9069
+    },
+    {
+      "id": "fisttrumppump",
+      "symbol": "FTP",
+      "name": "Fisttrumppump",
+      "market_cap_rank": 9204
+    },
+    {
+      "id": "aipump",
+      "symbol": "AIPUMP",
+      "name": "aiPump",
+      "market_cap_rank": 9785
+    },
+    {
+      "id": "supa-pump",
+      "symbol": "SUPA",
+      "name": "Supa Pump",
+      "market_cap_rank": 10377
+    },
+    {
+      "id": "pump-cat-coin",
+      "symbol": "PUMPCAT",
+      "name": "Pump Cat Coin",
+      "market_cap_rank": 10576
+    },
+    {
+      "id": "goosepumpsai",
+      "symbol": "GOOSEPUMPS",
+      "name": "GoosepumpsAI",
+      "market_cap_rank": 11047
+    },
+    {
+      "id": "pump-guy",
+      "symbol": "PUMPGUY",
+      "name": "Pump Guy",
+      "market_cap_rank": 11421
+    },
+    {
+      "id": "pumpkin-5",
+      "symbol": "PUMPKIN",
+      "name": "Pumpkin",
+      "market_cap_rank": 11684
+    },
+    {
+      "id": "pumpville",
+      "symbol": "PUMPVILLE",
+      "name": "PUMPVILLE",
+      "market_cap_rank": 12417
+    }
+  ]
+}

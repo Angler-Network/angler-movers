@@ -29,6 +29,7 @@ Core modules (one job each):
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
+| `silent` | "Silent mover": decides that a move has no item in the Angler feed in a window (a feed that failed or was not read is never silent), collects the candidate onchain causes the data shows (new pool, large trades; holders and liquidity come from the Coingecko items), and builds the "Silent move" section from the evidence with fixed wording. The model never sees these items and never writes the section. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
 | `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |
@@ -75,7 +76,10 @@ The track asks if the answers are grounded in data. The design makes a numeral w
    - a numeral (any Unicode number character: digits, fractions, superscripts, Roman numerals) appears in the headline or a sentence outside a placeholder;
    - a placeholder or a cited id is not in the evidence list;
    - a sentence shows a placeholder that is not in its own evidence list, or cites no evidence.
-4. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
+4. A note may also carry `sections`: sentences the agent builds from the evidence itself (the "Silent move" section). They follow the same rules, and the renderer refuses a note whose section fails the check.
+5. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
+
+Limits of the silent section: the Angler feed is queried by the token's symbol, so a different coin with the same symbol and news in the window makes the feed hold an item and a truly silent move is not called silent. This false negative is safe: the agent never claims silence it did not see. The feed is also read once for the longer of the move window and the silent window, and the move's news items are cut back to the move window.
 
 So every numeral in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
 

@@ -29,6 +29,10 @@ export const evidenceSchema = z.object({
     'supply',
     'authority',
     'news',
+    'news_check',
+    'new_pool',
+    'large_trades',
+    'holder_concentration',
   ]),
   label: z.string(),
   value: z.union([z.number(), z.string()]),
@@ -58,23 +62,33 @@ export type Move = z.infer<typeof moveSchema>;
  * What the LLM returns. Figures appear only as `{eN}` placeholders that point to evidence;
  * the grounding check rejects a draft with a digit outside a placeholder or an unknown id.
  */
+const sentenceSchema = z.object({
+  text: z.string(),
+  evidence: z.array(z.string()).min(1),
+});
+
 export const noteDraftSchema = z.object({
   headline: z.string(),
-  sentences: z
-    .array(
-      z.object({
-        text: z.string(),
-        evidence: z.array(z.string()).min(1),
-      }),
-    )
-    .min(1),
+  sentences: z.array(sentenceSchema).min(1),
 });
 export type NoteDraft = z.infer<typeof noteDraftSchema>;
+
+/**
+ * Sentences the agent builds from evidence, not the model: the same grounding rules apply to them.
+ * A section with a title and its own sentences, shown after the model's draft.
+ */
+export const noteSectionSchema = z.object({
+  title: z.string(),
+  sentences: z.array(sentenceSchema).min(1),
+});
+export type NoteSection = z.infer<typeof noteSectionSchema>;
 
 export const noteSchema = z.object({
   id: z.string(),
   move: moveSchema,
   draft: noteDraftSchema,
+  /** Absent in notes stored before sections existed. */
+  sections: z.array(noteSectionSchema).optional(),
   evidence: z.array(evidenceSchema),
   createdAt: z.iso.datetime(),
   demo: z.boolean(),

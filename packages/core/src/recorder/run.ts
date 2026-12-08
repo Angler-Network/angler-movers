@@ -27,18 +27,16 @@ export type RunOptions = {
 const AUTH_STATUSES: ReadonlySet<number> = new Set([401, 403]);
 
 /**
- * Reads the news page of each move over the widest window. A refused key (401 or 403) stops the
+ * Reads the news page of each move over the window from `from` to `to`. A refused key (401 or 403) stops the
  * run: every other move would fail the same way. Any other failure leaves that move without a page.
  */
-async function readNews(
-  config: Config,
+export async function readNews(
   live: LiveSources,
   moves: readonly Move[],
+  from: Date,
   to: Date,
   warn: (message: string) => void,
 ): Promise<Candidate[]> {
-  const { newsLookbackHours, newsLookbackSteps } = config.recorder;
-  const from = new Date(to.getTime() - newsLookbackHours * newsLookbackSteps * MS_PER_HOUR);
   const candidates: Candidate[] = [];
   for (const move of moves) {
     try {
@@ -54,7 +52,7 @@ async function readNews(
 }
 
 /** The detector's moves with a symbol that can name a news fixture, once each, at most `maxMoves`. */
-function triable(moves: readonly Move[], maxMoves: number): Move[] {
+export function triable(moves: readonly Move[], maxMoves: number): Move[] {
   const names = new Set<string>();
   return moves
     .filter(({ token }) => {
@@ -88,7 +86,8 @@ export async function recordFixtures(
     await writeJson(staging, `coingecko/${file.path}`, file.json);
   }
 
-  const candidates = await readNews(config, live, triable(moves, maxMoves), now, warn);
+  const from = new Date(now.getTime() - newsLookbackHours * newsLookbackSteps * MS_PER_HOUR);
+  const candidates = await readNews(live, triable(moves, maxMoves), from, now, warn);
   const order = pickOrder(candidates, {
     hours: newsLookbackHours,
     steps: newsLookbackSteps,

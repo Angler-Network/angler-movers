@@ -1,5 +1,6 @@
 import type { Evidence, Note, Source } from '../model.ts';
 import { placeholderIds } from './grounding.ts';
+import { allSentences } from './sections.ts';
 
 export const PROVIDER_NAMES = {
   coingecko: 'CoinGecko',
@@ -42,10 +43,10 @@ export function citedSources(
 }
 
 /** Coingecko data is shown when a figure or a cited source of the note comes from Coingecko. */
-export function showsCoingecko(note: Pick<Note, 'draft' | 'evidence'>): boolean {
+export function showsCoingecko(note: Pick<Note, 'draft' | 'sections' | 'evidence'>): boolean {
   const byId = new Map(note.evidence.map((item) => [item.id, item]));
   const shown = new Set(placeholderIds(note.draft.headline));
-  for (const sentence of note.draft.sentences) {
+  for (const sentence of allSentences(note)) {
     for (const id of [...sentence.evidence, ...placeholderIds(sentence.text)]) shown.add(id);
   }
   return Array.from(shown).some((id) => byId.get(id)?.source.provider === 'coingecko');

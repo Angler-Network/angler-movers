@@ -132,7 +132,7 @@ describe('a failing source', () => {
           ...(failed === 'coingecko' && { token: fail, tokenPools: fail, topHolders: fail }),
         },
         chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
-        news: failed === 'angler' ? { newsForCoin: fail } : sources.news,
+        news: failed === 'angler' ? { newsForCoin: fail, newsFeed: fail } : sources.news,
       };
       const [move, full] = await moveWithNews();
       const warnings: string[] = [];

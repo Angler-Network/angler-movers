@@ -1,0 +1,122 @@
+import { attempt, type Context } from '../evidence/attempt.ts';
+import {
+  type PoolsResponse,
+  type TopHoldersResponse,
+  topPool,
+} from '../evidence/coingecko-items.ts';
+import type { EvidenceDraft } from '../evidence/draft.ts';
+import { MS_PER_HOUR, WINDOWS } from '../evidence/window.ts';
+import type { Move } from '../model.ts';
+import { observe, type Series } from '../prenews/series.ts';
+import { toTrades } from '../prenews/trade.ts';
+import { type NewsFeed, newsQueryUrl } from '../sources/angler/index.ts';
+import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
+import { largeFlow, newPool } from './causes.ts';
+import { isSilent, itemsInWindow } from './decide.ts';
+import {
+  holderConcentrationItems,
+  largeTradeItems,
+  newPoolItems,
+  newsCheckItems,
+} from './evidence.ts';
+import type { SilentSettings } from './settings.ts';
+
+export interface SilentInput {
+  move: Move;
+  settings: SilentSettings;
+  /** The one read of the Angler feed; none when it failed or was not read. */
+  feed: NewsFeed | undefined;
+  coingecko: CoingeckoSource;
+  /** The pools the collector already read for the move; none when that read failed. */
+  pools: PoolsResponse | undefined;
+  holders: TopHoldersResponse | undefined;
+  ctx: Context;
+}
+
+/**
+ * Live: the response covers up to just before the call, less the index lag, and as far back as the
+ * route reaches. Demo: a recorded file has no fetch time, so it claims only the span of its own
+ * trades; whether that span holds the whole window then follows from the trades, not from a lookback.
+ */
+function seriesOf(
+  response: Awaited<ReturnType<CoingeckoSource['largeTrades']>>,
+  { settings, ctx }: Pick<SilentInput, 'settings' | 'ctx'>,
+): Series {
+  const trades = toTrades(response.data);
+  const { rules, demoMode, indexLagMs } = settings;
+  if (!demoMode) {
+    const at = Date.parse(ctx.at) - indexLagMs;
+    const fetched = { trades, at, endpoint: response.endpoint };
+    return observe(undefined, fetched, { ...rules, spanMs: rules.lookbackMs });
+  }
+  const times = trades.map((trade) => trade.at);
+  return {
+    trades,
+    from: Math.min(...times),
+    to: Math.max(...times),
+    endpoint: response.endpoint,
+  };
+}
+
+/** A page nobody recorded (demo mode) gives no item and no warning. */
+async function largeTradesOf(input: SilentInput, pool: string): Promise<EvidenceDraft[]> {
+  const { move, settings, coingecko, ctx } = input;
+  const response = await attempt('coingecko', 'large_trades', ctx, () =>
+    coingecko.largeTrades(pool, settings.largeTradeUsd, { fresh: true }).catch((error: unknown) => {
+      if (isMissing(error)) return undefined;
+      throw error;
+    }),
+  );
+  if (!response || response.data.data.length === 0) return [];
+  const detectedAt = Date.parse(move.detectedAt);
+  const windowStart = detectedAt - WINDOWS[move.window].hours * MS_PER_HOUR;
+  const flow = largeFlow(
+    seriesOf(response, input),
+    windowStart,
+    detectedAt,
+    settings.largeTradesMin,
+    !settings.demoMode,
+  );
+  return flow
+    ? largeTradeItems(flow, settings.largeTradeUsd, response, coingecko.poolPageUrl(pool), ctx.at)
+    : [];
+}
+
+/**
+ * The silent-mover items of one move: nothing unless the Angler feed was read and holds no item for
+ * the token in the window; then the check itself and the onchain candidates the data shows (a new
+ * pool, large trades, concentrated holders). The current liquidity is an item the Coingecko
+ * collector already made; the section picks it up.
+ */
+export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]> {
+  const { move, settings, feed, coingecko, pools, holders, ctx } = input;
+  if (!feed) return [];
+  const to = new Date(move.detectedAt);
+  const from = new Date(to.getTime() - settings.newsWindowMs);
+  const count = itemsInWindow(feed.published, from, to);
+  if (!isSilent({ read: true, items: count })) return [];
+
+  const query = newsQueryUrl(settings.news, move.token.symbol, from, to);
+  const check = newsCheckItems({ from, to }, count, query, ctx.at);
+  const concentration = holders
+    ? holderConcentrationItems(holders, settings.holderShareMinPct, ctx.at)
+    : [];
+  if (!pools) return [...check, ...concentration];
+
+  const { mint } = move.token;
+  const created = newPool(pools.data.data, mint, to.getTime(), settings.newPoolMaxAgeMs);
+  const top = topPool(pools.data.data, mint);
+  return [
+    ...check,
+    ...(created?.attributes.pool_created_at
+      ? newPoolItems(
+          created.attributes.pool_created_at,
+          pools,
+          coingecko.poolPageUrl(created.attributes.address),
+          ctx.at,
+        )
+      : []),
+    ...(top ? await largeTradesOf(input, top.attributes.address) : []),
+    ...concentration,
+  ];
+}

@@ -5,6 +5,7 @@ import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { recordNoteFixture, saveNoteFixture } from '../note/record.ts';
+import { silentSettings } from '../silent/index.ts';
 import { newsFixtureFile } from '../sources/angler/fixture-name.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
@@ -56,6 +57,8 @@ export async function recordMove(
   now: Date,
   model: NoteModel | undefined,
   warn: (message: string) => void,
+  /** Collect the silent-move items. Only the silent run sets it: a full run records news of any age, which the silent window would contradict. */
+  silent = false,
 ): Promise<TokenOutcome> {
   const staging = config.fixturesDir;
   if (!staging) throw new Error('The recorder writes to a staging directory: fixturesDir is unset');
@@ -74,6 +77,7 @@ export async function recordMove(
       },
       maxPools: config.recorder.maxPools,
       maxTrades: config.recorder.maxTrades,
+      largeTradeUsd: config.prenews.largeTradeUsd,
     });
     // The top-holders route needs a paid plan: a keyless recording has none, and the note has no holder figure.
     const holders = config.coingecko.apiKey ? await recordTopHolders(live.coingecko, mint) : [];
@@ -91,7 +95,7 @@ export async function recordMove(
         news: createNewsSource(config),
       },
       config.evidence,
-      { now: () => now, warn },
+      { now: () => now, warn, ...(silent && { silent: silentSettings(config) }) },
     );
     if (model) {
       const fixture = await recordNoteFixture(config, move, evidence, model);

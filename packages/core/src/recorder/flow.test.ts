@@ -3,26 +3,20 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
-import { readManifest } from '../manifest.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
-import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { type Rpc, RpcError } from '../sources/solana/index.ts';
 import { NothingRecordedError, recordFixtures } from './run.ts';
 import { createStaging } from './staging.ts';
+import { committedSource, rpc, tokens, WALLET } from './testing.ts';
 import { type LiveSources, recordMove } from './token.ts';
 
-/** The committed set stands in for the live APIs: its responses are the ones a recording reads. */
-const committed = loadConfig({});
-const { tokens } = await readManifest(fixturesRoot(committed));
 const [demoToken] = tokens;
 if (!demoToken) throw new Error('the fixture manifest lists no token');
 
 const NOW = new Date();
-const WALLET = 'W'.repeat(44);
 const grounded: NoteModel = {
   draft: async () => ({
     headline: 'The token moved {e1}',
@@ -49,31 +43,8 @@ const freshNews: ApiNewsPage = {
   ],
 };
 
-const rpc: Rpc = async (method, _params, schema) => {
-  const results: Record<string, unknown> = {
-    getAccountInfo: {
-      context: { slot: 1 },
-      value: {
-        data: {
-          parsed: {
-            type: 'mint',
-            info: { decimals: 6, supply: '1000000', mintAuthority: null, freezeAuthority: null },
-          },
-        },
-      },
-    },
-    getTransaction: { transaction: { message: { accountKeys: [{ pubkey: WALLET }] } } },
-    getTokenAccountsByOwner: {
-      value: tokens.map(({ mint }) => ({
-        account: { data: { parsed: { info: { mint, tokenAmount: { amount: '5' } } } } },
-      })),
-    },
-  };
-  return schema.parse(results[method]);
-};
-
 function liveSources(overrides: Partial<LiveSources> = {}): LiveSources {
-  return { coingecko: coingeckoSource(committed), news: async () => freshNews, rpc, ...overrides };
+  return { coingecko: committedSource(), news: async () => freshNews, rpc, ...overrides };
 }
 
 const dirs: string[] = [];
