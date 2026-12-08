@@ -44,7 +44,7 @@ const pool = {
   relationships: { base_token: { data: { id: `solana_${MINT}` } } },
 };
 
-export function rawTrade(t: ReturnType<typeof trade>) {
+function rawTrade(t: ReturnType<typeof trade>) {
   return {
     attributes: {
       block_timestamp: new Date(t.at).toISOString(),

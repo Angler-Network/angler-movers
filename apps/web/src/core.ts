@@ -56,5 +56,4 @@ export const {
   summarizeGrades,
   thresholdsOf,
   toPlainText,
-  whoKnewNoteSchema,
 } = core;

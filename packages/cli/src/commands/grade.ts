@@ -5,7 +5,7 @@ type Log = { out: (text: string) => void; warn: (text: string) => void };
 
 const signed = (pct: number) => `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
 
-export function gradeLine({ token, expected, outcome, noteId }: Grade): string {
+function gradeLine({ token, expected, outcome, noteId }: Grade): string {
   const expectation = `expected ${expected.direction}/${expected.band}`;
   const result =
     outcome.status === 'graded'
@@ -14,7 +14,7 @@ export function gradeLine({ token, expected, outcome, noteId }: Grade): string {
   return `${token.symbol}  ${expectation}  ${result}  ${noteId}`;
 }
 
-export function runLine({ grades, waiting, deferred, skipped, failed }: GradeRun): string {
+function runLine({ grades, waiting, deferred, skipped, failed }: GradeRun): string {
   return `grade: ${grades.length} graded, ${waiting} waiting, ${deferred} deferred, ${skipped} without candles, ${failed} failed`;
 }
 

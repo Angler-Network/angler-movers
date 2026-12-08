@@ -12,7 +12,7 @@ import { noteLine } from './notes.ts';
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
-export class WatchFailedError extends Error {
+class WatchFailedError extends Error {
   override name = 'WatchFailedError';
 }
 

@@ -2,7 +2,7 @@ import type { Evidence, Move } from '../model.ts';
 import { SECTION_KINDS, silentHint } from '../silent/index.ts';
 import { describeIssues, type GroundingIssue } from './grounding.ts';
 
-export type ChatMessage = { role: 'user' | 'assistant'; content: string };
+type ChatMessage = { role: 'user' | 'assistant'; content: string };
 
 /** What the previous attempt returned and why the grounding check or the schema rejected it. */
 export type Feedback = { previous: unknown; issues: readonly GroundingIssue[] };

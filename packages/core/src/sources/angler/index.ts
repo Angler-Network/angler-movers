@@ -5,15 +5,10 @@ import type { NewsSource } from './schema.ts';
 
 export type { ArrivedNews } from './arrived.ts';
 export { fromApiItem, fromEnrichedMessage } from './arrived.ts';
-export { fetchNewsItem, fetchRecentNews, type RecentNews } from './feed.ts';
+export { fetchNewsItem, fetchRecentNews } from './feed.ts';
 export { fixtureNewsFeed } from './fixtures-feed.ts';
-export {
-  type LiveOptions as NewsLiveOptions,
-  NEWS_ENDPOINT,
-  NewsNotReadError,
-  newsQueryUrl,
-} from './live.ts';
-export { type RecordedNews, recordNews } from './record.ts';
+export { NEWS_ENDPOINT, NewsNotReadError, newsQueryUrl } from './live.ts';
+export { recordNews } from './record.ts';
 export type { NewsFeed, NewsItem, NewsSource } from './schema.ts';
 export { type ConnectOptions, enrichedChannels, mintTicket, type Ticket } from './ticket.ts';
 
