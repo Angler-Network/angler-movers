@@ -1,4 +1,5 @@
 import {
+  type Config,
   type EarlyActiveNote,
   evidenceById,
   type Grade,
@@ -49,6 +50,21 @@ export function gradeLine({ token, expected, outcome, noteId }: Grade): string {
       ? `realized ${signed(outcome.returnPct)} ${outcome.realizedDirection}/${outcome.realizedBand}, direction ${outcome.directionHit ? 'hit' : 'miss'}, band ${outcome.bandHit ? 'hit' : 'miss'}`
       : `ungraded: ${outcome.reason}`;
   return `${token.symbol}  ${expectation}  ${result}  ${noteId}`;
+}
+
+/** What a grade line means, in the thresholds the notes were graded with. In demo mode the candles are recorded. */
+export function legendLines(
+  { flatPct, largePct }: Config['grade']['thresholds'],
+  demo: boolean,
+): string[] {
+  return [
+    `Each line: the expected direction/size band, then the realized change over the hour after the note. A change under ${flatPct}% is flat, from ${largePct}% it is large, between is small.`,
+    ...(demo
+      ? [
+          'Demo mode: the candles are recorded and cover an earlier hour than the notes, so these grades show how grading works, not how the notes did.',
+        ]
+      : []),
+  ];
 }
 
 export function runLine({ grades, waiting, deferred, skipped, failed }: GradeRun): string {

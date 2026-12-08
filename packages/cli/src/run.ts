@@ -30,7 +30,7 @@ function execute(
     case 'follow':
       return follow(config, command.wallet, io.out);
     case 'grade':
-      return grade(createGrader(config), logOf(io), signal);
+      return grade(createGrader(config), config, logOf(io), signal);
     case 'notes':
       return notes(pipeline, io.out);
     case 'post':

@@ -35,6 +35,12 @@ export function Method({ config, grades }: { config: Config; grades: readonly Gr
         before that time, and at most {formatDuration(maxCandleAgeSec)} before it. A pool has no
         candle in a minute with no trades, and a gap is never filled: the note is then ungraded.
       </p>
+      {config.demoMode && (
+        <p>
+          Demo mode: the candles are recorded and cover an earlier hour than the notes, so the
+          grades here show how grading works, not how the notes did.
+        </p>
+      )}
       <p>
         Thresholds stored with the graded notes:{' '}
         {used.map((t) => (

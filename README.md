@@ -171,9 +171,9 @@ Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the 
 
 A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note. The note stores the inputs of the rule. No model takes part.
 
-One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the minute candles of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` shows the hit rate with the up and down calls apart from the flat ones, the rate of a rule that always says flat, the number of graded notes, the period, and for each note the link to the note and to the price source.
+One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the 5-minute candles (`GRADE_CANDLE_MINUTES`) of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` shows the hit rate with the up and down calls apart from the flat ones, the rate of a rule that always says flat, the number of graded notes, the period, and for each note the link to the note and to the price source.
 
-Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles.
+Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles of an earlier hour, and says so. The page shows a hit rate from `GRADE_MIN_RATED` (10) graded notes; below that it says the sample is too small.
 
 ### Wallet follow
 
@@ -315,7 +315,7 @@ The live instance has the hackathon key. `GET /key` on 8 December 2026 showed 50
 | Tag mapping of each news item (`/search` and `/coins/{id}`) | 1 search, and 1 coin page for each ranked candidate of the symbol |
 | Move detector (`watch`): markets (2 calls), trending pools, a token and pools call for each followed token, a coin call for each market mover over the threshold, every `WATCH_INTERVAL_SEC` (300) seconds | at least 36 |
 | Evidence of one new move: token, pools, top holders, hour candles, trades; plus large trades for a silent move | 5 or 6 for each move |
-| Grading: one minute-candle call for each due note, at most `GRADE_MAX_PER_RUN` (20) a run | one for each note an hour after it |
+| Grading: one 5-minute-candle call for each due note, at most `GRADE_MAX_PER_RUN` (20) a run | one for each note an hour after it |
 
 With no followed token and few moves, the total is about 300 calls an hour, and about 600 on a busy news hour at the cap. The rate limit of 500 a minute is far away. The monthly credit is the limit to watch. Lower the pool count (`PRENEWS_MAX_POOLS`), raise `PRENEWS_POLL_INTERVAL_SEC`, or lower `WHOKNEW_MAX_PER_HOUR` to spend less.
 
@@ -345,7 +345,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 
 ## Demo fixtures
 
-Demo mode runs on one recorded set in `packages/core/fixtures`: CoinGecko responses, Angler news pages, Solana RPC facts, the note drafts, and the minute candles that grade the notes. No coin is named in the code: `manifest.json` lists the tokens, and the loaders and the tests read it.
+Demo mode runs on one recorded set in `packages/core/fixtures`: CoinGecko responses, Angler news pages, Solana RPC facts, the note drafts, and the 5-minute candles that grade the notes. No coin is named in the code: `manifest.json` lists the tokens, and the loaders and the tests read it.
 
 ```sh
 npm run record-fixtures              # a full new set (replaces the old one if the run ends well)

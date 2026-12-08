@@ -22,6 +22,8 @@ export const gradeEnvShape = {
   GRADE_FLOW_CONFIRM_SHARE: z.coerce.number().gt(0.5).lt(1).default(0.6),
   // Fewer trades than this is too little flow to base an expectation on.
   GRADE_MIN_TRADES: z.coerce.number().int().min(1).max(300).default(10),
+  // The hit rate is shown as a rate only from this many graded notes; below it the page says the sample is too small.
+  GRADE_MIN_RATED: z.coerce.number().int().min(1).max(1_000).default(10),
   // Candle reads per grading run. Notes beyond it wait for the next run.
   GRADE_MAX_PER_RUN: z.coerce.number().int().min(1).max(200).default(20),
   // A note whose candles cannot be read this many runs in a row is stored as ungraded.
@@ -45,6 +47,7 @@ export function buildGradeConfig(env: GradeEnv) {
       confirmShare: env.GRADE_FLOW_CONFIRM_SHARE,
       minTrades: env.GRADE_MIN_TRADES,
     },
+    minRated: env.GRADE_MIN_RATED,
     maxPerRun: env.GRADE_MAX_PER_RUN,
     maxAttempts: env.GRADE_MAX_ATTEMPTS,
     /** Candles read beyond the span of the hour and the age limit, so a boundary candle is never cut off. */

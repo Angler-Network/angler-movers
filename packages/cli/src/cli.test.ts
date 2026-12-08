@@ -111,7 +111,10 @@ describe('movers in demo mode', () => {
     const graded = await movers('grade');
     expect(graded.code).toBe(0);
     const lines = graded.out.split('\n');
-    const summary = lines.at(-1) ?? '';
+    // The summary line is followed by what a grade line means and, in demo mode, by what the candles are.
+    expect(lines.at(-2)).toMatch(/^Each line: the expected direction\/size band/);
+    expect(lines.at(-1)).toMatch(/^Demo mode: the candles are recorded/);
+    const summary = lines.at(-3) ?? '';
     const count = Number(/^grade: (\d+) graded/.exec(summary)?.[1]);
     expect(count).toBeGreaterThan(0);
     expect(lines.filter((line) => /direction (hit|miss), band (hit|miss)/.test(line))).toHaveLength(
