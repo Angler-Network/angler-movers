@@ -3,6 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
+import { failureLine } from '../../failure.ts';
+import { UnreachableError } from '../../http.ts';
 import { buildFacts, explorerPageUrl, formatUnits } from './facts.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createChainSource } from './index.ts';
@@ -196,7 +198,8 @@ describe('solana live mode', () => {
         }),
       );
       const error = await failure();
-      expect(error).toBeInstanceOf(RpcError);
+      expect(error).toBeInstanceOf(UnreachableError);
+      expect(failureLine(error)).toBe('Solana RPC could not be reached. Check SOLANA_RPC_URL.');
       expect(String(error)).not.toContain('key-in-url');
     });
   });

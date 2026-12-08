@@ -21,14 +21,15 @@ const BAD_REQUEST = 400;
 const TOO_MANY_REQUESTS = 429;
 const SERVER_ERROR = 500;
 
-function statusLine({ service, status }: HttpError): string {
+function statusLine({ service, status }: HttpError, fix: boolean): string {
   const { name, key } = SERVICES[service];
+  const check = (setting: string) => (fix ? ` ${setting}` : '');
   if (status === UNAUTHORIZED || status === FORBIDDEN) {
-    return `${name} rejected the key (HTTP ${status}). Check ${key}.`;
+    return `${name} rejected the key (HTTP ${status}).${check(`Check ${key}.`)}`;
   }
   // CoinGecko answers 400 for a Pro key on the demo host, and the reverse.
   if (service === 'coingecko' && status === BAD_REQUEST) {
-    return `CoinGecko refused the request (HTTP ${status}). Check that COINGECKO_API_TIER matches the key.`;
+    return `CoinGecko refused the request (HTTP ${status}).${check('Check that COINGECKO_API_TIER matches the key.')}`;
   }
   if (status === TOO_MANY_REQUESTS)
     return `${name} limited the calls (HTTP ${status}). Run again later.`;
@@ -38,13 +39,18 @@ function statusLine({ service, status }: HttpError): string {
 
 /**
  * The one line a user reads when a service call fails: the service, what went wrong and which
- * setting to check. Never a route, a query or a key. Undefined for an error that is not a service call.
+ * setting to check. Never a route, a query or a key. `fix: false` leaves the setting out, for a
+ * public page that must not name the server's configuration. Undefined for an error that is not a
+ * service call.
  */
-export function failureLine(error: unknown): string | undefined {
-  if (error instanceof HttpError) return statusLine(error);
+export function failureLine(
+  error: unknown,
+  { fix = true }: { fix?: boolean } = {},
+): string | undefined {
+  if (error instanceof HttpError) return statusLine(error, fix);
   if (error instanceof UnreachableError) {
     const { name, reach } = SERVICES[error.service];
-    return `${name} could not be reached. Check ${reach}.`;
+    return `${name} could not be reached.${fix ? ` Check ${reach}.` : ''}`;
   }
   return undefined;
 }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { errorName } from '../../error-name.ts';
-import { fetchJson, HttpError, SchemaError, schemaError } from '../../http.ts';
+import { fetchJson, HttpError, SchemaError, schemaError, UnreachableError } from '../../http.ts';
 
 export class RpcError extends Error {
   override name = 'RpcError';
@@ -52,7 +52,7 @@ export function createRpc(url: string, timeoutMs: number): Rpc {
         body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
       });
     } catch (error) {
-      if (error instanceof SchemaError) throw error;
+      if (error instanceof SchemaError || error instanceof UnreachableError) throw error;
       if (error instanceof HttpError) {
         if (error.status === HTTP_TOO_MANY_REQUESTS) throw unavailable(method);
         throw new RpcError(`${method}: HTTP ${error.status}`);

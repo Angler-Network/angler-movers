@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import { errorName } from './error-name.ts';
 import { failureLine } from './failure.ts';
 import { fetchJson, HttpError, type Service, UnreachableError } from './http.ts';
 
@@ -42,8 +43,24 @@ describe('failureLine', () => {
     );
   });
 
+  it('leaves the setting out of the line when asked, for a public page', () => {
+    expect(failureLine(new HttpError(401, ROUTE, 'coingecko'), { fix: false })).toBe(
+      'CoinGecko rejected the key (HTTP 401).',
+    );
+    expect(failureLine(new UnreachableError('llm'), { fix: false })).toBe(
+      'The language model could not be reached.',
+    );
+  });
+
   it('has no line for an error that is not a service call', () => {
     expect(failureLine(new Error('boom'))).toBeUndefined();
+  });
+});
+
+describe('errorName', () => {
+  it('keeps the HTTP status of a failed call in a log line, and never the route', () => {
+    expect(errorName(new HttpError(429, ROUTE, 'llm'))).toBe('HttpError 429');
+    expect(errorName(new Error('x'))).toBe('Error');
   });
 });
 

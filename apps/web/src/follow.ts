@@ -22,7 +22,7 @@ function failure(error: unknown): PreviewState {
       ? MESSAGES.invalid
       : error instanceof FixtureError
         ? MESSAGES.demo
-        : (failureLine(error) ?? MESSAGES.failed);
+        : (failureLine(error, { fix: false }) ?? MESSAGES.failed);
   if (message !== MESSAGES.invalid && message !== MESSAGES.demo) {
     console.error(`wallet preview failed: ${errorName(error)}`);
   }
