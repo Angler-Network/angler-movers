@@ -54,6 +54,7 @@ export async function fetchNewsPage(
     newsQueryUrl(options, symbol, from, to),
     apiNewsPageSchema,
     NEWS_ENDPOINT,
+    'angler',
     options.timeoutMs,
     { headers: bearer(options.apiKey) },
   );

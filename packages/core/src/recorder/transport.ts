@@ -51,7 +51,9 @@ export function recordingTransport(config: Config, pacer: Pacer): Transport {
     const known = answers.get(url);
     if (known) return known as Promise<z.infer<S>>;
     const run = pacer(() =>
-      fetchJson(url, request.schema, endpointOf(request), config.httpTimeoutMs, { headers }),
+      fetchJson(url, request.schema, endpointOf(request), 'coingecko', config.httpTimeoutMs, {
+        headers,
+      }),
     );
     answers.set(url, run);
     run.catch(() => answers.delete(url));

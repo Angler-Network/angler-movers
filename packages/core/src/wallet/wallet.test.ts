@@ -142,8 +142,11 @@ describe('resolveMints', () => {
 
   it('lists a mint with no token page, or a coin with no coin page, as uncovered', async () => {
     const source = sourceOf(
-      { [MINT_B]: new HttpError(404, 'tokens'), [MINT_A]: { id: 'gone', symbol: 'GONE' } },
-      { gone: new HttpError(404, 'coins') },
+      {
+        [MINT_B]: new HttpError(404, 'tokens', 'coingecko'),
+        [MINT_A]: { id: 'gone', symbol: 'GONE' },
+      },
+      { gone: new HttpError(404, 'coins', 'coingecko') },
     );
     expect((await resolveMints(source, STABLE, [MINT_B, MINT_A, MINT_D], 1)).uncovered).toEqual([
       MINT_B,
@@ -154,7 +157,7 @@ describe('resolveMints', () => {
 
   it('counts a rate-limited mint and goes on with the others', async () => {
     const source = sourceOf({
-      [MINT_B]: new HttpError(429, 'tokens'),
+      [MINT_B]: new HttpError(429, 'tokens', 'coingecko'),
       [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
     });
     const result = await resolveMints(source, STABLE, [MINT_B, MINT_A], 1);
@@ -174,7 +177,7 @@ describe('resolveMints', () => {
   });
 
   it('fails on any other error, so an outage never reads as an empty wallet', async () => {
-    const source = sourceOf({ [MINT_B]: new HttpError(500, 'tokens') });
+    const source = sourceOf({ [MINT_B]: new HttpError(500, 'tokens', 'coingecko') });
     await expect(resolveMints(source, STABLE, [MINT_B], 1)).rejects.toThrow(HttpError);
   });
 });
