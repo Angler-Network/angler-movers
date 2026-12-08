@@ -18,16 +18,18 @@ export default async function WhoKnewList() {
   return (
     <>
       <h1 className="text-xl font-semibold">Who knew?</h1>
-      <p className="mb-4 mt-1 text-body text-app-muted">
+      <p className="mb-2 mt-1 text-body text-app-muted">
         What traded in a token's top pools before a news item about it was published. Each note
-        states the time window its trade data covers and what that data cannot show.{' '}
-        <Link href="/who-knew/buyers" className="underline">
+        states the time window its trade data covers and what that data cannot show.
+      </p>
+      <nav aria-label="More on Who knew" className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-body">
+        <Link href="/who-knew/buyers" className="font-medium underline">
           Repeat early buyers
-        </Link>{' '}
-        <Link href="/who-knew/active" className="underline">
+        </Link>
+        <Link href="/who-knew/active" className="font-medium underline">
           Early buyers are active
         </Link>
-      </p>
+      </nav>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet. Run: movers whoknew watch</p>
       ) : (
