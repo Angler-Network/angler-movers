@@ -32,6 +32,18 @@ describe('writeDraft', () => {
     ]);
   });
 
+  it('retries a draft that calls a figure by the name of another figure', async () => {
+    const misnamed = {
+      headline: 'The token jumped {e1}',
+      sentences: [{ text: 'The market cap is {e1}.', evidence: ['e1'] }],
+    };
+    const model = fakeModel(misnamed, good);
+    expect(await writeDraft(MOVE, EVIDENCE, model)).toEqual(good);
+    expect(model.draft.mock.calls[1]?.[2]?.issues).toEqual([
+      expect.objectContaining({ where: 'sentence 1', problem: expect.stringContaining('{e1}') }),
+    ]);
+  });
+
   it('gives up after the retry and returns no draft', async () => {
     const model = fakeModel(ungrounded, ungrounded);
     expect(await writeDraft(MOVE, EVIDENCE, model)).toBeNull();

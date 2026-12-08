@@ -85,7 +85,7 @@ describe('explain in live mode', () => {
         const id = evidence[0]?.id ?? 'e1';
         return {
           headline: `${move.token.symbol} moved {${id}}`,
-          sentences: [{ text: `The change was {${id}}.`, evidence: [id] }],
+          sentences: [{ text: `It moved {${id}}.`, evidence: [id] }],
         };
       },
     };
