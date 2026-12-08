@@ -1,0 +1,82 @@
+import { checkGrounding, type Move, type Note, noteSchema } from '@angler-movers/core';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanEnv, dataDir, MAIN, recordedTokens, repo } from './support.ts';
+
+const [first] = await recordedTokens();
+if (!first) throw new Error('the fixture manifest lists no token');
+
+type Result = Awaited<ReturnType<Client['callTool']>>;
+const textOf = (result: Result) => (result.content as { text: string }[])[0]?.text ?? '';
+const structured = <T>(result: Result) => result.structuredContent as T;
+
+let client: Client | undefined;
+afterEach(async () => {
+  await client?.close();
+  client = undefined;
+});
+
+/** `movers mcp` as an MCP client starts it: a process on stdio, with no key in its environment. */
+async function connect() {
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [MAIN, 'mcp'],
+    cwd: repo,
+    env: cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
+    stderr: 'ignore',
+  });
+  // A line on stdout that is not JSON-RPC would be reported here.
+  const stray: Error[] = [];
+  transport.onerror = (error) => void stray.push(error);
+  client = new Client({ name: 'system-test', version: '0.0.0' });
+  await client.connect(transport);
+  return { client, stray };
+}
+
+describe('movers mcp, over stdio', () => {
+  it('lists its tools and answers each one on demo data', async () => {
+    const { client: mcp, stray } = await connect();
+
+    const { tools } = await mcp.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual([
+      'detect_moves',
+      'explain_token',
+      'get_evidence',
+      'get_note',
+      'list_notes',
+    ]);
+
+    const detected = await mcp.callTool({ name: 'detect_moves', arguments: {} });
+    expect(detected.isError).toBeFalsy();
+    expect(structured<{ moves: Move[] }>(detected).moves.length).toBeGreaterThan(0);
+
+    const explained = await mcp.callTool({
+      name: 'explain_token',
+      arguments: { token: first.mint },
+    });
+    expect(explained.isError).toBeFalsy();
+    const note: Note = noteSchema.parse(structured<{ note: unknown }>(explained).note);
+    expect(checkGrounding(note.draft, note.evidence)).toEqual({ ok: true });
+    expect(textOf(explained)).toContain('](https://');
+    expect(textOf(explained)).toContain('Powered by CoinGecko API');
+
+    const evidence = await mcp.callTool({ name: 'get_evidence', arguments: { token: first.mint } });
+    expect(evidence.isError).toBeFalsy();
+    expect(structured<{ evidence: { id: string }[] }>(evidence).evidence.map((e) => e.id)).toEqual(
+      expect.arrayContaining(note.evidence.map((item) => item.id)),
+    );
+
+    const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
+    expect(textOf(listed)).toContain(note.id);
+
+    const read = await mcp.callTool({ name: 'get_note', arguments: { id: note.id } });
+    expect(structured<{ note: Note }>(read).note).toEqual(note);
+
+    const missing = await mcp.callTool({ name: 'get_note', arguments: { id: 'no-such-note' } });
+    expect(missing.isError).toBe(true);
+    expect(textOf(missing).split('\n')).toHaveLength(1);
+
+    expect(stray).toEqual([]);
+  });
+});

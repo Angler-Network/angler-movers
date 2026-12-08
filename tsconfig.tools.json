@@ -5,5 +5,5 @@
     "outDir": "node_modules/.cache/tsc/tools",
     "tsBuildInfoFile": "node_modules/.cache/tsc/tools.tsbuildinfo"
   },
-  "include": ["vitest.config.ts", "vitest.setup.ts"]
+  "include": ["vitest.config.ts", "vitest.setup.ts", "vitest.system.config.ts"]
 }

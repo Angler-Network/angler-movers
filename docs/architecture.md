@@ -118,6 +118,8 @@ A test stays only if it can catch a regression that a user or a judge would see,
 - Contract: `packages/core/src/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
 - Integration: each `movers` command runs through `run()` in demo mode, and `explain` also runs in live mode. The outside APIs are fakes on a local port: Telegram and Discord (`adapters/fake-server.ts`), and Coingecko, Angler, the Solana RPC and the model (`fake-apis.ts`). No test uses the real network.
 
+- System: `npm run test:system` (CI job `system`) uses the built artifact from outside, in demo mode with no key in the environment: `next start` on the production build (every route found in `apps/web/app` answers 200 with its content and the Coingecko attribution), each `movers` command as a new process, the MCP server through the official SDK client over stdio, the Telegram and Discord adapters posting to a local server, and the live-mode error of each command with a key missing. It needs `npm run build -w apps/web` first and stays out of `npm test`.
+
 `npm run test:coverage` prints the coverage and writes `coverage/`. CI shows the numbers in the job summary and keeps the report as an artifact. There is no target.
 
 ## Stack
