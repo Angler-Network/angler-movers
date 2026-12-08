@@ -48,7 +48,10 @@ describe('a note of a silent move', () => {
     expect(out).toMatch(
       /No news in the Angler feed in \[2026-12-07T10:00:00.000Z to 2026-12-08T10:00:00.000Z\]\(https:\/\/api.example.com\/v1\/news/,
     );
-    expect(out).toMatch(/\[0\]\(https:\/\/api.example.com[^)]*\) items were checked/);
+    expect(out).toMatch(
+      /returned \[0\]\(https:\/\/api.example.com[^)]*\) items for this token in this window/,
+    );
+    expect(out).not.toMatch(/\\[()]/);
     expect(out).toMatch(/\[\$250K\]\(https:\/\/www.geckoterminal.com\/solana\/pools\/pool1\)/);
     expect(out).not.toMatch(FORBIDDEN);
   });

@@ -5,6 +5,18 @@ import { LABELS } from './labels.ts';
 
 type Sentence = NoteSection['sentences'][number];
 
+/** Whether the trades cover the window is a fact, not a figure: it is written out and cites its item. */
+function coverage(covers: Evidence | undefined): Sentence[] {
+  if (!covers) return [];
+  const covered = covers.value === 'yes';
+  return [
+    {
+      text: `The Coingecko trades route returns only recent trades, so older large trades are not counted. These trades ${covered ? 'cover' : 'do not cover'} the whole window of the move.`,
+      evidence: [covers.id],
+    },
+  ];
+}
+
 export const SECTION_TITLE = 'Silent move';
 
 /** A sentence from a template with `{key}` slots; it cites the items of the slots it uses. */
@@ -32,7 +44,7 @@ export function silentSection(evidence: readonly Evidence[]): NoteSection | unde
   const large = (label: string) => find('large_trades', label);
 
   const opening = sentence(
-    'No news in the Angler feed in {window}: {count} items were checked. The linked request needs an Angler key. The onchain data below may relate to the move; it does not prove a cause.',
+    'No news in the Angler feed in {window}: the Angler feed returned {count} items for this token in this window. The linked request needs an Angler key. The onchain data below may relate to the move; it does not prove a cause.',
     { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
   );
   if (opening.length === 0) return undefined;
@@ -54,12 +66,9 @@ export function silentSection(evidence: readonly Evidence[]): NoteSection | unde
         sellUsd: large(LABELS.largeSellUsd),
       },
     ),
+    ...coverage(large(LABELS.largeCovers)),
     ...sentence(
-      'The Coingecko trades route returns only recent trades, so older large trades are not counted. The data covers the whole window of the move: {covers}.',
-      { covers: large(LABELS.largeCovers) },
-    ),
-    ...sentence(
-      'The largest holders Coingecko lists ({holders}) hold {share} of the supply together. The list can include pool and exchange accounts.',
+      'The largest holders Coingecko lists, {holders} in all, hold {share} of the supply together. The list can include pool and exchange accounts.',
       {
         holders: find('holder_concentration', LABELS.holdersCount),
         share: find('holder_concentration', LABELS.holdersShare),

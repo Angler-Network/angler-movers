@@ -52,6 +52,8 @@ export interface Parts {
   holderShare?: number;
   /** A news item of the move: the evidence of a token that is not silent. */
   withNews?: boolean;
+  /** The large-trades data covers the whole window of the move. */
+  covers?: boolean;
   liquidity?: boolean;
 }
 
@@ -63,6 +65,7 @@ export function silentEvidence({
   holderShare,
   liquidity = true,
   withNews = false,
+  covers = false,
 }: Parts = {}): Evidence[] {
   const rows = [
     ...(news ? NEWS : []),
@@ -76,7 +79,7 @@ export function silentEvidence({
     id: `e${index + 1}`,
     kind,
     label,
-    value,
+    value: label === LABELS.largeCovers && covers ? 'yes' : value,
     unit,
     source: { provider, url, endpoint: '/x', fetchedAt: AT },
   }));

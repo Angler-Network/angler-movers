@@ -23,7 +23,7 @@ describe('silentSection causes', () => {
   it('states the window and the number of items, as "no news in the Angler feed"', () => {
     const [opening] = textOf({ pool: false, large: false, liquidity: false });
     expect(opening).toMatch(/^No news in the Angler feed in 2026-12-07T10:00:00.000Z to /);
-    expect(opening).toContain('0 items were checked');
+    expect(opening).toContain('the Angler feed returned 0 items for this token in this window');
     expect(opening).toContain('request needs an Angler key');
   });
 
@@ -35,7 +35,7 @@ describe('silentSection causes', () => {
     expect(full).toMatch(
       /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,
     );
-    expect(full).toMatch(/largest holders.*\(10\) hold 70%/);
+    expect(full).toMatch(/largest holders Coingecko lists, 10 in all, hold 70%/);
   });
 
   it('has no section for a token with a news item, even when the Angler check is there', () => {
@@ -50,7 +50,21 @@ describe('silentSection causes', () => {
   });
 
   it('says what the trades route covers and whether it covers the window', () => {
-    expect(textOf({}).join('\n')).toMatch(/only recent trades.*whole window of the move: no/);
+    expect(textOf({}).join('\n')).toMatch(
+      /only recent trades.*These trades do not cover the whole window of the move\./,
+    );
+    expect(textOf({ covers: true }).join('\n')).toMatch(
+      /These trades cover the whole window of the move\./,
+    );
+  });
+
+  it('writes whether the window is covered as a sentence: no figure, no link on a yes or no', () => {
+    const evidence = silentEvidence({});
+    const sentence = silentSection(evidence)?.sentences.find((item) =>
+      /These trades/.test(item.text),
+    );
+    expect(sentence?.text).not.toMatch(/\{e\d+\}/);
+    expect(sentence?.evidence).toHaveLength(1);
   });
 });
 
@@ -58,6 +72,7 @@ describe('silentSection wording and grounding', () => {
   const variants: Parts[] = [
     {},
     { holderShare: 80 },
+    { covers: true },
     { pool: false },
     { large: false, pool: false },
     { liquidity: false, large: false, pool: false },
