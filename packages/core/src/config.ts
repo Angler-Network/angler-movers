@@ -40,6 +40,8 @@ const envSchema = z
     ...arrivalEnvSchema.shape,
     DEMO_MODE: flag.default(true),
     MOVERS_DATA_DIR: z.string().default('data'),
+    // Set by the image build (GitHub Actions passes the commit); `/api/health` reports it.
+    MOVERS_COMMIT: z.string().min(1).default('unknown'),
     MOVERS_FIXTURES_DIR: z.string().optional(),
 
     COINGECKO_API_TIER: z.enum(['pro', 'demo']).default('pro'),
@@ -118,6 +120,7 @@ export type Config = ReturnType<typeof buildConfig>;
 function buildConfig(env: z.infer<typeof envSchema>) {
   return {
     demoMode: env.DEMO_MODE,
+    commit: env.MOVERS_COMMIT,
     dataDir: resolve(REPO_ROOT, env.MOVERS_DATA_DIR),
     fixturesDir: env.MOVERS_FIXTURES_DIR,
     coingecko: {

@@ -4,6 +4,7 @@ import {
   demoWallets,
   FixtureError,
   followWallet,
+  plural,
 } from '@angler-movers/core';
 
 /** In demo mode only a recorded wallet can be read: name the ones that can. */
@@ -28,7 +29,7 @@ export async function follow(
   out(
     followed.length === 0
       ? 'No Coingecko coin found in this wallet. Nothing to follow.'
-      : `Following ${followed.length} ${followed.length === 1 ? 'token' : 'tokens'} of this wallet:`,
+      : `Following ${followed.length} ${plural(followed.length, 'token')} of this wallet:`,
   );
   for (const token of followed) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
   if (uncovered.length > 0) {

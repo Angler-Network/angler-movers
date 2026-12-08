@@ -2,6 +2,7 @@ import type { Evidence, PoolSummary } from '@angler-movers/core';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { FigureLink } from '@/components/figure-link';
+import { plural } from '@/src/core';
 
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
 
@@ -11,8 +12,8 @@ const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[11px] uppercase tracking-wide text-app-faint">{label}</dt>
-      <dd className="mt-0.5 text-[14px]">{children}</dd>
+      <dt className="text-micro uppercase tracking-wide text-app-faint">{label}</dt>
+      <dd className="mt-0.5 text-body">{children}</dd>
     </div>
   );
 }
@@ -24,11 +25,11 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
 export function PoolSummaryCard({ summary, byId }: Props) {
   const covered = isCovered(summary, byId);
   const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
-  const trades = (id: string | undefined) => (id && byId.get(id)?.value === 1 ? 'trade' : 'trades');
+  const trades = (id: string | undefined) => plural(Number(byId.get(id ?? '')?.value), 'trade');
   return (
     <Card>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px]">
-        <span className="text-[12px] font-semibold uppercase tracking-wide text-app-faint">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-small">
+        <span className="text-caption font-semibold uppercase tracking-wide text-app-faint">
           Pool
         </span>
         {figure(summary.pool)}
@@ -38,7 +39,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </Badge>
       </div>
       {summary.empty ? (
-        <p className="text-[14px] text-app-muted">
+        <p className="text-body text-app-muted">
           No trades in the data for this window
           {covered ? '' : ' (the data does not cover all of it)'}.
         </p>
@@ -65,11 +66,11 @@ export function PoolSummaryCard({ summary, byId }: Props) {
 
       {summary.buyers.length > 0 && (
         <div className="mt-4">
-          <h3 className="mb-1 text-[12px] font-semibold uppercase tracking-wide text-app-faint">
+          <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
             Buyers before publication
           </h3>
-          <table className="w-full text-left text-[13px]">
-            <thead className="text-[11px] uppercase tracking-wide text-app-faint">
+          <table className="w-full text-left text-small">
+            <thead className="text-micro uppercase tracking-wide text-app-faint">
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
                 <th className="py-1 pr-3 font-medium">Bought</th>
@@ -90,7 +91,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
       )}
 
       {summary.after && (
-        <p className="mt-4 text-[14px]">
+        <p className="mt-4 text-body">
           <span className="text-app-muted">
             Price after the news, {figure(summary.after.range)}:{' '}
           </span>

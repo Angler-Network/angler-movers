@@ -11,12 +11,12 @@ const core: typeof import('@angler-movers/core') = await import(
 
 export const {
   ATTRIBUTION_TEXT,
+  amountQualifier,
   EARLY_DEMO_EMPTY,
   EARLY_EMPTY,
   EARLY_INTRO,
   EARLY_LIMITS,
   PROVIDER_NAMES,
-  LARGE_TRADES_ONLY,
   REPEAT_EMPTY,
   REPEAT_INTRO,
   REPEAT_LIMITS,
@@ -34,6 +34,9 @@ export const {
   FixtureError,
   fixturesRoot,
   groundedOnly,
+  formatAddress,
+  formatPeriod,
+  formatUsd,
   formatValue,
   InvalidWalletError,
   llmFixturesDir,
@@ -42,6 +45,7 @@ export const {
   newestFirst,
   noteFixtureSchema,
   noteSchema,
+  plural,
   readManifest,
   showsCoingecko,
   silentSection,
@@ -52,5 +56,4 @@ export const {
   summarizeGrades,
   thresholdsOf,
   toPlainText,
-  whoKnewNoteSchema,
 } = core;

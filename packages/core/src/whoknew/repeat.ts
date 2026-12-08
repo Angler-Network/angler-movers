@@ -3,7 +3,7 @@ import type { Evidence } from '../model.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 
 /** What one wallet bought before the publication of one news item, in the pools of one token. */
-export const repeatEventSchema = z.object({
+const repeatEventSchema = z.object({
   /** The Who knew note that holds the evidence. */
   noteId: z.string(),
   newsId: z.number().int(),
@@ -47,7 +47,7 @@ export const repeatBuyerSchema = z.object({
 export type RepeatBuyer = z.infer<typeof repeatBuyerSchema>;
 
 /** The window one note read, for the view to state what the list is based on. */
-export const windowReadSchema = z.object({
+const windowReadSchema = z.object({
   noteId: z.string(),
   newsId: z.number().int(),
   symbol: z.string(),

@@ -1,3 +1,5 @@
+import { plural } from './core.ts';
+
 const UNITS = [
   ['day', 86_400],
   ['hour', 3_600],
@@ -9,7 +11,7 @@ export function formatDuration(seconds: number): string {
   for (const [name, size] of UNITS) {
     if (seconds % size === 0) {
       const count = seconds / size;
-      return `${count} ${name}${count === 1 ? '' : 's'}`;
+      return `${count} ${plural(count, name)}`;
     }
   }
   return `${seconds} seconds`;

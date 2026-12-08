@@ -66,6 +66,8 @@ GitHub Actions builds the image on every push to `main` (`.github/workflows/imag
 
 The package is public, so the host pulls it without a login. If it is ever made private, run `docker login ghcr.io` on the host first with a token that has only the `read:packages` scope.
 
+Every image carries the commit it was built from: `GET /api/health` answers `{"status":"ok","commit":"<sha>"}`. After a deploy, compare that commit with `main` to know the new image is live. The container health check uses the same route.
+
 Do not build the image on the host. Pull it:
 
 ```sh
@@ -125,7 +127,7 @@ Put this command in the MCP client settings. Keep `-i` and do not use `-t`: stdo
 
 ## Health check
 
-The image checks `GET /` on `PORT` every 30 seconds. `docker ps` shows `healthy` when the web view answers. The page reads the data folder, so a broken volume also fails the check.
+The image checks `GET /api/health` on `PORT` every 30 seconds. `docker ps` shows `healthy` when the web server answers and its settings load. The check does not read the data folder: a broken volume shows on the pages, not in the health check.
 
 ## Live mode
 

@@ -1,6 +1,6 @@
 import type { NoteDraft } from '../model.ts';
 
-export type Sentence = NoteDraft['sentences'][number];
+type Sentence = NoteDraft['sentences'][number];
 export type Ids = ReadonlyMap<string, string>;
 
 /** A sentence, and whether a short post keeps it: the coverage and the limits are never dropped. */
@@ -33,9 +33,6 @@ export function say(ids: Ids, template: string, { cite = [], brief = false }: Sa
   if (missing || evidence.length === 0) return undefined;
   return { sentence: { text, evidence }, brief } satisfies Tagged;
 }
-
-/** The noun for a count: a count of one is singular. */
-export const noun = (count: number, word: string) => (count === 1 ? word : `${word}s`);
 
 export const present = (sentences: readonly (Tagged | undefined)[]): Tagged[] =>
   sentences.filter((sentence) => sentence !== undefined);

@@ -28,6 +28,9 @@ USER node
 VOLUME /data
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/api/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+# The commit this image was built from, reported by /api/health so a deploy can be checked.
+ARG GIT_SHA=unknown
+ENV MOVERS_COMMIT=${GIT_SHA}
 WORKDIR /app/apps/web
 CMD ["next", "start"]

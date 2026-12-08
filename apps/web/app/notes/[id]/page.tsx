@@ -41,10 +41,10 @@ export default async function NotePage({ params }: Props) {
         <TokenAvatar symbol={move.token.symbol} size="detail" />
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[15px] font-semibold">{move.token.symbol}</span>
-            <span className="text-[13px] text-app-muted">{move.token.name}</span>
+            <span className="text-lead font-semibold">{move.token.symbol}</span>
+            <span className="text-small text-app-muted">{move.token.name}</span>
           </div>
-          <div className="flex items-center gap-2 text-[12px] text-app-muted">
+          <div className="flex items-center gap-2 text-caption text-app-muted">
             <ChangeBadge move={move} />
             <time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>
             {note.demo && <DemoBadge />}

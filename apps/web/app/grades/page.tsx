@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
+import { CoingeckoAttribution } from '@/components/attribution';
 import { Card } from '@/components/card';
-import { ExternalAnchor } from '@/components/external-link';
 import { Method } from '@/components/grade-method';
 import { GradeRow } from '@/components/grade-row';
-import { ATTRIBUTION_TEXT, createGrader, loadConfig, summarizeGrades } from '@/src/core';
+import { ListCard } from '@/components/list-card';
+import { createGrader, loadConfig, plural, summarizeGrades } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
@@ -27,12 +28,12 @@ export default async function TrackRecord() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Hit rate">
           <p className="text-3xl font-semibold tabular-nums">{percent(summary.directionRate)}</p>
-          <p className="mt-1 text-[13px] text-app-muted">
-            of {summary.graded} graded {summary.graded === 1 ? 'note' : 'notes'} had the right
-            direction. A rule that always said flat would have scored{' '}
-            {percent(summary.alwaysFlatRate)} on the same notes.
+          <p className="mt-1 text-small text-app-muted">
+            of {summary.graded} graded {plural(summary.graded, 'note')} had the right direction. A
+            rule that always said flat would have scored {percent(summary.alwaysFlatRate)} on the
+            same notes.
           </p>
-          <ul className="mt-2 text-[13px] text-app-muted">
+          <ul className="mt-2 text-small text-app-muted">
             <li>
               Up or down expected: {summary.moving.hits} of {summary.moving.graded} right.
             </li>
@@ -46,7 +47,7 @@ export default async function TrackRecord() {
             )}
           </ul>
           {summary.period && (
-            <p className="mt-1 text-[13px] text-app-muted">
+            <p className="mt-1 text-small text-app-muted">
               Period covered: {formatMoment(summary.period.from)} to{' '}
               {formatMoment(summary.period.to)}.
             </p>
@@ -63,18 +64,14 @@ export default async function TrackRecord() {
             is written.
           </p>
         ) : (
-          <ul className="overflow-hidden rounded-2xl border border-app-hairline bg-app-card shadow-sm">
+          <ListCard>
             {grades.map((grade) => (
               <GradeRow key={grade.noteId} grade={grade} demo={config.demoMode} />
             ))}
-          </ul>
+          </ListCard>
         )}
       </div>
-      <p className="mt-8 text-center text-[12px] text-app-muted">
-        <ExternalAnchor href={config.attribution.coingeckoUrl} className="underline">
-          {ATTRIBUTION_TEXT}
-        </ExternalAnchor>
-      </p>
+      <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
   );
 }

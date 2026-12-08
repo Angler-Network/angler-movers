@@ -19,7 +19,7 @@ export const tokenAccountsResultSchema = z.object({
   ),
 });
 
-export const tokenAccountSchema = z.object({ mint: base58Address, amount: rawAmount });
+const tokenAccountSchema = z.object({ mint: base58Address, amount: rawAmount });
 export type TokenAccount = z.infer<typeof tokenAccountSchema>;
 
 /** What the recorder stores and the fixture reader replays: one entry per token account, any program. */

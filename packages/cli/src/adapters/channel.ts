@@ -29,12 +29,12 @@ export type Channel = {
   send: (note: Postable) => Promise<SendResult>;
 };
 
-export class MessageTooLongError extends Error {
+class MessageTooLongError extends Error {
   override name = 'MessageTooLongError';
 }
 
 /** Refuses a message over the limit: cutting it would cut a figure or its link. */
-export function assertFits(text: string, limit: number, channel: ChannelName): void {
+function assertFits(text: string, limit: number, channel: ChannelName): void {
   if (text.length > limit) {
     throw new MessageTooLongError(
       `Note is ${text.length} characters, over the ${channel} limit of ${limit}.`,

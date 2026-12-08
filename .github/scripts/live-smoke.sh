@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the public instance from outside: main page, attribution, one stored note with a data source.
-# The app has no /health route; GET / is the health check, as in the Dockerfile.
+# /api/health gives the status and the build commit; then the main page and one note are checked.
 set -euo pipefail
 
 base="${LIVE_BASE_URL%/}"
@@ -21,6 +21,10 @@ get() {
   [[ "$code" == 200 ]] || fail "GET $1: HTTP $code"
 }
 
+get "$base/api/health"
+grep -q '"status":"ok"' "$page" || fail "/api/health: status is not ok"
+commit="$(grep -oE '"commit":"[^"]*"' "$page" | cut -d'"' -f4 || true)"
+
 get "$base/"
 note="$(grep -oE 'href="/notes/[^"]+"' "$page" | sed -n 1p | cut -d'"' -f2 || true)"
 [[ -n "$note" ]] || fail "main page: the store is empty, no note to check"
@@ -31,4 +35,4 @@ sources="$(grep -oE 'href="https://(www\.)?(geckoterminal|coingecko)\.com/[^"]*"
 [[ -n "$sources" ]] || fail "$note: no Coingecko data source link"
 grep -q "$attribution" "$page" || fail "$note: no '$attribution' attribution"
 
-echo "live smoke passed: $base/ and $base$note"
+echo "live smoke passed: $base/ and $base$note (commit ${commit:-unknown})"
