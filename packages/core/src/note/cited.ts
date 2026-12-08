@@ -6,7 +6,8 @@ export const PROVIDER_NAMES = {
   angler: 'Angler',
   solana: 'Solana',
 } as const;
-export const ATTRIBUTION_TEXT = 'Data provided by CoinGecko';
+/** The attribution guide's line for Coingecko and GeckoTerminal (onchain) data alike. */
+export const ATTRIBUTION_TEXT = 'Powered by CoinGecko API';
 
 export type CitedSource = { provider: Source['provider']; url: string; name: string };
 

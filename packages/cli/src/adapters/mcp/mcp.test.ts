@@ -84,7 +84,7 @@ describe('MCP server over an in-memory transport', () => {
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
     expect(note.demo).toBe(true);
     expect(textOf(explained)).toContain('](https://');
-    expect(textOf(explained)).toContain('Data provided by CoinGecko');
+    expect(textOf(explained)).toContain('Powered by CoinGecko API');
 
     const listed = await client.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);
@@ -100,7 +100,7 @@ describe('MCP server over an in-memory transport', () => {
     const { note } = explained.structuredContent as { note: Note };
     const evidence = await client.callTool({ name: 'get_evidence', arguments: { token: mint } });
     expect(evidence.structuredContent).toMatchObject({ evidence: note.evidence });
-    expect(textOf(evidence)).toContain('Data provided by CoinGecko');
+    expect(textOf(evidence)).toContain('Powered by CoinGecko API');
   });
 
   it('does not mark moves as seen when it detects them', async () => {

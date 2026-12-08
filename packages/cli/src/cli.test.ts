@@ -65,7 +65,7 @@ describe('movers in demo mode', () => {
     const explained = await movers('explain', 'JUP');
     expect(explained.code).toBe(0);
     expect(explained.out).toContain('](https://');
-    expect(explained.out).toContain('Data provided by CoinGecko');
+    expect(explained.out).toContain('Powered by CoinGecko API');
 
     const listed = await movers('notes');
     expect(listed.out).toContain('JUP');
@@ -92,7 +92,7 @@ describe('movers in demo mode', () => {
     const result = await movers('follow', wallet);
     expect(result.code).toBe(0);
     expect(result.out).toContain('Following 2 tokens');
-    expect(result.out).toContain('Data provided by CoinGecko');
+    expect(result.out).toContain('Powered by CoinGecko API');
     expect(await readFile(join(dataDir, 'followed-wallets.json'), 'utf8')).toContain(wallet);
   });
 

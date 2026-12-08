@@ -4,7 +4,7 @@ import { UngroundedNoteError } from './placeholders.ts';
 import { renderNote } from './render.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
-const options = { coingeckoUrl: 'https://www.coingecko.com' };
+const options = { coingeckoUrl: 'https://www.coingecko.com/en/api/' };
 const PAGE = 'https://www.coingecko.com/en/coins/example-token';
 
 function note(headline: string, text: string, cited: string[], evidence = EVIDENCE): Note {
@@ -63,7 +63,9 @@ describe('renderNote', () => {
 
   it('adds the Coingecko attribution only when Coingecko data is shown', () => {
     const withCg = renderNote(note('The token', 'Price {e2}.', ['e2']), 'markdown', options);
-    expect(withCg.endsWith('[Data provided by CoinGecko](https://www.coingecko.com/)')).toBe(true);
+    expect(withCg.endsWith('[Powered by CoinGecko API](https://www.coingecko.com/en/api/)')).toBe(
+      true,
+    );
     const withoutCg = renderNote(note('The token', 'Mint is {e6}.', ['e6']), 'markdown', options);
     expect(withoutCg).not.toContain('CoinGecko');
   });
