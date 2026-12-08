@@ -6,6 +6,8 @@ import {
   noteSchema,
   type Pipeline,
   renderNote,
+  type WhoKnew,
+  whoKnewNoteSchema,
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
@@ -26,6 +28,7 @@ export class NoteNotFoundError extends Error {
 export type ToolContext = {
   config: Config;
   pipeline: Pipeline;
+  whoKnew: WhoKnew;
   /** Values that must never leave the process in a result. */
   secrets: readonly string[];
   warn: (message: string) => void;
@@ -39,7 +42,7 @@ const token = z
 
 /** Each tool calls one pipeline function and renders its result; the logic stays in core. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
-  const { config, pipeline, secrets, warn } = ctx;
+  const { config, pipeline, whoKnew, secrets, warn } = ctx;
   const markdownNote = (note: Parameters<typeof renderNote>[0]) =>
     renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl });
 
@@ -122,6 +125,24 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       const note = await pipeline.store.get(id);
       if (!note) throw new NoteNotFoundError(`No note with id ${id}. Call list_notes for the ids.`);
       return ok({ note }, markdownNote(note));
+    }),
+  );
+
+  server.registerTool(
+    'who_knew',
+    {
+      title: 'Who knew? Trades before a news item',
+      description:
+        'The stored notes about what was bought and sold in the top pools of a Solana token before a news item about it was published: buy and sell volume, wallets and the largest buyers (each linked to an explorer), the price after, and the time window the trade data covers. It shows what the data holds, not why anyone traded. Give a news id (digits) or a token symbol or mint.',
+      inputSchema: {
+        query: z.string().min(1).describe('A news id (digits), or a token symbol or Solana mint'),
+      },
+      outputSchema: { notes: z.array(whoKnewNoteSchema) },
+      annotations: READ_ONLY,
+    },
+    guard(secrets, async ({ query }: { query: string }) => {
+      const notes = await whoKnew.find(query, { fetch: false });
+      return ok({ notes }, notes.map(markdownNote).join('\n\n---\n\n'));
     }),
   );
 }

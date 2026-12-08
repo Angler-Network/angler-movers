@@ -1,6 +1,7 @@
 import { listFixtureIds, readFixture } from '../../fixtures.ts';
 import type { ArrivedNews } from './arrived.ts';
-import { apiNewsPageSchema, toNewsItems } from './schema.ts';
+import { fromApiItem } from './arrived.ts';
+import { apiNewsPageSchema } from './schema.ts';
 
 const DIR = 'angler';
 
@@ -12,15 +13,10 @@ export async function fixtureNewsFeed(root: string): Promise<ArrivedNews[]> {
   const byId = new Map<number, ArrivedNews>();
   for (const name of await listFixtureIds(root, DIR)) {
     const page = await readFixture(root, `${DIR}/${name}.json`, apiNewsPageSchema);
-    for (const item of toNewsItems(page)) {
-      if (item.coins.length === 0 || byId.has(item.id)) continue;
-      byId.set(item.id, {
-        id: item.id,
-        title: item.title,
-        url: item.url,
-        publishedAt: item.publishedAt,
-        coins: item.coins,
-      });
+    for (const item of page.items) {
+      const news = fromApiItem(item);
+      if (!news || news.coins.length === 0 || byId.has(news.id)) continue;
+      byId.set(news.id, news);
     }
   }
   return [...byId.values()].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));

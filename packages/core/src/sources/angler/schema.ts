@@ -1,5 +1,12 @@
 import { z } from 'zod';
 
+/** An entity Angler found in an item: a coin has the name Coingecko lists it under. */
+export const entitySchema = z.object({
+  type: z.string(),
+  name: z.string(),
+  symbol: z.string().nullish(),
+});
+
 /** The fields we use from the Angler `NewsItem` schema. `url` is optional there; see `toNewsItem`. */
 export const apiNewsItemSchema = z.object({
   id: z.number().int(),
@@ -8,6 +15,7 @@ export const apiNewsItemSchema = z.object({
   lang: z.string().optional(),
   translations: z.record(z.string(), z.object({ title: z.string().optional() })).optional(),
   summary_short: z.string().optional(),
+  entities: z.array(entitySchema).nullish(),
   coins: z.array(z.string()).default([]),
   importance_score: z.number().int().min(0).max(100),
   published_at: z.iso.datetime(),

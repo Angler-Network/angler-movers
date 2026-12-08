@@ -2,7 +2,15 @@ import { checkGrounding, type Move, type Note, noteSchema } from '@angler-movers
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanEnv, dataDir, MAIN, recordedTokens, repo, withoutLinks } from './support.ts';
+import {
+  cleanEnv,
+  dataDir,
+  MAIN,
+  recordedTokens,
+  recordedWhoKnew,
+  repo,
+  withoutLinks,
+} from './support.ts';
 
 const [first] = await recordedTokens();
 if (!first) throw new Error('the fixture manifest lists no token');
@@ -48,6 +56,7 @@ describe('movers mcp, over stdio', () => {
       'get_evidence',
       'get_note',
       'list_notes',
+      'who_knew',
     ]);
 
     const detected = await mcp.callTool({ name: 'detect_moves', arguments: {} });
@@ -70,6 +79,15 @@ describe('movers mcp, over stdio', () => {
     expect(structured<{ evidence: { id: string }[] }>(evidence).evidence.map((e) => e.id)).toEqual(
       expect.arrayContaining(note.evidence.map((item) => item.id)),
     );
+
+    const whoKnew = await recordedWhoKnew();
+    const knew = await mcp.callTool({
+      name: 'who_knew',
+      arguments: { query: String(whoKnew.newsId) },
+    });
+    expect(knew.isError).toBeFalsy();
+    expect(textOf(knew)).toContain('Buyer before publication');
+    expect(withoutLinks(textOf(knew)), 'who_knew text').not.toMatch(/\p{N}/u);
 
     const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);

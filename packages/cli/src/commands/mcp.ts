@@ -1,4 +1,4 @@
-import type { Config, Pipeline } from '@angler-movers/core';
+import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
 import { createMcpServer, serveStdio } from '../adapters/mcp/index.ts';
 
 /** Never writes through `io.out`: stdout belongs to the protocol. Logs go to `warn` (stderr). */
@@ -8,5 +8,8 @@ export function mcp(
   warn: (message: string) => void,
   signal: AbortSignal,
 ): Promise<void> {
-  return serveStdio(createMcpServer(config, pipeline, warn), signal);
+  return serveStdio(
+    createMcpServer(config, pipeline, createWhoKnew(config, undefined, warn), warn),
+    signal,
+  );
 }

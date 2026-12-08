@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { apiNewsItemSchema, citableUrl } from './schema.ts';
+import {
+  type apiNewsItemSchema as ApiItemSchema,
+  apiNewsItemSchema,
+  citableUrl,
+  entitySchema,
+} from './schema.ts';
 
 /** A news item that mentions coins, from the realtime channel, the list route or a fixture. */
 export type ArrivedNews = {
@@ -14,19 +19,15 @@ export type ArrivedNews = {
   /** Absent from the realtime message: `GET /v1/news/{id}` has it. A late item is never pushed. */
   late?: boolean | undefined;
   /**
-   * The coin each tag names, by symbol, as Angler's entities give it. Absent from fixtures, which
-   * keep no entities: a tag with no name can then only be matched by its symbol.
+   * The coin each tag names, by symbol, as Angler's entities give it. Absent from fixtures
+   * recorded before entities were kept: a tag with no name can then only be matched by its symbol.
    */
   coinNames?: Record<string, string> | undefined;
+  /** The short summary Angler gives, when it gives one. */
+  summary?: string | undefined;
 };
 
-const entitySchema = z.object({
-  type: z.string(),
-  name: z.string(),
-  symbol: z.string().nullish(),
-});
-
-function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
+export function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
   const names: Record<string, string> = {};
   for (const { type, name, symbol } of entities ?? []) {
     const key = symbol?.toUpperCase();
@@ -45,7 +46,6 @@ export const feedItemSchema = apiNewsItemSchema.extend({
   published_at: utcTime,
   ingested_at: utcTime,
   late: z.boolean().default(false),
-  entities: z.array(entitySchema).nullish(),
 });
 export type FeedItem = z.infer<typeof feedItemSchema>;
 
@@ -69,6 +69,7 @@ export const enrichedMessageSchema = z.object({
     // The realtime message tags coins as `{symbol, relevance}`, the REST routes as plain symbols.
     coins: z.array(z.object({ symbol: z.string() })).nullish(),
     entities: z.array(entitySchema).nullish(),
+    summary_short: z.string().nullish(),
     published_at: utcTime,
   }),
 });
@@ -86,6 +87,22 @@ export function fromFeedItem(item: FeedItem): ArrivedNews | undefined {
     ingestedAt: item.ingested_at,
     late: item.late,
     coinNames: coinNamesOf(item.entities),
+    summary: item.summary_short,
+  };
+}
+
+/** An item of a page as the news route or a fixture holds it: no ingest time, no `late` flag. */
+export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | undefined {
+  const url = citableUrl(item.url);
+  if (url === undefined) return undefined;
+  return {
+    id: item.id,
+    title: item.translations?.en?.title ?? item.title,
+    url,
+    publishedAt: item.published_at,
+    coins: item.coins,
+    coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
+    summary: item.summary_short,
   };
 }
 
@@ -103,5 +120,6 @@ export function fromEnrichedMessage(data: unknown): ArrivedNews | undefined {
     publishedAt: item.published_at,
     coins: (item.coins ?? []).map((coin) => coin.symbol.toUpperCase()),
     coinNames: coinNamesOf(item.entities),
+    summary: item.summary_short ?? undefined,
   };
 }

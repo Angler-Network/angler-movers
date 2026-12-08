@@ -14,10 +14,11 @@ import {
   recordGrades,
   recordingTransport,
   recordSilentMove,
+  recordWhoKnew,
   restoreInterrupted,
   swapIn,
 } from '../src/recorder/index.ts';
-import { recordNews } from '../src/sources/angler/index.ts';
+import { fetchRecentNews, recordNews } from '../src/sources/angler/index.ts';
 import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
 import { createRpc } from '../src/sources/solana/index.ts';
 
@@ -38,6 +39,9 @@ const SILENT_FLAG = '--silent';
 /** `--grades` keeps the committed set and adds the candles that grade its notes, once their hour is over. */
 const GRADES_FLAG = '--grades';
 
+/** `--whoknew` keeps the committed set and adds the Who knew event to it. */
+const WHOKNEW_FLAG = '--whoknew';
+
 /**
  * Records one fresh fixture set from the live APIs and replaces `packages/core/fixtures` with it.
  * Reads every key from the environment and writes none of them anywhere.
@@ -48,8 +52,9 @@ async function main(): Promise<void> {
   const root = fixturesRoot(loadConfig({ ...process.env, DEMO_MODE: 'true' }));
   const silentOnly = process.argv.includes(SILENT_FLAG);
   const gradesOnly = process.argv.includes(GRADES_FLAG);
+  const whoknewOnly = process.argv.includes(WHOKNEW_FLAG);
   const staging = await createStaging(root);
-  if (silentOnly || gradesOnly) await cp(root, staging, { recursive: true });
+  if (silentOnly || gradesOnly || whoknewOnly) await cp(root, staging, { recursive: true });
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
   const onSignal = (signal: NodeJS.Signals) => {
@@ -63,6 +68,10 @@ async function main(): Promise<void> {
   try {
     const config = loadConfig({
       ...process.env,
+      // The Who knew recorder reads the news of the whole category: quiet pools make better events.
+      ...(whoknewOnly && {
+        COINGECKO_MARKETS_PER_PAGE: process.env.COINGECKO_MARKETS_PER_PAGE ?? '250',
+      }),
       DEMO_MODE: 'true',
       MOVERS_FIXTURES_DIR: staging,
       MOVERS_DATA_DIR: dataDir,
@@ -75,9 +84,6 @@ async function main(): Promise<void> {
         ? 'Coingecko: keyed API'
         : 'Coingecko: no key, public API; onchain routes from GeckoTerminal public API',
     );
-    const model = config.llm.apiKey && config.llm.model ? createNoteModel(config.llm) : undefined;
-    if (!model) console.log('LLM not configured: no note drafts are recorded');
-
     const pacer = createPacer(config.recorder);
     const newsOptions = { ...config.angler, timeoutMs: config.httpTimeoutMs };
     const live = {
@@ -87,22 +93,36 @@ async function main(): Promise<void> {
       rpc: createRpc(config.solana.rpcUrl, config.httpTimeoutMs),
     };
     const now = new Date();
+    const model = config.llm.apiKey && config.llm.model ? createNoteModel(config.llm) : undefined;
+    if (!model) console.log('LLM not configured: no note drafts are recorded');
     if (silentOnly && !model)
       throw new Error('LLM is not configured: the silent move needs a note draft');
+    const warn = console.log;
     const manifest = gradesOnly
-      ? await recordGrades(config, live, { now, warn: console.log })
-      : silentOnly && model
-        ? await recordSilentMove(config, live, { now, model, warn: console.log })
-        : await recordFixtures(config, live, {
-            now,
-            onchainProvider: onchainProvider(config),
-            model,
-            warn: console.log,
-          });
+      ? await recordGrades(config, live, { now, warn })
+      : whoknewOnly
+        ? await recordWhoKnew(
+            config,
+            {
+              ...live,
+              recentNews: async (from, to, limit) =>
+                (await pacer(() => fetchRecentNews(newsOptions, from, limit, undefined, to))).items,
+            },
+            { now, warn },
+          )
+        : silentOnly && model
+          ? await recordSilentMove(config, live, { now, model, warn })
+          : await recordFixtures(config, live, {
+              now,
+              onchainProvider: onchainProvider(config),
+              model,
+              warn,
+            });
     const leftover = await swapIn(root, staging);
     swapped = true;
     if (leftover) console.error(`The old set could not be removed: ${leftover}`);
-    console.log(`Recorded ${manifest.tokens.map((t) => t.symbol).join(', ')} into ${root}`);
+    console.log(`The set holds ${manifest.tokens.map((t) => t.symbol).join(', ')}`);
+    if (manifest.whoknew) console.log(`Who knew event: ${manifest.whoknew.symbol}`);
   } finally {
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);

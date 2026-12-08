@@ -1,0 +1,4204 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:51:06Z",
+        "tx_hash": "5c5dS9ZQKypuwPMXvong5tVnJXvRSJGp6AvuPgoydgWnR28hgNV929fbPzzEtZgXQbeHKG8AY6SDCnAGigrVVPqP",
+        "tx_from_address": "C5zftSWqXBu9HK4yuKCLgiBhB94Dk7ZjoUiH7RerSpRK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.012592956,
+        "to_token_amount": 12.613356,
+        "volume_in_usd": 0.7553008800988301
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:50:49Z",
+        "tx_hash": "HAA3YWAPFCh2t7nPBZB59PJbN6RW1fbzWiNLoJYKJbFgN5JerZ3frSaGrmjcmjdpz97AyfVUn3nsBw9wvHhNhwW",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.014792649,
+        "to_token_amount": 14.816626,
+        "volume_in_usd": 0.887234165567884
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:50:37Z",
+        "tx_hash": "4H8gfygdkfp9TeiT5t6jiBrghg6uuEAT3PZ3yT9rsYSepXjwPCAg9d2zrMKgdTFjNFhnffLeiYrUrLMvU8aj7Zmb",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.014644658,
+        "to_token_amount": 14.66841,
+        "volume_in_usd": 0.8783368989375739
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:45:43Z",
+        "tx_hash": "4TbYak4nXV5Rrj4s2ae2whNXC44TyeGQt3DHpBcPuHxZPtLSMi7ZBWca4BK393wEPD1JfqNQ3t9FSEtqtkqiyQFL",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001026648,
+        "to_token_amount": 1.028313,
+        "volume_in_usd": 0.06151424150912562
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:44:26Z",
+        "tx_hash": "15Mmi7FWKwm2Z1R94wURAyjFUAUwNsWKPG7XLNdosm5KnMmDLK3sACP7xwYNzEWs58gHxe57fWP9Z431ZY4dxcs",
+        "tx_from_address": "HaPPYBZ2VZbyMu7SZfUPumGffeJ6hFMSbiovrBMcdJLf",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001346393,
+        "to_token_amount": 1.348577,
+        "volume_in_usd": 0.08065457084924449
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:43:16Z",
+        "tx_hash": "3WmTqJc41H3PSJsKP29idHVxHeXZSHmv7WDeYPe89X2CZtRjhwMKDCULsjFd99UCrimrnSNxQ9WaMJuG8Run4L1T",
+        "tx_from_address": "BoqTxDaDAtPJVaPccLvu55V28DX6YgzNdL5Zm8xSqxJ1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 5.125354952,
+        "to_token_amount": 5134.525231,
+        "volume_in_usd": 306.1951048817362
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:42:37Z",
+        "tx_hash": "4rwxBHtCxsesHKmRkv6V4sLpqEksAPjkDH9zMtsaccgBovRQ46d6pMqHCLsFnxVapKbxhFypkqT2Cn96PZdtRoEt",
+        "tx_from_address": "GgGap6tiUKhD8XeUZaHpVB3rerb3zKWNouWQJHozDujt",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000114164,
+        "to_token_amount": 0.114386,
+        "volume_in_usd": 0.006838554225314267
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:42:26Z",
+        "tx_hash": "3tKvP7qBX64kFJXSV1cHJtn6iANLyiMhHF6rS3QTigL8joD9VynS5b33x3VpU91YqweeANqxDSdUKK3av64Q6BWr",
+        "tx_from_address": "3SfvxX6DA8w9KmHk5qz9kuCBYWMaZCat677uhizaM37m",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.07723785,
+        "to_token_amount": 77.38908,
+        "volume_in_usd": 4.62679855199932
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:39:30Z",
+        "tx_hash": "3iwt4iiucAjawkcKDPxYUCtu3naQUmgw6VUBm2VLimWXSfvxpNuBkBjn63Ljxfautue28Q12X2ZmMNS9k7Pg6c1Y",
+        "tx_from_address": "GgGap6tiUKhD8XeUZaHpVB3rerb3zKWNouWQJHozDujt",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000860558,
+        "to_token_amount": 0.862244,
+        "volume_in_usd": 0.05145472326403978
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:39:18Z",
+        "tx_hash": "aF9fYNysJFhEKze2ZsWmFksbkFbx3LsnRXGLBwMBQw8egs9xdMKypxU2qDrTUZC98uii8wXnV7j2wkMJ2cWbfTA",
+        "tx_from_address": "HHnBmziaLxaKvARjUQFLwdG7pexmuBJa15LnycBaFp6Z",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.149076542,
+        "to_token_amount": 149.369535,
+        "volume_in_usd": 8.91358957031259
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:35:46Z",
+        "tx_hash": "2WjDiNfJUh1c6By7JfeDnDJsgrXiJy9umF17AfYWURapEvyUFTSiUTk1WYgt7hq329cuy6XJbk34H5fzKz5wTwUW",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000697722,
+        "to_token_amount": 0.699095,
+        "volume_in_usd": 0.04172815291490165
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:34:51Z",
+        "tx_hash": "2BctY7ScBHhsBG26NthvrLbSWbNzrV1NuAJSwcJFeoqNTsHxueU8DigPas3s3Gv8sN8j37J2SdYW2drrzgoL6hoB",
+        "tx_from_address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001639781,
+        "to_token_amount": 1.643011,
+        "volume_in_usd": 0.09807546938319216
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:30Z",
+        "tx_hash": "4hE8tqbstFkxjav6s1d1TFYgQtjXzem1cdLsmGV1JqYCJbaHVfxnaw8ukAP1BEWRfx3tAY8v4rUFSyUNSiZGA33m",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.005530159,
+        "to_token_amount": 5.541055,
+        "volume_in_usd": 0.3317038890167618
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:20Z",
+        "tx_hash": "2ukC46BHzkeuWcj3VGCyMPNggbJZZSbNTCZvwiadUBMLKTffPBrwXTmgRXRV4GQizDwZZqoP2TrVACT1uoqDnYiM",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.455116261,
+        "to_token_amount": 2460.15074,
+        "volume_in_usd": 146.52559274199805
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:20Z",
+        "tx_hash": "4HTaUcP3zupEZ8UNqsw4bTUGEB9Tb8hrXkKBUfT5ididsgcvHfEQr5rG5drJx9PcnurjJJxoTwFfX4NEkwWZnycH",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 4.260934308,
+        "to_token_amount": 4270.602059,
+        "volume_in_usd": 254.2999429526467
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:19Z",
+        "tx_hash": "4uvsEqqpGUWsStRh7x2GHbGvNGGbJHXdanhJdN5JHmQEHVXNpygUfuviTmiKsN2WyrbdGb9mkrsygeeiyodZEWDp",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.415363624,
+        "to_token_amount": 3423.964964,
+        "volume_in_usd": 204.91342419701448
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:14Z",
+        "tx_hash": "4AeCvR7nJKHqj8Ntk6mbwciJMSQZJb1rPxcipKGkHgm3qzahuUjcWGbdSTiUVgKBZJbfirQd2ZonuUuLcCZ2Q441",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.005505577,
+        "to_token_amount": 5.520053,
+        "volume_in_usd": 0.3303192679627327
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:05Z",
+        "tx_hash": "2ztNmRzND74zVK61vocMThBUbfrgn17r1FLVfbc93z2kjBgyP69pf6njncuFb2R5Qi9Dqd73RfPn3HPbQsENnBvd",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.011594431,
+        "to_token_amount": 11.624924,
+        "volume_in_usd": 0.6955979575957615
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:04Z",
+        "tx_hash": "DFeJSsDcSqUe1fY1hszFAPjRDmGmViKm8j75oSJXs9F4fYrTZCX5VrGEuUEYdkEKWLz5hrMRxB89YN1ce9RPLaw",
+        "tx_from_address": "HaPPYBZ2VZbyMu7SZfUPumGffeJ6hFMSbiovrBMcdJLf",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0029363,
+        "to_token_amount": 2.944023,
+        "volume_in_usd": 0.17528093376378256
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:33:04Z",
+        "tx_hash": "5DUdfJB9rhrkBxEJ6PZCUSyEZZtJLbpx1mUUCmRC4Vvdw4dUcQsaTRKqjxqHUqySpf4U1bXvRoURhqe143onnZgZ",
+        "tx_from_address": "HaPPYBZ2VZbyMu7SZfUPumGffeJ6hFMSbiovrBMcdJLf",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.006765624,
+        "to_token_amount": 6.783422,
+        "volume_in_usd": 0.4038704806098347
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:32:55Z",
+        "tx_hash": "5GXwN7pBjoANqHK34Hh5jzr1smWFCGBVfg4SAPjZKQ6vUR55mvntEY1eCZgsM4Jc1xj8QBkSyGCqtU4dkUFRSJn8",
+        "tx_from_address": "CDht1JBuptXQ4srCrrBVAJren24X4UZ1S51SMiYYTKF5",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.107393027,
+        "to_token_amount": 107.675961,
+        "volume_in_usd": 6.41077359264052
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:32:50Z",
+        "tx_hash": "y5prXn7FECXEwxtng6E1yDxFD1Y1icZbtpFKSFkyU1kGTZAXMJN3EUu3qRpjJLV5CNgR4p1wewEJVppngvPM81e",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.002135528,
+        "to_token_amount": 2.141161,
+        "volume_in_usd": 0.12811906246612997
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:31:44Z",
+        "tx_hash": "53DvG4VVs8sR5rexpZpc3b12TY7dzHJMD7gbEF199xHsKYse2i98xMAwB7jJ5Gqev4E6VV1XhRbxXKirJrAQ2FhA",
+        "tx_from_address": "FUNDduJTA7XcckKHKfAoEnnhuSud2JUCUZv6opWEjrBU",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000033547,
+        "to_token_amount": 0.033635,
+        "volume_in_usd": 0.002002252695
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:31:35Z",
+        "tx_hash": "E7cGRaWeyEHZsvKymwqWQcP2V26jz6zqr9U8rPTxKJAJnwaLHYcVAF2LuYochz4ZC4PjJhoBjzkY2vhcazzKMGM",
+        "tx_from_address": "PNLCQcVCD26aC7ZWgRyr5ptfaR7bBrWdTFgRWwu2tvF",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 157.965462,
+        "to_token_amount": 0.156763848,
+        "volume_in_usd": 9.357001763097264
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:31:00Z",
+        "tx_hash": "omj2W6KFeHH9FL777bjstwfWnRRvX7KQa13DviWo32QU29RLZ6HtCXpYzHC9p227qTT19k5a3RySdfzmLRsL3Dr",
+        "tx_from_address": "kassMNS15tTRwejZBkrtECwEk7ZYDeC5gMHMRGhBS1M",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.021411064,
+        "to_token_amount": 21.467346,
+        "volume_in_usd": 1.277899985628079
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:30:17Z",
+        "tx_hash": "5nkL8KJEPhQguqnVnQeq7zTLT9YehHRFDW49AtWCG1sqHgRG5KTGQur8VfeNAab7T33og8rEkJ61gpGhztMDoaaz",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.022515591,
+        "to_token_amount": 22.574809,
+        "volume_in_usd": 1.346833644137047
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:30:16Z",
+        "tx_hash": "2T7TLNX5tRHTMJTX3wdvupYaCKVaNFNsfwvr7KShszXiTTY5t6Y972efWXTSCBkXY2BXeeNVaByC37dFpjf1SAcu",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.010339247,
+        "to_token_amount": 10.36645,
+        "volume_in_usd": 0.618471250194722
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:59Z",
+        "tx_hash": "2YcSULgZYMiYdgCsGqRTHW89fZYNKf1yEdjLBQY9GHVJFxT4qQkDGBkAW4kb7W25TXSeoL3Y7Y5jT61r7E1ZHK4S",
+        "tx_from_address": "GGEZ2xUH1LYH4WUgXNWoxTeUdeJt7iPRB5hdj9t4aDAY",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.025903018,
+        "to_token_amount": 25.971203,
+        "volume_in_usd": 1.5495235954272246
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:59Z",
+        "tx_hash": "62TEEMFNMaCjef73ykz5GBF6cdPGfcKwPeRMA7SQecaUKDcuwZpGaiwym77JHJztB1Ua4ag1Dc4nD8RpxXc5ppTA",
+        "tx_from_address": "81RwTUf7ZvM5GpeG5q5aGemnxPQLzKAXEF6qPDzNQKDn",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.020789997,
+        "to_token_amount": 20.844755,
+        "volume_in_usd": 1.243612367141874
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:54Z",
+        "tx_hash": "svTNcNVpa1ttNLLSU9EyM7LN7Cs88YGxNJ4xEFQVsp1eBhyy3NGcR6k6TwxuyS817MskskveoZKc1rUEpDtAf6x",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 6.13833495,
+        "to_token_amount": 6155.733766,
+        "volume_in_usd": 367.1963954802716
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:49Z",
+        "tx_hash": "3xX8X2q4Az1BzuthZ9TmUVNYhq83xFxcYM3gSU9FRkdKyHZpxVFr6yVoPdgTrS5M2kq2HXs3zvZDxEoKfqAkaRt",
+        "tx_from_address": "7YUt5yGwqkF7WsiwZuGTP1TVxBuCGjwgRmwRucV5yZLm",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0012,
+        "to_token_amount": 1.20364,
+        "volume_in_usd": 0.07178423435109645
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:48Z",
+        "tx_hash": "4dxVXvc4gChHb3kjVzNX7s2KZ3n2z5Bj15yyb86Hwoi6ZstKdqCQu624cAnW5fuxaKA292c7Nc9KqjSjXyNafaUd",
+        "tx_from_address": "BKLaPBRLa8QVbfNYyZg2wp7iESDXyCqBtUY4zRLESSgf",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00101,
+        "to_token_amount": 1.013064,
+        "volume_in_usd": 0.06041839724550618
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:45Z",
+        "tx_hash": "4YbUaKmEvExAMfQAcWRaKFsqp6Sc7PozTo5HgmLsYRrhB4Kcf32NgJYtC4258pooGR5J1gC7p2p6HsErxdixrxzf",
+        "tx_from_address": "277bHxYude3Vp7Bg1ZcaYfYJZbiM4Sc75HWo8tR8Zxgq",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.038548488,
+        "to_token_amount": 1041.734621,
+        "volume_in_usd": 62.126173372974066
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:45Z",
+        "tx_hash": "2KGuQnMBwk2ch6cx5x2JPUabvmcSevi5sDAVc5sd9t7BiMKvtX5gsHVJq8tuZX5WAjSpbTNwVBsj2bkAiWebhcXL",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.079066529,
+        "to_token_amount": 79.311966,
+        "volume_in_usd": 4.72977520588647
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:44Z",
+        "tx_hash": "Bnxse7FSTPGwfR8eqo35JVeUyFXBdaLYQeytDk4XmTcdkbus4uVHzo3osAvP18u78rPVS1SmJD9pzqMEz2Lj3jb",
+        "tx_from_address": "52Arz5vJ21EQe6QYokuPNBvr3beMgDuPBS3wVWQz32RK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001147986,
+        "to_token_amount": 1.151552,
+        "volume_in_usd": 0.06867274671314817
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:43Z",
+        "tx_hash": "3h3AjUr2V3xA6pC9qg8zZDKVpn5JfEeWFGf8T211fk4perNATWkx96TWV3Bj9f8unMMg5TPf7xAs5zDPCC5bJYKQ",
+        "tx_from_address": "Fw6Tgm8uCKb35GPwsjhKv6LTFq3m6L1U35hHPYR8Ai3C",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000209947,
+        "to_token_amount": 0.210599,
+        "volume_in_usd": 0.012559070541091372
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:42Z",
+        "tx_hash": "5jrQbttexaBrP2LAwaac4Xytoiwrees995R2MaFcGryV7X6JreBqMwaNTW5F7usHHpLD8PnsMLTAKnzdngMoo1Ys",
+        "tx_from_address": "FgJZcpizQ7jhNc1Qg2DerFM7uG8QCwgXZJ34oUGyXXS1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001887981,
+        "to_token_amount": 1.893846,
+        "volume_in_usd": 0.11293939212868119
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:40Z",
+        "tx_hash": "2Rx3aYENvYkGQEs26wzAWNU4T5vSSKCMcx5Y2cfYU1SocF6dtaa3ovwYTc2HvUURYeTd1rN8fj1dWGzTEuUvmUas",
+        "tx_from_address": "BSybQj9XH1KNmgo1yxHjpWAZ5rWv4mvVtKQeWm6XmGVv",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.003440373,
+        "to_token_amount": 3.451062,
+        "volume_in_usd": 0.20580378473932062
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:33Z",
+        "tx_hash": "621UuHb11foBYubJHMWV7M9ywXMiHhMWJ1u6DKbTsbPJmTcMD5VCnM9pPchEQwSbsjhJtdgw64dhkpYAZ93s1dRg",
+        "tx_from_address": "GSrXawWVMpAZuKfQFo2t6JkNp4d2HtaLNe8Pz28QPud1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00113,
+        "to_token_amount": 1.133511,
+        "volume_in_usd": 0.06759701591351434
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:28Z",
+        "tx_hash": "YywEFZqohUWNyoxmeEK4aYx4e9tohKa31BdJSngsHvWEzWiQZKGCVcSJRMhbgdrryg4dWVAByKRxJxsfqJegq6W",
+        "tx_from_address": "Cz6kp8jbGhPNQexTvDPjBTp291YdEndekrbcGQGnJhAR",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0001,
+        "to_token_amount": 0.10031,
+        "volume_in_usd": 0.005982036806505694
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:28Z",
+        "tx_hash": "4b7yt86w6CgevN3uLAF9diYQoc7eKcViP2PV9Y7NTBWg1wXGe5TMFSEBaifJFCw1cxGW3kuxedkRFHgkHvGizLFW",
+        "tx_from_address": "B52RQ9XHTsKs8Rgie8rLGqCoD1ZZm97pzLvTEFGk9Giz",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000059514,
+        "to_token_amount": 0.059698,
+        "volume_in_usd": 0.0035601493850237987
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:26Z",
+        "tx_hash": "4awHqXHsMMqqHJphVAHBKDvNLDqKoAFxi1RSamF43yymcf6NUKJYCQmjSvs8P2RkoNJpitUmF7EYkz2JfaFg1hzG",
+        "tx_from_address": "HFnjkQaaAw1TuAaqTxE2Yhk7qpUP81KqY6HXuUqYRmMm",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001,
+        "to_token_amount": 1.003107,
+        "volume_in_usd": 0.05982036806505694
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:24Z",
+        "tx_hash": "5pM3kSSSqz8hQLYeLdQ6RjsgQPz7S6UDdGFGXqZ4sbUMykXHhNnCbHXwhrbhQQF3ZD6LLrRVYbrMPrdFNGqrB9cY",
+        "tx_from_address": "52Arz5vJ21EQe6QYokuPNBvr3beMgDuPBS3wVWQz32RK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00144,
+        "to_token_amount": 1.444475,
+        "volume_in_usd": 0.0859257216
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:22Z",
+        "tx_hash": "4bwHQfBKs5LhzBXmwx96u3eskp8Hyo71uMiMaUFhn8tcaYEaPEyP8LKkUuU3BskqWL7SfQaxpRsZxLJCs7pbv9MP",
+        "tx_from_address": "GgGap6tiUKhD8XeUZaHpVB3rerb3zKWNouWQJHozDujt",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001373374,
+        "to_token_amount": 1.377641,
+        "volume_in_usd": 0.08195010553936
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:16Z",
+        "tx_hash": "3ApoAVkRTwEnupusbDt49CtahZ66sC3SbRYCXHEZZJVhvDFQbcXYMiyL4FbQB6MSLMb1wCX7kfQixTKWJ4mix15s",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.005334459,
+        "to_token_amount": 5.351039,
+        "volume_in_usd": 0.3199084996388234
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:16Z",
+        "tx_hash": "34HDE2KmkC4ry1uZGx5Mi7rKbJ4ui8BxRiDwXgFVHtcJJLC8ybbRpTnyUpngGo3oaWU1Fgt8JnozKh2JHnhZd8cz",
+        "tx_from_address": "GgGap6tiUKhD8XeUZaHpVB3rerb3zKWNouWQJHozDujt",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.004150886,
+        "to_token_amount": 4.163786,
+        "volume_in_usd": 0.2489294064181198
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:16Z",
+        "tx_hash": "2LDAUd7btsrEDzjD8YgGFKmxXx1d51aiaoRCoHTCdYYqv16xSS4sU1sjpoyJQcqbbuUw7hgpsXtVYN5XuGAQJPBs",
+        "tx_from_address": "A5vwMZVPTEJ31HHpWRAhKAxyoM2SQqbzAnYHbfsbCm7x",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00205034,
+        "to_token_amount": 2.056713,
+        "volume_in_usd": 0.12295927162425752
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:16Z",
+        "tx_hash": "qxfK6M24j9i5Q981QYHPeXKsfvaVJG5yDAqedJ553S4ZC3dGWRYtgQ2AvcgnjQF6NfnLzW5Kh3weom6ZSVUsvFi",
+        "tx_from_address": "signuHhFnUZg5A3wbU9RVhgiwPEJwbYw3m69fyAnn9k",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.008561327,
+        "to_token_amount": 8.587942,
+        "volume_in_usd": 0.5134243745218304
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "46QUrQq2qdnpU1uMLe1yHYFBThLvHAw6chYdVaVg9Giu6ggYV1MHNTTDDj4tTHiqfhw3Su5QPZN4NhvDFAggxgDk",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.036532505,
+        "to_token_amount": 36.64616,
+        "volume_in_usd": 2.1908611281102384
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "3JuYNNDrQNE6a5qVNPZSXveuJ2Z4Nx2DuC2PZfXQwgjhJZtaCEuV66rhajVKCa7KsFELuK97xQ4BsiMW4tt83bQf",
+        "tx_from_address": "6zNou3ryTwewWv2kfyryRRWvXZHHAVbpga4B9atPzcxK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001961766,
+        "to_token_amount": 1.967876,
+        "volume_in_usd": 0.11764722633569141
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "24xy1AqbHkRu9UdkXxikNgHLEJZwK9WGxV8o1ahZyuY4oK2PQK5ZLaJxtDbfuWyAELWAmXCDeLGKLBuS778zDUgJ",
+        "tx_from_address": "BULLSyMj9r1nMMeGi4Zk4bV6Cnx3JS8hrBZFiSDypPFk",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.039155225,
+        "to_token_amount": 39.277136,
+        "volume_in_usd": 2.348141224692406
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "PRzVW3nGQMbmrme5JLdDyoftJsByjt7qqWbJpnkeWcycXeDJdegrtR5LQMCqKZkYDgBbm9cJNL7ZSoc8rkECbr6",
+        "tx_from_address": "6zNou3ryTwewWv2kfyryRRWvXZHHAVbpga4B9atPzcxK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.02453127,
+        "to_token_amount": 24.607703,
+        "volume_in_usd": 1.4711417539053875
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "5dcZV4JT4qCqDhMda6fFNwy3GBdYe5qBsYMjPxuRYRqWyhfvDGkpAxrAJWVUnsvDuk1X9hFtQDmXVS2JGDQLa33M",
+        "tx_from_address": "A5vwMZVPTEJ31HHpWRAhKAxyoM2SQqbzAnYHbfsbCm7x",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.113033334,
+        "to_token_amount": 113.390138,
+        "volume_in_usd": 6.778615914729791
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "3EeNN9648tYYzjjWtbuJBTSotYkemositatr4vtEdDPdYKT8MBUgCLkCdCRjs2qRWhaMm8SuhFLU49nRVm5RuTnJ",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.273015989,
+        "to_token_amount": 273.869291,
+        "volume_in_usd": 16.37278546531321
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "2PFrY7GcE8qSZPiYRpraPWKRGAgRypxa6DssZsJn8CUxZpYyP8jrRUk4XLmnr8vmLC9bdFBc6xXx9NdFpJa2TFxK",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.28592311,
+        "to_token_amount": 286.821954,
+        "volume_in_usd": 17.146826296701438
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "5aCnoNdWgREM19fbT6mKPS6MJfYehW7YgY26gM8GGeRWvNwtcud4CZst7QJ1US87wE65y39qYq2QjQXV3HjTn3J",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 393.57354,
+        "to_token_amount": 388485.819203,
+        "volume_in_usd": 23602.629131160033
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "4nK1LJ88M76DC51ph6omDRaqc9dgnuN3bcpJi1frKA3eSvidNjD35BhDN3dmECVgnc4a8fnbWkF3ww7wkqw53hoq",
+        "tx_from_address": "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 138097.180023,
+        "to_token_amount": 140.350133006,
+        "volume_in_usd": 8416.806012542413
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "4FpJZLrb5zuBfyWDZKmPdP47qDfuGa66ufPiRaqGFqkspwP2vzmdSoZdkztMGJbUjqpGKtqrPMBdenC1k13UGKyF",
+        "tx_from_address": "B7XwXUuZn9zkRSV17mcn35J77hv91GJpK5jMH3Y7kk5R",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 31154.711033,
+        "to_token_amount": 31.4883818,
+        "volume_in_usd": 1888.3601716867686
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "3mb3DCiW9H4rrnqqJuq1Eq4VvLPmgHSr78zqtcTdghFrrZQybXn7oxXxrCKgibokTb9oz5mGyQ8pmp3RMkhCNwaz",
+        "tx_from_address": "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 7929.534916,
+        "to_token_amount": 8.00426111,
+        "volume_in_usd": 480.0160255902806
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:29:15Z",
+        "tx_hash": "3igmvNdyHJKMhYb7AJr1szoJybC1P7EETBqWJisyfN9cMGHd1L1kBo8HjbAgr2DYSn1G15nueBaYcYVjKaYRezzm",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 266721.825182,
+        "to_token_amount": 266.852714947,
+        "volume_in_usd": 16003.173545501068
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:28:32Z",
+        "tx_hash": "wFLTDTUFp5UeQUpxqqs5Nhsm35u3JxJoun22nSgoyiQnfTh1TiYFmXeK4nMGCWShG2yTJi3aLAf9TPuTKKU6a63",
+        "tx_from_address": "Cz6kp8jbGhPNQexTvDPjBTp291YdEndekrbcGQGnJhAR",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0001,
+        "to_token_amount": 0.099963,
+        "volume_in_usd": 0.005982720146125231
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:28:01Z",
+        "tx_hash": "ABEqKt6ZKLkD6vyKv1XDVJGQ3ynMxru491cvXZoAagWLg6hUBnMGS7PQXDwrBCLRxucpP3b7mTFUbBiWfSLEtJc",
+        "tx_from_address": "GSrXawWVMpAZuKfQFo2t6JkNp4d2HtaLNe8Pz28QPud1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00115,
+        "to_token_amount": 1.149584,
+        "volume_in_usd": 0.06879319695863544
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:28:01Z",
+        "tx_hash": "5cAPCU1pUioChxaUCzsxaQX5f2EjazNjor76adAxu7aTU9zLweq3XCagUwKRz4tZpe5dCsrVpjU6AQHWHxwU4u5a",
+        "tx_from_address": "BKLaPBRLa8QVbfNYyZg2wp7iESDXyCqBtUY4zRLESSgf",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00108,
+        "to_token_amount": 1.079609,
+        "volume_in_usd": 0.06460578496984894
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:56Z",
+        "tx_hash": "YXDCXrdtvrM9LvD8KT6gs5x1n3JZVj86X96dWY2n6vFvhhW8zuUc4F2wm51vn2teE19VHQAmd7qcRJWWXCQwr74",
+        "tx_from_address": "dnKj1ExjQqycv9KVMghBmg2wfShGrvd7muF3kwF2x6X",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000774051,
+        "to_token_amount": 0.77377,
+        "volume_in_usd": 0.046303863390459755
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:46Z",
+        "tx_hash": "4TF4Bw7DQ784YmykEhFd4NEWonuBr2b2okHtBGUDSRTgqe5C6XdGACdQG3rkYWoXKRHFZgBtH5vn4epsAnCz1h2",
+        "tx_from_address": "52Arz5vJ21EQe6QYokuPNBvr3beMgDuPBS3wVWQz32RK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00576,
+        "to_token_amount": 5.757921,
+        "volume_in_usd": 0.3445582478197803
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:45Z",
+        "tx_hash": "2FzS7bQtCAXcYTCQoim6MpR3GzHk7dVfvEM96spcpQcenmcqU48CrHDUE9JJsUTWcFsjwPG12eUr6TnabmbGGc84",
+        "tx_from_address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.025997406,
+        "to_token_amount": 25.98805,
+        "volume_in_usd": 1.555142475558931
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:43Z",
+        "tx_hash": "wKoGNtGczuQ3LQwsprvTHs8zvYYitcjjPCRFdQGGoUCZXDHtivYPVZG9mfZxaWSYy4ZN8GQCoff6PdHEnz4ZtnM",
+        "tx_from_address": "HFnjkQaaAw1TuAaqTxE2Yhk7qpUP81KqY6HXuUqYRmMm",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001,
+        "to_token_amount": 0.999641,
+        "volume_in_usd": 0.059819140246489634
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:42Z",
+        "tx_hash": "3aH5zTXNHeYNDyHtksk3m1E1rqc7ddpw5zVR2VeyDEL9DirqquPZoQkWZynZixnMxcX6rVzJZzdosj8aRXVMzqYY",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.014094797,
+        "to_token_amount": 14.089744,
+        "volume_in_usd": 0.8432128792445291
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:39Z",
+        "tx_hash": "4wVCYTHa7MrKxLhD47NJipANy5d6HGM1k4aBLZEoYMNATVZkFmuHWdUga3x1X6PQ8vZHseUEW55UuhoKv9r43Z9V",
+        "tx_from_address": "6nRjkx3h1Tw1vxn93eTtgf9pL8P17Mu2sEiynNVHTC8n",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.018323367,
+        "to_token_amount": 18.316855,
+        "volume_in_usd": 1.0961845740328287
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:39Z",
+        "tx_hash": "3J4PeufsymBwNCCDb63zLHoxzahzorXp3N8QUsGSgJyPe7NVru7BjZ2XFurQHYTnFAKSuC3VAvRKjnqJ1FpHC9dg",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.032696732,
+        "to_token_amount": 32.685059,
+        "volume_in_usd": 1.9560626188235795
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:39Z",
+        "tx_hash": "5VDFAnUwMQMjnzJpmDa3khs7qbutFv6M4EPZA3AKyvC3NHrE4MZ6f3ALdwcRDdoTbNa5egyrW2sHTUUk8v8kNHp4",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.029695949,
+        "to_token_amount": 29.685443,
+        "volume_in_usd": 1.7765425538366175
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:39Z",
+        "tx_hash": "2irH8BG9rywNciJNj8BtBdwKZPMLtPi5C47wbRKPrcacLu3f39GMPL4ccddU7VSZaBeZhCExNktdCsTho53WtweE",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.01589904,
+        "to_token_amount": 15.893438,
+        "volume_in_usd": 0.951150647691055
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:38Z",
+        "tx_hash": "59QTfcsa9DYNLB2vigDU3HLXzXX38Su9jJi3v5evM6RVYBCXPvqpRS4tLLoc9CSfhSSD2VbkyPZasrJvTUhptZg6",
+        "tx_from_address": "6nRjkx3h1Tw1vxn93eTtgf9pL8P17Mu2sEiynNVHTC8n",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.034657112,
+        "to_token_amount": 34.644958,
+        "volume_in_usd": 2.073341190782678
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:35Z",
+        "tx_hash": "62XVw4g1ae7k4u9pyJtBN1fPqfWW8Btp5bJoBHkJktE9BT3gck6Y49r4atnBNz2Cyqm2C2Gi4ZEZKqFg6433toc4",
+        "tx_from_address": "BCdcmLAuYx2RCGGCZhWuP9fgiZje2pBRrjLHr1qH4nZL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000982114,
+        "to_token_amount": 0.98177,
+        "volume_in_usd": 0.058754388139563955
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:34Z",
+        "tx_hash": "hpfexgPun6LnZwXQCJU4JaR97wENgS7Mv2XQcKoxyCGRd2FhuFZtYkAeH6oZWehfTZ1mTGnbC3ELUgKwYYCGEAA",
+        "tx_from_address": "BULLSyMj9r1nMMeGi4Zk4bV6Cnx3JS8hrBZFiSDypPFk",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.054320336,
+        "to_token_amount": 54.301447,
+        "volume_in_usd": 3.249681915964469
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:32Z",
+        "tx_hash": "5i1H6cnsqJP6yLH6VTQREPvCqcz4DY542ShHQ8UN9A6wjARq2XnWJdKoB1xd6spQww3eURwxbcuyUbhDu5zdbZUw",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001680496,
+        "to_token_amount": 1.679913,
+        "volume_in_usd": 0.10053467749261762
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:22Z",
+        "tx_hash": "21mKBPWsNck1R7dX1cWC11UNCJzxj9Xq9q8L2MFBySNeNrCLDigU4VQJayK2YbrTSVhDT28JBD8GxWEYxuhpyW8n",
+        "tx_from_address": "FgJZcpizQ7jhNc1Qg2DerFM7uG8QCwgXZJ34oUGyXXS1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.002,
+        "to_token_amount": 1.999308,
+        "volume_in_usd": 0.11964889373294244
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:10Z",
+        "tx_hash": "5HZeYwDUxpz4XGk8cC3fCcVHXrdQiXBTBTNcsyGbbEHizHhQjaELHHRL7MR7PxZngYPzAFisTzh58JYzt4vg22V",
+        "tx_from_address": "GGEZ2xUH1LYH4WUgXNWoxTeUdeJt7iPRB5hdj9t4aDAY",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.016,
+        "to_token_amount": 15.994476,
+        "volume_in_usd": 0.9571911498635395
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:10Z",
+        "tx_hash": "2sv7owcQmK2nVMGcF2CJpvaGnqWyCcVJCWnoGxvNbRriipA1Rn4iZVtfgboHdUpJgnK6hnMiZSzdNGDHjYtcLy7B",
+        "tx_from_address": "FUBVxWEmxHbm3H9TbLgEQQ6d8bvsdw4sgkNJysFeSLRG",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.053019916,
+        "to_token_amount": 53.001731,
+        "volume_in_usd": 3.171887147606767
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:27:10Z",
+        "tx_hash": "5BuYwJZ4eZud5UWifpGc5ARDCNoQ1ppHMbAmBfSXECCb5EHAdkjoTC24HPkX5Lya6S8jCNHqMB1VYqtcJjt4PSmG",
+        "tx_from_address": "H5tehXvddqFh1B1i8pFoTCwZPR5nPDCv9akmM6PxHufP",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 49562.5,
+        "to_token_amount": 49.411071526,
+        "volume_in_usd": 2948.601708550217
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:25:52Z",
+        "tx_hash": "3Uoz1gS4MGJSguzaSivVNbWjHbNaeLqKZW5ocwXV8KyQ9VAEK1njmX2CppBXVJh293mWMUD6a11euaDcHKGGgi2U",
+        "tx_from_address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.009266576,
+        "to_token_amount": 9.233765,
+        "volume_in_usd": 0.5557514449516663
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:25:40Z",
+        "tx_hash": "2ZhR5tvet7TFqVCNASH2SdXis3CoYKNVXuTQB8vebtAfJ8xCQBSowh5gSGkPVzBuCYxabhdsVvMHDkB5YiZWB98z",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5203.860293,
+        "to_token_amount": 5.197146667,
+        "volume_in_usd": 310.17405185043486
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:24:02Z",
+        "tx_hash": "2iqVLfawmchtjiwxo1BbrhS9ATD9XPgALuAMJetawbuYXBXx9bn3duNv286BMdnQvpsWoEQcoBZV71k3EHpuRbBS",
+        "tx_from_address": "3Tv44pwsG7CpBA3JH6NNxYAFHXKumvFvnFXSFtExGBYi",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 231.645718,
+        "to_token_amount": 0.231387528,
+        "volume_in_usd": 13.845112266943683
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:23:49Z",
+        "tx_hash": "3HbV2un4VbNMw8J1jFCdyL1aHWQwyYC7eNyYEmgVvjKChyvxTPvqwGhc1y7ir1qwGJkkzLQQ6FvFRyx55t7dYy3N",
+        "tx_from_address": "4ePQH6SgrvgQroLnw1c6AJVY2Y2xLi1AWMyZEAX8HG1q",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.155807559,
+        "to_token_amount": 155.202101,
+        "volume_in_usd": 9.322793171983314
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:22:10Z",
+        "tx_hash": "4fTbVSZamaVKocQHFa21DN8UsamcQjBWDkZVaQJ5vpwKHbN2knhZgFTVp2taFW4t5qwsm9GN5zTzskd5kmtU3hze",
+        "tx_from_address": "GGEZ2xUH1LYH4WUgXNWoxTeUdeJt7iPRB5hdj9t4aDAY",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.001,
+        "to_token_amount": 0.996119,
+        "volume_in_usd": 0.05981631079618818
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:21:59Z",
+        "tx_hash": "uSX4NXGYUwadbuQstXHhe41KB9H8YgTVED1jaZGXn7NLitwLbnoi7VdN9HiC9SRhG1scHDrH2AkMajav8ruxJgT",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.750572276,
+        "to_token_amount": 2740.141667,
+        "volume_in_usd": 164.55283982760355
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:21:06Z",
+        "tx_hash": "5PYnwfss95ERAEk1HHWiw848Vn2ZaQtAmpoysucyzHQq2d9eYq8bdbvcpnXr4bYRq8jPQd2sNnttzaWY1GCA9rD3",
+        "tx_from_address": "5AnZqDuXabLjEgWKymzWHHokJYHBFqFyJDZPBAyKWCjV",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00106189,
+        "to_token_amount": 1.057956,
+        "volume_in_usd": 0.06352413624649912
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:18:33Z",
+        "tx_hash": "5wccZHUpTYvRTPPMLRupayweooT1aBTvpHEe26JchZLyQGXZH5RXmF9Vdx2CBMzgZ8YYnN5vo3XC7J43Af1dJhLx",
+        "tx_from_address": "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 5.03060283,
+        "to_token_amount": 5013.766398,
+        "volume_in_usd": 301.41808960515624
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:18:33Z",
+        "tx_hash": "2e2Ub5qXCLyWNWmtxoBdoZjxXvVGxkqiMbBhShpMV9fsutnvc2xP6hNHUyqTvN5ETFXbsHg1xXDse542dbSruNyD",
+        "tx_from_address": "8StkTM9BXnsWwWcbihCL8pUn9xBePvjQfXHqTkNjuyGD",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.0183617,
+        "to_token_amount": 3007.476734,
+        "volume_in_usd": 180.85085388292754
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:18:28Z",
+        "tx_hash": "28C5Nt521A1nU64UqhUwc8AJRDQes4ZL5Q3wFUkF6j9NhzzG4i6CE5vchv2qmoxVGbErCQb2i2G6a7Jtf9qYYxiv",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.034325552,
+        "to_token_amount": 3024.958867,
+        "volume_in_usd": 181.79939839024124
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:17:58Z",
+        "tx_hash": "FiLjSCQpjdeuq9sfXNP1KURFBUzcKyotfjG1T7ZNkxBhK59oiTxzyCnjCzycdzfEHhipj4AyW2PpeXSi6G7Xvwe",
+        "tx_from_address": "6nRjkx3h1Tw1vxn93eTtgf9pL8P17Mu2sEiynNVHTC8n",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.032889861,
+        "to_token_amount": 32.791581,
+        "volume_in_usd": 1.970813869318965
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:17:18Z",
+        "tx_hash": "VYcVsaVbirD9eXzYv9oDdcicrWUzvnTin5aZv3WnrWmD7m5RsNnatym7vBjHLfJn8RgQA5JafJFBSaHimWphzF2",
+        "tx_from_address": "7dTRx7jKNw2BaFEm1pJHGxyHtcn756GVctGH5YvgWoXC",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1467.629656,
+        "to_token_amount": 1.464865289,
+        "volume_in_usd": 87.79465041828463
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:17:18Z",
+        "tx_hash": "3bK5K8ZvPGCyPfQ4aB1m6QYmAKMSJsE6pNXyv2498tSyt2efoHBnEirQeUtQ7aqwA9Urtw5RBSsaoPaNL1r3YSsM",
+        "tx_from_address": "HnrG9xmPWio3HhxiRQEhPkf8zF7irvCHiuvdNPXiiQ95",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1264.37947,
+        "to_token_amount": 1.261886359,
+        "volume_in_usd": 75.62939240074178
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:25Z",
+        "tx_hash": "5Gqzeb6sUGdrdsG8j2VUGShgyZFEEfH1oNmSXTVCru3XPdPZCnqRTx4KzrCRfGtMDoBVgCCxeze1FaNbVbsAnRB5",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.867890273,
+        "to_token_amount": 2859.083648,
+        "volume_in_usd": 172.49987496458098
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:25Z",
+        "tx_hash": "4ERwi7tzrSvsuQV5GCvYSfX43UGuHRjx3G2xEPGvgLrYmdgysiWgZGxZjc8BC95WfnC1eTpTw7WgYhidp8JoLAce",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 6.052530825,
+        "to_token_amount": 6035.686931,
+        "volume_in_usd": 364.0518678002337
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:24Z",
+        "tx_hash": "uGTGtCbmkgCi32MdQZ5Y1Pv3TnLBes6PSWJz2unTioAWX6pb2FqtiKUTZTneW4y3s6d3swZV2PbzqDZkk9JxrUb",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 7.096731598,
+        "to_token_amount": 7079.993126,
+        "volume_in_usd": 426.85918803706994
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:24Z",
+        "tx_hash": "5Xy9B2r2G1XCYSmxvGUHjgdjsCuQEysRnW8BgEBMLiaXsXs4QyGdDopT768PQAV8u42cZYMM43GPY5W9zAWGSFnZ",
+        "tx_from_address": "5g1mPDQMYUc7ic4DwaSGHkvgdykbFZsjiswR8eKfdn8E",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 8.372813295,
+        "to_token_amount": 8357.247755,
+        "volume_in_usd": 503.61384467420356
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:03Z",
+        "tx_hash": "4Xu4LRBTh5x4ug6RTaKhNEUo7rT4SSZFedRpkPLdKcWYCouarcFAwXbrgwnnoM4bwbhYUSgoFPyaMhHXTKn71xL1",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 7496.421599,
+        "to_token_amount": 7.472670525,
+        "volume_in_usd": 448.3199503580818
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:11:00Z",
+        "tx_hash": "3MBadeb4srBntF5pMsVn1nbtNd36HwE9ud7Tuz9Mi37XgMkAEAGjDuAnY2YUYy1g5yaLi8vTJ6BLajSyXdPcJSXX",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 9072.030781,
+        "to_token_amount": 9.048135944,
+        "volume_in_usd": 542.8393830125752
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:10:47Z",
+        "tx_hash": "EUsMYFohMDAcPwXfzMDwefDQ16eB6U4DbZGNqz6QfszCViPCfMkSeRVkqU4sYWADj85PXBJ79WPtpK2eiJoVXEw",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4756.800355,
+        "to_token_amount": 4.746393577,
+        "volume_in_usd": 284.75979895197094
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:10:44Z",
+        "tx_hash": "5xAZXphrEz1z1Btca69og8aKn2MG3iygQqdGV7ZVTiM1enGN7nmm2a7kGtFoV9HsdgEfokGsDXCDNvUvyfzSUupf",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5052.158589,
+        "to_token_amount": 5.042706042,
+        "volume_in_usd": 302.50019378341085
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:10:41Z",
+        "tx_hash": "29eRhTiZs2w9FQ8C1da3FKB4vixQuq74dYDZjHKWkeoZSaFd6UaNYgDFJcTWZHRfpGdbRHC2DtPsQ2VT4fmyZxwC",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5717.99488,
+        "to_token_amount": 5.70928646,
+        "volume_in_usd": 342.4868009617372
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:10:04Z",
+        "tx_hash": "vh4vgJMJBDkuJkrxsfdSnLQaG3kqK8AasbW6FkhcsikjrtLnSZjWDxZdtQADJA5nzh8dUe49LkLzBxgkVkiW7HR",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4947.148193,
+        "to_token_amount": 4.941319199,
+        "volume_in_usd": 296.3156453288667
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:59Z",
+        "tx_hash": "4ipG5N4aNqeyxvqk14bivqaAMpnkBhfPsJ9wV9Nitq9TyUUxR3ojYproRXeZykJtnyrZiRYx54nhg1af1JyGb36R",
+        "tx_from_address": "signuHhFnUZg5A3wbU9RVhgiwPEJwbYw3m69fyAnn9k",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.006060126,
+        "to_token_amount": 6.036011,
+        "volume_in_usd": 0.363298794087987
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:52Z",
+        "tx_hash": "49nNXwT8TEnNoLevwE5vQ6bxfvQhUHNa6QFUtPebFCvihfnhJvGSB7JzqkwabeMiCnFgbfEA59AQTPcVyvCqf9XE",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 12338.441546,
+        "to_token_amount": 12.33080216,
+        "volume_in_usd": 738.8101090702809
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:43Z",
+        "tx_hash": "5K3kPmh34vFH88qW1dYi6sVhqzSf82qreVNb6NPH3zYjkMEfAGH7AEDB7TgiFFxTNRRJoaj7h5gDtYpVPW9dqUdG",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4821.39526,
+        "to_token_amount": 4.821086998,
+        "volume_in_usd": 288.81977822521554
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:41Z",
+        "tx_hash": "5N3EEv9fHy83R2TBn7wUzJig1zHV3eeRC6VLEniPmpZRWaqUNRbazc87Vri1efQPtR85d4pCCD6b48UQ3wVwyhrg",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 7032.047865,
+        "to_token_amount": 7.034299458,
+        "volume_in_usd": 421.39622688979125
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:17Z",
+        "tx_hash": "3H6JjdhEj8Fju7kL7bKbgE2x72yJZvUBU38gPzTsmAVqoHuvJ73EQJd5SLpupKxvAGdNWEip9un1SY6rnyqHYdey",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4967.020741,
+        "to_token_amount": 4.970542722,
+        "volume_in_usd": 297.84468641010426
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:13Z",
+        "tx_hash": "7f4KbkpcZvk4LvUFxCBQ76asibYg7EynF2imyEZR1KKa82RRjBYH3HxchkUkX26BCm4pXaBnnN9d86DBFW2DenR",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6819.696761,
+        "to_token_amount": 6.82714022,
+        "volume_in_usd": 409.09565647702925
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:09:11Z",
+        "tx_hash": "3PJcDiYhLovLZ4bdLCHeH6vU4nyN5U2hTgHjmkrEbPRHeACLH4vQqnpo4YfFkDYmpBuZJE9KA4bJJA21xDXv97V5",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6151.687733,
+        "to_token_amount": 6.160991697,
+        "volume_in_usd": 369.2090585047857
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:08:37Z",
+        "tx_hash": "es94wyvLoPt8TCxxDSNCdXTnF2rju2EE433rsLLc5Tq78rmCduKp4tcwqSJTabhq7LTn2FTF7YnYfigV1W1n6rP",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 26545.834357,
+        "to_token_amount": 26.614211555,
+        "volume_in_usd": 1594.9189491975076
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:08:37Z",
+        "tx_hash": "2cZ84DJ9b3Loqtrn37LbGmA7LH2FYoGNza7yH9VXnr8VD7B2mNAA7WV6hJV5vcbzDtwbQaQWcVTZbhpGSc6DeyB3",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6413.808804,
+        "to_token_amount": 6.43720277,
+        "volume_in_usd": 385.7644498121857
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:34Z",
+        "tx_hash": "4MJM5krAGHM7iTABMDKCVYqrWMXpd78fPNcQGFPCjQS9S2Av7jvS11zhBvUtsHSndXTyjf2zgT7RmYnzuFBWjkbp",
+        "tx_from_address": "PNLCQcVCD26aC7ZWgRyr5ptfaR7bBrWdTFgRWwu2tvF",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 102.731951,
+        "to_token_amount": 0.103128438,
+        "volume_in_usd": 6.179446616776584
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "3uD8yjHTcUn2VMLoPYLytyZqbzG9ctxzokXzaTKbhYVr1nkUS5tSpQUV4tW3PHWmPh8WMKGnRWR94efkftNSSYLB",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 104991.096769,
+        "to_token_amount": 105.757466988,
+        "volume_in_usd": 6337.140507791022
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "qXqsPhHfgDbJzzSQMgdCpRaC69ju5a7ndfNdZVSQyBDnhJBdiKRMrPyDs4KNtVcjECAi3jnQNZ2RYtbvgNKmChD",
+        "tx_from_address": "xK95GQnx3U4GcvXiShTjhxycJFhtBUz56PgZeoVWjR7",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 8262.2907,
+        "to_token_amount": 8.386169293,
+        "volume_in_usd": 502.5114031701762
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "pf5kTXpXupAJ45cFEKUcd2BaPmHtsCTMKs7TMB61edaH1F738WnF5fdByZEJ9JH4jdRLeii9UUKpngsJktyz5uZ",
+        "tx_from_address": "xK95GQnx3U4GcvXiShTjhxycJFhtBUz56PgZeoVWjR7",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 8262.2907,
+        "to_token_amount": 8.381648757,
+        "volume_in_usd": 502.2405261094981
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "4BiqoFVa9G9domuudCE2EHQo9ZStZCpw2Md2JyUm2CPo7c8arBYggEZHcyjG1NgqJ19aKzM7JDHCfZknzLS8T42A",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 205.778665544,
+        "to_token_amount": 202824.1066,
+        "volume_in_usd": 12330.555507783009
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "38fW4mZdyTWDUFoutrdLpP7oNah3TrSfqub6fJfPd75EhsCRmqF63QfrTMWEBUAEYSPZpeeyaeKKep3ystgmLL7i",
+        "tx_from_address": "HxjwdF326ZunmUwC1iXhfgL3ku78YsksN6n7Rfxzwr6b",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 52020.1362,
+        "to_token_amount": 52.668121563,
+        "volume_in_usd": 3155.950082125363
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:05:04Z",
+        "tx_hash": "2SYgiUnwkSea2GkBveoxr1zeL27U4B3KNHxSHeGDSCcAR8s4BWutbLTtPzoYCqw96eLH2mo6Q6aixsNKyQMW6D3C",
+        "tx_from_address": "BkbtvEGSyCqChwzwA9KJFWdLd4RwW9Ps78WUgpQ1Qrun",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 14249.253847,
+        "to_token_amount": 14.473531474,
+        "volume_in_usd": 867.2749566239232
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:01:54Z",
+        "tx_hash": "3YfmksoHGFMtJKRmmpw4zfSDMnrC4bt816NUFmoSiMmt32ivnuZvEyag1H6EmUWvbqcFiQF8rYkNMVkZWZyb9smp",
+        "tx_from_address": "DBFhrF9ZccJL5LiSBdAnAYZnjMGikpYDPjMboqSpyby2",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.352938,
+        "to_token_amount": 350.181342,
+        "volume_in_usd": 21.096548662917385
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:01:37Z",
+        "tx_hash": "3cdPNX8ZAvvWvg3mNmpXyFPEiKHkifwyaC2BQXVKb9kpznRC3k4d3d2CSXJDQFBzkcXWp8o52YXEuoiQQ89fcPDc",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.418495286,
+        "to_token_amount": 2399.820182,
+        "volume_in_usd": 144.56431471498817
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:01:36Z",
+        "tx_hash": "3v8NuXtmK7Z1GXartzjtCGZ3mYQ6J13jqYkbsuyxi1aXXKWhYBiyQSURBMSGmLMVY7vgZZLVg4MT9B4d1Ay1CLe5",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.519929395,
+        "to_token_amount": 2500.869545,
+        "volume_in_usd": 150.6274865314456
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:01:36Z",
+        "tx_hash": "yTVGAgA4EfAM5gZ3qo43k8RQqfzfZLPY69TRfWkqFVWNf5QiruDoimci5omkDiKx8JHAqaSQQNNoGb6P6akU95q",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.646976686,
+        "to_token_amount": 2627.393969,
+        "volume_in_usd": 158.22167315902738
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:01:01Z",
+        "tx_hash": "2Zz3r8o6StUjvsxt9qtUP6259t9icEFHopHTMPAbYLpEhXvHKmYJmUrh9idwDGuCfs1KacfAwS8VJbqjKbAk3YxR",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.002818973,
+        "to_token_amount": 2.798356,
+        "volume_in_usd": 0.1685031101228677
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T13:00:29Z",
+        "tx_hash": "5VXy8Pmk8JkUqit2LHuocKYALKJFzXv73PdhRkKHLPCeLux9SiaC7b9CcjnKyYV5JPaM68QMBN3ZwX4og2Mq4gSc",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.942798898,
+        "to_token_amount": 3914.462862,
+        "volume_in_usd": 235.66772559680106
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:59:16Z",
+        "tx_hash": "41tnzMovNHmFZmzGxjrbtk4UEqYDzGwegtiY36ekV8scrQxBKMuFdZW9VfW61BjL41YZrsnpd7VmtPfe27kKTHy6",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4821.502988,
+        "to_token_amount": 4.832295559,
+        "volume_in_usd": 289.5996367980764
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:52:55Z",
+        "tx_hash": "txtjfuEN25BCRhTyNwoUt56w55MPss5Rw3J4mydGwvPVpADs6KFVeBQQmsoAv3gDPecc7ngt5vbxSKNeiZvGc8R",
+        "tx_from_address": "9rg9eXfq4CoYpFXDtfuTii2JYJhEiW6EVGmRWGubg37G",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1678,
+        "to_token_amount": 1.682110373,
+        "volume_in_usd": 100.7972308604264
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:52:12Z",
+        "tx_hash": "43KvmQKasmwQs7k5Cu8KcBXBumukpz4oc8dfudiG1TyCgjgXj9Wz32U5itYyBhNTiHtibfLEa14w7txmfTKr5V3m",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 19.246461277,
+        "to_token_amount": 19114.402417,
+        "volume_in_usd": 1153.44042433061
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:52:12Z",
+        "tx_hash": "3UsxbBcCzbGyzjhh6EeEHokm1o6exzi73GibmtHrwFZzoSaso3bPg7rCg5SmhaS6KPDsg3cCcUY6kFGUj9g3FDS2",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 7.110858182,
+        "to_token_amount": 7068.075808,
+        "volume_in_usd": 426.18068528442166
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:51:35Z",
+        "tx_hash": "2Tu1jBBAzMbqf2PmzTnYjryuouackRdq35DyRmry5fp5fiN73aDJKrV9S1phmGekeWgMhQzY67nbtEWLjnWwb5dz",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.491798895,
+        "to_token_amount": 2477.57481,
+        "volume_in_usd": 149.40378896518348
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:51:32Z",
+        "tx_hash": "d96FZ8sbMw3dbFsAN1euhMd4EH7AXFEutQWvQK5KWassLUmuqMAtobTrbFLcUPA7ypuPhAXK4F7ctC662vt4Tpq",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.897480938,
+        "to_token_amount": 2881.442684,
+        "volume_in_usd": 174.59846760322418
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:51:31Z",
+        "tx_hash": "2NTdRzJT4FV6gKPwWrM2NQftMnAg1GZbVJN8wgGYpPBQeuHndmHsXjeshr4NJfDiKLfqL71kZ2H7yx24bKyPhbPZ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.450840752,
+        "to_token_amount": 2437.695845,
+        "volume_in_usd": 147.68450553952655
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:51:30Z",
+        "tx_hash": "2mmRHTxCe5RCKJi1QthTbR736TUVYkCKUxB2orStsTmYPZz4MiQkMUREM4S3osuUDstUqpjdfew2CMtWPELhU3Nn",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.517828561,
+        "to_token_amount": 2504.726407,
+        "volume_in_usd": 151.72110458875815
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:34Z",
+        "tx_hash": "44TmwqHn1tBDFebcQgzswiF8U17Y6JxeGZkfWkd6xexi6LHs6ztA8YoLCz7JVNocJuDcQ9qkepPj9Dpp5q7B652S",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.424894046,
+        "to_token_amount": 2412.660753,
+        "volume_in_usd": 145.39717804995607
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:25Z",
+        "tx_hash": "3pBmVvscpW5kcgSsKYQaheMsaUzmM5P13wu436UaLf5QLrpsAS91AUVPPk4MSL5cZXBmf1nRiTWoTwWjqNGxWLtt",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 6.706814455,
+        "to_token_amount": 6674.949938,
+        "volume_in_usd": 402.15929111182044
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:25Z",
+        "tx_hash": "63b2av4qPWZkA2wAD9ostcze9mt97cp7BBQCB2k5kVFdrJYb4GXB4yDGe9DJT7k9F5ZoPhsXF16jC5hnMxNCoxef",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.923676576,
+        "to_token_amount": 2910.6913,
+        "volume_in_usd": 175.30383157260115
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:11Z",
+        "tx_hash": "UBt1W7FPvS7C3D753s8ZEhx1jmi7itV2bMxw7t7XoaYQB5vUHoKDkE1i7NNpNQSqB656maX9Z4CXxh1sY3Updky",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 6.573250333,
+        "to_token_amount": 6546.065927,
+        "volume_in_usd": 394.1689659010481
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:07Z",
+        "tx_hash": "5tiBUJKw1Jmq2NsiQLkdhpvLZVGiugcLdYUdHYLJqgYwoKYNz2MhyWLwRqcfbwDhjdoEiAgUkfzHG17kVa3wzEBi",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.502894505,
+        "to_token_amount": 2493.274522,
+        "volume_in_usd": 150.08759575797305
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:07Z",
+        "tx_hash": "3MYg1DKKdES9xuFVkupsNH88hDLGVWHhzcBwihAN5q2usKQWY3SgS9j8MZA4ivsvbS7NdgySUzwEHyRXkAAzt7QS",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.447839721,
+        "to_token_amount": 2438.821676,
+        "volume_in_usd": 146.78620205199482
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:07Z",
+        "tx_hash": "2QWhRsYxcEPnxybi5DCn3CWKeJok9r4kZ8Mckqnw8zsw1u8Sr8mPa4HBaAKQ9ZPGvgYBst86Jcd6q3wgF93cpbBp",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.641221486,
+        "to_token_amount": 2631.924077,
+        "volume_in_usd": 158.38245755309646
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:06Z",
+        "tx_hash": "67AJE4CYNPMmHYJSpv2e7vhX1eTkcsC8yF9MMLJiXyR8ibXLf3QP5sGRY6Dhkari8myXjVRtbH7kFKbTRX8et8px",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.795805083,
+        "to_token_amount": 2786.453402,
+        "volume_in_usd": 167.65215724319563
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:04Z",
+        "tx_hash": "3oS2GbhRnq51LWqiXMAPrktu2S6aB3rZUqkiXEZokt4cjqp5gtHpckY1etqKLozhJdvXwwzQLNoGLg4u5VWMM4AM",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.436837465,
+        "to_token_amount": 2429.510789,
+        "volume_in_usd": 146.12644505957866
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:04Z",
+        "tx_hash": "24PDSSLVUq3N2LFRvsrT56CoLGrj8fUCoq6JGAUH6wYrFeDtSgJMW2jPd9mpv2FTsa7G7NXhpqapPn5iopWKVTqa",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.630210897,
+        "to_token_amount": 2621.873128,
+        "volume_in_usd": 157.72220086725218
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:50:04Z",
+        "tx_hash": "2imyXrYMoLqosyAHjWuyGZMX3eMNSZL9Li9Qrgd5QJAi3NoJFqVyKqkdyM9CRQaa22ufJNm7ywkawaMK7rhERTGi",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.538463664,
+        "to_token_amount": 2531.238757,
+        "volume_in_usd": 152.22052207459504
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:49:50Z",
+        "tx_hash": "2CgWxuS69QL4UXG2B1ShcSgcM1WXL82GhQsjqgCs3QhTwo7rRqjqrsJ7Pfn5RZ3ZUN658osyXwGLvvaF6UTZBrvF",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 15.007462814,
+        "to_token_amount": 14973.254235,
+        "volume_in_usd": 902.1923131269091
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:49:50Z",
+        "tx_hash": "5HuCmzcHBnmGjZcBoUKUtVnpi4kXhrxP8yQighwDkNdcmUsycYz6rNWsV7zSMpeD9uQ5aR1yGV9QPqsWVLxXJJm1",
+        "tx_from_address": "3zdXwWm9GVGzSBmYEtWGBgP9E2A95TbUz7ccGavWMPL8",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.66370547,
+        "to_token_amount": 1660.986758,
+        "volume_in_usd": 100.0157258388121
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:49:50Z",
+        "tx_hash": "3aVynXSfUgALxjJrosnveeYpJucBPMbf1EP8vsaCg1jw2bp2F9Drb3G49CckcMjjvhatKjxyt58LHxibPaGEsrq3",
+        "tx_from_address": "4XBqViD1XYF1qHrErrsXBzDrCapvP9fEFX4LPjXZi9YU",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.66370547,
+        "to_token_amount": 1660.807892,
+        "volume_in_usd": 100.0157258388121
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:49:19Z",
+        "tx_hash": "TkE2jdcejS5UQsPBLnTEazndrwdUxaE9eexVkf97gcY7GMEpfNSijzZpEwiCYeMtgn4S3BYWKBFqevfLEzperY6",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 9.436392126,
+        "to_token_amount": 9424.360572,
+        "volume_in_usd": 567.2920544788835
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:33Z",
+        "tx_hash": "5t2QKp7VPjRSziTHxzzqLspoaEJCR4F4CBRR8Ej2uzpwZyYKhfiCUynfT8ikm64MfLFgxmAxjhattT53SbaooHmU",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.384827765,
+        "to_token_amount": 2382.698051,
+        "volume_in_usd": 143.44356210433222
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:32Z",
+        "tx_hash": "JqfQ6wHDf2vbNJtd8Fwx8FeSQKzeRLK3b6gDuMMcNJ7gCXXFJdg38sTj5GurqVy1n2g7W3c9D9cUPiqYMDUm26t",
+        "tx_from_address": "9CHj22k5bdA4PiojGnVM7okS1UienkhCbn4wjnURRb7v",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.004,
+        "to_token_amount": 3.996736,
+        "volume_in_usd": 0.2405959021645149
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:29Z",
+        "tx_hash": "5deQsBwcN7pJHM4sARMYJBS1X4LCzNH4hnamadkpnwpMDmG8WyCSpo47rhimZx6s6oJQ4PUjETLw9kKze3rTtbA5",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.398614934,
+        "to_token_amount": 3396.216843,
+        "volume_in_usd": 204.42320653888083
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:26Z",
+        "tx_hash": "5t73ZNbABa78TqFKDWNNRSwnM2J9gZpX9LRUytxRkqtremX5dpafHW4yx9mvKnWEPquU7DJJGq3CTY6frqGAMuYV",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.14601816,
+        "to_token_amount": 3144.464618,
+        "volume_in_usd": 189.2297693577868
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:07Z",
+        "tx_hash": "gphJbecEjMFwycTRpL1qzSXuJAAjEzekVGCEtg27rs6sficQBYCYy4m2h7nMbiS2K1QvorNNqWFw3VbCwJSxmEe",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.034618385,
+        "to_token_amount": 3033.72703,
+        "volume_in_usd": 182.52918701602457
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:07Z",
+        "tx_hash": "2W95goNKY7TVx3A4GAyqxWDCkPqpGzW7tGM9q5YGGRtkCyMba2ZhKy5yhtoAa39gcewivQ3TMUoJh2EYvYmpeE47",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 4.54089629,
+        "to_token_amount": 4540.676787,
+        "volume_in_usd": 273.1302598820122
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:47:05Z",
+        "tx_hash": "2Hcav5ZTkcguMLRx8SBSvvGvNtwcMD17PHiJd15zCgeKmkki4NGVg7ayLaxLhQcptgLhB76WKGv7GNE2xp6w2KRh",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.842154918,
+        "to_token_amount": 3843.012536,
+        "volume_in_usd": 231.14785323583249
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:45:01Z",
+        "tx_hash": "24ozF2taxhmVEdQkEt5AG5KRi4kUnjKYXeLwTvoFmWsMbYCEYuSUxqrz9vB1VXhdooN3VNo4EfnRqxqoExamfPwW",
+        "tx_from_address": "588xE2Gx8hcojVVTCumf78w8Piqv3Akq965udrrdD9yX",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 13972.750007,
+        "to_token_amount": 13.904427416,
+        "volume_in_usd": 838.9667161418765
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:39:46Z",
+        "tx_hash": "5PBBXdgiCf9XtyYh2Heqwfoq7tZWQGVTrkK2UfGLW56FJoFuXdGFTmRd76fUyv7UEcdJD1oCwM4Ay9NbeKU7nJQa",
+        "tx_from_address": "EcMXEHFS6ThGEiqsaM42wwRi8sXPXM285R3JJbWHZfVk",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.766420417,
+        "to_token_amount": 3764.788508,
+        "volume_in_usd": 227.09314251269376
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:38:35Z",
+        "tx_hash": "K4tYXWKXKgUpJGCjviAek4na3v8Rko58Wy1MyYCEKvCHrbM6Tg677nUvRbSQ7oCggt885JoQDwqW2DUwCntduET",
+        "tx_from_address": "7dTRx7jKNw2BaFEm1pJHGxyHtcn756GVctGH5YvgWoXC",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.46396581,
+        "to_token_amount": 1463.709852,
+        "volume_in_usd": 88.40782347599398
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:38:35Z",
+        "tx_hash": "3HWjD6cZYsJqFeAZXiJpPfzhTKfUSnGkJemZrS6RvkydFZUDu97wH2Podp3wzCX7ba6dHM96PNgTYEyjhZCtVakt",
+        "tx_from_address": "HnrG9xmPWio3HhxiRQEhPkf8zF7irvCHiuvdNPXiiQ95",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.377334191,
+        "to_token_amount": 1376.966652,
+        "volume_in_usd": 83.17620342880751
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:38:25Z",
+        "tx_hash": "4E4qs6K4g1DReUcQAkxUxyJJnbZLjVYUyANHbVrvCYAvZt2V811itU9WpGDhc2HEjwFnMszDKavmu3ooYQZoWpSX",
+        "tx_from_address": "ARmPY6PrBd2baXDQPeykfm2KSFUxxfuYikMdj5FMuhW2",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 7956.395366,
+        "to_token_amount": 7.919711211,
+        "volume_in_usd": 478.2568625569132
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:37:56Z",
+        "tx_hash": "5Z9dFE7yPoSE2DKxTkS3JT1uMAFDitYH3E7nSNRXo5AMqZYYPei2jZ617kk5BGFrrTGjeq6SnFrHegcY6vUth4C8",
+        "tx_from_address": "4jedAL4V2ZgnUmufVM9547tPUicKmbNda77D2Ase714W",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 29.588770202,
+        "to_token_amount": 29561.452253,
+        "volume_in_usd": 1786.7174219012993
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:37:56Z",
+        "tx_hash": "59jPtMRjo9nx92UpGe2ah5gN6nz7PD7AWXrNBpJe1vxwVJKtkUL7vMFKk4JhHKdrnvepFCAc2sduxnZ5fcrjgCBZ",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 19193.627821,
+        "to_token_amount": 19.121917277,
+        "volume_in_usd": 1154.6766731339853
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:36:24Z",
+        "tx_hash": "2yBuUwGydkeBR8HjDb4e28UnnrSq8Du9gYytNiH1p6MAuNShPqqsuhudgGV9crg8p7CW4JgCFAEwNForcKQrK3C2",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4896.459261,
+        "to_token_amount": 4.872618016,
+        "volume_in_usd": 294.31209454183386
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:36:17Z",
+        "tx_hash": "61co2GXDaJ5ePtJQoRi97r62gJKRuBJz1ar5wBD4BqR669RpncZwZQsMsNqSX2b1YR9gXwzUSTBm5qYnJJSmqNRB",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5083.754615,
+        "to_token_amount": 5.060633355,
+        "volume_in_usd": 305.668451236609
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:35:28Z",
+        "tx_hash": "wpePcc96Uo3QCq3bMwxZ2CTHgc5geY52ZzMZfYECWXHGEPjThH3uMzBtvqAEEnPAvWzQeLa8NthwmK9buDhWaJ6",
+        "tx_from_address": "DDiJAp9Lt7pjeXyoydwNhgZQZLpthASDJLQGv1fpoJUB",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.444432234,
+        "to_token_amount": 2443.130542,
+        "volume_in_usd": 147.68541864398622
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:34:38Z",
+        "tx_hash": "E7YJRkpwWLnqSWTLUnLP4Vmj5nQiXzD7VpnaqxYB4HJC8dsoGvi9FGX9go16Twv4aJ9MCyNhsMbWSyFEnrXn6Tk",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6316.069395,
+        "to_token_amount": 6.288665089,
+        "volume_in_usd": 379.92094004849446
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:34:11Z",
+        "tx_hash": "3Ptzieh79pE7UmFLXWe9NBf6jMZNXoUHgNJDZQZN2JLukNc9gP9PhQeV4kichZYscKBwANBgYfoLs884kchFDCsj",
+        "tx_from_address": "6nRjkx3h1Tw1vxn93eTtgf9pL8P17Mu2sEiynNVHTC8n",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.054968916,
+        "to_token_amount": 54.921656,
+        "volume_in_usd": 3.3208200831666477
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:32:27Z",
+        "tx_hash": "2GhLTvBjcxznCRkkoDGFua9tXjcU92jZHAzxjUdpftHpxrk8t5JDQTnqfFYxoyvwKmxiHGJQxrCbpGSi6ATJtM1n",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5248.800975,
+        "to_token_amount": 5.227962545,
+        "volume_in_usd": 315.8041208713956
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:32:26Z",
+        "tx_hash": "5hoMXsMhqxKwxiH28VJzQUxrKJy52SvjiQttk9oL47Up2rg2X1FWFNxJyqhrgyvSopMmwfhwyVT9HrMXYpLpGHiU",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4961.74643,
+        "to_token_amount": 4.943679295,
+        "volume_in_usd": 298.6314994013783
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:32:24Z",
+        "tx_hash": "5ECsrwCY7AebVkGsiH43deEN3jzg6csPZ11CFttau87rjQLpJczC6kdMLUbV6yjMhJouvRcDMykAM7Y4Mf61qLdK",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5093.059493,
+        "to_token_amount": 5.076164399,
+        "volume_in_usd": 306.6344912815115
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:32:16Z",
+        "tx_hash": "3rd9PD4GbyAMm3vQWwBQqH5RqXJcGDTJqreV66anfF7fyhUBNnYPDbvfyXSH36nkfFBxY2BZ9BaCTjf5gMQwyhiY",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 10104.513165,
+        "to_token_amount": 10.075947346,
+        "volume_in_usd": 608.6550288301656
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:31:38Z",
+        "tx_hash": "51WMtPnbf5GEPLHuVomPW9BfyZX2n1pbdS5mEwFiXSnrNZ9bySdfTsWaMNYvB5tguvpVGs47Mi4zbQEsmNShKMA2",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 22175.098797,
+        "to_token_amount": 22.135528585,
+        "volume_in_usd": 1336.9820100057307
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:31:32Z",
+        "tx_hash": "iXtb7PES111mUbmBksrshDcXyXtP2D18An19NTYXPvBf51FAxjqa3248WUj6QvsJD8YzAd98bNuAZ2fHokdbmNY",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4934.976929,
+        "to_token_amount": 4.930491661,
+        "volume_in_usd": 297.80082395264265
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:31:19Z",
+        "tx_hash": "2s7WUaFkgxecM21PHGQdZ458saNT42BqoN13PRUEZDRXLjeZ9YSPjiFQcRrpnyyyALShYRTHdTFqdqwEUSxZ6WYD",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5269.994594,
+        "to_token_amount": 5.266945045,
+        "volume_in_usd": 318.12254881618964
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:23:59Z",
+        "tx_hash": "3vsNFZYYYHbvm32FsAtbVNur6zLJM8JTG6wKzy5LssTWo3JxXGeUxF6sUieuTYEKRWjuwoLmnWnZJPpZNsXqBtjC",
+        "tx_from_address": "PNLCQcVCD26aC7ZWgRyr5ptfaR7bBrWdTFgRWwu2tvF",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 154.57048,
+        "to_token_amount": 0.154508142,
+        "volume_in_usd": 9.344213821632946
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:52Z",
+        "tx_hash": "43VFPeJ8dHT1AJdjLWnYsV7KNRoRR1N5w8JUqpBMRJ1kzQdf2EC9X8XueH5pAwZivbS12JcmpKbPz1aTp3FPRynN",
+        "tx_from_address": "68L4tYVrGoiASgu6cGZVRpnghZMVKowqanFRPNta6j1v",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 32.915909,
+        "to_token_amount": 0.032902833,
+        "volume_in_usd": 1.9902301780139755
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:51Z",
+        "tx_hash": "tYxuv2VFWCYvCp4dL6i8vQmtH2h5s5XwGN71BH4ySFE4mCzgKhHdyGjwnVMdnk66pb83seVWSCRuZsH6v7Fa1Vj",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 196971.35649,
+        "to_token_amount": 198.22861887,
+        "volume_in_usd": 11990.474480452935
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:51Z",
+        "tx_hash": "37WVZvLUm5WiNEDuAgpASs6ibmJrHkBQJX41AbyjDB6AfEyx9vSgGHp2i7sfrCMrsj49WsKptyaR5vNnutsaKcQC",
+        "tx_from_address": "8pY1AukbuPgUE3EetyLa59rFLMimJGT94ZzbMEZcQF4w",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.92425314,
+        "to_token_amount": 919.652537,
+        "volume_in_usd": 55.906325493375476
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:51Z",
+        "tx_hash": "2zo8kozJXg5nogExULr9cwBhmHYVpiT4c6cvRmr7jeAufGmaEqTtNh2tMUe9WmXjPr59xr8X1VTZif2JpGz4aVNd",
+        "tx_from_address": "prUWZMpQAbRzmqnRqcoSh8jqcJ1M1g64uxsR7mq9bmv",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6328.555943,
+        "to_token_amount": 6.327347261,
+        "volume_in_usd": 382.7292764004933
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:50Z",
+        "tx_hash": "59t5SZvaXknTBxtfUNKxkopXxsqmKyQdC1D8u3HKREjHLvWqKdf58e1QFpnf33vD68Rbo53nL189fbfvoqjqsF5J",
+        "tx_from_address": "BPanCZ7Kk6Jdo1JnYAbRqP3rnhu3LBAzqNnPU1rhDYa9",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 2302.931457,
+        "to_token_amount": 2.332669791,
+        "volume_in_usd": 141.098786642164
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:50Z",
+        "tx_hash": "4woMKha98YMSnDzzusEtAfFJtNWjSHH8TMjxru6Sbmq3CT6RoCS53YJBGbyF3sqgGkwG6HM5nQWBxgKXkWKV7opu",
+        "tx_from_address": "8aYuDgUbrn8giS2LPbYZp4YfcGbYhx9nNMqhfnrMc1Tu",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 15556.743921,
+        "to_token_amount": 15.766820417,
+        "volume_in_usd": 953.705165912014
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:21:50Z",
+        "tx_hash": "4TRP32a5fUxEHiogpcDjFaVPUugt8fEyhNGCXb3jsAG9xWbaFpu312h8Uxdq5wfDJkqUJW7PW7rz6o5aSqyQgwVN",
+        "tx_from_address": "A5NrWi5Vc2p3oNNDyW49mdegSHG3LKtyLW84uMeipiQW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 256.192226341,
+        "to_token_amount": 253475.334363,
+        "volume_in_usd": 15496.583538458379
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:47Z",
+        "tx_hash": "5QMo9THzDbBdJ8MLYBgcfnABZq1Y5mHGAHiQzrHsXMzAZqg5so3u9rP4Q4x6wN4EC5mTSndc2YAR3vFjLM66ZUB4",
+        "tx_from_address": "2QfBNK2WDwSLoUQRb1zAnp3KM12N9hQ8q6ApwUMnWW2T",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.283753409,
+        "to_token_amount": 283.070957,
+        "volume_in_usd": 17.163386574460574
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:46Z",
+        "tx_hash": "acvumLDpRpa4vQrRnFU5uAHMZ6rJY7iiikbpJttBC1dtShgw5CTVDYN4GwBzUKY81KyqM2sChKiTkEesoy4953M",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 50681.1817,
+        "to_token_amount": 51.133874468,
+        "volume_in_usd": 3092.933606109464
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:46Z",
+        "tx_hash": "4dySyMPm9fqKWZMvDTnCCG8HbUSMPD3CGon3KiEK4VgsJtcYnVjapmYwHL3ujTDp3pbzN9NnVG5ShzD9HaNYUrW8",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 151844.605598,
+        "to_token_amount": 152.197769988,
+        "volume_in_usd": 9205.98336168316
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:46Z",
+        "tx_hash": "44oSHDqk1Quo7q2w5tmx16QSuaY1Pk6tNaPUstNMJZ66Uz91gSENZ8391EEYcT76SsPXFkvtageWjMUuMksm2kEb",
+        "tx_from_address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 16853.394781,
+        "to_token_amount": 17.041324667,
+        "volume_in_usd": 1030.7782522556824
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:46Z",
+        "tx_hash": "3wZBexShBtmjG3pawHur2nVC2HXCgoRmW5A2AcPwFs6ufFuJCp4SLnCF1kg7BpQ1mz34CUni1b2iHjDjSEu8X1Cn",
+        "tx_from_address": "A5NrWi5Vc2p3oNNDyW49mdegSHG3LKtyLW84uMeipiQW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 237.467415967,
+        "to_token_amount": 235345.392241,
+        "volume_in_usd": 14363.686672324182
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:43Z",
+        "tx_hash": "5xPrXwaKMqCG5GWJiHqy1BtSiYMzvaoGywtFbC1eweYDqw6rxHeieEaRDhK463s3J7kXzndEDHbeUF8hDteazh3P",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 8.106149799,
+        "to_token_amount": 8097.520681,
+        "volume_in_usd": 490.3272214973368
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:20:27Z",
+        "tx_hash": "4PK3n8Jj297z6c1u5m9SUXH2C5Zacc4EKbEMEgVag44KCiEbVSCMwJacjPwqWseKjZmfQsgo2FoCzNSdb6cDjgYG",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.567504351,
+        "to_token_amount": 2565.657136,
+        "volume_in_usd": 155.2895296161808
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:58Z",
+        "tx_hash": "FFg4vju4qDFhEcSryd1yciKf6oJGaxJtPuiN2S1RJRghC96CNWsTVyJmE1buZeGBgaCEjv22iDZ5P8kWnMcbFnV",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.834940359,
+        "to_token_amount": 3832.976106,
+        "volume_in_usd": 231.67988443095686
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:58Z",
+        "tx_hash": "dPRkUmbZhyeH33mS6b3sYqJ3eWfEqmFPm3WHn5HqJPCL7PmbxkuXXXAQV7spTCc2AZJVkqp6mDDKWWcT7J2xgts",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.191232927,
+        "to_token_amount": 3190.324193,
+        "volume_in_usd": 192.79164902382362
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:54Z",
+        "tx_hash": "4HAt9emHN5fCLUVcZcqKW5qghkW3F5afYqYBYdG8g7S1BajCsCTkv4XQgyNMNQrTgGb3Xmw49XPrSUYPKUFNuR48",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.605100897,
+        "to_token_amount": 3604.867857,
+        "volume_in_usd": 217.79461503716672
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:50Z",
+        "tx_hash": "acFqPCGertUYhWfMe35RNvUJd2z3rsQCmyWSHkGDML8tXNrjKRYnbXd7qxygmYvyCeqcjHFct9zVGKS3nEsK334",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.099466047,
+        "to_token_amount": 3099.938828,
+        "volume_in_usd": 187.24774529580492
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:50Z",
+        "tx_hash": "5uqjvdVzbzrYts4U1hvL9aC15b9iPpQrZiz5Qc5B5N14XwyAnkqdTos9zbX4tMmNo3ahGPBwW59HZxFnwQBSSbbL",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.683911881,
+        "to_token_amount": 2684.82423,
+        "volume_in_usd": 162.142911285091
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:49Z",
+        "tx_hash": "2arJFb5ivGrwGJPLUzV55fMgNvwLtNLVhNNzxb86FFpjVYYcd6vLCoXY5ouS5n5DpqzYYyTD7hzTv6K1odiBtCZ3",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.82608639,
+        "to_token_amount": 2827.551836,
+        "volume_in_usd": 170.73208627365256
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:18:45Z",
+        "tx_hash": "7nYLUpAQBxMS6b8moxZ8QEaMSR1pLMC2vr3Bfbacwgb3h7oDPFyBcZqCmRXpRTdHVEm46L2Bzq6Ge95Eud2oXog",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 5.042079772,
+        "to_token_amount": 5045.981144,
+        "volume_in_usd": 304.60668211623295
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:15:17Z",
+        "tx_hash": "31JUcRQ3fGWjQzXxFXW2DwP6TS93qgbPdUaZTdbnVRUqaZrbvbZVz1ozvbuo3aJx2hwchLpW2xogx46z5VDV8u2j",
+        "tx_from_address": "9TbbNW4RCS3XM3vkAk4K8WUZLQFpPGkYJSd3Pp7y8QN3",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 4.487070038,
+        "to_token_amount": 4491.928871,
+        "volume_in_usd": 269.6736961104967
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:34Z",
+        "tx_hash": "4ggTzuu3x4i6DXvacwjN4TUUMEKJvxeeMqzHEU9uhkabLYz8D25kcabWMyTcHGk9YquAFRdDNRLpZVVZcYm6yAc2",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.918595118,
+        "to_token_amount": 2922.456755,
+        "volume_in_usd": 176.2654160590521
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:32Z",
+        "tx_hash": "444GGvdtMg5gcbdmwzSRRtpwLbvoWnzHpDyyNYH2sMcJC3n7MKSHAH8mSPH8UToobg9sKViVF3ME3VPE2N9ofby4",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.034384044,
+        "to_token_amount": 3038.98529,
+        "volume_in_usd": 183.25836382715727
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:26Z",
+        "tx_hash": "34W8WmdctfnkwLBzp4rTXusKqQyLSGFRdz8TJoPj6Bb2WLoJwXLfZkbZbhVx6qKDR3Ky7KSWBoS59oDAssoe5aUM",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.583767204,
+        "to_token_amount": 2588.15646,
+        "volume_in_usd": 156.04304182507659
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:25Z",
+        "tx_hash": "3pKwRWkCbVvJSvaNgQBmEE6gutnyFzudfnc4pwgeZykTntMbTXPujopbCqAjeZvhuZAda6aH6WXUex7zfDJ4wnwv",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.563117917,
+        "to_token_amount": 2567.900575,
+        "volume_in_usd": 154.40912508422903
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:23Z",
+        "tx_hash": "RM8auMMpeaKmAYqgkbJHbdnbnmaf1UeF1Cbymvsh7u83yqmoDktZCYe5kcTiPaib6Qe6ZXBcUAxhByyCvWsJxtJ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.281414287,
+        "to_token_amount": 3288.160436,
+        "volume_in_usd": 197.6812325855078
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:14:21Z",
+        "tx_hash": "5qijpRWs7C1kTKmv17GMUUpoT6gnVzSDSUW5X16Bp5cCiaYUNKRTWrVA9bezDu2yvbAQHjZbSLoWnJ5p2h7Z23BQ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.512843968,
+        "to_token_amount": 2518.483134,
+        "volume_in_usd": 151.38048702269768
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:13:19Z",
+        "tx_hash": "CQL9JjCi4KrbbFWe8WC7tS6Bi9YXSPJ4MXTt2WpW3UAiBLoxQpzLKxthku7tS9FYZUaiCoUuFXnFGFmAZaif643",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.837368595,
+        "to_token_amount": 2844.22955,
+        "volume_in_usd": 170.9299138593076
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:12:34Z",
+        "tx_hash": "3k76HXUM5Qi7C7C1BygZ48gjg8CBWiwrGNQXvA54ws4yuRfg1sDkT5W1iw6RJMDwJL8LPsgNBJPZFgqcaTrPCQcY",
+        "tx_from_address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.034836875,
+        "to_token_amount": 34.924361,
+        "volume_in_usd": 2.098724983932976
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:11:00Z",
+        "tx_hash": "4oLMqqoX4s69aT4CGqfxwAtwfvFu1vKJzMFtoHRjTWvxPsq8SeYgdt3ZYhQtqfrfzAdYfxadv1WN8ajnt1J9e59z",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.002686542,
+        "to_token_amount": 2.693291,
+        "volume_in_usd": 0.16184440434558067
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:10:46Z",
+        "tx_hash": "21CMYvWaDPpZdSJhT8zmZLUyuiUmFSdynThLBR41n7wjUiKiwRJ2XEQS2gL8BQgP8GRs8ef8eUaMnspuSdUkTARt",
+        "tx_from_address": "2fQ7u1AYm4S7kPwig76CB62qnptDbU8J3GBF6DAgGwB6",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.048930525,
+        "to_token_amount": 49.053547,
+        "volume_in_usd": 2.9478610431639827
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:09:49Z",
+        "tx_hash": "2DUacXdfYY9MRGHVnqRFwFvkr9PreznxoJgm17MmVgJ9JKwpSNU8dgx5BRRpXCbrgR6YAittW8HA1cLHP9gBX3vJ",
+        "tx_from_address": "tdDmurGTJ288UndUeueSpYcjwpSQY2kGxzrTC2FyvT8",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.705844492,
+        "to_token_amount": 707.636494,
+        "volume_in_usd": 42.52857007948099
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:09:34Z",
+        "tx_hash": "5pW9Jpu81V3vAacsXYqPu2v98A2VizQ9KMbggknWU9G23PnTVm9Fbp3FJVZ5yBSUFqanGCpyBEDBM9HvkgjVXjhW",
+        "tx_from_address": "Hk4Ef4nFTrLyeVtMk9W89wGqb8UYUrAXTfQrZc4iJGAN",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.002652117,
+        "to_token_amount": 2.65891,
+        "volume_in_usd": 0.15979545774153733
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:08:50Z",
+        "tx_hash": "5BZXNF26uMem32Za2S3Vc5FYHMo19dQZwAEGbqRfkg3DtPTJU1DkbPvpaXv73NAhnqDK1GwPjP5XHSPDLnJrp5td",
+        "tx_from_address": "7dTRx7jKNw2BaFEm1pJHGxyHtcn756GVctGH5YvgWoXC",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1053.217144,
+        "to_token_amount": 1.045315307,
+        "volume_in_usd": 62.985583741842696
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:08:50Z",
+        "tx_hash": "3KpXdM9FhEussVT6RnxAQaRHuxjGu7BkiFv5vGUyGpuVahMuy3gACMwNYpGQ7KW4SgMd4tYHS1k8kTFhvkF83uNv",
+        "tx_from_address": "HnrG9xmPWio3HhxiRQEhPkf8zF7irvCHiuvdNPXiiQ95",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1048.499903,
+        "to_token_amount": 1.040704044,
+        "volume_in_usd": 62.70773160488726
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:07:09Z",
+        "tx_hash": "4fVZQu4Vn6C2hUPdf3NGjUZuCUcx1iNkhL5a3YU58MubNohDfkpoGLncsSeJtCfuUu8MdVzWJL2xm1MhhY9gy9qT",
+        "tx_from_address": "9b748zHwanBE7vJuSQ4M7y6AfR5bHmy8SK6BiwgiCDWw",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0120963,
+        "to_token_amount": 12.125649,
+        "volume_in_usd": 0.7288460769638735
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:06:07Z",
+        "tx_hash": "2WN2F3BL14a5qewytU2nEGUidiuqMCvdR8KzwEtuup2ivtZ26yJ51VBP2RufFhnknfzNvW6NcUMFPUPNbKw8DRcm",
+        "tx_from_address": "9oWP79oay2qnw9gGs4hZAhsshDfiqHEv84mx6HTNUhZj",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.415405904,
+        "to_token_amount": 2421.457293,
+        "volume_in_usd": 145.4995803693275
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:05:04Z",
+        "tx_hash": "27Dq2Ktc8WvNw5aDqukwViYGFNX77MFyWym5SBuM7zNX84TUtKQPhp55vmYHcuNQiCSETQjhaFMHvNi1geYNXvR1",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.391906548,
+        "to_token_amount": 2398.272988,
+        "volume_in_usd": 144.1019687008519
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:04:37Z",
+        "tx_hash": "5316oodn5d17k9b6R29sp9yrXhHuSfCKwEJBxrL77yk7gRzMeZgPhvjEAm8VCxwBfwcZWrDh2EwyqDPdEdf5mcfZ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 6.553727121,
+        "to_token_amount": 6573.079241,
+        "volume_in_usd": 395.12458510234296
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:04:31Z",
+        "tx_hash": "4cfWdAY4WfDAwA5g1rCEvMBNTE5i92jcWDbWpPtkuTJX7QQxSjEWmf2XqCCETKSVqhjFE2z2zy45NeTgjxirdbrF",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.401663451,
+        "to_token_amount": 2409.454712,
+        "volume_in_usd": 144.79650038649734
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:04:11Z",
+        "tx_hash": "4ehqrWqiPVN5Uk7dbfGypmhKLAu41hAhFDdpn9xTkyfFy3Qp4vS9UKL8773xfqXRsFT5vavd7jrToG1CeNhhGFsg",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.57663137,
+        "to_token_amount": 3589.521474,
+        "volume_in_usd": 215.58016131754636
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:04:11Z",
+        "tx_hash": "41KHZ1tpRpA6hrpqaJCBQsWfC33x8WQfF2FVYUwoxwK1voQGwJEpX1QEpqYD3Z3Bn4c3111GE4sitcRnMaLndwNQ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.536293406,
+        "to_token_amount": 2544.929162,
+        "volume_in_usd": 152.87416707249568
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:04:03Z",
+        "tx_hash": "5uLX7moFmLrYs54wvF52Ai7VHefGf4nLTJ95rQGdowvpYoo2TbxLQcYm7m9A3YWBtuHSMHP4VmymTjt99Ah3v1VE",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.773771501,
+        "to_token_amount": 3788.27571,
+        "volume_in_usd": 227.452257247278
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:42Z",
+        "tx_hash": "3onRrooEipYecrYUNgDosYG5T74S4SMGhrKpKw6GUvNYn43nAyGV35tiKdsD7cp2aRJKThkZuhkWMgt52d7w8p8R",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 4.371973119,
+        "to_token_amount": 4389.937108,
+        "volume_in_usd": 264.16440118374004
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:41Z",
+        "tx_hash": "4wsfvnhCaERq9hK6JqTiYRMnptB9N2vT5JSLa3Nko41dLto1nzVL9iyMFogp1qzN8S1fWoRwzJ7TikTH9MZuoSvC",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.372603581,
+        "to_token_amount": 3387.312603,
+        "volume_in_usd": 203.7763811990638
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:23Z",
+        "tx_hash": "3tSutZ2X4LRQ9ufduTuBsZyt6SxTcTajRSH1ScVRrixcmwoDPjZZ18M4Lt4jJWQa86fANvjws6bRoWqWFoBcTDs7",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.841239015,
+        "to_token_amount": 2854.206262,
+        "volume_in_usd": 171.66487122178617
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:21Z",
+        "tx_hash": "2R6aJcJzGVySvErjHmSDisWhiKBrXT1WU2eQF4kidmf2QirJRPAWvSMBFEh9hyozektTb9QSwx7eqGzxuo7EpfZC",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.459874383,
+        "to_token_amount": 2471.526432,
+        "volume_in_usd": 148.6282890749323
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:16Z",
+        "tx_hash": "42V1PJnorNTQbgGfq3Xig7PPqrosgxbTKi3re1isw6VRW365noPLcM4VcYfiVNBKC9KNmRWozyahd3SQjdnhqZBf",
+        "tx_from_address": "E1V1QnU6NiSeGT5P7kDAvp1rQ7oxqrgyXdren26WzPk1",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.019468282,
+        "to_token_amount": 19.562072,
+        "volume_in_usd": 1.1762544808077042
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:14Z",
+        "tx_hash": "5bYQwb9xJcjVhg4HVpWvLQGbfFBP24dHEDMGqbFQZL7z18CVWpTMHS6QZmnEkpQAZumbqTN8SrdBXkeF8D7oBhjy",
+        "tx_from_address": "PNLCQcVCD26aC7ZWgRyr5ptfaR7bBrWdTFgRWwu2tvF",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 151.924319,
+        "to_token_amount": 0.150441519,
+        "volume_in_usd": 9.08952884611325
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:03:01Z",
+        "tx_hash": "N6MQqu5EwxfVmKwSP7r2a791pzuXUFJKqugZgqERhqyDtJbqVPsfWpGeVVcCLAzPwLDHLTEqTgfHLcVzqc32QEy",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 5.279698896,
+        "to_token_amount": 5305.99675,
+        "volume_in_usd": 318.1931305128054
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T12:00:17Z",
+        "tx_hash": "5wY6j51CDhYJGtMXsqKsNr2SZsHtPNKVjwTw1KtNZASp3xJsky8JdG8eaECgXrN3yKKaKKPpEvnBYw2UAtv3D6kv",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6350.911073,
+        "to_token_amount": 6.28808875,
+        "volume_in_usd": 378.92039831534794
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:59:35Z",
+        "tx_hash": "5qccJF7fPrNAUMTKNArVaC2UHo25amhPZaY6F3xEvDctEW8UkjHxW7hmBxLCrv8b6wKdG31aJ961FDyKkff8F1ou",
+        "tx_from_address": "CVwmhKngabB6yaNUsu5K9fZXxqX52AJ2yC1ukeaxUXiu",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 84.814986,
+        "to_token_amount": 0.083993408,
+        "volume_in_usd": 5.061787029431534
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:59:28Z",
+        "tx_hash": "YVerAMizHPY4aw8TV89Rp5iQnbKZZG3W4bAuriB3KXKoAEZgy32uNwjJwPwkU2oHYH5HjhaMFAjeBxrf2Y5wDA6",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 99405.25719,
+        "to_token_amount": 98.759484365,
+        "volume_in_usd": 5951.651667358155
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:59:28Z",
+        "tx_hash": "4GJDjMEKxRgvWu1167oVhTyLZBhyuHsrHFrkP91e8egMPBZF6Qr6GoHqyPXJRyGP1eDoS9hsssB4u8ka7JgJZ16q",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 155.465173115,
+        "to_token_amount": 155987.876199,
+        "volume_in_usd": 9368.969094313414
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:59:19Z",
+        "tx_hash": "4BZ6xcb56kzBfjrkMxkqgYxxz9iNnNfuBYjNxZoC5NqtvH5omDWtG57vPu3AAXWhKd1qsYknWjZ9aT9wiszhJpCY",
+        "tx_from_address": "Cdw7jx4WYGZZdLbFJVraHUfhB5HEYfaiWMTzDWcRGYNE",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0001,
+        "to_token_amount": 0.100843,
+        "volume_in_usd": 0.006026407108433703
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:47Z",
+        "tx_hash": "5ehnXv5CG1gFu1AywgwTuNWfDYxhqAGZJrn9vk43Q4z4JAwB3abztMgmWW1bZYropk15vtRug6MfPEdSyGd21jSg",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.023998591,
+        "to_token_amount": 24.200921,
+        "volume_in_usd": 1.4466520395766993
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "5CA6HyzNwTHuhPpNPFcXZtGxhv6w7BH6CushocdZ7BeXXgXqa63zYeF4tRhwA78QoYha1ipzFdqUFCY1Wzu26VTa",
+        "tx_from_address": "C39ohmu1fxbQubgW9JVgDBHrKzgvr7RNrySdntdzfTyW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.054663536,
+        "to_token_amount": 55.124542,
+        "volume_in_usd": 3.2951566133559393
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "MuwjN26PFvj51Xr9hzCQ47NVRwK1oNtyMvPX5L26aj9YLv6aCRsLKubUFfTVnAfLYZZyDXRY33ei9KzmRXm5maw",
+        "tx_from_address": "MriyaNN8TMp6qRWjfr723PK7xgQK7yCt7Kg2v2PQu7X",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 2036.827627,
+        "to_token_amount": 2.029179377,
+        "volume_in_usd": 122.32036807511017
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "3aTkcCLXDLvb41FeQcc9VSjaWj9uvRRQRH3T4yPXJ4amHhS2nG5oDoX5NzzuPn27mPSjDGYUfen92EGs5MVHQetm",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 149150.555991,
+        "to_token_amount": 147.868518143,
+        "volume_in_usd": 8913.618860405391
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "2h4dYhLnxjeiLC1dRungvrHS3k31avrjGBSpYfr7ud8va5dTNALkSWsCnXPLy2zh5Brknh6nsp8ERvU6fX59mCKB",
+        "tx_from_address": "BCZ8FFBEC7kM44uMpm3vCyP7Ute19BqPS773Xq5vJ3ea",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.665974707,
+        "to_token_amount": 671.606981,
+        "volume_in_usd": 40.145426378908866
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "WyopQ6ntg2bsTnrW9CDbHs25gNvEECWz2o2aZhUxoF7eMHY6Kuj7Lqi5fFgtzhdyY5CdnsxVaKchZ59CfuU1cTB",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 152.741084001,
+        "to_token_amount": 152926.030121,
+        "volume_in_usd": 9207.340576669798
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "4xRvJZwGA8ZoA2bnu9nZ6HdcB9YD366zVQmUWdCfzxZAoCiCbQK7gPirjqHZZSZYXRCTDReEFaJFkSyJ6FeCfcV1",
+        "tx_from_address": "8aYuDgUbrn8giS2LPbYZp4YfcGbYhx9nNMqhfnrMc1Tu",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 8473.249359,
+        "to_token_amount": 8.460268116,
+        "volume_in_usd": 509.990945942498
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "37CCYzjxFKPcfqwckJwr62VhnJWjDJZk6kbvgY7wLYY4BxFMgyfdaeSUJkvbVfWaZkhmXph1feSymNSVPqsX7fH1",
+        "tx_from_address": "HxjwdF326ZunmUwC1iXhfgL3ku78YsksN6n7Rfxzwr6b",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 20842.3539,
+        "to_token_amount": 20.790701734,
+        "volume_in_usd": 1253.278205696406
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:44Z",
+        "tx_hash": "2t8i3i1KSaTVwjxXtUmYAPan6gVPyqK6VnTnadDaD8rD7hveKaUL5aKosUK44bPdBRqFU4FpxCUxrLDEu7mi117b",
+        "tx_from_address": "GxDC9e7SP9mzhDo4re5HbpLa2RW7gB9DtmThx4i4pXSq",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 8345.897705,
+        "to_token_amount": 8.317353244,
+        "volume_in_usd": 501.3759363752844
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:58:30Z",
+        "tx_hash": "459KXb9Avvwq88q4VcaCeAdwqahPRqVL6R2GtZoZ72cjbUMBSXJi9nuCNvNiComaUJtuzsn4RyTu1z4jcMkkDSep",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5110.998048,
+        "to_token_amount": 5.055104102,
+        "volume_in_usd": 304.72525072121266
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:57:15Z",
+        "tx_hash": "55JqyZtQyNCNTmDrPEGGHL6kEakCzSMzXM7KLYue7YH82oomGL7XAXMA4a1TsnaeYT3yw2tqEFm2Z2Fp4C23NxY1",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 4988.070334,
+        "to_token_amount": 4.935126259,
+        "volume_in_usd": 297.55576728997835
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:57:07Z",
+        "tx_hash": "2wA3GqVMnPwX5Ba3uybUXuUfgEzAru39Bqcf8eU8yDuHzebveADmDKwZeP3SHSe6XRE5MJ7nLjfpmeVgceEHNmHM",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5211.842234,
+        "to_token_amount": 5.158218231,
+        "volume_in_usd": 311.0067509975655
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:56:52Z",
+        "tx_hash": "4DBdcgoHN5JUYy5zmNeurNnBjJvvuFcfL2mW3AiJWVhYmcWax7aWTaQDgp3xz1wej2633TRootzqg5itxDazeZmL",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5060.010346,
+        "to_token_amount": 5.009606703,
+        "volume_in_usd": 302.04679657160005
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:55:12Z",
+        "tx_hash": "3kuk67F6aN6K5EsMiBwcNaLqSkpgFbktL2aYq6DX3Gmqri8PJRQRvsfEFRYXTA32XTxK3yPaGzd8JHY6K5h1os97",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 10.553555588,
+        "to_token_amount": 10608.419544,
+        "volume_in_usd": 637.9464550905561
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:50:07Z",
+        "tx_hash": "4GiNwRByuQ2hEKnGZiSGWQDw5fTN83LJvw55mhhykNUpz245SfPRBcHrKW7JPi8HdmdsH89TS43YPrauN5TbBuFY",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 9.993878869,
+        "to_token_amount": 10052.540458,
+        "volume_in_usd": 603.8015571737723
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:40:02Z",
+        "tx_hash": "2q7Ww9era6GvbCNgdhSRduEubqpAKfyf3ZTcrLVAHmezCVxa57vYrbbdP7B18vnVKxJeAiqAbyHsnfo51dkGpnMA",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 6841.762967,
+        "to_token_amount": 6.767170147,
+        "volume_in_usd": 409.09012031795766
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:54Z",
+        "tx_hash": "5cuUxfww2JYTx6BfH2fV7wQQQUTeowovExb7N4DpRDdhGAtT2f8xiu1EYNUm4o9fgKiQu9ue58jfYRW6rVztnbua",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 9682.519994,
+        "to_token_amount": 9.582057335,
+        "volume_in_usd": 579.2561592095459
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:21Z",
+        "tx_hash": "52fAryHTSSqrxSqFVg6SGKc8q5G3jxcTyQE88qrvnZKv1zg6DgGRHjuP7oMhgSYCs4epeYYfWeRFPCKsXCg5NbtH",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 3122.432744,
+        "to_token_amount": 3.091996915,
+        "volume_in_usd": 186.91655915238266
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:21Z",
+        "tx_hash": "4TnfXmQLLSwVvUXAVWUGELbPk3NCTmGw2f1aPVSQu1gPN9ZihZZqrbpuNRVyseT7jSt7a22ZwfWoudPekHVHHgP9",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 3446.274152,
+        "to_token_amount": 3.411959213,
+        "volume_in_usd": 206.25883323762355
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "2ZBSACAjoqks5DQgUGpF1Lfwy4yzZ1Z2AFRbREYb7E2tunncmmpYNhxkDpnM6cGCPnoJpUCYT47VqxxUqaNJREP6",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 15952.32494,
+        "to_token_amount": 15.806557183,
+        "volume_in_usd": 955.5337090922483
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "RpwvZAZG9wVftbXcy7JBRtdyt73HfFUUwmEGHgXGdHZ8fGJAuZBZLDXqJYZdYDUD2du7zwD2uGGpW3gtyNfwpqQ",
+        "tx_from_address": "FDYyAvtqbwUsCweJTQ2L2fUfmG6utbXUiedBPBKBywcL",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 834.9306,
+        "to_token_amount": 0.828453352,
+        "volume_in_usd": 50.08143741116822
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "FLZDeobdHA7EhXSEWs5Gye7rTf8souB2sDihgbhGU9h3Dpyktd6WGaBKQHLQHV8nLsMZrdk7oZLo8VHym5NN3Ry",
+        "tx_from_address": "FDYyAvtqbwUsCweJTQ2L2fUfmG6utbXUiedBPBKBywcL",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1667.9368,
+        "to_token_amount": 1.655665977,
+        "volume_in_usd": 100.08787073013879
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "55bM94vk9AJ1TzGWFA98o8pCsdSSA7Vp2ZBVRiA8Ko2pRUzYKkprh2YQLeym5qa1dtooLyV31ruwD7zdgebfSmaK",
+        "tx_from_address": "2QfBNK2WDwSLoUQRb1zAnp3KM12N9hQ8q6ApwUMnWW2T",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 160.950069,
+        "to_token_amount": 0.15977603,
+        "volume_in_usd": 9.658737244447694
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "49DwzfGv6PoSCMER89pFsZENPzsuMsGKE3cmqqWRZfMYbSdZmKEDLPjhaRHtV1ccW4SsFrz74DFByj8dJVmDsrxP",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1674.8249,
+        "to_token_amount": 1.662706643,
+        "volume_in_usd": 100.51349116218931
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "3dhpWxEu6EMeWGHPGmN9xwh4u9CU6TKKy4cBa2hMzguC1bGi6ckqxT57fCTeSSSWknxtC9ZmW9ahq5Btyer7r8vY",
+        "tx_from_address": "FDYyAvtqbwUsCweJTQ2L2fUfmG6utbXUiedBPBKBywcL",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1669.8607,
+        "to_token_amount": 1.65739717,
+        "volume_in_usd": 100.19252433998521
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "3ccndMSnqkyqF7n45ZevXcJQgdhUPosjDhLNCbbMLLBU7pfqvgiAS5EWgPRXxFvGVNSY44TL5ANCaxr4mR44g3t8",
+        "tx_from_address": "DADDyLEuVJtPACD5LcVGY46BMUvTGVNAUoKHox7Je2Ev",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1669.1218,
+        "to_token_amount": 1.656306929,
+        "volume_in_usd": 100.12661738665732
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "2dvR17G1t552x7BjTjSDnP4W5eBvduodF986tBN7GNkCFvULyRUosVT2n6RwktHab7aCyAmCwYnvEJMt4cRtcfk5",
+        "tx_from_address": "2QfBNK2WDwSLoUQRb1zAnp3KM12N9hQ8q6ApwUMnWW2T",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 61.377963,
+        "to_token_amount": 0.060929808,
+        "volume_in_usd": 3.6833122329215904
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:18Z",
+        "tx_hash": "2BJyZYcEGji71qRoShHMcADQpwGwvC3urgJhvXCSznSDwLazVN8mDCDRxcocpy9ru2tD1ZSccDgLrQpy22hfRiiU",
+        "tx_from_address": "FDYyAvtqbwUsCweJTQ2L2fUfmG6utbXUiedBPBKBywcL",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1668.2656,
+        "to_token_amount": 1.655635605,
+        "volume_in_usd": 100.08603469022977
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:17Z",
+        "tx_hash": "4umgQ1jRtRVr8snfnkanNNULXksjZcvAwokGr88Hm9G9MzETthsFMfbBfvw5i4MVLA8YCdkxpVkN8NsRmRCdNYhq",
+        "tx_from_address": "HxjwdF326ZunmUwC1iXhfgL3ku78YsksN6n7Rfxzwr6b",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 12714.5515,
+        "to_token_amount": 12.640285103,
+        "volume_in_usd": 764.1270878039932
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:17Z",
+        "tx_hash": "4HXXsE51UR6skBeL7pCoMwsHXbpWLkzAQJM9fJVbs83FMTAbR6UFrUeFZXTKyT7z9ojPcoYhn2aPqwcL6jsjRrsv",
+        "tx_from_address": "xK95GQnx3U4GcvXiShTjhxycJFhtBUz56PgZeoVWjR7",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 12844.2629,
+        "to_token_amount": 12.758703886,
+        "volume_in_usd": 771.2857079662557
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:17Z",
+        "tx_hash": "3jRJfoM6b98kma5MHfvqWsjaUBaYq8PmiRiTDf3u3WDLL2zh3ChorxVEeRHEqYXMcyTj54HsVpXvkbA6UL557T34",
+        "tx_from_address": "HL2kH8yaDDQZxA35uc6TFTBoLpes731WKoPZUM2wUWVA",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1689.744816,
+        "to_token_amount": 1.677700797,
+        "volume_in_usd": 101.41991369433502
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:39:17Z",
+        "tx_hash": "3gFSGkLJXWbwioE5WfYEXauvoYPdXsjnbGD8nnKEgjTUUvFEKoWRxqf5RhYF9mbbcHQCbM1rg7FcxXQYGeE2Ebk",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 99.68651535,
+        "to_token_amount": 100054.142731,
+        "volume_in_usd": 6026.222197286112
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:37:10Z",
+        "tx_hash": "GNeUdVz6RJ9zh2V2t1PvGQ6D93a3DsQcba8buFvoiCtABE3uztQ7wkj6doNpt7553p3UBJKiTbWqktumdwzGGnF",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 22991.500032,
+        "to_token_amount": 22.735956116,
+        "volume_in_usd": 1374.0858803169904
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:37:10Z",
+        "tx_hash": "a72FMuMfovHkLJavt6ysrGZYkUjy6va6twFFN86LTEMa1nMAN5V36dQpZghDTLgZfui6NmB9AcdWb41a63373tV",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 37.730326619,
+        "to_token_amount": 37982.404806,
+        "volume_in_usd": 2280.2959683068466
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:36:23Z",
+        "tx_hash": "3ik94ttZfQgoE6snoE2doZZM4o83CJZFdimGu1FzdxNBtutZy39eSyP3jmSxhNJDMwjyA9x1dEzXatpqXiQqYYvo",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5074.523898,
+        "to_token_amount": 5.010352945,
+        "volume_in_usd": 302.807743087543
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:35:37Z",
+        "tx_hash": "4L9qQdFpNuZ6qfYxCvA6LWDYVHNUKMnRKy4fUxiWv5mm8RpJauuBsnDriwSoQ5TFCoF2CU5hqxUqUGUR8Tyughze",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 22299.179869,
+        "to_token_amount": 22.036621971,
+        "volume_in_usd": 1328.5322905963085
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:35:37Z",
+        "tx_hash": "62P7oMa5esAchWLXCyYZo2mfu5HFWHjryr2PGEETScxnKyvxCe77nqgVGXa2MXxxQ27Pw4a1gLRCZML4gFVTLHHC",
+        "tx_from_address": "Bfowk1YdBD4jisB65LywTTAcs1gqQeRNsqu69kYmWBvx",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 47.62438871,
+        "to_token_amount": 47985.990033,
+        "volume_in_usd": 2871.154131718044
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:35:37Z",
+        "tx_hash": "61vVVRDQo9sLZHpYGFNFgSbkLfRnBVgnkxV8x4677VxiADNgYYor83QAfEX9RqXzngamUfAeo6huNDZQJxr8wWFD",
+        "tx_from_address": "HiMomvku1FajUW4mc33wudNg6vjaSVEwZhcv7DXGJmjH",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 1663.6517,
+        "to_token_amount": 1.645331172,
+        "volume_in_usd": 99.19286148318294
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:31:06Z",
+        "tx_hash": "3sBLNo5fC3edkiD48jXaZJgY3qnrGy6LNTfyvtGRXgNni4J19AH5VrRkTXo8zGyp1ze22B93oxp1MNoQ1KDwuB1d",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.844605266,
+        "to_token_amount": 2870.906376,
+        "volume_in_usd": 171.94993886333722
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:30:57Z",
+        "tx_hash": "3ZgV7Vjk2Md1ENNaRkTbLXFbgXYgVjVBdQfHzVpDwYrELZbHGZDoaypudVuNrHwZwGSXPhkNX69Jyy7HwGsuA3vS",
+        "tx_from_address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.893859209,
+        "to_token_amount": 902.233489,
+        "volume_in_usd": 54.03196320001903
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:30:05Z",
+        "tx_hash": "3xroZnSh7ErpGPXsGyK2BoUxV5DFszD1zWzn2oc1F9pQUz92sBBMWQnFKKt7aHvNAHtz3hAF5iqXst65DiHJA4gJ",
+        "tx_from_address": "MfDuWeqSHEqTFVYZ7LoexgAK9dxk7cy4DFJWjWMGVWa",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 5340.238782,
+        "to_token_amount": 5.265004356,
+        "volume_in_usd": 318.27673257616
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:26:33Z",
+        "tx_hash": "5RoezCQL3VSSSDHeDqg36Qfvosi7y8jd3YwmfdBRvGFs8LhYyKTV85u5QRpm8Ujvx5g5SvLnSXhMvW2FePtH9q1m",
+        "tx_from_address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000385766,
+        "to_token_amount": 0.389257,
+        "volume_in_usd": 0.023330210665717412
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:19:04Z",
+        "tx_hash": "3s3tqhymF6e5qTiYfJxanGn6kG7r4duCZRiomGEcpVM3cotSMxmLR2PGy3faiJcHcvhD69UT1W45o7ezekAJtvWP",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.101340236,
+        "to_token_amount": 3129.727705,
+        "volume_in_usd": 186.50741908905343
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:43Z",
+        "tx_hash": "3kEf6hVdyr4HTc6CFmtT1hZoTKSuA4y1hr4HxLUYKgVZp1gZocR9PPu7kUzK9KLFTNQCYWku1T1AA8ZJHrKk9z7r",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.393710399,
+        "to_token_amount": 2416.052684,
+        "volume_in_usd": 143.94694349035606
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:42Z",
+        "tx_hash": "4hWtWT5B914vtzQFeUaVapMSnqZ2upRJo3wFfmBmoXjgjRnAjFxVUuvtQXhhUXQvGjTrgaYngX1oNX5X4KRNS4BZ",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.511497942,
+        "to_token_amount": 2535.344373,
+        "volume_in_usd": 151.03015489436387
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:35Z",
+        "tx_hash": "2Ju2yZeFCGgXgFAtQvsgY4UWq3pkWbDJemchmhuXoe7cX6QK4uJzRN6NiQdtFuv3jw4v2rfAkjmvidabzyDHn66e",
+        "tx_from_address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000301723,
+        "to_token_amount": 0.304612,
+        "volume_in_usd": 0.01814502113941466
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:34Z",
+        "tx_hash": "2CJMbrYhC1sq2FxDR7C59F6UWwJSZYUGhZaAQeh1KtACbgafyzqVspBVZyV6cdoq2cDWc6c63VE3ruZz3YDaH1FH",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.125573535,
+        "to_token_amount": 3155.829694,
+        "volume_in_usd": 187.96577611043907
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:26Z",
+        "tx_hash": "2pZBmMrFuCa5J33wWcJkZRMpKkn1dPZYKsvjf3wXXA3qaNkFhCmwUq7FSLjCgMA5rxD5RF9goXTeDRjDz4rashCh",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.446575357,
+        "to_token_amount": 2470.706729,
+        "volume_in_usd": 147.46412440092536
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:18:20Z",
+        "tx_hash": "58KkzmodftzoPU4dE5tJSyxEfXuPkPMwBs7DuWnwogtMevyddEn1KofAk1oEcLFFYZoCGE5xuNhxXToTuLg3EgKx",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 3.504589761,
+        "to_token_amount": 3539.842593,
+        "volume_in_usd": 211.23455650432814
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:42Z",
+        "tx_hash": "26eUsFPuq9gRLkT1subZ15xqWXBUDrq32WHikpapd8GycvBbFa8xTGkpAJKspCaE9ebhk27Y8XYQoxzoi4Tsw1zA",
+        "tx_from_address": "GLiCiNEnku3pQsmkVkRvnDLbfUN9BWbsrPDWLdPaADng",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000259426,
+        "to_token_amount": 0.262065,
+        "volume_in_usd": 0.015597721852649607
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:40Z",
+        "tx_hash": "2ADX7638XkL2TTjof9jzBWyVBzE5R1628mS2ctbQSs4C6n5LDVEyxnwvZbaZ7xrzhmGYjsjkSBKPukmEVPnheL7N",
+        "tx_from_address": "Ed1bKhvwGutcJZdtkMx8RzpTaAx4hWfXjZ5WfWvUkDxC",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.003146057,
+        "to_token_amount": 3.178064,
+        "volume_in_usd": 0.19008465853615292
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:32Z",
+        "tx_hash": "53BwhVk1pgrzGAVNDzRZ1pz2Z75ivXKWEFpKGCsWzVSEemTFqs4y5Ft91y35ckpSDVqB24hgwfqUeXZfxsKoPAd5",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.837691213,
+        "to_token_amount": 2866.828171,
+        "volume_in_usd": 171.45320801693885
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:24Z",
+        "tx_hash": "2fv847x53hBhYvPuffTzEVxw5MYHh7zaL7DzqjBgDqjDDMnMQSqA4XKoAyQoed31osH3cTRjStqS27ib864Upuzd",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.4519293,
+        "to_token_amount": 2477.531974,
+        "volume_in_usd": 148.14548615784406
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:18Z",
+        "tx_hash": "39EWiejoPbiyK8jrWC1UjwBfxq2LGihzmtnwgYHG3BeP8QKkkVbahGCUWepaWJdbnm9TBVEBrkHqGrPmtDTYkHsF",
+        "tx_from_address": "FkaLnX17cXZGyeu3kZGdHCNdFMJJzBrPPYVvd18B3MZp",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 2.654434821,
+        "to_token_amount": 2682.598097,
+        "volume_in_usd": 159.58167266588242
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:17:08Z",
+        "tx_hash": "43xEtGbLcxk9D37kHcWedPW9AuWR4L9agUu8yvD9GkM95EARKHf4vpvJtfux2UKmXUgzEsZCXJA19CSQgt88zYpB",
+        "tx_from_address": "BTKJqKvuogcyoQqbqe3xYiGjAv6JeugNDSWSCh32Aguz",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.0998,
+        "to_token_amount": 100.867904,
+        "volume_in_usd": 6.030043361888754
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:16:38Z",
+        "tx_hash": "2n9tiNALZ1CxXAuXJMY81c4VuMmn6Hv5KVKcKjPf4dGBa2VndNrv3yHFAuCuFbzWdqGGYZhuLgvt7T6uTuW5QyPu",
+        "tx_from_address": "PNLCQcVCD26aC7ZWgRyr5ptfaR7bBrWdTFgRWwu2tvF",
+        "is_anomalous": false,
+        "kind": "sell",
+        "from_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "to_token_address": "So11111111111111111111111111111111111111112",
+        "from_token_amount": 232.128255,
+        "to_token_amount": 0.228524724,
+        "volume_in_usd": 13.772075916039151
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:16:05Z",
+        "tx_hash": "c2ieFfd1GZg65QThQnmTiqggYtLbm5NUqopVMxwehYw83oBqbw7rV7mH51DPC6uTgUefTKaYsaDNncZBniWBbmA",
+        "tx_from_address": "ATdpV5tREm12gEK4cPSHm6wK7GteoRCDofRTeDCXfgzF",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000124203,
+        "to_token_amount": 0.12553,
+        "volume_in_usd": 0.007482070775070101
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:57Z",
+        "tx_hash": "kMQANmJZ5d7Gav9on9fDcCk2MQrCHYPhaQwdjsLkdeHNZmqPTuJwe25CSUbEDtjJSsHZ2hDV3NTGhQ96nTWg4Wh",
+        "tx_from_address": "6nRjkx3h1Tw1vxn93eTtgf9pL8P17Mu2sEiynNVHTC8n",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.003681558,
+        "to_token_amount": 3.720909,
+        "volume_in_usd": 0.22122071099181811
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:42Z",
+        "tx_hash": "3Z5SW8P9iJf8pRoXKJPzWpEFB1x5BKnG8NfCm3UYMFJYk5GMA9hJGNbdqaSiiarHD4VpGuJLxGroM1v5Tetr94mu",
+        "tx_from_address": "6eoBCh8qaFSMLqwie92Fs9h1LafqhGFBAjTb2vero4jW",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.032976154,
+        "to_token_amount": 33.328667,
+        "volume_in_usd": 1.9815764290389517
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:36Z",
+        "tx_hash": "5ygVzHg4SahpWLKUrieURxAX4iW38i6s4VbQn8JxLUa8bru5ECf2vwYXEkJEeWq9wetg2SfyAAwHHyYjtG252wcw",
+        "tx_from_address": "8L2y55D11k63CAftvW7uMM2mBhtMxLoLnivG9uY2bt8j",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000703764,
+        "to_token_amount": 0.711287,
+        "volume_in_usd": 0.04228999743201719
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:36Z",
+        "tx_hash": "3xZKjmTmHxU9LxkMBJP4JjdNeasjboM2kwAwvDkU6XCPJPXTYhcWyXRr8qQKfy8qvYy63efCzSENvmukXGXZzorB",
+        "tx_from_address": "AgmLJBMDCqWynYnQiPCuj9ewsNNsBJXyzoUhD9LJzN51",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 1.276717422,
+        "to_token_amount": 1290.420667,
+        "volume_in_usd": 76.71947280385021
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:06Z",
+        "tx_hash": "3pmLLifbNtwBAakcdBSag73xu3K6386pqxvuGTH4fJVrEAahWWB8JgJQoPgaTQeNG3PRT8cSBkmKr8pswWWrnyb4",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.009186653,
+        "to_token_amount": 9.285643,
+        "volume_in_usd": 0.5520233640864828
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:00Z",
+        "tx_hash": "4h1moa5Pw5tcGBWjw2bEEYoFBAvcA9ey8P9BaYA2e1Epj46HT3RwvoH7AVX1ipVAphSp2kvXSuuPTET4nhtHYiPA",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.010041821,
+        "to_token_amount": 10.150032,
+        "volume_in_usd": 0.6033958619485454
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:00Z",
+        "tx_hash": "46vu9iFoDZ4DZoL3x1CmxmU1ZZtCYpa9w28kR1wp8SbvrMUY7Xb66KwshtzPcR2Tv4AvE1VD8u4E5E3ajJnuuC4C",
+        "tx_from_address": "GgGap6tiUKhD8XeUZaHpVB3rerb3zKWNouWQJHozDujt",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.000194784,
+        "to_token_amount": 0.196882,
+        "volume_in_usd": 0.011704237665039587
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:15:00Z",
+        "tx_hash": "3DbU8ngjorZNyb6sH2g6Yb2gu1ctNdKfsxy2TDXw39UHby9uwuUQD6p12qZhRSNWVk8KDpo7g7kruBzdor3WWnHw",
+        "tx_from_address": "3yZVBT1EJdoFJUShFmb1B6cJS1K7x5NpZjjEKGwa6NjL",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00712574,
+        "to_token_amount": 7.202531,
+        "volume_in_usd": 0.4281717899551008
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:14:59Z",
+        "tx_hash": "39ui7fUickBHy3wyAQLZPoicXC4vtxQny7ApASEtRM8bP3UT8SXXiYRNW3wJKTrmgSvdErvr3kbNu1Z46BEpvH7J",
+        "tx_from_address": "4tU3xTtNrDn1Y5kmKSSfKFnz6aTsa1K7Jr98WKzqeqcQ",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.035203539,
+        "to_token_amount": 35.582965,
+        "volume_in_usd": 2.115298522064146
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:14:57Z",
+        "tx_hash": "3YV8gX6xnZ3xnTPfpsCpnYs7gcHmp47u6BFcin2GdF3ZciZqUuSRfR3cDCLNx1M5ZJcw89qfaup4sPFubKzionbc",
+        "tx_from_address": "jaSUPAfnR6WFdZePqHfphi5SyzcGSNMxbNMqTBeQR9e",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.004100686,
+        "to_token_amount": 4.144888,
+        "volume_in_usd": 0.2464006540719992
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:14:55Z",
+        "tx_hash": "5NSQKWbGrxdsy1oRtWQm43kTCemXQw8GEdffHtPeS6cXrLzbzm3vKE7W5gvceF9nHHSEDghBPbwhii4dR488u7oT",
+        "tx_from_address": "DVWstNoKEcC1su9G4K1mcA6UQFRVPT5gjSrAX2LWtWkK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00370754,
+        "to_token_amount": 3.747505,
+        "volume_in_usd": 0.22277742821520594
+      }
+    },
+    {
+      "attributes": {
+        "block_timestamp": "2026-12-08T11:14:40Z",
+        "tx_hash": "3aWDqGTq6ns4h26ESyjB83cq8YaJ38rQEjd1YAPUD8EphefLqoiNMSyndmqiKLaF7CBZoqKRLnxYWaeJuJoMchxt",
+        "tx_from_address": "52Arz5vJ21EQe6QYokuPNBvr3beMgDuPBS3wVWQz32RK",
+        "is_anomalous": false,
+        "kind": "buy",
+        "from_token_address": "So11111111111111111111111111111111111111112",
+        "to_token_address": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+        "from_token_amount": 0.00576,
+        "to_token_amount": 5.822092,
+        "volume_in_usd": 0.3461049608418483
+      }
+    }
+  ]
+}

@@ -32,3 +32,21 @@ export function numberEvidence(
     })
     .map((draft, index) => ({ ...draft, id: `e${index + 1}` }));
 }
+
+/**
+ * Like `numberEvidence`, for drafts a caller must find again: each draft carries a key, and the
+ * result maps each key that survived to its evidence id.
+ */
+export function numberKeyed(
+  items: readonly { key: string; draft: EvidenceDraft }[],
+  warn: (message: string) => void,
+): { evidence: Evidence[]; ids: Map<string, string> } {
+  const valid = items.filter(({ draft }) => {
+    const ok = draftSchema.safeParse(draft).success;
+    if (!ok) warn(`Evidence item dropped: invalid ${draft.kind} item`);
+    return ok;
+  });
+  const evidence = valid.map(({ draft }, index) => ({ ...draft, id: `e${index + 1}` }));
+  const ids = new Map(valid.map(({ key }, index) => [key, `e${index + 1}`]));
+  return { evidence, ids };
+}

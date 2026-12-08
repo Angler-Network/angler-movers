@@ -2,7 +2,7 @@
 
 An AI agent that tells you why a Solana token moved, and shows its sources.
 
-**Who knew?** (in development, see [the roadmap](docs/roadmap.md)) When news about a Solana token comes out, Angler Movers will look at the recent trades in the token's top pools before the article was published. It will show the buy and sell volume, how many wallets traded and the largest buyers, next to the pool's earlier flow. Then it will show what the price did after the news. Every figure will link to its source, and every wallet to an explorer. These are buyers before publication. The agent does not say that anyone traded on inside information. Each note states the time window that its trade data covers.
+**Who knew?** When news about a Solana token comes out, Angler Movers reads the trades in the token's top pools from before the article was published. A Who knew note says when the news came out and links the article. It gives the buy and sell volume, the number of trades and wallets, and the largest buyers, each wallet and transaction linked to an explorer. It compares them with the pool's earlier flow and shows what the pool price did after the news. These are buyers before publication. The agent never says that anyone traded on inside information. Each note states the time window that its trade data covers, and what that data cannot show. The trades route returns only recent trades, so the agent keeps a rolling buffer of trades for the pools it follows. For a pool that is not in the buffer, a note uses one snapshot of what the route returns, and says how little it covers.
 
 **Silent movers.** Some tokens move with no news. When the Angler feed has no item for a moving token in a set time window, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window, and gives the number of Angler items it found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent. Then the section lists the onchain facts that the data shows, each with its source: a pool created shortly before the move, the large trades in the window of the move (count, value, buy and sell split, and the time range they cover), the share of the supply that the top holders own, and the current liquidity of the top pool. CoinGecko gives no liquidity history, so the section states the current reserve and no change. The section lists candidates and does not claim a cause. `SILENT_*` in `.env.example` set the window and the limits.
 
@@ -33,6 +33,14 @@ The track record page, in demo mode. It grades the recorded notes against the re
 ![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/web-grades.png)
 
 In the terminal and MCP pictures, the links are shortened to fit the picture. The real output has the full URL on each figure.
+
+A Who knew note in the web view: the article, then what the trades before it show. The recording is marked as not covering a complete window.
+
+![A Who knew note in the web view](docs/screenshots/whoknew-note.png)
+
+The list of Who knew notes.
+
+![The list of Who knew notes in the web view](docs/screenshots/whoknew-list.png)
 
 ## Quick start (demo mode)
 
@@ -108,7 +116,8 @@ npm test
 ```sh
 npm run movers -- explain <symbol|mint>          # one note for one token
 npm run movers -- watch [--once]                 # detect moves, write and post notes
-npm run movers -- whoknew watch                  # print each news item that names a Solana token
+npm run movers -- whoknew <news-id|symbol|mint>  # what traded before a news item, from its Who knew note
+npm run movers -- whoknew watch                  # as news arrives, write a Who knew note for each Solana token it names
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- notes                          # the stored notes, newest first
 npm run movers -- grade                          # grade the notes whose hour is over
@@ -124,7 +133,11 @@ npm run movers -- mcp                            # serve the tools over stdio
 
 `post` sends a stored note to one channel. The channel must be set up in `.env`.
 
-Notes are JSON files in `MOVERS_DATA_DIR`. A relative path is read from the repository root. The web view reads the same folder.
+`whoknew <news-id|symbol|mint>` prints the Who knew notes of a news id (digits) or of a token. In demo mode it answers for the one recorded news event (see `manifest.json`, key `whoknew`), from the recorded trades. In live mode it prints a stored note; for a news id without a note it reads the item from Angler, analyses the token's pools now and stores the note. A note made later reaches less far back, and says so.
+
+`whoknew watch` runs the news arrival and, in live mode, the trade poller for the pools in scope (followed tokens, then trending pools; see `PRENEWS_*`). For each news event it reads the token's pools at once, waits `WHOKNEW_ANALYSIS_DELAY_SEC` after the publication so that the price after it has candles, then stores the note, prints one line and posts the note to each channel that is set up. Demo mode replays the recorded news and writes the note of the recorded event.
+
+Notes are JSON files in `MOVERS_DATA_DIR`. Who knew notes are in its `whoknew` subfolder. A relative path is read from the repository root. The web view reads the same folder.
 
 ### Follow a wallet
 
@@ -163,6 +176,7 @@ Each posted note has the same links as the terminal note. Each note that shows C
 | `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
 | `get_note` | `id` | One stored note. |
+| `who_knew` | `query`: a news id (digits), or a token symbol or mint | The Who knew notes of that news or token: buyers before publication, each wallet and transaction linked to an explorer, the price after, and the window the trade data covers. |
 
 A failure returns one line and an error flag. It never returns a stack or a key.
 
@@ -193,6 +207,8 @@ Claude Desktop: add this to `claude_desktop_config.json` (Settings, Developer, E
 Then ask the client, for example: "Why did this token move?" Use a symbol from the recorded set. Or ask: "List the moves you detect."
 
 ### Web view
+
+`apps/web` is a Next.js app. It lists the notes. It shows each note with every figure and every source as a link. The page `/who-knew` lists the Who knew notes, and `/who-knew/<id>` shows one: the article, what the trades before it show, and the data behind it. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
 
 `apps/web` is a Next.js app. It lists the notes, and the page `/grades` shows the track record. It shows each note with every figure and every source as a link. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
 
@@ -225,6 +241,14 @@ The command reads the keys from `.env` and needs `ANGLER_API_KEY`. `LLM_API_KEY`
 4. It replaces the whole `fixtures` directory with the new set. If a step fails before the end, the old set stays.
 
 To add the silent move to the committed set and keep its other tokens, run `npm run record-fixtures -- --silent`. It copies the set, runs the detector on live data, and records the first move (largest first) that has a CoinGecko coin id and no Angler item in the silent window (`SILENT_NEWS_WINDOW_SEC`). The move is not picked by hand. It also records the trades above `PRENEWS_LARGE_TRADE_USD` of the main pool, and marks the token with `"silent": true` in `manifest.json`. A full run records the large trades for every token it records.
+
+The Who knew demo event is recorded separately and is added to the committed set:
+
+```sh
+npm run record-fixtures -- --whoknew
+```
+
+It needs `ANGLER_API_KEY` and a CoinGecko key. It reads the news about the coins of the CoinGecko Solana category (`COINGECKO_MARKETS_PER_PAGE`, 250 for this command) and the whole Angler feed, for the last `RECORDER_WHOKNEW_LOOKBACK_HOURS` hours, then for twice that, up to `RECORDER_WHOKNEW_LOOKBACK_STEPS` times and never past the 24 hours the trades route reaches. An item counts only when the arrival's rules map it to a Solana token: the coin name Angler gives, and the token must be the subject of the news (its name or symbol is a whole word in the title or the summary, `WHOKNEW_SUBJECT_FIELDS`). For each such event it reads the pools' trades, large trades (above `RECORDER_WHOKNEW_LARGE_TRADE_USD`, 100 by default: a lower value reaches further back on a busy pool; `manifest.json` keeps it) and candles live, once, and ranks the events by the USD bought before the publication in all pools, then by buyer wallets. An event needs `RECORDER_WHOKNEW_MIN_BUY_USD` and a price after. The best of the first step that has one is kept. The trades are recorded as the route returned them, wallets included, at the recording time stored in `manifest.json`. Demo mode never counts them as a complete window. No token is named in the code. A full `record-fixtures` run replaces the set, so run `--whoknew` after it.
 
 To record the candles that grade the notes of the committed set, run `npm run record-fixtures -- --grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes were recorded. For each recorded note whose hour is over, it records the minute candles of the pool that the note read, around that hour. It stamps the token in `manifest.json` with `gradesRecordedAt`. It leaves a note whose hour is not over for a later run, and it does not read again a token that has its candles. No token is picked by hand.
 
@@ -260,9 +284,12 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/networks/solana/tokens/{address}/pools` | The liquidity of the top pool, and `pool_created_at` of each pool (a new pool is a candidate cause of a silent move). It also picks the pool for the routes below. | A liquidity figure in the note. The "new pool" line of a silent move. |
 | `/onchain/networks/solana/tokens/{address}/top_holders` (`holders` from `COINGECKO_TOP_HOLDERS`) | Share of the supply that the top holders own. It needs a paid plan (Analyst or above). Without it, the note has no holder figure. | A holder figure in the note |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action: the high and the low over the window | Figures in the note |
+| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades: how many are buys and how many are sells. For Who knew, also the wallet (`tx_from_address`) and the amount of each trade, and a second call with `trade_volume_in_usd_greater_than` that reaches further back. A rolling buffer joins the calls. | Figures in the note. The buy and sell volume, the wallets and the largest buyers of a Who knew note. |
+
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5&before_timestamp=` | Self-grading: the candles around the hour after a note, from which the price at the note and the price one hour later are read. A gap in the candles is never filled. | The track record page, and the grade of a note |
 | `/onchain/networks/solana/pools/{pool}/trades` | The latest trades: how many are buys and how many are sells | Figures in the note |
 | `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades, which reach further back than the plain route: count, value, buy and sell split, and time range, for a silent move | The "large trades" line of a silent move |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | The candles after a publication | The price after the news in a Who knew note |
 | `/coins/{id}` | Links and contract addresses. The categories of a held coin, to leave out stablecoins. | The link on a figure. The result of `follow`. |
 | `/search` | Symbol to coin id, for `movers explain <symbol>` | The token that a note explains |
 

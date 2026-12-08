@@ -17,6 +17,13 @@ export const recorderEnvShape = {
   RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
   RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
   RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
+  RECORDER_WHOKNEW_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(24).default(6),
+  RECORDER_WHOKNEW_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(24).default(4),
+  // The large-trades call of a recorded event asks for trades above this value (USD): a lower value
+  // reaches further back on a busy pool.
+  RECORDER_WHOKNEW_LARGE_TRADE_USD: z.coerce.number().positive().default(100),
+  RECORDER_WHOKNEW_MIN_BUY_USD: z.coerce.number().min(0).default(100),
+  RECORDER_WHOKNEW_MAX_NEWS: z.coerce.number().int().min(1).max(1000).default(300),
 };
 
 type RecorderEnv = z.infer<z.ZodObject<typeof recorderEnvShape>>;
@@ -35,5 +42,12 @@ export function buildRecorderConfig(env: RecorderEnv) {
     maxRetries: env.RECORDER_MAX_RETRIES,
     maxPools: env.RECORDER_MAX_POOLS,
     maxTrades: env.RECORDER_MAX_TRADES,
+    whoknewLookbackHours: env.RECORDER_WHOKNEW_LOOKBACK_HOURS,
+    whoknewLookbackSteps: env.RECORDER_WHOKNEW_LOOKBACK_STEPS,
+    whoknewMinBuyUsd: env.RECORDER_WHOKNEW_MIN_BUY_USD,
+    whoknewLargeTradeUsd: env.RECORDER_WHOKNEW_LARGE_TRADE_USD,
+    whoknewMaxNews: env.RECORDER_WHOKNEW_MAX_NEWS,
+    /** The news page of the demo event spans this long around its publication. */
+    whoknewNewsPadSec: 60,
   } as const;
 }

@@ -1,0 +1,23 @@
+{
+  "id": "ravencoin",
+  "symbol": "rvn",
+  "name": "Ravencoin",
+  "market_cap_rank": 1027,
+  "asset_platform_id": null,
+  "categories": [
+    "Smart Contract Platform",
+    "Real World Assets (RWA)",
+    "Proof of Work (PoW)",
+    "Made in USA"
+  ],
+  "platforms": {
+    "": ""
+  },
+  "links": {
+    "homepage": [
+      "https://ravencoin.org/",
+      "https://getravencoin.org/"
+    ],
+    "twitter_screen_name": "ravencoin"
+  }
+}

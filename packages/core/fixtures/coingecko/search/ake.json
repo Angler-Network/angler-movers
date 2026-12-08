@@ -1,0 +1,154 @@
+{
+  "coins": [
+    {
+      "id": "pancakeswap-token",
+      "symbol": "CAKE",
+      "name": "PancakeSwap",
+      "market_cap_rank": 100
+    },
+    {
+      "id": "staked-frax-usd",
+      "symbol": "SFRXUSD",
+      "name": "Frax Staked frxUSD",
+      "market_cap_rank": 537
+    },
+    {
+      "id": "overtake",
+      "symbol": "TAKE",
+      "name": "OVERTAKE",
+      "market_cap_rank": 676
+    },
+    {
+      "id": "akedo",
+      "symbol": "AKE",
+      "name": "Akedo",
+      "market_cap_rank": 874
+    },
+    {
+      "id": "stake-link",
+      "symbol": "SDL",
+      "name": "stake.link",
+      "market_cap_rank": 1272
+    },
+    {
+      "id": "stake-dao",
+      "symbol": "SDT",
+      "name": "Stake DAO",
+      "market_cap_rank": 1463
+    },
+    {
+      "id": "stakestone",
+      "symbol": "STO",
+      "name": "StakeStone",
+      "market_cap_rank": 1580
+    },
+    {
+      "id": "dao-maker",
+      "symbol": "DAO",
+      "name": "DAO Maker",
+      "market_cap_rank": 1619
+    },
+    {
+      "id": "take-two-interactive-software-backpack-securities",
+      "symbol": "TTWO",
+      "name": "Take-Two Interactive Software (Backpack Securities)",
+      "market_cap_rank": 1668
+    },
+    {
+      "id": "stakestone-berachain-vault-token",
+      "symbol": "BERASTONE",
+      "name": "StakeStone Berachain Vault Token",
+      "market_cap_rank": 1831
+    },
+    {
+      "id": "stakewise",
+      "symbol": "SWISE",
+      "name": "StakeWise",
+      "market_cap_rank": 2157
+    },
+    {
+      "id": "cakepie-xyz",
+      "symbol": "CKP",
+      "name": "Cakepie",
+      "market_cap_rank": 2228
+    },
+    {
+      "id": "fakenews",
+      "symbol": "SN66",
+      "name": "FakeNews",
+      "market_cap_rank": 2283
+    },
+    {
+      "id": "fake-world-assets",
+      "symbol": "FWA",
+      "name": "Fake World Assets",
+      "market_cap_rank": 2416
+    },
+    {
+      "id": "take-two-interactive-software-robinhood-tokenized-stock",
+      "symbol": "TTWO",
+      "name": "Take-Two Interactive Software • Robinhood Token",
+      "market_cap_rank": 2548
+    },
+    {
+      "id": "lake",
+      "symbol": "LAK3",
+      "name": "LAKE",
+      "market_cap_rank": 2811
+    },
+    {
+      "id": "handshake",
+      "symbol": "HNS",
+      "name": "Handshake",
+      "market_cap_rank": 3007
+    },
+    {
+      "id": "rainmaker",
+      "symbol": "RAIN",
+      "name": "Rainmaker",
+      "market_cap_rank": 3293
+    },
+    {
+      "id": "stake-dao-fxn",
+      "symbol": "SDFXN",
+      "name": "Stake DAO FXN",
+      "market_cap_rank": 3429
+    },
+    {
+      "id": "take-two-interactive-software-bstocks-tokenized-stock",
+      "symbol": "TTWOB",
+      "name": "Take-Two Interactive Software (bStocks Tokenized Stock)",
+      "market_cap_rank": 3444
+    },
+    {
+      "id": "aktionariat-wemakeit-ag-tokenized-shares",
+      "symbol": "WMKT",
+      "name": "Aktionariat wemakeit AG Tokenized Shares",
+      "market_cap_rank": 3530
+    },
+    {
+      "id": "snowflake-ondo-tokenized-stock",
+      "symbol": "SNOWON",
+      "name": "Snowflake (Ondo Tokenized Stock)",
+      "market_cap_rank": 3571
+    },
+    {
+      "id": "take-two-interactive-software-inc-coinbase-tokenized-stock",
+      "symbol": "TTWOC",
+      "name": "Take-Two Interactive Software, Inc. (Coinbase Tokenized Stock)",
+      "market_cap_rank": 3591
+    },
+    {
+      "id": "shibakeanu",
+      "symbol": "$SHIBK",
+      "name": "ShibaKeanu",
+      "market_cap_rank": 3646
+    },
+    {
+      "id": "make-better-generation",
+      "symbol": "MBG",
+      "name": "Make Better Generation",
+      "market_cap_rank": 3655
+    }
+  ]
+}

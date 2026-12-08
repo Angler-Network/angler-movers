@@ -226,7 +226,7 @@ describe('detectMoves on the recorded fixtures', () => {
 
   /** The recorded set with no mover in any list, so only followed tokens can be found. */
   async function followedOnly(extra: Record<string, string> = {}) {
-    const [mint] = await listFixtureIds(root, 'token_pools');
+    const [mint] = await listFixtureIds(root, 'tokens');
     if (!mint) throw new Error('fixtures are empty');
     const config = configFor({ MOVE_THRESHOLD_PCT: '0.001', ...extra });
     const real = coingeckoSource(config);
@@ -242,7 +242,7 @@ describe('detectMoves on the recorded fixtures', () => {
   }
 
   it('checks followed tokens even when no list contains them', async () => {
-    const [mint] = await listFixtureIds(root, 'token_pools');
+    const [mint] = await listFixtureIds(root, 'tokens');
     const { config, source } = await followedOnly({ FOLLOWED_TOKENS: mint ?? '' });
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
@@ -264,7 +264,7 @@ describe('detectMoves on the recorded fixtures', () => {
     });
 
     it('keeps FOLLOWED_TOKENS when the followed-wallets file is damaged, and says so', async () => {
-      const [mint] = await listFixtureIds(root, 'token_pools');
+      const [mint] = await listFixtureIds(root, 'tokens');
       const { config, source } = await followedOnly({ FOLLOWED_TOKENS: mint ?? '' });
       await mkdir(dir, { recursive: true });
       await writeFile(join(dir, config.wallet.followedFile), 'not json');
@@ -315,7 +315,7 @@ describe('detectMoves on the recorded fixtures', () => {
   });
 
   it('skips a followed token that fails and still reports the others', async () => {
-    const [mint] = await listFixtureIds(root, 'token_pools');
+    const [mint] = await listFixtureIds(root, 'tokens');
     const { config, source } = await followedOnly({
       FOLLOWED_TOKENS: `${'1'.repeat(32)},${mint}`,
     });

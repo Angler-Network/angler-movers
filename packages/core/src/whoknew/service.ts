@@ -1,0 +1,136 @@
+import { join } from 'node:path';
+import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '../arrival/index.ts';
+import { type Config, ConfigError } from '../config.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { readManifest } from '../manifest.ts';
+import { fetchNewsItem } from '../sources/angler/index.ts';
+import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { newestFirst } from '../store/json-dir.ts';
+import { type Analyzer, createAnalyzer } from './analyzer.ts';
+import type { WhoKnewNote } from './model.ts';
+import { openPending } from './pending.ts';
+import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
+import { createWatcher, type Watcher, type WatcherOptions } from './watcher.ts';
+
+export class WhoKnewNotFoundError extends Error {
+  override name = 'WhoKnewNotFoundError';
+}
+
+export interface WhoKnew {
+  store: WhoKnewStore;
+  /** Newest first. Demo mode adds the notes of the recorded news event. */
+  list(): Promise<WhoKnewNote[]>;
+  get(id: string): Promise<WhoKnewNote | undefined>;
+  /**
+   * The notes of a news id (digits) or of a token (symbol or mint). Stored notes come first. With
+   * `fetch` (the default), a news id that has none is read from Angler, analysed now and stored,
+   * which costs calls; without it nothing is read or written. Throws when nothing matches.
+   */
+  find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
+  /** The handler that `createNewsArrival` calls for each event. Resumes the events a stop left pending. */
+  watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
+}
+
+const NO_LOG: NewsLog = { info: () => undefined, warn: () => undefined };
+
+function matches(query: string, note: WhoKnewNote): boolean {
+  const asId = /^\d+$/.test(query) ? Number(query) : undefined;
+  return asId !== undefined
+    ? note.news.id === asId
+    : note.token.mint === query || note.token.symbol.toLowerCase() === query.toLowerCase();
+}
+
+/** One instance per process: it shares the Coingecko source and its cache. */
+export function createWhoKnew(
+  config: Config,
+  source: CoingeckoSource = coingeckoSource(config),
+  warn: (message: string) => void = console.warn,
+  analyzer: Analyzer = createAnalyzer(config, source, warn),
+): WhoKnew {
+  const store = createWhoKnewStore(config, warn);
+
+  async function analyseAll(events: readonly NewsEvent[]): Promise<WhoKnewNote[]> {
+    const notes: WhoKnewNote[] = [];
+    for (const event of events) {
+      const note = await analyzer.analyze(event);
+      if (note) notes.push(note);
+    }
+    return notes;
+  }
+
+  /**
+   * Demo mode analyses one news event: the one the recorder picked, whose trades it recorded. The
+   * other recorded news has no trades from its time, so a note about it would show nothing.
+   */
+  const recordedEvent = async (event: NewsEvent): Promise<boolean> => {
+    const recorded = (await readManifest(fixturesRoot(config))).whoknew;
+    return recorded?.newsId === event.newsId && recorded.mint === event.mint;
+  };
+
+  /** The recorded event, analysed on the recorded trades. Never stored: it is the same every time. */
+  let demo: Promise<WhoKnewNote[]> | undefined;
+  const demoNotes = (): Promise<WhoKnewNote[]> => {
+    demo ??= (async () => {
+      const events: NewsEvent[] = [];
+      await createNewsArrival(config, (event) => void events.push(event), NO_LOG, source).run(
+        AbortSignal.abort(),
+      );
+      const recorded = await Promise.all(events.map(recordedEvent));
+      return analyseAll(events.filter((_, index) => recorded[index]));
+    })();
+    return demo;
+  };
+
+  async function list(): Promise<WhoKnewNote[]> {
+    const stored = await store.list();
+    if (!config.demoMode) return stored;
+    const known = new Set(stored.map((note) => note.id));
+    const recorded = (await demoNotes()).filter((note) => !known.has(note.id));
+    return newestFirst([...stored, ...recorded]);
+  }
+
+  async function fromAngler(newsId: number): Promise<WhoKnewNote[]> {
+    const { apiKey, baseUrl } = config.angler;
+    if (!apiKey) throw new ConfigError('ANGLER_API_KEY is empty: a news id is read from Angler');
+    const news = await fetchNewsItem({ baseUrl, apiKey, timeoutMs: config.httpTimeoutMs }, newsId);
+    const notes = await analyseAll(news ? await eventsOfNews(config, news, NO_LOG, source) : []);
+    for (const note of notes) await store.save(note);
+    return notes;
+  }
+
+  return {
+    store,
+    list,
+    async get(id) {
+      return (
+        (await store.get(id)) ??
+        (config.demoMode ? (await demoNotes()).find((n) => n.id === id) : undefined)
+      );
+    },
+    async find(query, { fetch = true } = {}) {
+      const found = (await list()).filter((note) => matches(query, note));
+      if (found.length > 0) return found;
+      const fetched =
+        fetch && !config.demoMode && /^\d+$/.test(query) ? await fromAngler(Number(query)) : [];
+      if (fetched.length > 0) return fetched;
+      throw new WhoKnewNotFoundError(
+        `No stored Who knew note for ${query}. Notes are written as news arrives (movers whoknew watch); movers whoknew <news-id> analyses one news item now.`,
+      );
+    },
+    async watcher(options) {
+      const pending = await openPending(join(config.dataDir, config.whoKnew.pendingFile));
+      const watcher = createWatcher({
+        ...options,
+        analyzer,
+        store,
+        pending,
+        delaySec: config.whoKnew.analysisDelaySec,
+        demo: config.demoMode,
+        maxPerHour: config.whoKnew.maxPerHour,
+        accept: async (event) => !config.demoMode || recordedEvent(event),
+      });
+      watcher.resume();
+      return watcher;
+    },
+  };
+}

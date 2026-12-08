@@ -20,6 +20,18 @@ export const arrivalEnvSchema = z.object({
   WHOKNEW_RECONNECT_MIN_MS: z.coerce.number().int().min(100).default(1_000),
   WHOKNEW_RECONNECT_MAX_MS: z.coerce.number().int().min(100).default(30_000),
   WHOKNEW_SEEN_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  // The text where the coin's name or symbol must appear as a whole word for the coin to be the
+  // subject of the news. `none` turns the rule off.
+  WHOKNEW_SUBJECT_FIELDS: z
+    .string()
+    .default('title,summary')
+    .transform((value) =>
+      value
+        .split(',')
+        .map((field) => field.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(z.enum(['title', 'summary', 'none']))),
 });
 
 export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
@@ -32,6 +44,7 @@ export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
     reconnectMaxMs: env.WHOKNEW_RECONNECT_MAX_MS,
     seenTtlHours: env.WHOKNEW_SEEN_TTL_HOURS,
     seenFile: 'whoknew-seen.json',
+    subjectFields: env.WHOKNEW_SUBJECT_FIELDS.filter((field) => field !== 'none'),
   } as const;
 }
 

@@ -32,6 +32,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   Angler Movers
                 </Link>
                 <nav className="ml-auto flex items-center gap-4 text-[12px] text-app-muted">
+                  <Link href="/" className="hover:text-app-ink">
+                    Moves
+                  </Link>
+                  <Link href="/who-knew" className="hover:text-app-ink">
+                    Who knew?
+                  </Link>
                   <Link href="/grades" className="hover:text-app-ink">
                     Track record
                   </Link>

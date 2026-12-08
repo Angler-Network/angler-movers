@@ -11,6 +11,21 @@ export const manifestSchema = z.object({
   onchainProvider: z.enum(['coingecko', 'geckoterminal']),
   /** A public wallet that holds one of the tokens: the one demo mode can follow. Found from a recorded swap. */
   wallet: base58Address.optional(),
+  /**
+   * The news event of the "Who knew?" demo, picked from live data. Its trades and candles were
+   * recorded at `recordedAt`, which is later than the rest of the set, so demo mode takes this time
+   * as "now" when it analyses the event.
+   */
+  whoknew: z
+    .object({
+      newsId: z.number().int(),
+      symbol: z.string().min(1),
+      mint: base58Address,
+      recordedAt: z.iso.datetime(),
+      /** The large-trades threshold the event was recorded with: demo mode reads its files with it. */
+      largeTradeUsd: z.number().positive(),
+    })
+    .optional(),
   tokens: z
     .array(
       z.object({

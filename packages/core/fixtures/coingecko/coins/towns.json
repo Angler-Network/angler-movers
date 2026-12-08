@@ -1,0 +1,30 @@
+{
+  "id": "towns",
+  "symbol": "towns",
+  "name": "Towns",
+  "market_cap_rank": 2335,
+  "asset_platform_id": "ethereum",
+  "categories": [
+    "Communication",
+    "Smart Contract Platform",
+    "SocialFi",
+    "BNB Chain Ecosystem",
+    "Ethereum Ecosystem",
+    "Layer 2 (L2)",
+    "Base Ecosystem",
+    "Binance HODLer Airdrops",
+    "Binance Alpha Spotlight",
+    "Base Native"
+  ],
+  "platforms": {
+    "ethereum": "0x000000fa00b200406de700041cfc6b19bbfb4d13",
+    "binance-smart-chain": "0x00000000bca93b25a6694ca3d2109d545988b13b",
+    "base": "0x00000000a22c618fd6b4d7e9a335c4b96b189a38"
+  },
+  "links": {
+    "homepage": [
+      "https://www.towns.com/"
+    ],
+    "twitter_screen_name": "townsxyz"
+  }
+}

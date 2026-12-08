@@ -38,7 +38,11 @@ function sourceLinks(
 }
 
 /** Renders a grounded note; refuses a note that fails the grounding check. */
-export function renderNote(note: Note, format: NoteFormat, options: RenderOptions): string {
+export function renderNote(
+  note: Pick<Note, 'draft' | 'sections' | 'evidence'>,
+  format: NoteFormat,
+  options: RenderOptions,
+): string {
   assertGrounded(note);
   const dialect = DIALECTS[format];
   const byId = evidenceById(note.evidence);
@@ -66,19 +70,33 @@ export function renderNote(note: Note, format: NoteFormat, options: RenderOption
 
 /**
  * The headline with a link to the full note, for a channel whose limit the full text exceeds. The
- * headline keeps its figure links; the sections and the sources stay in the full note.
+ * headline keeps its figure links. `keep` names the sentences (by index) that stay, as they must in
+ * a post that stands alone: the coverage and the limits of a Who knew note. They show figures
+ * without a link each, and one link per source page. The rest stays in the full note.
  */
 export function renderBrief(
-  note: Note,
+  note: Pick<Note, 'draft' | 'sections' | 'evidence'>,
   format: NoteFormat,
-  options: { coingeckoUrl: string; noteUrl?: string | undefined },
+  options: { coingeckoUrl: string; noteUrl?: string | undefined; keep?: readonly number[] },
 ): string {
   assertGrounded(note);
   const dialect = DIALECTS[format];
   const byId = evidenceById(note.evidence);
+  const kept = (options.keep ?? []).flatMap((index) => note.draft.sentences[index] ?? []);
   const blocks = [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))];
+  if (kept.length > 0) {
+    blocks.push(
+      kept
+        .map(
+          (sentence) =>
+            fillPlaceholders(sentence.text, byId, dialect, false) +
+            sourceLinks(sentence.evidence, byId, dialect),
+        )
+        .join('\n'),
+    );
+  }
   if (options.noteUrl) blocks.push(dialect.link(FULL_NOTE_TEXT, options.noteUrl));
-  if (showsCoingecko({ ...note, draft: { ...note.draft, sentences: [] }, sections: [] })) {
+  if (showsCoingecko({ ...note, draft: { ...note.draft, sentences: kept }, sections: [] })) {
     blocks.push(dialect.link(ATTRIBUTION_TEXT, options.coingeckoUrl));
   }
   return blocks.join('\n\n');

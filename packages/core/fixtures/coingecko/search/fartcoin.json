@@ -1,0 +1,46 @@
+{
+  "coins": [
+    {
+      "id": "fartcoin",
+      "symbol": "FARTCOIN",
+      "name": "Fartcoin",
+      "market_cap_rank": 330
+    },
+    {
+      "id": "based-fartcoin",
+      "symbol": "FARTCOIN",
+      "name": "Based Fartcoin",
+      "market_cap_rank": 4735
+    },
+    {
+      "id": "fartcoin-killer",
+      "symbol": "BUTTPLUG",
+      "name": "fartcoin killer",
+      "market_cap_rank": 10583
+    },
+    {
+      "id": "fartcoincro",
+      "symbol": "PFFT",
+      "name": "FartcoinCRO",
+      "market_cap_rank": 10872
+    },
+    {
+      "id": "fartcoin-2",
+      "symbol": "FART",
+      "name": "FartCoin",
+      "market_cap_rank": 10958
+    },
+    {
+      "id": "small-fartcoin",
+      "symbol": "TOOTCOIN",
+      "name": "small fartcoin",
+      "market_cap_rank": 12742
+    },
+    {
+      "id": "unit-fartcoin",
+      "symbol": "UFART",
+      "name": "Unit Fartcoin",
+      "market_cap_rank": null
+    }
+  ]
+}

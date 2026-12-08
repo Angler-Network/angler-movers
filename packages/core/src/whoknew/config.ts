@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+/** Env variables of the "Who knew?" note: what is read after a news item, and when. */
+export const whoKnewEnvShape = {
+  // The analysis waits this long after the publication, so the price after it has candles.
+  WHOKNEW_ANALYSIS_DELAY_SEC: z.coerce.number().int().min(0).max(3_600).default(600),
+  // Candles after the publication are read up to this far from it.
+  WHOKNEW_AFTER_WINDOW_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
+  // Each analysis costs Coingecko calls; past this many in an hour, an event gets no note.
+  WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
+};
+
+const whoKnewEnvSchema = z.object(whoKnewEnvShape);
+
+/** The buffer must hold the window and the baseline before it, and what a note waits for. */
+export const spanHoldsBaselineAndDelay = (env: {
+  PRENEWS_BUFFER_SPAN_SEC: number;
+  PRENEWS_WINDOW_SEC: number;
+  WHOKNEW_ANALYSIS_DELAY_SEC: number;
+}) => env.PRENEWS_BUFFER_SPAN_SEC >= 2 * env.PRENEWS_WINDOW_SEC + env.WHOKNEW_ANALYSIS_DELAY_SEC;
+
+export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
+  return {
+    analysisDelaySec: env.WHOKNEW_ANALYSIS_DELAY_SEC,
+    afterWindowSec: env.WHOKNEW_AFTER_WINDOW_SEC,
+    ohlcvTimeframe: 'minute',
+    ohlcvAggregate: 1,
+    /** The most candles one OHLCV call returns. */
+    ohlcvMaxCandles: 1_000,
+    maxPerHour: env.WHOKNEW_MAX_PER_HOUR,
+    storeSubdir: 'whoknew',
+    pendingFile: 'whoknew-pending.json',
+  } as const;
+}

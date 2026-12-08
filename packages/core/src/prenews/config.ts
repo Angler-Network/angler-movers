@@ -17,10 +17,6 @@ export const prenewsEnvShape = {
 const prenewsEnvSchema = z.object(prenewsEnvShape);
 type PrenewsEnv = z.infer<typeof prenewsEnvSchema>;
 
-/** The buffer must hold the window and the baseline before it. */
-export const spanHoldsBaseline = (env: PrenewsEnv) =>
-  env.PRENEWS_BUFFER_SPAN_SEC >= 2 * env.PRENEWS_WINDOW_SEC;
-
 export function buildPrenewsConfig(env: PrenewsEnv) {
   return {
     windowSec: env.PRENEWS_WINDOW_SEC,

@@ -1,0 +1,71 @@
+import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import { writeFileAtomic } from '../atomic-file.ts';
+
+const EXTENSION = '.json';
+
+/** An id becomes a file name, so it may hold only characters that cannot leave the folder. */
+export const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+
+export interface JsonDir<T> {
+  save(item: T): Promise<void>;
+  /** Newest first. A file that is not a valid item is skipped and reported by name. */
+  list(): Promise<T[]>;
+  get(id: string): Promise<T | undefined>;
+}
+
+type Stored = { id: string; createdAt: string };
+
+/** Newest first; items of the same moment keep the order of their ids. */
+export function newestFirst<T extends Stored>(items: readonly T[]): T[] {
+  return [...items].sort(
+    (a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id),
+  );
+}
+
+/** One JSON file per item in `dir`, validated with `schema` on every read and write. */
+export function createJsonDir<T extends Stored>(
+  dir: string,
+  schema: z.ZodType<T>,
+  warn: (message: string) => void,
+): JsonDir<T> {
+  const fileOf = (id: string) => join(dir, `${id}${EXTENSION}`);
+
+  async function read(path: string): Promise<T | undefined> {
+    try {
+      const parsed = schema.safeParse(JSON.parse(await readFile(path, 'utf8')));
+      return parsed.success ? parsed.data : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  return {
+    async save(item) {
+      const parsed = schema.parse(item);
+      idSchema.parse(parsed.id);
+      await mkdir(dir, { recursive: true });
+      await writeFileAtomic(fileOf(parsed.id), `${JSON.stringify(parsed, null, 2)}\n`);
+    },
+
+    async list() {
+      let names: string[];
+      try {
+        names = (await readdir(dir)).filter((name) => name.endsWith(EXTENSION)).sort();
+      } catch {
+        return [];
+      }
+      const items = await Promise.all(names.map((name) => read(join(dir, name))));
+      names.forEach((name, i) => {
+        if (!items[i]) warn(`store: skipped ${name}: not valid`);
+      });
+      return newestFirst(items.filter((item) => item !== undefined));
+    },
+
+    async get(id) {
+      if (!idSchema.safeParse(id).success) return undefined;
+      return read(fileOf(id));
+    },
+  };
+}

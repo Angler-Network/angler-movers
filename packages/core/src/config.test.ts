@@ -79,10 +79,34 @@ describe('loadConfig', () => {
 });
 
 describe('trade buffer settings', () => {
-  it('has a buffer that holds the window and the baseline', () => {
-    expect(() =>
-      loadConfig({ PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' }),
-    ).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
+  it.each([
+    [
+      'the window and the baseline',
+      { PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' },
+      true,
+    ],
+    [
+      'the window, the baseline and the wait before a note',
+      {
+        PRENEWS_WINDOW_SEC: '900',
+        PRENEWS_BUFFER_SPAN_SEC: '2399',
+        WHOKNEW_ANALYSIS_DELAY_SEC: '600',
+      },
+      true,
+    ],
+    [
+      'exactly all three',
+      {
+        PRENEWS_WINDOW_SEC: '900',
+        PRENEWS_BUFFER_SPAN_SEC: '2400',
+        WHOKNEW_ANALYSIS_DELAY_SEC: '600',
+      },
+      false,
+    ],
+  ])('has a buffer that holds %s', (_name, env, throws) => {
+    const load = () => loadConfig(env);
+    if (throws) expect(load).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
+    else expect(load).not.toThrow();
   });
 
   it('keeps decided news ids longer than the poll window, and the reconnect range ordered', () => {
