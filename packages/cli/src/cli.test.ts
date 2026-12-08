@@ -37,6 +37,12 @@ describe('parseCommand', () => {
       window: '6h',
     });
     expect(parseCommand(['explain', 'ABC'])).toEqual({ name: 'explain', query: 'ABC' });
+    expect(parseCommand(['explain', 'ABC', '--force', '--window', '1h'])).toEqual({
+      name: 'explain',
+      query: 'ABC',
+      window: '1h',
+      force: true,
+    });
   });
 });
 
@@ -109,8 +115,13 @@ describe('movers in demo mode', () => {
     expect(first.out).toMatch(/Stored as note [0-9a-f-]{36}/);
     const second = await movers('explain', recorded.mint);
     expect(second.out).toMatch(
-      /Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, .* not written again/,
+      /Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, .* not written again\. Run it again with --force/,
     );
+    const forced = await movers('explain', recorded.mint, '--force');
+    expect(forced.out).toMatch(/Stored as note [0-9a-f-]{36}/);
+    expect(forced.out).not.toContain('not written again');
+    const ids = (await movers('notes')).out.match(/^[0-9a-f-]{36}/gm) ?? [];
+    expect(new Set(ids).size).toBe(2);
   });
 
   it('replays the recorded news as events and says why a tag was skipped', async () => {
