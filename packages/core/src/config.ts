@@ -142,8 +142,11 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       priceChangeWindows: '1h,24h',
       marketsCategory: env.COINGECKO_MARKETS_CATEGORY,
       stablecoinCategory: 'stablecoins',
-      /** The name a coin page lists for that category. */
-      stablecoinCategoryName: 'Stablecoins',
+      /**
+       * A coin page lists every category of the coin, and CoinGecko has about thirty that end in this
+       * word ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin"). A coin of any of them is a stablecoin.
+       */
+      stablecoinCategorySuffix: 'stablecoin',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       topHolders: env.COINGECKO_TOP_HOLDERS,
       priceBatch: env.COINGECKO_PRICE_BATCH,
