@@ -6,9 +6,15 @@ These instructions apply to every coding agent and contributor. Read them before
 
 Angler Movers is an AI agent that explains why a Solana token moved.
 
-Headline feature, "Who knew?": when a news item about a Solana token arrives, the agent measures the trading flow in the token's top pools in the minutes before the article was published, from Coingecko onchain trades: buy and sell volume, the number of wallets, the largest buyers, compared with the same pool's normal flow. The note says when the news came out, what was bought before it and by which wallets (each address linked to an explorer), and what the price did after. Over time the store keeps a list of wallets that bought before news more than once. Wording rule: these are "buyers before publication". A note never accuses anyone of insider trading. It states what the data shows, the time window the data covers, and its limits.
+Headline feature, "Who knew?" (in development, see docs/roadmap.md Phase 3b):
 
-The rest of the product stays. It watches market moves with Coingecko data (top gainers and losers, trending pools, sharp price changes on tokens the user follows). For each move it gathers the price action, the liquidity and the news about the token, and writes a short note. Every number and every claim in the note links to the data or the article behind it. It posts the note to Telegram or Discord and exposes its tools as an MCP server.
+- When a news item about a Solana token arrives, the agent reads the recent trades in the token's top pools from Coingecko. It measures the flow before the article was published: buy and sell volume, the number of wallets and the largest buyers. It compares them with the same pool's earlier flow.
+- The trades route returns only recent trades. The agent keeps a rolling buffer of trades for the pools in scope (followed and trending tokens), so that it can reach back before publication. For other tokens it uses what the route returns on arrival.
+- The note says when the news came out, what was bought before it and by which wallets (each address linked to an explorer), and what the price did after.
+- The store keeps a list of "repeat early buyers": wallets that were among the largest buyers before more than one news item.
+- Wording rule: these are "buyers before publication" and "repeat early buyers". A note or a view never accuses anyone of insider trading. Each one states what the data shows, the time window the data covers, and its limits.
+
+It also watches market moves with Coingecko data (top gainers and losers, trending pools, sharp price changes on tokens the user follows). For each move it gathers the price action, the liquidity and the news about the token, and writes a short note. Every number and every claim in the note links to the data or the article behind it. It posts the note to Telegram or Discord and exposes its tools as an MCP server.
 
 Data:
 

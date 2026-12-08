@@ -29,7 +29,7 @@ Added by lead decision on 8 December, on top of everything above. Nothing built 
 - Trade buffer: the trades route returns at most 300 recent trades (about one minute on a busy pool). Keep a short rolling buffer of trades for the pools in scope (followed and trending tokens), within the call budget, and add a filtered call for large trades (`trade_volume_in_usd_greater_than`) that reaches further back.
 - Pre-news flow: for the window before `published_at`, buy and sell volume, wallet count and largest buyers, against the same pool's earlier flow; the covered window is part of the result.
 - Note section and its own view (web, CLI, MCP), every figure sourced, every wallet linked to an explorer, the "buyers before publication" wording.
-- Repeat buyers: wallets that bought before news more than once, kept in the store.
+- Repeat early buyers: wallets that were among the largest buyers before more than one news item, kept in the store. Every view of the list states the windows its data covers.
 - Demo mode: one recorded news event with its trades, recorded by the fixture recorder.
 
 ## Phase 4: ship (13 to 15 December)

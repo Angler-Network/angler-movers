@@ -2,7 +2,7 @@
 
 An AI agent that tells you why a Solana token moved, and shows its sources.
 
-**Who knew?** When news about a Solana token comes out, Angler Movers looks at the trades in the token's top pools in the minutes before the article was published. It shows the buy and sell volume, how many wallets traded and the largest buyers, next to the pool's normal flow. Then it shows what the price did after the news. Every figure links to its source, and every wallet links to an explorer. These are buyers before publication. The agent does not say anyone traded on inside information. It shows what the data shows, and the time window the data covers.
+**Who knew?** (in development, see [the roadmap](docs/roadmap.md)) When news about a Solana token comes out, Angler Movers will look at the recent trades in the token's top pools before the article was published. It will show the buy and sell volume, how many wallets traded and the largest buyers, next to the pool's earlier flow. Then it will show what the price did after the news. Every figure will link to its source, and every wallet to an explorer. These are buyers before publication. The agent does not say that anyone traded on inside information. Each note states the time window that its trade data covers.
 
 When a token moves sharply, Angler Movers collects the price action, the liquidity, the onchain facts and the news about it. Then it writes a short note. Every number in the note links to the data behind it. Every claim links to the article behind it. The agent posts the note to Telegram or Discord. It also gives its tools to any MCP client.
 
