@@ -152,6 +152,7 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): K
       range(coverage.from, coverage.to),
       'period',
     ),
+    ...item('dataStart', 'First moment the trade data covers', iso(coverage.from), 'time'),
     ...item('firstTrade', 'First trade used', time(coverage.firstTradeAt), 'time'),
     ...item('lastTrade', 'Last trade used', time(coverage.lastTradeAt), 'time'),
     ...item('windowCovered', 'Data covers the whole window', yesNo(coverage.windowCovered), 'text'),
