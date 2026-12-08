@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { detectMoves } from '../detect/index.ts';
 import { fixturesRoot } from '../fixtures.ts';
+import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
 import {
   coingeckoSource,
@@ -74,6 +75,24 @@ describe('resolveMove by symbol', () => {
       { id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A },
     ]);
     await expect(resolveMove(config, source, 'DUP')).rejects.toThrow(UnknownTokenError);
+  });
+});
+
+describe('resolveMove by mint', () => {
+  it('says an address is not a token when CoinGecko has no token page for it', async () => {
+    const transport: Transport = async (request) => {
+      if (request.path.startsWith('/coins/markets')) return request.schema.parse([]);
+      throw new HttpError(404, request.path, 'coingecko');
+    };
+    const error = await resolveMove(
+      config,
+      createCoingeckoSource(config, transport),
+      '11111111111111111111111111111111',
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UnknownTokenError);
+    expect((error as Error).message).toBe(
+      '11111111111111111111111111111111 is not a Solana token that CoinGecko lists. Check the address.',
+    );
   });
 });
 

@@ -20,9 +20,12 @@ export class HttpError extends Error {
 export class UnreachableError extends Error {
   override name = 'UnreachableError';
   readonly service: Service;
-  constructor(service: Service) {
+  /** The call ran into its time limit, as against a host that is down. */
+  readonly timedOut: boolean;
+  constructor(service: Service, timedOut = false) {
     super(`${service} could not be reached`);
     this.service = service;
+    this.timedOut = timedOut;
   }
 }
 
@@ -51,12 +54,18 @@ export async function fetchJson<T extends z.ZodType>(
 ): Promise<z.infer<T>> {
   const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-  const response = await fetch(url, { ...init, signal }).catch((error: unknown) => {
+  const unreachable = (error: unknown): never => {
     if (init.signal?.aborted) throw error;
-    throw new UnreachableError(service);
-  });
+    throw new UnreachableError(service, timeout.aborted);
+  };
+  const response = await fetch(url, { ...init, signal }).catch(unreachable);
   if (!response.ok) throw new HttpError(response.status, endpoint, service);
-  const parsed = schema.safeParse(await response.json());
+  // The time limit also covers the body: a node that sends its headers and then stalls ends here.
+  const body: unknown = await response.json().catch((error: unknown) => {
+    if (signal.aborted) return unreachable(error);
+    throw new SchemaError(`Unexpected response from ${endpoint}: the answer is not JSON`);
+  });
+  const parsed = schema.safeParse(body);
   if (!parsed.success) throw schemaError(endpoint, parsed.error);
   return parsed.data;
 }
