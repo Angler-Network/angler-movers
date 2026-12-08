@@ -37,13 +37,13 @@ export function eventLine(event: NewsEvent): string {
     .join('  ');
 }
 
-export function whoKnewLine(note: WhoKnewNote): string {
+function whoKnewLine(note: WhoKnewNote): string {
   return [note.id, note.createdAt, note.token.symbol, `news ${note.news.id}`, note.news.title]
     .map(plain)
     .join('  ');
 }
 
-export function earlyLine(note: EarlyActiveNote): string {
+function earlyLine(note: EarlyActiveNote): string {
   return [note.id, note.createdAt, note.token.symbol, 'early buyers are active']
     .map(plain)
     .join('  ');

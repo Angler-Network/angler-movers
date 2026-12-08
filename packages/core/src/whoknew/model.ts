@@ -5,7 +5,7 @@ import { evidenceSchema, noteDraftSchema } from '../model.ts';
 const evidenceId = z.string().regex(/^e\d+$/);
 
 /** The figures of one pool, as ids of evidence items: what a view shows in tables above the sentences. */
-export const poolSummarySchema = z.object({
+const poolSummarySchema = z.object({
   pool: evidenceId,
   series: z.enum(['all', 'large']),
   /** No trade in the window: a view shows one line. */

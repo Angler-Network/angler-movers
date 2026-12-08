@@ -55,7 +55,7 @@ type Deps = {
 };
 
 /** Candles from before the note to the end of the graded hour, with a margin for the age limit. */
-export function candleLimit({
+function candleLimit({
   delaySec,
   maxCandleAgeSec,
   candleSec,

@@ -1,6 +1,6 @@
 import type { NoteDraft } from '../model.ts';
 
-export type Sentence = NoteDraft['sentences'][number];
+type Sentence = NoteDraft['sentences'][number];
 export type Ids = ReadonlyMap<string, string>;
 
 /** A sentence, and whether a short post keeps it: the coverage and the limits are never dropped. */
