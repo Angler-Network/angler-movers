@@ -10,7 +10,7 @@ import type { RepeatEvent, RepeatReport } from './repeat.ts';
 
 /** What every view of the list says before it lists anything. */
 export const REPEAT_INTRO =
-  'Wallets that were among the largest buyers before the publication of more than one news item. This is what the trade data holds: it does not show who owns a wallet or why it bought.';
+  'Wallets that were among the largest buyers before the publication of more than one news item. A wallet that sold as much as it bought, or more, in a window is not a buyer in it. This is what the trade data holds: it does not show who owns a wallet or why it bought.';
 
 export const REPEAT_LIMITS =
   'A wallet is the one that received the token in its largest transaction where the note read it; else it is the signer of the transaction, which the list marks. Only pools that the agent buffered or took a snapshot of are read, and the trades route returns only recent trades, so a window may be only partly covered. Each event says whether its window is covered.';
@@ -41,6 +41,12 @@ export const newsItems = (count: number) => `${count} news items`;
 /** The words after the amount of an event, so no view shows a lower bound as an exact figure. */
 export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly' | 'signerOnly'>) =>
   `${event.largeTradesOnly ? ` (${LARGE_TRADES_ONLY})` : ''}${event.signerOnly ? ` (${SIGNER_ONLY})` : ''}`;
+
+/** What the same wallet sold in the window of an event, so a buyer is never shown without its sells. */
+export const soldText = (event: Pick<RepeatEvent, 'soldUsd' | 'soldCount'>) =>
+  event.soldUsd === undefined || event.soldCount === undefined
+    ? 'the note holds no figure for what it sold in the window'
+    : `the same wallet sold ${formatUsd(event.soldUsd)} in ${event.soldCount} sell ${plural(event.soldCount, 'trade')} in the window`;
 
 export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmitted'>) =>
   report.windowsOmitted > 0
@@ -74,7 +80,7 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     for (const event of buyer.events) {
       const [source] = event.usdSources;
       lines.push(
-        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); window ${formatPeriod(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
+        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); ${soldText(event)}; window ${formatPeriod(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
       );
     }
   }

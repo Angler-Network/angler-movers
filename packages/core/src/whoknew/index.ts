@@ -24,6 +24,7 @@ export {
   REPEAT_LIMITS,
   REPEAT_TOTAL,
   repeatMarkdown,
+  soldText,
   WHOKNEW_EMPTY,
   WHOLE_WINDOW,
   windowsNote,

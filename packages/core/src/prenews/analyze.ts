@@ -10,6 +10,9 @@ export interface Buyer {
   txHash: string;
   /** The USD of that buy. */
   txUsd: number;
+  /** What the same wallet sold in the same window: USD and number of sells. */
+  soldUsd: number;
+  soldCount: number;
 }
 
 export interface FlowFigures {
@@ -19,7 +22,10 @@ export interface FlowFigures {
   sellCount: number;
   /** Wallets that bought or sold. Trades with no wallet are not counted. */
   wallets: number;
+  /** Wallets that bought more than they sold in the window. */
   largestBuyers: Buyer[];
+  /** Wallets that bought and sold: the sells are as much as the buys or more. Never counted as buyers. */
+  boughtAndSold: Buyer[];
 }
 
 export interface Coverage {
@@ -58,12 +64,17 @@ function figures(trades: readonly Trade[], topBuyers: number, minBuyUsd: number)
   let buyCount = 0;
   let sellCount = 0;
   const wallets = new Set<string>();
-  const buyers = new Map<string, Buyer & { largest: number }>();
+  const buyers = new Map<string, Omit<Buyer, 'soldUsd' | 'soldCount'> & { largest: number }>();
+  const sold = new Map<string, { usd: number; count: number }>();
   for (const trade of trades) {
     if (trade.wallet) wallets.add(trade.wallet);
     if (trade.kind === 'sell') {
       sellUsd += trade.usd;
       sellCount++;
+      if (trade.wallet) {
+        const total = sold.get(trade.wallet) ?? { usd: 0, count: 0 };
+        sold.set(trade.wallet, { usd: total.usd + trade.usd, count: total.count + 1 });
+      }
       continue;
     }
     buyUsd += trade.usd;
@@ -84,12 +95,28 @@ function figures(trades: readonly Trade[], topBuyers: number, minBuyUsd: number)
     }
     buyers.set(trade.wallet, buyer);
   }
-  const largestBuyers = [...buyers.values()]
+  const listed = [...buyers.values()]
     .filter((buyer) => buyer.usd >= minBuyUsd)
     .sort((a, b) => b.usd - a.usd || a.wallet.localeCompare(b.wallet))
-    .slice(0, topBuyers)
-    .map(({ wallet, usd, txHash, txUsd }) => ({ wallet, usd, txHash, txUsd }));
-  return { buyUsd, sellUsd, buyCount, sellCount, wallets: wallets.size, largestBuyers };
+    .map(({ wallet, usd, txHash, txUsd }) => ({
+      wallet,
+      usd,
+      txHash,
+      txUsd,
+      soldUsd: sold.get(wallet)?.usd ?? 0,
+      soldCount: sold.get(wallet)?.count ?? 0,
+    }));
+  const largestBuyers = listed.filter((buyer) => buyer.usd > buyer.soldUsd).slice(0, topBuyers);
+  const boughtAndSold = listed.filter((buyer) => buyer.usd <= buyer.soldUsd).slice(0, topBuyers);
+  return {
+    buyUsd,
+    sellUsd,
+    buyCount,
+    sellCount,
+    wallets: wallets.size,
+    largestBuyers,
+    boughtAndSold,
+  };
 }
 
 /**

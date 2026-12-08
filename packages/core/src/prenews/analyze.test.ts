@@ -71,9 +71,41 @@ describe('analyzeFlow', () => {
       wallets: 4,
     });
     expect(result.window.largestBuyers).toEqual([
-      { wallet: 'A', usd: 110, txHash: 'a-big', txUsd: 80 },
-      { wallet: 'B', usd: 60, txHash: 'b', txUsd: 60 },
+      { wallet: 'A', usd: 110, txHash: 'a-big', txUsd: 80, soldUsd: 40, soldCount: 1 },
+      { wallet: 'B', usd: 60, txHash: 'b', txUsd: 60, soldUsd: 0, soldCount: 0 },
     ]);
+  });
+
+  // #171: a wallet that sold as much as it bought is no buyer, and keeps both figures.
+  it('lists a wallet that sold as much as it bought, or more, apart from the buyers', () => {
+    const result = run(
+      [
+        trade(100, { wallet: 'Bot', usd: 60, txHash: 'bot-1' }),
+        trade(95, { wallet: 'Bot', usd: 40, txHash: 'bot-2' }),
+        trade(90, { wallet: 'Bot', kind: 'sell', usd: 70 }),
+        trade(85, { wallet: 'Bot', kind: 'sell', usd: 45 }),
+        trade(80, { wallet: 'Even', usd: 50 }),
+        trade(75, { wallet: 'Even', kind: 'sell', usd: 50 }),
+        trade(70, { wallet: 'Net', usd: 90 }),
+        trade(65, { wallet: 'Net', kind: 'sell', usd: 20 }),
+      ],
+      3 * WINDOW_SEC,
+    );
+    expect(result.window.largestBuyers.map(({ wallet, soldUsd }) => [wallet, soldUsd])).toEqual([
+      ['Net', 20],
+    ]);
+    expect(
+      result.window.boughtAndSold.map(({ wallet, usd, soldUsd, soldCount }) => [
+        wallet,
+        usd,
+        soldUsd,
+        soldCount,
+      ]),
+    ).toEqual([
+      ['Bot', 100, 115, 2],
+      ['Even', 50, 50, 1],
+    ]);
+    expect(result.window).toMatchObject({ buyUsd: 240, sellUsd: 185 });
   });
 
   it('lists no wallet below the minimum as a buyer, and still counts its trades in the volume', () => {
