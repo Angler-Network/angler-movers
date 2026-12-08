@@ -43,7 +43,8 @@ const envSchema = z.object({
 
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
-  DISCORD_WEBHOOK_URL: optionalSecret,
+  TELEGRAM_API_BASE_URL: z.url({ protocol: /^https?$/ }).default('https://api.telegram.org'),
+  DISCORD_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
 
   HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
@@ -105,7 +106,11 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       maxTokens: env.LLM_MAX_TOKENS,
     },
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
-    telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+    telegram: {
+      botToken: env.TELEGRAM_BOT_TOKEN,
+      chatId: env.TELEGRAM_CHAT_ID,
+      apiBaseUrl: env.TELEGRAM_API_BASE_URL,
+    },
     discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
     detector: {
       thresholdPct: env.MOVE_THRESHOLD_PCT,
