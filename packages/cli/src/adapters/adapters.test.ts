@@ -92,7 +92,7 @@ describe('telegram channel', () => {
     expect(seen[0]?.body).toMatchObject({ chat_id: '-1001', parse_mode: 'HTML' });
     const text = String(seen[0]?.body.text);
     expect(text).toContain(`<a href="${PAGE}">+23.4%</a>`);
-    expect(text).toContain('<a href="https://www.coingecko.com/">');
+    expect(text).toContain('<a href="https://www.coingecko.com/en/api/">');
   });
 
   it('returns an error without the token when Telegram answers 4xx', async () => {
@@ -169,7 +169,7 @@ describe('discord channel', () => {
     expect(seen[0]?.body.allowed_mentions).toEqual({ parse: [] });
     const content = String(seen[0]?.body.content);
     expect(content).toContain(`[+23.4%](<${PAGE}>)`);
-    expect(content).toContain('](<https://www.coingecko.com/>)');
+    expect(content).toContain('](<https://www.coingecko.com/en/api/>)');
   });
 
   it('returns an error without the webhook URL when Discord answers 4xx', async () => {

@@ -70,7 +70,7 @@ Claude Desktop: add this to `claude_desktop_config.json` (Settings, Developer, E
 
 ## How Coingecko API is used
 
-Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in `packages/core/src/sources/coingecko`.
+Powered by [CoinGecko API](https://www.coingecko.com/en/api/). The client is in `packages/core/src/sources/coingecko`.
 
 | Route | Use |
 | --- | --- |

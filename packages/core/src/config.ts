@@ -74,7 +74,8 @@ const envSchema = z.object({
   LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
   LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
 
-  COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com'),
+  COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
+  COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com/en/api/'),
 
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
@@ -111,7 +112,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       baseUrl:
         env.COINGECKO_API_TIER === 'pro' ? env.COINGECKO_PRO_BASE_URL : env.COINGECKO_DEMO_BASE_URL,
       keyHeader: env.COINGECKO_API_TIER === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',
-      siteUrl: env.COINGECKO_ATTRIBUTION_URL,
+      siteUrl: env.COINGECKO_SITE_URL,
       terminalUrl: env.GECKOTERMINAL_SITE_URL,
       network: 'solana',
       vsCurrency: 'usd',
