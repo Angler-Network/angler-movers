@@ -365,14 +365,14 @@ describe('Who knew note', () => {
       empty,
       { trades: [] },
       ['The data holds no trade of the pool'],
-      ['do not cover', 'Before publication the data holds', 'baseline'],
+      ['do not cover', 'the data holds', 'baseline'],
     ],
     [
       'a busy pool: a full page of recent trades holds none of the window, in one line',
       empty,
       { trades: recent, large: recent },
       ['The data holds no trade of the pool', 'These trades do not cover the whole window.'],
-      ['The trade data covers the whole window', 'Before publication the data holds'],
+      ['The trade data covers the whole window', 'the data holds'],
     ],
   ];
   it.each(coverage)('states what the data covers: %s', async (_name, buffer, data, yes, no) => {
@@ -428,7 +428,7 @@ describe('Who knew note', () => {
       },
     };
     const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('large buy trade');
+    expect(text(n)).toContain('among trades above $1K only, the data holds 1 buy trade');
     expect(n?.evidence.some((i) => i.value === 'WhaleWallet')).toBe(true);
   });
 
@@ -444,11 +444,48 @@ describe('Who knew note', () => {
       },
     };
     const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('large buy trade');
-    expect(text(n)).toContain('These trades do not cover the whole window');
+    expect(text(n)).toContain('among trades above $1K only, the data holds 1 buy trade');
+    expect(text(n)).toContain('These trades above $1K do not cover the whole window');
     expect(n?.evidence.some((i) => i.value === 'WhaleWallet')).toBe(true);
     const bought = n?.evidence.find((i) => i.label.startsWith('Buy volume before publication'));
     expect(bought?.value).toBe(5000);
+  });
+
+  it('never lets a covered series with no trade in the window hide the trades of the other series', async () => {
+    const some = Array.from({ length: 47 }, (_, i) => trade(20 + i * 10, { usd: 5 + (i % 7) }));
+    const buffer: BufferState = {
+      pools: {
+        [POOL]: {
+          mint: MINT,
+          // All trades reach only part of the window; the large series covers it and holds nothing.
+          all: series(some, 500, 0),
+          large: series([], 2 * WINDOW + 60, -60),
+        },
+      },
+    };
+    const n = await note(liveConfig, buffer);
+    expect(text(n)).toContain('among all trades, the data holds');
+    expect(text(n)).toContain('These trades do not cover the whole window');
+    expect(text(n)).not.toContain('The data holds no trade');
+    expect(n?.summary?.[0]).toMatchObject({ series: 'all', empty: false });
+    expect(n?.summary?.[0]?.minTrade).toBeUndefined();
+  });
+
+  it('says that only trades above the threshold are missing when the large series is empty', async () => {
+    const buffer: BufferState = {
+      pools: { [POOL]: { mint: MINT, large: series([], 2 * WINDOW + 60, -60) } },
+    };
+    const n = await note(liveConfig, buffer);
+    expect(text(n)).toContain('The data holds no trade above $1K of the pool');
+    expect(text(n)).toContain('It does not cover smaller trades.');
+    expect(text(n)).not.toContain('The data holds no trade of the pool');
+    const [pool] = n?.summary ?? [];
+    const min = n?.evidence.find((i) => i.id === pool?.minTrade);
+    expect(pool).toMatchObject({ series: 'large', empty: true });
+    expect(min?.value).toBe(liveConfig.prenews.largeTradeUsd);
+    expect(checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? [])).toEqual({
+      ok: true,
+    });
   });
 
   it('uses the singular for a count of one', async () => {
@@ -461,7 +498,7 @@ describe('Who knew note', () => {
       },
     };
     const out = text(await note(liveConfig, one));
-    expect(out).toContain('holds 1 buy trade worth');
+    expect(out).toContain('among all trades, the data holds 1 buy trade worth');
     expect(out).toContain('0 sell trades');
     expect(out).toContain('made by 1 wallet.');
     expect(out).toContain('made by 0 wallets.');
