@@ -20,7 +20,10 @@ export default async function WhoKnewList() {
       <h1 className="text-xl font-semibold">Who knew?</h1>
       <p className="mb-4 mt-1 text-[14px] text-app-muted">
         What traded in a token's top pools before a news item about it was published. Each note
-        states the time window its trade data covers and what that data cannot show.
+        states the time window its trade data covers and what that data cannot show.{' '}
+        <Link href="/who-knew/buyers" className="underline">
+          Repeat early buyers
+        </Link>
       </p>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet. Run: movers whoknew watch</p>

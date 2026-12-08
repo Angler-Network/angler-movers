@@ -42,6 +42,18 @@ const visits: Visit[] = [
     shows: ['Who knew?', whoKnew.symbol, 'Published', 'Partial data'],
   },
   {
+    name: 'repeat early buyers (the recorded set has no repeat wallet)',
+    path: '/who-knew/buyers',
+    status: 200,
+    shows: [
+      'Repeat early buyers',
+      'does not show who owns a wallet or why it bought',
+      'No wallet is among the largest buyers before the publication of two news items',
+      'Notes read',
+      'Demo data',
+    ],
+  },
+  {
     name: `Who knew note of ${whoKnew.symbol} (partial coverage)`,
     path: `/who-knew/${whoKnew.id}`,
     status: 200,

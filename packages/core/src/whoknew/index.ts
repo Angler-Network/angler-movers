@@ -5,6 +5,29 @@ export {
   whoKnewNoteId,
   whoKnewNoteSchema,
 } from './model.ts';
+export {
+  type RepeatBuyer,
+  type RepeatEvent,
+  type RepeatReport,
+  repeatBuyerSchema,
+  repeatEarlyBuyers,
+  repeatReportSchema,
+  type WindowRead,
+} from './repeat.ts';
+export {
+  amountQualifier,
+  LARGE_TRADES_ONLY,
+  newsItems,
+  PARTIAL_WINDOW,
+  REPEAT_EMPTY,
+  REPEAT_INTRO,
+  REPEAT_LIMITS,
+  REPEAT_TOTAL,
+  repeatMarkdown,
+  WHOLE_WINDOW,
+  windowsNote,
+  windowText,
+} from './repeat-text.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { Watcher } from './watcher.ts';

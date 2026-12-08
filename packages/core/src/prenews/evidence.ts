@@ -116,6 +116,10 @@ function buyerItems(
         entry('trades', `${rank}: amount bought`, buyer.usd, 'usd', source),
       ),
       ...keyed(
+        `buyer.${index}.txUsd`,
+        entry('trades', `${rank}: amount of its largest buy`, buyer.txUsd, 'usd', source),
+      ),
+      ...keyed(
         `buyer.${index}.tx`,
         entry(
           'trades',

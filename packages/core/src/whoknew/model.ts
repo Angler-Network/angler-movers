@@ -17,7 +17,15 @@ export const poolSummarySchema = z.object({
   sellUsd: evidenceId.optional(),
   sellCount: evidenceId.optional(),
   wallets: evidenceId.optional(),
-  buyers: z.array(z.object({ wallet: evidenceId, usd: evidenceId, tx: evidenceId })),
+  buyers: z.array(
+    z.object({
+      wallet: evidenceId,
+      usd: evidenceId,
+      tx: evidenceId,
+      /** The USD of that transaction. Absent in notes stored before it was kept. */
+      txUsd: evidenceId.optional(),
+    }),
+  ),
   after: z
     .object({
       range: evidenceId.optional(),

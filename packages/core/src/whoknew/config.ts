@@ -8,6 +8,8 @@ export const whoKnewEnvShape = {
   WHOKNEW_AFTER_WINDOW_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
   // Each analysis costs Coingecko calls; past this many in an hour, an event gets no note.
   WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
+  // The repeat early buyers views list the windows of this many notes, newest first.
+  WHOKNEW_REPEAT_MAX_WINDOWS: z.coerce.number().int().min(1).max(500).default(20),
 };
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
@@ -28,6 +30,7 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     /** The most candles one OHLCV call returns. */
     ohlcvMaxCandles: 1_000,
     maxPerHour: env.WHOKNEW_MAX_PER_HOUR,
+    repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     storeSubdir: 'whoknew',
     pendingFile: 'whoknew-pending.json',
   } as const;

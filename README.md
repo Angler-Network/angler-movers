@@ -42,6 +42,8 @@ The list of Who knew notes.
 
 ![The list of Who knew notes in the web view](docs/screenshots/whoknew-list.png)
 
+![Repeat early buyers in the web view (demo data: the recorded set has no repeat wallet)](docs/screenshots/whoknew-buyers.png)
+
 ## Quick start (demo mode)
 
 Demo mode runs on recorded data in this repository. It needs no key, no account and no `.env` file. It prints `.env not found. Continuing without it.` on every command. This is normal.
@@ -117,6 +119,7 @@ npm test
 npm run movers -- explain <symbol|mint>          # one note for one token
 npm run movers -- watch [--once]                 # detect moves, write and post notes
 npm run movers -- whoknew <news-id|symbol|mint>  # what traded before a news item, from its Who knew note
+npm run movers -- whoknew buyers                 # wallets among the largest buyers before more than one news item
 npm run movers -- whoknew watch                  # as news arrives, write a Who knew note for each Solana token it names
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- notes                          # the stored notes, newest first
@@ -134,6 +137,8 @@ npm run movers -- mcp                            # serve the tools over stdio
 `post` sends a stored note to one channel. The channel must be set up in `.env`.
 
 `whoknew <news-id|symbol|mint>` prints the Who knew notes of a news id (digits) or of a token. In demo mode it answers for the one recorded news event (see `manifest.json`, key `whoknew`), from the recorded trades. In live mode it prints a stored note; for a news id without a note it reads the item from Angler, analyses the token's pools now and stores the note. A note made later reaches less far back, and says so.
+
+`whoknew buyers` lists the repeat early buyers: the wallets that were among the largest buyers before the publication of more than one news item. The list is computed from the stored Who knew notes that pass the grounding check, each time (in demo mode, the recorded note), so it keeps no state of its own. A wallet is ranked by the number of distinct news items, not of events. Each event shows the USD bought (the sum of the figures of the pools of the token that list the wallet, linked to their source; "large trades only" and a lower bound when a pool is described by its large trades), its largest single transaction with its USD (linked to the explorer), the window and whether the trade data holds the whole window. The view lists the windows of the newest `WHOKNEW_REPEAT_MAX_WINDOWS` notes and says how many more were read. It says what it does not show: who owns a wallet or why it bought. The recorded demo set holds one event, so the demo list says that no wallet repeats.
 
 `whoknew watch` runs the news arrival and, in live mode, the trade poller for the pools in scope (followed tokens, then trending pools; see `PRENEWS_*`). For each news event it reads the token's pools at once, waits `WHOKNEW_ANALYSIS_DELAY_SEC` after the publication so that the price after it has candles, then stores the note, prints one line and posts the note to each channel that is set up. Demo mode replays the recorded news and writes the note of the recorded event.
 
@@ -176,6 +181,7 @@ Each posted note has the same links as the terminal note. Each note that shows C
 | `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
 | `get_note` | `id` | One stored note. |
+| `repeat_early_buyers` | none | The wallets that were among the largest buyers before the publication of more than one news item, from the stored Who knew notes, with the windows read. |
 | `who_knew` | `query`: a news id (digits), or a token symbol or mint | The Who knew notes of that news or token: buyers before publication, each wallet and transaction linked to an explorer, the price after, and the window the trade data covers. |
 
 A failure returns one line and an error flag. It never returns a stack or a key.
@@ -208,7 +214,7 @@ Then ask the client, for example: "Why did this token move?" Use a symbol from t
 
 ### Web view
 
-`apps/web` is a Next.js app. It lists the notes. It shows each note with every figure and every source as a link. The page `/who-knew` lists the Who knew notes, and `/who-knew/<id>` shows one: the article, what the trades before it show, and the data behind it. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
+`apps/web` is a Next.js app. It lists the notes. It shows each note with every figure and every source as a link. The page `/who-knew/buyers` lists the repeat early buyers. The page `/who-knew` lists the Who knew notes, and `/who-knew/<id>` shows one: the article, what the trades before it show, and the data behind it. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
 
 `apps/web` is a Next.js app. It lists the notes, and the page `/grades` shows the track record. It shows each note with every figure and every source as a link. It reads the notes on the server, through `@angler-movers/core`. In demo mode, while the store is empty, it shows the notes built from the recorded data.
 

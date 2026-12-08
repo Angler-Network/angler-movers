@@ -67,8 +67,8 @@ describe('analyzeFlow', () => {
       wallets: 4,
     });
     expect(result.window.largestBuyers).toEqual([
-      { wallet: 'A', usd: 110, txHash: 'a-big' },
-      { wallet: 'B', usd: 60, txHash: 'b' },
+      { wallet: 'A', usd: 110, txHash: 'a-big', txUsd: 80 },
+      { wallet: 'B', usd: 60, txHash: 'b', txUsd: 60 },
     ]);
   });
 
