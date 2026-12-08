@@ -22,6 +22,17 @@ describe('loadConfig', () => {
     ).toThrow(/DEMO_MODE=false needs: COINGECKO_API_KEY/);
   });
 
+  it('needs no LLM_BASE_URL in live mode: the provider SDK has its own default', () => {
+    expect(() =>
+      loadConfig({
+        DEMO_MODE: 'false',
+        COINGECKO_API_KEY: 'k',
+        LLM_API_KEY: 'k',
+        LLM_MODEL: 'm',
+      }),
+    ).not.toThrow();
+  });
+
   it('names an invalid variable without echoing its value', () => {
     const secret = 'not-a-url-secret-value';
     try {

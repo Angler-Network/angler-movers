@@ -32,6 +32,15 @@ Reused from our existing Angler apps:
 
 To be written: requirements, `.env.example`, running the agent, demo mode.
 
+## Language model
+
+The note writer works with two providers. Set `LLM_PROVIDER` in `.env`:
+
+- `openai`: the OpenAI API or any OpenAI-compatible server (set `LLM_BASE_URL` for a server other than OpenAI). The reply is constrained by a strict JSON Schema response format.
+- `anthropic`: the Anthropic API. The reply is constrained by a forced tool call whose input is the note.
+
+Both need `LLM_API_KEY` and `LLM_MODEL`. Both return the same structured note, which is validated, checked for grounding (a numeral outside a placeholder, an unknown evidence id, a figure the sentence does not cite or a sentence with no source is rejected), retried once with the errors, and dropped if it still fails. Demo mode (`DEMO_MODE=true`) needs no key: it uses the recorded drafts in `packages/core/fixtures/llm`.
+
 ## Screenshots
 
 To be added.

@@ -1,0 +1,45 @@
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { z } from 'zod';
+import type { Config } from '../config.ts';
+import { evidenceSchema, moveSchema, noteDraftSchema } from '../model.ts';
+
+const DEFAULT_FIXTURES_DIR = join(import.meta.dirname, '..', '..', 'fixtures');
+const LLM_SUBDIR = 'llm';
+
+/** A recorded run: the move, the evidence the model saw, and the draft it wrote. */
+export const noteFixtureSchema = z.object({
+  move: moveSchema,
+  evidence: z.array(evidenceSchema).min(1),
+  draft: noteDraftSchema,
+});
+export type NoteFixture = z.infer<typeof noteFixtureSchema>;
+
+export function llmFixturesDir(config: Pick<Config, 'fixturesDir'>): string {
+  return join(config.fixturesDir ?? DEFAULT_FIXTURES_DIR, LLM_SUBDIR);
+}
+
+/** A Solana address: 32 to 44 base58 characters. Nothing else may become a file name. */
+const MINT_PATTERN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+
+export function fixtureFileName(move: NoteFixture['move']): string {
+  if (!MINT_PATTERN.test(move.token.mint)) {
+    throw new Error(`Refusing to name a fixture after an invalid mint: ${move.token.symbol}.`);
+  }
+  return `${move.token.mint}.json`;
+}
+
+/** Reads every fixture in the folder, whatever tokens were recorded. */
+export async function loadNoteFixtures(dir: string): Promise<NoteFixture[]> {
+  const files = (await readdir(dir)).filter((name) => name.endsWith('.json')).sort();
+  return Promise.all(
+    files.map(async (name) => {
+      const parsed = noteFixtureSchema.safeParse(
+        JSON.parse(await readFile(join(dir, name), 'utf8')),
+      );
+      if (!parsed.success)
+        throw new Error(`Fixture ${name} is invalid: ${z.prettifyError(parsed.error)}`);
+      return parsed.data;
+    }),
+  );
+}

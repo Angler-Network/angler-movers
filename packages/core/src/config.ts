@@ -24,9 +24,14 @@ const envSchema = z.object({
 
   SOLANA_RPC_URL: z.url().default('https://api.mainnet-beta.solana.com'),
 
+  LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
   LLM_BASE_URL: z.url().optional(),
   LLM_API_KEY: optionalSecret,
   LLM_MODEL: z.string().optional(),
+  LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
+  LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
+
+  COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com'),
 
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
@@ -68,7 +73,15 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     solana: { rpcUrl: env.SOLANA_RPC_URL },
-    llm: { baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL },
+    llm: {
+      provider: env.LLM_PROVIDER,
+      baseUrl: env.LLM_BASE_URL,
+      apiKey: env.LLM_API_KEY,
+      model: env.LLM_MODEL,
+      timeoutMs: env.LLM_TIMEOUT_MS,
+      maxTokens: env.LLM_MAX_TOKENS,
+    },
+    attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
     discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
     detector: {
@@ -104,7 +117,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!config.demoMode) {
     const missing = [
       ['COINGECKO_API_KEY', config.coingecko.apiKey],
-      ['LLM_BASE_URL', config.llm.baseUrl],
       ['LLM_API_KEY', config.llm.apiKey],
       ['LLM_MODEL', config.llm.model],
     ]

@@ -47,17 +47,19 @@ detect ──► Move ──► evidence ──► Evidence[] (e1..eN, each with
 
 ## Grounding model
 
-The track asks if the answers are grounded in data. The design makes an ungrounded figure impossible to publish, instead of asking the model to be careful.
+The track asks if the answers are grounded in data. The design makes a numeral without a source impossible to publish, instead of asking the model to be careful.
 
 1. The evidence collector stores each fact as `Evidence`: an id (`e1`), a value, a unit, and a source (provider, a URL a reader can open, the API endpoint, the fetch time).
 2. The LLM gets only the evidence list and the move. It returns a `NoteDraft`: a headline and sentences. It writes no figure itself: a figure is a placeholder `{e3}`. Each sentence lists the evidence ids it relies on.
 3. The grounding check rejects the draft if any of these is true:
-   - a digit appears in the headline or a sentence outside a placeholder;
+   - a numeral (any Unicode number character: digits, fractions, superscripts, Roman numerals) appears in the headline or a sentence outside a placeholder;
    - a placeholder or a cited id is not in the evidence list;
-   - a sentence cites no evidence.
+   - a sentence shows a placeholder that is not in its own evidence list, or cites no evidence.
 4. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
 
-So every figure in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
+So every numeral in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
+
+Limit: the check cannot catch a figure spelled in words ("twenty percent", "doubled") or a wrong direction word ("fell" next to a positive change), because that needs a word list or a reading of meaning, and the repository rules forbid hardcoded lists. The prompt forbids spelled-out figures, and the rendered figure keeps its sign and its link, so a reader sees a contradiction. The guarantee is "no numeral without a source", not "every claim is true".
 
 ## Demo mode
 
@@ -82,7 +84,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | grammY | 1.48 | Telegram adapter. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |
 | `@solana/kit` | 8.6 | Solana RPC reads. |
-| LLM | any OpenAI-compatible endpoint | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` from env; called with `fetch` and a Zod schema, no SDK. |
+| LLM | OpenAI-compatible endpoint (`openai` 7.71) or Anthropic API (`@anthropic-ai/sdk` 1.18) | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, optional `LLM_BASE_URL` from env. Both sit behind one `NoteModel` interface and return structured output that a Zod schema validates. |
 
 Next.js type-checks with the TypeScript JS API, which TypeScript 7 does not ship. The web app keeps its own `typescript` 6 dev dependency for `next build`; CI type-checks with TypeScript 7.
 
