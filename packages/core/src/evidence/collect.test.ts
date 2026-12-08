@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
+import { FixtureError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
 import { topPool } from './coingecko-items.ts';
@@ -178,8 +178,9 @@ describe('the top-holders share', () => {
     const items = await collect({ ...base, token: { ...base.token, mint } }, sources, (m) =>
       warnings.push(m),
     );
-    const [item, ...rest] = holderItems(items);
+    const [count, item, ...rest] = holderItems(items);
     expect(rest).toEqual([]);
+    expect(count).toMatchObject({ unit: 'count' });
     expect(item).toMatchObject({ unit: 'pct', source: { provider: 'coingecko' } });
     expect(item?.source.url).toMatch(new RegExp(`/tokens/${mint}$`));
     expect(item?.source.endpoint).toContain('/top_holders');
@@ -201,20 +202,20 @@ describe('the top-holders share', () => {
     }
   });
 
-  it('logs the call and status when the plan refuses the route, and keeps the other items', async () => {
+  it.each([
+    [new HttpError(403, '/top_holders'), 'HttpError 403'],
+    [new FixtureError('Fixture top_holders/x.json no longer matches its schema'), 'FixtureError'],
+  ])('logs the call and the error kind on %s, and keeps the other items', async (error, kind) => {
     const [move] = await fixtureMoves();
     if (!move) throw new Error('no fixtures');
     const full = await collect(move);
     const warnings: string[] = [];
     const from = {
       ...sources,
-      coingecko: {
-        ...sources.coingecko,
-        topHolders: () => Promise.reject(new HttpError(403, '/top_holders')),
-      },
+      coingecko: { ...sources.coingecko, topHolders: () => Promise.reject(error) },
     };
     const partial = await collect(move, from, (m) => warnings.push(m));
     expect(withoutIds(partial)).toEqual(withoutIds(full));
-    expect(warnings).toEqual(['Evidence source failed: coingecko top_holders (HttpError 403)']);
+    expect(warnings).toEqual([`Evidence source failed: coingecko top_holders (${kind})`]);
   });
 });

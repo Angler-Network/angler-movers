@@ -118,16 +118,23 @@ export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[
   ];
 }
 
-/** The share Coingecko lists for each holder, added up. A token with no listed holder gives no item. */
+/**
+ * The share Coingecko lists for each holder, added up, and how many holders it covers: the route can
+ * return fewer than asked. A token with no listed holder gives no item.
+ */
 export function topHolderItems(response: TopHoldersResponse, at: string): EvidenceDraft[] {
   const { holders } = response.data.data.attributes;
   if (holders.length === 0) return [];
   const share = holders.reduce((sum, holder) => sum + holder.percentage, 0);
-  return entry(
-    'holders',
-    'Share of the supply held by the largest holders',
-    Number(share.toFixed(PCT_DECIMALS)),
-    'pct',
-    sourceOf(response, at),
-  );
+  const source = sourceOf(response, at);
+  return [
+    ...entry('holders', 'Number of holders the share covers', holders.length, 'count', source),
+    ...entry(
+      'holders',
+      'Share of the supply held by the largest holders',
+      Number(share.toFixed(PCT_DECIMALS)),
+      'pct',
+      source,
+    ),
+  ];
 }

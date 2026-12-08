@@ -202,14 +202,16 @@ describe('topHolderItems', () => {
   });
 
   it('adds the listed shares and links the token page, with no float noise', () => {
-    const [item, ...rest] = topHolderItems(response([0.1, 0.2, 31.0041]), AT);
+    const [count, item, ...rest] = topHolderItems(response([0.1, 0.2, 31.0041]), AT);
     expect(rest).toEqual([]);
+    expect(count).toMatchObject({ kind: 'holders', value: 3, unit: 'count' });
     expect(item).toMatchObject({
       kind: 'holders',
       value: 31.3041,
       unit: 'pct',
       label: 'Share of the supply held by the largest holders',
     });
+    expect(item?.source).toEqual(count?.source);
     expect(item?.source).toMatchObject({
       provider: 'coingecko',
       url: 'https://terminal.example.com/solana/tokens/x',

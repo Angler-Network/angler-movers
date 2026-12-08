@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { FixtureError } from '../fixtures.ts';
+import { FixtureError, FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
@@ -93,7 +93,7 @@ describe('resolveMints', () => {
       token: async (mint: string) => {
         const page = pages[mint];
         if (page instanceof Error) throw page;
-        if (!page) throw new FixtureError('none');
+        if (!page) throw new FixtureMissingError('none');
         return {
           data: {
             data: {
@@ -221,7 +221,7 @@ describe('followWallet', () => {
     const coingecko = {
       token: async (mint: string) => {
         asked.push(mint);
-        throw new FixtureError('none');
+        throw new FixtureMissingError('none');
       },
     } as unknown as CoingeckoSource;
     const reader: WalletReader = {
