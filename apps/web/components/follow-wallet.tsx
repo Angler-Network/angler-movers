@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import { previewWalletAction } from '@/app/actions';
 import { Card } from '@/components/card';
+import { ExternalAnchor } from '@/components/external-link';
 import { idle, type PreviewState } from '@/src/follow-state';
 
 function Result({ state, attribution }: { state: PreviewState; attribution: Attribution }) {
@@ -40,9 +41,9 @@ function Result({ state, attribution }: { state: PreviewState; attribution: Attr
         </p>
       )}
       <p className="text-[12px] text-app-muted">
-        <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="underline">
+        <ExternalAnchor href={attribution.url} className="underline">
           {attribution.text}
-        </a>
+        </ExternalAnchor>
       </p>
     </div>
   );

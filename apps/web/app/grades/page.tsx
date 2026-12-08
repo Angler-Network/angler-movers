@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Card } from '@/components/card';
+import { ExternalAnchor } from '@/components/external-link';
 import { Method } from '@/components/grade-method';
 import { GradeRow } from '@/components/grade-row';
 import { ATTRIBUTION_TEXT, createGrader, loadConfig, summarizeGrades } from '@/src/core';
@@ -70,14 +71,9 @@ export default async function TrackRecord() {
         )}
       </div>
       <p className="mt-8 text-center text-[12px] text-app-muted">
-        <a
-          href={config.attribution.coingeckoUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline"
-        >
+        <ExternalAnchor href={config.attribution.coingeckoUrl} className="underline">
           {ATTRIBUTION_TEXT}
-        </a>
+        </ExternalAnchor>
       </p>
     </>
   );

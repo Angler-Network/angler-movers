@@ -1,7 +1,9 @@
 import type { Grade } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import { Badge } from '@/components/badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { ExternalAnchor } from '@/components/external-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { formatValue } from '@/src/core';
 import { formatMoment } from '@/src/format';
@@ -17,11 +19,9 @@ const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'
 
 function Result({ hit, label }: { hit: boolean; label: string }) {
   return (
-    <span
-      className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${hit ? 'border-app-up text-app-up' : 'border-app-down text-app-down'}`}
-    >
+    <Badge tone={hit ? 'up' : 'down'} className="font-medium">
       {label} {hit ? 'hit' : 'miss'}
-    </span>
+    </Badge>
   );
 }
 
@@ -69,15 +69,13 @@ export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
           <Link href={`/notes/${grade.noteId}`} className="underline">
             The note
           </Link>
-          <a
+          <ExternalAnchor
             href={grade.source.url}
-            target="_blank"
-            rel="noopener noreferrer"
             className="inline-flex items-center gap-1 underline"
           >
             Price source: Coingecko pool candles
             <ExternalLink className="size-3" aria-hidden />
-          </a>
+          </ExternalAnchor>
         </p>
       </div>
     </li>
