@@ -8,8 +8,8 @@ import {
 } from './core.ts';
 
 /** A fixture has no id of its own: the mint is stable, unique per token and safe in a URL. */
-function noteFromFixture(fixture: NoteFixture): Note {
-  return noteSchema.parse({
+function noteFromFixture(fixture: NoteFixture): Note | undefined {
+  const parsed = noteSchema.safeParse({
     id: fixture.move.token.mint,
     move: fixture.move,
     draft: fixture.draft,
@@ -17,6 +17,10 @@ function noteFromFixture(fixture: NoteFixture): Note {
     createdAt: fixture.move.detectedAt,
     demo: true,
   });
+  if (parsed.success) return parsed.data;
+  const problems = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n');
+  console.warn(`Note ${fixture.move.token.mint} is not shown:\n${problems}`);
+  return undefined;
 }
 
 /** Newest first; notes of the same moment keep the order of their ids. */
@@ -32,7 +36,8 @@ export function newestFirst(notes: readonly Note[]): Note[] {
  */
 export async function listNotes(config: Config): Promise<Note[]> {
   const fixtures = await loadNoteFixtures(llmFixturesDir(config));
-  const grounded = fixtures.map(noteFromFixture).filter((note) => {
+  const notes = fixtures.map(noteFromFixture).filter((note) => note !== undefined);
+  const grounded = notes.filter((note) => {
     const result = checkGrounding(note.draft, note.evidence);
     if (!result.ok) console.warn(`Note ${note.id} is not shown:\n${describeIssues(result.issues)}`);
     return result.ok;

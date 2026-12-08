@@ -7,6 +7,8 @@ export const sourceSchema = z.object({
   /** API route that returned the value, without the key. */
   endpoint: z.string(),
   fetchedAt: z.iso.datetime(),
+  /** When the page behind the value was published; set for news, absent for market data. */
+  publishedAt: z.iso.datetime().optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 

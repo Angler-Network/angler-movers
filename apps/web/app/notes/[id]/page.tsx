@@ -5,15 +5,15 @@ import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { Card } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
+import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SourceLinks } from '@/components/source-links';
 import { TokenAvatar } from '@/components/token-avatar';
-import { loadConfig } from '@/src/core';
+import { evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { getNote } from '@/src/notes';
-import { toPlainText, toSegments } from '@/src/segments';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +22,7 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await getNote(loadConfig(), (await params).id);
   if (!note) return {};
-  return { title: toPlainText(toSegments(note.draft.headline, note.evidence)) };
+  return { title: toPlainText(note.draft.headline, evidenceById(note.evidence)) };
 }
 
 export default async function NotePage({ params }: Props) {
@@ -31,6 +31,7 @@ export default async function NotePage({ params }: Props) {
   if (!note) notFound();
 
   const { move, draft, evidence } = note;
+  const byId = evidenceById(evidence);
   const news = evidence.filter((item) => item.kind === 'news');
 
   return (
@@ -44,7 +45,7 @@ export default async function NotePage({ params }: Props) {
       </Link>
 
       <div className="mb-4 flex items-center gap-3">
-        <TokenAvatar symbol={move.token.symbol} size={48} />
+        <TokenAvatar symbol={move.token.symbol} size="detail" />
         <div>
           <div className="flex items-center gap-2">
             <span className="text-[15px] font-semibold">{move.token.symbol}</span>
@@ -53,12 +54,13 @@ export default async function NotePage({ params }: Props) {
           <div className="flex items-center gap-2 text-[12px] text-app-muted">
             <ChangeBadge move={move} />
             <time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>
+            {note.demo && <DemoBadge />}
           </div>
         </div>
       </div>
 
       <h1 className="mb-4 text-2xl font-semibold leading-tight">
-        <NoteText segments={toSegments(draft.headline, evidence)} />
+        <NoteText text={draft.headline} byId={byId} />
       </h1>
 
       <div className="grid gap-4">
@@ -69,8 +71,8 @@ export default async function NotePage({ params }: Props) {
                 key={`${sentence.evidence.join()}:${sentence.text}`}
                 className="py-3 text-[15px] leading-relaxed first:pt-1"
               >
-                <NoteText segments={toSegments(sentence.text, evidence)} />
-                <SourceLinks ids={sentence.evidence} evidence={evidence} />
+                <NoteText text={sentence.text} byId={byId} />
+                <SourceLinks ids={sentence.evidence} byId={byId} />
               </li>
             ))}
           </ul>
@@ -89,7 +91,7 @@ export default async function NotePage({ params }: Props) {
         </Card>
       </div>
 
-      <CoingeckoAttribution evidence={evidence} url={config.attribution.coingeckoUrl} />
+      <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />
     </>
   );
 }

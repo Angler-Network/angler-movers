@@ -4,15 +4,17 @@ import { formatMoment, hostOf } from '@/src/format';
 
 /** One news evidence item, in the layout of an Angler News card. */
 export function NewsCard({ item }: { item: Evidence }) {
-  const { url, fetchedAt } = item.source;
+  const { url, publishedAt } = item.source;
   return (
     <article className="border-b border-app-hairline py-(--news-padding) last:border-b-0">
       <div className="flex min-w-0 items-center gap-2 text-[12px] text-app-muted">
         <Newspaper className="size-4 shrink-0 text-app-faint" aria-hidden />
         <span className="min-w-0 truncate font-medium text-app-ink">{hostOf(url)}</span>
-        <time dateTime={fetchedAt} className="ml-auto shrink-0 tabular-nums">
-          {formatMoment(fetchedAt)}
-        </time>
+        {publishedAt && (
+          <time dateTime={publishedAt} className="ml-auto shrink-0 tabular-nums">
+            {formatMoment(publishedAt)}
+          </time>
+        )}
       </div>
       <h3 className="mt-1.5 text-[15px] font-semibold leading-snug">
         <a

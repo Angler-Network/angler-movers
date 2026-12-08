@@ -8,7 +8,9 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
       {evidence.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-2">
           <span className="w-8 shrink-0 text-[11px] uppercase text-app-faint">{item.id}</span>
-          <span className="min-w-0 flex-1 truncate text-app-muted">{item.label}</span>
+          <span title={item.label} className="min-w-0 flex-1 truncate text-app-muted">
+            {item.label}
+          </span>
           <a
             href={item.source.url}
             target="_blank"

@@ -41,7 +41,7 @@ Reused from our existing Angler apps:
 - The visual design (colors, type, components, chart style) is adapted from our Angler News and Angler Terminal web apps.
 - `apps/web/app/globals.css`: the light theme tokens (`--app-*` colors, the Sora type, the framed shell) of Angler News, reduced to the tokens the web view uses.
 - `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link), without its auth, backend and market parts.
-- `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors and the round token mark of Angler News.
+- `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar (a circle with the first letters of the ticker, in a neutral color).
 - To be completed with every other reused part as it is added.
 
 ## Setup

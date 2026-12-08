@@ -2,11 +2,11 @@ import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ChangeBadge } from '@/components/change-badge';
+import { DemoBadge } from '@/components/demo-badge';
 import { TokenAvatar } from '@/components/token-avatar';
-import { loadConfig } from '@/src/core';
+import { evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
-import { toPlainText, toSegments } from '@/src/segments';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,6 +34,7 @@ export default async function NoteList() {
                     <span className="truncate text-[12px] text-app-muted">
                       {note.move.token.name}
                     </span>
+                    {note.demo && <DemoBadge />}
                     <time
                       dateTime={note.createdAt}
                       className="ml-auto shrink-0 text-[12px] tabular-nums text-app-muted"
@@ -42,7 +43,7 @@ export default async function NoteList() {
                     </time>
                   </div>
                   <p className="mt-0.5 text-[15px] font-semibold leading-snug">
-                    {toPlainText(toSegments(note.draft.headline, note.evidence))}
+                    {toPlainText(note.draft.headline, evidenceById(note.evidence))}
                   </p>
                   <div className="mt-1">
                     <ChangeBadge move={note.move} />
@@ -54,10 +55,7 @@ export default async function NoteList() {
           ))}
         </ul>
       )}
-      <CoingeckoAttribution
-        evidence={notes.flatMap((note) => note.evidence)}
-        url={config.attribution.coingeckoUrl}
-      />
+      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );
 }
