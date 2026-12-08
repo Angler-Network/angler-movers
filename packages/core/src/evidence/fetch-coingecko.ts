@@ -10,6 +10,7 @@ import {
   topHolderItems,
   topPool,
   tradeItems,
+  youngPoolCreatedAt,
 } from './coingecko-items.ts';
 import type { EvidenceDraft } from './draft.ts';
 import { candleLimit, WINDOWS } from './window.ts';
@@ -60,7 +61,9 @@ async function fromTopPool(move: Move, source: CoingeckoSource, ctx: Context): P
     pools,
     drafts: [
       ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
-      ...(ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at) : []),
+      ...(ohlcv
+        ? ohlcvItems(ohlcv, move.window, ctx.at, youngPoolCreatedAt(pool, move.window, ctx.at))
+        : []),
       ...(trades ? tradeItems(trades, ctx.at) : []),
     ],
   };
