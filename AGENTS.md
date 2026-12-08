@@ -4,7 +4,11 @@ These instructions apply to every coding agent and contributor. Read them before
 
 ## Product
 
-Angler Movers is an AI agent that explains why a Solana token moved. It watches market moves with Coingecko data (top gainers and losers, trending pools, sharp price changes on tokens the user follows). For each move it gathers the price action, the liquidity and the news about the token, and writes a short note. Every number and every claim in the note links to the data or the article behind it. It posts the note to Telegram or Discord and exposes its tools as an MCP server.
+Angler Movers is an AI agent that explains why a Solana token moved.
+
+Headline feature, "Who knew?": when a news item about a Solana token arrives, the agent measures the trading flow in the token's top pools in the minutes before the article was published, from Coingecko onchain trades: buy and sell volume, the number of wallets, the largest buyers, compared with the same pool's normal flow. The note says when the news came out, what was bought before it and by which wallets (each address linked to an explorer), and what the price did after. Over time the store keeps a list of wallets that bought before news more than once. Wording rule: these are "buyers before publication". A note never accuses anyone of insider trading. It states what the data shows, the time window the data covers, and its limits.
+
+The rest of the product stays: It watches market moves with Coingecko data (top gainers and losers, trending pools, sharp price changes on tokens the user follows). For each move it gathers the price action, the liquidity and the news about the token, and writes a short note. Every number and every claim in the note links to the data or the article behind it. It posts the note to Telegram or Discord and exposes its tools as an MCP server.
 
 Data:
 
@@ -16,6 +20,7 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track, 
 
 ## Hard requirements (from the track rules)
 
+- Coverage is stated: the trades route returns only recent trades (at most 300 per call; on a busy pool that is about one minute). Every pre-news figure states the time window its trades cover. A note never claims more than that window shows.
 - Grounded: every figure in a note is traceable to a stored data point. The agent never invents a number. A note with a figure that has no source is a bug.
 - Coingecko data is attributed wherever it is shown (https://brand.coingecko.com/resources/attribution-guide).
 - The README has: setup steps, `.env.example`, "How Coingecko API is used", "How Solana is used", 2 to 4 screenshots or GIFs.

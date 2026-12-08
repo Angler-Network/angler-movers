@@ -21,9 +21,20 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 - MCP server that exposes the agent's tools.
 - Wallet follow: connect a Solana wallet (Solana Actions or a signed message) to follow its tokens.
 
+## Phase 3b: "Who knew?" headline feature (8 to 12 December, top priority)
+
+Added by lead decision on 8 December, on top of everything above. Nothing built is dropped.
+
+- News arrival: the Angler realtime channel (`POST /v1/ws/ticket`, `coin.*` channels) or a short poll; map the news coin to a Solana mint with Coingecko data.
+- Trade buffer: the trades route returns at most 300 recent trades (about one minute on a busy pool). Keep a short rolling buffer of trades for the pools in scope (followed and trending tokens), within the call budget, and add a filtered call for large trades (`trade_volume_in_usd_greater_than`) that reaches further back.
+- Pre-news flow: for the window before `published_at`, buy and sell volume, wallet count and largest buyers, against the same pool's earlier flow; the covered window is part of the result.
+- Note section and its own view (web, CLI, MCP), every figure sourced, every wallet linked to an explorer, the "buyers before publication" wording.
+- Repeat buyers: wallets that bought before news more than once, kept in the store.
+- Demo mode: one recorded news event with its trades, recorded by the fixture recorder.
+
 ## Phase 4: ship (13 to 15 December)
 
 - A live instance posting notes to a public Telegram channel.
 - README complete: setup, "How Coingecko API is used", "How Solana is used", screenshots.
-- 3-minute demo video: a real move, the note, the sources.
+- 3-minute demo video: opens with "Who knew?" on a real news event, then a real move, the note, the sources.
 - Submission on Superteam Earn.
