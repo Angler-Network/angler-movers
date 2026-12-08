@@ -1,0 +1,224 @@
+import type { z } from 'zod';
+import type { Config } from '../../config.ts';
+import { segment } from './ids.ts';
+import { selectMovers } from './movers.ts';
+import {
+  coinSchema,
+  marketsSchema,
+  ohlcvSchema,
+  ohlcvTimeframeSchema,
+  tokenInfoSchema,
+  tokenPoolsSchema,
+  tokenSchema,
+  tradesSchema,
+  trendingDurationSchema,
+  trendingPoolsSchema,
+} from './schemas.ts';
+import { endpointOf, type Request, type Transport } from './transport.ts';
+
+/** Schema of every fixture directory. Tests and the recorder walk this table. */
+export const fixtureDirs = {
+  markets: marketsSchema,
+  trending_pools: trendingPoolsSchema,
+  tokens: tokenSchema,
+  token_info: tokenInfoSchema,
+  token_pools: tokenPoolsSchema,
+  ohlcv: ohlcvSchema,
+  trades: tradesSchema,
+  coins: coinSchema,
+} as const;
+
+export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
+export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>;
+export interface OhlcvOptions {
+  timeframe: OhlcvTimeframe;
+  aggregate: number;
+  limit: number;
+}
+
+/** A response with what a note needs to cite it. */
+export interface Sourced<T> {
+  data: T;
+  /** Key-free API route that returned the data. */
+  endpoint: string;
+  /** Public page where a reader can check the data. */
+  pageUrl: string;
+  /** Path of the recorded copy, relative to the Coingecko fixtures directory. */
+  fixture: string;
+}
+
+const MARKETS_ORDER = 'market_cap_desc';
+const MARKETS_PAGE = 1;
+/** The most `/coins/markets` returns in one page. */
+const MARKETS_MAX_PER_PAGE = 250;
+/** Path prefix of the public pages on coingecko.com. */
+const SITE_PAGE_PREFIX = '/en';
+const COIN_PAGE_QUERY = {
+  localization: 'false',
+  tickers: 'false',
+  market_data: 'false',
+  community_data: 'false',
+  developer_data: 'false',
+} as const;
+
+export interface CoingeckoSource {
+  /** Solana movers: the category without stablecoins, the largest 1h or 24h change first. */
+  markets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
+  /** The category list as Coingecko returns it. */
+  categoryMarkets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
+  /** The stablecoin category, which `markets` leaves out. */
+  stablecoins(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
+  trendingPools(duration: TrendingDuration): Promise<Sourced<z.infer<typeof trendingPoolsSchema>>>;
+  token(mint: string): Promise<Sourced<z.infer<typeof tokenSchema>>>;
+  tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
+  tokenPools(mint: string): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
+  ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
+  trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
+  coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
+}
+
+export function createCoingeckoSource(config: Config, transport: Transport): CoingeckoSource {
+  const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency } = config.coingecko;
+  const onchain = `/onchain/networks/${network}`;
+  const terminal = `${terminalUrl}/${network}`;
+
+  function marketsRequest(category: string, perPage: number) {
+    return {
+      path: '/coins/markets',
+      query: {
+        vs_currency: vsCurrency,
+        category,
+        order: MARKETS_ORDER,
+        per_page: perPage,
+        page: MARKETS_PAGE,
+        price_change_percentage: priceChangeWindows,
+      },
+      schema: marketsSchema,
+      fixture: `markets/${category}.json`,
+    };
+  }
+
+  async function load<S extends z.ZodType>(
+    request: Request<S>,
+    pageUrl: string,
+  ): Promise<Sourced<z.infer<S>>> {
+    return {
+      data: await transport(request),
+      endpoint: endpointOf(request),
+      pageUrl,
+      fixture: request.fixture,
+    };
+  }
+
+  function categoryMarkets() {
+    const { marketsCategory, marketsPerPage } = config.coingecko;
+    return load(
+      marketsRequest(marketsCategory, marketsPerPage),
+      `${siteUrl}${SITE_PAGE_PREFIX}/categories/${marketsCategory}`,
+    );
+  }
+
+  function stablecoins() {
+    const { stablecoinCategory } = config.coingecko;
+    return load(
+      marketsRequest(stablecoinCategory, MARKETS_MAX_PER_PAGE),
+      `${siteUrl}${SITE_PAGE_PREFIX}/categories/${stablecoinCategory}`,
+    );
+  }
+
+  async function markets() {
+    const [category, stable] = await Promise.all([categoryMarkets(), stablecoins()]);
+    return { ...category, data: selectMovers(category.data, stable.data) };
+  }
+
+  return {
+    markets,
+    categoryMarkets,
+    stablecoins,
+    async trendingPools(rawDuration) {
+      const duration = trendingDurationSchema.parse(rawDuration);
+      return load(
+        {
+          path: `${onchain}/trending_pools`,
+          query: { include: 'base_token', duration },
+          schema: trendingPoolsSchema,
+          fixture: `trending_pools/${duration}.json`,
+        },
+        `${terminal}/pools`,
+      );
+    },
+    async token(rawMint) {
+      const mint = segment.mint(rawMint);
+      return load(
+        {
+          path: `${onchain}/tokens/${mint}`,
+          query: {},
+          schema: tokenSchema,
+          fixture: `tokens/${mint}.json`,
+        },
+        `${terminal}/tokens/${mint}`,
+      );
+    },
+    async tokenInfo(rawMint) {
+      const mint = segment.mint(rawMint);
+      return load(
+        {
+          path: `${onchain}/tokens/${mint}/info`,
+          query: {},
+          schema: tokenInfoSchema,
+          fixture: `token_info/${mint}.json`,
+        },
+        `${terminal}/tokens/${mint}`,
+      );
+    },
+    async tokenPools(rawMint) {
+      const mint = segment.mint(rawMint);
+      return load(
+        {
+          path: `${onchain}/tokens/${mint}/pools`,
+          query: {},
+          schema: tokenPoolsSchema,
+          fixture: `token_pools/${mint}.json`,
+        },
+        `${terminal}/tokens/${mint}`,
+      );
+    },
+    async ohlcv(rawPool, { timeframe: rawTimeframe, aggregate, limit }) {
+      const pool = segment.pool(rawPool);
+      const timeframe = ohlcvTimeframeSchema.parse(rawTimeframe);
+      return load(
+        {
+          path: `${onchain}/pools/${pool}/ohlcv/${timeframe}`,
+          query: { aggregate, limit, currency: vsCurrency },
+          schema: ohlcvSchema,
+          fixture: `ohlcv/${pool}.${timeframe}.json`,
+        },
+        `${terminal}/pools/${pool}`,
+      );
+    },
+    async trades(rawPool) {
+      const pool = segment.pool(rawPool);
+      return load(
+        {
+          path: `${onchain}/pools/${pool}/trades`,
+          query: {},
+          schema: tradesSchema,
+          fixture: `trades/${pool}.json`,
+        },
+        `${terminal}/pools/${pool}`,
+      );
+    },
+    async coin(rawId) {
+      const id = segment.coin(rawId);
+      return load(
+        {
+          path: `/coins/${id}`,
+          query: COIN_PAGE_QUERY,
+          schema: coinSchema,
+          fixture: `coins/${id}.json`,
+        },
+        `${siteUrl}${SITE_PAGE_PREFIX}/coins/${id}`,
+      );
+    },
+  };
+}

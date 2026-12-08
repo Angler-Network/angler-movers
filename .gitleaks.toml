@@ -1,0 +1,12 @@
+title = "angler-movers"
+
+[extend]
+useDefault = true
+
+# Recorded trades carry public Solana transaction signatures. They look like keys to the
+# entropy rule but are onchain data that a note links to.
+[[allowlists]]
+description = "Transaction signatures in recorded trades"
+condition = "AND"
+paths = ['''packages/core/fixtures/coingecko/trades/.*\.json''']
+rules = ["generic-api-key"]

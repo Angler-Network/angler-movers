@@ -1,0 +1,73 @@
+import type { CoingeckoSource, OhlcvOptions, TrendingDuration } from './source.ts';
+
+/**
+ * One response ready to write as JSON. It is the parsed response, not the raw text: the schemas
+ * turn numeric strings into numbers and drop the keys they do not list, so a fixture holds only
+ * what the agent reads. The values are those the real API returned.
+ */
+export interface RecordedFile {
+  /** Relative to the Coingecko fixtures directory. */
+  path: string;
+  json: unknown;
+}
+
+export interface RecordTokenOptions {
+  ohlcv: OhlcvOptions;
+  /** Pools kept per token, best first. */
+  maxPools: number;
+  /** Latest trades kept for the token's main pool. */
+  maxTrades: number;
+}
+
+/** The responses that are not tied to one token, including the stablecoin list. Call this on a live source. */
+export async function recordMarketData(
+  source: CoingeckoSource,
+  trendingDuration: TrendingDuration,
+): Promise<RecordedFile[]> {
+  const responses = await Promise.all([
+    source.categoryMarkets(),
+    source.stablecoins(),
+    source.trendingPools(trendingDuration),
+  ]);
+  return responses.map((r) => ({ path: r.fixture, json: r.data }));
+}
+
+/**
+ * Every response the agent reads for one token: token, info, pools, candles and trades of its
+ * main pool, and the coin page when Coingecko lists one. Call this on a live source, then write
+ * each file under `<fixtures>/coingecko/<path>`.
+ */
+export async function recordToken(
+  source: CoingeckoSource,
+  mint: string,
+  options: RecordTokenOptions,
+): Promise<RecordedFile[]> {
+  const [token, info, pools] = await Promise.all([
+    source.token(mint),
+    source.tokenInfo(mint),
+    source.tokenPools(mint),
+  ]);
+  const keptPools = { data: pools.data.data.slice(0, options.maxPools) };
+  const mainPool = keptPools.data[0]?.attributes.address;
+  const files: RecordedFile[] = [
+    { path: token.fixture, json: token.data },
+    { path: info.fixture, json: info.data },
+    { path: pools.fixture, json: keptPools },
+  ];
+  if (mainPool) {
+    const [ohlcv, trades] = await Promise.all([
+      source.ohlcv(mainPool, options.ohlcv),
+      source.trades(mainPool),
+    ]);
+    files.push(
+      { path: ohlcv.fixture, json: ohlcv.data },
+      { path: trades.fixture, json: { data: trades.data.data.slice(0, options.maxTrades) } },
+    );
+  }
+  const coinId = info.data.data.attributes.coingecko_coin_id;
+  if (coinId) {
+    const coin = await source.coin(coinId);
+    files.push({ path: coin.fixture, json: coin.data });
+  }
+  return files;
+}
