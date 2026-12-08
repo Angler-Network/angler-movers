@@ -1,0 +1,151 @@
+import { z } from 'zod';
+
+/** Onchain routes send numbers as strings; this keeps a number and rejects empty or non-numeric text. */
+const decimal = z
+  .union([z.number(), z.string().min(1)])
+  .transform(Number)
+  .pipe(z.number().finite());
+
+const windows = z.object({ h1: decimal, h6: decimal, h24: decimal });
+const trades = z.object({ buys: z.number(), sells: z.number() });
+
+export const marketsSchema = z.array(
+  z.object({
+    id: z.string(),
+    symbol: z.string(),
+    name: z.string(),
+    current_price: z.number().nullable(),
+    market_cap: z.number().nullable(),
+    total_volume: z.number().nullable(),
+    price_change_percentage_1h_in_currency: z.number().nullable(),
+    price_change_percentage_24h_in_currency: z.number().nullable(),
+    last_updated: z.string(),
+  }),
+);
+
+const poolSchema = z.object({
+  id: z.string(),
+  attributes: z.object({
+    address: z.string(),
+    name: z.string(),
+    pool_created_at: z.string().nullable(),
+    base_token_price_usd: decimal,
+    fdv_usd: decimal.nullable(),
+    market_cap_usd: decimal.nullable(),
+    reserve_in_usd: decimal,
+    price_change_percentage: windows,
+    volume_usd: windows,
+    transactions: z.object({ h1: trades, h24: trades }),
+  }),
+  relationships: z.object({
+    base_token: z.object({ data: z.object({ id: z.string() }) }),
+  }),
+});
+
+export const trendingPoolsSchema = z.object({
+  data: z.array(poolSchema),
+  included: z
+    .array(
+      z.object({
+        id: z.string(),
+        type: z.string(),
+        attributes: z.object({
+          address: z.string(),
+          name: z.string(),
+          symbol: z.string(),
+          coingecko_coin_id: z.string().nullable(),
+        }),
+      }),
+    )
+    .optional(),
+});
+
+export const tokenPoolsSchema = z.object({ data: z.array(poolSchema) });
+
+export const tokenSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      address: z.string(),
+      name: z.string(),
+      symbol: z.string(),
+      decimals: z.number(),
+      coingecko_coin_id: z.string().nullable(),
+      normalized_total_supply: decimal.nullable(),
+      price_usd: decimal.nullable(),
+      fdv_usd: decimal.nullable(),
+      market_cap_usd: decimal.nullable(),
+      total_reserve_in_usd: decimal.nullable(),
+      volume_usd: z.object({ h24: decimal }),
+    }),
+  }),
+});
+
+export const tokenInfoSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      address: z.string(),
+      name: z.string(),
+      symbol: z.string(),
+      coingecko_coin_id: z.string().nullable(),
+      websites: z.array(z.string()),
+      twitter_handle: z.string().nullable(),
+      description: z.string().nullable(),
+      mint_authority: z.string().nullable(),
+      freeze_authority: z.string().nullable(),
+      holders: z
+        .object({
+          count: z.number(),
+          distribution_percentage: z.object({
+            top_10: decimal,
+            '11_20': decimal,
+            '21_40': decimal,
+            rest: decimal,
+          }),
+          last_updated: z.string(),
+        })
+        .nullable()
+        .optional(),
+    }),
+  }),
+});
+
+/** Each candle is [unix seconds, open, high, low, close, volume in USD]. */
+export const ohlcvSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      ohlcv_list: z.array(
+        z.tuple([z.number(), z.number(), z.number(), z.number(), z.number(), z.number()]),
+      ),
+    }),
+  }),
+});
+
+export const tradesSchema = z.object({
+  data: z.array(
+    z.object({
+      attributes: z.object({
+        block_timestamp: z.string(),
+        tx_hash: z.string(),
+        kind: z.enum(['buy', 'sell']),
+        from_token_address: z.string(),
+        to_token_address: z.string(),
+        from_token_amount: decimal,
+        to_token_amount: decimal,
+        volume_in_usd: decimal,
+      }),
+    }),
+  ),
+});
+
+export const coinSchema = z.object({
+  id: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  market_cap_rank: z.number().nullable(),
+  categories: z.array(z.string()),
+  platforms: z.record(z.string(), z.string().nullable()),
+  links: z.object({
+    homepage: z.array(z.string()),
+    twitter_screen_name: z.string().nullable(),
+  }),
+});

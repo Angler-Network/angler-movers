@@ -12,7 +12,20 @@ To be written as features land.
 
 ## How Coingecko API is used
 
-To be written.
+Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in `packages/core/src/sources/coingecko`.
+
+| Route | Use |
+| --- | --- |
+| `/coins/markets` (category from `COINGECKO_MARKETS_CATEGORY`, 1h and 24h change) | Solana movers |
+| `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens |
+| `/onchain/networks/solana/tokens/{address}`, `/info`, `/pools` | Token price, supply, holders, authorities, liquidity |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action |
+| `/onchain/networks/solana/pools/{pool}/trades` | Latest trades |
+| `/coins/{id}` | Links and contract addresses |
+
+`/coins/top_gainers_losers` is not used. It has no filter for one chain, so it cannot give Solana movers only.
+
+Each result carries the key-free route and a public page (Coingecko or GeckoTerminal) so that a note can link to its data. Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds at most (300 is the ceiling). With `DEMO_MODE=true` the same client reads the responses recorded in `packages/core/fixtures/coingecko`.
 
 ## How Solana is used
 

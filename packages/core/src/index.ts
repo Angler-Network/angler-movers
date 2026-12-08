@@ -3,3 +3,4 @@ export { fetchJson, HttpError, SchemaError } from './http.ts';
 export * from './model.ts';
 export * from './note/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
+export * from './sources/coingecko/index.ts';
