@@ -128,7 +128,7 @@ Limits: the trades in a move note are the latest trades that the route returns (
 
 ### Silent movers
 
-Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent.
+Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. The count comes from an Angler API request that needs a key, so the source links the public Angler news feed (`ANGLER_NEWS_PAGE_URL`; no page of one coin exists) and keeps the request, without the key, as its endpoint. If the Angler feed cannot be read, the move is not called silent.
 
 The section lists the onchain facts that the data shows, each with its source:
 

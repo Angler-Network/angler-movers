@@ -240,8 +240,8 @@
       "unit": "period",
       "source": {
         "provider": "angler",
-        "url": "https://api.angler.network/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
-        "endpoint": "/v1/news",
+        "url": "https://news.angler.network/news",
+        "endpoint": "/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e18"
@@ -253,8 +253,8 @@
       "unit": "count",
       "source": {
         "provider": "angler",
-        "url": "https://api.angler.network/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
-        "endpoint": "/v1/news",
+        "url": "https://news.angler.network/news",
+        "endpoint": "/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e19"

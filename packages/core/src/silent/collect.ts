@@ -9,7 +9,7 @@ import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import { observe, type Series } from '../prenews/series.ts';
 import { toTrades } from '../prenews/trade.ts';
-import { type NewsFeed, newsQueryUrl } from '../sources/angler/index.ts';
+import { type NewsFeed, newsRequest } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import { largeFlow, newPool } from './causes.ts';
@@ -97,8 +97,8 @@ export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]
   const count = itemsInWindow(feed.published, from, to);
   if (!isSilent({ read: true, items: count })) return [];
 
-  const query = newsQueryUrl(settings.news, move.token.symbol, from, to);
-  const check = newsCheckItems({ from, to }, count, query, ctx.at);
+  const request = newsRequest(settings.news, move.token.symbol, from, to);
+  const check = newsCheckItems({ from, to }, count, request, ctx.at);
   const concentration = holders
     ? holderConcentrationItems(holders, settings.holderShareMinPct, ctx.at)
     : [];
