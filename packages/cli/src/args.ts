@@ -12,6 +12,7 @@ export const USAGE = `Usage: movers <command>
   follow <wallet>                  also watch the Coingecko coins a Solana wallet holds
   notes                            list the stored notes
   post <note-id> --to <channel>    post a stored note to telegram or discord
+  mcp                              serve the tools to an MCP client over stdio
   help                             show this text`;
 
 export type Command =
@@ -20,6 +21,7 @@ export type Command =
   | { name: 'follow'; wallet: string }
   | { name: 'notes' }
   | { name: 'post'; noteId: string; to: ChannelName }
+  | { name: 'mcp' }
   | { name: 'help' };
 
 const CHANNELS: readonly ChannelName[] = ['telegram', 'discord'];
@@ -54,6 +56,7 @@ export function parseCommand(argv: string[]): Command {
     case 'watch':
       return { name, once: values.once === true };
     case 'notes':
+    case 'mcp':
       return { name };
     case 'post': {
       if (!isChannel(values.to))

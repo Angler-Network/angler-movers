@@ -30,6 +30,44 @@ The "Follow a wallet" field in the web view is a preview. It shows the tokens `m
 
 In demo mode only the recorded wallet can be followed: `AFwjsnQbacHEETvhqYuESR9GhGsgcUaWK55po5d9m9Y1`, a public wallet found as the fee payer of a swap in the recorded trades. Its token accounts were read from the public Solana RPC on 8 December 2026. Of its mints, only JUP and WIF have recorded Coingecko pages, so in demo mode the others (a stablecoin and one more coin) show as not followed.
 
+### MCP server
+
+`movers mcp` serves the agent's tools to an MCP client over stdio. It uses the same pipeline as the command line, so a note from a tool is the same grounded note, with a link on every figure. Each result has structured content (typed, with an output schema) and the Markdown render.
+
+| Tool | Input | Result |
+| --- | --- | --- |
+| `detect_moves` | none | The moves not reported yet. It does not mark them as seen. |
+| `explain_token` | `token`: a symbol or a mint | A grounded note. The note is stored. |
+| `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. |
+| `list_notes` | none | The stored notes, newest first. |
+| `get_note` | `id` | One stored note. |
+
+A failure returns one line and an error flag. It never returns a stack or a key.
+
+Stdout carries the protocol only, so do not start it with `npm run`: npm prints a header on stdout. Start Node on the file. Use the absolute path of this repository and run `npm ci` there once.
+
+Claude Code:
+
+```sh
+claude mcp add angler-movers -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
+```
+
+Claude Desktop: add this to `claude_desktop_config.json` (Settings, Developer, Edit Config), then restart the app.
+
+```json
+{
+  "mcpServers": {
+    "angler-movers": {
+      "command": "node",
+      "args": ["/path/to/angler-movers/packages/cli/src/main.ts", "mcp"],
+      "env": { "DEMO_MODE": "true" }
+    }
+  }
+}
+```
+
+`DEMO_MODE=true` runs on the recorded fixtures and needs no key. For live data, set `DEMO_MODE` to `false` and add the variables from `.env.example` to `env` (or to the `claude mcp add` command with `-e KEY=value`). Then ask the client, for example: "Why did this token move?" with a symbol the demo has recorded, or "List the moves you detect."
+
 ## How Coingecko API is used
 
 Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in `packages/core/src/sources/coingecko`.

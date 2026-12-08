@@ -5,7 +5,7 @@ export {
   PROVIDER_NAMES,
   showsCoingecko,
 } from './cited.ts';
-export { DemoFixtureError } from './demo.ts';
+export { DemoFixtureError, loadDemoFixture } from './demo.ts';
 export type { NoteFormat } from './dialects.ts';
 export {
   llmFixturesDir,

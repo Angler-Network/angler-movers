@@ -1,10 +1,9 @@
 import { evidenceById, type Note, type Pipeline, toPlainText } from '@angler-movers/core';
+import { moveLabel } from '../move-label.ts';
 
 export function noteLine(note: Note): string {
-  const { token, changePct, window } = note.move;
-  const change = `${changePct > 0 ? '+' : ''}${changePct}%`;
   const headline = toPlainText(note.draft.headline, evidenceById(note.evidence));
-  return `${note.id}  ${note.createdAt}  ${token.symbol} ${change} ${window}  ${headline}`;
+  return `${note.id}  ${note.createdAt}  ${moveLabel(note.move)}  ${headline}`;
 }
 
 export async function notes(pipeline: Pipeline, out: (text: string) => void): Promise<void> {

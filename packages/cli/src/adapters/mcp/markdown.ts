@@ -1,0 +1,45 @@
+import {
+  ATTRIBUTION_TEXT,
+  type Config,
+  type Evidence,
+  evidenceById,
+  formatValue,
+  type Move,
+  type Note,
+  PROVIDER_NAMES,
+  toPlainText,
+} from '@angler-movers/core';
+import { moveLabel } from '../../move-label.ts';
+
+/** Coingecko data is attributed wherever it is shown. */
+export function attributed(markdown: string, config: Pick<Config, 'attribution'>): string {
+  return `${markdown}\n\n[${ATTRIBUTION_TEXT}](${config.attribution.coingeckoUrl})`;
+}
+
+export function movesMarkdown(moves: readonly Move[]): string {
+  if (moves.length === 0) return 'No new moves.';
+  return moves.map((move) => `- ${moveLabel(move)} (${move.trigger})`).join('\n');
+}
+
+export function evidenceMarkdown(move: Move, evidence: readonly Evidence[]): string {
+  const lines = evidence.map(({ id, label, value, unit, source }) => {
+    const shown = formatValue({ value, unit });
+    return `- ${id} ${label}: ${shown} ([${PROVIDER_NAMES[source.provider]}](${source.url}))`;
+  });
+  return [`Evidence for ${moveLabel(move)}`, ...lines].join('\n');
+}
+
+export function noteSummary(note: Note) {
+  return {
+    id: note.id,
+    createdAt: note.createdAt,
+    demo: note.demo,
+    move: note.move,
+    headline: toPlainText(note.draft.headline, evidenceById(note.evidence)),
+  };
+}
+
+export function notesMarkdown(summaries: readonly ReturnType<typeof noteSummary>[]): string {
+  if (summaries.length === 0) return 'No notes yet. Call explain_token first.';
+  return summaries.map((s) => `- ${s.id} ${moveLabel(s.move)}: ${s.headline}`).join('\n');
+}

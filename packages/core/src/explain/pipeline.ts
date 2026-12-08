@@ -1,8 +1,8 @@
 import type { Config } from '../config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
-import type { Move, Note } from '../model.ts';
-import { type NoteModel, writeNote } from '../note/index.ts';
+import type { Evidence, Move, Note } from '../model.ts';
+import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
@@ -21,6 +21,8 @@ export interface Pipeline {
   detect(warn?: (message: string) => void): Promise<Detection>;
   /** Null when the model wrote no grounded draft: nothing is stored then. */
   explainMove(move: Move): Promise<Note | null>;
+  /** The numbered evidence for a symbol or a mint. Demo mode returns the recorded evidence a note cites. */
+  evidence(query: string): Promise<{ move: Move; evidence: Evidence[] }>;
 }
 
 /** What the pipeline reads from. Tests give it fakes; `defaultDeps` builds the real ones. */
@@ -55,6 +57,14 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   return {
     store,
     explainMove,
+    async evidence(query) {
+      const move = await resolveMove(config, coingecko, query);
+      if (config.demoMode) {
+        const recorded = await loadDemoFixture(config, move);
+        return { move: recorded.move, evidence: [...recorded.evidence] };
+      }
+      return { move, evidence: await collectEvidence(move, sources, config.evidence) };
+    },
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     async explain(query) {
       const move = await resolveMove(config, coingecko, query);
