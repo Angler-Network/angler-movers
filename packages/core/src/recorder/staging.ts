@@ -1,9 +1,22 @@
+import { existsSync, renameSync } from 'node:fs';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 
 /** A scratch directory beside the fixtures, so the final swap is a rename on one file system. */
 export function createStaging(root: string): Promise<string> {
   return mkdtemp(`${resolve(root)}.staging-`);
+}
+
+const previousOf = (staging: string) => `${staging}.previous`;
+
+/**
+ * For an interrupt handler. A signal between the two renames of `swapIn` leaves no fixtures
+ * directory and the old set in `previous`: this puts the old set back. It does nothing otherwise.
+ */
+export function restoreInterrupted(root: string, staging: string): void {
+  const target = resolve(root);
+  const previous = previousOf(staging);
+  if (!existsSync(target) && existsSync(previous)) renameSync(previous, target);
 }
 
 /** Writes `json` under `dir`. A path that would leave `dir` is a bug in the caller: it throws. */
@@ -28,7 +41,7 @@ export async function removeFiles(dir: string, paths: readonly string[]): Promis
  */
 export async function swapIn(root: string, staging: string): Promise<string | undefined> {
   const target = resolve(root);
-  const previous = `${staging}.previous`;
+  const previous = previousOf(staging);
   let hadPrevious = true;
   try {
     await rename(target, previous);

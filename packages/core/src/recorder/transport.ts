@@ -7,8 +7,6 @@ import type { Pacer } from './pace.ts';
 export type OnchainProvider = 'coingecko' | 'geckoterminal';
 
 const ONCHAIN_PREFIX = '/onchain';
-/** GeckoTerminal answers with the newest response version unless the client names one. */
-const GECKOTERMINAL_ACCEPT = 'application/json;version=20230302';
 
 /**
  * Where the recorder reads. With a Coingecko key every route comes from Coingecko. Without one the
@@ -27,7 +25,7 @@ function target(config: Config, request: Request<z.ZodType>) {
   if (request.path.startsWith(ONCHAIN_PREFIX)) {
     return {
       url: `${config.recorder.geckoTerminalApiUrl}${endpoint.slice(ONCHAIN_PREFIX.length)}`,
-      headers: { accept: GECKOTERMINAL_ACCEPT },
+      headers: { accept: config.recorder.geckoTerminalAccept },
     };
   }
   return { url: `${baseUrl}${endpoint}`, headers: { accept: 'application/json' } };

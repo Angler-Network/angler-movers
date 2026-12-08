@@ -1,6 +1,6 @@
 import { rmSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { constants, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadConfig } from '../src/config.ts';
 import { fixturesRoot } from '../src/fixtures.ts';
@@ -12,11 +12,15 @@ import {
   onchainProvider,
   recordFixtures,
   recordingTransport,
+  restoreInterrupted,
   swapIn,
 } from '../src/recorder/index.ts';
 import { recordNews } from '../src/sources/angler/index.ts';
 import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
 import { createRpc } from '../src/sources/solana/index.ts';
+
+/** A process killed by a signal exits with this base plus the signal number. */
+const SIGNAL_EXIT_BASE = 128;
 
 /** Removes a scratch path without throwing: a failed cleanup must not hide the error of the run. */
 async function discard(path: string): Promise<void> {
@@ -39,9 +43,10 @@ async function main(): Promise<void> {
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
   const onSignal = (signal: NodeJS.Signals) => {
+    restoreInterrupted(root, staging);
     rmSync(staging, { recursive: true, force: true });
     rmSync(dataDir, { recursive: true, force: true });
-    process.exit(128 + (signal === 'SIGINT' ? 2 : 15));
+    process.exit(SIGNAL_EXIT_BASE + constants.signals[signal]);
   };
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);

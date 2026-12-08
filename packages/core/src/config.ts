@@ -99,6 +99,10 @@ const envSchema = z.object({
   MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
 
   GECKOTERMINAL_API_URL: z.url().default('https://api.geckoterminal.com/api/v2'),
+  GECKOTERMINAL_API_VERSION: z
+    .string()
+    .regex(/^\d{8}$/)
+    .default('20230302'),
   RECORDER_NEWS_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
   RECORDER_NEWS_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(10).default(3),
   RECORDER_MAX_MOVES: z.coerce.number().int().min(1).max(100).default(12),
@@ -186,6 +190,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     recorder: {
       geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,
+      geckoTerminalAccept: `application/json;version=${env.GECKOTERMINAL_API_VERSION}`,
       newsLookbackHours: env.RECORDER_NEWS_LOOKBACK_HOURS,
       newsLookbackSteps: env.RECORDER_NEWS_LOOKBACK_STEPS,
       maxMoves: env.RECORDER_MAX_MOVES,

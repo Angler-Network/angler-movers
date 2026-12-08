@@ -177,8 +177,10 @@ describe('recordFixtures', () => {
   it('reads the news of at most RECORDER_MAX_MOVES moves', async () => {
     const { config } = await staged({ RECORDER_MAX_MOVES: '2' });
     const news = vi.fn(async () => freshNews);
-    await recordFixtures(config, liveSources({ news }), options()).catch(() => undefined);
-    expect(news.mock.calls.length).toBeLessThanOrEqual(2);
+    await expect(
+      recordFixtures(config, liveSources({ news }), options(ungrounded)),
+    ).rejects.toThrow(NothingRecordedError);
+    expect(news).toHaveBeenCalledTimes(2);
   });
 });
 

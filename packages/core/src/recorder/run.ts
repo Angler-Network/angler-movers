@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { detectMoves } from '../detect/index.ts';
+import { MS_PER_HOUR } from '../evidence/window.ts';
 import { HttpError } from '../http.ts';
 import { MANIFEST_FILE, type Manifest } from '../manifest.ts';
 import type { Move } from '../model.ts';
@@ -11,8 +12,6 @@ import { writeJson } from './staging.ts';
 import { type LiveSources, recordMove } from './token.ts';
 import type { OnchainProvider } from './transport.ts';
 import { recordWallet } from './wallet.ts';
-
-const MS_PER_HOUR = 3_600_000;
 
 export class NothingRecordedError extends Error {
   override name = 'NothingRecordedError';

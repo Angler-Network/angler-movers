@@ -7,7 +7,7 @@ import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import { manifestSchema } from '../manifest.ts';
 import { createPacer } from './pace.ts';
-import { createStaging, swapIn, writeJson } from './staging.ts';
+import { createStaging, restoreInterrupted, swapIn, writeJson } from './staging.ts';
 import { onchainProvider, recordingTransport } from './transport.ts';
 
 const transportFor = (config: ReturnType<typeof loadConfig>) =>
@@ -58,6 +58,33 @@ describe('fixture swap failure', () => {
 
     expect(await readdir(root)).toEqual(['kept.json']);
     expect((await readdir(parent)).sort()).toEqual(['fixtures']);
+  });
+});
+
+describe('interrupted swap', () => {
+  it('puts the old set back when a signal came between the two renames', async () => {
+    const parent = await tempDir();
+    const root = join(parent, 'fixtures');
+    const staging = join(parent, 'fixtures.staging-x');
+    await mkdir(`${staging}.previous`);
+    await writeFile(join(`${staging}.previous`, 'kept.json'), '{}');
+
+    restoreInterrupted(root, staging);
+
+    expect(await readdir(root)).toEqual(['kept.json']);
+  });
+
+  it('leaves a complete fixtures directory alone', async () => {
+    const parent = await tempDir();
+    const root = join(parent, 'fixtures');
+    const staging = join(parent, 'fixtures.staging-x');
+    await mkdir(root);
+    await writeFile(join(root, 'new.json'), '{}');
+    await mkdir(`${staging}.previous`);
+
+    restoreInterrupted(root, staging);
+
+    expect(await readdir(root)).toEqual(['new.json']);
   });
 });
 

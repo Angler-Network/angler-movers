@@ -1,7 +1,6 @@
+import { MS_PER_HOUR } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import { type ApiNewsPage, toNewsItems } from '../sources/angler/schema.ts';
-
-const MS_PER_HOUR = 3_600_000;
 
 /** A move and the news page read for it over the widest window, or undefined when the read failed. */
 export interface Candidate {

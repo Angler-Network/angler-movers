@@ -31,13 +31,13 @@ export type LiveSources = {
 
 const LONGEST_WINDOW_HOURS = Math.max(...Object.values(WINDOWS).map((w) => w.hours));
 
+const MAX_REASON_CHARS = 300;
+
 /** Error name and message: they name the route and the field, never a key or a URL with one. */
 function describe(error: unknown): string {
   if (!(error instanceof Error)) return 'Error';
   return `${error.name}: ${error.message.slice(0, MAX_REASON_CHARS)}`;
 }
-
-const MAX_REASON_CHARS = 300;
 
 export type TokenOutcome = { recorded: true } | { recorded: false; reason: string };
 
