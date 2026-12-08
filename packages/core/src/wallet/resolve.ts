@@ -1,5 +1,6 @@
 import { mapLimit } from '../detect/concurrency.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { HttpError } from '../http.ts';
+import { type CoingeckoSource, InvalidIdError } from '../sources/coingecko/index.ts';
 import { isMissing } from '../sources/coingecko/missing.ts';
 import type { FollowedToken } from './schema.ts';
 
@@ -7,39 +8,62 @@ export interface Resolution {
   followed: FollowedToken[];
   /** Mints that are not a Coingecko coin. They are shown, never followed. */
   uncovered: string[];
+  /** Mints skipped because Coingecko limited the calls. The rest of the wallet is still resolved. */
+  rateLimited: number;
 }
+
+const TOO_MANY_REQUESTS = 429;
+
+type Lookup =
+  | { kind: 'coin'; token: FollowedToken }
+  | { kind: 'uncovered' | 'stablecoin' | 'rateLimited' };
 
 /**
  * A mint is a coin when Coingecko's onchain token page links it to a coin id; a symbol never decides.
- * A coin in the stablecoin category is left out of both lists: nobody follows a dollar token's move.
- * Any failure other than a missing page throws, so a failed read never looks like an empty wallet.
+ * The coin page then says whether it is in the stablecoin category, which is decided per coin: a
+ * list of the category would stop at its first page and miss the small ones. A coin whose page is
+ * missing cannot be checked, so it is not followed. A 429 skips that mint and is counted; any other
+ * failure throws, so a failed read never looks like an empty wallet.
  */
+async function lookup(
+  source: CoingeckoSource,
+  stablecoinCategory: string,
+  mint: string,
+): Promise<Lookup> {
+  try {
+    const { attributes } = (await source.token(mint)).data.data;
+    const coingeckoId = attributes.coingecko_coin_id;
+    if (!coingeckoId) return { kind: 'uncovered' };
+    const coin = (await source.coin(coingeckoId)).data;
+    if (coin.categories.includes(stablecoinCategory)) return { kind: 'stablecoin' };
+    return {
+      kind: 'coin',
+      token: { mint, coingeckoId, symbol: attributes.symbol, name: attributes.name },
+    };
+  } catch (error) {
+    if (isMissing(error) || error instanceof InvalidIdError) return { kind: 'uncovered' };
+    if (error instanceof HttpError && error.status === TOO_MANY_REQUESTS) {
+      return { kind: 'rateLimited' };
+    }
+    throw error;
+  }
+}
+
+/** A stablecoin is left out of every list: nobody follows a dollar token's move. */
 export async function resolveMints(
   source: CoingeckoSource,
+  stablecoinCategory: string,
   mints: readonly string[],
   concurrency: number,
 ): Promise<Resolution> {
-  const stable = new Set((await source.stablecoins()).data.map((coin) => coin.id));
-  const looked = await mapLimit(mints, concurrency, async (mint) => {
-    try {
-      return { mint, attributes: (await source.token(mint)).data.data.attributes };
-    } catch (error) {
-      if (isMissing(error)) return { mint, attributes: undefined };
-      throw error;
-    }
+  const looked = await mapLimit(mints, concurrency, (mint) =>
+    lookup(source, stablecoinCategory, mint),
+  );
+  const resolution: Resolution = { followed: [], uncovered: [], rateLimited: 0 };
+  looked.forEach((result, i) => {
+    if (result.kind === 'coin') resolution.followed.push(result.token);
+    else if (result.kind === 'uncovered') resolution.uncovered.push(mints[i] as string);
+    else if (result.kind === 'rateLimited') resolution.rateLimited += 1;
   });
-  const resolution: Resolution = { followed: [], uncovered: [] };
-  for (const { mint, attributes } of looked) {
-    const coingeckoId = attributes?.coingecko_coin_id;
-    if (!attributes || !coingeckoId) resolution.uncovered.push(mint);
-    else if (!stable.has(coingeckoId)) {
-      resolution.followed.push({
-        mint,
-        coingeckoId,
-        symbol: attributes.symbol,
-        name: attributes.name,
-      });
-    }
-  }
   return resolution;
 }

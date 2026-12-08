@@ -24,7 +24,7 @@ export async function follow(
     if (config.demoMode && error instanceof FixtureError) throw new Error(await demoHint(config));
     throw error;
   }
-  const { followed, uncovered, skipped } = result;
+  const { followed, uncovered, skipped, rateLimited } = result;
   out(
     followed.length === 0
       ? 'No Coingecko coin found in this wallet. Nothing to follow.'
@@ -35,6 +35,11 @@ export async function follow(
     out(`Not followed: ${uncovered.length} held mints that are not a Coingecko coin.`);
   }
   if (skipped > 0) out(`Not looked up: ${skipped} more held mints (WALLET_MAX_MINTS).`);
+  if (rateLimited > 0) {
+    out(
+      `Not looked up: ${rateLimited} held mints, because Coingecko limited the calls (rate limited). Run again later.`,
+    );
+  }
   out('Stablecoins and empty accounts are left out.');
   out(`${ATTRIBUTION_TEXT}: ${config.attribution.coingeckoUrl}`);
   if (config.demoMode) out('Demo mode: recorded wallet data.');

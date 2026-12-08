@@ -1,13 +1,13 @@
 'use server';
 
 import { loadConfig } from '@/src/core';
-import { runFollow } from '@/src/follow';
-import type { FollowState } from '@/src/follow-state';
+import { runPreview } from '@/src/follow';
+import type { PreviewState } from '@/src/follow-state';
 
-export async function followWalletAction(
-  _previous: FollowState,
+export async function previewWalletAction(
+  _previous: PreviewState,
   form: FormData,
-): Promise<FollowState> {
+): Promise<PreviewState> {
   const address = form.get('address');
-  return runFollow(loadConfig(), typeof address === 'string' ? address : '');
+  return runPreview(loadConfig(), typeof address === 'string' ? address : '');
 }

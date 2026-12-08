@@ -11,51 +11,80 @@ export class InvalidWalletError extends Error {
   override name = 'InvalidWalletError';
 }
 
-export interface FollowResult {
+export interface WalletPreview {
   wallet: string;
   followed: FollowedToken[];
   uncovered: string[];
-  /** Held mints beyond `WALLET_MAX_MINTS`: not looked up, so neither followed nor listed. */
+  /** Held mints beyond the limit: not looked up, so neither followed nor listed. */
   skipped: number;
+  /** Mints Coingecko refused to answer for (429): not looked up either. */
+  rateLimited: number;
 }
 
 export interface FollowDeps {
   reader?: WalletReader;
   coingecko?: CoingeckoSource;
   now?: Date;
+  /** Most mints looked up. Default `WALLET_MAX_MINTS`. */
+  maxMints?: number;
+}
+
+/** The mints a wallet holds, the largest base-unit amount first. Amounts of different decimals are not comparable, so this only keeps dust and spam from pushing out real holdings. */
+function largestFirst(balances: ReadonlyMap<string, bigint>): string[] {
+  return [...balances].sort(([, a], [, b]) => (a < b ? 1 : a > b ? -1 : 0)).map(([mint]) => mint);
 }
 
 /**
- * Follows the Coingecko coins a wallet holds: reads its token accounts, drops empty balances,
- * resolves mints to coins, drops stablecoins, and stores the rest for the detector. Following a
- * wallet again replaces what was stored for it. The store is written only after every step worked.
- * The CLI and the web view both call this function.
+ * What following a wallet would do, without storing anything: reads its token accounts, drops empty
+ * balances, keeps the largest `maxMints` by base-unit amount, resolves them to Coingecko coins and
+ * drops stablecoins.
  */
-export async function followWallet(
+export async function previewWallet(
   config: Config,
   address: string,
   {
     reader = createWalletReader(config),
     coingecko = coingeckoSource(config),
-    now = new Date(),
+    maxMints = config.wallet.maxMints,
   }: FollowDeps = {},
-): Promise<FollowResult> {
+): Promise<WalletPreview> {
   const wallet = base58Address.safeParse(address.trim());
   if (!wallet.success) throw new InvalidWalletError('Not a Solana wallet address');
 
   const { accounts } = await reader.tokenAccounts(wallet.data);
-  const mints = [...balancesByMint(accounts).keys()];
-  const looked = mints.slice(0, config.wallet.maxMints);
-  const { followed, uncovered } = await resolveMints(
+  const mints = largestFirst(balancesByMint(accounts));
+  const looked = mints.slice(0, maxMints);
+  const { followed, uncovered, rateLimited } = await resolveMints(
     coingecko,
+    config.coingecko.stablecoinCategoryName,
     looked,
     config.detector.lookupConcurrency,
   );
+  return {
+    wallet: wallet.data,
+    followed,
+    uncovered,
+    skipped: mints.length - looked.length,
+    rateLimited,
+  };
+}
+
+/**
+ * Follows the Coingecko coins a wallet holds: the preview, then the store, so the detector watches
+ * them. Following a wallet again replaces what was stored for it. The store is written only after
+ * every step worked. Only the CLI calls this; the web view shows the preview.
+ */
+export async function followWallet(
+  config: Config,
+  address: string,
+  deps: FollowDeps = {},
+): Promise<WalletPreview> {
+  const preview = await previewWallet(config, address, deps);
   await saveWalletFollow(
     `${config.dataDir}/${config.wallet.followedFile}`,
-    wallet.data,
-    followed,
-    now,
+    preview.wallet,
+    preview.followed,
+    deps.now ?? new Date(),
   );
-  return { wallet: wallet.data, followed, uncovered, skipped: mints.length - looked.length };
+  return preview;
 }

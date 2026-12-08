@@ -1,11 +1,11 @@
 'use client';
 
 import { useActionState } from 'react';
-import { followWalletAction } from '@/app/actions';
+import { previewWalletAction } from '@/app/actions';
 import { Card } from '@/components/card';
-import { type FollowState, idle } from '@/src/follow-state';
+import { idle, type PreviewState } from '@/src/follow-state';
 
-function Result({ state, attribution }: { state: FollowState; attribution: Attribution }) {
+function Result({ state, attribution }: { state: PreviewState; attribution: Attribution }) {
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
@@ -14,13 +14,13 @@ function Result({ state, attribution }: { state: FollowState; attribution: Attri
       </p>
     );
   }
-  const { followed, uncovered, skipped } = state;
+  const { tokens, uncovered, notLooked } = state;
   return (
     <div role="status" className="mt-3 space-y-1 text-[13px]">
       <p>
-        {followed.length === 0
+        {tokens.length === 0
           ? 'No Coingecko coin found in this wallet.'
-          : `Following ${followed.length} ${followed.length === 1 ? 'token' : 'tokens'}: ${followed.map((t) => t.symbol).join(', ')}.`}
+          : `Would follow ${tokens.length} ${tokens.length === 1 ? 'token' : 'tokens'}: ${tokens.map((t) => t.symbol).join(', ')}.`}
       </p>
       {uncovered > 0 && (
         <p className="text-app-muted">
@@ -28,8 +28,16 @@ function Result({ state, attribution }: { state: FollowState; attribution: Attri
           {uncovered === 1 ? 'is' : 'are'} not followed. Stablecoins are left out.
         </p>
       )}
-      {skipped > 0 && (
-        <p className="text-app-muted">{skipped} more held tokens were not looked up (limit).</p>
+      {notLooked > 0 && (
+        <p className="text-app-muted">
+          {notLooked} more held {notLooked === 1 ? 'token was' : 'tokens were'} not looked up (limit
+          or rate limit).
+        </p>
+      )}
+      {tokens.length > 0 && (
+        <p className="text-app-muted">
+          Nothing is stored. To follow them, run <code>movers follow &lt;address&gt;</code>.
+        </p>
       )}
       <p className="text-[12px] text-app-muted">
         <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="underline">
@@ -49,12 +57,12 @@ export function FollowWallet({
   example: string | undefined;
   attribution: Attribution;
 }) {
-  const [state, action, pending] = useActionState(followWalletAction, idle);
+  const [state, action, pending] = useActionState(previewWalletAction, idle);
   return (
-    <Card title="Follow a wallet">
+    <Card title="Follow a wallet: preview">
       <p className="mb-3 text-[13px] text-app-muted">
-        Paste a Solana wallet address. The detector then also watches the coins it holds. Only the
-        address is needed: public holdings are read, nothing is signed.
+        Paste a Solana wallet address to see the coins the detector would watch for it. Only the
+        address is needed: public holdings are read, nothing is signed and nothing is stored.
       </p>
       <form action={action} className="flex gap-2">
         <label className="sr-only" htmlFor="wallet-address">
@@ -74,7 +82,7 @@ export function FollowWallet({
           disabled={pending}
           className="shrink-0 rounded-lg bg-app-accent px-4 py-2 text-[13px] font-medium text-app-on-accent disabled:opacity-60"
         >
-          {pending ? 'Reading…' : 'Follow'}
+          {pending ? 'Reading…' : 'Preview'}
         </button>
       </form>
       <Result state={state} attribution={attribution} />

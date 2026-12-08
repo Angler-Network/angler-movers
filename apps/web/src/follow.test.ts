@@ -1,9 +1,9 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { demoWallets, loadConfig } from './core.ts';
-import { runFollow } from './follow.ts';
+import { runPreview } from './follow.ts';
 
 const temp: string[] = [];
 afterEach(async () => {
@@ -16,26 +16,27 @@ async function demoConfig() {
   return loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: dir });
 }
 
-describe('runFollow', () => {
-  it('follows the recorded demo wallet and reports coins and the rest apart', async () => {
+describe('runPreview', () => {
+  it('previews the recorded demo wallet, reports coins and the rest apart, and stores nothing', async () => {
     const config = await demoConfig();
     const [wallet] = await demoWallets(config);
-    const state = await runFollow(config, wallet ?? '');
-    expect(state).toMatchObject({ status: 'done', uncovered: 2, skipped: 0 });
+    const state = await runPreview(config, wallet ?? '');
+    expect(state).toMatchObject({ status: 'done', uncovered: 2, notLooked: 0 });
     if (state.status !== 'done') throw new Error('not done');
-    expect(state.followed.map((t) => t.symbol).sort()).toEqual(['$WIF', 'JUP']);
+    expect(state.tokens.map((t) => t.symbol).sort()).toEqual(['$WIF', 'JUP']);
+    await expect(readFile(join(config.dataDir, 'followed-wallets.json'))).rejects.toThrow();
   });
 
   it('says it is not an address, without echoing the input', async () => {
-    const state = await runFollow(await demoConfig(), 'hello <script>');
+    const state = await runPreview(await demoConfig(), 'hello <script>');
     expect(state).toEqual({ status: 'error', message: 'That is not a Solana wallet address.' });
   });
 
   it('says demo mode follows only a recorded wallet', async () => {
-    const state = await runFollow(await demoConfig(), '2'.repeat(44));
+    const state = await runPreview(await demoConfig(), '2'.repeat(44));
     expect(state).toEqual({
       status: 'error',
-      message: 'Demo mode can follow only a recorded wallet.',
+      message: 'Demo mode can preview only a recorded wallet.',
     });
   });
 });

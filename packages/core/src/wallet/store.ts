@@ -1,8 +1,7 @@
-import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
+import { writeFileAtomic } from '../atomic-file.ts';
 import { type FollowedToken, followedTokenSchema } from './schema.ts';
 
 const storeSchema = z.object({
@@ -42,22 +41,30 @@ export async function readFollowStore(path: string): Promise<FollowStore> {
   return parsed.data;
 }
 
-/** Replaces the tokens of one wallet. Written through a temp file so a crash never leaves half a file. */
-export async function saveWalletFollow(
+/** Follows in this process run one after the other, so two of them never read the same old file. */
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Replaces the tokens of one wallet. The file is written through a temp file with a unique name. */
+export function saveWalletFollow(
   path: string,
   wallet: string,
   tokens: readonly FollowedToken[],
   now: Date,
 ): Promise<FollowStore> {
-  const store = await readFollowStore(path);
-  const next: FollowStore = {
-    wallets: { ...store.wallets, [wallet]: { followedAt: now.toISOString(), tokens: [...tokens] } },
+  const write = async (): Promise<FollowStore> => {
+    const store = await readFollowStore(path);
+    const next: FollowStore = {
+      wallets: {
+        ...store.wallets,
+        [wallet]: { followedAt: now.toISOString(), tokens: [...tokens] },
+      },
+    };
+    await writeFileAtomic(path, `${JSON.stringify(next, null, 2)}\n`);
+    return next;
   };
-  await mkdir(dirname(path), { recursive: true });
-  const temp = `${path}.${randomUUID()}.tmp`;
-  await writeFile(temp, `${JSON.stringify(next, null, 2)}\n`);
-  await rename(temp, path);
-  return next;
+  const result = queue.then(write, write);
+  queue = result.catch(() => undefined);
+  return result;
 }
 
 /** The mints of every followed wallet, once each. */
