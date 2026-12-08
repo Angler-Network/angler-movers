@@ -1,6 +1,7 @@
 import { errorName } from '../error-name.ts';
 import { poolItems, topPool } from '../evidence/coingecko-items.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
+import { FixtureMissingError } from '../fixtures.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { mapLimit } from './concurrency.ts';
@@ -25,6 +26,8 @@ async function poolEvidence(
       id: `e${index + 1}`,
     }));
   } catch (error) {
+    // Demo mode: a mover that was not recorded has no pools file, and the watcher says so once.
+    if (error instanceof FixtureMissingError) return undefined;
     warn(`detector: could not read the pools of ${move.token.symbol}: ${errorName(error)}`);
     return undefined;
   }
