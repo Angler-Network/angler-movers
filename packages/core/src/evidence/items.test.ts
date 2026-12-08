@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { buildFacts, type RawMint } from '../sources/solana/index.ts';
 import { chainItems } from './chain-items.ts';
-import { type OhlcvResponse, ohlcvItems, tokenItems, topPool } from './coingecko-items.ts';
+import {
+  type OhlcvResponse,
+  ohlcvItems,
+  type TopHoldersResponse,
+  tokenItems,
+  topHolderItems,
+  topPool,
+} from './coingecko-items.ts';
 import { numberEvidence } from './draft.ts';
 import { newsItems } from './news-items.ts';
 import { AT, fixtureMoves, limits, sources } from './testing.ts';
@@ -10,7 +17,7 @@ import { AT, fixtureMoves, limits, sources } from './testing.ts';
 const mint = '1'.repeat(32);
 const explorer = { url: 'https://explorer.example.com', tokenPath: '/token/' };
 
-function rawMint(amounts: string[], authorities: [string | null, string | null] = [null, null]) {
+function rawMint(authorities: [string | null, string | null] = [null, null]) {
   const raw: RawMint = {
     fetchedAt: AT,
     account: {
@@ -29,28 +36,13 @@ function rawMint(amounts: string[], authorities: [string | null, string | null] 
         },
       },
     },
-    holders: {
-      status: 'ok',
-      largest: {
-        context: { slot: 1 },
-        value: amounts.map((amount, i) => ({ address: `a${i}`, amount })),
-      },
-    },
   };
   return raw;
 }
 
 describe('chainItems', () => {
-  it('reports the share of the listed holder accounts, from the exact figure', () => {
-    const facts = buildFacts(mint, rawMint(['300', '200', '100']), explorer);
-    const holders = chainItems(facts).filter((item) => item.kind === 'holders');
-    expect(holders).toHaveLength(1);
-    expect(holders[0]).toMatchObject({ value: 60, unit: 'pct' });
-    expect(holders[0]?.source.url).toBe(`${explorer.url}/token/${mint}`);
-  });
-
   it('shows an authority that is still set as its address', () => {
-    const facts = buildFacts(mint, rawMint(['1'], ['AuthorityAddress', null]), explorer);
+    const facts = buildFacts(mint, rawMint(['AuthorityAddress', null]), explorer);
     const values = chainItems(facts)
       .filter((item) => item.kind === 'authority')
       .map((item) => [item.label, item.value]);
@@ -186,5 +178,48 @@ describe('numberEvidence', () => {
     );
     expect(items.map((i) => [i.id, i.kind])).toEqual([['e1', 'volume']]);
     expect(warnings).toEqual(['Evidence item dropped: invalid price item']);
+  });
+});
+
+describe('topHolderItems', () => {
+  const response = (percentages: number[]): TopHoldersResponse => ({
+    data: {
+      data: {
+        id: 'solana_x',
+        attributes: {
+          last_updated_at: AT,
+          holders: percentages.map((percentage, i) => ({
+            rank: i + 1,
+            address: `a${i}`,
+            percentage,
+          })),
+        },
+      },
+    },
+    endpoint: '/onchain/networks/solana/tokens/x/top_holders?holders=10',
+    pageUrl: 'https://terminal.example.com/solana/tokens/x',
+    fixture: 'top_holders/x.json',
+  });
+
+  it('adds the listed shares and links the token page, with no float noise', () => {
+    const [count, item, ...rest] = topHolderItems(response([0.1, 0.2, 31.0041]), AT);
+    expect(rest).toEqual([]);
+    expect(count).toMatchObject({ kind: 'holders', value: 3, unit: 'count' });
+    expect(item).toMatchObject({
+      kind: 'holders',
+      value: 31.3041,
+      unit: 'pct',
+      label: 'Share of the supply held by the largest holders',
+    });
+    expect(item?.source).toEqual(count?.source);
+    expect(item?.source).toMatchObject({
+      provider: 'coingecko',
+      url: 'https://terminal.example.com/solana/tokens/x',
+      endpoint: '/onchain/networks/solana/tokens/x/top_holders?holders=10',
+    });
+  });
+
+  it('gives no item for a token with no listed holder', () => {
+    expect(topHolderItems(response([]), AT)).toEqual([]);
   });
 });

@@ -8,9 +8,9 @@ Angler Movers is an AI agent that explains why a Solana token moved. It watches 
 
 Data:
 
-- Coingecko API: prices, OHLCV, onchain pools and trades, categories, gainers and losers, Token Info. Coingecko data is the core of the product.
+- Coingecko API: prices, OHLCV, onchain pools and trades, categories, gainers and losers, Token Info, top holders. Coingecko data is the core of the product.
 - Angler API: crypto and finance news, tagged with coins (our existing news product, used as an external API).
-- Solana: onchain data through RPC (supply, holders, mint and freeze authority). A user can connect a Solana wallet to set the tokens to follow.
+- Solana: onchain data through RPC (supply, mint and freeze authority). A user can connect a Solana wallet to set the tokens to follow.
 
 Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track, 1 to 15 December 2026.
 

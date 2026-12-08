@@ -161,3 +161,22 @@ export const searchSchema = z.object({
     }),
   ),
 });
+
+const percent = decimal.pipe(z.number().min(0).max(100));
+
+/** `/tokens/{address}/top_holders`. `percentage` is the share of the total supply. */
+export const topHoldersSchema = z.object({
+  data: z.object({
+    id: z.string(),
+    attributes: z.object({
+      last_updated_at: z.string(),
+      holders: z.array(
+        z.object({
+          rank: z.number().int(),
+          address: z.string(),
+          percentage: percent,
+        }),
+      ),
+    }),
+  }),
+});

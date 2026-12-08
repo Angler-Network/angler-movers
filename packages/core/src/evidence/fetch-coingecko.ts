@@ -1,8 +1,15 @@
 import type { Config } from '../config.ts';
 import type { Move } from '../model.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
-import { ohlcvItems, poolItems, tokenItems, topPool, tradeItems } from './coingecko-items.ts';
+import {
+  ohlcvItems,
+  poolItems,
+  tokenItems,
+  topHolderItems,
+  topPool,
+  tradeItems,
+} from './coingecko-items.ts';
 import type { EvidenceDraft } from './draft.ts';
 import { WINDOWS } from './window.ts';
 
@@ -13,6 +20,21 @@ async function fromToken(
 ): Promise<EvidenceDraft[]> {
   const response = await attempt('coingecko', 'token', ctx, () => source.token(move.token.mint));
   return response ? tokenItems(response, ctx.at) : [];
+}
+
+/** A token without recorded holders (demo mode) or without a holders page (404) has no holder item, and no warning. */
+async function fromTopHolders(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const response = await attempt('coingecko', 'top_holders', ctx, () =>
+    source.topHolders(move.token.mint).catch((error: unknown) => {
+      if (isMissing(error)) return undefined;
+      throw error;
+    }),
+  );
+  return response ? topHolderItems(response, ctx.at) : [];
 }
 
 /** Needs the top pool first: the candles and the trades are read from that pool. */
@@ -53,6 +75,7 @@ export async function collectCoingecko(
   const parts = await Promise.all([
     fromToken(move, source, ctx),
     fromTopPool(move, source, limits, ctx),
+    fromTopHolders(move, source, ctx),
   ]);
   return parts.flat();
 }

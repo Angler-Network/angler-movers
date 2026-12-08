@@ -13,6 +13,9 @@ export class FixtureError extends Error {
   override name = 'FixtureError';
 }
 
+/** No file was recorded. A file that is corrupt or no longer matches its schema is a plain `FixtureError`. */
+export class FixtureMissingError extends FixtureError {}
+
 /** Reads `<root>/<relativePath>` and validates it with the same schema as the live response. */
 export async function readFixture<T extends z.ZodType>(
   root: string,
@@ -23,7 +26,7 @@ export async function readFixture<T extends z.ZodType>(
   try {
     text = await readFile(`${root}/${relativePath}`, 'utf8');
   } catch {
-    throw new FixtureError(`No fixture recorded for ${relativePath}`);
+    throw new FixtureMissingError(`No fixture recorded for ${relativePath}`);
   }
   let json: unknown;
   try {

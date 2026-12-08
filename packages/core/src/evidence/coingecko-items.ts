@@ -8,7 +8,11 @@ export type TokenResponse = Response<'token'>;
 export type PoolsResponse = Response<'tokenPools'>;
 export type OhlcvResponse = Response<'ohlcv'>;
 export type TradesResponse = Response<'trades'>;
+export type TopHoldersResponse = Response<'topHolders'>;
 export type Pool = PoolsResponse['data']['data'][number];
+
+/** Coingecko sends the shares with four decimals; a sum of floats keeps no more than that. */
+const PCT_DECIMALS = 4;
 
 const sourceOf = (
   { endpoint, pageUrl }: { endpoint: string; pageUrl: string },
@@ -109,6 +113,27 @@ export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[
       'Sell trades among the latest trades',
       trades.length - buys,
       'count',
+      source,
+    ),
+  ];
+}
+
+/**
+ * The share Coingecko lists for each holder, added up, and how many holders it covers: the route can
+ * return fewer than asked. A token with no listed holder gives no item.
+ */
+export function topHolderItems(response: TopHoldersResponse, at: string): EvidenceDraft[] {
+  const { holders } = response.data.data.attributes;
+  if (holders.length === 0) return [];
+  const share = holders.reduce((sum, holder) => sum + holder.percentage, 0);
+  const source = sourceOf(response, at);
+  return [
+    ...entry('holders', 'Number of holders the share covers', holders.length, 'count', source),
+    ...entry(
+      'holders',
+      'Share of the supply held by the largest holders',
+      Number(share.toFixed(PCT_DECIMALS)),
+      'pct',
       source,
     ),
   ];

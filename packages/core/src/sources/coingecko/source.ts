@@ -11,24 +11,12 @@ import {
   tokenInfoSchema,
   tokenPoolsSchema,
   tokenSchema,
+  topHoldersSchema,
   tradesSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
 } from './schemas.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
-
-/** Schema of every fixture directory. Tests and the recorder walk this table. */
-export const fixtureDirs = {
-  markets: marketsSchema,
-  trending_pools: trendingPoolsSchema,
-  tokens: tokenSchema,
-  token_info: tokenInfoSchema,
-  token_pools: tokenPoolsSchema,
-  ohlcv: ohlcvSchema,
-  trades: tradesSchema,
-  coins: coinSchema,
-  search: searchSchema,
-} as const;
 
 export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
 export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>;
@@ -74,6 +62,8 @@ export interface CoingeckoSource {
   token(mint: string): Promise<Sourced<z.infer<typeof tokenSchema>>>;
   tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
   tokenPools(mint: string): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
+  /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
+  topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
@@ -84,7 +74,8 @@ export interface CoingeckoSource {
 }
 
 export function createCoingeckoSource(config: Config, transport: Transport): CoingeckoSource {
-  const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency } = config.coingecko;
+  const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency, topHolders } =
+    config.coingecko;
   const onchain = `/onchain/networks/${network}`;
   const terminal = `${terminalUrl}/${network}`;
   const poolPage = (pool: string) => `${terminal}/pools/${pool}`;
@@ -186,6 +177,18 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           query: {},
           schema: tokenPoolsSchema,
           fixture: `token_pools/${mint}.json`,
+        },
+        `${terminal}/tokens/${mint}`,
+      );
+    },
+    async topHolders(rawMint) {
+      const mint = segment.mint(rawMint);
+      return load(
+        {
+          path: `${onchain}/tokens/${mint}/top_holders`,
+          query: { holders: topHolders },
+          schema: topHoldersSchema,
+          fixture: `top_holders/${mint}.json`,
         },
         `${terminal}/tokens/${mint}`,
       );
