@@ -6,6 +6,7 @@ import { Card } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
+import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
@@ -44,9 +45,7 @@ export default async function NotePage({ params }: Props) {
             <span className="text-lead font-semibold">{move.token.symbol}</span>
             <span className="text-small text-app-muted">{move.token.name}</span>
           </div>
-          <div className="break-all font-mono text-caption text-app-muted">
-            Mint {move.token.mint}
-          </div>
+          <MintLine mint={move.token.mint} />
           <div className="flex items-center gap-2 text-caption text-app-muted">
             <ChangeBadge move={move} />
             <time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>

@@ -1,6 +1,13 @@
 import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { manifest, recordedNote, shot, whoKnew } from './support.ts';
+import {
+  expectNoSeriousViolation,
+  expectNoSidewaysScroll,
+  manifest,
+  recordedNote,
+  shot,
+  whoKnew,
+} from './support.ts';
 
 const [first] = manifest.tokens;
 if (!first || !manifest.wallet) throw new Error('the fixture manifest lists no token or wallet');
@@ -89,10 +96,31 @@ test('the news id alone opens the Who knew note of that news item', async ({ pag
   await expect(page.getByRole('heading', { level: 1 })).toContainText(whoKnew.symbol);
 });
 
+test('the home page leads with the Who knew note; the wallet preview is collapsed below', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const lead = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
+  const firstMove = page.locator(`a[href="/notes/${first.mint}"]`);
+  await expect(lead).toContainText(whoKnew.symbol);
+  const [leadBox, moveBox] = [await lead.boundingBox(), await firstMove.boundingBox()];
+  expect(leadBox?.y, 'the Who knew note sits above the moves').toBeLessThan(moveBox?.y ?? 0);
+  await expect(page.getByLabel('Wallet address')).toBeHidden();
+  await shot(page, testInfo, 'home-first-screen');
+});
+
+test('the home page fits a 320 px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expectNoSidewaysScroll(page);
+  await expectNoSeriousViolation(page);
+});
+
 test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {
     await page.goto('/');
+    await page.getByText('Follow a wallet: preview').click();
     await field(page).fill(address);
     await page.getByRole('button', { name: 'Preview' }).click();
   };
