@@ -1,12 +1,20 @@
-import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
+import { type Config, createWhoKnew, type Pipeline, plural } from '@angler-movers/core';
 import type { ShortPost } from '../adapters/channel.ts';
 import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
 import type { Out } from '../log.ts';
 
-export function shortContents({ link, attribution }: ShortPost): string {
+/** A Who knew note marks its news line, its price after, its coverage and its limits for a short post. */
+const WHO_KNEW_KEPT = 'the news line, the price after, the coverage and the limits';
+
+export function shortContents(
+  { link, attribution, sentences }: ShortPost,
+  whoKnew = false,
+): string {
   const parts = [
     'the headline',
+    sentences > 0 &&
+      `${sentences} ${plural(sentences, 'sentence')} of the note${whoKnew ? ` (${WHO_KNEW_KEPT})` : ''}`,
     link && 'a link to the full note',
     attribution && 'the CoinGecko attribution',
   ].filter(Boolean);
@@ -33,7 +41,7 @@ export async function post(
   if (!result.ok) throw new Error(`Posting to ${to} failed: ${result.error}`);
   out(
     result.short
-      ? `Posted note ${note.id} to ${to} as a short post: the full note is over the ${to} limit. The post holds ${shortContents(result.short)}.${result.short.link ? '' : ' Set NOTE_BASE_URL to add a link to the full note.'}`
+      ? `Posted note ${note.id} to ${to} as a short post: the full note is over the ${to} limit. The post holds ${shortContents(result.short, whoKnew !== undefined)}.${result.short.link ? '' : ' Set NOTE_BASE_URL to add a link to the full note.'}`
       : `Posted note ${note.id} to ${to}.`,
   );
 }

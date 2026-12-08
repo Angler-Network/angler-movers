@@ -6,6 +6,7 @@ import {
   type Ticket,
 } from '../sources/angler/index.ts';
 import type { NewsLog } from './event.ts';
+import { hideNodeLocalStorage } from './local-storage.ts';
 
 export interface RealtimeOptions {
   url: string;
@@ -26,6 +27,7 @@ export function listenRealtime(options: RealtimeOptions): () => void {
   let grants: string[] = [];
   let subscribed = false;
 
+  hideNodeLocalStorage();
   const client = new Centrifuge(url, {
     minReconnectDelay: options.reconnectMinMs,
     maxReconnectDelay: options.reconnectMaxMs,
