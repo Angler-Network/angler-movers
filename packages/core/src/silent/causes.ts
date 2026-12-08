@@ -1,0 +1,59 @@
+import { type Pool, topPools } from '../evidence/coingecko-items.ts';
+import type { Series } from '../prenews/series.ts';
+
+/** The most liquid pool of the token created at most `maxAgeMs` before the move; none if no pool is that young. */
+export function newPool(
+  pools: readonly Pool[],
+  mint: string,
+  detectedAt: number,
+  maxAgeMs: number,
+): Pool | undefined {
+  return topPools(pools, mint, pools.length).find(({ attributes }) => {
+    if (attributes.pool_created_at === null) return false;
+    const age = detectedAt - Date.parse(attributes.pool_created_at);
+    return age >= 0 && age <= maxAgeMs;
+  });
+}
+
+export interface LargeFlow {
+  count: number;
+  buyCount: number;
+  sellCount: number;
+  buyUsd: number;
+  sellUsd: number;
+  firstTradeAt: number;
+  lastTradeAt: number;
+  /** The data is complete from the start of the window to its end. */
+  coversWindow: boolean;
+}
+
+/**
+ * The large trades inside the window of the move, the start included and the end left out. Anomalous
+ * trades are dropped. A window with fewer than `minCount` trades is no cause: it gives undefined.
+ */
+export function largeFlow(
+  series: Series,
+  windowStart: number,
+  windowEnd: number,
+  minCount: number,
+): LargeFlow | undefined {
+  const trades = series.trades.filter(
+    (trade) => !trade.anomalous && trade.at >= windowStart && trade.at < windowEnd,
+  );
+  const [first] = trades;
+  const last = trades.at(-1);
+  if (!first || !last || trades.length < minCount) return undefined;
+  const buys = trades.filter((trade) => trade.kind === 'buy');
+  const sells = trades.filter((trade) => trade.kind === 'sell');
+  const usd = (list: typeof trades) => list.reduce((sum, trade) => sum + trade.usd, 0);
+  return {
+    count: trades.length,
+    buyCount: buys.length,
+    sellCount: sells.length,
+    buyUsd: usd(buys),
+    sellUsd: usd(sells),
+    firstTradeAt: first.at,
+    lastTradeAt: last.at,
+    coversWindow: series.from <= windowStart && series.to >= windowEnd,
+  };
+}

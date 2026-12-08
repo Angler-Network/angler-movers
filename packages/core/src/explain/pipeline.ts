@@ -3,6 +3,7 @@ import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
+import { silentSettings } from '../silent/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
@@ -49,9 +50,12 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   const { coingecko, sources, model } = deps;
   const store = createNoteStore(config);
 
+  const collectFor = (move: Move) =>
+    collectEvidence(move, sources, config.evidence, { silent: silentSettings(config) });
+
   async function explainMove(move: Move): Promise<Note | null> {
     // Demo mode shows the recorded evidence, so collecting it would be wasted calls.
-    const evidence = config.demoMode ? [] : await collectEvidence(move, sources, config.evidence);
+    const evidence = config.demoMode ? [] : await collectFor(move);
     const note = await writeNote(config, move, evidence, model);
     if (note) await store.save(note);
     return note;
@@ -78,7 +82,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         const recorded = await loadDemoFixture(config, move);
         return { move: recorded.move, evidence: [...recorded.evidence] };
       }
-      return { move, evidence: await collectEvidence(move, sources, config.evidence) };
+      return { move, evidence: await collectFor(move) };
     },
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     async explain(query) {

@@ -14,7 +14,12 @@ export type Pool = PoolsResponse['data']['data'][number];
 /** Coingecko sends the shares with four decimals; a sum of floats keeps no more than that. */
 const PCT_DECIMALS = 4;
 
-const sourceOf = (
+/** Labels the silent section looks the items up by. */
+export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
+export const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
+export const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
+
+export const sourceOf = (
   { endpoint, pageUrl }: { endpoint: string; pageUrl: string },
   at: string,
   url = pageUrl,
@@ -74,7 +79,7 @@ export function poolItems(
       'pct',
       source,
     ),
-    ...entry('liquidity', 'Liquidity of the top pool', reserve_in_usd, 'usd', source),
+    ...entry('liquidity', LIQUIDITY_LABEL, reserve_in_usd, 'usd', source),
   ];
 }
 
@@ -129,13 +134,7 @@ export function topHolderItems(response: TopHoldersResponse, at: string): Eviden
   const share = holders.reduce((sum, holder) => sum + holder.percentage, 0);
   const source = sourceOf(response, at);
   return [
-    ...entry('holders', 'Number of holders the share covers', holders.length, 'count', source),
-    ...entry(
-      'holders',
-      'Share of the supply held by the largest holders',
-      Number(share.toFixed(PCT_DECIMALS)),
-      'pct',
-      source,
-    ),
+    ...entry('holders', HOLDERS_COUNT_LABEL, holders.length, 'count', source),
+    ...entry('holders', HOLDERS_SHARE_LABEL, Number(share.toFixed(PCT_DECIMALS)), 'pct', source),
   ];
 }

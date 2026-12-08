@@ -1,0 +1,18 @@
+import type { Config } from '../config.ts';
+import { seriesRules } from '../prenews/poll.ts';
+import { MS_PER_SEC } from '../prenews/time.ts';
+
+/** What the silent collector needs from the config, in one place so a caller passes one value. */
+export function silentSettings(config: Config) {
+  return {
+    newsWindowMs: config.silent.newsWindowSec * MS_PER_SEC,
+    newPoolMaxAgeMs: config.silent.newPoolMaxAgeSec * MS_PER_SEC,
+    largeTradesMin: config.silent.largeTradesMin,
+    largeTradeUsd: config.prenews.largeTradeUsd,
+    indexLagMs: config.prenews.indexLagSec * MS_PER_SEC,
+    rules: seriesRules(config),
+    demoMode: config.demoMode,
+    news: { baseUrl: config.angler.baseUrl, newsLimit: config.angler.newsLimit },
+  } as const;
+}
+export type SilentSettings = ReturnType<typeof silentSettings>;

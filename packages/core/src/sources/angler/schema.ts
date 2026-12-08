@@ -62,6 +62,19 @@ export function toNewsItems(page: ApiNewsPage): NewsItem[] {
   });
 }
 
+/** One read of the feed for a coin: the items a note can cite, and when every item was published. */
+export interface NewsFeed {
+  items: NewsItem[];
+  /** Publication time of every item of the page, linked or not: an item with no link is still news in the feed. */
+  published: string[];
+}
+
+export function toNewsFeed(page: ApiNewsPage): NewsFeed {
+  return { items: toNewsItems(page), published: page.items.map((item) => item.published_at) };
+}
+
 export interface NewsSource {
   newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]>;
+  /** The same read as `newsForCoin`, with the times of all items. Throws when the feed was not read (no key). */
+  newsFeed(symbol: string, from: Date, to: Date): Promise<NewsFeed>;
 }

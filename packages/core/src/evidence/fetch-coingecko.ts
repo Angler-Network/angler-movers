@@ -4,6 +4,7 @@ import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
   ohlcvItems,
+  type PoolsResponse,
   poolItems,
   tokenItems,
   topHolderItems,
@@ -37,17 +38,19 @@ async function fromTopHolders(
   return response ? topHolderItems(response, ctx.at) : [];
 }
 
+type PoolPart = { drafts: EvidenceDraft[]; pools: PoolsResponse | undefined };
+
 /** Needs the top pool first: the candles and the trades are read from that pool. */
 async function fromTopPool(
   move: Move,
   source: CoingeckoSource,
   limits: Config['evidence'],
   ctx: Context,
-): Promise<EvidenceDraft[]> {
+): Promise<PoolPart> {
   const { mint } = move.token;
   const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
   const pool = pools && topPool(pools.data.data, mint);
-  if (!pools || !pool) return [];
+  if (!pools || !pool) return { drafts: [], pools };
   const address = pool.attributes.address;
   const [ohlcv, trades] = await Promise.all([
     attempt('coingecko', 'ohlcv', ctx, () =>
@@ -59,23 +62,27 @@ async function fromTopPool(
     ),
     attempt('coingecko', 'trades', ctx, () => source.trades(address)),
   ]);
-  return [
-    ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
-    ...(ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at) : []),
-    ...(trades ? tradeItems(trades, ctx.at) : []),
-  ];
+  return {
+    pools,
+    drafts: [
+      ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
+      ...(ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at) : []),
+      ...(trades ? tradeItems(trades, ctx.at) : []),
+    ],
+  };
 }
 
+/** The drafts, and the pools response the silent-mover collector reuses: one read, not two. */
 export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
   limits: Config['evidence'],
   ctx: Context,
-): Promise<EvidenceDraft[]> {
-  const parts = await Promise.all([
+): Promise<PoolPart> {
+  const [token, poolPart, holders] = await Promise.all([
     fromToken(move, source, ctx),
     fromTopPool(move, source, limits, ctx),
     fromTopHolders(move, source, ctx),
   ]);
-  return parts.flat();
+  return { pools: poolPart.pools, drafts: [...token, ...poolPart.drafts, ...holders] };
 }

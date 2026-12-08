@@ -1,6 +1,7 @@
 {
   "recordedAt": "2026-12-08T11:06:52.791Z",
   "onchainProvider": "coingecko",
+  "wallet": "3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6",
   "tokens": [
     {
       "symbol": "QI",
@@ -16,7 +17,12 @@
       "symbol": "PQC",
       "mint": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
       "coingeckoId": "pqc-market"
+    },
+    {
+      "symbol": "FUNNY",
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "coingeckoId": "funny-money-2",
+      "silent": true
     }
-  ],
-  "wallet": "3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6"
+  ]
 }

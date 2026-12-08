@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "address": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "name": "Funny Money",
+      "symbol": "FUNNY",
+      "coingecko_coin_id": "funny-money-2",
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "holders": {
+        "count": 258,
+        "distribution_percentage": {
+          "top_10": 35.808,
+          "11_20": 25.1144,
+          "21_40": 28.5701,
+          "rest": 10.5075
+        },
+        "last_updated": "2026-12-08T11:53:30Z"
+      }
+    }
+  }
+}

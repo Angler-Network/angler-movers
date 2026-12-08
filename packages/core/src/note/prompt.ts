@@ -1,4 +1,5 @@
 import type { Evidence, Move } from '../model.ts';
+import { SECTION_KINDS } from '../silent/index.ts';
 import { describeIssues, type GroundingIssue } from './grounding.ts';
 
 export type ChatMessage = { role: 'user' | 'assistant'; content: string };
@@ -30,13 +31,15 @@ export function buildConversation(
       direction: move.changePct >= 0 ? 'up' : 'down',
       trigger: move.trigger,
     },
-    evidence: evidence.map(({ id, kind, label, value, unit }) => ({
-      id,
-      kind,
-      label,
-      value,
-      unit,
-    })),
+    evidence: evidence
+      .filter(({ kind }) => !SECTION_KINDS.includes(kind))
+      .map(({ id, kind, label, value, unit }) => ({
+        id,
+        kind,
+        label,
+        value,
+        unit,
+      })),
   };
   const messages: ChatMessage[] = [{ role: 'user', content: JSON.stringify(payload) }];
   if (feedback) {

@@ -17,6 +17,11 @@ export interface RecordTokenOptions {
   maxPools: number;
   /** Latest trades kept for the token's main pool. */
   maxTrades: number;
+  /**
+   * Also record the trades above this value in USD, whole: a cut page would read as a complete one,
+   * because a page under the 300-trade cap is taken to reach back a day.
+   */
+  largeTradeUsd: number;
 }
 
 /** The responses that are not tied to one token, including the stablecoin list. Call this on a live source. */
@@ -57,13 +62,15 @@ export async function recordToken(
     { path: pools.fixture, json: keptPools },
   ];
   if (mainPool) {
-    const [ohlcv, trades] = await Promise.all([
+    const [ohlcv, trades, large] = await Promise.all([
       source.ohlcv(mainPool, options.ohlcv),
       source.trades(mainPool),
+      source.largeTrades(mainPool, options.largeTradeUsd),
     ]);
     files.push(
       { path: ohlcv.fixture, json: ohlcv.data },
       { path: trades.fixture, json: { data: trades.data.data.slice(0, options.maxTrades) } },
+      { path: large.fixture, json: large.data },
     );
   }
   const coinId = info.data.data.attributes.coingecko_coin_id;

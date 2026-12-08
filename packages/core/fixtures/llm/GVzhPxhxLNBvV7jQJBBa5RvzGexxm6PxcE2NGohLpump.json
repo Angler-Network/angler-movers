@@ -1,0 +1,277 @@
+{
+  "move": {
+    "token": {
+      "symbol": "FUNNY",
+      "name": "Funny Money",
+      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "coingeckoId": "funny-money-2"
+    },
+    "trigger": "trending_pool",
+    "changePct": 18.461,
+    "window": "6h",
+    "detectedAt": "2026-12-08T11:53:56.242Z"
+  },
+  "evidence": [
+    {
+      "kind": "price",
+      "label": "Price",
+      "value": 0.0003275090365,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e1"
+    },
+    {
+      "kind": "volume",
+      "label": "Trading volume over the last day",
+      "value": 31231.1811672562,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e2"
+    },
+    {
+      "kind": "market_cap",
+      "label": "Market cap",
+      "value": 316130.521937556,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e3"
+    },
+    {
+      "kind": "price_change",
+      "label": "Price change over the window",
+      "value": 18.46,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump/pools",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e4"
+    },
+    {
+      "kind": "liquidity",
+      "label": "Liquidity of the top pool",
+      "value": 36961.2052,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump/pools",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e5"
+    },
+    {
+      "kind": "ohlcv",
+      "label": "Highest price over the window",
+      "value": 0.0003343106680085945,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc/ohlcv/hour?aggregate=1&limit=6&currency=usd",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e6"
+    },
+    {
+      "kind": "ohlcv",
+      "label": "Lowest price over the window",
+      "value": 0.0002671654940407229,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc/ohlcv/hour?aggregate=1&limit=6&currency=usd",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e7"
+    },
+    {
+      "kind": "trades",
+      "label": "Buy trades among the latest trades",
+      "value": 9,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc/trades",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e8"
+    },
+    {
+      "kind": "trades",
+      "label": "Sell trades among the latest trades",
+      "value": 11,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc",
+        "endpoint": "/onchain/networks/solana/pools/DNbigxWkHfPoV3e2VXgdAFD1vNHu1tkhNB7qBxYAUFgc/trades",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e9"
+    },
+    {
+      "kind": "holders",
+      "label": "Number of holders the share covers",
+      "value": 10,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e10"
+    },
+    {
+      "kind": "holders",
+      "label": "Share of the supply held by the largest holders",
+      "value": 35.808,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e11"
+    },
+    {
+      "kind": "supply",
+      "label": "Total supply",
+      "value": 965257402.720687,
+      "unit": "tokens",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e12"
+    },
+    {
+      "kind": "authority",
+      "label": "Mint authority",
+      "value": "revoked",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e13"
+    },
+    {
+      "kind": "authority",
+      "label": "Freeze authority",
+      "value": "revoked",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/token/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+        "endpoint": "solana:getAccountInfo",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e14"
+    },
+    {
+      "kind": "news_check",
+      "label": "Window checked in the Angler feed",
+      "value": "2026-12-07T11:53:56.242Z to 2026-12-08T11:53:56.242Z",
+      "unit": "text",
+      "source": {
+        "provider": "angler",
+        "url": "https://api.angler.network/v1/news?coin=FUNNY&from=2026-12-07T11%3A53%3A56.242Z&to=2026-12-08T11%3A53%3A56.242Z&limit=20",
+        "endpoint": "/v1/news",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e15"
+    },
+    {
+      "kind": "news_check",
+      "label": "Angler items for the token in that window",
+      "value": 0,
+      "unit": "count",
+      "source": {
+        "provider": "angler",
+        "url": "https://api.angler.network/v1/news?coin=FUNNY&from=2026-12-07T11%3A53%3A56.242Z&to=2026-12-08T11%3A53%3A56.242Z&limit=20",
+        "endpoint": "/v1/news",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e16"
+    },
+    {
+      "kind": "new_pool",
+      "label": "Time a new pool of the token was created",
+      "value": "2026-12-08T10:08:01Z",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2VLNmPbDXySPPBPPwJARopD57wT6CHUat3Vizg3SoXe4",
+        "endpoint": "/onchain/networks/solana/tokens/GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump/pools",
+        "fetchedAt": "2026-12-08T11:53:56.242Z"
+      },
+      "id": "e17"
+    }
+  ],
+  "draft": {
+    "headline": "FUNNY up {e4} over the window, no catalyst in evidence",
+    "sentences": [
+      {
+        "text": "FUNNY rose {e4} over the window to {e1}, and the pool is trending.",
+        "evidence": [
+          "e1",
+          "e4"
+        ]
+      },
+      {
+        "text": "The window ranged from a low of {e7} to a high of {e6}.",
+        "evidence": [
+          "e6",
+          "e7"
+        ]
+      },
+      {
+        "text": "Daily volume was {e2} against {e5} of liquidity in the top pool, on a market cap of {e3}.",
+        "evidence": [
+          "e2",
+          "e3",
+          "e5"
+        ]
+      },
+      {
+        "text": "Latest trades are balanced, with {e8} buys against {e9} sells, so they show no clear buying surge.",
+        "evidence": [
+          "e8",
+          "e9"
+        ]
+      },
+      {
+        "text": "Evidence contains no news or other catalyst, so the cause of the move is unexplained.",
+        "evidence": [
+          "e4"
+        ]
+      }
+    ]
+  }
+}

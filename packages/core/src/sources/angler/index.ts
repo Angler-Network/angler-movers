@@ -7,9 +7,10 @@ export type { ArrivedNews } from './arrived.ts';
 export { fromEnrichedMessage } from './arrived.ts';
 export { fetchNewsItem, fetchRecentNews, type RecentNews } from './feed.ts';
 export { fixtureNewsFeed } from './fixtures-feed.ts';
-export { type LiveOptions as NewsLiveOptions, NEWS_ENDPOINT } from './live.ts';
+export { type LiveOptions as NewsLiveOptions, NEWS_ENDPOINT, newsQueryUrl } from './live.ts';
 export { type RecordedNews, recordNews } from './record.ts';
-export type { NewsItem, NewsSource } from './schema.ts';
+export type { NewsFeed, NewsItem, NewsSource } from './schema.ts';
+export { NewsNotReadError } from './live.ts';
 export { type ConnectOptions, enrichedChannels, mintTicket, type Ticket } from './ticket.ts';
 
 export function createNewsSource(config: Config): NewsSource {

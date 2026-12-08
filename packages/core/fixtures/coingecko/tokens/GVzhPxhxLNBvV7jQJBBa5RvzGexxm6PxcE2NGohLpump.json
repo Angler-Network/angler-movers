@@ -1,0 +1,19 @@
+{
+  "data": {
+    "attributes": {
+      "address": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
+      "name": "Funny Money",
+      "symbol": "FUNNY",
+      "decimals": 6,
+      "coingecko_coin_id": "funny-money-2",
+      "normalized_total_supply": 965257402.720687,
+      "price_usd": 0.0003275090365,
+      "fdv_usd": 316130.521937556,
+      "market_cap_usd": 316130.521937556,
+      "total_reserve_in_usd": 19160.637506719595,
+      "volume_usd": {
+        "h24": 31231.1811672562
+      }
+    }
+  }
+}

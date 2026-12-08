@@ -2,8 +2,10 @@ import { fetchJson } from '../../http.ts';
 import {
   type ApiNewsPage,
   apiNewsPageSchema,
+  type NewsFeed,
   type NewsItem,
   type NewsSource,
+  toNewsFeed,
   toNewsItems,
 } from './schema.ts';
 
@@ -26,21 +28,39 @@ export function bearer(apiKey: string | undefined): Record<string, string> {
   return { Authorization: `Bearer ${apiKey}` };
 }
 
-/** The page as the API returns it, for `newsForCoin` and for the fixture recorder. Needs the key. */
-export async function fetchNewsPage(
-  { baseUrl, apiKey, newsLimit, timeoutMs }: LiveOptions,
+/** The request for one coin and window, with no key: what a reader with a key can repeat. */
+export function newsQueryUrl(
+  { baseUrl, newsLimit }: Pick<LiveOptions, 'baseUrl' | 'newsLimit'>,
   symbol: string,
   from: Date,
   to: Date,
-): Promise<ApiNewsPage> {
+): string {
   const url = routeUrl(baseUrl, NEWS_ENDPOINT);
   url.searchParams.set('coin', symbol.toUpperCase());
   url.searchParams.set('from', from.toISOString());
   url.searchParams.set('to', to.toISOString());
   url.searchParams.set('limit', String(newsLimit));
-  return fetchJson(url.toString(), apiNewsPageSchema, NEWS_ENDPOINT, timeoutMs, {
-    headers: bearer(apiKey),
-  });
+  return url.toString();
+}
+
+/** The page as the API returns it, for `newsForCoin` and for the fixture recorder. Needs the key. */
+export async function fetchNewsPage(
+  options: LiveOptions,
+  symbol: string,
+  from: Date,
+  to: Date,
+): Promise<ApiNewsPage> {
+  return fetchJson(
+    newsQueryUrl(options, symbol, from, to),
+    apiNewsPageSchema,
+    NEWS_ENDPOINT,
+    options.timeoutMs,
+    { headers: bearer(options.apiKey) },
+  );
+}
+
+export class NewsNotReadError extends Error {
+  override name = 'NewsNotReadError';
 }
 
 /** Without a key the source returns no news: live notes never fall back to fixture news. */
@@ -49,6 +69,12 @@ export function createLiveNewsSource(options: LiveOptions): NewsSource {
     async newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]> {
       if (!options.apiKey) return [];
       return toNewsItems(await fetchNewsPage(options, symbol, from, to));
+    },
+    async newsFeed(symbol: string, from: Date, to: Date): Promise<NewsFeed> {
+      if (!options.apiKey) {
+        throw new NewsNotReadError('ANGLER_API_KEY is empty: the feed was not read');
+      }
+      return toNewsFeed(await fetchNewsPage(options, symbol, from, to));
     },
   };
 }

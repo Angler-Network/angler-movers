@@ -1,0 +1,81 @@
+import type { Config } from '../config.ts';
+import {
+  HOLDERS_COUNT_LABEL,
+  HOLDERS_SHARE_LABEL,
+  LIQUIDITY_LABEL,
+} from '../evidence/coingecko-items.ts';
+import type { Evidence, NoteSection } from '../model.ts';
+import { LABELS } from './labels.ts';
+
+type Sentence = NoteSection['sentences'][number];
+
+export const SECTION_TITLE = 'Silent move';
+
+/** A sentence from a template with `{key}` slots; it cites the items of the slots it uses. */
+function sentence(text: string, slots: Record<string, Evidence | undefined>): Sentence[] {
+  const used = Object.entries(slots).filter(([key]) => text.includes(`{${key}}`));
+  if (used.some(([, item]) => !item)) return [];
+  const items = used.flatMap(([, item]) => (item ? [item] : []));
+  return [
+    {
+      text: used.reduce((out, [key, item]) => out.replaceAll(`{${key}}`, `{${item?.id}}`), text),
+      evidence: items.map((item) => item.id),
+    },
+  ];
+}
+
+/**
+ * The section the agent writes itself for a silent move, from the evidence only. It exists when the
+ * evidence holds the Angler check; each cause appears only when the data shows it. The wording is
+ * fixed here, so the claim stays "no news in the Angler feed in the window", never "no news exists".
+ */
+export function silentSection(
+  evidence: readonly Evidence[],
+  { holderShareMinPct }: Pick<Config['silent'], 'holderShareMinPct'>,
+): NoteSection | undefined {
+  const find = (kind: Evidence['kind'], label: string) =>
+    evidence.find((item) => item.kind === kind && item.label === label);
+  const large = (label: string) => find('large_trades', label);
+  const share = find('holders', HOLDERS_SHARE_LABEL);
+  const holdersShown = typeof share?.value === 'number' && share.value >= holderShareMinPct;
+
+  const opening = sentence(
+    'No news in the Angler feed in {window}: the feed holds {count} items for this token in that window. The onchain data below may relate to the move; it does not prove a cause.',
+    { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
+  );
+  if (opening.length === 0) return undefined;
+
+  const causes = [
+    ...sentence('A new pool of this token was created at {created}.', {
+      created: find('new_pool', LABELS.poolCreated),
+    }),
+    ...sentence(
+      'Trades above {threshold} in the window of the move: {count} between {first} and {last}, of which {buys} buys worth {buyUsd} and {sells} sells worth {sellUsd}.',
+      {
+        threshold: large(LABELS.largeThreshold),
+        count: large(LABELS.largeCount),
+        first: large(LABELS.largeFirst),
+        last: large(LABELS.largeLast),
+        buys: large(LABELS.largeBuyCount),
+        buyUsd: large(LABELS.largeBuyUsd),
+        sells: large(LABELS.largeSellCount),
+        sellUsd: large(LABELS.largeSellUsd),
+      },
+    ),
+    ...sentence(
+      'The Coingecko trades route returns only recent trades, so older large trades are not counted. The data covers the whole window of the move: {covers}.',
+      { covers: large(LABELS.largeCovers) },
+    ),
+    ...(holdersShown
+      ? sentence(
+          'The largest holders Coingecko lists ({holders}) hold {share} of the supply together. The list can include pool and exchange accounts.',
+          { holders: find('holders', HOLDERS_COUNT_LABEL), share },
+        )
+      : []),
+    ...sentence(
+      'The top pool holds {liquidity} in reserve now. Coingecko gives no liquidity history, so no change in liquidity is stated.',
+      { liquidity: find('liquidity', LIQUIDITY_LABEL) },
+    ),
+  ];
+  return { title: SECTION_TITLE, sentences: [...opening, ...causes] };
+}

@@ -10,6 +10,7 @@ import {
 } from './arrival/env.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
+import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
@@ -125,6 +126,7 @@ const envSchema = z
     RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
 
     ...prenewsEnvShape,
+    ...silentEnvShape,
   })
   .refine(seenOutlivesPoll, {
     path: ['WHOKNEW_SEEN_TTL_HOURS'],
@@ -218,6 +220,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       seenFile: 'detector-seen.json',
     },
     prenews: buildPrenewsConfig(env),
+    silent: buildSilentConfig(env),
     recorder: {
       geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,
       geckoTerminalAccept: `application/json;version=${env.GECKOTERMINAL_API_VERSION}`,

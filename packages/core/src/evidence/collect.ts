@@ -1,11 +1,12 @@
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
+import { collectSilent, type SilentSettings } from '../silent/index.ts';
 import type { NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
-import { type EvidenceDraft, numberEvidence } from './draft.ts';
+import { numberEvidence } from './draft.ts';
 import { collectCoingecko } from './fetch-coingecko.ts';
 import { newsItems } from './news-items.ts';
 import { MS_PER_HOUR, WINDOWS } from './window.ts';
@@ -18,6 +19,8 @@ export type EvidenceSources = {
 
 export type CollectOptions = {
   now?: () => Date;
+  /** Adds the silent-mover items to a move with no news in the Angler feed. Without it, none. */
+  silent?: SilentSettings;
   /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
 };
@@ -51,12 +54,22 @@ export async function collectEvidence(
   limits: Config['evidence'],
   options: CollectOptions = {},
 ): Promise<Evidence[]> {
-  const { now = () => new Date(), warn = console.warn } = options;
+  const { now = () => new Date(), warn = console.warn, silent } = options;
   const ctx: Context = { at: now().toISOString(), warn };
-  const parts: EvidenceDraft[][] = await Promise.all([
+  const [coingecko, chain, news] = await Promise.all([
     collectCoingecko(move, sources.coingecko, limits, ctx),
     collectChain(move, sources.chain, ctx),
     collectNews(move, sources.news, limits, ctx),
   ]);
-  return numberEvidence(parts.flat(), warn);
+  const silentItems = silent
+    ? await collectSilent({
+        move,
+        settings: silent,
+        news: sources.news,
+        coingecko: sources.coingecko,
+        pools: coingecko.pools,
+        ctx,
+      })
+    : [];
+  return numberEvidence([...coingecko.drafts, ...chain, ...news, ...silentItems], warn);
 }

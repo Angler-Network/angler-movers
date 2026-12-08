@@ -1,9 +1,9 @@
-import type { Evidence, Note } from '../model.ts';
+import type { Evidence, Note, NoteDraft } from '../model.ts';
 import { ATTRIBUTION_TEXT, citedSources, showsCoingecko } from './cited.ts';
 import { DIALECTS, type Dialect, type NoteFormat } from './dialects.ts';
 import { formatValue } from './format.ts';
-import { checkGrounding, describeIssues } from './grounding.ts';
-import { evidenceById, splitPlaceholders, UngroundedNoteError } from './placeholders.ts';
+import { evidenceById, splitPlaceholders } from './placeholders.ts';
+import { assertGrounded } from './sections.ts';
 
 export type RenderOptions = { coingeckoUrl: string };
 
@@ -28,22 +28,24 @@ function sourceLinks(
 
 /** Renders a grounded note; refuses a note that fails the grounding check. */
 export function renderNote(note: Note, format: NoteFormat, options: RenderOptions): string {
-  const grounding = checkGrounding(note.draft, note.evidence);
-  if (!grounding.ok) {
-    throw new UngroundedNoteError(`Note is not grounded:\n${describeIssues(grounding.issues)}`);
-  }
+  assertGrounded(note);
   const dialect = DIALECTS[format];
   const byId = evidenceById(note.evidence);
-
-  const blocks = [
-    dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect)),
-    note.draft.sentences
+  const lines = (sentences: NoteDraft['sentences']) =>
+    sentences
       .map(
         (sentence) =>
           fillPlaceholders(sentence.text, byId, dialect) +
           sourceLinks(sentence.evidence, byId, dialect),
       )
-      .join('\n'),
+      .join('\n');
+
+  const blocks = [
+    dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect)),
+    lines(note.draft.sentences),
+    ...(note.sections ?? []).map(
+      (section) => `${dialect.bold(dialect.text(section.title))}\n${lines(section.sentences)}`,
+    ),
   ];
   if (showsCoingecko(note)) {
     blocks.push(dialect.link(ATTRIBUTION_TEXT, options.coingeckoUrl));
