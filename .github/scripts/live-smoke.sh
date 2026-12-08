@@ -1,31 +1,34 @@
 #!/usr/bin/env bash
 # Checks the public instance from outside: main page, attribution, one stored note with a data source.
+# The app has no /health route; GET / is the health check, as in the Dockerfile.
 set -euo pipefail
 
 base="${LIVE_BASE_URL%/}"
 attribution="Powered by CoinGecko API"
 page="$(mktemp)"
+reason="${SMOKE_REASON_FILE:-/dev/null}"
 
 fail() {
   echo "::error::$1"
   echo "$1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+  echo "$1" > "$reason"
   exit 1
 }
 
 get() {
   local code
-  code="$(curl -sS -o "$page" -w '%{http_code}' --max-time 30 "$1")" || fail "GET $1: request failed"
+  code="$(curl -sS --retry 2 --retry-delay 5 --retry-all-errors -o "$page" -w '%{http_code}' --max-time 30 "$1")" || fail "GET $1: request failed"
   [[ "$code" == 200 ]] || fail "GET $1: HTTP $code"
 }
 
 get "$base/"
+note="$(grep -m1 -oE 'href="/notes/[^"]+"' "$page" | cut -d'"' -f2 || true)"
+[[ -n "$note" ]] || fail "main page: the store is empty, no note to check"
 grep -q "$attribution" "$page" || fail "main page: no '$attribution' attribution"
 
-note="$(grep -oE 'href="/notes/[^"]+"' "$page" | head -n 1 | cut -d'"' -f2)"
-[[ -n "$note" ]] || fail "main page: no stored note listed"
-
 get "$base$note"
-grep -qE 'https://(www\.)?(geckoterminal|coingecko)\.com/' "$page" || fail "$note: no Coingecko data source link"
+sources="$(grep -oE 'href="https://(www\.)?(geckoterminal|coingecko)\.com/[^"]*"' "$page" | grep -vF '/en/api' || true)"
+[[ -n "$sources" ]] || fail "$note: no Coingecko data source link"
 grep -q "$attribution" "$page" || fail "$note: no '$attribution' attribution"
 
 echo "live smoke passed: $base/ and $base$note"
