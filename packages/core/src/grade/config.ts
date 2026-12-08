@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { SEC_PER_MIN } from '../time.ts';
 
 /** Env variables of self-grading: the expectation rule and the grader that checks it against the price. */
 export const gradeEnvShape = {
@@ -29,15 +30,13 @@ export const gradeEnvShape = {
 
 type GradeEnv = z.infer<z.ZodObject<typeof gradeEnvShape>>;
 
-const SECONDS_PER_MINUTE = 60;
-
 export const flatBelowLarge = (env: GradeEnv) => env.GRADE_FLAT_PCT < env.GRADE_LARGE_PCT;
 
 export function buildGradeConfig(env: GradeEnv) {
   return {
     delaySec: env.GRADE_DELAY_SEC,
     settleSec: env.GRADE_SETTLE_SEC,
-    candleSec: env.GRADE_CANDLE_MINUTES * SECONDS_PER_MINUTE,
+    candleSec: env.GRADE_CANDLE_MINUTES * SEC_PER_MIN,
     candleMinutes: env.GRADE_CANDLE_MINUTES,
     maxCandleAgeSec: env.GRADE_MAX_CANDLE_AGE_SEC,
     thresholds: {

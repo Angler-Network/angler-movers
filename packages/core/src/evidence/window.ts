@@ -2,9 +2,6 @@ import type { Move } from '../model.ts';
 
 export type MoveWindow = Move['window'];
 
-export const MS_PER_HOUR = 3_600_000;
-export const SECONDS_PER_HOUR = 3600;
-
 /** Length of each move window, and the key of that window in Coingecko pool data. */
 export const WINDOWS = {
   '1h': { hours: 1, poolKey: 'h1' },

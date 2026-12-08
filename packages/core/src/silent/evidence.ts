@@ -4,13 +4,11 @@ import {
   type TopHoldersResponse,
   type TradesResponse,
 } from '../evidence/coingecko-items.ts';
-import { type EvidenceDraft, entry } from '../evidence/draft.ts';
+import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
+import { iso } from '../time.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
-
-const iso = (ms: number) => new Date(ms).toISOString();
-const yesNo = (value: boolean) => (value ? 'yes' : 'no');
 
 /**
  * The check has no article to link: its source is the request that was made, without the key. A

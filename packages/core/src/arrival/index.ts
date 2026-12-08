@@ -8,6 +8,7 @@ import {
   mintTicket,
 } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { MS_PER_SEC } from '../time.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 import { runPoll } from './poll.ts';
 import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from './process.ts';
@@ -20,8 +21,6 @@ export interface NewsArrival {
   /** Demo mode replays the recorded news and returns. Live mode runs until `signal` aborts. */
   run(signal: AbortSignal): Promise<void>;
 }
-
-const MS_PER_SEC = 1_000;
 
 /**
  * Turns news about coins into events about Solana tokens and hands each to `emit`, the one plug-in

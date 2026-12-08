@@ -1,13 +1,13 @@
 import type { Config } from '../config.ts';
 import { detectMoves } from '../detect/index.ts';
 import { errorName } from '../error-name.ts';
-import { MS_PER_HOUR } from '../evidence/window.ts';
 import { HttpError } from '../http.ts';
 import { MANIFEST_FILE, type Manifest } from '../manifest.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { newsFixtureFile } from '../sources/angler/fixture-name.ts';
 import { coingeckoSource, recordMarketData } from '../sources/coingecko/index.ts';
+import { MS_PER_HOUR } from '../time.ts';
 import { type Candidate, pickOrder } from './select.ts';
 import { writeJson } from './staging.ts';
 import { type LiveSources, recordMove } from './token.ts';

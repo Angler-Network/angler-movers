@@ -1,5 +1,5 @@
+import { MS_PER_SEC } from '../time.ts';
 import type { Series } from './series.ts';
-import { MS_PER_SEC } from './time.ts';
 import type { Trade } from './trade.ts';
 
 export interface Buyer {

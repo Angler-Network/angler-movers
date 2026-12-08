@@ -1,7 +1,8 @@
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { SEC_PER_HOUR } from '../time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
-import { type MoveWindow, SECONDS_PER_HOUR, WINDOWS } from './window.ts';
+import { type MoveWindow, WINDOWS } from './window.ts';
 
 type Response<K extends keyof CoingeckoSource> = Awaited<ReturnType<CoingeckoSource[K]>>;
 export type TokenResponse = Response<'token'>;
@@ -93,7 +94,7 @@ export function ohlcvItems(
   const all = response.data.data.attributes.ohlcv_list;
   if (all.length === 0) return [];
   const newest = Math.max(...all.map(([time]) => time));
-  const from = newest - WINDOWS[window].hours * SECONDS_PER_HOUR;
+  const from = newest - WINDOWS[window].hours * SEC_PER_HOUR;
   const candles = all.filter(([time]) => time > from);
   const source = sourceOf(response, at);
   const high = Math.max(...candles.map(([, , candleHigh]) => candleHigh));

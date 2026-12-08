@@ -1,4 +1,4 @@
-const MS_PER_HOUR = 3_600_000;
+import { MS_PER_HOUR } from './time.ts';
 
 export interface HourCap {
   /** True and counted when fewer than the maximum started in the last hour; false when over it. */

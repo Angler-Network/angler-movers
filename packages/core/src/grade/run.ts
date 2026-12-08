@@ -5,6 +5,7 @@ import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { MS_PER_SEC } from '../time.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { Candle } from './grade.ts';
 import { gradeReaction, readyAt } from './grade.ts';
@@ -68,7 +69,7 @@ export function candleRequest(grade: Config['grade'], notedAt: string) {
     timeframe: 'minute',
     aggregate: grade.candleMinutes,
     limit: candleLimit(grade),
-    beforeTimestamp: Math.floor(Date.parse(notedAt) / 1000) + grade.delaySec + 1,
+    beforeTimestamp: Math.floor(Date.parse(notedAt) / MS_PER_SEC) + grade.delaySec + 1,
   } as const;
 }
 
@@ -86,7 +87,7 @@ function buildGrade(
     token: { symbol, name, mint },
     pool: expectation.pool,
     notedAt: expectation.at,
-    gradedHour: new Date(Date.parse(expectation.at) + grade.delaySec * 1000).toISOString(),
+    gradedHour: new Date(Date.parse(expectation.at) + grade.delaySec * MS_PER_SEC).toISOString(),
     gradedAt: now.toISOString(),
     expected: {
       ...expectation.thresholds,

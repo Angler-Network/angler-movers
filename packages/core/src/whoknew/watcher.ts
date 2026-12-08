@@ -2,12 +2,11 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import type { NewsEvent, NewsEventHandler, NewsLog } from '../arrival/event.ts';
 import { errorName } from '../error-name.ts';
 import { createHourCap } from '../hour-cap.ts';
+import { MS_PER_SEC } from '../time.ts';
 import type { Analyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';
 import type { WhoKnewStore } from './store.ts';
-
-const MS_PER_SEC = 1000;
 
 export interface Watcher {
   /** Starts the analysis of one event and returns at once: the arrival must not wait for it. */

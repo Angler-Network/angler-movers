@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import { moveSchema } from '../model.ts';
+import { MS_PER_SEC } from '../time.ts';
 
 const seenEntrySchema = z.object({
   mint: z.string(),
@@ -15,7 +16,7 @@ const seenFileSchema = z.object({ seen: z.array(seenEntrySchema) });
 type WindowsSec = Record<SeenEntry['window'], number>;
 
 function expiresAt(entry: SeenEntry, windowsSec: WindowsSec): number {
-  return Date.parse(entry.reportedAt) + windowsSec[entry.window] * 1000;
+  return Date.parse(entry.reportedAt) + windowsSec[entry.window] * MS_PER_SEC;
 }
 
 /** A token reported in a window stays quiet for that window's length. */

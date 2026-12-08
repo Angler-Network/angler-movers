@@ -5,6 +5,7 @@ import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/ind
 import type { ExplorerPaths } from '../prenews/index.ts';
 import { newsCheckItems } from '../silent/evidence.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
+import { iso } from '../time.ts';
 import { noun, present, say, type Tagged } from '../whoknew/say.ts';
 import type { EarlierBuy } from './earlier.ts';
 import type { EarlyActiveNote } from './model.ts';
@@ -38,7 +39,6 @@ interface Group {
 
 type Keyed = { key: string; draft: EvidenceDraft };
 
-const iso = (ms: number) => new Date(ms).toISOString();
 const keyed = (key: string, drafts: EvidenceDraft[]): Keyed[] =>
   drafts.map((draft) => ({ key, draft }));
 

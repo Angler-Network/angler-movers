@@ -1,3 +1,4 @@
+import { MS_PER_SEC } from '../time.ts';
 import { bandOf, directionOf } from './bands.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { GradedPrice, Outcome } from './grade-schema.ts';
@@ -38,13 +39,15 @@ export function priceAt(
   if (atSec - (last[0] + candleSec) > maxCandleAgeSec) return { ok: false, reason: 'too_old' };
   return {
     ok: true,
-    price: { candleTime: new Date(last[0] * 1000).toISOString(), usd: last[CLOSE] },
+    price: { candleTime: new Date(last[0] * MS_PER_SEC).toISOString(), usd: last[CLOSE] },
   };
 }
 
 /** The time from which a note can be graded: the end of its hour plus the settle time. */
 export function readyAt(expectation: Pick<Expectation, 'at'>, settings: GradeSettings): Date {
-  return new Date(Date.parse(expectation.at) + (settings.delaySec + settings.settleSec) * 1000);
+  return new Date(
+    Date.parse(expectation.at) + (settings.delaySec + settings.settleSec) * MS_PER_SEC,
+  );
 }
 
 export type Graded = { status: 'too_young'; readyAt: string } | Outcome;
@@ -63,11 +66,11 @@ export function gradeReaction(
   const ready = readyAt(expectation, settings);
   if (now < ready) return { status: 'too_young', readyAt: ready.toISOString() };
   const startMs = Date.parse(expectation.at);
-  const endMs = startMs + settings.delaySec * 1000;
+  const endMs = startMs + settings.delaySec * MS_PER_SEC;
 
-  const start = priceAt(candles, startMs / 1000, settings);
+  const start = priceAt(candles, startMs / MS_PER_SEC, settings);
   if (!start.ok) return { status: 'ungraded', reason: `start_${start.reason}` };
-  const end = priceAt(candles, endMs / 1000, settings);
+  const end = priceAt(candles, endMs / MS_PER_SEC, settings);
   if (!end.ok) return { status: 'ungraded', reason: `end_${end.reason}` };
 
   const returnPct = Number(((end.price.usd / start.price.usd - 1) * 100).toFixed(RETURN_DECIMALS));
