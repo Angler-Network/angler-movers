@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
 import { eventLine } from './commands/whoknew.ts';
 import { errorLine } from './errors.ts';
@@ -13,28 +14,17 @@ const [recorded] = manifest.tokens;
 if (!recorded || !manifest.wallet) throw new Error('the fixture manifest lists no token or wallet');
 
 describe('parseCommand', () => {
-  it('reads each command with its arguments', () => {
-    expect(parseCommand(['explain', 'ABC'])).toEqual({ name: 'explain', query: 'ABC' });
-    expect(parseCommand(['watch', '--once'])).toEqual({ name: 'watch', once: true });
-    expect(parseCommand(['post', 'abc', '--to', 'discord'])).toEqual({
-      name: 'post',
-      noteId: 'abc',
-      to: 'discord',
-    });
-    expect(parseCommand(['follow', 'abc'])).toEqual({ name: 'follow', wallet: 'abc' });
-    expect(parseCommand(['whoknew', 'watch'])).toEqual({ name: 'whoknew-watch' });
-    expect(parseCommand([])).toEqual({ name: 'help' });
-  });
-
-  it('refuses a bad line with a usage error', () => {
-    expect(() => parseCommand(['explain'])).toThrow(UsageError);
-    expect(() => parseCommand(['follow'])).toThrow(UsageError);
-    expect(() => parseCommand(['post', 'abc'])).toThrow(UsageError);
-    expect(() => parseCommand(['post', 'abc', '--to', 'slack'])).toThrow(UsageError);
-    expect(() => parseCommand(['whoknew'])).toThrow(UsageError);
-    expect(() => parseCommand(['whoknew', 'stop'])).toThrow(UsageError);
-    expect(() => parseCommand(['nope'])).toThrow(UsageError);
-    expect(() => parseCommand(['notes', '--bogus'])).toThrow(UsageError);
+  it.each([
+    [['explain'], 'explain without a token'],
+    [['follow'], 'follow without a wallet'],
+    [['post', 'abc'], 'post without a channel'],
+    [['post', 'abc', '--to', 'slack'], 'post to an unknown channel'],
+    [['whoknew'], 'whoknew without a subcommand'],
+    [['whoknew', 'stop'], 'whoknew with an unknown subcommand'],
+    [['nope'], 'an unknown command'],
+    [['notes', '--bogus'], 'an unknown flag'],
+  ])('refuses a bad line with a usage error: %j (%s)', (argv) => {
+    expect(() => parseCommand(argv)).toThrow(UsageError);
   });
 });
 
@@ -67,6 +57,10 @@ describe('movers in demo mode', () => {
     dataDir = await mkdtemp(join(tmpdir(), 'movers-cli-'));
     vi.stubEnv('MOVERS_DATA_DIR', dataDir);
     vi.stubEnv('DEMO_MODE', 'true');
+    // A developer's own channel settings must never receive a test post.
+    for (const name of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'DISCORD_WEBHOOK_URL']) {
+      vi.stubEnv(name, '');
+    }
   });
   afterEach(async () => {
     vi.unstubAllEnvs();
@@ -105,6 +99,85 @@ describe('movers in demo mode', () => {
         /^\d{4}-\d\d-\d\dT[\d:]+Z {2}\S+ {2}[1-9A-HJ-NP-Za-km-z]{32,44} {2}news \d+ {2}.+ {2}https:\/\//,
       );
     expect(watched.err).toMatch(/skipped/);
+  });
+
+  it('watch --once explains each new move once, stores the notes, and a second pass finds nothing', async () => {
+    const first = await movers('watch', '--once');
+    expect(first.code).toBe(0);
+    const noteLines = first.out.split('\n').filter((line) => /^[0-9a-f-]{36} {2}/.test(line));
+    expect(noteLines.length).toBeGreaterThan(0);
+    const stored = (await movers('notes')).out;
+    for (const line of noteLines) expect(stored).toContain(line);
+
+    const second = await movers('watch', '--once');
+    expect(second.code).toBe(0);
+    expect(second.out).not.toMatch(/^[0-9a-f-]{36} {2}/m);
+  });
+
+  it('grade grades the recorded notes and says how many', async () => {
+    const graded = await movers('grade');
+    expect(graded.code).toBe(0);
+    const lines = graded.out.split('\n');
+    const summary = lines.at(-1) ?? '';
+    const count = Number(/^grade: (\d+) graded/.exec(summary)?.[1]);
+    expect(count).toBeGreaterThan(0);
+    expect(lines.filter((line) => /direction (hit|miss), band (hit|miss)/.test(line))).toHaveLength(
+      count,
+    );
+  });
+
+  describe('with Telegram and Discord answering', () => {
+    const BOT_TOKEN = '123456:SECRET-bot-token';
+    let answer = { status: 200, body: {} as unknown };
+    let channels: Awaited<ReturnType<typeof fakeChannelServer>>;
+
+    beforeEach(async () => {
+      answer = { status: 200, body: { ok: true } };
+      channels = await fakeChannelServer(() => answer);
+      vi.stubEnv('TELEGRAM_BOT_TOKEN', BOT_TOKEN);
+      vi.stubEnv('TELEGRAM_CHAT_ID', '-1001');
+      vi.stubEnv('TELEGRAM_API_BASE_URL', channels.origin);
+      vi.stubEnv('DISCORD_WEBHOOK_URL', `${channels.origin}/api/webhooks/42/SECRET-webhook`);
+    });
+    afterEach(() => channels.close());
+
+    it('watch --once posts every note to both channels, with its sources and the attribution', async () => {
+      const { out } = await movers('watch', '--once');
+      const notes = out.split('\n').filter((line) => /^[0-9a-f-]{36} {2}/.test(line)).length;
+      expect(notes).toBeGreaterThan(0);
+
+      const telegram = channels.posted.filter((p) => p.url === `/bot${BOT_TOKEN}/sendMessage`);
+      const discord = channels.posted.filter((p) => p.url.startsWith('/api/webhooks/42/'));
+      expect([telegram.length, discord.length]).toEqual([notes, notes]);
+      for (const { body } of telegram) {
+        expect(String(body.text)).toContain('<a href="https://');
+        expect(String(body.text)).toContain('Powered by CoinGecko API');
+      }
+      for (const { body } of discord) expect(String(body.content)).toContain('](<https://');
+    });
+
+    it('watch --once goes on and exits 0 when a channel refuses, naming it without its secret', async () => {
+      answer = { status: 500, body: {} };
+      const result = await movers('watch', '--once');
+      expect(result.code).toBe(0);
+      expect(result.err).toContain('watch: telegram failed: HTTP 500');
+      expect(result.err).not.toMatch(/SECRET/);
+    });
+
+    it('post sends a stored note to the channel and says so; a refusal fails with one line', async () => {
+      const { out } = await movers('explain', recorded.mint);
+      const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
+      const sent = await movers('post', id, '--to', 'discord');
+      expect(sent.out).toBe(`Posted note ${id} to discord.`);
+      expect(channels.posted).toHaveLength(1);
+
+      answer = { status: 400, body: { ok: false, description: `chat not found ${BOT_TOKEN}` } };
+      const refused = await movers('post', id, '--to', 'telegram');
+      expect(refused.code).toBe(1);
+      expect(refused.err.split('\n')).toHaveLength(1);
+      expect(refused.err).toContain('Posting to telegram failed: HTTP 400');
+      expect(refused.err).not.toContain(BOT_TOKEN);
+    });
   });
 
   it('fails with one line when the token is unknown', async () => {

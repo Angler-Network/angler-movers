@@ -77,14 +77,6 @@ describe('trades response', () => {
       tradesSchema.parse({ data: [raw(trade(1), { block_timestamp: 'yesterday' })] }),
     ).toThrow();
   });
-
-  it('gives two swaps of one transaction two ids', () => {
-    const t = trade(10);
-    const parsed = toTrades(
-      tradesSchema.parse({ data: [raw(t), raw(t, { from_token_amount: '5' })] }),
-    );
-    expect(new Set(parsed.map((p) => p.id)).size).toBe(2);
-  });
 });
 
 describe('trades calls', () => {

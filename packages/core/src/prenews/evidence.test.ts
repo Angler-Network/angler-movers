@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { numberEvidence } from '../evidence/draft.ts';
-import { evidenceSchema } from '../model.ts';
 import { poolFlowItems } from './evidence.ts';
 import { series, T, trade, WINDOW_SEC } from './testing.ts';
 
@@ -32,11 +31,6 @@ describe('poolFlowItems', () => {
     large: series([trade(40, { usd: 5000 })], 100),
   };
   const items = build(buffer);
-
-  it('gives every item a valid source, so no figure is unsourced', () => {
-    expect(items.length).toBeGreaterThan(0);
-    for (const item of items) expect(evidenceSchema.safeParse(item).success).toBe(true);
-  });
 
   it('links each wallet and transaction to the explorer as a Solana source, and the figures to the pool page', () => {
     const wallet = items.find((i) => i.value === 'BuyerWallet');

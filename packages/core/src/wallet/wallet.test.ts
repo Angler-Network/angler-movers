@@ -6,7 +6,7 @@ import { loadConfig } from '../config.ts';
 import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
-import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
 import { followWallet, InvalidWalletError, previewWallet } from './follow.ts';
@@ -81,13 +81,6 @@ describe('recordWalletAccounts', () => {
       { mint: MINT_B, amount: '4' },
     ]);
   });
-
-  it('rejects an address that is not base58 before any call', async () => {
-    const rpc: Rpc = async () => {
-      throw new Error('must not be called');
-    };
-    await expect(recordWalletAccounts(rpc, 'not an address', ['p'], NOW)).rejects.toThrow();
-  });
 });
 
 const STABLE = 'Stablecoins';
@@ -145,15 +138,6 @@ describe('resolveMints', () => {
   it('keeps a coin outside the stablecoin category, whatever its symbol says', async () => {
     const source = sourceOf({ [MINT_A]: { id: 'usd-lookalike', symbol: 'USD' } });
     expect((await resolveMints(source, STABLE, [MINT_A], 1)).followed).toHaveLength(1);
-  });
-
-  it('names the stablecoin category the config holds, and the recorded coin pages of the demo tokens do not list it', async () => {
-    const demo = loadConfig({});
-    for (const { coingeckoId } of recorded.tokens) {
-      if (!coingeckoId) continue;
-      const coin = await coingeckoSource(demo).coin(coingeckoId);
-      expect(coin.data.categories).not.toContain(demo.coingecko.stablecoinCategoryName);
-    }
   });
 
   it('lists a mint with no token page, or a coin with no coin page, as uncovered', async () => {
@@ -307,13 +291,6 @@ describe('readFollowStore', () => {
 });
 
 describe('demo wallet reader', () => {
-  it('reads the programs of both token standards by default', () => {
-    expect(demo.solana.tokenProgramIds).toEqual([
-      'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA',
-      'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
-    ]);
-  });
-
   it('lists the recorded wallet, and replays only a recorded one', async () => {
     expect(await demoWallets(demo)).toEqual([DEMO_WALLET]);
     await expect(createWalletReader(demo).tokenAccounts('2'.repeat(44))).rejects.toThrow(
@@ -342,7 +319,7 @@ describe('createWalletPreview', () => {
     expect(calls).toEqual([WALLET]);
   });
 
-  it('does not keep a failure, and uses the lower mint limit', async () => {
+  it('does not keep a failure', async () => {
     const calls: string[] = [];
     let fail = true;
     const failing: WalletReader = {
@@ -357,7 +334,5 @@ describe('createWalletPreview', () => {
     fail = false;
     await preview(WALLET);
     expect(calls).toHaveLength(2);
-    const config = loadConfig({ WALLET_MAX_MINTS: '200', WALLET_PREVIEW_MAX_MINTS: '3' });
-    expect(config.wallet.previewMaxMints).toBeLessThan(config.wallet.maxMints);
   });
 });

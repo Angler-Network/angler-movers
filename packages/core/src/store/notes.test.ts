@@ -40,19 +40,15 @@ function note(id: string, createdAt: string): Note {
 }
 
 describe('note store', () => {
-  it('saves a note and reads it back by id, newest first in the list', async () => {
+  it('lists nothing before the first save, then reads a note back by id, newest first in the list', async () => {
     const { store } = await tempStore();
+    expect(await store.list()).toEqual([]);
     const older = note('a', '2026-12-08T10:00:00.000Z');
     const newer = note('b', '2026-12-08T11:00:00.000Z');
     await store.save(older);
     await store.save(newer);
     expect(await store.get('a')).toEqual(older);
     expect((await store.list()).map((n) => n.id)).toEqual(['b', 'a']);
-  });
-
-  it('lists nothing before the first save', async () => {
-    const { store } = await tempStore();
-    expect(await store.list()).toEqual([]);
   });
 
   it('skips a file that is not a valid note and names it', async () => {

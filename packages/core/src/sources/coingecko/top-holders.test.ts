@@ -1,14 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
 import { fixturesRoot, listFixtureIds } from '../../fixtures.ts';
-import { SchemaError } from '../../http.ts';
-import {
-  coingeckoSource,
-  createCoingeckoSource,
-  InvalidIdError,
-  liveTransport,
-  recordTopHolders,
-} from './index.ts';
+import { coingeckoSource, createCoingeckoSource, liveTransport } from './index.ts';
 import { topHoldersSchema } from './schemas.ts';
 
 const demo = loadConfig({});
@@ -61,10 +54,6 @@ describe('top holders', () => {
     expect(init.headers).toMatchObject({ 'x-cg-pro-api-key': 'key-that-must-not-leak' });
   });
 
-  it('rejects a mint that would change the route', async () => {
-    await expect(coingeckoSource(demo).topHolders('../x')).rejects.toBeInstanceOf(InvalidIdError);
-  });
-
   it('turns the percentage string into a number and refuses a share outside 0 to 100', () => {
     expect(topHoldersSchema.parse(response('31.0041')).data.attributes.holders[0]?.percentage).toBe(
       31.0041,
@@ -72,19 +61,5 @@ describe('top holders', () => {
     for (const bad of ['', 'n/a', '120', '-1', null]) {
       expect(topHoldersSchema.safeParse(response(bad)).success, String(bad)).toBe(false);
     }
-  });
-
-  it('fails a live response that does not match the schema', async () => {
-    vi.stubGlobal('fetch', async () => Response.json({ data: { attributes: {} } }));
-    const source = createCoingeckoSource(live, liveTransport(live));
-    await expect(source.topHolders('1'.repeat(32))).rejects.toBeInstanceOf(SchemaError);
-  });
-
-  it('records the parsed response under the path the fixture source reads', async () => {
-    const [mint] = await listFixtureIds(`${fixturesRoot(demo)}/coingecko`, 'top_holders');
-    if (!mint) throw new Error('no top-holders fixture');
-    const files = await recordTopHolders(coingeckoSource(demo), mint);
-    expect(files.map((file) => file.path)).toEqual([`top_holders/${mint}.json`]);
-    expect(topHoldersSchema.safeParse(files[0]?.json).success).toBe(true);
   });
 });

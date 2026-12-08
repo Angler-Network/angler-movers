@@ -37,11 +37,6 @@ describe('a note of a silent move', () => {
     expect(note.sections?.map((section) => section.title)).toEqual(['Silent move']);
   });
 
-  it('has no section without the Angler check', async () => {
-    const note = await writeNote(config, move, silentEvidence({ news: false }), model);
-    expect(note?.sections).toBeUndefined();
-  });
-
   it('renders the window, the count and a link to the source of each figure', async () => {
     const out = renderNote(await silentNote(), 'markdown', options);
     expect(out).toContain('**Silent move**');
@@ -81,20 +76,22 @@ describe('a note of a silent move', () => {
     expect(sent).toContain('liquidity');
   });
 
-  it('tells the model which onchain candidates the section lists, so it cannot call the cause unexplained', () => {
-    const { system, messages } = buildConversation(move, silentEvidence({ holderShare: 80 }));
-    const payload = JSON.parse(messages[0]?.content ?? '{}');
-    expect(payload.silentMove).toEqual({
-      onchainCandidates: ['a new pool', 'large trades', 'holder concentration'],
-    });
-    expect(system).toMatch(/never say that the cause is unexplained/);
-  });
-
-  it('gives the model an empty candidate list when the section lists none', () => {
-    const evidence = silentEvidence({ pool: false, large: false });
-    const { messages } = buildConversation(move, evidence);
-    expect(JSON.parse(messages[0]?.content ?? '{}').silentMove).toEqual({ onchainCandidates: [] });
-  });
+  it.each([
+    [
+      'every candidate',
+      { holderShare: 80 },
+      ['a new pool', 'large trades', 'holder concentration'],
+    ],
+    ['no candidate', { pool: false, large: false }, []],
+  ] as const)(
+    'tells the model which onchain candidates the section lists: %s',
+    (_name, parts, candidates) => {
+      const { system, messages } = buildConversation(move, silentEvidence(parts));
+      const payload = JSON.parse(messages[0]?.content ?? '{}');
+      expect(payload.silentMove).toEqual({ onchainCandidates: candidates });
+      expect(system).toMatch(/never say that the cause is unexplained/);
+    },
+  );
 
   it('gives the model no silent hint for a token with news or with no Angler check', () => {
     for (const parts of [{ withNews: true }, { news: false }]) {

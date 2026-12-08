@@ -110,6 +110,16 @@ Coingecko pool OHLCV minute ◄── grader ◄──────────�
 
 In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never mix live prices with fixture news.
 
+## Tests
+
+A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The suite has three layers, all in `npm test`:
+
+- Unit tests of the pure modules: the grounding check, the move detector, the grader, the schemas of external responses.
+- Contract: `packages/core/src/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
+- Integration: each `movers` command runs through `run()` in demo mode, and `explain` also runs in live mode. The outside APIs are fakes on a local port: Telegram and Discord (`adapters/fake-server.ts`), and Coingecko, Angler, the Solana RPC and the model (`fake-apis.ts`). No test uses the real network.
+
+`npm run test:coverage` prints the coverage and writes `coverage/`. CI shows the numbers in the job summary and keeps the report as an artifact. There is no target.
+
 ## Stack
 
 Versions checked on 8 December 2026 (npm registry, nodejs.org).

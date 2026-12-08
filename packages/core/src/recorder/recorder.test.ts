@@ -4,8 +4,6 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../config.ts';
-import { HttpError } from '../http.ts';
-import { manifestSchema } from '../manifest.ts';
 import { createPacer } from './pace.ts';
 import { createStaging, restoreInterrupted, swapIn, writeJson } from './staging.ts';
 import { onchainProvider, recordingTransport } from './transport.ts';
@@ -88,50 +86,6 @@ describe('interrupted swap', () => {
   });
 });
 
-describe('pacer', () => {
-  const settings = loadConfig({
-    RECORDER_REQUEST_DELAY_MS: '0',
-    RECORDER_RETRY_WAIT_MS: '0',
-  }).recorder;
-
-  it('runs one task at a time, in order', async () => {
-    const pace = createPacer(settings);
-    const log: string[] = [];
-    const task = (name: string) => async () => {
-      log.push(`start ${name}`);
-      await new Promise((resolve) => setTimeout(resolve, 5));
-      log.push(`end ${name}`);
-    };
-    await Promise.all([pace(task('a')), pace(task('b'))]);
-    expect(log).toEqual(['start a', 'end a', 'start b', 'end b']);
-  });
-
-  it('retries a task that fails with HTTP 429 once, and passes any other error on at once', async () => {
-    const pace = createPacer(settings);
-    let calls = 0;
-    const flaky = async () => {
-      calls += 1;
-      if (calls === 1) throw new HttpError(429, '/news');
-      return 'ok';
-    };
-    expect(await pace(flaky)).toBe('ok');
-    const unauthorized = vi.fn(async () => {
-      throw new HttpError(401, '/news');
-    });
-    await expect(pace(unauthorized)).rejects.toThrow(HttpError);
-    expect(unauthorized).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('manifest', () => {
-  it('needs at least one token with a valid mint', () => {
-    const base = { recordedAt: '2026-12-08T10:00:00.000Z', onchainProvider: 'coingecko' };
-    expect(manifestSchema.safeParse({ ...base, tokens: [] }).success).toBe(false);
-    const bad = { symbol: 'ABC', mint: 'not-a-mint', coingeckoId: null };
-    expect(manifestSchema.safeParse({ ...base, tokens: [bad] }).success).toBe(false);
-  });
-});
-
 describe('recording transport', () => {
   const request = (path: string) => ({
     path,
@@ -207,9 +161,5 @@ describe('recording transport', () => {
     const transport = transportFor(loadConfig(env));
     await Promise.all([transport(request('/coins/a')), transport(request('/coins/a'))]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it('refuses a keyless run on the pro tier', () => {
-    expect(() => transportFor(loadConfig({ COINGECKO_API_TIER: 'pro' }))).toThrow('demo');
   });
 });

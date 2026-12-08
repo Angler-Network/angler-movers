@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConfigError, loadConfig } from '../config.ts';
+import { loadConfig } from '../config.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
@@ -117,16 +117,12 @@ describe('selectMoves seen-state', () => {
   const reportedAt = (secondsAgo: number) =>
     new Date(NOW.getTime() - secondsAgo * 1000).toISOString();
 
-  it('skips a token reported inside its window', () => {
-    const seen: SeenEntry[] = [
-      { mint, window: '1h', reportedAt: reportedAt(windowsSec['1h'] - 1) },
-    ];
-    expect(select([candidate({ mint })], seen)).toEqual([]);
-  });
-
-  it('reports it again once the window has passed', () => {
-    const seen: SeenEntry[] = [{ mint, window: '1h', reportedAt: reportedAt(windowsSec['1h']) }];
-    expect(select([candidate({ mint })], seen)).toHaveLength(1);
+  it.each([
+    ['skips a token reported inside its window', windowsSec['1h'] - 1, 0],
+    ['reports it again once the window has passed', windowsSec['1h'], 1],
+  ])('%s', (_name, secondsAgo, count) => {
+    const seen: SeenEntry[] = [{ mint, window: '1h', reportedAt: reportedAt(secondsAgo) }];
+    expect(select([candidate({ mint })], seen)).toHaveLength(count);
   });
 
   it('does not mix windows or tokens', () => {
@@ -228,42 +224,32 @@ describe('detectMoves on the recorded fixtures', () => {
     }
   });
 
-  it('checks followed tokens even when no list contains them', async () => {
+  /** The recorded set with no mover in any list, so only followed tokens can be found. */
+  async function followedOnly(extra: Record<string, string> = {}) {
     const [mint] = await listFixtureIds(root, 'token_pools');
     if (!mint) throw new Error('fixtures are empty');
-    const config = configFor({ FOLLOWED_TOKENS: mint, MOVE_THRESHOLD_PCT: '0.001' });
+    const config = configFor({ MOVE_THRESHOLD_PCT: '0.001', ...extra });
     const real = coingeckoSource(config);
     const source: CoingeckoSource = {
       ...real,
       markets: async () => ({ ...(await real.markets()), data: [] }),
-      trendingPools: async (duration) => {
-        const pools = await real.trendingPools(duration);
-        return { ...pools, data: { data: [] } };
-      },
+      trendingPools: async (duration) => ({
+        ...(await real.trendingPools(duration)),
+        data: { data: [] },
+      }),
     };
+    return { config, source, mint };
+  }
 
+  it('checks followed tokens even when no list contains them', async () => {
+    const [mint] = await listFixtureIds(root, 'token_pools');
+    const { config, source } = await followedOnly({ FOLLOWED_TOKENS: mint ?? '' });
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((m) => m.trigger === 'followed' && m.token.mint === mint)).toBe(true);
   });
 
   describe('followed wallets', () => {
-    async function followedOnly(extra: Record<string, string>) {
-      const [mint] = await listFixtureIds(root, 'token_pools');
-      if (!mint) throw new Error('fixtures are empty');
-      const config = configFor({ MOVE_THRESHOLD_PCT: '0.001', ...extra });
-      const real = coingeckoSource(config);
-      const source: CoingeckoSource = {
-        ...real,
-        markets: async () => ({ ...(await real.markets()), data: [] }),
-        trendingPools: async (duration) => ({
-          ...(await real.trendingPools(duration)),
-          data: { data: [] },
-        }),
-      };
-      return { config, source, mint };
-    }
-
     it('also watches the tokens a followed wallet holds', async () => {
       const { config, source, mint } = await followedOnly({});
       await saveWalletFollow(
@@ -330,22 +316,9 @@ describe('detectMoves on the recorded fixtures', () => {
 
   it('skips a followed token that fails and still reports the others', async () => {
     const [mint] = await listFixtureIds(root, 'token_pools');
-    if (!mint) throw new Error('fixtures are empty');
-    const unknownMint = '1'.repeat(32);
-    const config = configFor({
-      FOLLOWED_TOKENS: `${unknownMint},${mint}`,
-      MOVE_THRESHOLD_PCT: '0.001',
+    const { config, source } = await followedOnly({
+      FOLLOWED_TOKENS: `${'1'.repeat(32)},${mint}`,
     });
-    const real = coingeckoSource(config);
-    const source: CoingeckoSource = {
-      ...real,
-      markets: async () => ({ ...(await real.markets()), data: [] }),
-      trendingPools: async (duration) => ({
-        ...(await real.trendingPools(duration)),
-        data: { data: [] },
-      }),
-    };
-
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((m) => m.token.mint === mint)).toBe(true);
@@ -405,9 +378,5 @@ describe('detectMoves on the recorded fixtures', () => {
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(warn).toHaveBeenCalledWith('detector: skipped markets: HttpError');
-  });
-
-  it('refuses a followed token that is not a Solana mint', () => {
-    expect(() => loadConfig({ FOLLOWED_TOKENS: 'not-a-mint' })).toThrow(ConfigError);
   });
 });

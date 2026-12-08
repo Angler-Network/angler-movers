@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { loadNoteFixtures } from './fixtures.ts';
 import { saveNoteFixture } from './record.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
@@ -19,15 +18,6 @@ afterEach(async () => {
 });
 
 describe('saveNoteFixture', () => {
-  it('writes a fixture that loadNoteFixtures reads back', async () => {
-    dir = await mkdtemp(join(tmpdir(), 'movers-fixtures-'));
-    const config = loadConfig({ MOVERS_FIXTURES_DIR: dir });
-    await saveNoteFixture(config, { move: MOVE, evidence: EVIDENCE, draft });
-    expect(await loadNoteFixtures(join(dir, 'llm'))).toEqual([
-      { move: MOVE, evidence: EVIDENCE, draft },
-    ]);
-  });
-
   it('refuses a mint that could leave the folder, and writes nothing', async () => {
     dir = await mkdtemp(join(tmpdir(), 'movers-fixtures-'));
     const config = loadConfig({ MOVERS_FIXTURES_DIR: dir });

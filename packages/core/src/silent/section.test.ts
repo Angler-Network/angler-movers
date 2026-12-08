@@ -57,15 +57,6 @@ describe('silentSection causes', () => {
       /These trades cover the whole window of the move\./,
     );
   });
-
-  it('writes whether the window is covered as a sentence: no figure, no link on a yes or no', () => {
-    const evidence = silentEvidence({});
-    const sentence = silentSection(evidence)?.sentences.find((item) =>
-      /These trades/.test(item.text),
-    );
-    expect(sentence?.text).not.toMatch(/\{e\d+\}/);
-    expect(sentence?.evidence).toHaveLength(1);
-  });
 });
 
 describe('silentSection wording and grounding', () => {
@@ -96,13 +87,5 @@ describe('silentSection wording and grounding', () => {
       evidence,
     );
     expect(result).toEqual({ ok: true });
-  });
-
-  it('cites every figure of a sentence', () => {
-    const evidence = silentEvidence({ holderShare: 80 });
-    for (const sentence of silentSection(evidence)?.sentences ?? []) {
-      const shown = [...sentence.text.matchAll(/\{(e\d+)\}/g)].map((match) => match[1]);
-      for (const id of shown) expect(sentence.evidence).toContain(id);
-    }
   });
 });

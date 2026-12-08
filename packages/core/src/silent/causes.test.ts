@@ -30,23 +30,15 @@ function pool(address: string, createdAt: string | null, reserve: number): Pool 
 const createdAgo = (ms: number) => new Date(DETECTED - ms).toISOString();
 
 describe('newPool', () => {
-  it('takes a pool created exactly at the age limit', () => {
-    const found = newPool([pool('a', createdAgo(MAX_AGE), 1)], mint, DETECTED, MAX_AGE);
-    expect(found?.attributes.address).toBe('a');
-  });
-
-  it('leaves out a pool one millisecond older than the limit', () => {
-    expect(
-      newPool([pool('a', createdAgo(MAX_AGE + 1), 1)], mint, DETECTED, MAX_AGE),
-    ).toBeUndefined();
-  });
-
-  it('leaves out a pool created after the move was detected', () => {
-    expect(newPool([pool('a', createdAgo(-1), 1)], mint, DETECTED, MAX_AGE)).toBeUndefined();
-  });
-
-  it('leaves out a pool with no creation time', () => {
-    expect(newPool([pool('a', null, 1)], mint, DETECTED, MAX_AGE)).toBeUndefined();
+  it.each([
+    ['takes a pool created exactly at the age limit', createdAgo(MAX_AGE), 'a'],
+    ['leaves out a pool one millisecond older than the limit', createdAgo(MAX_AGE + 1), undefined],
+    ['leaves out a pool created after the move was detected', createdAgo(-1), undefined],
+    ['leaves out a pool with no creation time', null, undefined],
+  ])('%s', (_name, createdAt, address) => {
+    expect(newPool([pool('a', createdAt, 1)], mint, DETECTED, MAX_AGE)?.attributes.address).toBe(
+      address,
+    );
   });
 
   it('takes the most liquid of the young pools', () => {
@@ -103,21 +95,14 @@ describe('largeFlow', () => {
     expect(largeFlow(series(list, START, DETECTED), START, DETECTED, 2, true)).toBeUndefined();
   });
 
-  it('never claims the window is covered when the range is not proven', () => {
-    expect(
-      largeFlow(series(trades, START, DETECTED), START, DETECTED, 1, false)?.coversWindow,
-    ).toBe(false);
-  });
-
-  it('says whether the data reaches both ends of the window', () => {
-    expect(largeFlow(series(trades, START, DETECTED), START, DETECTED, 1, true)?.coversWindow).toBe(
-      true,
+  it.each([
+    ['reaches both ends', START, DETECTED, true, true],
+    ['starts after the window starts', START + 1, DETECTED, true, false],
+    ['ends before the window ends', START, DETECTED - 1, true, false],
+    ['reaches both ends but the range is not proven', START, DETECTED, false, false],
+  ])('says the window is covered only when the data %s', (_name, from, to, proven, covered) => {
+    expect(largeFlow(series(trades, from, to), START, DETECTED, 1, proven)?.coversWindow).toBe(
+      covered,
     );
-    expect(
-      largeFlow(series(trades, START + 1, DETECTED), START, DETECTED, 1, true)?.coversWindow,
-    ).toBe(false);
-    expect(
-      largeFlow(series(trades, START, DETECTED - 1), START, DETECTED, 1, true)?.coversWindow,
-    ).toBe(false);
   });
 });

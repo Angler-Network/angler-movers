@@ -15,12 +15,14 @@
     "format": "biome check --write .",
     "typecheck": "node node_modules/typescript/bin/tsc -b && npm run typecheck -w apps/web",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
     "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
     "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

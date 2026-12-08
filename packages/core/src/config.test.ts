@@ -16,10 +16,18 @@ describe('loadConfig', () => {
     expect(config.detector.thresholdPct).toBeGreaterThan(0);
   });
 
-  it('refuses live mode when a key is blank', () => {
-    expect(() =>
-      loadConfig({ DEMO_MODE: 'FALSE', COINGECKO_API_KEY: ' ', LLM_API_KEY: 'x' }),
-    ).toThrow(/DEMO_MODE=false needs: COINGECKO_API_KEY/);
+  it.each([
+    [
+      'a blank Coingecko key',
+      { COINGECKO_API_KEY: ' ', LLM_API_KEY: 'x', LLM_MODEL: 'm' },
+      'COINGECKO_API_KEY',
+    ],
+    ['no LLM key and no model', { COINGECKO_API_KEY: 'k' }, 'LLM_API_KEY, LLM_MODEL'],
+    ['no model', { COINGECKO_API_KEY: 'k', LLM_API_KEY: 'x' }, 'LLM_MODEL'],
+  ])('refuses live mode with %s, and names what is missing', (_name, env, missing) => {
+    expect(() => loadConfig({ DEMO_MODE: 'FALSE', ...env })).toThrow(
+      new RegExp(`DEMO_MODE=false needs: ${missing}$`),
+    );
   });
 
   it('needs no LLM_BASE_URL in live mode: the provider SDK has its own default', () => {
