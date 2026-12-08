@@ -10,6 +10,7 @@ import {
 import type { PreviewState } from './follow-state.ts';
 
 const MESSAGES = {
+  empty: 'Paste a Solana wallet address first.',
   invalid: 'That is not a Solana wallet address.',
   demo: 'Demo mode can preview only a recorded wallet.',
   failed: 'The wallet could not be read. Try again later.',
@@ -36,6 +37,7 @@ let preview: ReturnType<typeof createWalletPreview> | undefined;
  * visitor, and the followed list drives the detector and the posts, so only the CLI writes it.
  */
 export async function runPreview(config: Config, address: string): Promise<PreviewState> {
+  if (address.trim() === '') return { status: 'error', message: MESSAGES.empty };
   try {
     preview ??= createWalletPreview(config);
     const result = await preview(address);
