@@ -42,6 +42,8 @@ The list of Who knew notes.
 
 ![The list of Who knew notes in the web view](docs/screenshots/whoknew-list.png)
 
+![Repeat early buyers in the web view (demo data: the recorded set has no repeat wallet)](docs/screenshots/whoknew-buyers.png)
+
 ## Quick start (demo mode)
 
 Demo mode runs on recorded data in this repository. It needs no key, no account and no `.env` file. It prints `.env not found. Continuing without it.` on every command. This is normal.
@@ -136,7 +138,7 @@ npm run movers -- mcp                            # serve the tools over stdio
 
 `whoknew <news-id|symbol|mint>` prints the Who knew notes of a news id (digits) or of a token. In demo mode it answers for the one recorded news event (see `manifest.json`, key `whoknew`), from the recorded trades. In live mode it prints a stored note; for a news id without a note it reads the item from Angler, analyses the token's pools now and stores the note. A note made later reaches less far back, and says so.
 
-`whoknew buyers` lists the repeat early buyers: the wallets that were among the largest buyers before the publication of more than one news item. A news item counts once for a wallet, however many tokens or pools it is listed in. The list is computed from the stored Who knew notes each time (in demo mode, the recorded note), so it keeps no state of its own. Each event shows the USD bought, the largest transaction (linked to the explorer), the window and whether the trade data holds the whole window. The view says what it does not show: who owns a wallet or why it bought. The recorded demo set holds one event, so the demo list says that no wallet repeats.
+`whoknew buyers` lists the repeat early buyers: the wallets that were among the largest buyers before the publication of more than one news item. The list is computed from the stored Who knew notes that pass the grounding check, each time (in demo mode, the recorded note), so it keeps no state of its own. A wallet is ranked by the number of distinct news items, not of events. Each event shows the USD bought (the sum of the figures of the pools of the token that list the wallet, linked to their source; "large trades only" and a lower bound when a pool is described by its large trades), its largest single transaction with its USD (linked to the explorer), the window and whether the trade data holds the whole window. The view lists the windows of the newest `WHOKNEW_REPEAT_MAX_WINDOWS` notes and says how many more were read. It says what it does not show: who owns a wallet or why it bought. The recorded demo set holds one event, so the demo list says that no wallet repeats.
 
 `whoknew watch` runs the news arrival and, in live mode, the trade poller for the pools in scope (followed tokens, then trending pools; see `PRENEWS_*`). For each news event it reads the token's pools at once, waits `WHOKNEW_ANALYSIS_DELAY_SEC` after the publication so that the price after it has candles, then stores the note, prints one line and posts the note to each channel that is set up. Demo mode replays the recorded news and writes the note of the recorded event.
 

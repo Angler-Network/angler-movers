@@ -16,12 +16,15 @@
     "typecheck": "node node_modules/typescript/bin/tsc -b && npm run typecheck -w apps/web",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
     "test:system": "vitest run --config vitest.system.config.ts",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
     "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "7.0.2",

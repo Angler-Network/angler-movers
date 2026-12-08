@@ -8,6 +8,8 @@ export interface Buyer {
   usd: number;
   /** Its largest single buy. */
   txHash: string;
+  /** The USD of that buy. */
+  txUsd: number;
 }
 
 export interface FlowFigures {
@@ -69,19 +71,21 @@ function figures(trades: readonly Trade[], topBuyers: number): FlowFigures {
       wallet: trade.wallet,
       usd: 0,
       txHash: trade.txHash,
+      txUsd: trade.usd,
       largest: -1,
     };
     buyer.usd += trade.usd;
     if (trade.usd > buyer.largest) {
       buyer.largest = trade.usd;
       buyer.txHash = trade.txHash;
+      buyer.txUsd = trade.usd;
     }
     buyers.set(trade.wallet, buyer);
   }
   const largestBuyers = [...buyers.values()]
     .sort((a, b) => b.usd - a.usd || a.wallet.localeCompare(b.wallet))
     .slice(0, topBuyers)
-    .map(({ wallet, usd, txHash }) => ({ wallet, usd, txHash }));
+    .map(({ wallet, usd, txHash, txUsd }) => ({ wallet, usd, txHash, txUsd }));
   return { buyUsd, sellUsd, buyCount, sellCount, wallets: wallets.size, largestBuyers };
 }
 

@@ -105,7 +105,7 @@ function buyerSentences(key: Key, flow: SeriesFlow, ids: Ids) {
   return largestBuyers.map((_, index) =>
     say(
       ids,
-      `Buyer before publication: wallet [[${key(`buyer.${index}.wallet`)}]] bought [[${key(`buyer.${index}.usd`)}]] in the window, and its largest purchase was transaction [[${key(`buyer.${index}.tx`)}]].`,
+      `Buyer before publication: wallet [[${key(`buyer.${index}.wallet`)}]] bought [[${key(`buyer.${index}.usd`)}]] in the window, and its largest purchase was [[${key(`buyer.${index}.txUsd`)}]], in transaction [[${key(`buyer.${index}.tx`)}]].`,
     ),
   );
 }
@@ -188,7 +188,8 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
       const wallet = id(key(`buyer.${index}.wallet`));
       const usd = id(key(`buyer.${index}.usd`));
       const tx = id(key(`buyer.${index}.tx`));
-      return wallet && usd && tx ? [{ wallet, usd, tx }] : [];
+      const txUsd = id(key(`buyer.${index}.txUsd`));
+      return wallet && usd && tx && txUsd ? [{ wallet, usd, tx, txUsd }] : [];
     }),
     ...(after('change') !== undefined && {
       after: {

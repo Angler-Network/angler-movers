@@ -23,7 +23,7 @@ export default async function TrackRecord() {
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Track record</h1>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Hit rate">
           <p className="text-3xl font-semibold tabular-nums">{percent(summary.directionRate)}</p>
           <p className="mt-1 text-[13px] text-app-muted">

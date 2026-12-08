@@ -3,6 +3,7 @@ import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '.
 import { type Config, ConfigError } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
+import { checkGrounding } from '../note/index.ts';
 import { fetchNewsItem } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { newestFirst } from '../store/json-dir.ts';
@@ -28,7 +29,7 @@ export interface WhoKnew {
    * which costs calls; without it nothing is read or written. Throws when nothing matches.
    */
   find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
-  /** The wallets among the largest buyers before more than one news item, from the notes `list` returns. */
+  /** The wallets among the largest buyers before more than one news item, from the grounded notes `list` returns. */
   repeatBuyers(): Promise<RepeatReport>;
   /** The handler that `createNewsArrival` calls for each event. Resumes the events a stop left pending. */
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
@@ -105,7 +106,12 @@ export function createWhoKnew(
     store,
     list,
     async repeatBuyers() {
-      return repeatEarlyBuyers(await list());
+      const grounded = (await list()).filter((note) => {
+        const result = checkGrounding(note.draft, note.evidence);
+        if (!result.ok) warn(`Note ${note.id} is left out of the repeat early buyers.`);
+        return result.ok;
+      });
+      return repeatEarlyBuyers(grounded, { maxWindows: config.whoKnew.repeatMaxWindows });
     },
 
     async get(id) {

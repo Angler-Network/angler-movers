@@ -1,0 +1,50 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, type TestInfo } from '@playwright/test';
+
+const FIXTURES = join(import.meta.dirname, '../packages/core/fixtures');
+const read = (file: string): unknown => JSON.parse(readFileSync(join(FIXTURES, file), 'utf8'));
+
+type Manifest = {
+  wallet?: string;
+  whoknew?: { newsId: number; symbol: string; mint: string };
+  tokens: { symbol: string; mint: string; silent?: true }[];
+};
+type RecordedNote = {
+  evidence: { id: string; kind: string; source: { url: string } }[];
+  draft: { sentences: { evidence: string[] }[] };
+};
+
+/** The recorded set, from its manifest: no coin is named in a test. */
+export const manifest = read('manifest.json') as Manifest;
+/** The Who knew event of the recorded set, and the address of its page. */
+export const whoKnew = (() => {
+  if (!manifest.whoknew) throw new Error('The recorded set has no Who knew event.');
+  return { ...manifest.whoknew, id: `${manifest.whoknew.newsId}-${manifest.whoknew.mint}` };
+})();
+export const recordedNote = (mint: string) => read(`llm/${mint}.json`) as RecordedNote;
+export const hasNews = (mint: string) =>
+  recordedNote(mint).evidence.some((item) => item.kind === 'news');
+
+/** A screenshot kept as a CI artifact. Never compared: a look is judged by a person. */
+export async function shot(page: Page, testInfo: TestInfo, name: string) {
+  await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
+}
+
+/** The page does not scroll sideways: its content, and the body, fit the width of the screen. */
+export async function expectNoSidewaysScroll(page: Page) {
+  const { scroll, width } = await page.evaluate(() => ({
+    scroll: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
+    width: document.documentElement.clientWidth,
+  }));
+  expect(scroll, 'page is wider than the screen').toBeLessThanOrEqual(width);
+}
+
+export async function expectNoSeriousViolation(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const serious = violations.filter(({ impact }) => impact === 'serious' || impact === 'critical');
+  expect(
+    serious.map(({ id, impact, nodes }) => `${impact} ${id}: ${nodes[0]?.target.join(' ')}`),
+  ).toEqual([]);
+}

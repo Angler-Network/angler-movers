@@ -12,11 +12,19 @@ export const repeatEventSchema = z.object({
   symbol: z.string(),
   mint: z.string(),
   publishedAt: z.iso.datetime(),
-  /** What the wallet bought in the window, over the pools of the token where it is a largest buyer. */
+  /**
+   * What the wallet bought in the window, summed over the pools of the token where it is listed as a
+   * largest buyer: a pool that does not list it adds nothing. Each pool figure is a stored item of the note.
+   */
   usd: z.number(),
-  /** Its largest single purchase, with the explorer page of the transaction. */
+  /** The pages of the pool figures `usd` adds up (the source of each), so the sum can be checked. */
+  usdSources: z.array(z.httpUrl()),
+  /** Its largest single transaction over those pools, with its USD and the explorer page. */
   tx: z.string(),
+  txUsd: z.number(),
   txUrl: z.httpUrl(),
+  /** A pool is described by its large trades only: `usd` and `txUsd` are then a lower bound. */
+  largeTradesOnly: z.boolean(),
   /** The window before publication: `<from> to <to>`, ISO. */
   window: z.string(),
   /** The trade data holds the whole window, in every pool the wallet is listed in. */
@@ -29,8 +37,11 @@ export type RepeatEvent = z.infer<typeof repeatEventSchema>;
 export const repeatBuyerSchema = z.object({
   wallet: z.string(),
   walletUrl: z.httpUrl(),
+  /** The sum of the event figures, each a sum of stored figures: a lower bound when an event is. */
   totalUsd: z.number(),
-  /** Newest publication first. Two or more news items. */
+  /** The distinct news items of the events: two or more. */
+  newsCount: z.number().int().min(2),
+  /** Newest publication first. */
   events: z.array(repeatEventSchema).min(2),
 });
 export type RepeatBuyer = z.infer<typeof repeatBuyerSchema>;
@@ -48,8 +59,14 @@ export type WindowRead = z.infer<typeof windowReadSchema>;
 
 export const repeatReportSchema = z.object({
   buyers: z.array(repeatBuyerSchema),
-  /** Every note the list is built from, with the window its data covers. */
+  /** The notes the list is built from, newest first, with the window their data covers. Capped. */
   windows: z.array(windowReadSchema),
+  /** Notes read but not in `windows`. */
+  windowsOmitted: z.number().int().min(0),
+  /** Notes read. */
+  notesRead: z.number().int().min(0),
+  /** Some note is built from a recording. */
+  demo: z.boolean(),
 });
 export type RepeatReport = z.infer<typeof repeatReportSchema>;
 
@@ -80,36 +97,51 @@ interface Purchase {
   wallet: string;
   walletUrl: string;
   usd: number;
+  usdSource: string;
   tx: string;
+  txUsd: number;
   txUrl: string;
   covered: boolean;
+  large: boolean;
 }
 
-/** What each listed buyer of one pool bought, with the evidence the note stores for it. */
+/**
+ * What each listed buyer of one pool bought, with the evidence the note stores for it. A buyer of a
+ * note stored before the amount of its largest transaction was kept has no such figure and is left out.
+ */
 function purchasesOf(byId: ById, pool: PoolSummary): Purchase[] {
   return pool.buyers.flatMap((buyer) => {
     const wallet = byId.get(buyer.wallet);
     const tx = byId.get(buyer.tx);
-    const usd = numberOf(byId, buyer.usd);
-    if (typeof wallet?.value !== 'string' || typeof tx?.value !== 'string' || usd === undefined) {
+    const usd = byId.get(buyer.usd);
+    const txUsd = numberOf(byId, buyer.txUsd);
+    if (
+      typeof wallet?.value !== 'string' ||
+      typeof tx?.value !== 'string' ||
+      typeof usd?.value !== 'number' ||
+      txUsd === undefined
+    ) {
       return [];
     }
     return [
       {
         wallet: wallet.value,
         walletUrl: wallet.source.url,
-        usd,
+        usd: usd.value,
+        usdSource: usd.source.url,
         tx: tx.value,
+        txUsd,
         txUrl: tx.source.url,
         covered: isCovered(byId, pool),
+        large: pool.series === 'large',
       },
     ];
   });
 }
 
-/** A wallet's purchases in one note, as one event: the sum over the pools, and its largest purchase. */
+/** A wallet's purchases in one note, as one event: the sum over the pools, and its largest transaction. */
 function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase[]): RepeatEvent {
-  const largest = purchases.reduce((best, p) => (p.usd > best.usd ? p : best));
+  const largest = purchases.reduce((best, p) => (p.txUsd > best.txUsd ? p : best));
   return {
     noteId: note.id,
     newsId: note.news.id,
@@ -119,8 +151,11 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     mint: note.token.mint,
     publishedAt: note.news.publishedAt,
     usd: purchases.reduce((sum, p) => sum + p.usd, 0),
+    usdSources: [...new Set(purchases.map((p) => p.usdSource))],
     tx: largest.tx,
+    txUsd: largest.txUsd,
     txUrl: largest.txUrl,
+    largeTradesOnly: purchases.some((p) => p.large),
     window,
     covered: purchases.every((p) => p.covered),
     demo: note.demo,
@@ -129,12 +164,15 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
 
 /**
  * The wallets that were among the largest buyers before the publication of more than one news
- * item, from the stored Who knew notes. A news item counts once for a wallet, however many of its
- * tokens or pools the wallet is listed in. A note built before notes carried a summary has no
+ * item, from the stored Who knew notes. A wallet is listed once per news item it is a largest buyer
+ * before; the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
  * buyers to read and is left out. Nothing here says why a wallet bought or who owns it: it is
  * a list of what the trade data holds, window by window.
  */
-export function repeatEarlyBuyers(notes: readonly WhoKnewNote[]): RepeatReport {
+export function repeatEarlyBuyers(
+  notes: readonly WhoKnewNote[],
+  { maxWindows }: { maxWindows: number },
+): RepeatReport {
   const windows: WindowRead[] = [];
   const byWallet = new Map<string, { walletUrl: string; events: RepeatEvent[] }>();
 
@@ -176,17 +214,20 @@ export function repeatEarlyBuyers(notes: readonly WhoKnewNote[]): RepeatReport {
       wallet,
       walletUrl,
       totalUsd: events.reduce((sum, event) => sum + event.usd, 0),
+      newsCount: new Set(events.map((event) => event.newsId)).size,
       events: [...events].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     }))
     .sort(
       (a, b) =>
-        b.events.length - a.events.length ||
-        b.totalUsd - a.totalUsd ||
-        a.wallet.localeCompare(b.wallet),
+        b.newsCount - a.newsCount || b.totalUsd - a.totalUsd || a.wallet.localeCompare(b.wallet),
     );
 
+  const newestFirst = windows.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
   return {
     buyers,
-    windows: windows.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+    windows: newestFirst.slice(0, maxWindows),
+    windowsOmitted: Math.max(0, newestFirst.length - maxWindows),
+    notesRead: newestFirst.length,
+    demo: notes.some((note) => note.demo && (note.summary?.length ?? 0) > 0),
   };
 }

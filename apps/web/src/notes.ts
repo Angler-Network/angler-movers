@@ -7,15 +7,19 @@ import {
   loadNoteFixtures,
   newestFirst,
   noteSchema,
+  silentSection,
 } from './core.ts';
 
 /** A fixture has no id of its own: the mint is stable, unique per token and safe in a URL. */
 function noteFromFixture(fixture: NoteFixture): Note | undefined {
+  // The section of a silent move is built from the evidence, as when the note was written.
+  const silent = silentSection(fixture.evidence);
   const parsed = noteSchema.safeParse({
     id: fixture.move.token.mint,
     move: fixture.move,
     draft: fixture.draft,
     evidence: fixture.evidence,
+    ...(silent && { sections: [silent] }),
     createdAt: fixture.move.detectedAt,
     demo: true,
   });

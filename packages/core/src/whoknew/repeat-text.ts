@@ -1,5 +1,5 @@
 import { ATTRIBUTION_TEXT, formatValue } from '../note/index.ts';
-import type { RepeatReport } from './repeat.ts';
+import type { RepeatEvent, RepeatReport } from './repeat.ts';
 
 /** What every view of the list says before it lists anything. */
 export const REPEAT_INTRO =
@@ -11,17 +11,34 @@ export const REPEAT_LIMITS =
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
 
+export const REPEAT_TOTAL =
+  'The total is the sum of the event figures, each a sum of the figures in the linked Who knew note.';
+
+export const LARGE_TRADES_ONLY =
+  'large trades only: the figure is a lower bound, because smaller trades are not in the data';
+
 export const WHOLE_WINDOW = 'the trade data holds the whole window';
 export const PARTIAL_WINDOW = 'the trade data does not hold the whole window';
 
 export const windowText = (covered: boolean) => (covered ? WHOLE_WINDOW : PARTIAL_WINDOW);
+
+export const newsItems = (count: number) => `${count} news items`;
+
+/** The words after the amount of an event, so no view shows a lower bound as an exact figure. */
+export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly'>) =>
+  event.largeTradesOnly ? ` (${LARGE_TRADES_ONLY})` : '';
+
+export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmitted'>) =>
+  report.windowsOmitted > 0
+    ? `${report.windowsOmitted} more ${report.windowsOmitted === 1 ? 'note' : 'notes'} read, not listed.`
+    : '';
 
 const period = (value: string) => formatValue({ kind: 'trades', value, unit: 'period' });
 const time = (value: string) => formatValue({ kind: 'trades', value, unit: 'time' });
 const usd = (value: number) => formatValue({ kind: 'trades', value, unit: 'usd' });
 const short = (value: string) => formatValue({ kind: 'trades', value, unit: 'address' });
 
-/** The list as Markdown for the terminal and for an MCP client: every wallet and transaction is a link. */
+/** The list as Markdown for the terminal and for an MCP client: every wallet, amount and transaction is a link. */
 export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: string }): string {
   const { buyers, windows } = report;
   const covered = windows.filter((read) => read.covered).length;
@@ -30,8 +47,9 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     '',
     REPEAT_INTRO,
     REPEAT_LIMITS,
+    ...(report.demo ? ['This is recorded demo data, not live data.'] : []),
     '',
-    `Notes read: ${windows.length}, of which ${covered} hold the whole window of their publication.`,
+    `Notes read: ${report.notesRead}. Listed below: ${windows.length}, of which ${covered} hold the whole window of their publication. ${windowsNote(report)}`.trim(),
     ...windows.map(
       (read) =>
         `- ${read.symbol}, news ${read.newsId}, published ${time(read.publishedAt)}, window ${period(read.window)}: ${windowText(read.covered)}`,
@@ -39,13 +57,15 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     '',
   ];
   if (buyers.length === 0) lines.push(REPEAT_EMPTY);
+  else lines.push(REPEAT_TOTAL, '');
   for (const buyer of buyers) {
     lines.push(
-      `- [${short(buyer.wallet)}](${buyer.walletUrl}): ${usd(buyer.totalUsd)} before ${buyer.events.length} publications`,
+      `- [${short(buyer.wallet)}](${buyer.walletUrl}): ${usd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}`,
     );
     for (const event of buyer.events) {
+      const [source] = event.usdSources;
       lines.push(
-        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${time(event.publishedAt)}: ${usd(event.usd)}, largest purchase [${short(event.tx)}](${event.txUrl}); window ${period(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
+        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${time(event.publishedAt)}: [${usd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${usd(event.txUsd)}, [${short(event.tx)}](${event.txUrl}); window ${period(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
       );
     }
   }

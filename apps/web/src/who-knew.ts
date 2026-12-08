@@ -27,7 +27,7 @@ export function windowCoverage(
   return flags.length > 0 && flags.every((item) => item.value === 'yes') ? 'complete' : 'partial';
 }
 
-/** The wallets among the largest buyers before more than one news item, from the notes the page lists. */
+/** The wallets among the largest buyers before more than one news item, from the grounded notes. */
 export async function repeatBuyersReport(config: Config): Promise<RepeatReport> {
   return createWhoKnew(config).repeatBuyers();
 }
