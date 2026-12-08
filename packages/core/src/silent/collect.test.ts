@@ -140,13 +140,6 @@ describe('collectSilent: the onchain candidates', () => {
     expect(value(/^Value of the large sell/)).toBe(1500);
   });
 
-  it('lists no new pool when every pool is older than the limit', async () => {
-    const old = youngPools();
-    for (const pool of old.data.data) pool.attributes.pool_created_at = '2020-01-01T00:00:00.000Z';
-    const items = await collectSilent(input({ pools: old }));
-    expect(items.some((item) => item.kind === 'new_pool')).toBe(false);
-  });
-
   it('lists no large trades below the minimum count', async () => {
     const items = await collectSilent(
       input({

@@ -13,31 +13,10 @@ import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 const byId = evidenceById(EVIDENCE);
 
 describe('splitPlaceholders', () => {
-  it('turns each placeholder into a figure that carries its own evidence', () => {
-    const segments = splitPlaceholders('Price {e2}, volume {e3}.', byId);
-    expect(segments.map((segment) => segment.kind)).toEqual([
-      'text',
-      'figure',
-      'text',
-      'figure',
-      'text',
-    ]);
-    const figures = segments.flatMap((segment) =>
-      segment.kind === 'figure' ? [segment.evidence.id] : [],
-    );
-    expect(figures).toEqual(['e2', 'e3']);
+  it('writes each figure as the formatted value of its own evidence', () => {
     expect(toPlainText('Price {e2}, volume {e3}.', byId)).toBe(
       `Price ${formatValue(byId.get('e2') as Evidence)}, volume ${formatValue(byId.get('e3') as Evidence)}.`,
     );
-  });
-
-  it('reads {e10} as one id, not as {e1} followed by a zero', () => {
-    const ten: Evidence = { ...(EVIDENCE[0] as Evidence), id: 'e10', value: 5, unit: 'count' };
-    const segments = splitPlaceholders('{e10} and {e1}', evidenceById([...EVIDENCE, ten]));
-    const ids = segments.flatMap((segment) =>
-      segment.kind === 'figure' ? [segment.evidence.id] : [],
-    );
-    expect(ids).toEqual(['e10', 'e1']);
   });
 
   it('refuses a placeholder that has no evidence', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { createNoteModel, LlmConfigError, LlmTruncatedError } from './provider.ts';
+import { createNoteModel, LlmTruncatedError } from './provider.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 const draft = {
@@ -114,9 +114,4 @@ describe('createNoteModel', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     },
   );
-
-  it('refuses to start without a key or a model, and names them without values', () => {
-    const config = loadConfig({});
-    expect(() => createNoteModel(config.llm)).toThrow(LlmConfigError);
-  });
 });

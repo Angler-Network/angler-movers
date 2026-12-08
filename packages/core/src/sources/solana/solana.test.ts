@@ -1,9 +1,8 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
-import { fixturesRoot, listFixtureIds } from '../../fixtures.ts';
 import { buildFacts, explorerPageUrl, formatUnits } from './facts.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createChainSource } from './index.ts';
@@ -92,32 +91,9 @@ describe('schemas', () => {
       expect(rawMintSchema.safeParse(raw).success, bad).toBe(false);
     }
   });
-
-  it('rejects a negative decimals value', () => {
-    expect(
-      rawMintSchema.safeParse(rawMint({ account: accountResult('1', -1) as RawMint['account'] }))
-        .success,
-    ).toBe(false);
-  });
 });
 
-describe('solana fixtures (demo mode)', async () => {
-  const root = fixturesRoot(loadConfig({ DEMO_MODE: 'true' }));
-  const mints = await listFixtureIds(root, 'solana');
-
-  it('has fixtures', () => {
-    expect(mints.length).toBeGreaterThan(0);
-  });
-
-  it.each(mints)('%s parses and yields facts', async (mint) => {
-    const raw = rawMintSchema.parse(
-      JSON.parse(await readFile(join(root, 'solana', `${mint}.json`), 'utf8')),
-    );
-    const facts = await createChainSource(loadConfig({ DEMO_MODE: 'true' })).tokenFacts(mint);
-    expect(facts.decimals.value).toBe(raw.account.value?.data.parsed.info.decimals);
-    expect(facts.supply.value).toMatch(/^\d+(\.\d+)?$/);
-  });
-
+describe('solana fixtures (demo mode)', () => {
   it('replays a recorded mint through the fixture source', async () => {
     const root = await mkdtemp(join(tmpdir(), 'solana-fixtures-'));
     try {

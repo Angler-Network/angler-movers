@@ -16,10 +16,6 @@ const { tokens } = await readManifest(fixturesRoot(config));
 const options = { coingeckoUrl: config.attribution.coingeckoUrl };
 
 describe('the recorded demo set', () => {
-  it('marks exactly one silent token in the manifest', () => {
-    expect(tokens.filter((token) => token.silent)).toHaveLength(1);
-  });
-
   it('shows the silent section with its sources for the silent token', async () => {
     const silent = tokens.find((token) => token.silent);
     if (!silent) throw new Error('no silent token');

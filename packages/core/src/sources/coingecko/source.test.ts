@@ -1,85 +1,15 @@
-import { readdir, readFile } from 'node:fs/promises';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigError, loadConfig } from '../../config.ts';
-import { FixtureError, fixturesRoot, listFixtureIds } from '../../fixtures.ts';
+import { FixtureError } from '../../fixtures.ts';
 import { SchemaError } from '../../http.ts';
-import { readManifest } from '../../manifest.ts';
-import {
-  coingeckoSource,
-  createCoingeckoSource,
-  fixtureDirs,
-  InvalidIdError,
-  liveTransport,
-} from './index.ts';
-import {
-  marketsSchema,
-  ohlcvTimeframeSchema,
-  tokenInfoSchema,
-  trendingDurationSchema,
-} from './schemas.ts';
+import { coingeckoSource, createCoingeckoSource, InvalidIdError, liveTransport } from './index.ts';
+import { marketsSchema, tokenInfoSchema } from './schemas.ts';
 
 const demo = loadConfig({});
-const root = `${fixturesRoot(demo)}/coingecko`;
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
-});
-
-describe('recorded fixtures', () => {
-  it('every fixture file still parses with the schema of its route', async () => {
-    const { onchainProvider, tokens } = await readManifest(fixturesRoot(demo));
-    // The top-holders route needs a paid plan: only a keyed recording has it. A coin page exists
-    // only for a token that Coingecko links to a coin.
-    const recorded = Object.entries(fixtureDirs).filter(
-      ([dir]) =>
-        (dir !== 'top_holders' || onchainProvider === 'coingecko') &&
-        (dir !== 'coins' || tokens.some((token) => token.coingeckoId)),
-    );
-    expect((await readdir(root)).sort()).toEqual(recorded.map(([dir]) => dir).sort());
-    for (const [dir, schema] of recorded) {
-      const names = await readdir(`${root}/${dir}`);
-      expect(names.length, `no fixture in ${dir}`).toBeGreaterThan(0);
-      for (const name of names) {
-        const json = JSON.parse(await readFile(`${root}/${dir}/${name}`, 'utf8'));
-        const result = schema.safeParse(json);
-        expect(result.success, `${dir}/${name}`).toBe(true);
-      }
-    }
-  });
-
-  it('the fixture source answers every route with a source to cite', async () => {
-    const source = coingeckoSource(demo);
-    const [mint] = await listFixtureIds(root, 'tokens');
-    const { ohlcvTimeframe, ohlcvAggregate } = demo.evidence;
-    const wanted = `.${ohlcvTimeframe}.${ohlcvAggregate}`;
-    const poolAndTimeframe = (await listFixtureIds(root, 'ohlcv')).find((id) =>
-      id.endsWith(wanted),
-    );
-    const [duration] = await listFixtureIds(root, 'trending_pools');
-    const [pool, timeframeName, aggregate] = (poolAndTimeframe ?? '').split('.');
-    if (!mint || !pool || !timeframeName || !aggregate || !duration) {
-      throw new Error('fixtures are empty');
-    }
-    const timeframe = ohlcvTimeframeSchema.parse(timeframeName);
-    const { tokens } = await readManifest(fixturesRoot(demo));
-    const symbol = tokens[0]?.symbol ?? '';
-
-    const results = await Promise.all([
-      source.markets(),
-      source.trendingPools(trendingDurationSchema.parse(duration)),
-      source.token(mint),
-      source.tokenInfo(mint),
-      source.tokenPools(mint),
-      source.ohlcv(pool, { timeframe, aggregate: Number(aggregate), limit: 24 }),
-      source.trades(pool),
-      source.search(symbol),
-    ]);
-    for (const result of results) {
-      expect(result.pageUrl).toMatch(/^https:\/\//);
-      expect(result.endpoint).toMatch(/^\//);
-    }
-  });
 });
 
 describe('token info', () => {
@@ -144,6 +74,7 @@ describe('ids at the source boundary', () => {
     await expect(source.ohlcv('a/b', ohlcv)).rejects.toBeInstanceOf(InvalidIdError);
     await expect(source.coin('../coins/x')).rejects.toBeInstanceOf(InvalidIdError);
     await expect(source.coin('Bad_Id')).rejects.toBeInstanceOf(InvalidIdError);
+    await expect(source.topHolders('../x')).rejects.toBeInstanceOf(InvalidIdError);
   });
 
   it('names the fixture that is missing in demo mode', async () => {

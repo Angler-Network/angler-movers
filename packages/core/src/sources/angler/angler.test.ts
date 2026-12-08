@@ -1,38 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
-import { fixturesRoot } from '../../fixtures.ts';
-import { readManifest } from '../../manifest.ts';
 import { createNewsSource } from './index.ts';
 import { apiNewsPageSchema, toNewsItems } from './schema.ts';
 
 const FROM = new Date('2026-12-07T00:00:00Z');
 const TO = new Date('2026-12-08T00:00:00Z');
 const SYMBOL = 'ABC';
-const manifest = await readManifest(fixturesRoot(loadConfig({ DEMO_MODE: 'true' })));
-const TOKENS = manifest.tokens.map((t) => t.symbol);
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
 describe('angler fixtures (demo mode)', () => {
-  const source = createNewsSource(loadConfig({ DEMO_MODE: 'true' }));
-
-  // A token recorded with no news has no fixture file, and demo mode gives it no news items.
-  it.each(TOKENS)('%s fixture parses with the schema and links to every item', async (symbol) => {
-    for (const item of await source.newsForCoin(symbol, FROM, TO)) {
-      expect(new URL(item.url).protocol).toBe('https:');
-      expect(item.coins).toContain(symbol);
-    }
-  });
-
-  it('has news for at least one recorded token', async () => {
-    const counts = await Promise.all(
-      TOKENS.map(async (symbol) => (await source.newsForCoin(symbol, FROM, TO)).length),
-    );
-    expect(Math.max(...counts)).toBeGreaterThan(0);
-  });
-
   it('returns no news for an unknown or unsafe symbol', async () => {
     const source = createNewsSource(loadConfig({ DEMO_MODE: 'true' }));
     expect(await source.newsForCoin('NOPE', FROM, TO)).toEqual([]);

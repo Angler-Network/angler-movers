@@ -1,8 +1,7 @@
-import { createServer, type IncomingMessage, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { loadConfig } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISCORD_CONTENT_LIMIT } from './discord.ts';
+import { fakeChannelServer, type Posted, type Reply } from './fake-server.ts';
 import { enabledChannels } from './index.ts';
 import { TELEGRAM_MESSAGE_LIMIT } from './telegram.ts';
 import { buildNote, CHANGE, PAGE } from './testdata.ts';
@@ -10,38 +9,20 @@ import { buildNote, CHANGE, PAGE } from './testdata.ts';
 const BOT_TOKEN = '123456:SECRET-bot-token';
 const WEBHOOK_TOKEN = 'SECRET-webhook-token';
 
-type Seen = { url: string; body: Record<string, unknown> };
-
-let server: Server;
-let seen: Seen[];
-let reply: { status: number; body: unknown };
+let fake: Awaited<ReturnType<typeof fakeChannelServer>>;
+let seen: Posted[];
+let reply: Reply;
 let origin: string;
 
-async function readBody(request: IncomingMessage): Promise<string> {
-  let raw = '';
-  for await (const chunk of request) raw += chunk;
-  return raw;
-}
-
 beforeEach(async () => {
-  seen = [];
   reply = { status: 200, body: { ok: true } };
-  server = createServer(async (request, response) => {
-    seen.push({
-      url: request.url ?? '',
-      body: JSON.parse(await readBody(request)) as Record<string, unknown>,
-    });
-    response.writeHead(reply.status, { 'content-type': 'application/json' });
-    response.end(JSON.stringify(reply.body));
-  });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
-  origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  fake = await fakeChannelServer(() => reply);
+  ({ posted: seen, origin } = fake);
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  server.closeAllConnections();
-  await new Promise<void>((resolve) => server.close(() => resolve()));
+  await fake.close();
 });
 
 function configFor(env: Record<string, string>) {
@@ -84,6 +65,23 @@ describe('enabledChannels', () => {
   });
 });
 
+describe('a channel whose request fails with its secret URL in the error', () => {
+  it.each([
+    ['telegram', () => telegram(), () => `${origin}/bot${BOT_TOKEN}/sendMessage`],
+    ['discord', () => discord(), () => `${origin}/api/webhooks/42/${WEBHOOK_TOKEN}`],
+  ])('keeps the secret of %s out of the result', async (_name, channel, url) => {
+    const target = channel();
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new TypeError(`fetch failed for ${url()}`, {
+        cause: new Error(`connect ECONNREFUSED ${url()}`),
+      }),
+    );
+    const result = await target.send(buildNote());
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('SECRET');
+  });
+});
+
 describe('telegram channel', () => {
   it('posts the HTML render to the chat with the links intact', async () => {
     expect(await telegram().send(buildNote())).toEqual({ ok: true });
@@ -109,32 +107,17 @@ describe('telegram channel', () => {
     expect(error).not.toContain('SECRET');
   });
 
-  it('returns an error on 5xx with a body that is not JSON', async () => {
-    reply = { status: 502, body: 'bad gateway' };
-    const result = await telegram().send(buildNote());
-    expect(result).toEqual({ ok: false, error: 'HTTP 502' });
-  });
-
-  it('treats a 200 with ok false as a failure', async () => {
-    reply = { status: 200, body: { ok: false, description: 'Forbidden: bot was blocked' } };
-    const result = await telegram().send(buildNote());
-    expect(result).toEqual({ ok: false, error: 'HTTP 200: Forbidden: bot was blocked' });
-  });
-
-  it('treats a 200 without a Telegram body as a failure', async () => {
-    reply = { status: 200, body: 'not json' };
-    expect((await telegram().send(buildNote())).ok).toBe(false);
-  });
-
-  it('keeps the token out of the result when fetch fails with the URL in its message', async () => {
-    const channel = telegram();
-    const url = `${origin}/bot${BOT_TOKEN}/sendMessage`;
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
-      new TypeError(`fetch failed for ${url}`, { cause: new Error(`connect ECONNREFUSED ${url}`) }),
-    );
-    const result = await channel.send(buildNote());
-    expect(result.ok).toBe(false);
-    expect(JSON.stringify(result)).not.toContain('SECRET');
+  it.each([
+    ['5xx with a body that is not JSON', { status: 502, body: 'bad gateway' }, 'HTTP 502'],
+    [
+      '200 with ok false',
+      { status: 200, body: { ok: false, description: 'Forbidden: bot was blocked' } },
+      'HTTP 200: Forbidden: bot was blocked',
+    ],
+    ['200 without a Telegram body', { status: 200, body: 'not json' }, 'HTTP 200'],
+  ])('treats %s as a failure', async (_name, answer, error) => {
+    reply = answer;
+    expect(await telegram().send(buildNote())).toEqual({ ok: false, error });
   });
 
   it('counts the text Telegram shows, so many source links do not trip the limit', async () => {
@@ -179,17 +162,6 @@ describe('discord channel', () => {
     const error = result.ok ? '' : result.error;
     expect(error).toContain('HTTP 404');
     expect(error).not.toContain(WEBHOOK_TOKEN);
-  });
-
-  it('keeps the webhook URL out of the result when fetch fails with it in the message', async () => {
-    const channel = discord();
-    const url = `${origin}/api/webhooks/42/${WEBHOOK_TOKEN}`;
-    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
-      new TypeError(`fetch failed for ${url}`, { cause: new Error(`connect ECONNREFUSED ${url}`) }),
-    );
-    const result = await channel.send(buildNote());
-    expect(result.ok).toBe(false);
-    expect(JSON.stringify(result)).not.toContain('SECRET');
   });
 
   it('returns an error on 5xx', async () => {

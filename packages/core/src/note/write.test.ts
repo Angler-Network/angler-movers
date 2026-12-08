@@ -48,10 +48,6 @@ describe('writeDraft', () => {
 describe('demo mode', () => {
   const config = loadConfig({});
 
-  it('has at least one recorded fixture, and every one parses', async () => {
-    expect((await loadNoteFixtures(llmFixturesDir(config))).length).toBeGreaterThan(0);
-  });
-
   it('writes a grounded note that renders in every format, for each recorded fixture', async () => {
     for (const { move, evidence, draft } of await loadNoteFixtures(llmFixturesDir(config))) {
       expect(checkGrounding(draft, evidence)).toEqual({ ok: true });

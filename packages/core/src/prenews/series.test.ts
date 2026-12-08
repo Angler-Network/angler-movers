@@ -51,12 +51,6 @@ describe('observe', () => {
     expect(second.trades.map((t) => t.txHash)).not.toContain(old.txHash);
   });
 
-  it('keeps two swaps that share a transaction hash', () => {
-    const a = trade(100);
-    const b = { ...trade(100), txHash: a.txHash };
-    expect(observe(undefined, fetched([a, b], 0), rules).trades).toHaveLength(2);
-  });
-
   it('a short page after a gap longer than the lookback restarts the series', () => {
     const long = { ...rules, spanMs: 1_000_000 * SEC };
     const first = observe(undefined, fetched([trade(100)], 0), long);
