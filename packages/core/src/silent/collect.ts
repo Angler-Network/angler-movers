@@ -99,19 +99,26 @@ export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]
 
   const request = newsRequest(settings.news, move.token.symbol, from, to);
   const check = newsCheckItems({ from, to }, count, request, ctx.at);
-  const concentration = holders
-    ? holderConcentrationItems(holders, settings.holderShareMinPct, ctx.at)
-    : [];
+  const concentration = holders ? holderConcentrationItems(holders, ctx.at) : [];
   if (!pools) return [...check, ...concentration];
 
   const { mint } = move.token;
-  const created = newPool(pools.data.data, mint, to.getTime(), settings.newPoolMaxAgeMs);
+  const created = newPool(
+    pools.data.data,
+    mint,
+    to.getTime(),
+    settings.newPoolMaxAgeMs,
+    settings.newPoolMinReserveUsd,
+  );
   const top = topPool(pools.data.data, mint, move.window);
   return [
     ...check,
     ...(created?.attributes.pool_created_at
       ? newPoolItems(
-          created.attributes.pool_created_at,
+          {
+            createdAt: created.attributes.pool_created_at,
+            reserveUsd: created.attributes.reserve_in_usd,
+          },
           pools,
           coingecko.poolPageUrl(created.attributes.address),
           ctx.at,

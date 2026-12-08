@@ -1,15 +1,21 @@
 import { type Pool, poolsByLiquidity } from '../evidence/coingecko-items.ts';
 import type { Series } from '../prenews/series.ts';
 
-/** The most liquid pool of the token created at most `maxAgeMs` before the move; none if no pool is that young. */
+/**
+ * The most liquid pool of the token created at most `maxAgeMs` before the move and holding at least
+ * `minReserveUsd`; none if no pool is that young and that deep. A pool of a few dollars cannot move a
+ * token, so it is no candidate.
+ */
 export function newPool(
   pools: readonly Pool[],
   mint: string,
   detectedAt: number,
   maxAgeMs: number,
+  minReserveUsd: number,
 ): Pool | undefined {
   return poolsByLiquidity(pools, mint).find(({ attributes }) => {
-    if (attributes.pool_created_at === null) return false;
+    if (attributes.pool_created_at === null || attributes.reserve_in_usd < minReserveUsd)
+      return false;
     const age = detectedAt - Date.parse(attributes.pool_created_at);
     return age >= 0 && age <= maxAgeMs;
   });
