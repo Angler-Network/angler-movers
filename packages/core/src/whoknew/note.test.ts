@@ -12,6 +12,8 @@ import {
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
 import { refreshPriceAfter } from './refresh.ts';
+import { repeatEarlyBuyers } from './repeat.ts';
+import { repeatMarkdown } from './repeat-text.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
 
 const WINDOW = 600;
@@ -554,5 +556,71 @@ describe('Who knew note', () => {
     const flag = n?.evidence.find((i) => i.label.startsWith('Data covers the whole window'));
     expect(flag?.value).toBe('no');
     expect(text(n)).toContain('never counted as a complete window');
+  });
+});
+
+// #171: a wallet that sold as much as it bought is not shown as a buyer before publication.
+describe('Who knew note: a wallet that bought and sold in the window', () => {
+  const both: BufferState = {
+    pools: {
+      [POOL]: {
+        mint: MINT,
+        all: series(
+          [
+            trade(300, { wallet: 'BotWallet', usd: 9000, txHash: 'BotBuy' }),
+            trade(250, { wallet: 'BotWallet', kind: 'sell', usd: 9500 }),
+            trade(200, { wallet: 'NetWallet', usd: 5000, txHash: 'NetBuy' }),
+            trade(150, { wallet: 'NetWallet', kind: 'sell', usd: 1000 }),
+          ],
+          2 * WINDOW + 60,
+          -60,
+        ),
+      },
+    },
+  };
+  const second = { ...event, newsId: 4243, publishedAt: event.publishedAt };
+
+  it('lists it apart with both figures, states the sells of each buyer, and stays neutral', async () => {
+    const n = await note(liveConfig, both);
+    expect(n).not.toBeNull();
+    if (!n) return;
+    const byLabel = (start: string) => n.evidence.filter((i) => i.label.startsWith(start));
+    const buyers = byLabel('Largest buyer before publication').filter((i) =>
+      i.label.endsWith(': wallet'),
+    );
+    expect(buyers.map((i) => i.value)).toEqual(['NetWallet']);
+    const apart = byLabel('Wallet that bought and sold before publication');
+    expect(apart.map((i) => [i.label.split(': ')[1], i.value])).toEqual([
+      ['wallet', 'BotWallet'],
+      ['amount bought', 9000],
+      ['amount sold in the same window', 9500],
+      ['number of sells in the same window', 1],
+    ]);
+    expect(
+      byLabel('Largest buyer before publication').find((i) =>
+        i.label.endsWith('amount sold in the same window'),
+      )?.value,
+    ).toBe(1000);
+    const words = text(n);
+    expect(words).toContain('Bought and sold in the window: wallet BotWallet');
+    expect(words).toContain('The same signer sold');
+    expect(words).not.toMatch(ACCUSATION);
+    expect(whoKnewNoteSchema.safeParse(n).success).toBe(true);
+    expect(checkGrounding(n.draft, n.evidence)).toEqual({ ok: true });
+    expect(n.summary?.[0]?.boughtAndSold).toHaveLength(1);
+  });
+
+  it('leaves it out of the repeat early buyers, and shows what a repeat buyer sold', async () => {
+    const notes = [await note(liveConfig, both), await note(liveConfig, both, undefined, second)];
+    const found = notes.flatMap((n) => (n ? [n] : []));
+    const report = repeatEarlyBuyers(found, { maxWindows: 5, minBuyUsd: 100 });
+    expect(report.buyers.map((b) => b.wallet)).toEqual(['NetWallet']);
+    expect(report.buyers[0]?.events.map((e) => [e.soldUsd, e.soldCount])).toEqual([
+      [1000, 1],
+      [1000, 1],
+    ]);
+    const words = repeatMarkdown(report, { coingeckoUrl: 'https://cg.test' });
+    expect(words).toContain('sold $1K in 1 sell trade');
+    expect(words).not.toContain('BotWallet');
   });
 });

@@ -177,7 +177,11 @@ async function scoreOf(
     const usd = note.evidence
       .filter((item) => item.label.startsWith('Buy volume before publication'))
       .reduce((sum, item) => sum + Number(item.value), 0);
-    const wallets = note.evidence.filter((item) => item.label.endsWith(': wallet')).length;
+    const wallets = note.evidence.filter(
+      (item) =>
+        item.label.startsWith('Largest buyer before publication') &&
+        item.label.endsWith(': wallet'),
+    ).length;
     const after = note.evidence.some(
       (item) => item.label === 'Pool price change after publication',
     );

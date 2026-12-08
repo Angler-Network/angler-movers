@@ -33,8 +33,25 @@ const poolSummarySchema = z.object({
        * was: `wallet` is then only the signer.
        */
       receiver: evidenceId.optional(),
+      /** What the signer sold in the same window: USD and number of sells. Absent in notes stored before they were kept. */
+      soldUsd: evidenceId.optional(),
+      soldCount: evidenceId.optional(),
     }),
   ),
+  /**
+   * Wallets that bought and sold in the window, selling as much as they bought or more: they are not
+   * buyers before publication and never reach the repeat list. Absent in notes stored before.
+   */
+  boughtAndSold: z
+    .array(
+      z.object({
+        wallet: evidenceId,
+        usd: evidenceId,
+        soldUsd: evidenceId,
+        soldCount: evidenceId,
+      }),
+    )
+    .optional(),
   after: z
     .object({
       /** The horizon and whether it had passed when the candles were read. Absent in notes stored before they were kept. */

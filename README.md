@@ -168,7 +168,7 @@ In live mode, `movers whoknew <news-id>` for a news id with no note reads the it
 
 The event page leads with the news and why it is linked to the token (the Angler tag and the coin it names, and the quoted words where the symbol or name stands in the title or summary), then one card per pool, then the grounded text. The stored figures sit in a closed group, per pool, with times in UTC.
 
-A wallet is listed as a buyer only if it bought at least `WHOKNEW_MIN_BUY_USD` (100) in the window; otherwise the note says that no wallet did. The repeat early buyers list uses the same minimum and keys on the wallet that received the token, or on the signer, marked as such, where the transaction could not be read.
+A wallet is listed as a buyer only if it bought at least `WHOKNEW_MIN_BUY_USD` (100) in the window and bought more than it sold there; otherwise the note says that no wallet did. For each listed buyer the note shows what the same signer sold in the same window (USD and number of sells). A wallet that sold as much as it bought, or more, is listed apart as "bought and sold in the window" with both figures, and is left out of the repeat early buyers. The repeat early buyers list uses the same minimum and keys on the wallet that received the token, or on the signer, marked as such, where the transaction could not be read.
 
 Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
 

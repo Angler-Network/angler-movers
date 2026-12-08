@@ -19,6 +19,7 @@ import {
   REPEAT_INTRO,
   REPEAT_LIMITS,
   REPEAT_TOTAL,
+  soldText,
   windowsNote,
   windowText,
 } from '@/src/core';
@@ -99,7 +100,8 @@ export default async function RepeatEarlyBuyers() {
                           </span>
                         ))}
                         . Largest transaction {formatUsd(event.txUsd)},{' '}
-                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>.
+                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>. In that
+                        window, {soldText(event)}.
                       </p>
                       <p className="text-app-muted">
                         Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}

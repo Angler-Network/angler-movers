@@ -87,36 +87,54 @@ type Receivers = readonly (Receiver | undefined)[];
  * transaction shows it, or the wallet it credited, received the token; else it is a signer.
  */
 function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: Ids) {
-  const { largestBuyers } = flow.analysis.window;
-  if (largestBuyers.length === 0) {
-    return [
-      say(
-        ids,
-        `The data lists no wallet that bought [[${key('buyers.minUsd')}]] or more before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
-      ),
-    ];
-  }
-  return largestBuyers.map((_, index) => {
-    const buyer = (name: string) => key(`buyer.${index}.${name}`);
+  const { largestBuyers, boughtAndSold, buyCount } = flow.analysis.window;
+  const listed = largestBuyers.map((buyer, index) => {
+    const name = (field: string) => key(`buyer.${index}.${field}`);
+    const sold = `The same signer sold [[${name('soldUsd')}]] in [[${name('soldCount')}]] sell ${plural(buyer.soldCount, 'trade')} in the window.`;
     const receiver = receivers[index];
     if (receiver?.status === 'other') {
       return say(
         ids,
-        `Buyer before publication: wallet [[${buyer('receiver')}]] received the token in transaction [[${buyer('tx')}]], which wallet [[${buyer('wallet')}]] signed. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]].`,
+        `Buyer before publication: wallet [[${name('receiver')}]] received the token in transaction [[${name('tx')}]], which wallet [[${name('wallet')}]] signed. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
       );
     }
     if (receiver?.status === 'same') {
       return say(
         ids,
-        `Buyer before publication: wallet [[${buyer('wallet')}]] signed transaction [[${buyer('tx')}]] and received the token in it. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]].`,
-        { cite: [buyer('receiver')] },
+        `Buyer before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]] and received the token in it. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
+        { cite: [name('receiver')] },
       );
     }
     return say(
       ids,
-      `Signer of buys before publication: wallet [[${buyer('wallet')}]] signed transaction [[${buyer('tx')}]]. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]]. The data does not show which wallet received the token.`,
+      `Signer of buys before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]]. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold} The data does not show which wallet received the token.`,
     );
   });
+  const both = boughtAndSold.map((buyer, index) => {
+    const name = (field: string) => key(`both.${index}.${field}`);
+    return say(
+      ids,
+      `Bought and sold in the window: wallet [[${name('wallet')}]] signed buys worth [[${name('usd')}]] and [[${name('soldCount')}]] sell ${plural(buyer.soldCount, 'trade')} worth [[${name('soldUsd')}]]. It sold as much as it bought or more, so the note does not list it as a buyer before publication.`,
+    );
+  });
+  if (listed.length === 0 && both.length === 0) {
+    return [
+      say(
+        ids,
+        `The data lists no wallet that bought [[${key('buyers.minUsd')}]] or more before publication, out of [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')}.`,
+      ),
+    ];
+  }
+  if (listed.length === 0) {
+    return [
+      say(
+        ids,
+        `The data lists no buyer before publication: no wallet bought [[${key('buyers.minUsd')}]] or more and more than it sold, out of [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')}.`,
+      ),
+      ...both,
+    ];
+  }
+  return [...listed, ...both];
 }
 
 /** The sentences about the price after of one pool: its measure and horizon, or why there is none. */
@@ -212,7 +230,7 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   const id = (name: string) => ids.get(name);
   const address = id(`${pool}.address`);
   if (!address) return undefined;
-  const { buyCount, sellCount, largestBuyers } = flow.analysis.window;
+  const { buyCount, sellCount, largestBuyers, boughtAndSold } = flow.analysis.window;
   return {
     pool: address,
     series: flow.name,
@@ -231,9 +249,28 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
       const tx = id(key(`buyer.${index}.tx`));
       const txUsd = id(key(`buyer.${index}.txUsd`));
       const receiver = id(key(`buyer.${index}.receiver`));
+      const soldUsd = id(key(`buyer.${index}.soldUsd`));
+      const soldCount = id(key(`buyer.${index}.soldCount`));
       return wallet && usd && tx && txUsd
-        ? [{ wallet, usd, tx, txUsd, ...(receiver && { receiver }) }]
+        ? [
+            {
+              wallet,
+              usd,
+              tx,
+              txUsd,
+              ...(receiver && { receiver }),
+              ...(soldUsd && { soldUsd }),
+              ...(soldCount && { soldCount }),
+            },
+          ]
         : [];
+    }),
+    boughtAndSold: boughtAndSold.flatMap((_, index) => {
+      const wallet = id(key(`both.${index}.wallet`));
+      const usd = id(key(`both.${index}.usd`));
+      const soldUsd = id(key(`both.${index}.soldUsd`));
+      const soldCount = id(key(`both.${index}.soldCount`));
+      return wallet && usd && soldUsd && soldCount ? [{ wallet, usd, soldUsd, soldCount }] : [];
     }),
     ...afterSummary(pool, ids),
   };

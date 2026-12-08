@@ -59,6 +59,7 @@ export const {
   showsCoingecko,
   STALL_RULE_CHANGE,
   silentSection,
+  soldText,
   newsItems,
   windowText,
   windowsNote,
