@@ -22,7 +22,10 @@ export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
 export type ChannelName = 'telegram' | 'discord';
 
 /** A failed post is a value, not an exception: the watch loop reads it and goes on. */
-export type SendResult = { ok: true } | { ok: false; error: string };
+/** What a shortened post holds besides the headline: the note was over the channel limit. */
+export type ShortPost = { link: boolean; attribution: boolean };
+
+export type SendResult = { ok: true; short?: ShortPost } | { ok: false; error: string };
 
 export type Channel = {
   readonly name: ChannelName;
@@ -42,10 +45,17 @@ function assertFits(text: string, limit: number, channel: ChannelName): void {
   }
 }
 
+/** What the shortened text holds, read from the text and not from the settings that built it. */
+function shortPost(text: string, coingeckoUrl: string, note: Postable): ShortPost {
+  const noteUrl = note.path ?? `${note.page ?? 'notes'}/${note.id}`;
+  return { link: text.includes(noteUrl), attribution: text.includes(coingeckoUrl) };
+}
+
 /**
  * The longest render that fits `limit`, as `measure` counts it. The full note has a link on every
  * figure. The second try keeps one link per source page of a sentence, and the third is the
- * headline with a link to the full note. A note that fits in none of them is refused.
+ * headline with a link to the full note, which `short` marks. A note that fits in none of them is
+ * refused.
  */
 export function fitting(
   config: Config,
@@ -54,7 +64,7 @@ export function fitting(
   channel: ChannelName,
   limit: number,
   measure: (render: string) => string = (render) => render,
-): string {
+): { text: string; short?: ShortPost } {
   const options = { coingeckoUrl: config.attribution.coingeckoUrl };
   const renders = [
     () => renderNote(note, format, options),
@@ -71,10 +81,14 @@ export function fitting(
   let last = '';
   for (const render of renders) {
     last = render();
-    if (measure(last).length <= limit) return last;
+    if (measure(last).length <= limit) {
+      return render === renders.at(-1)
+        ? { text: last, short: shortPost(last, options.coingeckoUrl, note) }
+        : { text: last };
+    }
   }
   assertFits(measure(last), limit, channel);
-  return last;
+  return { text: last, short: shortPost(last, options.coingeckoUrl, note) };
 }
 
 const REDACTED = '[redacted]';
@@ -99,13 +113,15 @@ export type PostOptions = {
   reason: (body: unknown) => string | undefined;
   /** Whether a 2xx body confirms the post. Default: any 2xx does. */
   confirmed?: (body: unknown) => boolean;
+  /** Set for a post that was shortened, so the result says what it holds. */
+  short?: ShortPost;
 };
 
 /** Posts JSON. The URL holds a secret, so no message built here may carry it. */
 export async function postJson(
   url: string,
   body: unknown,
-  { timeoutMs, secrets, reason, confirmed = () => true }: PostOptions,
+  { timeoutMs, secrets, reason, confirmed = () => true, short }: PostOptions,
 ): Promise<SendResult> {
   try {
     const response = await fetch(url, {
@@ -116,7 +132,7 @@ export async function postJson(
     });
     // Reading the body to the end frees the socket for the next post of a long run.
     const parsed = parseJson(await response.text());
-    if (response.ok && confirmed(parsed)) return { ok: true };
+    if (response.ok && confirmed(parsed)) return short ? { ok: true, short } : { ok: true };
     const detail = reason(parsed);
     const suffix = detail ? `: ${detail}` : '';
     return { ok: false, error: redact(`HTTP ${response.status}${suffix}`, secrets) };
