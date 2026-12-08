@@ -2,10 +2,20 @@ import { type Config, renderNote } from '@angler-movers/core';
 import { z } from 'zod';
 import { assertFits, type Channel, failure, postJson } from './channel.ts';
 
-/** Telegram sendMessage: text of 1 to 4096 characters. Counted on the HTML here, which is stricter. */
+/** Telegram sendMessage: text of 1 to 4096 characters, counted after entity parsing. */
 export const TELEGRAM_MESSAGE_LIMIT = 4096;
 
-const errorBody = z.object({ description: z.string() });
+const replyBody = z.object({ ok: z.boolean(), description: z.string().optional() });
+
+/** What Telegram counts: the text without tags, with the entities of the HTML dialect decoded. */
+function visibleText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&');
+}
 
 /** Posts the Telegram HTML render of a note with a plain `sendMessage` call. */
 export function telegramChannel(config: Config): Channel | undefined {
@@ -20,7 +30,7 @@ export function telegramChannel(config: Config): Channel | undefined {
       let text: string;
       try {
         text = renderNote(note, 'telegram', { coingeckoUrl: config.attribution.coingeckoUrl });
-        assertFits(text, TELEGRAM_MESSAGE_LIMIT, 'telegram');
+        assertFits(visibleText(text), TELEGRAM_MESSAGE_LIMIT, 'telegram');
       } catch (error) {
         return failure(error, secrets);
       }
@@ -35,7 +45,8 @@ export function telegramChannel(config: Config): Channel | undefined {
         {
           timeoutMs: config.httpTimeoutMs,
           secrets,
-          reason: (body) => errorBody.safeParse(body).data?.description,
+          reason: (body) => replyBody.safeParse(body).data?.description,
+          confirmed: (body) => replyBody.safeParse(body).data?.ok === true,
         },
       );
     },

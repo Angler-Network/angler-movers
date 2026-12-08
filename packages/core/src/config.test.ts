@@ -44,4 +44,17 @@ describe('loadConfig', () => {
       expect((error as Error).message).not.toContain(secret);
     }
   });
+
+  it('sends channel secrets over https, or over http to the local machine only', () => {
+    const plain = { TELEGRAM_API_BASE_URL: 'http://api.telegram.org' };
+    expect(() => loadConfig(plain)).toThrow(/TELEGRAM_API_BASE_URL/);
+    expect(() =>
+      loadConfig({ DISCORD_WEBHOOK_URL: 'http://discord.com/api/webhooks/1/x' }),
+    ).toThrow(/DISCORD_WEBHOOK_URL/);
+    expect(() =>
+      loadConfig({ DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/x' }),
+    ).not.toThrow();
+    expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://127.0.0.1:8080' })).not.toThrow();
+    expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
+  });
 });

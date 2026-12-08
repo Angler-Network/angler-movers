@@ -9,6 +9,14 @@ const flag = z
 
 const optionalSecret = z.string().optional();
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** A token travels in this URL: https only, and plain http only to the local machine (tests). */
+const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return url.protocol === 'https:' || LOOPBACK_HOSTS.has(url.hostname);
+}, 'must use https');
+
 const envSchema = z.object({
   DEMO_MODE: flag.default(true),
   MOVERS_DATA_DIR: z.string().default('data'),
@@ -43,8 +51,8 @@ const envSchema = z.object({
 
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
-  TELEGRAM_API_BASE_URL: z.url({ protocol: /^https?$/ }).default('https://api.telegram.org'),
-  DISCORD_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
+  TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
+  DISCORD_WEBHOOK_URL: secretUrl.optional(),
 
   HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 

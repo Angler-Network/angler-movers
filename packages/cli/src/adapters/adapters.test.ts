@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { loadConfig } from '@angler-movers/core';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISCORD_CONTENT_LIMIT } from './discord.ts';
 import { enabledChannels } from './index.ts';
 import { TELEGRAM_MESSAGE_LIMIT } from './telegram.ts';
@@ -39,6 +39,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   server.closeAllConnections();
   await new Promise<void>((resolve) => server.close(() => resolve()));
 });
@@ -114,12 +115,35 @@ describe('telegram channel', () => {
     expect(result).toEqual({ ok: false, error: 'HTTP 502' });
   });
 
-  it('returns an error without the token when the server is unreachable', async () => {
+  it('treats a 200 with ok false as a failure', async () => {
+    reply = { status: 200, body: { ok: false, description: 'Forbidden: bot was blocked' } };
+    const result = await telegram().send(buildNote());
+    expect(result).toEqual({ ok: false, error: 'HTTP 200: Forbidden: bot was blocked' });
+  });
+
+  it('treats a 200 without a Telegram body as a failure', async () => {
+    reply = { status: 200, body: 'not json' };
+    expect((await telegram().send(buildNote())).ok).toBe(false);
+  });
+
+  it('keeps the token out of the result when fetch fails with the URL in its message', async () => {
     const channel = telegram();
-    await new Promise<void>((resolve) => server.close(() => resolve()));
+    const url = `${origin}/bot${BOT_TOKEN}/sendMessage`;
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new TypeError(`fetch failed for ${url}`, { cause: new Error(`connect ECONNREFUSED ${url}`) }),
+    );
     const result = await channel.send(buildNote());
     expect(result.ok).toBe(false);
     expect(JSON.stringify(result)).not.toContain('SECRET');
+  });
+
+  it('counts the text Telegram shows, so many source links do not trip the limit', async () => {
+    const sentence = `${'x'.repeat(100)} {e1}`;
+    const note = buildNote();
+    note.draft.sentences = Array.from({ length: 30 }, () => ({ text: sentence, evidence: ['e1'] }));
+    const result = await telegram().send(note);
+    expect(String(seen[0]?.body.text).length).toBeGreaterThan(TELEGRAM_MESSAGE_LIMIT);
+    expect(result).toEqual({ ok: true });
   });
 
   it('refuses a note over the limit and sends nothing', async () => {
@@ -155,6 +179,17 @@ describe('discord channel', () => {
     const error = result.ok ? '' : result.error;
     expect(error).toContain('HTTP 404');
     expect(error).not.toContain(WEBHOOK_TOKEN);
+  });
+
+  it('keeps the webhook URL out of the result when fetch fails with it in the message', async () => {
+    const channel = discord();
+    const url = `${origin}/api/webhooks/42/${WEBHOOK_TOKEN}`;
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(
+      new TypeError(`fetch failed for ${url}`, { cause: new Error(`connect ECONNREFUSED ${url}`) }),
+    );
+    const result = await channel.send(buildNote());
+    expect(result.ok).toBe(false);
+    expect(JSON.stringify(result)).not.toContain('SECRET');
   });
 
   it('returns an error on 5xx', async () => {

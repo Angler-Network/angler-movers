@@ -30,18 +30,28 @@ export function redact(text: string, secrets: readonly string[]): string {
   return secrets.reduce((out, secret) => (secret ? out.replaceAll(secret, REDACTED) : out), text);
 }
 
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 export type PostOptions = {
   timeoutMs: number;
   secrets: readonly string[];
   /** Reads the reason out of an error body; undefined when the body has none. */
   reason: (body: unknown) => string | undefined;
+  /** Whether a 2xx body confirms the post. Default: any 2xx does. */
+  confirmed?: (body: unknown) => boolean;
 };
 
 /** Posts JSON. The URL holds a secret, so no message built here may carry it. */
 export async function postJson(
   url: string,
   body: unknown,
-  { timeoutMs, secrets, reason }: PostOptions,
+  { timeoutMs, secrets, reason, confirmed = () => true }: PostOptions,
 ): Promise<SendResult> {
   try {
     const response = await fetch(url, {
@@ -50,8 +60,10 @@ export async function postJson(
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(timeoutMs),
     });
-    if (response.ok) return { ok: true };
-    const detail = reason(await response.json().catch(() => undefined));
+    // Reading the body to the end frees the socket for the next post of a long run.
+    const parsed = parseJson(await response.text());
+    if (response.ok && confirmed(parsed)) return { ok: true };
+    const detail = reason(parsed);
     const suffix = detail ? `: ${detail}` : '';
     return { ok: false, error: redact(`HTTP ${response.status}${suffix}`, secrets) };
   } catch (error) {
