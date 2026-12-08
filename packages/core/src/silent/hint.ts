@@ -1,4 +1,5 @@
 import type { Evidence } from '../model.ts';
+import { LABELS } from './labels.ts';
 
 const CAUSE_NAMES: Record<string, string> = {
   new_pool: 'a new pool',
@@ -9,7 +10,7 @@ const CAUSE_NAMES: Record<string, string> = {
 /** The silent section exists when the evidence holds the Angler check and no news item. */
 export function hasSilentSection(evidence: readonly Evidence[]): boolean {
   return (
-    evidence.some((item) => item.kind === 'news_check') &&
+    evidence.some((item) => item.kind === 'news_check' && item.label === LABELS.newsCount) &&
     !evidence.some((item) => item.kind === 'news')
   );
 }
@@ -28,4 +29,9 @@ export function silentHint(
       kinds.has(kind as Evidence['kind']) ? [name] : [],
     ),
   };
+}
+
+/** The Angler feed was asked for and could not be read: the news of the move is not checked. */
+export function feedUnread(evidence: readonly Evidence[]): boolean {
+  return evidence.some((item) => item.kind === 'news_check' && item.label === LABELS.feedRead);
 }
