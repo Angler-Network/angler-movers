@@ -83,7 +83,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
 | grammY | 1.48 | Telegram adapter. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |
-| `@solana/kit` | 8.6 | Solana RPC reads. |
+| JSON-RPC over `fetch` | n/a | Solana RPC reads: two methods (`getAccountInfo`, `getTokenLargestAccounts`), each validated with Zod, so `@solana/kit` would add a dependency and no value. |
 | LLM | OpenAI-compatible endpoint (`openai` 7.71) or Anthropic API (`@anthropic-ai/sdk` 1.18) | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, optional `LLM_BASE_URL` from env. Both sit behind one `NoteModel` interface and return structured output that a Zod schema validates. |
 
 Next.js type-checks with the TypeScript JS API, which TypeScript 7 does not ship. The web app keeps its own `typescript` 6 dev dependency for `next build`; CI type-checks with TypeScript 7.

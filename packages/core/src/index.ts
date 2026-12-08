@@ -4,3 +4,10 @@ export * from './model.ts';
 export * from './note/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
 export * from './sources/coingecko/index.ts';
+export {
+  type ChainSource,
+  createChainSource,
+  createRpc,
+  recordMint,
+  type TokenFacts,
+} from './sources/solana/index.ts';
