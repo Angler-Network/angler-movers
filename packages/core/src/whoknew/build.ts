@@ -35,6 +35,7 @@ export async function prepare(
     config,
     warn,
     now,
+    keepAll: true,
   });
   return { refs, tokenPage: { url: pools.pageUrl, endpoint: pools.endpoint }, snapshot };
 }
