@@ -26,10 +26,10 @@ export async function shot(page: Page, testInfo: TestInfo, name: string) {
   await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
 }
 
-/** The page does not scroll sideways: its content fits the width of the screen. */
+/** The page does not scroll sideways: its content, and the body, fit the width of the screen. */
 export async function expectNoSidewaysScroll(page: Page) {
   const { scroll, width } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
+    scroll: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth),
     width: document.documentElement.clientWidth,
   }));
   expect(scroll, 'page is wider than the screen').toBeLessThanOrEqual(width);
