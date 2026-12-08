@@ -1,7 +1,7 @@
 import { fetchJson } from '../../http.ts';
 import { apiNewsPageSchema, type NewsItem, type NewsSource, toNewsItems } from './schema.ts';
 
-const NEWS_ENDPOINT = '/v1/news';
+export const NEWS_ENDPOINT = '/v1/news';
 
 export type LiveOptions = {
   baseUrl: string;
