@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import type { Config } from '../config.ts';
 import { type Note, noteSchema } from '../model.ts';
-import { createJsonDir, type JsonDir } from './json-dir.ts';
+import { createJsonDir, type JsonDir, storedKeys } from './json-dir.ts';
 
 export { idSchema as noteIdSchema, newestFirst } from './json-dir.ts';
 
@@ -14,5 +14,5 @@ export function createNoteStore(
   config: Pick<Config, 'dataDir'>,
   warn: (message: string) => void = console.warn,
 ): NoteStore {
-  return createJsonDir(join(config.dataDir, NOTES_SUBDIR), noteSchema, warn);
+  return createJsonDir(join(config.dataDir, NOTES_SUBDIR), noteSchema, warn, storedKeys);
 }
