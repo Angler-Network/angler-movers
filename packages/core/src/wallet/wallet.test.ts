@@ -84,7 +84,7 @@ describe('recordWalletAccounts', () => {
   });
 });
 
-const STABLE = 'Stablecoins';
+const STABLE = 'stablecoin';
 type Page = { id: string | null; symbol: string; categories?: string[] };
 
 function sourceOf(pages: Record<string, Page | Error>, coinErrors: Record<string, Error> = {}) {
@@ -125,14 +125,19 @@ describe('resolveMints', () => {
     expect(result.uncovered).toEqual([MINT_B]);
   });
 
-  it('decides the stablecoin rule on the coin page, so a small stablecoin is left out too', async () => {
+  it('leaves out a stablecoin by any of its categories, so a bridged or small one goes too', async () => {
     const source = sourceOf({
       [MINT_D]: { id: 'usd-coin', symbol: 'USD', categories: ['Stablecoins', 'USD Stablecoin'] },
-      [MINT_B]: { id: 'tiny-dollar', symbol: 'TUSD', categories: ['Solana Ecosystem', STABLE] },
+      [MINT_B]: {
+        id: 'tether-wormhole',
+        symbol: 'USDT',
+        categories: ['Solana Ecosystem', 'Bridged USDT', 'Bridged Stablecoin'],
+      },
+      [MINT_C]: { id: 'issuer', symbol: 'ISS', categories: ['Stablecoin Issuer'] },
       [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
     });
-    const result = await resolveMints(source, STABLE, [MINT_D, MINT_B, MINT_A], 2);
-    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['coin-a']);
+    const result = await resolveMints(source, STABLE, [MINT_D, MINT_B, MINT_C, MINT_A], 2);
+    expect(result.followed.map((t) => t.coingeckoId)).toEqual(['issuer', 'coin-a']);
     expect(result.uncovered).toEqual([]);
   });
 

@@ -185,7 +185,7 @@ Limits: a pool has no candle in a minute with no trades. The agent never fills s
 `movers follow <wallet>` reads the public token accounts of a Solana wallet and follows the CoinGecko coins in it. It needs the address only. It signs nothing and holds no key.
 
 - It keeps the `WALLET_MAX_MINTS` most valuable holdings: token amount (in whole tokens, by decimals) times the CoinGecko USD price, and by token amount alone where CoinGecko has no price. It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
-- It leaves out stablecoins, by the CoinGecko category of the coin.
+- It leaves out stablecoins: a coin with a CoinGecko category that ends in "Stablecoin" or "Stablecoins" ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin") is not followed. The Wormhole USDT is one of them.
 - If CoinGecko rate limits one mint, the command counts that mint and goes on.
 - It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` and `whoknew watch` read it on every pass.
 
