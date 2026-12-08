@@ -53,3 +53,5 @@ packages/core/fixtures.staging-*
 
 # Local agent data (notes store)
 /data/
+e2e-results/
+e2e-report/
