@@ -6,9 +6,9 @@ import type { FollowedToken } from './schema.ts';
 
 export interface Resolution {
   followed: FollowedToken[];
-  /** Mints that are not a Coingecko coin. They are shown, never followed. */
+  /** Mints that are not a CoinGecko coin. They are shown, never followed. */
   uncovered: string[];
-  /** Mints skipped because Coingecko limited the calls. The rest of the wallet is still resolved. */
+  /** Mints skipped because CoinGecko limited the calls. The rest of the wallet is still resolved. */
   rateLimited: number;
   /** Mints whose answer did not match the schema: skipped and counted, the rest of the wallet is still resolved. */
   unreadable: number;
@@ -21,7 +21,7 @@ type Lookup =
   | { kind: 'uncovered' | 'stablecoin' | 'rateLimited' | 'unreadable' };
 
 /**
- * A mint is a coin when Coingecko's onchain token page links it to a coin id; a symbol never decides.
+ * A mint is a coin when CoinGecko's onchain token page links it to a coin id; a symbol never decides.
  * The coin page then says whether it is in the stablecoin category, which is decided per coin: a
  * list of the category would stop at its first page and miss the small ones. A coin whose page is
  * missing cannot be checked, so it is not followed. A 429 or an answer that does not match the schema

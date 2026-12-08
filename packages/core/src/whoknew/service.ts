@@ -46,7 +46,7 @@ function matches(query: string, note: WhoKnewNote): boolean {
     : note.token.mint === query || note.token.symbol.toLowerCase() === query.toLowerCase();
 }
 
-/** One instance per process: it shares the Coingecko source and its cache. */
+/** One instance per process: it shares the CoinGecko source and its cache. */
 export function createWhoKnew(
   config: Config,
   source: CoingeckoSource = coingeckoSource(config),

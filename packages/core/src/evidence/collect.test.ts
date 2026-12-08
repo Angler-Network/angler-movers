@@ -155,7 +155,7 @@ describe('a failing source', () => {
     },
   );
 
-  it('drops only the trade counts when one Coingecko call fails, and logs the call and status', async () => {
+  it('drops only the trade counts when one CoinGecko call fails, and logs the call and status', async () => {
     const [move, full] = await moveWithNews();
     const warnings: string[] = [];
     const broken: EvidenceSources = {

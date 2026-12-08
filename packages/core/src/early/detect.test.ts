@@ -191,7 +191,7 @@ describe('the early buyers pass', () => {
     expect(plain).toContain('The Angler feed returned 0 items for this token in ');
     expect(plain).toContain('It does not cover the whole look-back window');
     expect(plain).toContain('2 buys of at least 100 each');
-    expect(plain).toContain('Coingecko has no wallet stream');
+    expect(plain).toContain('CoinGecko has no wallet stream');
     expect(plain).toContain('does not show who owns the wallets or why they traded');
     expect(plain).toContain('Old news 1');
     expect(plain).toContain('Old news 2');

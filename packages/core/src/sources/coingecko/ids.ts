@@ -17,6 +17,6 @@ function checked(schema: z.ZodString, kind: string, value: string): string {
 export const segment = {
   mint: (value: string) => checked(base58Address, 'Solana mint address', value),
   pool: (value: string) => checked(base58Address, 'Solana pool address', value),
-  coin: (value: string) => checked(coinId, 'Coingecko coin id', value),
+  coin: (value: string) => checked(coinId, 'CoinGecko coin id', value),
   symbol: (value: string) => checked(symbol, 'token symbol', value),
 };

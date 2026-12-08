@@ -5,12 +5,12 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 ## Phase 1: foundation (8 to 9 December)
 
 - Workspace: TypeScript strict on Node LTS, lint, format, typecheck, tests, CI on GitHub Actions, gitleaks.
-- Typed config from env. Coingecko client and Angler client with schema validation. Solana RPC reader. Demo mode from recorded fixtures.
+- Typed config from env. CoinGecko client and Angler client with schema validation. Solana RPC reader. Demo mode from recorded fixtures.
 - `docs/architecture.md`: components, data flow, the grounding model, why each library.
 
 ## Phase 2: demo path (9 to 11 December)
 
-- Move detector: sharp moves from Coingecko gainers and losers, trending pools and a followed-token list.
+- Move detector: sharp moves from CoinGecko gainers and losers, trending pools and a followed-token list.
 - Evidence collector: price action, OHLCV, liquidity, onchain facts (Solana RPC) and news (Angler) for one move, each stored with its source.
 - Note writer: an LLM writes the note only from collected evidence. A grounding check rejects any figure that has no source.
 - CLI: `movers explain <token>` prints a note with sources.
@@ -25,7 +25,7 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 
 Added by lead decision on 8 December, on top of everything above. Nothing built is dropped.
 
-- News arrival: the Angler realtime channel (`POST /v1/ws/ticket`, `coin.*` channels) or a short poll; map the news coin to a Solana mint with Coingecko data.
+- News arrival: the Angler realtime channel (`POST /v1/ws/ticket`, `coin.*` channels) or a short poll; map the news coin to a Solana mint with CoinGecko data.
 - Trade buffer: the trades route returns at most 300 recent trades (about one minute on a busy pool). Keep a short rolling buffer of trades for the pools in scope (followed and trending tokens), within the call budget, and add a filtered call for large trades (`trade_volume_in_usd_greater_than`) that reaches further back.
 - Pre-news flow: for the window before `published_at`, buy and sell volume, wallet count and largest buyers, against the same pool's earlier flow; the covered window is part of the result.
 - Note section and its own view (web, CLI, MCP), every figure sourced, every wallet linked to an explorer, the "buyers before publication" wording.
@@ -41,6 +41,6 @@ Added by lead decision on 8 December, on top of everything above. Nothing built 
 ## Phase 4: ship (13 to 15 December)
 
 - A live instance posting notes to a public Telegram channel.
-- README complete: setup, "How Coingecko API is used", "How Solana is used", screenshots.
+- README complete: setup, "How CoinGecko API is used", "How Solana is used", screenshots.
 - 3-minute demo video: opens with "Who knew?" on a real news event, then a real move, the note, the sources.
 - Submission on Superteam Earn.

@@ -7,7 +7,7 @@ export const gradeEnvShape = {
   GRADE_DELAY_SEC: z.coerce.number().int().min(300).max(21_600).default(3_600),
   // Wait after the delay before grading, so the candles of the hour have been indexed.
   GRADE_SETTLE_SEC: z.coerce.number().int().min(0).max(3_600).default(300),
-  // Minute candle size: Coingecko serves 1, 5 or 15.
+  // Minute candle size: CoinGecko serves 1, 5 or 15.
   GRADE_CANDLE_MINUTES: z.coerce
     .number()
     .int()

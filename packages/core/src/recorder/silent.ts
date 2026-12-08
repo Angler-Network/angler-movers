@@ -21,7 +21,7 @@ const EMPTY_PAGE = { items: [] };
 
 /**
  * Adds one silent move to the fixture set already in `config.fixturesDir` (a copy of the committed
- * set) and keeps every token in it. The detector runs on live data; of its moves with a Coingecko
+ * set) and keeps every token in it. The detector runs on live data; of its moves with a CoinGecko
  * coin id, the first (largest first) whose Angler feed holds no item in the silent window is
  * recorded. A symbol that demo mode could not resolve to the same mint is skipped. Throws when no
  * move qualifies.

@@ -30,7 +30,7 @@ export function Method({ config, grades }: { config: Config; grades: readonly Gr
       </p>
       <p>
         After {formatDuration(delaySec)} the agent reads the {candleMinutes}-minute candles of the
-        same pool from Coingecko and compares the price at the note with the price{' '}
+        same pool from CoinGecko and compares the price at the note with the price{' '}
         {formatDuration(delaySec)} later. A price is the close of the last candle that ended at or
         before that time, and at most {formatDuration(maxCandleAgeSec)} before it. A pool has no
         candle in a minute with no trades, and a gap is never filled: the note is then ungraded.

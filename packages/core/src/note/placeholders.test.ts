@@ -43,12 +43,12 @@ describe('showsCoingecko', () => {
     move: MOVE,
   });
 
-  it('is true when a shown figure or a cited source comes from Coingecko', () => {
+  it('is true when a shown figure or a cited source comes from CoinGecko', () => {
     expect(showsCoingecko(note('Price {e2}.', ['e2']))).toBe(true);
     expect(showsCoingecko(note('Mint is {e6}.', ['e6', 'e1']))).toBe(true);
   });
 
-  it('is false when the note shows no Coingecko data, even if its evidence has some', () => {
+  it('is false when the note shows no CoinGecko data, even if its evidence has some', () => {
     expect(showsCoingecko(note('Mint is {e6}.', ['e6']))).toBe(false);
   });
 });

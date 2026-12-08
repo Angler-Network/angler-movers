@@ -121,7 +121,7 @@ describe('recording transport', () => {
     }
   });
 
-  it('with a key reads every route from Coingecko with the key header', async () => {
+  it('with a key reads every route from CoinGecko with the key header', async () => {
     const fetchMock = stubFetch([]);
     const config = loadConfig({ ...env, COINGECKO_API_KEY: 'cg-test' });
     await transportFor(config)(request('/onchain/networks/solana/trending_pools'));

@@ -86,7 +86,7 @@ async function largeTradesOf(input: SilentInput, pool: string): Promise<Evidence
 /**
  * The silent-mover items of one move: nothing unless the Angler feed was read and holds no item for
  * the token in the window; then the check itself and the onchain candidates the data shows (a new
- * pool, large trades, concentrated holders). The current liquidity is an item the Coingecko
+ * pool, large trades, concentrated holders). The current liquidity is an item the CoinGecko
  * collector already made; the section picks it up.
  */
 export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]> {

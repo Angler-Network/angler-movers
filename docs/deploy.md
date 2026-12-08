@@ -142,8 +142,8 @@ Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120
 
 `movers whoknew watch` writes the notes of the Who knew pages (`/who-knew`). Run one instance only: two would poll the same pools twice and write the same notes twice.
 
-- It needs `DEMO_MODE=false`, `ANGLER_API_KEY` and the Coingecko key. It does not need the language model: it writes each note from templates.
-- It polls the trades of the pools in scope (followed tokens first, then trending pools) every `PRENEWS_POLL_INTERVAL_SEC` seconds, two calls per pool, plus one call for the trending pools and one for each followed token. With the defaults (10 pools, 300 seconds, no followed token) that is about 250 calls an hour. Each news event then costs about 9 or 10 Coingecko calls with an empty buffer, and 4 to 6 when the pool is in the buffer. `WHOKNEW_MAX_PER_HOUR` (default 30) caps the analyses an hour.
+- It needs `DEMO_MODE=false`, `ANGLER_API_KEY` and the CoinGecko key. It does not need the language model: it writes each note from templates.
+- It polls the trades of the pools in scope (followed tokens first, then trending pools) every `PRENEWS_POLL_INTERVAL_SEC` seconds, two calls per pool, plus one call for the trending pools and one for each followed token. With the defaults (10 pools, 300 seconds, no followed token) that is about 250 calls an hour. Each news event then costs about 9 or 10 CoinGecko calls with an empty buffer, and 4 to 6 when the pool is in the buffer. `WHOKNEW_MAX_PER_HOUR` (default 30) caps the analyses an hour.
 - A note is written `WHOKNEW_ANALYSIS_DELAY_SEC` seconds after the publication, so the price after it has candles. If the container stops during that wait, the event is kept in `whoknew-pending.json` and written at the next start.
 - It also checks, after each trade poll, whether a repeat early buyer buys a token with no item in the Angler feed. It reads the Angler feed at most `EARLY_ACTIVE_MAX_PER_HOUR` (20) times an hour. See the README, "Early buyers are active".
 - It posts each note to the channels that are set up, like the watcher does. A post longer than the channel limit keeps the headline, the coverage and the limits, with a link to the full note when `NOTE_BASE_URL` is set.
@@ -170,7 +170,7 @@ Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` t
 
 | Item | Variable | Needed for |
 | --- | --- | --- |
-| Coingecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. The top holders share needs a paid plan, which the hackathon key has. |
+| CoinGecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. The top holders share needs a paid plan, which the hackathon key has. |
 | Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing notes. Required in live mode. |
 | Telegram bot token and chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Posts to Telegram. Both are needed. |
 | Discord webhook URL | `DISCORD_WEBHOOK_URL` | Posts to Discord. |

@@ -6,7 +6,7 @@ export const whoKnewEnvShape = {
   WHOKNEW_ANALYSIS_DELAY_SEC: z.coerce.number().int().min(0).max(3_600).default(600),
   // Candles after the publication are read up to this far from it.
   WHOKNEW_AFTER_WINDOW_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
-  // Each analysis costs Coingecko calls; past this many in an hour, an event gets no note.
+  // Each analysis costs CoinGecko calls; past this many in an hour, an event gets no note.
   WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
   // The repeat early buyers views list the windows of this many notes, newest first.
   WHOKNEW_REPEAT_MAX_WINDOWS: z.coerce.number().int().min(1).max(500).default(20),

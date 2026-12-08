@@ -114,7 +114,7 @@ function sourceOf(pages: Record<string, Page | Error>, coinErrors: Record<string
 }
 
 describe('resolveMints', () => {
-  it('follows a mint by its Coingecko coin id, never by its symbol', async () => {
+  it('follows a mint by its CoinGecko coin id, never by its symbol', async () => {
     const source = sourceOf({
       [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
       [MINT_B]: { id: null, symbol: 'AAA' },

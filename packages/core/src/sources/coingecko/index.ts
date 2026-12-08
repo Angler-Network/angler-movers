@@ -33,7 +33,7 @@ export type {
 } from './types.ts';
 
 /**
- * Demo mode reads the recorded fixtures; live mode calls Coingecko. Keep one instance per process:
+ * Demo mode reads the recorded fixtures; live mode calls CoinGecko. Keep one instance per process:
  * each call builds a new response cache, so a caller that rebuilds it every poll loses the cache.
  */
 export function coingeckoSource(config: Config): CoingeckoSource {

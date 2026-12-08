@@ -12,7 +12,7 @@ export type TradesResponse = Response<'trades'>;
 export type TopHoldersResponse = Response<'topHolders'>;
 export type Pool = PoolsResponse['data']['data'][number];
 
-/** Coingecko sends the shares with four decimals; a sum of floats keeps no more than that. */
+/** CoinGecko sends the shares with four decimals; a sum of floats keeps no more than that. */
 const PCT_DECIMALS = 4;
 
 /** Labels that later steps (the silent section, the expectation rule) look the items up by. */
@@ -117,7 +117,7 @@ export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[
 }
 
 /**
- * The share Coingecko lists for each holder, added up, and how many holders it covers: the route can
+ * The share CoinGecko lists for each holder, added up, and how many holders it covers: the route can
  * return fewer than asked. A token with no listed holder gives no item.
  */
 export function topHolderItems(response: TopHoldersResponse, at: string): EvidenceDraft[] {

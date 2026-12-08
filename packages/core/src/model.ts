@@ -3,7 +3,7 @@ import { expectationSchema } from './grade/expectation-schema.ts';
 
 export const sourceSchema = z.object({
   provider: z.enum(['coingecko', 'angler', 'solana']),
-  /** Page a reader can open to check the value: a Coingecko page, an article, an explorer link. */
+  /** Page a reader can open to check the value: a CoinGecko page, an article, an explorer link. */
   url: z.httpUrl(),
   /** API route that returned the value, without the key. */
   endpoint: z.string(),

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** An entity Angler found in an item: a coin has the name Coingecko lists it under. */
+/** An entity Angler found in an item: a coin has the name CoinGecko lists it under. */
 export const entitySchema = z.object({
   type: z.string(),
   name: z.string(),

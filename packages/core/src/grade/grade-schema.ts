@@ -16,7 +16,7 @@ const UNGRADED_REASONS = [
   'start_too_old',
   'end_missing',
   'end_too_old',
-  /** Coingecko answered 404 for the pool: it is gone. */
+  /** CoinGecko answered 404 for the pool: it is gone. */
   'pool_not_found',
   /** The candles could not be read in `GRADE_MAX_ATTEMPTS` runs. */
   'read_failed',
@@ -54,7 +54,7 @@ export const gradeSchema = z.object({
   gradedAt: z.iso.datetime(),
   expected: thresholdsSchema.extend({ direction: directionSchema, band: bandSchema }),
   candleSec: z.number().int().positive(),
-  /** Coingecko pool candles: the endpoint, the pool page and the read time. */
+  /** CoinGecko pool candles: the endpoint, the pool page and the read time. */
   source: sourceSchema,
   outcome: outcomeSchema,
 });

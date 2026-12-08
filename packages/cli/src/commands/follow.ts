@@ -25,17 +25,17 @@ export async function follow(config: Config, address: string, out: Out): Promise
   const { followed, uncovered, skipped, rateLimited, unreadable } = result;
   out(
     followed.length === 0
-      ? 'No Coingecko coin found in this wallet. Nothing to follow.'
+      ? 'No CoinGecko coin found in this wallet. Nothing to follow.'
       : `Following ${followed.length} ${plural(followed.length, 'token')} of this wallet:`,
   );
   for (const token of followed) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
   if (uncovered.length > 0) {
-    out(`Not followed: ${uncovered.length} held mints that are not a Coingecko coin.`);
+    out(`Not followed: ${uncovered.length} held mints that are not a CoinGecko coin.`);
   }
   if (skipped > 0) out(`Not looked up: ${skipped} more held mints (WALLET_MAX_MINTS).`);
   if (rateLimited > 0) {
     out(
-      `Not looked up: ${rateLimited} held mints, because Coingecko limited the calls (rate limited). Run again later.`,
+      `Not looked up: ${rateLimited} held mints, because CoinGecko limited the calls (rate limited). Run again later.`,
     );
   }
   if (unreadable > 0) {

@@ -61,7 +61,7 @@ describe('renderNote', () => {
     );
   });
 
-  it('adds the Coingecko attribution only when Coingecko data is shown', () => {
+  it('adds the CoinGecko attribution only when CoinGecko data is shown', () => {
     const withCg = renderNote(note('The token', 'Price {e2}.', ['e2']), 'markdown', options);
     expect(withCg.endsWith('[Powered by CoinGecko API](https://www.coingecko.com/en/api/)')).toBe(
       true,

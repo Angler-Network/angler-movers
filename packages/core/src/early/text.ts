@@ -5,7 +5,7 @@ export const EARLY_INTRO =
   'Wallets that were among the largest buyers before more than one news item, buying a token now while the Angler feed holds no item for it. Each entry states what the data shows, the window it covers and its limits.';
 
 export const EARLY_LIMITS =
-  'Only pools that the agent buffers are read: Coingecko has no wallet stream, and the trades route returns only recent trades. The data does not show who owns a wallet or why it traded.';
+  'Only pools that the agent buffers are read: CoinGecko has no wallet stream, and the trades route returns only recent trades. The data does not show who owns a wallet or why it traded.';
 
 export const EARLY_EMPTY =
   'No watched wallet bought, in a pool the agent buffers, a token with no item in the Angler feed.';

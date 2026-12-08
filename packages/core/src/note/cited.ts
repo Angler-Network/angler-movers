@@ -7,7 +7,7 @@ export const PROVIDER_NAMES = {
   angler: 'Angler',
   solana: 'Solana',
 } as const;
-/** The attribution guide's line for Coingecko and GeckoTerminal (onchain) data alike. */
+/** The attribution guide's line for CoinGecko and GeckoTerminal (onchain) data alike. */
 export const ATTRIBUTION_TEXT = 'Powered by CoinGecko API';
 
 export type CitedSource = { provider: Source['provider']; url: string; name: string };
@@ -42,7 +42,7 @@ export function citedSources(
   });
 }
 
-/** Coingecko data is shown when a figure or a cited source of the note comes from Coingecko. */
+/** CoinGecko data is shown when a figure or a cited source of the note comes from CoinGecko. */
 export function showsCoingecko(note: Pick<Note, 'draft' | 'sections' | 'evidence'>): boolean {
   const byId = new Map(note.evidence.map((item) => [item.id, item]));
   const shown = new Set(placeholderIds(note.draft.headline));

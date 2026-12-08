@@ -11,8 +11,8 @@ class NotFound extends Error {}
 const ONCHAIN = '/onchain/networks/solana';
 
 /**
- * The outside APIs a live run calls, on one local server: Coingecko, Angler (REST), a Solana RPC node
- * and an OpenAI-compatible model. Coingecko, Angler and the RPC answer from the recorded files of
+ * The outside APIs a live run calls, on one local server: CoinGecko, Angler (REST), a Solana RPC node
+ * and an OpenAI-compatible model. CoinGecko, Angler and the RPC answer from the recorded files of
  * `fixtures`; the model writes a note from the first price change of the evidence it is sent. A route
  * with no recorded file answers 404, as the live API does for something it does not have.
  */

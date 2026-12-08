@@ -46,7 +46,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   '/who-knew/active': () => [
     'Early buyers are active',
     'Watched wallets: 0',
-    'Coingecko has no wallet stream',
+    'CoinGecko has no wallet stream',
     'does not show who owns a wallet or why it traded',
     'keeps no trade buffer',
     ATTRIBUTION,
@@ -172,7 +172,7 @@ async function page(path: string) {
 }
 
 describe('next start on the production build, with no key in the environment', () => {
-  it('answers 200 on every route, with what a visitor reads and the Coingecko attribution', async () => {
+  it('answers 200 on every route, with what a visitor reads and the CoinGecko attribution', async () => {
     const found = await routes();
     expect(found.length).toBeGreaterThan(0);
     for (const route of found) {

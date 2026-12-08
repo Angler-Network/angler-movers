@@ -81,7 +81,7 @@ describe('movers grade', () => {
 });
 
 describe('movers whoknew buyers', () => {
-  it('states the windows read and the limits, says plainly that the one recorded event has no repeat wallet, and attributes Coingecko', async () => {
+  it('states the windows read and the limits, says plainly that the one recorded event has no repeat wallet, and attributes CoinGecko', async () => {
     const event = await recordedWhoKnew();
     const result = await movers(
       ['whoknew', 'buyers'],
@@ -97,14 +97,14 @@ describe('movers whoknew buyers', () => {
 });
 
 describe('movers whoknew active', () => {
-  it('says plainly that no wallet is watched in the recorded data, states the limits and attributes Coingecko', async () => {
+  it('says plainly that no wallet is watched in the recorded data, states the limits and attributes CoinGecko', async () => {
     const result = await movers(
       ['whoknew', 'active'],
       cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
     );
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).toContain('Watched wallets: 0.');
-    expect(result.stdout).toContain('Coingecko has no wallet stream');
+    expect(result.stdout).toContain('CoinGecko has no wallet stream');
     expect(result.stdout).toContain('so no wallet is watched');
     expect(result.stdout).toContain('Powered by CoinGecko API');
   });

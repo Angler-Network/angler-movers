@@ -24,7 +24,7 @@ export interface NewsArrival {
 
 /**
  * Turns news about coins into events about Solana tokens and hands each to `emit`, the one plug-in
- * point of the "Who knew?" analysis. Keep one instance per process: the Coingecko source caches.
+ * point of the "Who knew?" analysis. Keep one instance per process: the CoinGecko source caches.
  */
 export function createNewsArrival(
   config: Config,

@@ -33,7 +33,7 @@ export interface WalletReader {
   tokenAccounts(owner: string): Promise<WalletAccounts>;
 }
 
-/** A token the follow keeps: a Coingecko coin held in the wallet, not a stablecoin. */
+/** A token the follow keeps: a CoinGecko coin held in the wallet, not a stablecoin. */
 export const followedTokenSchema = z.object({
   mint: base58Address,
   coingeckoId: z.string().min(1),

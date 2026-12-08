@@ -50,7 +50,7 @@ describe('live mode with a key missing', () => {
     expect(result.stdout + result.stderr).not.toContain(KEY);
   });
 
-  it('fails with one line and no stack when Coingecko rejects the key that is set', async () => {
+  it('fails with one line and no stack when CoinGecko rejects the key that is set', async () => {
     const [first] = await recordedTokens();
     const coingecko = await fakeChannelServer(() => ({
       status: 401,

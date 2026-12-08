@@ -22,7 +22,7 @@ function coinPage({ id, name, rank, mint }: Coin) {
   };
 }
 
-/** A Coingecko source whose search result and coin pages are the given coins. */
+/** A CoinGecko source whose search result and coin pages are the given coins. */
 function sourceOf(coins: Coin[]) {
   const transport: Transport = async (request) => {
     const body = request.path.startsWith('/coins/markets')

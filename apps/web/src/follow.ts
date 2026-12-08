@@ -51,11 +51,11 @@ export async function runPreview(config: Config, address: string): Promise<Previ
       notLooked,
       headline:
         tokens.length === 0
-          ? 'No Coingecko coin found in this wallet.'
+          ? 'No CoinGecko coin found in this wallet.'
           : `Would follow ${tokens.length} ${plural(tokens.length, 'token')}: ${tokens.map((t) => t.symbol).join(', ')}.`,
       uncoveredText:
         uncovered > 0
-          ? `${uncovered} held ${plural(uncovered, 'token is', 'tokens are')} not a Coingecko coin and ${plural(uncovered, 'is', 'are')} not followed. Stablecoins are left out.`
+          ? `${uncovered} held ${plural(uncovered, 'token is', 'tokens are')} not a CoinGecko coin and ${plural(uncovered, 'is', 'are')} not followed. Stablecoins are left out.`
           : undefined,
       notLookedText:
         notLooked > 0
