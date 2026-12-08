@@ -113,8 +113,10 @@ export async function fakeApis(fixtures: string) {
       const payload = await payloadFor(url, body);
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(payload));
     } catch (error) {
-      if (!(error instanceof NotFound)) throw error;
-      response.writeHead(404, { 'content-type': 'application/json' }).end('{}');
+      const missing = error instanceof NotFound;
+      response
+        .writeHead(missing ? 404 : 500, { 'content-type': 'application/json' })
+        .end(missing ? '{}' : JSON.stringify({ error: String(error) }));
     }
   }
 

@@ -28,9 +28,10 @@ describe('movers in live mode, against fakes of the outside APIs', () => {
     vi.stubEnv('ANGLER_API_KEY', KEYS.angler);
     vi.stubEnv('ANGLER_API_BASE_URL', apis.origin);
     vi.stubEnv('SOLANA_RPC_URL', RPC_URL);
-    const realFetch = globalThis.fetch;
+    // The suite-wide guard in `vitest.setup.ts` still rejects any other host.
+    const guarded = globalThis.fetch;
     vi.stubGlobal('fetch', (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
-      realFetch(String(input) === RPC_URL ? `${apis.origin}/rpc` : input, init),
+      guarded(String(input) === RPC_URL ? `${apis.origin}/rpc` : input, init),
     );
     vi.stubEnv('LLM_BASE_URL', `${apis.origin}/llm`);
     vi.stubEnv('LLM_API_KEY', KEYS.llm);

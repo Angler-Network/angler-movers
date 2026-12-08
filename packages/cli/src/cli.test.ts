@@ -57,6 +57,10 @@ describe('movers in demo mode', () => {
     dataDir = await mkdtemp(join(tmpdir(), 'movers-cli-'));
     vi.stubEnv('MOVERS_DATA_DIR', dataDir);
     vi.stubEnv('DEMO_MODE', 'true');
+    // A developer's own channel settings must never receive a test post.
+    for (const name of ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID', 'DISCORD_WEBHOOK_URL']) {
+      vi.stubEnv(name, '');
+    }
   });
   afterEach(async () => {
     vi.unstubAllEnvs();
