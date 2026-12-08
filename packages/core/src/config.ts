@@ -8,11 +8,13 @@ import {
   reconnectRangeHolds,
   seenOutlivesPoll,
 } from './arrival/env.ts';
+import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
+import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -59,26 +61,6 @@ const envSchema = z
     EVIDENCE_OHLCV_TIMEFRAME: ohlcvTimeframeSchema.default('hour'),
     EVIDENCE_OHLCV_AGGREGATE: z.coerce.number().int().min(1).max(60).default(1),
 
-    SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
-    SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
-    SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
-    SOLANA_EXPLORER_ACCOUNT_PATH: z.string().min(1).default('/account/'),
-    SOLANA_EXPLORER_TX_PATH: z.string().min(1).default('/tx/'),
-    SOLANA_TOKEN_PROGRAM_IDS: z
-      .string()
-      .default(
-        'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
-      )
-      .transform((v) =>
-        v
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
-      )
-      .pipe(z.array(base58Address).min(1)),
-    WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
-    WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
-
     LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
     LLM_BASE_URL: z.url().optional(),
     LLM_API_KEY: optionalSecret,
@@ -116,6 +98,8 @@ const envSchema = z
     ...recorderEnvShape,
     ...prenewsEnvShape,
     ...silentEnvShape,
+    ...gradeEnvShape,
+    ...solanaEnvShape,
   })
   .refine(seenOutlivesPoll, {
     path: ['WHOKNEW_SEEN_TTL_HOURS'],
@@ -128,6 +112,10 @@ const envSchema = z
   .refine(spanHoldsBaseline, {
     path: ['PRENEWS_BUFFER_SPAN_SEC'],
     message: 'must hold the window and the baseline before it',
+  })
+  .refine(flatBelowLarge, {
+    path: ['GRADE_LARGE_PCT'],
+    message: 'must be above GRADE_FLAT_PCT',
   });
 export type Config = ReturnType<typeof buildConfig>;
 
@@ -171,19 +159,6 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       ohlcvAggregate: env.EVIDENCE_OHLCV_AGGREGATE,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
-    solana: {
-      rpcUrl: env.SOLANA_RPC_URL,
-      explorerUrl: env.SOLANA_EXPLORER_URL,
-      explorerTokenPath: env.SOLANA_EXPLORER_TOKEN_PATH,
-      explorerAccountPath: env.SOLANA_EXPLORER_ACCOUNT_PATH,
-      explorerTxPath: env.SOLANA_EXPLORER_TX_PATH,
-      tokenProgramIds: env.SOLANA_TOKEN_PROGRAM_IDS,
-    },
-    wallet: {
-      maxMints: env.WALLET_MAX_MINTS,
-      previewMaxMints: env.WALLET_PREVIEW_MAX_MINTS,
-      followedFile: 'followed-wallets.json',
-    },
     llm: {
       provider: env.LLM_PROVIDER,
       baseUrl: env.LLM_BASE_URL,
@@ -211,6 +186,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
+    grade: buildGradeConfig(env),
+    ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),
   } as const;
 }

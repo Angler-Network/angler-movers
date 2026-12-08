@@ -1,1 +1,1 @@
-export { createNoteStore, type NoteStore, newestFirst } from './notes.ts';
+export { createNoteStore, type NoteStore, newestFirst, noteIdSchema } from './notes.ts';

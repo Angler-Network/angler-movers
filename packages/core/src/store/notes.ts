@@ -9,7 +9,7 @@ const NOTES_SUBDIR = 'notes';
 const EXTENSION = '.json';
 
 /** An id becomes a file name, so it may hold only characters that cannot leave the folder. */
-const noteIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+export const noteIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
 export interface NoteStore {
   save(note: Note): Promise<void>;

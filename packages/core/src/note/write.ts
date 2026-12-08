@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Config } from '../config.ts';
+import { expectReaction } from '../grade/expect.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { silentSection } from '../silent/index.ts';
 import { loadDemoFixture } from './demo.ts';
@@ -70,12 +71,14 @@ export async function writeNote(
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
   const silent = silentSection(source.evidence);
+  const expectation = expectReaction(source.evidence, source.move.window, config.grade);
   const note: Note = {
     id: randomUUID(),
     move: source.move,
     draft,
     ...(silent && { sections: [silent] }),
     evidence: [...source.evidence],
+    ...(expectation && { expectation }),
     createdAt: new Date().toISOString(),
     demo: config.demoMode,
   };

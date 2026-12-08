@@ -4,6 +4,7 @@ export * from './detect/index.ts';
 export * from './evidence/index.ts';
 export * from './explain/index.ts';
 export { FixtureError, fixturesRoot } from './fixtures.ts';
+export * from './grade/index.ts';
 export { fetchJson, HttpError, SchemaError } from './http.ts';
 export { type Manifest, readManifest } from './manifest.ts';
 export * from './model.ts';

@@ -1,12 +1,14 @@
 import {
   type Config,
   DemoFixtureError,
+  type Grader,
   loadConfig,
   type Move,
   type Note,
   type Pipeline,
 } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
+import { gradingPass } from './grade.ts';
 import { watch } from './watch.ts';
 
 const config: Config = loadConfig({ WATCH_INTERVAL_SEC: '1' });
@@ -105,5 +107,17 @@ describe('watch', () => {
     });
     await watch(config, pipeline, logs().log, { once: true, signal: new AbortController().signal });
     expect(committed).toEqual(['SKIP']);
+  });
+
+  it('a failed grading is reported and never throws', async () => {
+    const grader: Grader = {
+      run: async () => {
+        throw new Error('boom');
+      },
+      list: async () => [],
+    };
+    const { warn, log } = logs();
+    await gradingPass(grader, log, new AbortController().signal);
+    expect(warn).toEqual(['grade: pass failed: Error']);
   });
 });

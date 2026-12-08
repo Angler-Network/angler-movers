@@ -32,6 +32,11 @@ Added by lead decision on 8 December, on top of everything above. Nothing built 
 - Repeat early buyers: wallets that were among the largest buyers before more than one news item, kept in the store. Every view of the list states the windows its data covers.
 - Demo mode: one recorded news event with its trades, recorded by the fixture recorder.
 
+## Phase 3c: self-grading (8 to 12 December)
+
+- Expected reaction per note (direction and size band, from the evidence only), graded one hour later against the pool's minute candles; `movers grade`, a grading step in `movers watch`.
+- Public track record page: running hit rate, graded notes, period covered, the method in one paragraph. Demo mode grades the recorded notes from recorded candles.
+
 ## Phase 4: ship (13 to 15 December)
 
 - A live instance posting notes to a public Telegram channel.

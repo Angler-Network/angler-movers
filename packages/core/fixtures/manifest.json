@@ -6,23 +6,27 @@
     {
       "symbol": "QI",
       "mint": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
-      "coingeckoId": "quantum-inu-2"
+      "coingeckoId": "quantum-inu-2",
+      "gradesRecordedAt": "2026-12-08T12:27:23.696Z"
     },
     {
       "symbol": "ANSEM",
       "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
-      "coingeckoId": "the-black-bull"
+      "coingeckoId": "the-black-bull",
+      "gradesRecordedAt": "2026-12-08T12:27:23.696Z"
     },
     {
       "symbol": "PQC",
       "mint": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
-      "coingeckoId": "pqc-market"
+      "coingeckoId": "pqc-market",
+      "gradesRecordedAt": "2026-12-08T12:27:23.696Z"
     },
     {
       "symbol": "PUMP",
       "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
       "coingeckoId": "pump-fun",
-      "silent": true
+      "silent": true,
+      "gradesRecordedAt": "2026-12-08T13:19:14.332Z"
     }
   ]
 }

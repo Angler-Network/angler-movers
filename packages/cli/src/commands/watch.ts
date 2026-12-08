@@ -65,12 +65,17 @@ async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<numbe
 /**
  * Runs the detector every interval until `signal` aborts. A failed pass or move is reported and the
  * loop goes on. `once` runs a single pass and throws if any move failed, so a script sees it.
+ * `grade` runs after each pass; it must handle its own errors.
  */
 export async function watch(
   config: Config,
   pipeline: Pipeline,
   log: Log,
-  { once, signal }: { once: boolean; signal: AbortSignal },
+  {
+    once,
+    signal,
+    grade,
+  }: { once: boolean; signal: AbortSignal; grade?: (signal: AbortSignal) => Promise<void> },
 ): Promise<void> {
   const delayMs = config.detector.intervalSec * 1000;
   do {
@@ -81,6 +86,7 @@ export async function watch(
       if (once) throw error;
       log.warn(`watch: pass failed: ${error instanceof Error ? error.name : 'Error'}`);
     }
+    await grade?.(signal);
     if (once) {
       if (failed > 0) throw new WatchFailedError(`${failed} move(s) could not be explained.`);
       return;

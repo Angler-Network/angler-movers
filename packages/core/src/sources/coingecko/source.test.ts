@@ -51,10 +51,14 @@ describe('recorded fixtures', () => {
   it('the fixture source answers every route with a source to cite', async () => {
     const source = coingeckoSource(demo);
     const [mint] = await listFixtureIds(root, 'tokens');
-    const [poolAndTimeframe] = await listFixtureIds(root, 'ohlcv');
+    const { ohlcvTimeframe, ohlcvAggregate } = demo.evidence;
+    const wanted = `.${ohlcvTimeframe}.${ohlcvAggregate}`;
+    const poolAndTimeframe = (await listFixtureIds(root, 'ohlcv')).find((id) =>
+      id.endsWith(wanted),
+    );
     const [duration] = await listFixtureIds(root, 'trending_pools');
-    const [pool, timeframeName] = (poolAndTimeframe ?? '').split('.');
-    if (!mint || !pool || !timeframeName || !duration) {
+    const [pool, timeframeName, aggregate] = (poolAndTimeframe ?? '').split('.');
+    if (!mint || !pool || !timeframeName || !aggregate || !duration) {
       throw new Error('fixtures are empty');
     }
     const timeframe = ohlcvTimeframeSchema.parse(timeframeName);
@@ -67,7 +71,7 @@ describe('recorded fixtures', () => {
       source.token(mint),
       source.tokenInfo(mint),
       source.tokenPools(mint),
-      source.ohlcv(pool, { timeframe, aggregate: 1, limit: 24 }),
+      source.ohlcv(pool, { timeframe, aggregate: Number(aggregate), limit: 24 }),
       source.trades(pool),
       source.search(symbol),
     ]);
