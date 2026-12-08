@@ -1,6 +1,7 @@
 import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
+import { mapLimit } from '../detect/concurrency.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 
@@ -10,26 +11,40 @@ export class UnknownTokenError extends Error {
 
 type Change = Pick<Move, 'window' | 'changePct'>;
 
-const UNRANKED = Number.POSITIVE_INFINITY;
+export class AmbiguousTokenError extends Error {
+  override name = 'AmbiguousTokenError';
+}
 
-/** The best-ranked coin with this symbol that has a Solana address. */
+/**
+ * The ranked coin with this symbol that has a Solana address. An unranked coin is skipped: it is
+ * mostly a copycat. When several coins qualify the symbol does not name one token, so it refuses.
+ */
 async function tokenFromSymbol(
   source: CoingeckoSource,
   symbol: string,
   network: string,
+  concurrency: number,
 ): Promise<TokenRef | undefined> {
   const wanted = symbol.toLowerCase();
   const { coins } = (await source.search(symbol)).data;
-  const matches = coins
-    .filter((coin) => coin.symbol.toLowerCase() === wanted)
-    .sort((a, b) => (a.market_cap_rank ?? UNRANKED) - (b.market_cap_rank ?? UNRANKED));
-  for (const coin of matches) {
-    const mint = await lookupMint(source, coin.id, network);
-    if (mint) {
-      return { symbol: coin.symbol.toUpperCase(), name: coin.name, mint, coingeckoId: coin.id };
-    }
+  const ranked = coins.filter(
+    (coin) => coin.symbol.toLowerCase() === wanted && coin.market_cap_rank !== null,
+  );
+  const mints = await mapLimit(ranked, concurrency, (coin) => lookupMint(source, coin.id, network));
+  const found = ranked.flatMap((coin, i) => {
+    const mint = mints[i];
+    return mint ? [{ coin, mint }] : [];
+  });
+  if (found.length > 1) {
+    const list = found.map(({ coin, mint }) => `${coin.name} (${mint})`).join(', ');
+    throw new AmbiguousTokenError(
+      `${symbol} matches several Solana tokens: ${list}. Pass the mint.`,
+    );
   }
-  return undefined;
+  const [only] = found;
+  if (!only) return undefined;
+  const { coin, mint } = only;
+  return { symbol: coin.symbol.toUpperCase(), name: coin.name, mint, coingeckoId: coin.id };
 }
 
 async function tokenFromMint(source: CoingeckoSource, mint: string): Promise<TokenRef> {
@@ -78,10 +93,10 @@ export async function resolveMove(
   const { data: markets } = await source.categoryMarkets();
   const token = base58Address.safeParse(query).success
     ? await tokenFromMint(source, query)
-    : await tokenFromSymbol(source, query, network);
+    : await tokenFromSymbol(source, query, network, config.detector.lookupConcurrency);
   if (!token) {
     throw new UnknownTokenError(
-      `Coingecko has no Solana token with symbol ${query}. Pass its mint address.`,
+      `Coingecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
     );
   }
   const changes = await changesOf(source, token, markets, network);

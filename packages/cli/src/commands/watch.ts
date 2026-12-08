@@ -1,9 +1,19 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { Config, Note, Pipeline } from '@angler-movers/core';
+import {
+  type Config,
+  DemoFixtureError,
+  type Move,
+  type Note,
+  type Pipeline,
+} from '@angler-movers/core';
 import { enabledChannels } from '../adapters/index.ts';
 import { noteLine } from './notes.ts';
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
+
+export class WatchFailedError extends Error {
+  override name = 'WatchFailedError';
+}
 
 /** The one place a finished note leaves the process: every enabled channel gets it. */
 async function deliver(config: Config, note: Note, log: Log): Promise<void> {
@@ -13,25 +23,49 @@ async function deliver(config: Config, note: Note, log: Log): Promise<void> {
   }
 }
 
-async function tick(config: Config, pipeline: Pipeline, log: Log): Promise<void> {
-  const moves = await pipeline.detect(log.warn);
-  for (const move of moves) {
-    try {
-      const note = await pipeline.explainMove(move);
-      if (!note) {
-        log.warn(`watch: no grounded note for ${move.token.symbol}`);
-        continue;
-      }
-      log.out(noteLine(note));
-      await deliver(config, note, log);
-    } catch (error) {
-      const name = error instanceof Error ? error.name : 'Error';
-      log.warn(`watch: skipped ${move.token.symbol}: ${name}`);
+/** True when the move is done: it has a stored note, or demo mode has nothing recorded for it. */
+async function explainOne(
+  config: Config,
+  pipeline: Pipeline,
+  move: Move,
+  log: Log,
+): Promise<boolean> {
+  try {
+    const note = await pipeline.explainMove(move);
+    if (!note) {
+      log.warn(`watch: no grounded note for ${move.token.symbol}`);
+      return false;
     }
+    log.out(noteLine(note));
+    await deliver(config, note, log);
+    return true;
+  } catch (error) {
+    if (error instanceof DemoFixtureError) {
+      log.warn(`watch: skipped ${move.token.symbol}: nothing recorded in demo mode`);
+      return true;
+    }
+    log.warn(
+      `watch: failed ${move.token.symbol}: ${error instanceof Error ? error.name : 'Error'}`,
+    );
+    return false;
   }
 }
 
-/** Runs the detector every interval until `signal` aborts. `once` runs a single pass and returns. */
+/** A move is committed only when it is done, so a failed one comes back on the next pass. */
+async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<number> {
+  const detection = await pipeline.detect(log.warn);
+  let failed = 0;
+  for (const move of detection.moves) {
+    if (await explainOne(config, pipeline, move, log)) await detection.commit(move);
+    else failed++;
+  }
+  return failed;
+}
+
+/**
+ * Runs the detector every interval until `signal` aborts. A failed pass or move is reported and the
+ * loop goes on. `once` runs a single pass and throws if any move failed, so a script sees it.
+ */
 export async function watch(
   config: Config,
   pipeline: Pipeline,
@@ -40,13 +74,17 @@ export async function watch(
 ): Promise<void> {
   const delayMs = config.detector.intervalSec * 1000;
   do {
+    let failed = 0;
     try {
-      await tick(config, pipeline, log);
+      failed = await pass(config, pipeline, log);
     } catch (error) {
       if (once) throw error;
       log.warn(`watch: pass failed: ${error instanceof Error ? error.name : 'Error'}`);
     }
-    if (once) return;
+    if (once) {
+      if (failed > 0) throw new WatchFailedError(`${failed} move(s) could not be explained.`);
+      return;
+    }
     await sleep(delayMs, undefined, { signal }).catch(() => undefined);
   } while (!signal.aborted);
 }
