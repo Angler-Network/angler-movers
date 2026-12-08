@@ -20,7 +20,9 @@ export function attributed(markdown: string, config: Pick<Config, 'attribution'>
 
 export function movesMarkdown(moves: readonly Move[]): string {
   if (moves.length === 0) return 'No new moves.';
-  return moves.map((move) => `- ${moveLabel(move)} (${move.trigger})`).join('\n');
+  return moves
+    .map((move) => `- ${moveLabel(move)} (${move.trigger}), mint ${move.token.mint}`)
+    .join('\n');
 }
 
 export function evidenceMarkdown(move: Move, evidence: readonly Evidence[]): string {

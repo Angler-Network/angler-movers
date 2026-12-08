@@ -80,6 +80,15 @@ describe('movers in demo mode', () => {
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
   });
 
+  it('says that a repeated explain returned the stored note, with its time', async () => {
+    const first = await movers('explain', recorded.mint);
+    expect(first.out).toMatch(/Stored as note [0-9a-f-]{36}/);
+    const second = await movers('explain', recorded.mint);
+    expect(second.out).toMatch(
+      /Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, .* not written again/,
+    );
+  });
+
   it('replays the recorded news as events and says why a tag was skipped', async () => {
     const watched = await movers('whoknew', 'watch');
     expect(watched.code).toBe(0);

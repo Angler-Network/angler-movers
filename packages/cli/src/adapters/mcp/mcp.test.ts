@@ -19,7 +19,7 @@ import {
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { guard } from './result.ts';
 import { createMcpServer } from './server.ts';
 
@@ -126,8 +126,54 @@ describe('MCP server over an in-memory transport', () => {
       );
     expect(reported(first).length).toBeGreaterThan(0);
     expect(textOf(first)).toContain('Demo mode: explain_token answers for');
+    // A user can pass a listed token to explain_token only with its mint.
+    const [listed] = (first.structuredContent as { moves: Move[] }).moves;
+    expect(textOf(first)).toContain(listed?.token.mint);
     expect(reported(second)).toEqual(reported(first));
     expect(existsSync(join(config.dataDir, config.detector.seenFile))).toBe(false);
+  });
+
+  it('says that a repeated explain returned the stored note, with its time', async () => {
+    const { client, mint } = await connect();
+    const first = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
+    const second = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
+    expect(textOf(first)).not.toContain('Stored note');
+    expect(textOf(second)).toMatch(/^Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, /);
+  });
+
+  it('analyses a news id that has no stored note, as the CLI does, instead of answering not found', async () => {
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        id: 1243000,
+        url: 'https://example.com/1243000',
+        title: 'A press release',
+        coins: [],
+        importance_score: 5,
+        published_at: '2026-12-08T11:29:31Z',
+        ingested_at: '2026-12-08T11:30:10Z',
+      }),
+    );
+    const liveConfig = loadConfig({
+      DEMO_MODE: 'false',
+      MOVERS_DATA_DIR: dataDir,
+      COINGECKO_API_KEY: 'cg-test',
+      ANGLER_API_KEY: 'angler-test',
+      LLM_API_KEY: 'x',
+      LLM_MODEL: 'x',
+    });
+    const server = createMcpServer(
+      liveConfig,
+      createPipeline(liveConfig),
+      createWhoKnew(liveConfig),
+      () => undefined,
+    );
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test', version: '0.0.0' });
+    await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+    const result = await client.callTool({ name: 'who_knew', arguments: { query: '1243000' } });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain('names no Solana token');
+    vi.unstubAllGlobals();
   });
 
   it('answers a failure with one line and an error flag, not a protocol error', async () => {

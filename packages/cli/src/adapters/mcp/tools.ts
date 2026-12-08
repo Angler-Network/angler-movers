@@ -17,6 +17,7 @@ import {
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { storedNoteLine } from '../../stored-note.ts';
 import {
   attributed,
   evidenceMarkdown,
@@ -86,8 +87,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       },
     },
     guard(secrets, async ({ token: query }: { token: string }) => {
+      const startedAt = Date.now();
       const note = await pipeline.explain(query);
-      return ok({ note }, markdownNote(note));
+      const stored = storedNoteLine(note, startedAt);
+      return ok({ note }, stored ? `${stored}\n\n${markdownNote(note)}` : markdownNote(note));
     }),
   );
 
@@ -142,15 +145,20 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Who knew? Trades before a news item',
       description:
-        'The stored notes about what was bought and sold in the top pools of a Solana token before a news item about it was published: buy and sell volume, wallets and the largest buyers (each linked to an explorer), the price after, and the time window the trade data covers. It shows what the data holds, not why anyone traded. Give a news id (digits) or a token symbol or mint.',
+        'The notes about what was bought and sold in the top pools of a Solana token before a news item about it was published: buy and sell volume, wallets and the largest buyers (each linked to an explorer), the price after, and the time window the trade data covers. It shows what the data holds, not why anyone traded. Give a news id (digits) or a token symbol or mint. A news id with no stored note is read from Angler, analysed now and stored, as `movers whoknew <news-id>` does.',
       inputSchema: {
         query: z.string().min(1).describe('A news id (digits), or a token symbol or Solana mint'),
       },
       outputSchema: { notes: z.array(whoKnewNoteSchema) },
-      annotations: READ_ONLY,
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     guard(secrets, async ({ query }: { query: string }) => {
-      const notes = await whoKnew.find(query, { fetch: false });
+      const notes = await whoKnew.find(query);
       return ok({ notes }, notes.map(markdownNote).join('\n\n---\n\n'));
     }),
   );

@@ -44,6 +44,9 @@ export default async function NotePage({ params }: Props) {
             <span className="text-lead font-semibold">{move.token.symbol}</span>
             <span className="text-small text-app-muted">{move.token.name}</span>
           </div>
+          <div className="break-all font-mono text-caption text-app-muted">
+            Mint {move.token.mint}
+          </div>
           <div className="flex items-center gap-2 text-caption text-app-muted">
             <ChangeBadge move={move} />
             <time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>

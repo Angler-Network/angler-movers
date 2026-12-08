@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '../arrival/index.ts';
 import { type Config, ConfigError } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
+import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
 import { groundedOnly } from '../note/index.ts';
 import { fetchNewsItem } from '../sources/angler/index.ts';
@@ -35,6 +36,7 @@ export interface WhoKnew {
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
 }
 
+const NOT_FOUND = 404;
 const NO_LOG: NewsLog = { info: () => undefined, warn: () => undefined };
 
 function matches(query: string, note: WhoKnewNote): boolean {
@@ -96,8 +98,28 @@ export function createWhoKnew(
   async function fromAngler(newsId: number): Promise<WhoKnewNote[]> {
     const { apiKey, baseUrl } = config.angler;
     if (!apiKey) throw new ConfigError('ANGLER_API_KEY is empty: a news id is read from Angler');
-    const news = await fetchNewsItem({ baseUrl, apiKey, timeoutMs: config.httpTimeoutMs }, newsId);
-    const notes = await analyseAll(news ? await eventsOfNews(config, news, NO_LOG, source) : []);
+    const news = await fetchNewsItem(
+      { baseUrl, apiKey, timeoutMs: config.httpTimeoutMs },
+      newsId,
+    ).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === NOT_FOUND) {
+        throw new WhoKnewNotFoundError(`Angler has no news item ${newsId}.`);
+      }
+      throw error;
+    });
+    const events = news ? await eventsOfNews(config, news, NO_LOG, source) : [];
+    if (events.length === 0) {
+      throw new WhoKnewNotFoundError(
+        `News item ${newsId} names no Solana token that CoinGecko lists, so there is nothing to analyse.`,
+      );
+    }
+    const notes = await analyseAll(events);
+    if (notes.length === 0) {
+      const symbols = events.map((event) => event.symbol).join(', ');
+      throw new WhoKnewNotFoundError(
+        `News item ${newsId} names ${symbols}, but no pool of it has trades to read, so no note was written.`,
+      );
+    }
     for (const note of notes) await store.save(note);
     return notes;
   }
