@@ -1,0 +1,48 @@
+name: live-smoke
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      LIVE_BASE_URL: ${{ vars.LIVE_BASE_URL }}
+    steps:
+      - if: env.LIVE_BASE_URL == ''
+        run: echo "::notice::LIVE_BASE_URL is not set; the live instance is not deployed yet. Skipping."
+      - if: env.LIVE_BASE_URL != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: env.LIVE_BASE_URL != ''
+        env:
+          SMOKE_REASON_FILE: ${{ runner.temp }}/smoke-reason
+        run: .github/scripts/live-smoke.sh
+      - if: failure() && env.LIVE_BASE_URL != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SMOKE_REASON_FILE: ${{ runner.temp }}/smoke-reason
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh label create live-smoke --color B60205 --description "Live smoke check failed" 2>/dev/null || true
+          open="$(gh issue list --label live-smoke --state open --json number --jq '.[0].number')"
+          reason="$(cat "$SMOKE_REASON_FILE" 2>/dev/null || echo "see the run log")"
+          body="The live smoke check on ${LIVE_BASE_URL} failed: ${reason}. Run: ${RUN_URL}"
+          if [[ -n "$open" ]]; then
+            gh issue comment "$open" --body "$body"
+          else
+            gh issue create --title "Live smoke check failed" --label live-smoke --body "$body"
+          fi
