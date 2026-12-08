@@ -57,6 +57,8 @@ export async function recordMove(
   now: Date,
   model: NoteModel | undefined,
   warn: (message: string) => void,
+  /** Collect the silent-move items. Only the silent run sets it: a full run records news of any age, which the silent window would contradict. */
+  silent = false,
 ): Promise<TokenOutcome> {
   const staging = config.fixturesDir;
   if (!staging) throw new Error('The recorder writes to a staging directory: fixturesDir is unset');
@@ -93,7 +95,7 @@ export async function recordMove(
         news: createNewsSource(config),
       },
       config.evidence,
-      { now: () => now, warn, silent: silentSettings(config) },
+      { now: () => now, warn, ...(silent && { silent: silentSettings(config) }) },
     );
     if (model) {
       const fixture = await recordNoteFixture(config, move, evidence, model);

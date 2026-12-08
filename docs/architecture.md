@@ -79,6 +79,8 @@ The track asks if the answers are grounded in data. The design makes a numeral w
 4. A note may also carry `sections`: sentences the agent builds from the evidence itself (the "Silent move" section). They follow the same rules, and the renderer refuses a note whose section fails the check.
 5. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
 
+Limits of the silent section: the Angler feed is queried by the token's symbol, so a different coin with the same symbol and news in the window makes the feed hold an item and a truly silent move is not called silent. This false negative is safe: the agent never claims silence it did not see. The feed is also read once for the longer of the move window and the silent window, and the move's news items are cut back to the move window.
+
 So every numeral in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
 
 Limit: the check cannot catch a figure spelled in words ("twenty percent", "doubled") or a wrong direction word ("fell" next to a positive change), because that needs a word list or a reading of meaning, and the repository rules forbid hardcoded lists. The prompt forbids spelled-out figures, and the rendered figure keeps its sign and its link, so a reader sees a contradiction. The guarantee is "no numeral without a source", not "every claim is true".

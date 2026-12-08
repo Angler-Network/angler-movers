@@ -29,20 +29,21 @@ export interface LargeFlow {
 
 /**
  * The large trades inside the window of the move, the start included and the end left out. Anomalous
- * trades are dropped. A window with fewer than `minCount` trades is no cause: it gives undefined.
+ * trades are dropped. `coversWindow` is true only when the range is proven. A window with fewer than `minCount` trades is no cause: it gives undefined.
  */
 export function largeFlow(
   series: Series,
   windowStart: number,
   windowEnd: number,
   minCount: number,
+  /** False when the series only holds the trades it was given, with no proof of what lies outside them. */
+  rangeProven: boolean,
 ): LargeFlow | undefined {
   const trades = series.trades.filter(
     (trade) => !trade.anomalous && trade.at >= windowStart && trade.at < windowEnd,
   );
-  const [first] = trades;
-  const last = trades.at(-1);
-  if (!first || !last || trades.length < minCount) return undefined;
+  if (trades.length === 0 || trades.length < minCount) return undefined;
+  const times = trades.map((trade) => trade.at);
   const buys = trades.filter((trade) => trade.kind === 'buy');
   const sells = trades.filter((trade) => trade.kind === 'sell');
   const usd = (list: typeof trades) => list.reduce((sum, trade) => sum + trade.usd, 0);
@@ -52,8 +53,8 @@ export function largeFlow(
     sellCount: sells.length,
     buyUsd: usd(buys),
     sellUsd: usd(sells),
-    firstTradeAt: first.at,
-    lastTradeAt: last.at,
-    coversWindow: series.from <= windowStart && series.to >= windowEnd,
+    firstTradeAt: Math.min(...times),
+    lastTradeAt: Math.max(...times),
+    coversWindow: rangeProven && series.from <= windowStart && series.to >= windowEnd,
   };
 }

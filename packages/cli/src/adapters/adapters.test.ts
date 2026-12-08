@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DISCORD_CONTENT_LIMIT } from './discord.ts';
 import { enabledChannels } from './index.ts';
 import { TELEGRAM_MESSAGE_LIMIT } from './telegram.ts';
-import { buildNote, PAGE } from './testdata.ts';
+import { buildNote, CHANGE, PAGE } from './testdata.ts';
 
 const BOT_TOKEN = '123456:SECRET-bot-token';
 const WEBHOOK_TOKEN = 'SECRET-webhook-token';
@@ -60,9 +60,9 @@ function telegram() {
   return channel;
 }
 
-function discord() {
+function discord(extra: Record<string, string> = {}) {
   const channel = enabledChannels(
-    configFor({ DISCORD_WEBHOOK_URL: `${origin}/api/webhooks/42/${WEBHOOK_TOKEN}` }),
+    configFor({ DISCORD_WEBHOOK_URL: `${origin}/api/webhooks/42/${WEBHOOK_TOKEN}`, ...extra }),
   )[0];
   if (channel?.name !== 'discord') throw new Error('discord channel is not enabled');
   return channel;
@@ -202,5 +202,44 @@ describe('discord channel', () => {
     expect(result.ok).toBe(false);
     expect(result.ok ? '' : result.error).toContain('over the discord limit');
     expect(seen).toEqual([]);
+  });
+
+  describe('a note whose full render passes the limit', () => {
+    const LONG_PAGE = `${PAGE}?${'q'.repeat(150)}`;
+    const noteOf = (sentences: number) => {
+      const note = buildNote('Example Token rose {e1}', [
+        { ...CHANGE, source: { ...CHANGE.source, url: LONG_PAGE } },
+      ]);
+      const sentence = { text: 'Price {e1}, then {e1}, then {e1}.', evidence: ['e1'] };
+      return {
+        ...note,
+        sections: [{ title: 'Silent move', sentences: Array(sentences).fill(sentence) }],
+      };
+    };
+    const sent = () => String(seen[0]?.body.content);
+
+    it('posts the render with one source link per sentence and plain figures', async () => {
+      reply = { status: 204, body: {} };
+      expect(await discord().send(noteOf(4))).toEqual({ ok: true });
+      expect(sent().length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
+      expect(sent()).toContain('**Silent move**');
+      expect(sent()).toContain('Price +23.4%, then +23.4%, then +23.4%.');
+    });
+
+    it('posts the headline with a link to the full note when even that is too long', async () => {
+      reply = { status: 204, body: {} };
+      const channel = discord({ NOTE_BASE_URL: 'https://movers.example.com/' });
+      expect(await channel.send(noteOf(20))).toEqual({ ok: true });
+      expect(sent().length).toBeLessThanOrEqual(DISCORD_CONTENT_LIMIT);
+      expect(sent()).toContain('[Full note](<https://movers.example.com/notes/n1>)');
+      expect(sent()).not.toContain('Silent move');
+    });
+
+    it('posts the headline alone when no web address is set', async () => {
+      reply = { status: 204, body: {} };
+      expect(await discord().send(noteOf(20))).toEqual({ ok: true });
+      expect(sent()).not.toContain('Full note');
+      expect(sent()).toContain('Example Token rose');
+    });
   });
 });

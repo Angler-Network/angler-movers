@@ -6,6 +6,7 @@ import {
   ohlcvItems,
   type PoolsResponse,
   poolItems,
+  type TopHoldersResponse,
   tokenItems,
   topHolderItems,
   topPool,
@@ -28,14 +29,14 @@ async function fromTopHolders(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
-): Promise<EvidenceDraft[]> {
+): Promise<{ drafts: EvidenceDraft[]; response: TopHoldersResponse | undefined }> {
   const response = await attempt('coingecko', 'top_holders', ctx, () =>
     source.topHolders(move.token.mint).catch((error: unknown) => {
       if (isMissing(error)) return undefined;
       throw error;
     }),
   );
-  return response ? topHolderItems(response, ctx.at) : [];
+  return { response, drafts: response ? topHolderItems(response, ctx.at) : [] };
 }
 
 type PoolPart = { drafts: EvidenceDraft[]; pools: PoolsResponse | undefined };
@@ -72,17 +73,23 @@ async function fromTopPool(
   };
 }
 
-/** The drafts, and the pools response the silent-mover collector reuses: one read, not two. */
+export type CoingeckoPart = PoolPart & { holders: TopHoldersResponse | undefined };
+
+/** The drafts, and the pools and holders responses the silent-mover collector reuses: one read, not two. */
 export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
   limits: Config['evidence'],
   ctx: Context,
-): Promise<PoolPart> {
+): Promise<CoingeckoPart> {
   const [token, poolPart, holders] = await Promise.all([
     fromToken(move, source, ctx),
     fromTopPool(move, source, limits, ctx),
     fromTopHolders(move, source, ctx),
   ]);
-  return { pools: poolPart.pools, drafts: [...token, ...poolPart.drafts, ...holders] };
+  return {
+    pools: poolPart.pools,
+    holders: holders.response,
+    drafts: [...token, ...poolPart.drafts, ...holders.drafts],
+  };
 }

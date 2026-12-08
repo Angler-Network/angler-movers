@@ -1,4 +1,10 @@
-import { type PoolsResponse, sourceOf, type TradesResponse } from '../evidence/coingecko-items.ts';
+import {
+  holderShare,
+  type PoolsResponse,
+  sourceOf,
+  type TopHoldersResponse,
+  type TradesResponse,
+} from '../evidence/coingecko-items.ts';
 import { type EvidenceDraft, entry } from '../evidence/draft.ts';
 import type { Source } from '../model.ts';
 import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
@@ -65,5 +71,20 @@ export function largeTradeItems(
     ...item(LABELS.largeFirst, iso(flow.firstTradeAt), 'text'),
     ...item(LABELS.largeLast, iso(flow.lastTradeAt), 'text'),
     ...item(LABELS.largeCovers, yesNo(flow.coversWindow), 'text'),
+  ];
+}
+
+/** The top holders as a candidate: only when their share of the supply reaches `minSharePct`. */
+export function holderConcentrationItems(
+  response: TopHoldersResponse,
+  minSharePct: number,
+  at: string,
+): EvidenceDraft[] {
+  const held = holderShare(response);
+  if (!held || held.sharePct < minSharePct) return [];
+  const source = sourceOf(response, at);
+  return [
+    ...entry('holder_concentration', LABELS.holdersCount, held.count, 'count', source),
+    ...entry('holder_concentration', LABELS.holdersShare, held.sharePct, 'pct', source),
   ];
 }

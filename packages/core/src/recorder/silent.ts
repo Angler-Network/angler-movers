@@ -59,7 +59,7 @@ export async function recordSilentMove(
       warn(`skipped ${symbol}: the symbol does not name this token`);
       continue;
     }
-    const outcome = await recordMove(config, live, move, EMPTY_PAGE, now, model, warn);
+    const outcome = await recordMove(config, live, move, EMPTY_PAGE, now, model, warn, true);
     if (!outcome.recorded) {
       warn(`skipped ${symbol}: ${outcome.reason}`);
       continue;

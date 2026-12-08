@@ -5,26 +5,26 @@ import { LABELS } from './labels.ts';
 import { SECTION_TITLE, silentSection } from './section.ts';
 import { type Parts, silentEvidence } from './testing.ts';
 
-const MIN = { holderShareMinPct: 50 };
 /** What the section must never say: it claims an empty feed in a window, not an empty world. */
 const FORBIDDEN = /no news (exists?|at all|anywhere)|there is no news|nothing was published/i;
 
 function textOf(parts: Parts): string[] {
   const evidence = silentEvidence(parts);
-  const section = silentSection(evidence, MIN);
+  const section = silentSection(evidence);
   const byId = evidenceById(evidence);
   return (section?.sentences ?? []).map((sentence) => toPlainText(sentence.text, byId));
 }
 
 describe('silentSection causes', () => {
   it('has no section when the evidence holds no Angler check', () => {
-    expect(silentSection(silentEvidence({ news: false }), MIN)).toBeUndefined();
+    expect(silentSection(silentEvidence({ news: false }))).toBeUndefined();
   });
 
   it('states the window and the number of items, as "no news in the Angler feed"', () => {
     const [opening] = textOf({ pool: false, large: false, liquidity: false });
     expect(opening).toMatch(/^No news in the Angler feed in 2026-12-07T10:00:00.000Z to /);
-    expect(opening).toContain('holds 0 items');
+    expect(opening).toContain('0 items were checked');
+    expect(opening).toContain('request needs an Angler key');
   });
 
   it('lists a cause only when its evidence exists', () => {
@@ -38,9 +38,8 @@ describe('silentSection causes', () => {
     expect(full).toMatch(/largest holders.*\(10\) hold 70%/);
   });
 
-  it('lists holder concentration only at or above the configured share', () => {
-    expect(textOf({ holderShare: 49.99 }).join('\n')).not.toMatch(/largest holders/);
-    expect(textOf({ holderShare: 50 }).join('\n')).toMatch(/largest holders/);
+  it('has no section for a token with a news item, even when the Angler check is there', () => {
+    expect(silentSection(silentEvidence({ withNews: true }))).toBeUndefined();
   });
 
   it('states the current liquidity and that no history exists, and no change', () => {
@@ -75,7 +74,7 @@ describe('silentSection wording and grounding', () => {
 
   it.each(variants)('passes the grounding check: no figure without a source (%o)', (parts) => {
     const evidence = silentEvidence(parts);
-    const section = silentSection(evidence, MIN);
+    const section = silentSection(evidence);
     if (!section) throw new Error('no section');
     const result = checkGrounding(
       { headline: section.title, sentences: section.sentences },
@@ -86,7 +85,7 @@ describe('silentSection wording and grounding', () => {
 
   it('cites every figure of a sentence', () => {
     const evidence = silentEvidence({ holderShare: 80 });
-    for (const sentence of silentSection(evidence, MIN)?.sentences ?? []) {
+    for (const sentence of silentSection(evidence)?.sentences ?? []) {
       const shown = [...sentence.text.matchAll(/\{(e\d+)\}/g)].map((match) => match[1]);
       for (const id of shown) expect(sentence.evidence).toContain(id);
     }

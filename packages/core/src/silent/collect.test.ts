@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { PoolsResponse } from '../evidence/coingecko-items.ts';
+import type { PoolsResponse, TopHoldersResponse } from '../evidence/coingecko-items.ts';
 import { AT, demo, fixtureMoves, sources } from '../evidence/testing.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import type { Move } from '../model.ts';
-import type { NewsSource } from '../sources/angler/index.ts';
-import { NewsNotReadError } from '../sources/angler/live.ts';
+import type { NewsFeed } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
 import { collectSilent, type SilentInput } from './collect.ts';
@@ -21,13 +20,26 @@ const detectedAt = Date.parse(move.detectedAt);
 const settings = silentSettings(demo);
 const pools = await sources.coingecko.tokenPools(move.token.mint);
 
-const feed = (published: string[] | Error): NewsSource => ({
-  newsForCoin: async () => [],
-  publishedTimes: async () => {
-    if (published instanceof Error) throw published;
-    return published;
-  },
-});
+/** The one read of the feed: the times of its items, or no read at all. */
+const feed = (published: string[] | undefined): NewsFeed | undefined =>
+  published && { items: [], published };
+
+const holdersResponse = async (sharePct: number): Promise<TopHoldersResponse> => {
+  const real = await sources.coingecko.topHolders(move.token.mint).catch(() => undefined);
+  const template = real ?? {
+    data: { data: { id: 'x', attributes: { last_updated_at: AT, holders: [] } } },
+    endpoint: '/top_holders',
+    pageUrl: 'https://www.geckoterminal.com/solana/tokens/x',
+    fixture: 'top_holders/x.json',
+  };
+  const holders = [{ rank: 1, address: 'A'.repeat(32), percentage: sharePct }];
+  return {
+    ...template,
+    data: {
+      data: { ...template.data.data, attributes: { ...template.data.data.attributes, holders } },
+    },
+  };
+};
 
 function tradeRow(atMs: number, kind: 'buy' | 'sell', usd: number) {
   return {
@@ -74,7 +86,8 @@ function input(overrides: Partial<SilentInput>, warnings: string[] = []): Silent
   return {
     move,
     settings,
-    news: feed([]),
+    feed: feed([]),
+    holders: undefined,
     coingecko: { ...sources.coingecko, largeTrades: largeTrades(recentLarge) },
     pools: youngPools(),
     ctx: { at: AT, warn: (message) => warnings.push(message) },
@@ -95,25 +108,17 @@ describe('collectSilent: the decision', () => {
 
   it('is not silent when the feed holds an item inside the window', async () => {
     const inside = new Date(detectedAt - HOUR).toISOString();
-    expect(await collectSilent(input({ news: feed([inside]) }))).toEqual([]);
+    expect(await collectSilent(input({ feed: feed([inside]) }))).toEqual([]);
   });
 
   it('is silent when the only item is older than the window', async () => {
     const old = new Date(detectedAt - settings.newsWindowMs - 1).toISOString();
-    const items = await collectSilent(input({ news: feed([old]) }));
+    const items = await collectSilent(input({ feed: feed([old]) }));
     expect(items.some((item) => item.kind === 'news_check')).toBe(true);
   });
 
-  it('is not silent when the feed read failed, and names the provider, not the error text', async () => {
-    const warnings: string[] = [];
-    const failed = feed(new Error('https://api.example.com/?key=SECRET'));
-    expect(await collectSilent(input({ news: failed }, warnings))).toEqual([]);
-    expect(warnings.join()).toContain('angler news_check');
-    expect(warnings.join()).not.toContain('SECRET');
-  });
-
-  it('is not silent when the feed was not read for want of a key', async () => {
-    expect(await collectSilent(input({ news: feed(new NewsNotReadError('no key')) }))).toEqual([]);
+  it('is not silent when the feed gave no read: a failed or unread feed says nothing', async () => {
+    expect(await collectSilent(input({ feed: feed(undefined) }))).toEqual([]);
   });
 
   it('puts the request, without a key, in the source of the check', async () => {
@@ -178,8 +183,47 @@ describe('collectSilent: the onchain candidates', () => {
     expect(items.map((item) => item.kind)).toEqual(['news_check', 'news_check']);
   });
 
-  it('claims no complete window in demo mode: a recording has no fetch time', async () => {
-    const items = await collectSilent(input({}));
+  it('claims no complete window in demo mode, whatever span the recorded trades have', async () => {
+    const spanning = [
+      tradeRow(detectedAt - 25 * HOUR, 'buy', 5000),
+      ...recentLarge,
+      tradeRow(detectedAt, 'sell', 5000),
+    ];
+    const items = await collectSilent(
+      input({ coingecko: { ...sources.coingecko, largeTrades: largeTrades(spanning) } }),
+    );
+    expect(items.find((item) => /^Large trades in/.test(item.label))?.value).toBe(3);
     expect(items.find((item) => /covers the whole window/.test(item.label))?.value).toBe('no');
+  });
+
+  it('can claim a complete window live, when the data reaches back past the start of the window', async () => {
+    const MINUTE = 60_000;
+    const trades = [10, 20, 30].map((minutes) =>
+      tradeRow(detectedAt - minutes * MINUTE, 'buy', 5000),
+    );
+    const items = await collectSilent(
+      input({
+        move: { ...move, window: '1h' },
+        settings: { ...settings, demoMode: false },
+        ctx: { at: new Date(detectedAt + HOUR).toISOString(), warn: () => {} },
+        coingecko: { ...sources.coingecko, largeTrades: largeTrades(trades) },
+      }),
+    );
+    expect(items.find((item) => /covers the whole window/.test(item.label))?.value).toBe('yes');
+  });
+});
+
+describe('collectSilent: holder concentration', () => {
+  const shares = (items: Awaited<ReturnType<typeof collectSilent>>) =>
+    items.filter((item) => item.kind === 'holder_concentration');
+
+  it('lists the holders at or above the configured share', async () => {
+    const holders = await holdersResponse(settings.holderShareMinPct);
+    expect(shares(await collectSilent(input({ holders })))).toHaveLength(2);
+  });
+
+  it('lists nothing below the configured share', async () => {
+    const holders = await holdersResponse(settings.holderShareMinPct - 0.01);
+    expect(shares(await collectSilent(input({ holders })))).toEqual([]);
   });
 });

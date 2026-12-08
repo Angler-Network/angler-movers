@@ -1,0 +1,22 @@
+{
+  "data": {
+    "attributes": {
+      "address": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "name": "Pump",
+      "symbol": "PUMP",
+      "coingecko_coin_id": "pump-fun",
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "holders": {
+        "count": 469256,
+        "distribution_percentage": {
+          "top_10": 59.6867,
+          "11_20": 10.615,
+          "21_40": 8.3681,
+          "rest": 21.3302
+        },
+        "last_updated": "2026-12-08T12:12:04Z"
+      }
+    }
+  }
+}

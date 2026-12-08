@@ -12,7 +12,14 @@ export const LABELS = {
   largeFirst: 'First large trade in the window of the move',
   largeLast: 'Last large trade in the window of the move',
   largeCovers: 'Large-trades data covers the whole window of the move',
+  holdersCount: 'Number of top holders of the token',
+  holdersShare: 'Share of the supply held by the top holders together',
 } as const;
 
 /** The kinds the section reports itself: the model does not see them. */
-export const SECTION_KINDS: readonly string[] = ['news_check', 'new_pool', 'large_trades'];
+export const SECTION_KINDS: readonly string[] = [
+  'news_check',
+  'new_pool',
+  'large_trades',
+  'holder_concentration',
+];

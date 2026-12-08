@@ -10,6 +10,7 @@ import {
 } from './arrival/env.ts';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
+import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 
@@ -93,6 +94,9 @@ const envSchema = z
     TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
     DISCORD_WEBHOOK_URL: secretUrl.optional(),
 
+    // Where the web view of a note lives. A channel with a short limit links to it. Optional.
+    NOTE_BASE_URL: z.httpUrl().optional(),
+
     HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
     MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
@@ -109,22 +113,7 @@ const envSchema = z
       .pipe(z.array(base58Address)),
     MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
 
-    GECKOTERMINAL_API_URL: z.url().default('https://api.geckoterminal.com/api/v2'),
-    GECKOTERMINAL_API_VERSION: z
-      .string()
-      .regex(/^\d{8}$/)
-      .default('20230302'),
-    RECORDER_NEWS_LOOKBACK_HOURS: z.coerce.number().int().min(1).max(720).default(72),
-    RECORDER_NEWS_LOOKBACK_STEPS: z.coerce.number().int().min(1).max(10).default(3),
-    RECORDER_MAX_MOVES: z.coerce.number().int().min(1).max(100).default(12),
-    RECORDER_WALLET_TRADES_TRIED: z.coerce.number().int().min(1).max(50).default(5),
-    RECORDER_TOKEN_COUNT: z.coerce.number().int().min(1).max(10).default(3),
-    RECORDER_REQUEST_DELAY_MS: z.coerce.number().int().min(0).default(4_000),
-    RECORDER_RETRY_WAIT_MS: z.coerce.number().int().min(0).default(30_000),
-    RECORDER_MAX_RETRIES: z.coerce.number().int().min(0).max(3).default(1),
-    RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
-    RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
-
+    ...recorderEnvShape,
     ...prenewsEnvShape,
     ...silentEnvShape,
   })
@@ -204,6 +193,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       maxTokens: env.LLM_MAX_TOKENS,
     },
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
+    noteBaseUrl: env.NOTE_BASE_URL,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,
       chatId: env.TELEGRAM_CHAT_ID,
@@ -221,20 +211,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
-    recorder: {
-      geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,
-      geckoTerminalAccept: `application/json;version=${env.GECKOTERMINAL_API_VERSION}`,
-      newsLookbackHours: env.RECORDER_NEWS_LOOKBACK_HOURS,
-      newsLookbackSteps: env.RECORDER_NEWS_LOOKBACK_STEPS,
-      maxMoves: env.RECORDER_MAX_MOVES,
-      walletTradesTried: env.RECORDER_WALLET_TRADES_TRIED,
-      tokenCount: env.RECORDER_TOKEN_COUNT,
-      requestDelayMs: env.RECORDER_REQUEST_DELAY_MS,
-      retryWaitMs: env.RECORDER_RETRY_WAIT_MS,
-      maxRetries: env.RECORDER_MAX_RETRIES,
-      maxPools: env.RECORDER_MAX_POOLS,
-      maxTrades: env.RECORDER_MAX_TRADES,
-    },
+    recorder: buildRecorderConfig(env),
   } as const;
 }
 

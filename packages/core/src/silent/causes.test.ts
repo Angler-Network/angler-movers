@@ -75,7 +75,7 @@ describe('largeFlow', () => {
   ];
 
   it('counts the start of the window and leaves out its end', () => {
-    const flow = largeFlow(series(trades, START, DETECTED), START, DETECTED, 1);
+    const flow = largeFlow(series(trades, START, DETECTED), START, DETECTED, 1, true);
     expect(flow).toMatchObject({
       count: 3,
       buyCount: 2,
@@ -87,22 +87,37 @@ describe('largeFlow', () => {
     expect(flow?.lastTradeAt).toBe(START + 2000);
   });
 
+  it('finds the first and the last trade whatever the order of the series', () => {
+    const newestFirst = [...trades].reverse();
+    const flow = largeFlow(series(newestFirst, START, DETECTED), START, DETECTED, 1, true);
+    expect(flow?.firstTradeAt).toBe(START);
+    expect(flow?.lastTradeAt).toBe(START + 2000);
+  });
+
   it('is no cause below the minimum count', () => {
-    expect(largeFlow(series(trades, START, DETECTED), START, DETECTED, 4)).toBeUndefined();
+    expect(largeFlow(series(trades, START, DETECTED), START, DETECTED, 4, true)).toBeUndefined();
   });
 
   it('drops anomalous trades', () => {
     const list = [trade(START, 'buy', 2000, true), trade(START + 1, 'buy', 100)];
-    expect(largeFlow(series(list, START, DETECTED), START, DETECTED, 2)).toBeUndefined();
+    expect(largeFlow(series(list, START, DETECTED), START, DETECTED, 2, true)).toBeUndefined();
+  });
+
+  it('never claims the window is covered when the range is not proven', () => {
+    expect(
+      largeFlow(series(trades, START, DETECTED), START, DETECTED, 1, false)?.coversWindow,
+    ).toBe(false);
   });
 
   it('says whether the data reaches both ends of the window', () => {
-    expect(largeFlow(series(trades, START, DETECTED), START, DETECTED, 1)?.coversWindow).toBe(true);
-    expect(largeFlow(series(trades, START + 1, DETECTED), START, DETECTED, 1)?.coversWindow).toBe(
-      false,
+    expect(largeFlow(series(trades, START, DETECTED), START, DETECTED, 1, true)?.coversWindow).toBe(
+      true,
     );
-    expect(largeFlow(series(trades, START, DETECTED - 1), START, DETECTED, 1)?.coversWindow).toBe(
-      false,
-    );
+    expect(
+      largeFlow(series(trades, START + 1, DETECTED), START, DETECTED, 1, true)?.coversWindow,
+    ).toBe(false);
+    expect(
+      largeFlow(series(trades, START, DETECTED - 1), START, DETECTED, 1, true)?.coversWindow,
+    ).toBe(false);
   });
 });

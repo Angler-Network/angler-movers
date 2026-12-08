@@ -69,7 +69,7 @@ export async function writeNote(
       : { move, evidence, model: createNoteModel(config.llm) };
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
-  const silent = silentSection(source.evidence, config.silent);
+  const silent = silentSection(source.evidence);
   const note: Note = {
     id: randomUUID(),
     move: source.move,

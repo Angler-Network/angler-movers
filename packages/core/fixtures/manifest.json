@@ -19,9 +19,9 @@
       "coingeckoId": "pqc-market"
     },
     {
-      "symbol": "FUNNY",
-      "mint": "GVzhPxhxLNBvV7jQJBBa5RvzGexxm6PxcE2NGohLpump",
-      "coingeckoId": "funny-money-2",
+      "symbol": "PUMP",
+      "mint": "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
+      "coingeckoId": "pump-fun",
       "silent": true
     }
   ]

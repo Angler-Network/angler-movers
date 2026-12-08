@@ -1,10 +1,6 @@
-import type { Config } from '../config.ts';
-import {
-  HOLDERS_COUNT_LABEL,
-  HOLDERS_SHARE_LABEL,
-  LIQUIDITY_LABEL,
-} from '../evidence/coingecko-items.ts';
+import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteSection } from '../model.ts';
+import { hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
 
 type Sentence = NoteSection['sentences'][number];
@@ -26,21 +22,17 @@ function sentence(text: string, slots: Record<string, Evidence | undefined>): Se
 
 /**
  * The section the agent writes itself for a silent move, from the evidence only. It exists when the
- * evidence holds the Angler check; each cause appears only when the data shows it. The wording is
+ * evidence holds the Angler check and no news item; each cause appears only when the data shows it. The wording is
  * fixed here, so the claim stays "no news in the Angler feed in the window", never "no news exists".
  */
-export function silentSection(
-  evidence: readonly Evidence[],
-  { holderShareMinPct }: Pick<Config['silent'], 'holderShareMinPct'>,
-): NoteSection | undefined {
+export function silentSection(evidence: readonly Evidence[]): NoteSection | undefined {
+  if (!hasSilentSection(evidence)) return undefined;
   const find = (kind: Evidence['kind'], label: string) =>
     evidence.find((item) => item.kind === kind && item.label === label);
   const large = (label: string) => find('large_trades', label);
-  const share = find('holders', HOLDERS_SHARE_LABEL);
-  const holdersShown = typeof share?.value === 'number' && share.value >= holderShareMinPct;
 
   const opening = sentence(
-    'No news in the Angler feed in {window}: the feed holds {count} items for this token in that window. The onchain data below may relate to the move; it does not prove a cause.',
+    'No news in the Angler feed in {window}: {count} items were checked. The linked request needs an Angler key. The onchain data below may relate to the move; it does not prove a cause.',
     { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
   );
   if (opening.length === 0) return undefined;
@@ -66,12 +58,13 @@ export function silentSection(
       'The Coingecko trades route returns only recent trades, so older large trades are not counted. The data covers the whole window of the move: {covers}.',
       { covers: large(LABELS.largeCovers) },
     ),
-    ...(holdersShown
-      ? sentence(
-          'The largest holders Coingecko lists ({holders}) hold {share} of the supply together. The list can include pool and exchange accounts.',
-          { holders: find('holders', HOLDERS_COUNT_LABEL), share },
-        )
-      : []),
+    ...sentence(
+      'The largest holders Coingecko lists ({holders}) hold {share} of the supply together. The list can include pool and exchange accounts.',
+      {
+        holders: find('holder_concentration', LABELS.holdersCount),
+        share: find('holder_concentration', LABELS.holdersShare),
+      },
+    ),
     ...sentence(
       'The top pool holds {liquidity} in reserve now. Coingecko gives no liquidity history, so no change in liquidity is stated.',
       { liquidity: find('liquidity', LIQUIDITY_LABEL) },

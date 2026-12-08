@@ -1,8 +1,4 @@
-import {
-  HOLDERS_COUNT_LABEL,
-  HOLDERS_SHARE_LABEL,
-  LIQUIDITY_LABEL,
-} from '../evidence/coingecko-items.ts';
+import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
 import { LABELS } from './labels.ts';
 
@@ -40,16 +36,22 @@ const LARGE: Row[] = [
   ['large_trades', LABELS.largeCovers, 'no', 'text', 'coingecko', POOL_PAGE],
 ];
 const holders = (share: number): Row[] => [
-  ['holders', HOLDERS_COUNT_LABEL, 10, 'count', 'coingecko', TOKEN_PAGE],
-  ['holders', HOLDERS_SHARE_LABEL, share, 'pct', 'coingecko', TOKEN_PAGE],
+  ['holder_concentration', LABELS.holdersCount, 10, 'count', 'coingecko', TOKEN_PAGE],
+  ['holder_concentration', LABELS.holdersShare, share, 'pct', 'coingecko', TOKEN_PAGE],
 ];
 const LIQUIDITY: Row[] = [['liquidity', LIQUIDITY_LABEL, 250_000, 'usd', 'coingecko', POOL_PAGE]];
+
+const ARTICLE: Row[] = [
+  ['news', 'News headline', 'A headline', 'text', 'angler', 'https://news.example.com/a'],
+];
 
 export interface Parts {
   news?: boolean;
   pool?: boolean;
   large?: boolean;
   holderShare?: number;
+  /** A news item of the move: the evidence of a token that is not silent. */
+  withNews?: boolean;
   liquidity?: boolean;
 }
 
@@ -60,6 +62,7 @@ export function silentEvidence({
   large = true,
   holderShare,
   liquidity = true,
+  withNews = false,
 }: Parts = {}): Evidence[] {
   const rows = [
     ...(news ? NEWS : []),
@@ -67,6 +70,7 @@ export function silentEvidence({
     ...(large ? LARGE : []),
     ...(holderShare === undefined ? [] : holders(holderShare)),
     ...(liquidity ? LIQUIDITY : []),
+    ...(withNews ? ARTICLE : []),
   ];
   return rows.map(([kind, label, value, unit, provider, url], index) => ({
     id: `e${index + 1}`,

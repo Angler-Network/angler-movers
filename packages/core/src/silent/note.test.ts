@@ -48,7 +48,7 @@ describe('a note of a silent move', () => {
     expect(out).toMatch(
       /No news in the Angler feed in \[2026-12-07T10:00:00.000Z to 2026-12-08T10:00:00.000Z\]\(https:\/\/api.example.com\/v1\/news/,
     );
-    expect(out).toMatch(/holds \[0\]\(https:\/\/api.example.com/);
+    expect(out).toMatch(/\[0\]\(https:\/\/api.example.com[^)]*\) items were checked/);
     expect(out).toMatch(/\[\$250K\]\(https:\/\/www.geckoterminal.com\/solana\/pools\/pool1\)/);
     expect(out).not.toMatch(FORBIDDEN);
   });
@@ -76,5 +76,27 @@ describe('a note of a silent move', () => {
     const sent = messages.map((message) => message.content).join();
     expect(sent).not.toMatch(/news_check|new_pool|large_trades/);
     expect(sent).toContain('liquidity');
+  });
+
+  it('tells the model which onchain candidates the section lists, so it cannot call the cause unexplained', () => {
+    const { system, messages } = buildConversation(move, silentEvidence({ holderShare: 80 }));
+    const payload = JSON.parse(messages[0]?.content ?? '{}');
+    expect(payload.silentMove).toEqual({
+      onchainCandidates: ['a new pool', 'large trades', 'holder concentration'],
+    });
+    expect(system).toMatch(/never say that the cause is unexplained/);
+  });
+
+  it('gives the model an empty candidate list when the section lists none', () => {
+    const evidence = silentEvidence({ pool: false, large: false });
+    const { messages } = buildConversation(move, evidence);
+    expect(JSON.parse(messages[0]?.content ?? '{}').silentMove).toEqual({ onchainCandidates: [] });
+  });
+
+  it('gives the model no silent hint for a token with news or with no Angler check', () => {
+    for (const parts of [{ withNews: true }, { news: false }]) {
+      const { messages } = buildConversation(move, silentEvidence(parts));
+      expect(JSON.parse(messages[0]?.content ?? '{}').silentMove).toBeUndefined();
+    }
   });
 });
