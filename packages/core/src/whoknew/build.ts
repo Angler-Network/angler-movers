@@ -3,11 +3,10 @@ import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import { type BufferState, type KeyedDraft, pollOnce } from '../prenews/index.ts';
-import { iso } from '../time.ts';
+import { iso, MS_PER_SEC } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
-  type Chosen,
   hasTrades,
   type NoteInput,
   newsItems,
@@ -15,7 +14,7 @@ import {
   poolEvidence,
   tokenItem,
 } from './pool-evidence.ts';
-import { type BuiltDraft, buildDraft } from './sentences.ts';
+import { type BuiltDraft, buildDraft, type Chosen } from './sentences.ts';
 
 export type { BuildDeps, Prepared } from './pool-evidence.ts';
 
@@ -51,7 +50,9 @@ function assembleNote(
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
 ): WhoKnewNote {
-  const { draft, summary, brief, why } = built;
+  const { draft, summary, brief, why, afterParts } = built;
+  const horizonEnd =
+    Date.parse(event.publishedAt) + deps.config.whoKnew.afterHorizonSec * MS_PER_SEC;
   return {
     id: whoKnewNoteId(event.newsId, event.mint),
     news: {
@@ -67,6 +68,11 @@ function assembleNote(
     ...(why && { why }),
     brief,
     evidence,
+    priceAfter: {
+      horizonEndsAt: iso(horizonEnd),
+      complete: Date.parse(at) >= horizonEnd,
+      pools: afterParts,
+    },
     createdAt: at,
     demo: deps.config.demoMode,
   };
@@ -93,6 +99,7 @@ export async function finish(
     publishedAt: Date.parse(event.publishedAt),
     nowMs,
     at: iso(nowMs),
+    receiverBudget: { left: deps.config.whoKnew.receiverMaxCalls },
   };
   const items: KeyedDraft[] = [...newsItems(event, input.at), tokenItem(input)];
   const chosen: Chosen[] = [];

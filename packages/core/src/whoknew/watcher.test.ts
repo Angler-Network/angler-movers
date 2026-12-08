@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
 import { SEC, T } from '../prenews/testing.ts';
+import { iso } from '../time.ts';
 import type { Analyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
 import { openPending } from './pending.ts';
@@ -43,7 +44,7 @@ const noteOf = (e: NewsEvent): WhoKnewNote => ({
 
 /** An analyzer that counts its calls and writes a note for any event. */
 function fakeAnalyzer() {
-  const calls = { prepare: 0, finish: 0 };
+  const calls = { prepare: 0, finish: 0, refresh: 0 };
   const analyzer: Analyzer = {
     async prepare() {
       calls.prepare++;
@@ -57,6 +58,10 @@ function fakeAnalyzer() {
       calls.finish++;
       return noteOf(e);
     },
+    async refresh(note) {
+      calls.refresh++;
+      return note;
+    },
     analyze: async (e) => noteOf(e),
   };
   return { analyzer, calls };
@@ -66,7 +71,7 @@ async function watcherAt(
   now: number,
   signal: AbortSignal,
   analyzer: Analyzer,
-  over: { maxPerHour?: number; delaySec?: number } = {},
+  over: { maxPerHour?: number; delaySec?: number; tries?: number; onNote?: () => void } = {},
 ) {
   const notes: WhoKnewNote[] = [];
   const log: string[] = [];
@@ -77,10 +82,16 @@ async function watcherAt(
     log: { info: (m) => void log.push(m), warn: (m) => void log.push(m) },
     signal,
     delaySec: over.delaySec ?? 3600,
+    refreshLagSec: 30,
+    refreshTries: over.tries ?? 3,
+    refreshRetrySec: 60,
     demo: false,
     maxPerHour: over.maxPerHour ?? 30,
     accept: async () => true,
-    onNote: (n) => void notes.push(n),
+    onNote: (n) => {
+      notes.push(n);
+      over.onNote?.();
+    },
     now: () => now,
   });
   return { watcher, notes, log };
@@ -102,13 +113,111 @@ describe('watcher', () => {
     second.watcher.resume();
     await second.watcher.idle();
     expect(second.notes.map((n) => n.news.id)).toEqual([event.newsId]);
-    expect(calls).toEqual({ prepare: 1, finish: 1 });
+    expect(calls).toEqual({ prepare: 1, finish: 1, refresh: 0 });
 
     // A note that is written leaves nothing pending.
     const third = await watcherAt(T + 7200 * SEC, new AbortController().signal, analyzer);
     third.watcher.resume();
     await third.watcher.idle();
     expect(third.notes).toHaveLength(0);
+  });
+
+  describe('the price after the horizon', () => {
+    const horizonEndsAt = new Date(T + 3600 * SEC).toISOString();
+    const partial = (e: NewsEvent): WhoKnewNote => ({
+      ...noteOf(e),
+      createdAt: new Date(T + 600 * SEC).toISOString(),
+      priceAfter: { horizonEndsAt, complete: false, pools: [] },
+    });
+    /** Fails the first `failures` reads, then gives the note a complete price after. */
+    function analyzerFailing(failures: number) {
+      const { analyzer, calls } = fakeAnalyzer();
+      const timed: Analyzer = {
+        ...analyzer,
+        async finish(e) {
+          calls.finish++;
+          return partial(e);
+        },
+        async refresh(note) {
+          calls.refresh++;
+          if (calls.refresh <= failures) return undefined;
+          return {
+            ...note,
+            priceAfter: {
+              horizonEndsAt,
+              complete: true,
+              pools: [],
+              refreshedAt: iso(T + 4000 * SEC),
+            },
+          };
+        },
+      };
+      return { timed, calls };
+    }
+    const storeOf = () => createWhoKnewStore({ dataDir: dir, whoKnew: liveConfig.whoKnew });
+
+    it('replaces the note once, keeps it across a stop, and posts it once', async () => {
+      const { timed, calls } = analyzerFailing(0);
+      const stop = new AbortController();
+      const first = await watcherAt(T + 700 * SEC, stop.signal, timed, { delaySec: 600 });
+      first.watcher.handle(event);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(first.notes.map((n) => n.priceAfter?.complete)).toEqual([false]);
+      stop.abort();
+      await first.watcher.idle();
+
+      const second = await watcherAt(T + 4000 * SEC, new AbortController().signal, timed);
+      second.watcher.resume();
+      await second.watcher.idle();
+      expect(second.notes).toHaveLength(0);
+      const [stored] = await storeOf().list();
+      expect(stored?.priceAfter).toMatchObject({ complete: true });
+      expect(stored?.priceAfter?.refreshedAt).toBeDefined();
+      expect(calls.finish).toBe(1);
+
+      const third = await watcherAt(T + 4000 * SEC, new AbortController().signal, timed);
+      third.watcher.resume();
+      await third.watcher.idle();
+      expect(calls.refresh).toBe(1);
+    });
+
+    it('keeps the stored note when the read fails, tries again a bounded number of times, and then gives up', async () => {
+      const failing = analyzerFailing(99);
+      const stop = new AbortController();
+      const first = await watcherAt(T + 700 * SEC, stop.signal, failing.timed, { delaySec: 600 });
+      first.watcher.handle(event);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      stop.abort();
+      await first.watcher.idle();
+
+      const second = await watcherAt(T + 4000 * SEC, new AbortController().signal, failing.timed, {
+        tries: 1,
+      });
+      second.watcher.resume();
+      await second.watcher.idle();
+      expect(failing.calls.refresh).toBe(1);
+      expect(second.log.join()).toContain('the note is kept as it is');
+      const [stored] = await storeOf().list();
+      expect(stored?.priceAfter?.complete).toBe(false);
+      expect(stored?.priceAfter?.refreshedAt).toBeUndefined();
+    });
+
+    it('does not cancel the refresh when posting the note fails', async () => {
+      const { timed, calls } = analyzerFailing(0);
+      const stop = new AbortController();
+      const first = await watcherAt(T + 4000 * SEC, stop.signal, timed, {
+        delaySec: 600,
+        onNote: () => {
+          throw new Error('channel down');
+        },
+      });
+      first.watcher.handle(event);
+      await first.watcher.idle();
+      expect(calls.refresh).toBe(1);
+      expect(first.log.join()).toContain('post failed');
+      const [stored] = await storeOf().list();
+      expect(stored?.priceAfter?.complete).toBe(true);
+    });
   });
 
   it('writes no note past the cap of analyses an hour, and says so', async () => {

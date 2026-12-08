@@ -1,0 +1,37 @@
+import {
+  PRICE_CHANGE_LABEL,
+  PRICE_WINDOW_LABEL,
+  TRADES_RANGE_LABEL,
+} from '../evidence/coingecko-items.ts';
+import type { Evidence, Move, NoteDraft } from '../model.ts';
+import type { NoteModel } from './provider.ts';
+
+const labelled = (evidence: readonly Evidence[], label: string) =>
+  evidence.find((item) => item.label === label);
+
+/**
+ * A draft that passes every check of the evidence it is given: it names the window of the change,
+ * and the range of the trades if the evidence has one. For tests whose subject is not the wording.
+ */
+export function groundedDraft(move: Move, evidence: readonly Evidence[]): NoteDraft {
+  const change = labelled(evidence, PRICE_CHANGE_LABEL) ?? evidence[0];
+  const window = labelled(evidence, PRICE_WINDOW_LABEL);
+  const range = labelled(evidence, TRADES_RANGE_LABEL);
+  const id = change?.id ?? 'e1';
+  const over = window ? ` over the last {${window.id}}` : '';
+  return {
+    headline: `${move.token.symbol} moved${over}`,
+    sentences: [
+      {
+        text: `The change${over} was {${id}}.`,
+        evidence: [id, ...(window ? [window.id] : [])],
+      },
+      ...(range ? [{ text: `The trades cover {${range.id}}.`, evidence: [range.id] }] : []),
+    ],
+  };
+}
+
+/** A model that writes `groundedDraft`. */
+export const groundedModel: NoteModel = {
+  draft: async (move, evidence) => groundedDraft(move, evidence),
+};

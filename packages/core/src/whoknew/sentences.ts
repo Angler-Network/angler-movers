@@ -2,6 +2,8 @@ import type { SubjectMatch } from '../arrival/subject.ts';
 import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
+import type { Receiver } from '../sources/solana/index.ts';
+import type { After } from './after.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
 
@@ -56,36 +58,73 @@ function baselineSentence(key: Key, flow: SeriesFlow, ids: Ids) {
   );
 }
 
-function buyerSentences(key: Key, flow: SeriesFlow, ids: Ids) {
+/** Who received the token in each listed buyer's largest purchase; undefined where the transaction did not settle it. */
+type Receivers = readonly (Receiver | undefined)[];
+
+/**
+ * A listed wallet is the signer of its transactions. The note calls it a buyer only where the
+ * transaction shows it, or the wallet it credited, received the token; else it is a signer.
+ */
+function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: Ids) {
   const { largestBuyers } = flow.analysis.window;
   if (largestBuyers.length === 0) {
     return [
       say(
         ids,
-        `The data lists no buyer wallet before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
+        `The data lists no wallet that bought [[${key('buyers.minUsd')}]] or more before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
       ),
     ];
   }
-  return largestBuyers.map((_, index) =>
-    say(
+  return largestBuyers.map((_, index) => {
+    const buyer = (name: string) => key(`buyer.${index}.${name}`);
+    const receiver = receivers[index];
+    if (receiver?.status === 'other') {
+      return say(
+        ids,
+        `Buyer before publication: wallet [[${buyer('receiver')}]] received the token in transaction [[${buyer('tx')}]], which wallet [[${buyer('wallet')}]] signed. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]].`,
+      );
+    }
+    if (receiver?.status === 'same') {
+      return say(
+        ids,
+        `Buyer before publication: wallet [[${buyer('wallet')}]] bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]], which credits the token to this wallet.`,
+        { cite: [buyer('receiver')] },
+      );
+    }
+    return say(
       ids,
-      `Buyer before publication: wallet [[${key(`buyer.${index}.wallet`)}]] bought [[${key(`buyer.${index}.usd`)}]] in the window, and its largest purchase was [[${key(`buyer.${index}.txUsd`)}]], in transaction [[${key(`buyer.${index}.tx`)}]].`,
-    ),
-  );
+      `Signer of buys before publication: wallet [[${buyer('wallet')}]] signed buys worth [[${buyer('usd')}]] in the window, and its largest was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]]. The data does not show which wallet received the token.`,
+    );
+  });
 }
 
-function afterSentence(pool: string, ids: Ids) {
+/** The sentences about the price after of one pool: its measure and horizon, or why there is none. */
+export function afterSentences(
+  pool: string,
+  { candles, complete, read }: Chosen['after'],
+  ids: Ids,
+): Tagged[] {
   const key = (name: string) => `${pool}.after.${name}`;
-  return (
-    say(
-      ids,
-      `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
-    ) ??
-    say(
-      ids,
-      `The data has no whole candle after publication for the pool [[${pool}.address]], so it shows no price change after it.`,
-    )
+  const horizon = complete
+    ? `The horizon of the price after publication is [[${key('horizon')}]], and it had passed when the data was read.`
+    : `The horizon of the price after publication is [[${key('horizon')}]]. It had not passed when the data was read, so the price after covers only part of it.`;
+  const measured = say(
+    ids,
+    `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], measured on [[${key('candles')}]] ${plural(candles, 'candle')}, a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
   );
+  const note = say(ids, horizon, { cite: [key('complete')] });
+  const found = measured
+    ? [measured, note]
+    : [
+        say(
+          ids,
+          read
+            ? `The data has no whole candle after publication for the pool [[${pool}.address]] within the horizon, so it shows no price change after it.`
+            : `The candles of the pool [[${pool}.address]] could not be read, so the note shows no price change after publication.`,
+        ),
+        note,
+      ];
+  return present(found).map((tagged) => ({ ...tagged, after: pool }));
 }
 
 /** A pool with no trade in the window gets one line, not a page of zeros. */
@@ -100,12 +139,19 @@ function emptySentence(pool: string, key: Key, covered: boolean, ids: Ids) {
 }
 
 /** What one pool's trades showed before the publication, then what its price did after. */
-function poolSentences(pool: string, flow: SeriesFlow, demo: boolean, ids: Ids): Tagged[] {
+function poolSentences(
+  { pool, flow, receivers, after }: Chosen,
+  demo: boolean,
+  ids: Ids,
+): Tagged[] {
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const { windowCovered } = flow.analysis.coverage;
   const { buyCount, sellCount } = flow.analysis.window;
   if (buyCount + sellCount === 0) {
-    return present([emptySentence(pool, key, windowCovered, ids), afterSentence(pool, ids)]);
+    return present([
+      emptySentence(pool, key, windowCovered, ids),
+      ...afterSentences(pool, after, ids),
+    ]);
   }
   const size = flow.name === 'large' ? 'large ' : '';
   return present([
@@ -124,8 +170,8 @@ function poolSentences(pool: string, flow: SeriesFlow, demo: boolean, ids: Ids):
       `Before publication the data holds [[${key('window.buyCount')}]] ${size}buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] ${size}sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
     ),
     baselineSentence(key, flow, ids),
-    ...buyerSentences(key, flow, ids),
-    afterSentence(pool, ids),
+    ...buyerSentences(key, flow, receivers, ids),
+    ...afterSentences(pool, after, ids),
   ]);
 }
 
@@ -136,7 +182,6 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   const address = id(`${pool}.address`);
   if (!address) return undefined;
   const { buyCount, sellCount, largestBuyers } = flow.analysis.window;
-  const after = (name: string) => id(`${pool}.after.${name}`);
   return {
     pool: address,
     series: flow.name,
@@ -153,17 +198,31 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
       const usd = id(key(`buyer.${index}.usd`));
       const tx = id(key(`buyer.${index}.tx`));
       const txUsd = id(key(`buyer.${index}.txUsd`));
-      return wallet && usd && tx && txUsd ? [{ wallet, usd, tx, txUsd }] : [];
+      const receiver = id(key(`buyer.${index}.receiver`));
+      return wallet && usd && tx && txUsd
+        ? [{ wallet, usd, tx, txUsd, ...(receiver && { receiver }) }]
+        : [];
     }),
-    ...(after('change') !== undefined && {
-      after: {
-        range: after('range'),
-        open: after('open'),
-        close: after('close'),
-        change: after('change'),
-      },
-    }),
+    ...afterSummary(pool, ids),
   };
+}
+
+/** The ids of the price-after items of one pool, when it has a change to show. */
+export function afterSummary(pool: string, ids: Ids): Pick<PoolSummary, 'after'> {
+  const after = (name: string) => ids.get(`${pool}.after.${name}`);
+  return after('change') === undefined
+    ? {}
+    : {
+        after: {
+          horizon: after('horizon'),
+          complete: after('complete'),
+          candles: after('candles'),
+          range: after('range'),
+          open: after('open'),
+          close: after('close'),
+          change: after('change'),
+        },
+      };
 }
 
 /** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
@@ -177,18 +236,45 @@ function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids
   );
 }
 
+/** One pool of the note: its key prefix, the series that describes it, and who received the token for each listed buyer. */
+export interface Chosen {
+  pool: string;
+  flow: SeriesFlow;
+  receivers: Receivers;
+  after: Pick<After, 'candles' | 'complete' | 'read'>;
+}
+
 export interface DraftParts {
-  /** Per pool: its key prefix and the series that describes it. */
-  pools: readonly { pool: string; flow: SeriesFlow }[];
+  pools: readonly Chosen[];
   demo: boolean;
   /** What made the news about the coin; absent when the subject rule was off. */
   match?: SubjectMatch | undefined;
+}
+
+export type AfterPart = NonNullable<NonNullable<WhoKnewNote['priceAfter']>['pools']>[number];
+
+/** The evidence ids and sentence indexes of the price after of each pool. */
+function afterPartsOf(tagged: readonly Tagged[], pools: readonly Chosen[], ids: Ids): AfterPart[] {
+  return pools.flatMap(({ pool }) => {
+    const address = ids.get(`${pool}.address`);
+    if (!address) return [];
+    const prefix = `${pool}.after.`;
+    return [
+      {
+        pool: address,
+        items: [...ids].filter(([key]) => key.startsWith(prefix)).map(([, id]) => id),
+        sentences: tagged.flatMap((t, index) => (t.after === pool ? [index] : [])),
+      },
+    ];
+  });
 }
 
 export interface BuiltDraft {
   draft: NoteDraft;
   summary: PoolSummary[];
   why?: WhoKnewNote['why'];
+  /** Where the price after of each pool stands in the note, so a later read replaces only that. */
+  afterParts: AfterPart[];
   /** Indexes of the sentences a short post keeps. */
   brief: number[];
 }
@@ -202,6 +288,21 @@ function whyIds(ids: Ids): NonNullable<WhoKnewNote['why']> {
   };
 }
 
+/** What the limits say about the signer, from how many of the listed transactions the agent could read. */
+function signerSentence(pools: readonly Chosen[]): string {
+  const listed = pools.flatMap(({ receivers }) => receivers);
+  const found = listed.filter((receiver) => receiver !== undefined).length;
+  const lead =
+    'CoinGecko names the wallet that signed each transaction, which can differ from the wallet that received the token.';
+  if (listed.length === 0) return lead;
+  if (found === listed.length) {
+    return `${lead} The agent read each listed transaction on Solana to find the receiving wallet.`;
+  }
+  return found === 0
+    ? `${lead} The agent could not tell from the listed transactions which wallet received the token, so the wallets are signers.`
+    : `${lead} The agent found the receiving wallet in some of the listed transactions only; the other wallets are signers.`;
+}
+
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
@@ -209,18 +310,20 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     say(ids, 'The news [[news.title]] came out at [[news.published]].'),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
-    ...parts.pools.flatMap(({ pool, flow }) => poolSentences(pool, flow, parts.demo, ids)),
+    ...parts.pools.flatMap((chosen) => poolSentences(chosen, parts.demo, ids)),
     say(
       ids,
       'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',
       { cite: ['news.published'], brief: true },
     ),
+    say(ids, signerSentence(parts.pools), { cite: ['news.published'], brief: true }),
   ]);
   if (!headline || tagged.length === 0) return undefined;
   return {
     draft: { headline: headline.sentence.text, sentences: tagged.map((t) => t.sentence) },
     summary: parts.pools.flatMap(({ pool, flow }) => summaryOf(pool, flow, ids) ?? []),
     ...(ids.has('news.tag') && ids.has('news.match') && { why: whyIds(ids) }),
+    afterParts: afterPartsOf(tagged, parts.pools, ids),
     brief: tagged.flatMap((t, index) => (t.brief ? [index] : [])),
   };
 }

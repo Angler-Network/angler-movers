@@ -7,6 +7,7 @@ import {
   earlyActiveMarkdown,
   errorName,
   followedList,
+  priceAfterUpdated,
   renderNote,
   repeatMarkdown,
   resolveScope,
@@ -74,7 +75,7 @@ export async function whoknewShow(config: Config, query: string, out: Out): Prom
   for (const note of notes) {
     out(renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl }));
     out(
-      `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data, not a complete window)' : ''}.`,
+      `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data, not a complete window)' : ''}. ${priceAfterUpdated(note)}`.trimEnd(),
     );
   }
 }

@@ -7,6 +7,7 @@ import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
 import { type NewsSource, newsQueryUrl } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { RpcUnavailableError, receiverOf, type TransferSource } from '../sources/solana/index.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { repeatEarlyBuyers } from '../whoknew/repeat.ts';
@@ -14,12 +15,13 @@ import { buildEarlyActive } from './build.ts';
 import { type EarlierBuy, earlierBuys } from './earlier.ts';
 import type { BuildInput } from './evidence.ts';
 import type { EarlyActiveNote } from './model.ts';
-import { type Candidate, watchedBuys } from './signal.ts';
+import { type Buy, type Candidate, watchedBuys } from './signal.ts';
 import type { EarlyActiveStore } from './store.ts';
 
 export interface DetectorDeps {
   config: Config;
   coingecko: Pick<CoingeckoSource, 'token' | 'poolPageUrl'>;
+  transfers: TransferSource;
   news: Pick<NewsSource, 'newsFeed'>;
   /** The stored Who knew notes, newest first. */
   notes: () => Promise<WhoKnewNote[]>;
@@ -48,16 +50,17 @@ export interface Detector {
  */
 export async function watchedWallets(
   notes: readonly WhoKnewNote[],
+  minBuyUsd: number,
 ): Promise<Map<string, EarlierBuy[]>> {
   const grounded = groundedOnly(notes);
   const byId = new Map(grounded.map((note) => [note.id, note]));
-  const { buyers } = repeatEarlyBuyers(grounded, { maxWindows: 0 });
+  const { buyers } = repeatEarlyBuyers(grounded, { maxWindows: 0, minBuyUsd });
   return new Map(
     buyers.map((buyer) => [
       buyer.wallet,
       buyer.events.flatMap((event) => {
         const note = byId.get(event.noteId);
-        return note ? earlierBuys(note, buyer.wallet) : [];
+        return note ? earlierBuys(note, buyer.wallet, minBuyUsd) : [];
       }),
     ]),
   );
@@ -73,7 +76,7 @@ export async function watchedWallets(
  * window are listed by it.
  */
 export function createDetector(deps: DetectorDeps): Detector {
-  const { config, coingecko, news, store, warn } = deps;
+  const { config, coingecko, news, store, transfers, warn } = deps;
   const now = deps.now ?? Date.now;
   const cap = createHourCap(config.early.maxPerHour, now);
   const decided = new Set<string>();
@@ -83,7 +86,8 @@ export function createDetector(deps: DetectorDeps): Detector {
   async function wallets(): Promise<Map<string, EarlierBuy[]>> {
     const notes = await deps.notes();
     const key = notes.map((note) => note.id).join('|');
-    if (watched?.key !== key) watched = { key, wallets: await watchedWallets(notes) };
+    if (watched?.key !== key)
+      watched = { key, wallets: await watchedWallets(notes, config.whoKnew.minBuyUsd) };
     return watched.wallets;
   }
 
@@ -121,6 +125,33 @@ export function createDetector(deps: DetectorDeps): Detector {
     });
   }
 
+  /**
+   * The buys that a watched wallet signed and that credit the token to it, or whose transaction could
+   * not be read: CoinGecko names the signer, and a transaction that credits another wallet is not a
+   * purchase of this one. Each read is one Solana RPC call, `receiverMaxCalls` at most in a pass.
+   */
+  async function ownBuys(candidate: Candidate, budget: { left: number }): Promise<Candidate> {
+    const buys: Buy[] = [];
+    for (const buy of candidate.buys) {
+      if (budget.left <= 0) {
+        buys.push(buy);
+        continue;
+      }
+      budget.left--;
+      const receiver = await transfers
+        .transfer(buy.txHash, candidate.mint)
+        .then((raw) => receiverOf(raw, buy.wallet))
+        .catch((error: unknown) => {
+          warn(`early: receiver of a transaction not read (${errorName(error)})`);
+          // The node limits the calls: the rest of the pass would only wait for the same refusal.
+          if (error instanceof RpcUnavailableError) budget.left = 0;
+          return undefined;
+        });
+      if (receiver?.status !== 'other') buys.push(buy);
+    }
+    return { ...candidate, buys };
+  }
+
   function buildInput(
     candidate: Candidate,
     { token, symbol, from, to, count }: Checked,
@@ -150,23 +181,24 @@ export function createDetector(deps: DetectorDeps): Detector {
       if (earlier.size === 0) return [];
       const at = now();
       const notes: EarlyActiveNote[] = [];
-      for (const candidate of await candidatesOf(buffer, earlier, at)) {
+      const budget = { left: config.whoKnew.receiverMaxCalls };
+      for (const found of await candidatesOf(buffer, earlier, at)) {
         if (!cap.take()) {
           warn(`early: over ${config.early.maxPerHour} Angler checks an hour, a token waits`);
           break;
         }
         let checked: Checked;
         try {
-          checked = await read(candidate.mint, at);
+          checked = await read(found.mint, at);
         } catch (error) {
           cap.refund();
-          warn(
-            `early: ${candidate.mint}: read failed (${errorName(error)}), tried again next pass`,
-          );
+          warn(`early: ${found.mint}: read failed (${errorName(error)}), tried again next pass`);
           continue;
         }
-        for (const buy of candidate.buys) decided.add(buy.txHash);
+        for (const buy of found.buys) decided.add(buy.txHash);
         if (!isSilent({ read: true, items: checked.count })) continue;
+        const candidate = await ownBuys(found, budget);
+        if (candidate.buys.length === 0) continue;
         try {
           const note = buildEarlyActive(buildInput(candidate, checked, earlier));
           await store.save(note);

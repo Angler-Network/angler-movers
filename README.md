@@ -61,19 +61,21 @@ Run the commands with values from the manifest:
 
 ```sh
 SYMBOL=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens[0].symbol")
+SILENT=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens.find((t) => t.silent).symbol")
 NEWS_ID=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")
 
 npm run movers -- whoknew "$NEWS_ID"   # the Who knew note of the recorded news item
 npm run movers -- whoknew buyers       # repeat early buyers (the demo set has none)
 npm run movers -- whoknew active       # early buyers are active (the demo set watches no wallet)
 npm run movers -- explain "$SYMBOL"    # a move note, with a link on every figure
+npm run movers -- explain "$SILENT"    # the silent move: no news in the Angler feed, so the note lists what the data shows
 npm run movers -- notes                # the stored notes
 npm run movers -- grade                # grade the stored notes against the recorded candles
 ```
 
 Each command prints Markdown on the terminal. `explain` also stores its note in `data/`. The `explain` note ends with `Stored as note <id> (demo mode: recorded data).`
 
-To see the web view, build the app and start it. Then open <http://localhost:3000>.
+To see the web view, build the app and start it. Then open <http://localhost:3000>. While the store is empty, the home page lists every recorded move, the silent one too. Once `explain` has stored a note, it lists only the stored notes. So the silent move shows only after `explain "$SILENT"`.
 
 ```sh
 npm run build -w apps/web
@@ -83,7 +85,7 @@ npm run start -w apps/web
 | Page | What it shows |
 | --- | --- |
 | `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
-| `/who-knew` | The Who knew notes. `/who-knew/<id>` shows one. |
+| `/who-knew` | The Who knew notes. `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
 | `/who-knew/buyers` | The repeat early buyers |
 | `/who-knew/active` | Early buyers that are active |
 | `/grades` | The track record |
@@ -118,7 +120,7 @@ If a required variable is missing, the command stops and names the variable. It 
 
 The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana category without stablecoins, the trending pools and the tokens you follow (`FOLLOWED_TOKENS` and followed wallets). A token is a move when its change in a window is at least `MOVE_THRESHOLD_PCT`. For each move it collects the price action, the liquidity, the holders, the onchain facts and the news, and writes a short note. Every figure and every claim links to the data or the article behind it.
 
-- `movers explain <symbol|mint>` writes one note now.
+- `movers explain <symbol|mint> [--window 1h|6h|24h]` writes one note now, for the window you give or the token's largest change. If the detector already wrote a note for the token and its window is not over, `explain` returns that note.
 - `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. In demo mode `watch` skips a move that has no recorded data.
 - `movers notes` lists the stored notes. `movers post <note-id> --to telegram|discord` posts one.
 
@@ -159,11 +161,14 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 
 1. It listens to the Angler realtime channel and polls the news list as a fallback.
 2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or summary. Every skip is logged with its reason.
-3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC` so that the price after the news has candles, then stores the note, prints one line and posts the note.
+3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC`, then stores the note, prints one line and posts the note.
+4. The price after the news is measured over a fixed horizon from the publication (`WHOKNEW_AFTER_HORIZON_SEC`, 60 minutes): from the first minute candle that starts at or after it to the last candle that ended within the horizon. A pool with no trade has no candle for that minute, so the first candle can start well after the news; the note gives the range and the number of candles. A note written before the horizon ends says so, and the watcher reads the candles of each pool again once, after the horizon (one more OHLCV call per pool), and replaces only the price-after part of the stored note (the buyers and the coverage stay as they were posted), without posting it again. If the read fails, the note is kept and the read is tried again (`WHOKNEW_REFRESH_TRIES`, `WHOKNEW_REFRESH_RETRY_SEC`). The page, `movers whoknew` and the MCP tool say when the price after was read again.
 
 In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
 
 The event page leads with the news and why it is linked to the token (the Angler tag and the coin it names, and the quoted words where the symbol or name stands in the title or summary), then one card per pool, then the grounded text. The stored figures sit in a closed group, per pool, with times in UTC.
+
+A wallet is listed as a buyer only if it bought at least `WHOKNEW_MIN_BUY_USD` (100) in the window; otherwise the note says that no wallet did. The repeat early buyers list uses the same minimum and keys on the wallet that received the token, or on the signer, marked as such, where the transaction could not be read.
 
 Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
 
@@ -200,8 +205,8 @@ npm run movers -- follow "$WALLET"
 | Tool | Input | Result |
 | --- | --- | --- |
 | `detect_moves` | none | The moves not reported yet. It does not mark them as seen. |
-| `explain_token` | `token`: symbol or mint | A grounded note. The note is stored. |
-| `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
+| `explain_token` | `token`: symbol or mint; `window` (optional): `1h`, `6h` or `24h` | A grounded note. The note is stored. |
+| `get_evidence` | `token`; `window` (optional) | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
 | `get_note` | `id` | One stored note. |
 | `who_knew` | `query`: a news id, or a token symbol or mint | The Who knew notes: buyers before publication, each wallet and transaction linked, the price after, and the window the trade data covers. |
@@ -336,6 +341,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | RPC method | Use |
 | --- | --- |
 | `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority. A revoked authority shows as `revoked`. Each is a stored fact in the note. |
+| `getTransaction` (parsed) on a buy of a listed buyer | Which wallet received the token. CoinGecko's `tx_from_address` is the transaction signer, and a routed or bot transaction credits another wallet. The agent takes the owner whose balance of the mint grew. The note calls a wallet a buyer only where the transaction shows it; else it says "signer". At most `WHOKNEW_RECEIVER_MAX_CALLS` (10) calls for one note, and the same bound for one pass of "Early buyers are active". |
 | `getTokenAccountsByOwner` for the Token program and the Token-2022 program | The token accounts of a wallet, for `movers follow` and the web preview. |
 
 - **Mints.** A Solana token is identified by its mint, never by its symbol. The Who knew mapping and the wallet follow both go from a mint to a CoinGecko coin, and a mint that CoinGecko does not know is never followed.

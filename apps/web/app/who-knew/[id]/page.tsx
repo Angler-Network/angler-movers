@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
@@ -13,9 +13,9 @@ import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, loadConfig, toPlainText } from '@/src/core';
+import { evidenceById, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
-import { getWhoKnew } from '@/src/who-knew';
+import { getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +28,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WhoKnewPage({ params }: Props) {
   const config = loadConfig();
-  const note = await getWhoKnew(config, (await params).id);
+  const { id } = await params;
+  // The id Angler gives is the news id; a note's own id is `<news id>-<mint>`.
+  if (/^\d+$/.test(id)) {
+    const noteId = await noteIdOfNews(config, id);
+    if (noteId) redirect(`/who-knew/${noteId}`);
+  }
+  const note = await getWhoKnew(config, id);
   if (!note) notFound();
 
   const { token, news, draft, evidence } = note;
@@ -54,6 +60,7 @@ export default async function WhoKnewPage({ params }: Props) {
           )}
           <CoverageBadge note={note} />
           <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
+          {note.priceAfter?.refreshedAt && <span>{priceAfterUpdated(note)}</span>}
           {note.demo && <DemoBadge />}
         </div>
       </div>

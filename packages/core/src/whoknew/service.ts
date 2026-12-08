@@ -140,7 +140,10 @@ export function createWhoKnew(
       const grounded = groundedOnly(await list(), (note) =>
         warn(`Note ${note.id} is left out of the repeat early buyers.`),
       );
-      return repeatEarlyBuyers(grounded, { maxWindows: config.whoKnew.repeatMaxWindows });
+      return repeatEarlyBuyers(grounded, {
+        maxWindows: config.whoKnew.repeatMaxWindows,
+        minBuyUsd: config.whoKnew.minBuyUsd,
+      });
     },
 
     async get(id) {
@@ -167,6 +170,9 @@ export function createWhoKnew(
         store,
         pending,
         delaySec: config.whoKnew.analysisDelaySec,
+        refreshLagSec: config.prenews.indexLagSec,
+        refreshTries: config.whoKnew.refreshTries,
+        refreshRetrySec: config.whoKnew.refreshRetrySec,
         demo: config.demoMode,
         maxPerHour: config.whoKnew.maxPerHour,
         accept: async (event) => !config.demoMode || recordedEvent(event),

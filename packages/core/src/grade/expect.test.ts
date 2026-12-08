@@ -3,7 +3,14 @@ import { expectReaction } from './expect.ts';
 import { config, evidenceItem, POOL } from './testing.ts';
 
 const change = (value: number, url?: string) =>
-  evidenceItem('e4', 'price_change', 'Price change over the window', value, 'pct', url);
+  evidenceItem(
+    'e4',
+    'price_change',
+    'Price change of the top pool over the window',
+    value,
+    'pct',
+    url,
+  );
 const buys = (value: number) =>
   evidenceItem('e8', 'trades', 'Buy trades among the latest trades', value, 'count');
 const sells = (value: number) =>

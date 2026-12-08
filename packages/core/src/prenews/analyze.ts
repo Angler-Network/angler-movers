@@ -48,9 +48,11 @@ export interface FlowAnalysis {
 export interface AnalysisOptions {
   windowSec: number;
   topBuyers: number;
+  /** A wallet that bought less than this in the window is not listed as a buyer. Its trades still count in the volume. */
+  minBuyUsd: number;
 }
 
-function figures(trades: readonly Trade[], topBuyers: number): FlowFigures {
+function figures(trades: readonly Trade[], topBuyers: number, minBuyUsd: number): FlowFigures {
   let buyUsd = 0;
   let sellUsd = 0;
   let buyCount = 0;
@@ -83,6 +85,7 @@ function figures(trades: readonly Trade[], topBuyers: number): FlowFigures {
     buyers.set(trade.wallet, buyer);
   }
   const largestBuyers = [...buyers.values()]
+    .filter((buyer) => buyer.usd >= minBuyUsd)
     .sort((a, b) => b.usd - a.usd || a.wallet.localeCompare(b.wallet))
     .slice(0, topBuyers)
     .map(({ wallet, usd, txHash, txUsd }) => ({ wallet, usd, txHash, txUsd }));
@@ -98,7 +101,7 @@ function figures(trades: readonly Trade[], topBuyers: number): FlowFigures {
 export function analyzeFlow(
   series: Series,
   publishedAt: number,
-  { windowSec, topBuyers }: AnalysisOptions,
+  { windowSec, topBuyers, minBuyUsd }: AnalysisOptions,
 ): FlowAnalysis {
   const windowMs = windowSec * MS_PER_SEC;
   const windowStart = publishedAt - windowMs;
@@ -120,8 +123,8 @@ export function analyzeFlow(
     publishedAt,
     windowStart,
     baselineStart,
-    window: figures(inWindow, topBuyers),
-    baseline: figures(inBaseline, topBuyers),
+    window: figures(inWindow, topBuyers, minBuyUsd),
+    baseline: figures(inBaseline, topBuyers, minBuyUsd),
     coverage: {
       firstTradeAt: first,
       lastTradeAt: last,

@@ -8,12 +8,13 @@ import {
   type KeyedDraft,
   type PoolRef,
   poolFlow,
-  type SeriesFlow,
 } from '../prenews/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
+import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
-import { afterItems, candleSeconds } from './after.ts';
-import { chooseFlow } from './sentences.ts';
+import { type After, afterItems, candleSeconds } from './after.ts';
+import { resolveReceivers } from './receivers.ts';
+import { type Chosen, chooseFlow } from './sentences.ts';
 
 type ReadSource = Pick<
   CoingeckoSource,
@@ -23,6 +24,7 @@ type ReadSource = Pick<
 export interface BuildDeps {
   config: Config;
   source: ReadSource;
+  transfers: TransferSource;
   warn: (message: string) => void;
   now: () => number;
 }
@@ -78,18 +80,22 @@ function flowContext(config: Config, poolPageUrl: string): FlowEvidenceContext {
   return {
     poolPageUrl,
     explorer: { url: explorerUrl, accountPath: explorerAccountPath, txPath: explorerTxPath },
-    analysis: { windowSec: config.prenews.windowSec, topBuyers: config.prenews.topBuyers },
+    analysis: {
+      windowSec: config.prenews.windowSec,
+      topBuyers: config.prenews.topBuyers,
+      minBuyUsd: config.whoKnew.minBuyUsd,
+    },
     largeTradeUsd: config.prenews.largeTradeUsd,
   };
 }
 
-async function priceAfter(
+export async function priceAfter(
   pool: string,
   publishedAt: number,
   at: number,
   { config, source, warn }: BuildDeps,
-): Promise<KeyedDraft[]> {
-  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterWindowSec } = config.whoKnew;
+): Promise<After> {
+  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterHorizonSec } = config.whoKnew;
   const candleSec = candleSeconds(ohlcvTimeframe, ohlcvAggregate);
   const elapsedSec = Math.max(0, (at - publishedAt) / MS_PER_SEC);
   const limit = Math.min(ohlcvMaxCandles, Math.ceil(elapsedSec / candleSec) + 1);
@@ -101,17 +107,15 @@ async function priceAfter(
     });
     return afterItems(response, {
       publishedAt,
-      windowSec: afterWindowSec,
+      horizonSec: afterHorizonSec,
       candleSec,
       fetchedAt: iso(at),
     });
   } catch (error) {
     if (!isMissing(error)) warn(`whoknew: candles of a pool not read (${errorName(error)})`);
-    return [];
+    return { items: [], candles: 0, complete: false, read: false };
   }
 }
-
-export type Chosen = { pool: string; flow: SeriesFlow };
 
 /** What one note reads from: the moment of publication and of writing, and what was kept or fetched. */
 export interface NoteInput {
@@ -122,6 +126,8 @@ export interface NoteInput {
   publishedAt: number;
   nowMs: number;
   at: string;
+  /** Transactions the note may still read to find who received the token. */
+  receiverBudget: { left: number };
 }
 
 export const tokenItem = ({ event, prepared, at }: NoteInput): KeyedDraft =>
@@ -149,8 +155,22 @@ export async function poolEvidence(
   if (!flow) return undefined;
   const pool = `p${index}`;
   const after = await priceAfter(ref.pool, publishedAt, nowMs, deps);
+  const { explorerUrl, explorerAccountPath } = deps.config.solana;
+  const receivers = await resolveReceivers(flow, {
+    transfers: deps.transfers,
+    mint: input.event.mint,
+    explorer: { url: explorerUrl, accountPath: explorerAccountPath },
+    at,
+    warn: deps.warn,
+    budget: input.receiverBudget,
+  });
   return {
-    chosen: { pool, flow },
+    chosen: {
+      pool,
+      flow,
+      receivers: receivers.byBuyer,
+      after: { candles: after.candles, complete: after.complete, read: after.read },
+    },
     items: [
       keyed(`${pool}.address`, {
         kind: 'trades',
@@ -159,8 +179,10 @@ export async function poolEvidence(
         unit: 'address',
         source: sourceOf({ endpoint: prepared.tokenPage.endpoint, pageUrl: page }, at),
       }),
-      ...flow.items.map(({ key, draft }) => keyed(`${pool}.${flow.name}.${key}`, draft)),
-      ...after.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),
+      ...[...flow.items, ...receivers.items].map(({ key, draft }) =>
+        keyed(`${pool}.${flow.name}.${key}`, draft),
+      ),
+      ...after.items.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),
     ],
   };
 }

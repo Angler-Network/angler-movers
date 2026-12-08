@@ -4,6 +4,7 @@ import type { Config } from '../config.ts';
 import { expectReaction } from '../grade/expect.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { silentSection } from '../silent/index.ts';
+import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
 import { checkFigureKinds } from './figure-kind.ts';
 import { checkGrounding, type GroundingIssue } from './grounding.ts';
@@ -24,8 +25,11 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   }
   const grounding = checkGrounding(parsed.data, evidence);
   if (!grounding.ok) return grounding;
-  const misnamed = checkFigureKinds(parsed.data, evidence);
-  return misnamed.length === 0 ? { ok: true, draft: parsed.data } : { ok: false, issues: misnamed };
+  const issues = [
+    ...checkFigureKinds(parsed.data, evidence),
+    ...checkConsistency(parsed.data, evidence),
+  ];
+  return issues.length === 0 ? { ok: true, draft: parsed.data } : { ok: false, issues };
 }
 
 /** Returns a grounded draft, or null when the model fails the check on every attempt. */

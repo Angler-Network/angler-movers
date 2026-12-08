@@ -3,12 +3,22 @@ import { fixturesRoot } from '../../fixtures.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createLiveChainSource } from './live.ts';
 import type { ChainSource } from './schema.ts';
+import type { TransferSource } from './transfer.ts';
+import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
 
 export { buildFacts, explorerPageUrl } from './facts.ts';
 export { chainFixturePath } from './fixtures.ts';
 export { recordMint } from './record.ts';
-export { createRpc, type Rpc, RpcError } from './rpc.ts';
+export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
 export type { ChainSource, Fact, RawMint, TokenFacts } from './schema.ts';
+export {
+  type RawTransfer,
+  type Receiver,
+  receiverOf,
+  recordTransfer,
+  type TransferSource,
+  transferFixturePath,
+} from './transfer.ts';
 
 export function createChainSource(config: Config): ChainSource {
   const { rpcUrl, explorerUrl, explorerTokenPath } = config.solana;
@@ -16,4 +26,11 @@ export function createChainSource(config: Config): ChainSource {
   return config.demoMode
     ? createFixtureChainSource(explorer, fixturesRoot(config))
     : createLiveChainSource({ rpcUrl, explorer, timeoutMs: config.httpTimeoutMs });
+}
+
+/** Who received a token in a transaction: Solana RPC live, the recorded transactions in demo mode. */
+export function createTransferSource(config: Config): TransferSource {
+  return config.demoMode
+    ? createFixtureTransferSource(fixturesRoot(config))
+    : createLiveTransferSource(config.solana.rpcUrl, config.httpTimeoutMs);
 }

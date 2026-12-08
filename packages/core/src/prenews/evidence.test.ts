@@ -12,7 +12,7 @@ const ctx = {
     accountPath: config.solana.explorerAccountPath,
     txPath: config.solana.explorerTxPath,
   },
-  analysis: { windowSec: WINDOW_SEC, topBuyers: 1 },
+  analysis: { windowSec: WINDOW_SEC, topBuyers: 1, minBuyUsd: 0 },
   largeTradeUsd: 1000,
 };
 const strict = (message: string) => {

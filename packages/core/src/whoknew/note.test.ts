@@ -4,8 +4,14 @@ import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { SEC, series, T, trade } from '../prenews/testing.ts';
+import {
+  type RawTransfer,
+  RpcUnavailableError,
+  type TransferSource,
+} from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
+import { refreshPriceAfter } from './refresh.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
 
 const WINDOW = 600;
@@ -16,7 +22,7 @@ const ACCUSATION = /insider|front.?run|illegal|fraud|cheat|scam|leak|tipped|mani
 
 const trades = [
   trade(300, { wallet: 'BigBuyerWallet', usd: 9000, txHash: 'BigBuyerTx' }),
-  trade(200, { wallet: 'SmallBuyerWallet', usd: 50, txHash: 'SmallBuyerTx' }),
+  trade(200, { wallet: 'SmallBuyerWallet', usd: 150, txHash: 'SmallBuyerTx' }),
   trade(100, { kind: 'sell', wallet: 'SellerWallet', usd: 700 }),
   trade(900, { wallet: 'EarlierWallet', usd: 300 }),
 ];
@@ -32,15 +38,39 @@ const empty: BufferState = { pools: {} };
 
 type Data = Parameters<typeof fakeCoingecko>[1];
 
+const signers: Record<string, string> = {
+  BigBuyerTx: 'BigBuyerWallet',
+  SmallBuyerTx: 'SmallBuyerWallet',
+};
+const credit = (owner: string): RawTransfer['received'] => [{ owner, amount: '1000' }];
+const received = (txHash: string, to: RawTransfer['received']): RawTransfer => ({
+  fetchedAt: new Date(NOW).toISOString(),
+  mint: MINT,
+  received: txHash in signers ? to : [],
+});
+
+/** Each transaction credits its signer, unless the test says otherwise. */
+const creditsSigner: TransferSource = {
+  transfer: async (txHash) => received(txHash, credit(signers[txHash] ?? '')),
+};
+
 async function note(
   config: typeof liveConfig,
   buffer: BufferState,
   data: Data = { candles },
   about: NewsEvent = event,
   onSkip?: (reason: string) => void,
+  transfers: TransferSource = creditsSigner,
+  now = NOW,
 ) {
   const source = fakeCoingecko(config, data);
-  const deps: BuildDeps = { config, source, warn: () => undefined, now: () => NOW };
+  const deps: BuildDeps = {
+    config,
+    source,
+    transfers,
+    warn: () => undefined,
+    now: () => now,
+  };
   return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
 }
 
@@ -85,6 +115,128 @@ describe('Who knew note', () => {
     );
   });
 
+  it.each<[string, TransferSource, string[], string[]]>([
+    [
+      'the transaction credits another wallet',
+      { transfer: async (tx) => received(tx, credit('RealOwnerWallet')) },
+      [
+        'received the token in transaction',
+        'signed. The signer bought',
+        'The agent read each listed transaction',
+      ],
+      ['Signer of buys'],
+    ],
+    [
+      'the transaction credits several other wallets',
+      {
+        transfer: async (tx) =>
+          received(tx, [...credit('RelayWalletOne'), ...credit('RelayWalletTwo')]),
+      },
+      [
+        'Signer of buys before publication',
+        'does not show which wallet received the token',
+        'could not tell from the listed transactions which wallet received the token',
+      ],
+      ['Buyer before publication', 'received the token in transaction', 'read each listed'],
+    ],
+    [
+      'the transaction cannot be read',
+      {
+        transfer: async () => {
+          throw new Error('not found');
+        },
+      },
+      ['Signer of buys before publication', 'the wallets are signers'],
+      ['Buyer before publication', 'read each listed'],
+    ],
+    [
+      'the transaction credits the signer',
+      creditsSigner,
+      ['Buyer before publication', 'credits the token to this wallet'],
+      ['Signer of buys'],
+    ],
+  ])(
+    'calls a wallet a buyer only where the transaction shows it: %s',
+    async (_name, transfers, yes, no) => {
+      const n = await note(liveConfig, covered, { candles }, event, undefined, transfers);
+      const out = text(n);
+      for (const phrase of yes) expect(out).toContain(phrase);
+      for (const phrase of no) expect(out).not.toContain(phrase);
+      expect(
+        checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? []),
+      ).toEqual({
+        ok: true,
+      });
+    },
+  );
+
+  it('stores the receiving wallet next to the signer, and reads no more transactions than the budget', async () => {
+    let reads = 0;
+    const counting: TransferSource = {
+      transfer: async (tx) => {
+        reads++;
+        return received(tx, credit('RealOwnerWallet'));
+      },
+    };
+    const n = await note(liveConfig, covered, { candles }, event, undefined, counting);
+    const value = (id: string | undefined) => n?.evidence.find((i) => i.id === id)?.value;
+    const [first] = n?.summary?.[0]?.buyers ?? [];
+    expect([value(first?.wallet), value(first?.receiver)]).toEqual([
+      'BigBuyerWallet',
+      'RealOwnerWallet',
+    ]);
+    expect(reads).toBe(2);
+
+    reads = 0;
+    const capped = { ...liveConfig, whoKnew: { ...liveConfig.whoKnew, receiverMaxCalls: 1 } };
+    const few = await note(capped, covered, { candles }, event, undefined, counting);
+    expect(reads).toBe(1);
+    expect(few?.summary?.[0]?.buyers.map((b) => b.receiver !== undefined)).toEqual([true, false]);
+  });
+
+  it('says it read the transactions only for the buyers it read, and stops reading when the node limits the calls', async () => {
+    let reads = 0;
+    const limited: TransferSource = {
+      transfer: async () => {
+        reads++;
+        throw new RpcUnavailableError('limited');
+      },
+    };
+    const n = await note(liveConfig, covered, { candles }, event, undefined, limited);
+    expect(reads).toBe(1);
+    expect(text(n)).toContain('the wallets are signers');
+
+    const some: TransferSource = {
+      transfer: async (tx) => received(tx, tx === 'BigBuyerTx' ? credit('BigBuyerWallet') : []),
+    };
+    const half = text(await note(liveConfig, covered, { candles }, event, undefined, some));
+    expect(half).toContain('in some of the listed transactions only');
+    expect(half).not.toContain('read each listed transaction');
+  });
+
+  it('lists no buyer below the minimum, and says what the minimum is', async () => {
+    const dust: BufferState = {
+      pools: {
+        [POOL]: {
+          mint: MINT,
+          all: series(
+            [
+              trade(100, { wallet: 'DustWallet', usd: 0.66 }),
+              trade(90, { wallet: 'DustWallet', usd: 0.23 }),
+              trade(80, { kind: 'sell', wallet: 'SellerWallet', usd: 585 }),
+            ],
+            2 * WINDOW + 60,
+            -60,
+          ),
+        },
+      },
+    };
+    const n = await note(liveConfig, dust);
+    expect(text(n)).toContain('lists no wallet that bought $100.00 or more before publication');
+    expect(n?.summary?.[0]?.buyers).toEqual([]);
+    expect(n?.evidence.some((i) => i.value === 'DustWallet')).toBe(false);
+  });
+
   it('computes the price change after the publication from the candles after it', async () => {
     const n = await note(liveConfig, covered);
     const change = n?.evidence.find((i) => i.label === 'Pool price change after publication');
@@ -95,7 +247,102 @@ describe('Who knew note', () => {
       forming?.evidence.find((i) => i.label === 'Pool price change after publication')?.value,
     ).toBeCloseTo(50, 5);
     const none = await note(liveConfig, covered, { candles: [] });
-    expect(none?.evidence.some((i) => i.label.includes('after publication'))).toBe(false);
+    expect(none?.evidence.some((i) => i.label === 'Pool price change after publication')).toBe(
+      false,
+    );
+    expect(text(none)).toContain('no whole candle after publication');
+  });
+
+  it('says how little of the horizon one late candle covers, as the pool was silent until minute 5', async () => {
+    const n = await note(liveConfig, covered, { candles: [candle(5, 1, 0.9)] });
+    const out = text(n);
+    expect(out).toContain('over 12:05 to 12:06 UTC, 8 Dec 2026, measured on 1 candle,');
+    expect(out).toContain('12:00 to 13:00 UTC, 8 Dec 2026');
+    expect(out).toContain(
+      'It had not passed when the data was read, so the price after covers only part of it',
+    );
+    expect(n?.priceAfter).toMatchObject({
+      horizonEndsAt: new Date(T + 3600 * SEC).toISOString(),
+      complete: false,
+    });
+  });
+
+  describe('reading the price after again', () => {
+    const early = [candle(5, 1, 0.9)];
+    const later = [candle(5, 1, 0.9), candle(20, 0.9, 1.2), candle(59, 1.2, 1.8)];
+    const refresh = async (first: Note, data: Data) => {
+      const source = fakeCoingecko(liveConfig, data);
+      const deps: BuildDeps = {
+        config: liveConfig,
+        source,
+        transfers: creditsSigner,
+        warn: () => undefined,
+        now: () => T + 61 * 60 * SEC,
+      };
+      return refreshPriceAfter(first, deps);
+    };
+
+    it('replaces only the price after: the buyers, the coverage and the other sentences stay as posted', async () => {
+      const first = await note(liveConfig, covered, { candles: early });
+      if (!first) throw new Error('no note');
+      const again = await refresh(first, { candles: later });
+      expect(again).toBeDefined();
+      if (!again) return;
+
+      const oldAfter = new Set(first.priceAfter?.pools?.flatMap((p) => p.items));
+      const untouched = first.evidence.filter((item) => !oldAfter.has(item.id));
+      for (const item of untouched) expect(again.evidence).toContainEqual(item);
+      expect(again.summary?.[0]?.buyers).toEqual(first.summary?.[0]?.buyers);
+
+      const old = new Set(first.priceAfter?.pools?.flatMap((p) => p.sentences));
+      const stay = first.draft.sentences.filter((_, index) => !old.has(index));
+      for (const sentence of stay) expect(again.draft.sentences).toContainEqual(sentence);
+      const brief = (n: Note) => (n.brief ?? []).map((i) => n.draft.sentences[i]?.text);
+      expect(brief(again)).toEqual(brief(first));
+
+      const after = text(again);
+      expect(after).toContain('measured on 3 candles');
+      expect(after).toContain('and it had passed when the data was read');
+      expect(after).not.toContain('measured on 1 candle');
+      expect(again.priceAfter).toMatchObject({ complete: true });
+      expect(again.priceAfter?.refreshedAt).toBe(new Date(T + 61 * 60 * SEC).toISOString());
+      expect(again.createdAt).toBe(first.createdAt);
+      expect(checkGrounding(again.draft, again.evidence)).toEqual({ ok: true });
+      const change = again.evidence.find((i) => i.id === again.summary?.[0]?.after?.change);
+      expect(change?.value).toBeCloseTo(80, 5);
+      for (const part of again.priceAfter?.pools ?? []) {
+        for (const index of part.sentences) {
+          expect(again.draft.sentences[index]?.text).toMatch(/horizon|After publication/);
+        }
+      }
+    });
+
+    it('keeps the stored note when the candles cannot be read, or when it records no price after', async () => {
+      const first = await note(liveConfig, covered, { candles: early });
+      if (!first) throw new Error('no note');
+      expect(await refresh(first, { noCandles: true })).toBeUndefined();
+      const { priceAfter: _recorded, ...old } = first;
+      expect(await refresh(old as Note, { candles: later })).toBeUndefined();
+    });
+  });
+
+  it('measures over the horizon only, and says it had passed, when the note is written later', async () => {
+    const later = [...candles, candle(59, 1.5, 3), candle(60, 3, 9)];
+    const n = await note(
+      liveConfig,
+      covered,
+      { candles: later },
+      event,
+      undefined,
+      creditsSigner,
+      T + 61 * 60 * SEC,
+    );
+    const value = (label: string) => n?.evidence.find((i) => i.label === label)?.value;
+    expect(value('Number of candles used after publication')).toBe(4);
+    expect(value('Pool price at the end of the last candle used')).toBe(3);
+    expect(value('Pool price change after publication')).toBeCloseTo(200, 5);
+    expect(text(n)).toContain('and it had passed when the data was read');
+    expect(n?.priceAfter?.complete).toBe(true);
   });
 
   const coverage: [string, BufferState, Data, string[], string[]][] = [
@@ -209,7 +456,7 @@ describe('Who knew note', () => {
       pools: {
         [POOL]: {
           mint: MINT,
-          all: series([trade(100, { wallet: 'OnlyWallet', usd: 40 })], 2 * WINDOW + 60, -60),
+          all: series([trade(100, { wallet: 'OnlyWallet', usd: 140 })], 2 * WINDOW + 60, -60),
         },
       },
     };

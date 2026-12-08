@@ -6,6 +6,7 @@ import { FixtureMissingError, fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
+import { groundedDraft } from '../note/testing.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
@@ -81,33 +82,34 @@ describe('explain in demo mode', () => {
   });
 });
 
+/** Live mode with the fixture sources standing in for the live APIs and a model that writes a grounded draft. */
+async function livePipeline() {
+  const dataDir = await tempDir('movers-live-');
+  const config = loadConfig({
+    DEMO_MODE: 'false',
+    COINGECKO_API_KEY: 'test-key',
+    LLM_API_KEY: 'test-key',
+    LLM_MODEL: 'test-model',
+    MOVERS_DATA_DIR: dataDir,
+  });
+  const demo = loadConfig({});
+  const coingecko = coingeckoSource(demo);
+  const sources = { coingecko, chain: createChainSource(demo), news: createNewsSource(demo) };
+  const seen: { move: Move; evidence: readonly Evidence[] }[] = [];
+  const model = {
+    async draft(move: Move, evidence: readonly Evidence[]): Promise<NoteDraft> {
+      seen.push({ move, evidence });
+      return groundedDraft(move, evidence);
+    },
+  };
+  return { pipeline: createPipeline(config, { coingecko, sources, model }), seen };
+}
+
 describe('explain in live mode', () => {
   it('collects evidence, has the model write from it, and stores that note', async () => {
-    const dataDir = await tempDir('movers-live-');
-    const config = loadConfig({
-      DEMO_MODE: 'false',
-      COINGECKO_API_KEY: 'test-key',
-      LLM_API_KEY: 'test-key',
-      LLM_MODEL: 'test-model',
-      MOVERS_DATA_DIR: dataDir,
-    });
-    // The fixture sources stand in for the live APIs; only the mode and the model differ from demo.
-    const demo = loadConfig({});
-    const coingecko = coingeckoSource(demo);
-    const sources = { coingecko, chain: createChainSource(demo), news: createNewsSource(demo) };
-    const seen: { move: Move; evidence: readonly Evidence[] }[] = [];
-    const model = {
-      async draft(move: Move, evidence: readonly Evidence[]): Promise<NoteDraft> {
-        seen.push({ move, evidence });
-        const id = evidence[0]?.id ?? 'e1';
-        return {
-          headline: `${move.token.symbol} moved {${id}}`,
-          sentences: [{ text: `It moved {${id}}.`, evidence: [id] }],
-        };
-      },
-    };
+    const { pipeline, seen } = await livePipeline();
 
-    const note = await createPipeline(config, { coingecko, sources, model }).explain(recorded.mint);
+    const note = await pipeline.explain(recorded.mint);
 
     expect(note.demo).toBe(false);
     expect(seen).toHaveLength(1);
@@ -115,6 +117,25 @@ describe('explain in live mode', () => {
     expect(note.evidence).toEqual(seen[0]?.evidence);
     expect(note.move).toEqual(seen[0]?.move);
     expect(Number.isFinite(note.move.changePct)).toBe(true);
+    // One number for one move: the list shows the change the note states.
+    const cited = note.evidence.find((item) => item.kind === 'price_change');
+    expect(note.move.changePct).toBe(cited?.value);
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
+  });
+
+  it('explains the window asked for, and gives the stored note back when no window is asked', async () => {
+    const { pipeline, seen } = await livePipeline();
+
+    const hour = await pipeline.explain(recorded.mint, '1h');
+    const unasked = await pipeline.explain(recorded.mint);
+    const sixHours = await pipeline.explain(recorded.mint, '6h');
+
+    expect([hour.move.window, sixHours.move.window]).toEqual(['1h', '6h']);
+    expect(unasked.id).toBe(hour.id);
+    expect(seen).toHaveLength(2);
+    for (const note of [hour, sixHours]) {
+      const named = note.evidence.find((item) => item.kind === 'window');
+      expect(named?.value).toBe(note.move.window === '1h' ? '1 hour' : '6 hours');
+    }
   });
 });

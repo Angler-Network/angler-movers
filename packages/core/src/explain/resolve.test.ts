@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { detectMoves } from '../detect/index.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { readManifest } from '../manifest.ts';
+import {
+  coingeckoSource,
+  createCoingeckoSource,
+  type Transport,
+} from '../sources/coingecko/index.ts';
+import { tempDir } from '../testing.ts';
 import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
 
 const config = loadConfig({});
@@ -66,5 +74,47 @@ describe('resolveMove by symbol', () => {
       { id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A },
     ]);
     await expect(resolveMove(config, source, 'DUP')).rejects.toThrow(UnknownTokenError);
+  });
+});
+
+describe('resolveMove in a window', () => {
+  it.each(['1h', '6h', '24h'] as const)(
+    'reports the change over %s when that window is asked for',
+    async (window) => {
+      const { tokens } = await readManifest(fixturesRoot(config));
+      const [recorded] = tokens;
+      if (!recorded) throw new Error('the fixture manifest lists no token');
+      const move = await resolveMove(
+        config,
+        coingeckoSource(config),
+        recorded.mint,
+        new Date(),
+        window,
+      );
+      expect(move.window).toBe(window);
+    },
+  );
+});
+
+describe('resolveMove and the detector', () => {
+  it('chooses the window the detector reports for the same token', async () => {
+    const dataDir = await tempDir('movers-resolve-');
+    const demo = loadConfig({ MOVERS_DATA_DIR: dataDir });
+    const source = coingeckoSource(demo);
+    const { tokens } = await readManifest(fixturesRoot(demo));
+    const recorded = new Set(tokens.map((token) => token.mint));
+    // Demo mode can only explain a token with a recorded token page.
+    const detected = (await detectMoves(demo, source, { warn: () => {} })).filter((move) =>
+      recorded.has(move.token.mint),
+    );
+    expect(detected.length).toBeGreaterThan(0);
+    for (const move of detected) {
+      const explained = await resolveMove(demo, source, move.token.mint);
+      expect([explained.window, explained.changePct, explained.trigger]).toEqual([
+        move.window,
+        move.changePct,
+        move.trigger,
+      ]);
+    }
   });
 });

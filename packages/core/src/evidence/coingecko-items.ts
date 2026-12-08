@@ -1,5 +1,5 @@
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { SEC_PER_HOUR } from '../time.ts';
+import { iso, SEC_PER_HOUR } from '../time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
 import { type MoveWindow, WINDOWS } from './window.ts';
@@ -17,9 +17,12 @@ const PCT_DECIMALS = 4;
 
 /** Labels that later steps (the silent section, the expectation rule) look the items up by. */
 export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
-export const PRICE_CHANGE_LABEL = 'Price change over the window';
+export const PRICE_CHANGE_LABEL = 'Price change of the top pool over the window';
+export const PRICE_WINDOW_LABEL = 'Window of the price change';
 export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
 export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
+export const TRADES_COUNT_LABEL = 'Number of latest trades';
+export const TRADES_RANGE_LABEL = 'Time range of the latest trades';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
@@ -69,14 +72,18 @@ export function poolItems(
 ): EvidenceDraft[] {
   const { price_change_percentage, reserve_in_usd } = pool.attributes;
   const source = sourceOf(response, at, poolPage);
+  const change = entry(
+    'price_change',
+    PRICE_CHANGE_LABEL,
+    price_change_percentage[WINDOWS[window].poolKey],
+    'pct',
+    source,
+  );
   return [
-    ...entry(
-      'price_change',
-      PRICE_CHANGE_LABEL,
-      price_change_percentage[WINDOWS[window].poolKey],
-      'pct',
-      source,
-    ),
+    ...change,
+    ...(change.length > 0
+      ? entry('window', PRICE_WINDOW_LABEL, WINDOWS[window].text, 'text', source)
+      : []),
     ...entry('liquidity', LIQUIDITY_LABEL, reserve_in_usd, 'usd', source),
   ];
 }
@@ -105,14 +112,22 @@ export function ohlcvItems(
   ];
 }
 
+/**
+ * The buy and sell counts of the trades the route returned, the number of trades and the range they
+ * cover, first to last trade: a count says nothing without how far back its sample reaches.
+ */
 export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[] {
   const trades = response.data.data;
   if (trades.length === 0) return [];
   const source = sourceOf(response, at);
   const buys = trades.filter((trade) => trade.attributes.kind === 'buy').length;
+  const times = trades.map((trade) => Date.parse(trade.attributes.block_timestamp));
+  const range = `${iso(Math.min(...times))} to ${iso(Math.max(...times))}`;
   return [
     ...entry('trades', BUY_TRADES_LABEL, buys, 'count', source),
     ...entry('trades', SELL_TRADES_LABEL, trades.length - buys, 'count', source),
+    ...entry('trades', TRADES_COUNT_LABEL, trades.length, 'count', source),
+    ...entry('window', TRADES_RANGE_LABEL, range, 'period', source),
   ];
 }
 

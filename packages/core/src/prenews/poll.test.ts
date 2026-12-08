@@ -194,7 +194,11 @@ describe('pollOnce', () => {
     // A full page is complete from its oldest second on, so the oldest trade is cut.
     expect(second.pools[POOL]?.all?.trades).toHaveLength(299);
     const [analysis] = [
-      analyzeFlow(second.pools[POOL]?.all as Series, T, { windowSec: 600, topBuyers: 1 }),
+      analyzeFlow(second.pools[POOL]?.all as Series, T, {
+        windowSec: 600,
+        topBuyers: 1,
+        minBuyUsd: 0,
+      }),
     ];
     expect(analysis.coverage.windowCovered).toBe(false);
   });

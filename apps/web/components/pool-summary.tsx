@@ -18,6 +18,63 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
+/** The price after the news. A note stored before the horizon was kept has no candle count or horizon: those are left out, not shown as dashes. */
+function PriceAfter({
+  after,
+  byId,
+}: {
+  after: NonNullable<PoolSummary['after']>;
+  byId: ReadonlyMap<string, Evidence>;
+}) {
+  const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
+  const candles = after.candles ? Number(byId.get(after.candles)?.value) : undefined;
+  const over = after.complete ? byId.get(after.complete)?.value === 'yes' : undefined;
+  return (
+    <p className="mt-4 text-body">
+      <span className="text-app-muted">
+        Price after the news, {figure(after.range)}
+        {candles !== undefined && (
+          <>
+            , {figure(after.candles)} {plural(candles, 'candle')}
+          </>
+        )}
+        :{' '}
+      </span>
+      {figure(after.open)} to {figure(after.close)}, {figure(after.change)}
+      {after.horizon && (
+        <span className="text-app-muted">
+          {' '}
+          (horizon {figure(after.horizon)}
+          {over === false ? ', not over when read: part of it' : ''})
+        </span>
+      )}
+    </p>
+  );
+}
+
+/**
+ * CoinGecko names the signer of a transaction. The wallet is a buyer where the transaction shows it
+ * received the token; when another wallet did, that wallet is shown and the signer named.
+ */
+function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>) {
+  const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
+  const receiver = buyer.receiver === undefined ? undefined : byId.get(buyer.receiver);
+  if (!receiver) {
+    return (
+      <>
+        {figure(buyer.wallet)} <span className="text-app-muted">signer, receiver not read</span>
+      </>
+    );
+  }
+  if (receiver.value === byId.get(buyer.wallet)?.value) return figure(buyer.wallet);
+  return (
+    <>
+      {figure(buyer.receiver)}{' '}
+      <span className="text-app-muted">signed by {figure(buyer.wallet)}</span>
+    </>
+  );
+}
+
 /**
  * One pool at a glance: the flow before the news, the buyers, the price after. Each cell is a stored
  * figure with its link. The sentences below hold the same facts as grounded text.
@@ -73,14 +130,14 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             <thead className="text-micro uppercase tracking-wide text-app-faint">
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
-                <th className="py-1 pr-3 font-medium">Bought</th>
+                <th className="py-1 pr-3 font-medium">Signer bought</th>
                 <th className="py-1 font-medium">Largest transaction</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-app-hairline">
               {summary.buyers.map((buyer) => (
                 <tr key={buyer.wallet}>
-                  <td className="py-1.5 pr-3">{figure(buyer.wallet)}</td>
+                  <td className="py-1.5 pr-3">{walletCell(buyer, byId)}</td>
                   <td className="py-1.5 pr-3">{figure(buyer.usd)}</td>
                   <td className="py-1.5">{figure(buyer.tx)}</td>
                 </tr>
@@ -90,15 +147,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </div>
       )}
 
-      {summary.after && (
-        <p className="mt-4 text-body">
-          <span className="text-app-muted">
-            Price after the news, {figure(summary.after.range)}:{' '}
-          </span>
-          {figure(summary.after.open)} to {figure(summary.after.close)},{' '}
-          {figure(summary.after.change)}
-        </p>
-      )}
+      {summary.after && <PriceAfter after={summary.after} byId={byId} />}
     </Card>
   );
 }

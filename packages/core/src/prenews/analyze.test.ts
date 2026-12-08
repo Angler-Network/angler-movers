@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { analyzeFlow } from './analyze.ts';
 import { series, T, trade, WINDOW_SEC } from './testing.ts';
 
-const options = { windowSec: WINDOW_SEC, topBuyers: 2 };
-const run = (trades: ReturnType<typeof trade>[], reachSec: number, toSec = 0) =>
-  analyzeFlow(series(trades, reachSec, toSec), T, options);
+const options = { windowSec: WINDOW_SEC, topBuyers: 2, minBuyUsd: 0 };
+const run = (
+  trades: ReturnType<typeof trade>[],
+  reachSec: number,
+  toSec = 0,
+  minBuyUsd = options.minBuyUsd,
+) => analyzeFlow(series(trades, reachSec, toSec), T, { ...options, minBuyUsd });
 
 describe('analyzeFlow', () => {
   it('includes the start of the window and leaves out the publication time', () => {
@@ -70,6 +74,24 @@ describe('analyzeFlow', () => {
       { wallet: 'A', usd: 110, txHash: 'a-big', txUsd: 80 },
       { wallet: 'B', usd: 60, txHash: 'b', txUsd: 60 },
     ]);
+  });
+
+  it('lists no wallet below the minimum as a buyer, and still counts its trades in the volume', () => {
+    const result = run(
+      [
+        trade(100, { wallet: 'Dust', usd: 0.66 }),
+        trade(90, { wallet: 'Dust', usd: 0.34 }),
+        trade(80, { wallet: 'Whale', usd: 60 }),
+        trade(70, { wallet: 'Whale', usd: 50 }),
+      ],
+      3 * WINDOW_SEC,
+      0,
+      100,
+    );
+    expect(result.window.largestBuyers.map((buyer) => buyer.wallet)).toEqual(['Whale']);
+    expect(result.window).toMatchObject({ buyUsd: 111, buyCount: 4, wallets: 2 });
+    const quiet = run([trade(100, { wallet: 'Dust', usd: 0.66 })], 3 * WINDOW_SEC, 0, 100);
+    expect(quiet.window.largestBuyers).toEqual([]);
   });
 
   it('counts a trade with no wallet in the volume but not in the wallets', () => {
