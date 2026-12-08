@@ -117,6 +117,9 @@ describe('explain in live mode', () => {
     expect(note.evidence).toEqual(seen[0]?.evidence);
     expect(note.move).toEqual(seen[0]?.move);
     expect(Number.isFinite(note.move.changePct)).toBe(true);
+    // One number for one move: the list shows the change the note states.
+    const cited = note.evidence.find((item) => item.kind === 'price_change');
+    expect(note.move.changePct).toBe(cited?.value);
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
   });
 

@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
+import { withNoteChange } from '../evidence/move-change.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { type Manifest, readManifest } from '../manifest.ts';
 import type { Evidence } from '../model.ts';
@@ -61,7 +62,12 @@ export async function recordDrafts(
   const next = [];
   for (const { move, evidence: recorded } of fixtures) {
     const evidence = await recollect(config, move, recorded, warn);
-    const fixture = await recordNoteFixture(config, move, evidence, model);
+    const fixture = await recordNoteFixture(
+      config,
+      withNoteChange(move, evidence),
+      evidence,
+      model,
+    );
     if (!fixture) {
       throw new NothingRecordedError(
         `No grounded draft for ${move.token.symbol}: the set is unchanged`,

@@ -2,6 +2,8 @@ import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
 import { mapLimit } from '../detect/concurrency.ts';
+import { collectCandidates } from '../detect/detect.ts';
+import { selectMoves } from '../detect/select.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 
@@ -85,9 +87,27 @@ async function changesOf(
 }
 
 /**
- * Turns a symbol or a mint into a Move with the token's largest current change, or its change in
- * `window` when one is asked for. The symbol is searched on CoinGecko and the mint read from its coin
- * page, so no token is named in code.
+ * The move the detector would report for this token: its candidates from the markets, the trending
+ * pools and the followed tokens go through the detector's own selection, minus the seen-state (an
+ * explanation is not a report). Undefined when the detector sees no move for the token.
+ */
+async function detectorMove(
+  config: Config,
+  source: CoingeckoSource,
+  token: TokenRef,
+  now: Date,
+): Promise<Move | undefined> {
+  const { thresholdPct, windowsSec } = config.detector;
+  const found = await collectCandidates(config, source, () => {});
+  const own = found.filter((candidate) => candidate.token.mint === token.mint);
+  return selectMoves(own, { thresholdPct, windowsSec, seen: [], now })[0];
+}
+
+/**
+ * Turns a symbol or a mint into a Move. Without a window it is the move the detector reports for the
+ * token, so the detector and `explain` choose the same window; a token the detector does not report
+ * gets its largest change. With a window it is the change in that window. The symbol is searched on
+ * CoinGecko and the mint read from its coin page, so no token is named in code.
  */
 export async function resolveMove(
   config: Config,
@@ -106,6 +126,8 @@ export async function resolveMove(
       `CoinGecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
     );
   }
+  const reported = window ? undefined : await detectorMove(config, source, token, now);
+  if (reported) return reported;
   const changes = (await changesOf(source, token, markets, network)).filter(
     (change) => !window || change.window === window,
   );

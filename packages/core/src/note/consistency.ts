@@ -6,7 +6,7 @@ import {
   TRADES_RANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
-import { type GroundingIssue, placeholderIds } from './grounding.ts';
+import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
 
 type Where = GroundingIssue['where'];
 type Text = { where: Where; text: string };
@@ -60,7 +60,11 @@ function windowIssues(texts: readonly Text[], evidence: readonly Evidence[]): Gr
   return issues;
 }
 
-/** A sentence that gives the buy or sell trades also gives the time range of the sample. */
+/** Words that give a view of the flow: they need the range of the trades next to them. */
+const FLOW_WORDS =
+  /\b(?:(?:buy|sell)[- ]heavy|(?:buying|selling|buy|sell) pressure|heavy (?:buying|selling)|net (?:buying|selling)|one-sided|(?:lean|leans|leaned|leaning) (?:to|toward|towards) (?:buying|selling|buys|sells)|(?:buying|selling) (?:outnumbered|dominated|led)|(?:buys|sells) led|flow)\b/i;
+
+/** A sentence that gives the buy or sell trades, or a view of the flow, also gives the range of the sample. */
 function tradesIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
   const range = labelled(evidence, 'window', TRADES_RANGE_LABEL);
   if (!range) return [];
@@ -68,57 +72,94 @@ function tradesIssues(texts: readonly Text[], evidence: readonly Evidence[]): Gr
   return texts.flatMap(({ where, text }) => {
     const ids = placeholderIds(text);
     const counts = ids.some((id) => TRADE_COUNT_LABELS.has(byId.get(id)?.label ?? ''));
-    return counts && !ids.includes(range.id)
+    const flow = FLOW_WORDS.test(text);
+    return (counts || flow) && !ids.includes(range.id)
       ? [
           {
             where,
-            problem: `gives trade counts without the time range they cover. Add "over {${range.id}}" ("${range.label}") to the same sentence and cite ${range.id}; draw no conclusion about the flow beyond that range.`,
+            problem: `${counts ? 'gives trade counts' : 'speaks of the flow'} without the time range the trades cover. Add "over {${range.id}}" ("${range.label}") to the same sentence and cite ${range.id}; draw no conclusion about the flow beyond that range.`,
           },
         ]
       : [];
   });
 }
 
-/** The words rose, fell, up and down must agree with the sign of the price change they sit next to. */
+/** Words next to a change figure that state a direction: back to the last pause, forward to the next. */
+const BEFORE = 4;
+const AFTER = 3;
+const PAUSE = /[.,;:!?()[\]–—]/;
+const NEGATION = /\b(?:not|no|never|without|neither|nor)\b|n['’]t\b/i;
+
+function neighbourhood(text: string, start: number, end: number): string {
+  const before = text.slice(0, start).split(PAUSE).pop() ?? '';
+  const after = text.slice(end).split(PAUSE)[0] ?? '';
+  const words = (part: string) => part.match(/[\p{L}'’-]+/gu) ?? [];
+  return [...words(before).slice(-BEFORE), ...words(after).slice(0, AFTER)].join(' ');
+}
+
+/** `up` or `down` when the words state one direction and no negation is near, else undefined. */
+function statedDirection(words: string): 'up' | 'down' | undefined {
+  if (NEGATION.test(words)) return undefined;
+  const up = UP_WORDS.test(words);
+  const down = DOWN_WORDS.test(words);
+  if (up === down) return undefined;
+  return up ? 'up' : 'down';
+}
+
+const wording = (sign: number) => (sign > 0 ? 'up' : 'down');
+
+/**
+ * The direction words next to a change figure agree with its sign, and a headline that shows no
+ * change figure agrees with the change the note cites. Words elsewhere in the sentence are not read:
+ * "despite higher volume, the pool changed {e4}" says nothing about the change.
+ */
 function directionIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
-  const byId = new Map(evidence.map((item) => [item.id, item]));
+  const changes = new Map(
+    evidence.flatMap((item) =>
+      item.kind === 'price_change' && typeof item.value === 'number' ? [[item.id, item.value]] : [],
+    ),
+  );
+  const noteSigns = new Set(Array.from(changes.values(), Math.sign));
+  const wrong = (where: Where, said: 'up' | 'down', sign: number): GroundingIssue => ({
+    where,
+    problem: `says the price went ${said}, but the change it shows is ${sign > 0 ? 'positive' : 'negative'}. State the direction the change has.`,
+  });
   return texts.flatMap(({ where, text }) => {
-    const signs = new Set(
-      placeholderIds(text).flatMap((id) => {
-        const item = byId.get(id);
-        return item?.kind === 'price_change' && typeof item.value === 'number'
-          ? [Math.sign(item.value)]
-          : [];
-      }),
-    );
-    const [sign] = signs;
-    if (signs.size !== 1 || !sign) return [];
-    const up = UP_WORDS.test(text);
-    const down = DOWN_WORDS.test(text);
-    if (up === down) return [];
-    if (sign > 0 === up) return [];
-    return [
-      {
-        where,
-        problem: `says the price went ${up ? 'up' : 'down'}, but the change it shows is ${sign > 0 ? 'positive' : 'negative'}. State the direction the change has.`,
-      },
-    ];
+    const shown = Array.from(text.matchAll(placeholderPattern())).flatMap((match) => {
+      const value = changes.get(match[1] ?? '');
+      return value === undefined
+        ? []
+        : [{ sign: Math.sign(value), at: match.index ?? 0, len: match[0].length }];
+    });
+    if (shown.length === 0) {
+      const [only] = noteSigns;
+      const said = noteSigns.size === 1 && where === 'headline' ? statedDirection(text) : undefined;
+      return said && only && wording(only) !== said ? [wrong(where, said, only)] : [];
+    }
+    return shown.flatMap(({ sign, at, len }) => {
+      const said = sign === 0 ? undefined : statedDirection(neighbourhood(text, at, at + len));
+      return said && wording(sign) !== said ? [wrong(where, said, sign)] : [];
+    });
   });
 }
 
-/** Only the open and the close of the window of the percent can stand in a "from X to Y" pair; none is stored. */
+/**
+ * A "from X to Y" pair of prices is only the low and the high of the window: no stored price is the
+ * open or the close, so a pair that includes the current price would state a move the percent does not.
+ */
 function pairIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
   const byId = new Map(evidence.map((item) => [item.id, item]));
   return texts.flatMap(({ where, text }) =>
     Array.from(text.matchAll(FROM_TO)).flatMap((match) => {
       const kinds = [match[1], match[2]].map((id) => byId.get(id ?? '')?.kind);
       const prices = kinds.every((kind) => kind !== undefined && PRICE_KINDS.has(kind));
-      return prices
+      const range = kinds.every((kind) => kind === 'ohlcv');
+      return prices && !range
         ? [
             {
               where,
               problem:
-                'writes a "from X to Y" pair of prices, but no stored price is the open or the close of the window of the change. Give the change and the window, and name a high or a low as a high or a low.',
+                'writes a "from X to Y" pair of prices, but no stored price is the open or the close of the window of the change. Give the change and the window; a pair is only the low and the high of the window.',
             },
           ]
         : [];

@@ -7,7 +7,7 @@
       "coingeckoId": "pump-fun"
     },
     "trigger": "gainers_losers",
-    "changePct": 5.02756,
+    "changePct": 5.01,
     "window": "24h",
     "detectedAt": "2026-12-08T12:13:06.543Z"
   },
@@ -407,30 +407,22 @@
     "headline": "PUMP up {e4} in the top pool over the last {e5}",
     "sentences": [
       {
-        "text": "PUMP rose {e4} in the top pool over the last {e5}, with a price of {e1}.",
+        "text": "PUMP rose {e4} in the top pool over the last {e5}.",
         "evidence": [
           "e4",
-          "e5",
-          "e1"
+          "e5"
         ]
       },
       {
-        "text": "The window high was {e7} and the window low was {e8}.",
+        "text": "Over the same {e5}, the price ranged between a low of {e8} and a high of {e7}.",
         "evidence": [
+          "e5",
           "e7",
           "e8"
         ]
       },
       {
-        "text": "Trading volume was {e2}, against a market cap of {e3} and top pool liquidity of {e6}.",
-        "evidence": [
-          "e2",
-          "e3",
-          "e6"
-        ]
-      },
-      {
-        "text": "Over {e12}, the latest trades hold {e9} buys and {e10} sells out of {e11} trades; this range shows no flow beyond it.",
+        "text": "Over {e12}, the latest trades show {e9} buys and {e10} sells out of {e11} trades, a one-sided buy flow within that range only.",
         "evidence": [
           "e12",
           "e9",
@@ -439,10 +431,17 @@
         ]
       },
       {
-        "text": "Onchain candidates are listed in the separate section, including large trades and holder concentration, where the largest holders cover {e14} of supply.",
+        "text": "The top pool holds liquidity of {e6}, and trading volume over the last day is {e2}.",
         "evidence": [
-          "e14",
-          "e13"
+          "e6",
+          "e2"
+        ]
+      },
+      {
+        "text": "The largest {e13} holders hold {e14} of the supply, and onchain candidates (large trades, holder concentration) are listed in the separate section; none is named as the cause.",
+        "evidence": [
+          "e13",
+          "e14"
         ]
       }
     ]

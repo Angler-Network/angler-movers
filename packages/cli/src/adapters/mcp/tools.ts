@@ -95,9 +95,14 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         const startedAt = Date.now();
         const note = await pipeline.explain(query, window);
         const stored = storedNoteLine(note, startedAt);
-        return ok({ note }, stored ? `${stored}
+        return ok(
+          { note },
+          stored
+            ? `${stored}
 
-${markdownNote(note)}` : markdownNote(note));
+${markdownNote(note)}`
+            : markdownNote(note),
+        );
       },
     ),
   );

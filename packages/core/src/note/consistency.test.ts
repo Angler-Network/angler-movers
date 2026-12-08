@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
 import {
   BUY_TRADES_LABEL,
   PRICE_CHANGE_LABEL,
@@ -9,6 +10,7 @@ import {
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
 import { checkConsistency } from './consistency.ts';
+import { llmFixturesDir, loadNoteFixtures } from './fixtures.ts';
 
 const SOURCE = {
   provider: 'coingecko',
@@ -32,6 +34,8 @@ const evidence: Evidence[] = [
   item('e3', 'price', 'Price', 0.0002151, 'usd'),
   item('e4', 'ohlcv', 'Highest price over the window', 0.00025, 'usd'),
   item('e5', 'trades', BUY_TRADES_LABEL, 16, 'count'),
+  item('e10', 'volume', 'Trading volume over the last day', 187_500, 'usd'),
+  item('e11', 'ohlcv', 'Lowest price over the window', 0.0001468, 'usd'),
   item('e6', 'trades', SELL_TRADES_LABEL, 4, 'count'),
   item('e7', 'trades', TRADES_COUNT_LABEL, 20, 'count'),
   item(
@@ -93,7 +97,7 @@ describe('checkConsistency', () => {
         ['The price fell {e1} over the last {e2}.', ['e1', 'e2']],
         ['Buys were {e5} and sells were {e6}.', ['e5', 'e6']],
       ),
-      problem: 'gives trade counts without the time range they cover',
+      problem: 'gives trade counts without the time range the trades cover',
     },
     {
       name: 'a from-to pair of prices that the percent does not connect',
@@ -108,9 +112,72 @@ describe('checkConsistency', () => {
     expect(issues.map((issue) => issue.problem).join('\n')).toContain(problem);
   });
 
+  it.each([
+    {
+      name: 'a direction word of another clause, away from the change',
+      note: draft(GOOD_HEADLINE, [
+        'Despite higher volume {e10}, the pool changed {e1} over the last {e2}.',
+        ['e10', 'e1', 'e2'],
+      ]),
+    },
+    {
+      name: 'a negated direction word',
+      note: draft(GOOD_HEADLINE, ['The price did not fall {e9} over the last {e2}.', ['e9', 'e2']]),
+      evidence: [...evidence, item('e9', 'price_change', PRICE_CHANGE_LABEL, 42.48, 'pct')],
+    },
+    {
+      name: 'the low and the high of the window as a pair',
+      note: draft(GOOD_HEADLINE, [
+        'The price fell {e1} over the last {e2}, from a high of {e4} to a low of {e11}.',
+        ['e1', 'e2', 'e4', 'e11'],
+      ]),
+    },
+    {
+      name: 'flow words in the sentence that gives the range',
+      note: draft(
+        GOOD_HEADLINE,
+        ['The price fell {e1} over the last {e2}.', ['e1', 'e2']],
+        ['Over {e8}, buying pressure was low and buys led.', ['e8']],
+      ),
+    },
+  ])('accepts $name', ({ note, ...rest }) => {
+    expect(checkConsistency(note, 'evidence' in rest ? rest.evidence : evidence)).toEqual([]);
+  });
+
+  it('rejects a headline direction word against the change the note cites, with no figure in the headline', () => {
+    const note = draft('It rose over the last {e2}', [
+      'The price fell {e1} over the last {e2}.',
+      ['e1', 'e2'],
+    ]);
+    expect(checkConsistency(note, evidence).map((issue) => issue.problem)).toEqual([
+      expect.stringContaining('says the price went up, but the change it shows is negative'),
+    ]);
+  });
+
+  it('rejects flow words in a sentence with no range', () => {
+    const note = draft(
+      GOOD_HEADLINE,
+      ['The price fell {e1} over the last {e2}.', ['e1', 'e2']],
+      ['Buying pressure was heavy.', ['e10']],
+    );
+    expect(checkConsistency(note, evidence).map((issue) => issue.problem)).toEqual([
+      expect.stringContaining('speaks of the flow without the time range'),
+    ]);
+  });
+
   it('leaves a note alone when the evidence has no window to name', () => {
     const bare = evidence.filter((entry) => entry.kind !== 'window' && entry.kind !== 'trades');
     const note = draft('It fell', ['The price fell {e1}.', ['e1']]);
     expect(checkConsistency(note, bare)).toEqual([]);
+  });
+});
+
+describe('the recorded drafts', () => {
+  it('pass the check on the evidence they were written from', async () => {
+    const fixtures = await loadNoteFixtures(llmFixturesDir(loadConfig({})));
+    expect(fixtures.length).toBeGreaterThan(0);
+    for (const { draft: recorded, evidence: items } of fixtures) {
+      expect(checkConsistency(recorded, items)).toEqual([]);
+    }
   });
 });

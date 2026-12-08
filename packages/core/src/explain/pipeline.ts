@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
+import { withNoteChange } from '../evidence/move-change.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { silentSettings } from '../silent/index.ts';
@@ -60,7 +61,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   async function explainMove(move: Move): Promise<Note | null> {
     // Demo mode shows the recorded evidence, so collecting it would be wasted calls.
     const evidence = config.demoMode ? [] : await collectFor(move);
-    const note = await writeNote(config, move, evidence, model);
+    const note = await writeNote(config, withNoteChange(move, evidence), evidence, model);
     if (note) await store.save(note);
     return note;
   }

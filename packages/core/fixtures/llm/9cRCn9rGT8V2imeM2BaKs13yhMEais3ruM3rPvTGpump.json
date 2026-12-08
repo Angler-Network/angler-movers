@@ -7,7 +7,7 @@
       "coingeckoId": "the-black-bull"
     },
     "trigger": "trending_pool",
-    "changePct": 19.644,
+    "changePct": 19.64,
     "window": "24h",
     "detectedAt": "2026-12-08T11:06:52.791Z"
   },
@@ -258,33 +258,32 @@
         ]
       },
       {
-        "text": "The price is {e1}, with a high of {e7} and a low of {e8} over the same window.",
+        "text": "Within that window the price reached a low of {e8} and a high of {e7}, and the current price is {e1}.",
         "evidence": [
-          "e1",
           "e7",
           "e8",
-          "e5"
+          "e1"
         ]
       },
       {
-        "text": "Volume over the last day is {e2}, the market cap is {e3}, and the top pool holds liquidity of {e6}.",
+        "text": "Trading volume was {e2}, the top pool holds liquidity of {e6}, and the market cap is {e3}.",
         "evidence": [
           "e2",
-          "e3",
-          "e6"
+          "e6",
+          "e3"
         ]
       },
       {
-        "text": "Over {e12}, the latest trades hold {e9} buys and {e10} sells out of {e11} trades.",
+        "text": "Over {e12}, the latest trades were {e9} buys and {e10} sells out of {e11}, so that short range leans toward buying.",
         "evidence": [
+          "e12",
           "e9",
           "e10",
-          "e11",
-          "e12"
+          "e11"
         ]
       },
       {
-        "text": "A news item reads: {e18}. The evidence does not show that this item caused the move.",
+        "text": "A news item reads: {e18}, though the evidence does not show that it caused the move.",
         "evidence": [
           "e18"
         ]

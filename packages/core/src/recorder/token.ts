@@ -1,6 +1,7 @@
 import { relative } from 'node:path';
 import type { Config } from '../config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
+import { withNoteChange } from '../evidence/move-change.ts';
 import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
@@ -98,7 +99,12 @@ export async function recordMove(
       { now: () => now, warn, ...(silent && { silent: silentSettings(config) }) },
     );
     if (model) {
-      const fixture = await recordNoteFixture(config, move, evidence, model);
+      const fixture = await recordNoteFixture(
+        config,
+        withNoteChange(move, evidence),
+        evidence,
+        model,
+      );
       if (!fixture) {
         await removeFiles(staging, written);
         return { recorded: false, reason: 'no grounded draft' };
