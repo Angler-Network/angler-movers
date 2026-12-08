@@ -1,8 +1,8 @@
 import type { Config } from '../config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
-import type { Move, Note } from '../model.ts';
-import { type NoteModel, writeNote } from '../note/index.ts';
+import type { Evidence, Move, Note } from '../model.ts';
+import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
@@ -15,12 +15,17 @@ export class NoGroundedNoteError extends Error {
 
 export interface Pipeline {
   store: NoteStore;
-  /** Resolves a symbol or a mint, explains its current move, stores the note. */
+  /**
+   * Resolves a symbol or a mint, explains its current move, stores the note. A note of the same
+   * token and window that is younger than the window is returned instead of a new one.
+   */
   explain(query: string): Promise<Note>;
   /** The moves the detector has not reported yet; commit each one once its note is stored. */
   detect(warn?: (message: string) => void): Promise<Detection>;
   /** Null when the model wrote no grounded draft: nothing is stored then. */
   explainMove(move: Move): Promise<Note | null>;
+  /** The numbered evidence for a symbol or a mint. Demo mode returns the recorded evidence a note cites. */
+  evidence(query: string): Promise<{ move: Move; evidence: Evidence[] }>;
 }
 
 /** What the pipeline reads from. Tests give it fakes; `defaultDeps` builds the real ones. */
@@ -52,12 +57,34 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     return note;
   }
 
+  async function recentNote(move: Move): Promise<Note | undefined> {
+    const maxAgeMs = config.detector.windowsSec[move.window] * 1000;
+    const now = Date.now();
+    return (await store.list()).find(
+      (note) =>
+        note.demo === config.demoMode &&
+        note.move.token.mint === move.token.mint &&
+        note.move.window === move.window &&
+        now - Date.parse(note.createdAt) < maxAgeMs,
+    );
+  }
+
   return {
     store,
     explainMove,
+    async evidence(query) {
+      const move = await resolveMove(config, coingecko, query);
+      if (config.demoMode) {
+        const recorded = await loadDemoFixture(config, move);
+        return { move: recorded.move, evidence: [...recorded.evidence] };
+      }
+      return { move, evidence: await collectEvidence(move, sources, config.evidence) };
+    },
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     async explain(query) {
       const move = await resolveMove(config, coingecko, query);
+      const recent = await recentNote(move);
+      if (recent) return recent;
       const note = await explainMove(move);
       if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
       return note;

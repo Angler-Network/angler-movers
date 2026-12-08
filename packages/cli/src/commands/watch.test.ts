@@ -46,6 +46,9 @@ function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note
     explain: async () => {
       throw new Error('not used');
     },
+    evidence: async () => {
+      throw new Error('not used');
+    },
     explainMove: explain,
     async detect() {
       const next = passes.shift() ?? [];

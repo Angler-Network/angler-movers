@@ -2,6 +2,7 @@ import { type Config, createPipeline, loadConfig, type Pipeline } from '@angler-
 import { type Command, parseCommand, USAGE } from './args.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
+import { mcp } from './commands/mcp.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
@@ -28,6 +29,8 @@ function execute(
       return notes(pipeline, io.out);
     case 'post':
       return post(config, pipeline, command.noteId, command.to, io.out);
+    case 'mcp':
+      return mcp(config, pipeline, io.err, signal);
     case 'watch':
       return watch(config, pipeline, { out: io.out, warn: io.err }, { once: command.once, signal });
   }

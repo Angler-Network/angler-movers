@@ -1,0 +1,166 @@
+import { existsSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  checkGrounding,
+  createPipeline,
+  llmFixturesDir,
+  loadConfig,
+  loadNoteFixtures,
+  type Move,
+  type Note,
+  noteSchema,
+} from '@angler-movers/core';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { guard } from './result.ts';
+import { createMcpServer } from './server.ts';
+
+const TOOLS = ['detect_moves', 'explain_token', 'get_evidence', 'get_note', 'list_notes'];
+const MAIN = join(import.meta.dirname, '..', '..', 'main.ts');
+
+let dataDir: string;
+beforeEach(async () => {
+  dataDir = await mkdtemp(join(tmpdir(), 'movers-mcp-'));
+});
+afterEach(async () => {
+  await rm(dataDir, { recursive: true, force: true });
+});
+
+/** The token the demo mode has recorded, read from the fixtures instead of typed here. */
+async function recordedMint(config: ReturnType<typeof loadConfig>): Promise<string> {
+  const [first] = await loadNoteFixtures(llmFixturesDir(config));
+  if (!first) throw new Error('No recorded fixture to test with.');
+  return first.move.token.mint;
+}
+
+function textOf(result: Awaited<ReturnType<Client['callTool']>>): string {
+  const [block] = result.content as { type: string; text: string }[];
+  return block?.text ?? '';
+}
+
+describe('MCP server over an in-memory transport', () => {
+  const env = () => ({ MOVERS_DATA_DIR: dataDir, DEMO_MODE: 'true' });
+
+  async function connect() {
+    const config = loadConfig(env());
+    const server = createMcpServer(config, createPipeline(config), () => undefined);
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test', version: '0.0.0' });
+    await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+    return { client, config, mint: await recordedMint(config) };
+  }
+
+  it('lists the five tools', async () => {
+    const { client } = await connect();
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual(TOOLS);
+    for (const tool of tools) expect(tool.outputSchema).toBeDefined();
+    const explain = tools.find((tool) => tool.name === 'explain_token');
+    expect(explain?.annotations?.destructiveHint).toBe(false);
+    const listed = tools.find((tool) => tool.name === 'list_notes');
+    expect(JSON.stringify(listed?.outputSchema)).toContain('createdAt');
+  });
+
+  it('refuses a token longer than any symbol or mint', async () => {
+    const { client } = await connect();
+    const result = await client.callTool({
+      name: 'explain_token',
+      arguments: { token: 'x'.repeat(1000) },
+    });
+    expect(result.isError).toBe(true);
+  });
+
+  it('explains a token with a grounded note, then lists and reads it back', async () => {
+    const { client, mint } = await connect();
+    const explained = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
+    expect(explained.isError).toBeFalsy();
+    const note: Note = noteSchema.parse(
+      (explained.structuredContent as { note: unknown } | undefined)?.note,
+    );
+    expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
+    expect(note.demo).toBe(true);
+    expect(textOf(explained)).toContain('](https://');
+    expect(textOf(explained)).toContain('Data provided by CoinGecko');
+
+    const listed = await client.callTool({ name: 'list_notes', arguments: {} });
+    expect(textOf(listed)).toContain(note.id);
+
+    const read = await client.callTool({ name: 'get_note', arguments: { id: note.id } });
+    expect(read.structuredContent).toEqual({ note });
+    expect(textOf(read)).toBe(textOf(explained));
+  });
+
+  it('gives get_evidence the same evidence the note cites', async () => {
+    const { client, mint } = await connect();
+    const explained = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
+    const { note } = explained.structuredContent as { note: Note };
+    const evidence = await client.callTool({ name: 'get_evidence', arguments: { token: mint } });
+    expect(evidence.structuredContent).toMatchObject({ evidence: note.evidence });
+    expect(textOf(evidence)).toContain('Data provided by CoinGecko');
+  });
+
+  it('does not mark moves as seen when it detects them', async () => {
+    const { client, config } = await connect();
+    const first = await client.callTool({ name: 'detect_moves', arguments: {} });
+    const second = await client.callTool({ name: 'detect_moves', arguments: {} });
+    expect(first.isError).toBeFalsy();
+    const reported = (result: typeof first) =>
+      (result.structuredContent as { moves: Move[] }).moves.map(
+        (m) => `${m.token.mint} ${m.window}`,
+      );
+    expect(reported(first).length).toBeGreaterThan(0);
+    expect(reported(second)).toEqual(reported(first));
+    expect(existsSync(join(config.dataDir, config.detector.seenFile))).toBe(false);
+  });
+
+  it('answers a failure with one line and an error flag, not a protocol error', async () => {
+    const { client } = await connect();
+    const result = await client.callTool({ name: 'get_note', arguments: { id: 'no-such-note' } });
+    expect(result.isError).toBe(true);
+    expect(textOf(result).split('\n')).toHaveLength(1);
+    expect(textOf(result)).toContain('no-such-note');
+  });
+});
+
+describe('guard', () => {
+  it('hides a secret and the stack of a thrown error', async () => {
+    const run = guard(['s3cret'], async () => {
+      throw new Error('call with key s3cret failed\n    at somewhere (file.ts:1:1)');
+    });
+    expect(await run(undefined)).toEqual({
+      content: [{ type: 'text', text: 'movers: call with key [redacted] failed' }],
+      isError: true,
+    });
+  });
+});
+
+describe('movers mcp as a process', () => {
+  it('speaks only the protocol on stdout and stops when the client leaves', async () => {
+    const config = loadConfig({});
+    const mint = await recordedMint(config);
+    const transport = new StdioClientTransport({
+      command: process.execPath,
+      args: [MAIN, 'mcp'],
+      env: { MOVERS_DATA_DIR: dataDir, DEMO_MODE: 'true' },
+      stderr: 'ignore',
+    });
+    // A stray line on stdout is not valid JSON-RPC: the transport reports it here.
+    const stray: Error[] = [];
+    transport.onerror = (error) => void stray.push(error);
+    const client = new Client({ name: 'test', version: '0.0.0' });
+    await client.connect(transport);
+    try {
+      const { tools } = await client.listTools();
+      expect(tools).toHaveLength(TOOLS.length);
+      const result = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
+      expect(result.isError).toBeFalsy();
+    } finally {
+      await client.close();
+    }
+    expect(stray).toEqual([]);
+  });
+});
