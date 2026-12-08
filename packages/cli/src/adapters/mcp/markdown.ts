@@ -5,10 +5,12 @@ import {
   evidenceById,
   formatValue,
   type Move,
+  moveSchema,
   type Note,
   PROVIDER_NAMES,
   toPlainText,
 } from '@angler-movers/core';
+import { z } from 'zod';
 import { moveLabel } from '../../move-label.ts';
 
 /** Coingecko data is attributed wherever it is shown. */
@@ -29,7 +31,16 @@ export function evidenceMarkdown(move: Move, evidence: readonly Evidence[]): str
   return [`Evidence for ${moveLabel(move)}`, ...lines].join('\n');
 }
 
-export function noteSummary(note: Note) {
+export const noteSummarySchema = z.object({
+  id: z.string(),
+  createdAt: z.iso.datetime(),
+  demo: z.boolean(),
+  move: moveSchema,
+  headline: z.string(),
+});
+export type NoteSummary = z.infer<typeof noteSummarySchema>;
+
+export function noteSummary(note: Note): NoteSummary {
   return {
     id: note.id,
     createdAt: note.createdAt,
@@ -39,7 +50,7 @@ export function noteSummary(note: Note) {
   };
 }
 
-export function notesMarkdown(summaries: readonly ReturnType<typeof noteSummary>[]): string {
+export function notesMarkdown(summaries: readonly NoteSummary[]): string {
   if (summaries.length === 0) return 'No notes yet. Call explain_token first.';
   return summaries.map((s) => `- ${s.id} ${moveLabel(s.move)}: ${s.headline}`).join('\n');
 }

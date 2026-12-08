@@ -14,6 +14,7 @@ import {
   evidenceMarkdown,
   movesMarkdown,
   noteSummary,
+  noteSummarySchema,
   notesMarkdown,
 } from './markdown.ts';
 import { guard, ok } from './result.ts';
@@ -65,7 +66,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         'Explain why a Solana token moved. Returns a short note in which every figure links to its source, and stores the note.',
       inputSchema: { token },
       outputSchema: { note: noteSchema },
-      annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: true,
+      },
     },
     guard(secrets, async ({ token: query }: { token: string }) => {
       const note = await pipeline.explain(query);
@@ -94,7 +100,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'List notes',
       description: 'The stored notes, newest first: id, token, change and headline.',
-      outputSchema: { notes: z.array(z.object({ id: z.string(), headline: z.string() }).loose()) },
+      outputSchema: { notes: z.array(noteSummarySchema) },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     guard(secrets, async () => {

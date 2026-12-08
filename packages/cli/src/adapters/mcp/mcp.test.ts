@@ -59,6 +59,19 @@ describe('MCP server over an in-memory transport', () => {
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name).sort()).toEqual(TOOLS);
     for (const tool of tools) expect(tool.outputSchema).toBeDefined();
+    const explain = tools.find((tool) => tool.name === 'explain_token');
+    expect(explain?.annotations?.destructiveHint).toBe(false);
+    const listed = tools.find((tool) => tool.name === 'list_notes');
+    expect(JSON.stringify(listed?.outputSchema)).toContain('createdAt');
+  });
+
+  it('refuses a token longer than any symbol or mint', async () => {
+    const { client } = await connect();
+    const result = await client.callTool({
+      name: 'explain_token',
+      arguments: { token: 'x'.repeat(1000) },
+    });
+    expect(result.isError).toBe(true);
   });
 
   it('explains a token with a grounded note, then lists and reads it back', async () => {

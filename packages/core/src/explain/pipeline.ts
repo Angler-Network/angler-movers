@@ -15,7 +15,10 @@ export class NoGroundedNoteError extends Error {
 
 export interface Pipeline {
   store: NoteStore;
-  /** Resolves a symbol or a mint, explains its current move, stores the note. */
+  /**
+   * Resolves a symbol or a mint, explains its current move, stores the note. A note of the same
+   * token and window that is younger than the window is returned instead of a new one.
+   */
   explain(query: string): Promise<Note>;
   /** The moves the detector has not reported yet; commit each one once its note is stored. */
   detect(warn?: (message: string) => void): Promise<Detection>;
@@ -54,6 +57,18 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     return note;
   }
 
+  async function recentNote(move: Move): Promise<Note | undefined> {
+    const maxAgeMs = config.detector.windowsSec[move.window] * 1000;
+    const now = Date.now();
+    return (await store.list()).find(
+      (note) =>
+        note.demo === config.demoMode &&
+        note.move.token.mint === move.token.mint &&
+        note.move.window === move.window &&
+        now - Date.parse(note.createdAt) < maxAgeMs,
+    );
+  }
+
   return {
     store,
     explainMove,
@@ -68,6 +83,8 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     async explain(query) {
       const move = await resolveMove(config, coingecko, query);
+      const recent = await recentNote(move);
+      if (recent) return recent;
       const note = await explainMove(move);
       if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
       return note;

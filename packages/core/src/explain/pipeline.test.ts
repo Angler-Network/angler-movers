@@ -38,6 +38,25 @@ describe('explain in demo mode', () => {
     expect(byMint.move.token.mint).toBe(bySymbol.move.token.mint);
   });
 
+  it('returns the stored note for the same token and window while it is younger than the window', async () => {
+    const pipeline = await demoPipeline();
+    const first = await pipeline.explain('bonk');
+    const second = await pipeline.explain(first.move.token.mint);
+    expect(second.id).toBe(first.id);
+    expect(await pipeline.store.list()).toHaveLength(1);
+  });
+
+  it('writes a new note once the stored one is older than the window', async () => {
+    const pipeline = await demoPipeline();
+    const first = await pipeline.explain('bonk');
+    const day = 24 * 3_600_000;
+    const createdAt = new Date(Date.parse(first.createdAt) - 2 * day).toISOString();
+    await pipeline.store.save({ ...first, createdAt });
+    const second = await pipeline.explain('bonk');
+    expect(second.id).not.toBe(first.id);
+    expect(await pipeline.store.list()).toHaveLength(2);
+  });
+
   it('says so when demo mode has no data for the symbol', async () => {
     const pipeline = await demoPipeline();
     await expect(pipeline.explain('NOPE')).rejects.toThrow('No fixture recorded for search/nope');
