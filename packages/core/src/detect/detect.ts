@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
+import { followedMints, readFollowStore } from '../wallet/store.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
 import { readSeen, writeSeen } from './seen.ts';
@@ -70,13 +71,26 @@ async function trendingCandidates(
   });
 }
 
+/** `FOLLOWED_TOKENS` plus the mints of the followed wallets, read on every run so a new follow counts at once. */
+async function followedList(config: Config, warn: (message: string) => void): Promise<string[]> {
+  const storePath = `${config.dataDir}/${config.wallet.followedFile}`;
+  try {
+    const stored = followedMints(await readFollowStore(storePath));
+    return [...new Set([...config.detector.followedTokens, ...stored])];
+  } catch (error) {
+    warn(`detector: skipped followed wallets: ${error instanceof Error ? error.name : 'Error'}`);
+    return [...config.detector.followedTokens];
+  }
+}
+
 async function followedCandidates(
   source: CoingeckoSource,
   detector: Detector,
+  mints: readonly string[],
   network: string,
   warn: (message: string) => void,
 ): Promise<Candidate[]> {
-  const perToken = await mapLimit(detector.followedTokens, detector.lookupConcurrency, (mint) =>
+  const perToken = await mapLimit(mints, detector.lookupConcurrency, (mint) =>
     isolated('followed token', warn, async () => {
       const [token, pools] = await Promise.all([source.token(mint), source.tokenPools(mint)]);
       const pool = pools.data.data.find(
@@ -115,7 +129,9 @@ export async function scanMoves(
   const [markets, trending, followed] = await Promise.all([
     isolated('markets', warn, () => marketCandidates(source, detector, network, warn)),
     isolated('trending pools', warn, () => trendingCandidates(source, detector)),
-    followedCandidates(source, detector, network, warn),
+    followedList(config, warn).then((mints) =>
+      followedCandidates(source, detector, mints, network, warn),
+    ),
   ]);
   const seen = await readSeen(seenPath);
   const candidates = [...followed, ...trending, ...markets];

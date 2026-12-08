@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { FollowWallet } from '@/components/follow-wallet';
 import { TokenAvatar } from '@/components/token-avatar';
-import { evidenceById, loadConfig, toPlainText } from '@/src/core';
+import { ATTRIBUTION_TEXT, demoWallets, evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
 
@@ -13,10 +14,15 @@ export const dynamic = 'force-dynamic';
 export default async function NoteList() {
   const config = loadConfig();
   const notes = await listNotes(config);
+  const [example] = config.demoMode ? await demoWallets(config) : [];
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Latest moves</h1>
+      <FollowWallet
+        example={example}
+        attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
+      />
+      <h1 className="mb-4 mt-8 text-xl font-semibold">Latest moves</h1>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet.</p>
       ) : (

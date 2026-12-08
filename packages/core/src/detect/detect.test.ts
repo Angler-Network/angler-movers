@@ -7,6 +7,7 @@ import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { saveWalletFollow } from '../wallet/store.ts';
 import type { Candidate } from './candidates.ts';
 import { detectMoves, scanMoves } from './detect.ts';
 import type { SeenEntry } from './seen.ts';
@@ -230,6 +231,47 @@ describe('detectMoves on the recorded fixtures', () => {
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((m) => m.trigger === 'followed' && m.token.mint === mint)).toBe(true);
+  });
+
+  describe('followed wallets', () => {
+    async function followedOnly(extra: Record<string, string>) {
+      const [mint] = await listFixtureIds(root, 'token_pools');
+      if (!mint) throw new Error('fixtures are empty');
+      const config = configFor({ MOVE_THRESHOLD_PCT: '0.001', ...extra });
+      const real = coingeckoSource(config);
+      const source: CoingeckoSource = {
+        ...real,
+        markets: async () => ({ ...(await real.markets()), data: [] }),
+        trendingPools: async (duration) => ({
+          ...(await real.trendingPools(duration)),
+          data: { data: [] },
+        }),
+      };
+      return { config, source, mint };
+    }
+
+    it('also watches the tokens a followed wallet holds', async () => {
+      const { config, source, mint } = await followedOnly({});
+      await saveWalletFollow(
+        join(dir, config.wallet.followedFile),
+        '1'.repeat(32),
+        [{ mint, coingeckoId: 'any', symbol: 'ANY', name: 'Any' }],
+        NOW,
+      );
+      const moves = await detectMoves(config, source, { now: NOW, warn });
+      expect(moves.length).toBeGreaterThan(0);
+      expect(moves.every((m) => m.trigger === 'followed' && m.token.mint === mint)).toBe(true);
+    });
+
+    it('keeps FOLLOWED_TOKENS when the followed-wallets file is damaged, and says so', async () => {
+      const [mint] = await listFixtureIds(root, 'token_pools');
+      const { config, source } = await followedOnly({ FOLLOWED_TOKENS: mint ?? '' });
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, config.wallet.followedFile), 'not json');
+      const moves = await detectMoves(config, source, { now: NOW, warn });
+      expect(moves.length).toBeGreaterThan(0);
+      expect(warn).toHaveBeenCalledWith('detector: skipped followed wallets: FollowStoreError');
+    });
   });
 
   it('finds a gainer or loser through its coin page, and skips a coin with no fixture', async () => {

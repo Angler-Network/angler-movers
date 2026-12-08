@@ -1,8 +1,5 @@
-import { FixtureError } from '../../fixtures.ts';
-import { HttpError } from '../../http.ts';
+import { isMissing } from './missing.ts';
 import type { CoingeckoSource } from './source.ts';
-
-const NOT_FOUND = 404;
 
 /** A coin with no page (no fixture in demo mode, 404 live) has no mint to explain: skip it quietly. */
 export async function lookupMint(
@@ -13,12 +10,7 @@ export async function lookupMint(
   try {
     return (await source.coin(id)).data.platforms[network] ?? undefined;
   } catch (error) {
-    if (
-      error instanceof FixtureError ||
-      (error instanceof HttpError && error.status === NOT_FOUND)
-    ) {
-      return undefined;
-    }
+    if (isMissing(error)) return undefined;
     throw error;
   }
 }

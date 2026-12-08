@@ -50,6 +50,20 @@ const envSchema = z.object({
   SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
   SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
   SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
+  SOLANA_TOKEN_PROGRAM_IDS: z
+    .string()
+    .default(
+      'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
+    )
+    .transform((v) =>
+      v
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(base58Address).min(1)),
+  WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
+  WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
 
   LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
   LLM_BASE_URL: z.url().optional(),
@@ -102,6 +116,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       priceChangeWindows: '1h,24h',
       marketsCategory: env.COINGECKO_MARKETS_CATEGORY,
       stablecoinCategory: 'stablecoins',
+      /** The name a coin page lists for that category. */
+      stablecoinCategoryName: 'Stablecoins',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
     },
@@ -121,6 +137,12 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       rpcUrl: env.SOLANA_RPC_URL,
       explorerUrl: env.SOLANA_EXPLORER_URL,
       explorerTokenPath: env.SOLANA_EXPLORER_TOKEN_PATH,
+      tokenProgramIds: env.SOLANA_TOKEN_PROGRAM_IDS,
+    },
+    wallet: {
+      maxMints: env.WALLET_MAX_MINTS,
+      previewMaxMints: env.WALLET_PREVIEW_MAX_MINTS,
+      followedFile: 'followed-wallets.json',
     },
     llm: {
       provider: env.LLM_PROVIDER,

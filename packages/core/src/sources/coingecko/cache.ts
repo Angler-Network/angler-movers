@@ -12,6 +12,9 @@ export function createTtlCache<V>(ttlMs: number) {
       }
       return entry.value;
     },
+    delete(key: string): void {
+      entries.delete(key);
+    },
     set(key: string, value: V): void {
       const now = Date.now();
       for (const [k, entry] of entries) if (entry.expiresAt <= now) entries.delete(k);

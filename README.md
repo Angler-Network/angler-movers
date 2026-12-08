@@ -14,12 +14,21 @@ Needs Node.js 26 and `npm ci`. With `DEMO_MODE=true` (the default) it runs on th
 
 ```sh
 npm run movers -- explain JUP      # also BONK and WIF in demo mode, or a mint address
+npm run movers -- follow <wallet>  # also watch the coins of a Solana wallet
 npm run movers -- notes            # the stored notes, newest first
 npm run movers -- post <note-id> --to telegram   # or discord
 npm run movers -- watch            # detector loop, every WATCH_INTERVAL_SEC; --once for one pass
 ```
 
 `explain` resolves the symbol through the Coingecko search and the coin page, builds the move from the token's largest current change, collects the evidence, writes the note, stores it and prints it as Markdown with a link on every figure. `watch` stores each note and posts it to the channels whose settings are in `.env`. A failure prints one line and no stack. Notes are JSON files in `MOVERS_DATA_DIR` (a relative path is read from the repo root), and the web view reads the same folder.
+
+### Follow a wallet
+
+`movers follow <wallet address>` reads the public token accounts of a Solana wallet over RPC, for both the Token and the Token-2022 program. It drops empty accounts and keeps the `WALLET_MAX_MINTS` largest holdings by base-unit amount (amounts of different decimals are not comparable, so this only keeps spam from pushing out real holdings). It resolves each mint to a Coingecko coin through the onchain token route (`coingecko_coin_id`) and reads the coin page (`/coins/{id}`): a coin in the Coingecko "Stablecoins" category is left out, decided per coin, so a small stablecoin is left out too. The rest is stored in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` reads that file on every pass and watches those tokens like the ones in `FOLLOWED_TOKENS`. A mint that is not a Coingecko coin is counted and never followed; a mint Coingecko rate limits (429) is counted and skipped, and the rest of the wallet is still resolved. Only the address is needed: nothing is signed. Following the same wallet again replaces what was stored for it.
+
+The "Follow a wallet" field in the web view is a preview. It shows the tokens `movers follow` would follow and stores nothing, because the page is open to any visitor and the followed list drives the detector and the posts. It uses the lower `WALLET_PREVIEW_MAX_MINTS` limit and keeps the answer for each address for `COINGECKO_CACHE_TTL_SEC` seconds.
+
+In demo mode only the recorded wallet can be followed: `AFwjsnQbacHEETvhqYuESR9GhGsgcUaWK55po5d9m9Y1`, a public wallet found as the fee payer of a swap in the recorded trades. Its token accounts were read from the public Solana RPC on 8 December 2026. Of its mints, only JUP and WIF have recorded Coingecko pages, so in demo mode the others (a stablecoin and one more coin) show as not followed.
 
 ## How Coingecko API is used
 
@@ -32,7 +41,7 @@ Data provided by [CoinGecko](https://www.coingecko.com/en/api). The client is in
 | `/onchain/networks/solana/tokens/{address}`, `/info`, `/pools` | Token price, supply, holders, authorities, liquidity |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/{timeframe}` | Price action |
 | `/onchain/networks/solana/pools/{pool}/trades` | Latest trades |
-| `/coins/{id}` | Links and contract addresses |
+| `/coins/{id}` | Links and contract addresses; the categories of a held coin, to leave out stablecoins |
 | `/search` | Symbol to coin id, for `movers explain <symbol>` |
 
 `/coins/top_gainers_losers` is not used. It has no filter for one chain, so it cannot give Solana movers only.
@@ -54,6 +63,7 @@ Reused from our existing Angler apps:
 - `apps/web/app/globals.css`: the light theme tokens (`--app-*` colors, the Sora type, the framed shell) of Angler News, reduced to the tokens the web view uses.
 - `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link), without its auth, backend and market parts.
 - `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar (a circle with the first letters of the ticker, in a neutral color).
+- Follow a wallet (`packages/core/src/wallet`): the rules of the wallet coin filter of Angler News (angler-news pull requests 108, 109 and 110). Token amounts add up per mint over both token programs and empty accounts are dropped; a token is a coin only when its mint resolves to a coin, never by its symbol; stablecoins are left out (by the Coingecko category of the coin); a failed read is an error, never an empty wallet. The code is new. Angler's coin registry and Jupiter are not used: the mint lookup and the stablecoin mark come from Coingecko data.
 - To be completed with every other reused part as it is added.
 
 ## Setup
