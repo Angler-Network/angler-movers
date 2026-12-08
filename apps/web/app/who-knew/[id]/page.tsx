@@ -39,16 +39,16 @@ export default async function WhoKnewPage({ params }: Props) {
 
       <div className="mb-4 flex items-center gap-3">
         <TokenAvatar symbol={token.symbol} size="detail" />
-        <div className="flex flex-wrap items-center gap-2 text-[12px] text-app-muted">
+        <div className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
           {tokenPage ? (
             <ExternalAnchor
               href={tokenPage}
-              className="text-[15px] font-semibold text-app-ink underline decoration-app-hairline-strong underline-offset-2"
+              className="text-lead font-semibold text-app-ink underline decoration-app-hairline-strong underline-offset-2"
             >
               {token.symbol}
             </ExternalAnchor>
           ) : (
-            <span className="text-[15px] font-semibold text-app-ink">{token.symbol}</span>
+            <span className="text-lead font-semibold text-app-ink">{token.symbol}</span>
           )}
           <CoverageBadge note={note} />
           <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
