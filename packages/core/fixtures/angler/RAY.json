@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "id": 1226490,
+      "url": "https://t.me/coinnesskr/240931",
+      "title": "레이디움, 신규 코인 거래액 0.3% 또는 1% 보유자 배분 지원",
+      "lang": "ko",
+      "translations": {
+        "en": {
+          "title": "Radium supports distribution to holders of 0.3% or 1% of new coin trading volume"
+        }
+      },
+      "summary_short": "Raydium said it can distribute 0.3% or 1% of trading volume of newly launched coins to holders. Rewards are paid on-chain to holders each time the accrued amount reaches $5. Raydium said transferring the Stonk coin incurs no deduction.",
+      "entities": [
+        {
+          "type": "coin",
+          "name": "레이디움",
+          "role": "mentioned"
+        },
+        {
+          "type": "coin",
+          "name": "Raydium",
+          "symbol": "RAY",
+          "role": "primary"
+        },
+        {
+          "type": "coin",
+          "name": "Stonk",
+          "role": "mentioned"
+        },
+        {
+          "type": "coin",
+          "name": "스통크",
+          "role": "mentioned"
+        },
+        {
+          "type": "coin",
+          "name": "Radium",
+          "role": "mentioned"
+        }
+      ],
+      "coins": [
+        "RAY"
+      ],
+      "importance_score": 25,
+      "published_at": "2026-12-08T01:10:34Z"
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "coins": [
+    {
+      "id": "raydium",
+      "symbol": "RAY",
+      "name": "Raydium",
+      "market_cap_rank": 112
+    },
+    {
+      "id": "galatasaray-fan-token",
+      "symbol": "GAL",
+      "name": "Galatasaray Fan Token",
+      "market_cap_rank": 1140
+    },
+    {
+      "id": "the-grays-currency",
+      "symbol": "PTGC",
+      "name": "The Grays Currency",
+      "market_cap_rank": 1437
+    },
+    {
+      "id": "rayls",
+      "symbol": "RLS",
+      "name": "Rayls",
+      "market_cap_rank": 1783
+    },
+    {
+      "id": "ufo-token-3",
+      "symbol": "UFO",
+      "name": "The Grays - UFO",
+      "market_cap_rank": 1969
+    },
+    {
+      "id": "raydium-cat",
+      "symbol": "RAYCAT",
+      "name": "Raydium Cat",
+      "market_cap_rank": 4549
+    },
+    {
+      "id": "grayscale-ethereum-staking-etf-dinari-tokenized-etf",
+      "symbol": "ETHE",
+      "name": "Grayscale Ethereum Staking ETF (Dinari Tokenized ETF)",
+      "market_cap_rank": 5980
+    },
+    {
+      "id": "gradient",
+      "symbol": "GRAY",
+      "name": "Gradient",
+      "market_cap_rank": 6656
+    },
+    {
+      "id": "grayscale-bitcoin-trust-etf-dinari-tokenized-etf",
+      "symbol": "GBTC",
+      "name": "Grayscale Bitcoin Trust ETF (Dinari Tokenized ETF)",
+      "market_cap_rank": 9072
+    },
+    {
+      "id": "stray",
+      "symbol": "STRAY",
+      "name": "Stray",
+      "market_cap_rank": 9190
+    },
+    {
+      "id": "stray-dog",
+      "symbol": "STRAYDOG",
+      "name": "Stray Dog",
+      "market_cap_rank": 9351
+    },
+    {
+      "id": "official-ray-lewis",
+      "symbol": "FIT",
+      "name": "OFFICIAL RAY LEWIS",
+      "market_cap_rank": 10148
+    },
+    {
+      "id": "raydium-launchpad",
+      "symbol": "RAYPAD",
+      "name": "RAYDIUM LAUNCHPAD",
+      "market_cap_rank": 12945
+    },
+    {
+      "id": "the-gray-whale",
+      "symbol": "GRAYWHALE",
+      "name": "The Gray Whale",
+      "market_cap_rank": 13956
+    },
+    {
+      "id": "ray-network",
+      "symbol": "XRAY",
+      "name": "Ray Network",
+      "market_cap_rank": null
+    },
+    {
+      "id": "raymond-james-financial-xstock",
+      "symbol": "RJFX",
+      "name": "Raymond James Financial xStock",
+      "market_cap_rank": null
+    },
+    {
+      "id": "acuity-brands-inc-rstock",
+      "symbol": "RAYI",
+      "name": "Acuity Brands Tokenized Stock (Reality)",
+      "market_cap_rank": null
+    },
+    {
+      "id": "raymond-james-financial-stove-tokenized-stock",
+      "symbol": "RJFS",
+      "name": "Raymond James Financial (Stove Tokenized Stock)",
+      "market_cap_rank": null
+    },
+    {
+      "id": "raymond-james-financial-inc-rstock",
+      "symbol": "RRJF",
+      "name": "Raymond James Financial Tokenized Stock (Reality)",
+      "market_cap_rank": null
+    }
+  ]
+}
