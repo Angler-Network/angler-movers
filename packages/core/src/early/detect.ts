@@ -5,7 +5,7 @@ import { createHourCap } from '../hour-cap.ts';
 import { groundedOnly } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
-import { type NewsSource, newsQueryUrl } from '../sources/angler/index.ts';
+import { type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { RpcUnavailableError, receiverOf, type TransferSource } from '../sources/solana/index.ts';
 import { MS_PER_SEC } from '../time.ts';
@@ -160,7 +160,7 @@ export function createDetector(deps: DetectorDeps): Detector {
     return {
       token: { symbol, mint: candidate.mint, source: sourceOf(token, to.toISOString()) },
       candidate,
-      check: { from, to, count, queryUrl: newsQueryUrl(config.angler, symbol, from, to) },
+      check: { from, to, count, request: newsRequest(config.angler, symbol, from, to) },
       earlier,
       minBuyUsd: config.early.minBuyUsd,
       poolPageUrl: coingecko.poolPageUrl,

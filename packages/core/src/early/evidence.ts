@@ -3,6 +3,7 @@ import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import type { ExplorerPaths } from '../prenews/index.ts';
 import { newsCheckItems } from '../silent/evidence.ts';
+import type { NewsRequest } from '../sources/angler/index.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
 import { iso } from '../time.ts';
 import type { EarlierBuy } from './earlier.ts';
@@ -13,7 +14,7 @@ export interface BuildInput {
   /** The purchases to report: none of them is in a stored note. */
   candidate: Candidate;
   /** The Angler read: the window, the items the feed held in it, and the request that was made. */
-  check: { from: Date; to: Date; count: number; queryUrl: string };
+  check: { from: Date; to: Date; count: number; request: NewsRequest };
   /** Only buys of at least this many USD are read: the figures count those. */
   minBuyUsd: number;
   /** The earlier events of each wallet, from the stored Who knew notes. */
@@ -166,7 +167,7 @@ export function evidenceItems(
         source: token.source,
       },
     },
-    ...newsCheckItems(check, check.count, check.queryUrl, at).map((draft, index) => ({
+    ...newsCheckItems(check, check.count, check.request, at).map((draft, index) => ({
       key: index === 0 ? 'check.window' : 'check.count',
       draft,
     })),

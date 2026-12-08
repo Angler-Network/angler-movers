@@ -121,10 +121,11 @@ describe('collectSilent: the decision', () => {
     expect(await collectSilent(input({ feed: feed(undefined) }))).toEqual([]);
   });
 
-  it('puts the request, without a key, in the source of the check', async () => {
+  it('links the public Angler page and keeps the request, without a key, as the endpoint', async () => {
     const [window] = await collectSilent(input({}));
-    expect(window?.source.url).toMatch(/\/v1\/news\?coin=.*&from=.*&to=.*&limit=/);
-    expect(window?.source.url).not.toMatch(/key|token|auth/i);
+    expect(window?.source.url).toBe('https://news.angler.network/news');
+    expect(window?.source.endpoint).toMatch(/^\/v1\/news\?coin=.*&from=.*&to=.*&limit=/);
+    expect(window?.source.endpoint).not.toMatch(/key|token|auth/i);
   });
 });
 
