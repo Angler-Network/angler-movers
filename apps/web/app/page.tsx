@@ -5,9 +5,11 @@ import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { MintLine } from '@/components/mint-line';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
+import { WhoKnewLead } from '@/components/who-knew-lead';
 import {
   ATTRIBUTION_TEXT,
   countOlder,
@@ -19,6 +21,7 @@ import {
 import { formatMoment, shortMint } from '@/src/format';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
+import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
@@ -29,8 +32,13 @@ export default async function NoteList({
 }) {
   const config = loadConfig();
   const page = pageOf((await searchParams).page);
-  const [all, older] = await Promise.all([listNotes(config), countOlder(config)]);
+  const [all, older, whoKnew] = await Promise.all([
+    listNotes(config),
+    countOlder(config),
+    listWhoKnew(config),
+  ]);
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
+  const [latestWhoKnew] = whoKnew;
   const [example] = config.demoMode ? await demoWallets(config) : [];
 
   return (
@@ -41,18 +49,18 @@ export default async function NoteList({
           Angler Movers reads the price, the liquidity and the news behind a sharp move and writes a
           short note. Every figure in it links to its source.
         </p>
-        <p className="mt-2 text-body">
+      </section>
+      {latestWhoKnew ? (
+        <WhoKnewLead note={latestWhoKnew} total={whoKnew.length} />
+      ) : (
+        <p className="mb-6 text-body">
           <Link href="/who-knew" className="font-medium underline">
             Who knew?
           </Link>{' '}
           shows what traded in a token's pools before a news item about it came out.
         </p>
-      </section>
-      <FollowWallet
-        example={example}
-        attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
-      />
-      <h2 className="mb-4 mt-8 text-xl font-semibold">Latest moves</h2>
+      )}
+      <h2 className="mb-4 text-xl font-semibold">Latest moves</h2>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet.</p>
       ) : (
@@ -91,15 +99,22 @@ export default async function NoteList({
               <div className="mt-1">
                 <ChangeBadge move={note.move} withWindow={false} />
               </div>
-              <p className="mt-1 break-all font-mono text-caption text-app-muted">
-                Mint {note.move.token.mint}
-              </p>
+              <MintLine mint={note.move.token.mint} className="mt-1" />
             </NoteRow>
           ))}
         </ListCard>
       )}
       <ShowMore href={`/?page=${page + 1}`} remaining={remaining} size={config.webPageSize} />
       <OlderNotes count={older.notes} />
+      <details className="mt-8">
+        <summary className="cursor-pointer text-body font-medium">Follow a wallet: preview</summary>
+        <div className="mt-3">
+          <FollowWallet
+            example={example}
+            attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
+          />
+        </div>
+      </details>
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );
