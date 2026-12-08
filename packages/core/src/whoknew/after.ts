@@ -2,9 +2,9 @@ import type { z } from 'zod';
 import { entry, yesNo } from '../evidence/draft.ts';
 import { sourceOf } from '../evidence/source.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
-import type { OhlcvTimeframe, Sourced } from '../sources/coingecko/index.ts';
+import type { Sourced } from '../sources/coingecko/index.ts';
 import type { ohlcvSchema } from '../sources/coingecko/schemas.ts';
-import { iso, MS_PER_SEC, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
+import { iso, MS_PER_SEC } from '../time.ts';
 
 const PCT = 100;
 
@@ -29,16 +29,6 @@ export interface After {
 
 const keyed = (key: string, drafts: ReturnType<typeof entry>): KeyedDraft[] =>
   drafts.map((draft) => ({ key, draft }));
-
-/** Seconds in one candle of a timeframe and aggregate. */
-export function candleSeconds(timeframe: OhlcvTimeframe, aggregate: number): number {
-  const unit = {
-    minute: SEC_PER_MIN,
-    hour: SEC_PER_HOUR,
-    day: SEC_PER_DAY,
-  };
-  return unit[timeframe] * aggregate;
-}
 
 /**
  * What the pool price did over a fixed horizon after the publication: from the first whole candle

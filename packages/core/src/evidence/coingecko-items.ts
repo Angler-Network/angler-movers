@@ -1,8 +1,8 @@
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { iso, SEC_PER_HOUR } from '../time.ts';
+import { iso, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
-import { type MoveWindow, WINDOWS } from './window.ts';
+import { candleSeconds, type MoveWindow, WINDOWS } from './window.ts';
 
 type Response<K extends keyof CoingeckoSource> = Awaited<ReturnType<CoingeckoSource[K]>>;
 export type TokenResponse = Response<'token'>;
@@ -25,6 +25,9 @@ export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
 export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
 export const TRADES_COUNT_LABEL = 'Number of latest trades';
 export const TRADES_RANGE_LABEL = 'Time range of the latest trades';
+export const HIGH_LABEL = 'Highest price over the window';
+export const LOW_LABEL = 'Lowest price over the window';
+export const CANDLES_RANGE_LABEL = 'Time range of the candles behind the highest and lowest price';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
@@ -118,9 +121,12 @@ export function poolItems(
 }
 
 /**
- * High and low of the candles in the window, counted back from the newest candle. A pool that traded
- * for less than the window gives the candles it has; empty intervals have no candle, so counting
- * candles would reach back past the window.
+ * High and low of the candles of the window, and the time range those candles cover. The window ends
+ * at the newest candle and starts one window before it. The candle that holds that start is kept:
+ * the change CoinGecko reports is measured from the price at that instant, so a range that left the
+ * candle out could be narrower than the change. A pool that traded for less than the window gives the
+ * candles it has; empty intervals have no candle, so counting candles would reach back past the window.
+ * The range ends at the end of the newest candle, or at `at` when that candle is not over yet.
  */
 export function ohlcvItems(
   response: OhlcvResponse,
@@ -129,15 +135,25 @@ export function ohlcvItems(
 ): EvidenceDraft[] {
   const all = response.data.data.attributes.ohlcv_list;
   if (all.length === 0) return [];
+  const { hours, candles: spec } = WINDOWS[window];
   const newest = Math.max(...all.map(([time]) => time));
-  const from = newest - WINDOWS[window].hours * SEC_PER_HOUR;
-  const candles = all.filter(([time]) => time > from);
+  const candles = all.filter(([time]) => time >= newest - hours * SEC_PER_HOUR);
+  const first = Math.min(...candles.map(([time]) => time));
+  const candleEnd = newest + candleSeconds(spec.timeframe, spec.aggregate);
+  const rangeEnd = Math.max(newest, Math.min(candleEnd, Date.parse(at) / MS_PER_SEC));
   const source = sourceOf(response, at);
   const high = Math.max(...candles.map(([, , candleHigh]) => candleHigh));
   const low = Math.min(...candles.map(([, , , candleLow]) => candleLow));
   return [
-    ...entry('ohlcv', 'Highest price over the window', high, 'usd', source),
-    ...entry('ohlcv', 'Lowest price over the window', low, 'usd', source),
+    ...entry('ohlcv', HIGH_LABEL, high, 'usd', source),
+    ...entry('ohlcv', LOW_LABEL, low, 'usd', source),
+    ...entry(
+      'window',
+      CANDLES_RANGE_LABEL,
+      `${iso(first * MS_PER_SEC)} to ${iso(rangeEnd * MS_PER_SEC)}`,
+      'period',
+      source,
+    ),
   ];
 }
 

@@ -14,7 +14,6 @@ import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
-import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
 import {
   buildWhoKnewConfig,
@@ -66,8 +65,6 @@ const envSchema = z
 
     EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
     EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
-    EVIDENCE_OHLCV_TIMEFRAME: ohlcvTimeframeSchema.default('hour'),
-    EVIDENCE_OHLCV_AGGREGATE: z.coerce.number().int().min(1).max(60).default(1),
 
     LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
     LLM_BASE_URL: z.url().optional(),
@@ -162,8 +159,6 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     evidence: {
       newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
       headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
-      ohlcvTimeframe: env.EVIDENCE_OHLCV_TIMEFRAME,
-      ohlcvAggregate: env.EVIDENCE_OHLCV_AGGREGATE,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     llm: {

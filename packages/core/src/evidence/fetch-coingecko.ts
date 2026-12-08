@@ -1,4 +1,3 @@
-import type { Config } from '../config.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
@@ -13,7 +12,7 @@ import {
   tradeItems,
 } from './coingecko-items.ts';
 import type { EvidenceDraft } from './draft.ts';
-import { WINDOWS } from './window.ts';
+import { candleLimit, WINDOWS } from './window.ts';
 
 async function fromToken(
   move: Move,
@@ -42,12 +41,7 @@ async function fromTopHolders(
 type PoolPart = { drafts: EvidenceDraft[]; pools: PoolsResponse | undefined };
 
 /** Needs the top pool first: the candles and the trades are read from that pool. */
-async function fromTopPool(
-  move: Move,
-  source: CoingeckoSource,
-  limits: Config['evidence'],
-  ctx: Context,
-): Promise<PoolPart> {
+async function fromTopPool(move: Move, source: CoingeckoSource, ctx: Context): Promise<PoolPart> {
   const { mint } = move.token;
   const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
   const pool = pools && topPool(pools.data.data, mint, move.window);
@@ -56,9 +50,8 @@ async function fromTopPool(
   const [ohlcv, trades] = await Promise.all([
     attempt('coingecko', 'ohlcv', ctx, () =>
       source.ohlcv(address, {
-        timeframe: limits.ohlcvTimeframe,
-        aggregate: limits.ohlcvAggregate,
-        limit: WINDOWS[move.window].hours,
+        ...WINDOWS[move.window].candles,
+        limit: candleLimit(move.window),
       }),
     ),
     attempt('coingecko', 'trades', ctx, () => source.trades(address)),
@@ -79,12 +72,11 @@ export type CoingeckoPart = PoolPart & { holders: TopHoldersResponse | undefined
 export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
-  limits: Config['evidence'],
   ctx: Context,
 ): Promise<CoingeckoPart> {
   const [token, poolPart, holders] = await Promise.all([
     fromToken(move, source, ctx),
-    fromTopPool(move, source, limits, ctx),
+    fromTopPool(move, source, ctx),
     fromTopHolders(move, source, ctx),
   ]);
   return {
