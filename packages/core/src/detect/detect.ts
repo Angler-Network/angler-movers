@@ -1,4 +1,5 @@
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 import { followedMints, readFollowStore } from '../wallet/store.ts';
@@ -24,7 +25,7 @@ async function isolated(
   try {
     return await load();
   } catch (error) {
-    warn(`detector: skipped ${source}: ${error instanceof Error ? error.name : 'Error'}`);
+    warn(`detector: skipped ${source}: ${errorName(error)}`);
     return [];
   }
 }
@@ -44,7 +45,7 @@ async function marketCandidates(
     try {
       return await lookupMint(source, id, network);
     } catch (error) {
-      warn(`detector: skipped coin lookup: ${error instanceof Error ? error.name : 'Error'}`);
+      warn(`detector: skipped coin lookup: ${errorName(error)}`);
       return undefined;
     }
   });
@@ -81,7 +82,7 @@ export async function followedList(
     const stored = followedMints(await readFollowStore(storePath));
     return [...new Set([...config.detector.followedTokens, ...stored])];
   } catch (error) {
-    warn(`detector: skipped followed wallets: ${error instanceof Error ? error.name : 'Error'}`);
+    warn(`detector: skipped followed wallets: ${errorName(error)}`);
     return [...config.detector.followedTokens];
   }
 }

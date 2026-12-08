@@ -1,5 +1,6 @@
 import { eventsOfNews, type NewsEvent } from '../arrival/index.ts';
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import { readFixture } from '../fixtures.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { emptyBuffer } from '../prenews/index.ts';
@@ -175,7 +176,7 @@ async function scoreOf(
     );
     return after ? { usd, wallets } : undefined;
   } catch (error) {
-    warn(`skipped ${event.symbol}: ${error instanceof Error ? error.name : 'Error'}`);
+    warn(`skipped ${event.symbol}: ${errorName(error)}`);
     return undefined;
   }
 }
@@ -244,6 +245,6 @@ async function missing(config: Config, event: NewsEvent, warn: (m: string) => vo
     if (!has('Pool price change after publication')) return 'no whole candle after publication';
     return undefined;
   } catch (error) {
-    return `demo analysis failed (${error instanceof Error ? error.name : 'Error'})`;
+    return `demo analysis failed (${errorName(error)})`;
   }
 }

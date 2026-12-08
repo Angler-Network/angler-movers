@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { errorName } from '../error-name.ts';
 import { type BufferState, readBuffer, writeBuffer } from './buffer-file.ts';
 import { type PollDeps, pollOnce } from './poll.ts';
 import type { PoolRef } from './scope.ts';
@@ -24,14 +25,12 @@ export async function runTradePoller(
       state = await pollOnce(state, await scope(), deps);
       await writeBuffer(path, state);
     } catch (error) {
-      warn(`Trade buffer: pass failed (${error instanceof Error ? error.name : 'error'})`);
+      warn(`Trade buffer: pass failed (${errorName(error)})`);
     }
     try {
       await onPass?.(state);
     } catch (error) {
-      warn(
-        `Trade buffer: after-pass step failed (${error instanceof Error ? error.name : 'error'})`,
-      );
+      warn(`Trade buffer: after-pass step failed (${errorName(error)})`);
     }
     await sleep(config.prenews.pollIntervalSec * MS_PER_SEC, undefined, { signal }).catch(
       () => undefined,

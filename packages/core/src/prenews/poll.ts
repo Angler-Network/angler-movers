@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { mapLimit } from '../detect/concurrency.ts';
+import { errorName } from '../error-name.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { BufferState, PoolBuffer } from './buffer-file.ts';
 import type { PoolRef } from './scope.ts';
@@ -59,7 +60,7 @@ async function fetchInto(
     return deps.config.demoMode ? { ...series, from: series.to } : series;
   } catch (error) {
     if (!isMissing(error)) {
-      deps.warn(`Trade buffer: ${call} failed (${error instanceof Error ? error.name : 'error'})`);
+      deps.warn(`Trade buffer: ${call} failed (${errorName(error)})`);
     }
     return previous;
   }

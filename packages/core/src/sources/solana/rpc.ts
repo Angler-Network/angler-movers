@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { errorName } from '../../error-name.ts';
 import { fetchJson, HttpError, SchemaError } from '../../http.ts';
 
 export class RpcError extends Error {
@@ -56,9 +57,7 @@ export function createRpc(url: string, timeoutMs: number): Rpc {
         if (error.status === HTTP_TOO_MANY_REQUESTS) throw unavailable(method);
         throw new RpcError(`${method}: HTTP ${error.status}`);
       }
-      throw new RpcError(
-        `${method}: request failed (${error instanceof Error ? error.name : 'unknown'})`,
-      );
+      throw new RpcError(`${method}: request failed (${errorName(error)})`);
     }
     if (response.error) {
       if (UNAVAILABLE_CODES.has(response.error.code)) throw unavailable(method);

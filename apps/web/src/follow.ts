@@ -1,5 +1,5 @@
 import type { Config } from '@angler-movers/core';
-import { createWalletPreview, FixtureError, InvalidWalletError } from './core.ts';
+import { createWalletPreview, errorName, FixtureError, InvalidWalletError } from './core.ts';
 import type { PreviewState } from './follow-state.ts';
 
 const MESSAGES = {
@@ -17,7 +17,7 @@ function failure(error: unknown): PreviewState {
         ? MESSAGES.demo
         : MESSAGES.failed;
   if (message === MESSAGES.failed) {
-    console.error(`wallet preview failed: ${error instanceof Error ? error.name : 'Error'}`);
+    console.error(`wallet preview failed: ${errorName(error)}`);
   }
   return { status: 'error', message };
 }

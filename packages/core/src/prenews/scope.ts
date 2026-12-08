@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { mapLimit } from '../detect/concurrency.ts';
+import { errorName } from '../error-name.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 
@@ -15,7 +16,7 @@ async function guarded<T>(call: string, warn: (message: string) => void, run: ()
   try {
     return await run();
   } catch (error) {
-    warn(`Trade buffer: ${call} failed (${error instanceof Error ? error.name : 'error'})`);
+    warn(`Trade buffer: ${call} failed (${errorName(error)})`);
     return [];
   }
 }

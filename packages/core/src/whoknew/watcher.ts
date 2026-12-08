@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { NewsEvent, NewsEventHandler, NewsLog } from '../arrival/event.ts';
+import { errorName } from '../error-name.ts';
 import { createHourCap } from '../hour-cap.ts';
 import type { Analyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
@@ -33,8 +34,6 @@ export interface WatcherOptions {
   onNote: (note: WhoKnewNote) => void | Promise<void>;
   now?: () => number;
 }
-
-const reasonOf = (error: unknown) => (error instanceof Error ? error.name : 'error');
 
 /**
  * Analyses each event: the pools are read when the event arrives, the note is written once the
@@ -80,7 +79,7 @@ export function createWatcher(options: WatcherOptions): Watcher {
   function start(event: NewsEvent, saved?: PendingEntry): void {
     const run = analyse(event, saved)
       .catch(async (error: unknown) => {
-        log.warn(`whoknew: news ${event.newsId} ${event.symbol} failed: ${reasonOf(error)}`);
+        log.warn(`whoknew: news ${event.newsId} ${event.symbol} failed: ${errorName(error)}`);
         await pending.remove(event).catch(() => undefined);
       })
       .finally(() => running.delete(run));
