@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { csvList, secureUrl } from '../env-schema.ts';
-
-const SEC_PER_HOUR = 3_600;
+import { SEC_PER_HOUR } from '../time.ts';
 
 const wsUrl = secureUrl('wss');
 

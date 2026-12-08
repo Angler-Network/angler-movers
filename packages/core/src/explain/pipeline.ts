@@ -8,6 +8,7 @@ import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { createNoteStore, type NoteStore } from '../store/index.ts';
+import { MS_PER_SEC } from '../time.ts';
 import { resolveMove } from './resolve.ts';
 
 export class NoGroundedNoteError extends Error {
@@ -62,7 +63,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   }
 
   async function recentNote(move: Move): Promise<Note | undefined> {
-    const maxAgeMs = config.detector.windowsSec[move.window] * 1000;
+    const maxAgeMs = config.detector.windowsSec[move.window] * MS_PER_SEC;
     const now = Date.now();
     return (await store.list()).find(
       (note) =>

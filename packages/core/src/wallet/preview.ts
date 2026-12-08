@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import { createTtlCache } from '../sources/coingecko/cache.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
+import { MS_PER_SEC } from '../time.ts';
 import { type FollowDeps, previewWallet, type WalletPreview } from './follow.ts';
 
 /**
@@ -9,7 +10,7 @@ import { type FollowDeps, previewWallet, type WalletPreview } from './follow.ts'
  * instance per process.
  */
 export function createWalletPreview(config: Config, deps: FollowDeps = {}) {
-  const cache = createTtlCache<Promise<WalletPreview>>(config.coingecko.cacheTtlSec * 1000);
+  const cache = createTtlCache<Promise<WalletPreview>>(config.coingecko.cacheTtlSec * MS_PER_SEC);
   const coingecko = deps.coingecko ?? coingeckoSource(config);
   return (address: string): Promise<WalletPreview> => {
     const key = address.trim();

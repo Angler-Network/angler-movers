@@ -9,16 +9,13 @@ import type { ArrivedNews } from '../sources/angler/index.ts';
 import { fromApiItem } from '../sources/angler/index.ts';
 import { type ApiNewsPage, apiNewsPageSchema } from '../sources/angler/schema.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
+import { MS_PER_HOUR, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
 import { finish, prepare } from '../whoknew/build.ts';
 import { createWhoKnew } from '../whoknew/index.ts';
 import { recordReads } from './reads.ts';
 import { NothingRecordedError } from './run.ts';
 import { removeFiles, writeJson } from './staging.ts';
 import type { LiveSources } from './token.ts';
-
-const MS_PER_SEC = 1000;
-const MS_PER_HOUR = 3_600_000;
-const SEC_PER_HOUR = 3_600;
 
 export type WhoKnewLive = LiveSources & {
   /** The newest items of the whole feed between `from` and `to`, with their tags and coin names. */

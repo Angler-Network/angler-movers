@@ -4,12 +4,13 @@ import { collectSilent, type SilentSettings } from '../silent/index.ts';
 import { type NewsFeed, NewsNotReadError, type NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
+import { MS_PER_HOUR } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
 import { collectCoingecko } from './fetch-coingecko.ts';
 import { newsItems } from './news-items.ts';
-import { MS_PER_HOUR, WINDOWS } from './window.ts';
+import { WINDOWS } from './window.ts';
 
 export type EvidenceSources = {
   coingecko: CoingeckoSource;

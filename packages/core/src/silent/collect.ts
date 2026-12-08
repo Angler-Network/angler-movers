@@ -5,12 +5,13 @@ import {
   topPool,
 } from '../evidence/coingecko-items.ts';
 import type { EvidenceDraft } from '../evidence/draft.ts';
-import { MS_PER_HOUR, WINDOWS } from '../evidence/window.ts';
+import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import { observe, type Series } from '../prenews/series.ts';
 import { toTrades } from '../prenews/trade.ts';
 import { type NewsFeed, newsQueryUrl } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
+import { MS_PER_HOUR } from '../time.ts';
 import { largeFlow, newPool } from './causes.ts';
 import { isSilent, itemsInWindow } from './decide.ts';
 import {

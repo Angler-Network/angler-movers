@@ -3,12 +3,12 @@ import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import { type BufferState, type KeyedDraft, pollOnce } from '../prenews/index.ts';
+import { iso } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
   type Chosen,
   hasTrades,
-  iso,
   type NoteInput,
   newsItems,
   type Prepared,

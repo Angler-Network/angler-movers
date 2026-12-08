@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { type Config, ConfigError } from '../../config.ts';
 import { readFixture } from '../../fixtures.ts';
 import { fetchJson } from '../../http.ts';
+import { MS_PER_SEC } from '../../time.ts';
 import { createTtlCache } from './cache.ts';
 
 export interface Request<S extends z.ZodType> {
@@ -32,7 +33,7 @@ export function liveTransport(config: Config): Transport {
   const { baseUrl, apiKey, keyHeader, cacheTtlSec } = config.coingecko;
   const { httpTimeoutMs } = config;
   if (!apiKey) throw new ConfigError('COINGECKO_API_KEY is empty: live mode needs it');
-  const cache = createTtlCache<unknown>(cacheTtlSec * 1000);
+  const cache = createTtlCache<unknown>(cacheTtlSec * MS_PER_SEC);
 
   return async <S extends z.ZodType>(request: Request<S>): Promise<z.infer<S>> => {
     const endpoint = endpointOf(request);

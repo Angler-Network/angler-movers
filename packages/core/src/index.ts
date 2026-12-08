@@ -23,5 +23,6 @@ export {
   type TokenFacts,
 } from './sources/solana/index.ts';
 export * from './store/index.ts';
+export { MS_PER_SEC } from './time.ts';
 export * from './wallet/index.ts';
 export * from './whoknew/index.ts';

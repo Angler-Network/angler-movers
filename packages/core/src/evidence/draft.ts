@@ -5,6 +5,9 @@ export type EvidenceDraft = Omit<Evidence, 'id'>;
 
 const draftSchema = evidenceSchema.omit({ id: true });
 
+/** The text of a yes/no figure: evidence values are numbers or text. */
+export const yesNo = (value: boolean): string => (value ? 'yes' : 'no');
+
 /** Builds one draft, or none when the source has no value: a missing figure is never filled in. */
 export function entry(
   kind: Evidence['kind'],

@@ -4,6 +4,7 @@ import {
   DemoFixtureError,
   errorName,
   type Move,
+  MS_PER_SEC,
   type Pipeline,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
@@ -67,7 +68,7 @@ export async function watch(
     grade,
   }: { once: boolean; signal: AbortSignal; grade?: (signal: AbortSignal) => Promise<void> },
 ): Promise<void> {
-  const delayMs = config.detector.intervalSec * 1000;
+  const delayMs = config.detector.intervalSec * MS_PER_SEC;
   do {
     let failed = 0;
     try {

@@ -11,10 +11,9 @@ import {
   type SeriesFlow,
 } from '../prenews/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
+import { iso, MS_PER_SEC } from '../time.ts';
 import { afterItems, candleSeconds } from './after.ts';
 import { chooseFlow } from './sentences.ts';
-
-const MS_PER_SEC = 1000;
 
 export type ReadSource = Pick<
   CoingeckoSource,
@@ -38,7 +37,6 @@ export interface Prepared {
 export const hasTrades = (buffer: BufferState, pool: string) =>
   Boolean(buffer.pools[pool]?.all ?? buffer.pools[pool]?.large);
 
-export const iso = (ms: number) => new Date(ms).toISOString();
 export const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
 export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {

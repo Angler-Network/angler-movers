@@ -2,13 +2,13 @@ import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import { isMissingFile } from '../fs-error.ts';
+import { MS_PER_HOUR } from '../time.ts';
 import type { NewsLog } from './event.ts';
 
 const seenFileSchema = z.object({
   seen: z.array(z.object({ key: z.string(), at: z.iso.datetime() })),
 });
 
-const MS_PER_HOUR = 3_600_000;
 const BAD_SUFFIX = '.bad';
 
 /** Which (news, coin) pairs were decided already, so a restart does not process them again. */

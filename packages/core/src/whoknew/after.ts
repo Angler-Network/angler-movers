@@ -4,9 +4,8 @@ import { sourceOf } from '../evidence/source.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import type { OhlcvTimeframe, Sourced } from '../sources/coingecko/index.ts';
 import type { ohlcvSchema } from '../sources/coingecko/schemas.ts';
+import { iso, MS_PER_SEC, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 
-const MS_PER_SEC = 1000;
-const SEC_PER_MIN = 60;
 const PCT = 100;
 
 export interface AfterOptions {
@@ -18,7 +17,6 @@ export interface AfterOptions {
   fetchedAt: string;
 }
 
-const iso = (ms: number) => new Date(ms).toISOString();
 const keyed = (key: string, drafts: ReturnType<typeof entry>): KeyedDraft[] =>
   drafts.map((draft) => ({ key, draft }));
 
@@ -26,8 +24,8 @@ const keyed = (key: string, drafts: ReturnType<typeof entry>): KeyedDraft[] =>
 export function candleSeconds(timeframe: OhlcvTimeframe, aggregate: number): number {
   const unit = {
     minute: SEC_PER_MIN,
-    hour: SEC_PER_MIN * SEC_PER_MIN,
-    day: 24 * SEC_PER_MIN * SEC_PER_MIN,
+    hour: SEC_PER_HOUR,
+    day: SEC_PER_DAY,
   };
   return unit[timeframe] * aggregate;
 }

@@ -1,7 +1,8 @@
-import { type EvidenceDraft, entry } from '../evidence/draft.ts';
+import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
+import { iso } from '../time.ts';
 import {
   type AnalysisOptions,
   analyzeFlow,
@@ -44,8 +45,6 @@ export interface SeriesFlow {
 const keyed = (key: string, drafts: EvidenceDraft[]): KeyedDraft[] =>
   drafts.map((draft) => ({ key, draft }));
 
-const iso = (ms: number) => new Date(ms).toISOString();
-const yesNo = (value: boolean) => (value ? 'yes' : 'no');
 const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
 /** The figures are the pool's, from the Coingecko trades route; `url` is where a reader checks them. */
