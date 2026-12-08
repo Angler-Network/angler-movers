@@ -15,6 +15,7 @@ function coinPage({ id, name, rank, mint }: Coin) {
     symbol: 'dup',
     name,
     market_cap_rank: rank,
+    asset_platform_id: mint ? 'solana' : 'ethereum',
     categories: [],
     platforms: mint ? { solana: mint } : { ethereum: '0x1' },
     links: { homepage: [], twitter_screen_name: null },

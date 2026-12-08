@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseCommand, UsageError } from './args.ts';
+import { eventLine } from './commands/whoknew.ts';
 import { errorLine } from './errors.ts';
 import { run } from './run.ts';
 
@@ -34,6 +35,20 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['whoknew', 'stop'])).toThrow(UsageError);
     expect(() => parseCommand(['nope'])).toThrow(UsageError);
     expect(() => parseCommand(['notes', '--bogus'])).toThrow(UsageError);
+  });
+});
+
+describe('eventLine', () => {
+  it('strips control characters from the title and the URL', () => {
+    const line = eventLine({
+      newsId: 1,
+      title: 'a\u001b[31mred',
+      url: 'https://example.com/\u001b]0;x\u0007',
+      publishedAt: '2026-12-08T10:00:00Z',
+      mint: 'M',
+      symbol: 'S',
+    });
+    expect(line).not.toMatch(/\p{Cc}/u);
   });
 });
 

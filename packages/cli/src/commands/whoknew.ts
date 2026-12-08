@@ -2,7 +2,7 @@ import { type Config, createNewsArrival, type NewsEvent } from '@angler-movers/c
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 
-/** News titles come from third parties: a control character in one must not reach the terminal. */
+/** News text comes from third parties: a control character in a title or a URL must not reach the terminal. */
 function plain(text: string): string {
   return text.replace(/\p{Cc}/gu, ' ');
 }
@@ -13,9 +13,11 @@ export function eventLine(event: NewsEvent): string {
     event.symbol,
     event.mint,
     `news ${event.newsId}`,
-    plain(event.title),
+    event.title,
     event.url,
-  ].join('  ');
+  ]
+    .map(plain)
+    .join('  ');
 }
 
 /** Prints one line per news event until `signal` aborts; demo mode prints the recorded ones and ends. */

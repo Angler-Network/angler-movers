@@ -1,14 +1,54 @@
-import { AmbiguousTokenError, tokenFromSymbol } from '../explain/index.ts';
+import { mapLimit } from '../detect/concurrency.ts';
 import type { TokenRef } from '../model.ts';
 import { type CoingeckoSource, InvalidIdError, isMissing } from '../sources/coingecko/index.ts';
 
 export type TokenMapping = { token: TokenRef } | { skip: string };
 
+type Coin = Awaited<ReturnType<CoingeckoSource['coin']>>['data'];
+type Candidate = { id: string; name: string; rank: number };
+
+const plainName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+async function pageOf(source: CoingeckoSource, id: string): Promise<Coin | undefined> {
+  try {
+    return (await source.coin(id)).data;
+  } catch (error) {
+    if (isMissing(error)) return undefined;
+    throw error;
+  }
+}
+
+/** Ranked coins with the symbol. An unranked coin is mostly a copycat. */
+async function candidatesOf(source: CoingeckoSource, symbol: string): Promise<Candidate[]> {
+  const wanted = symbol.toLowerCase();
+  const { coins } = (await source.search(symbol)).data;
+  return coins.flatMap((coin) =>
+    coin.symbol.toLowerCase() === wanted && coin.market_cap_rank !== null
+      ? [{ id: coin.id, name: coin.name, rank: coin.market_cap_rank }]
+      : [],
+  );
+}
+
+/** Of the coins that share the name, the best ranked one is the real one; a tie names none. */
+function realCoin(candidates: Candidate[], name: string): Candidate[] {
+  const named = candidates.filter((c) => plainName(c.name) === plainName(name));
+  const best = Math.min(...named.map((c) => c.rank));
+  const top = named.filter((c) => c.rank === best);
+  return top.length === 1 ? top : [];
+}
+
+function native(coin: Coin | undefined, network: string): string | undefined {
+  return coin?.asset_platform_id === network ? (coin.platforms[network] ?? undefined) : undefined;
+}
+
 /**
- * The Solana token that a news tag names, by Coingecko search and coin page. `name` is the coin
- * name Angler gives for the tag. A tag that names no ranked Solana token, or more than one, is
- * skipped with the reason: the arrival never guesses.
- * Any other failure (a timeout, a 5xx) throws, so the item is tried again.
+ * The Solana token that a news tag names, by Coingecko search and coin page. A tag is not an
+ * identity (BTC is also a Solana copycat), so with `name`, the coin Angler names, only the best
+ * ranked coin of that name and symbol counts. Only a coin native to Solana maps: the news is about
+ * the market of a bridged coin's home chain, not about its Solana wrapper pool. Without a name
+ * (recorded fixtures keep none) any single ranked native Solana coin of the symbol maps.
+ * Anything else is skipped with the reason: the arrival never guesses. A failure that is not a
+ * decision (a timeout, a 5xx) throws, so the item is tried again.
  */
 export async function mapSymbol(
   source: CoingeckoSource,
@@ -17,12 +57,38 @@ export async function mapSymbol(
   concurrency: number,
   name?: string,
 ): Promise<TokenMapping> {
+  const label = name ? ` named ${name}` : '';
   try {
-    const token = await tokenFromSymbol(source, symbol, network, concurrency, name);
-    if (token) return { token };
-    return { skip: `no ranked Coingecko coin${name ? ` named ${name}` : ''} with a Solana mint` };
+    const all = await candidatesOf(source, symbol);
+    const candidates = name === undefined ? all : realCoin(all, name);
+    if (candidates.length === 0) return { skip: `no ranked Coingecko coin${label}` };
+    const pages = await mapLimit(candidates, concurrency, (c) => pageOf(source, c.id));
+    const found = pages.flatMap((page) => {
+      const mint = native(page, network);
+      return page && mint ? [{ page, mint }] : [];
+    });
+    if (found.length > 1) {
+      const list = found.map(({ page, mint }) => `${page.name} (${mint})`).join(', ');
+      return { skip: `${symbol} matches several Solana tokens: ${list}` };
+    }
+    const [only] = found;
+    if (only) {
+      const { page, mint } = only;
+      const ref = {
+        symbol: page.symbol.toUpperCase(),
+        name: page.name,
+        mint,
+        coingeckoId: page.id,
+      };
+      return { token: ref };
+    }
+    const bridged = pages.some((p) => p?.platforms[network]);
+    return {
+      skip: bridged
+        ? `bridged: the coin${label} is native to another chain`
+        : `the coin${label} has no Solana mint`,
+    };
   } catch (error) {
-    if (error instanceof AmbiguousTokenError) return { skip: error.message };
     if (error instanceof InvalidIdError || isMissing(error)) {
       return { skip: 'Coingecko has no data for it' };
     }

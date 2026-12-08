@@ -3,6 +3,7 @@
   "symbol": "pqc",
   "name": "pqc.market",
   "market_cap_rank": 5563,
+  "asset_platform_id": "solana",
   "categories": [
     "Solana Ecosystem",
     "Pump.fun Ecosystem"

@@ -61,9 +61,9 @@ Angler `news.enriched` channel ─┐
 
 - The realtime client is `centrifuge` 5.8.0. Each connect mints a new ticket (`POST /v1/ws/ticket`); the client reconnects with its own backoff. It subscribes to the enriched channel the ticket grants, because only that channel carries the coin tags. `coin.<SYMBOL>` channels need one subscription per known symbol, so they cannot cover an open set of tokens.
 - The poll reads the last minutes of `/v1/news` and fills the gaps that a disconnect leaves. Both paths share one processor, so an item is never handled twice.
-- A tag becomes an event only when Coingecko search returns exactly one ranked coin with that symbol **and the name Angler gives for the coin**, and that coin's page lists a Solana mint. A symbol alone is not an identity: `BTC` is also a Solana copycat. Otherwise the tag is skipped and the reason is logged.
+- A tag becomes an event only when Coingecko search returns ranked coins with that symbol **and the name Angler gives for the coin**, the best ranked of them (a same-name copycat never wins) is **native to Solana** (`asset_platform_id` is `solana`), and its page lists the Solana mint. A symbol alone is not an identity: `BTC` is also a Solana copycat. A bridged coin (AAVE, ENA, STRK) is skipped as `bridged`: the news is about its home market, not its Solana wrapper pool. Every skip is logged with its reason.
 - An item flagged `late` is skipped. Its ingest time and flag come from `GET /v1/news/{id}`, because the realtime message has neither.
-- A fixture holds no entities, so demo mode matches by symbol alone and its events carry no ingest time.
+- A fixture holds no entities, so demo mode has no name: any single ranked native Solana coin with the symbol maps, and its events carry no ingest time.
 
 ## Grounding model
 

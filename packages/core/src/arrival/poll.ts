@@ -13,15 +13,22 @@ export interface PollOptions {
 }
 
 /** One pass: the items published inside the window, oldest first, through the processor. */
-export async function pollOnce(options: PollOptions, now: Date = new Date()): Promise<void> {
+export async function pollOnce(
+  options: PollOptions,
+  now: Date = new Date(),
+  signal?: AbortSignal,
+): Promise<void> {
   const { angler, lookbackMs, limit, process, log } = options;
-  const recent = await fetchRecentNews(angler, new Date(now.getTime() - lookbackMs), limit);
+  const recent = await fetchRecentNews(angler, new Date(now.getTime() - lookbackMs), limit, signal);
+  if (recent.dropped > 0)
+    log.warn(`whoknew: ${recent.dropped} poll items left out: unexpected shape`);
   if (recent.truncated) {
     log.warn(
       `whoknew: more than ${limit} items in the poll window; the realtime channel covers the rest`,
     );
   }
   for (const news of recent.items.reverse()) {
+    if (signal?.aborted) return;
     try {
       await process(news);
     } catch (error) {
@@ -34,8 +41,9 @@ export async function pollOnce(options: PollOptions, now: Date = new Date()): Pr
 export async function runPoll(options: PollOptions, signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     try {
-      await pollOnce(options);
+      await pollOnce(options, new Date(), signal);
     } catch (error) {
+      if (signal.aborted) return;
       options.log.warn(`whoknew: poll failed: ${reason(error)}`);
     }
     await sleep(options.intervalMs, undefined, { signal }).catch(() => undefined);

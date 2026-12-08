@@ -36,6 +36,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
     };
 
     if (news.late) return skipLate();
+    let detailed = false;
     let known = news;
     for (const symbol of pending) {
       const name = news.coinNames?.[symbol];
@@ -50,10 +51,13 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         await decide(symbol);
         continue;
       }
-      if (known.late === undefined && detail) {
+      if (known.late === undefined && detail && !detailed) {
+        detailed = true;
         known = (await detail(news.id)) ?? known;
-        if (known.late) return skipLate();
       }
+      if (known.late) return skipLate();
+      // Saved before the handler runs: a crash in a slow handler must not emit the event twice.
+      await decide(symbol);
       try {
         await emit({
           newsId: news.id,
@@ -67,7 +71,6 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
       } catch (error) {
         log.warn(`whoknew: handler failed for news ${news.id} ${symbol}: ${reason(error)}`);
       }
-      await decide(symbol);
     }
   }
 

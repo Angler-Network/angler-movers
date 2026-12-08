@@ -1,12 +1,14 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
+import type { NewsLog } from './event.ts';
 
 const seenFileSchema = z.object({
   seen: z.array(z.object({ key: z.string(), at: z.iso.datetime() })),
 });
 
 const MS_PER_HOUR = 3_600_000;
+const BAD_SUFFIX = '.bad';
 
 /** Which (news, coin) pairs were decided already, so a restart does not process them again. */
 export interface SeenStore {
@@ -19,28 +21,59 @@ export function seenKey(newsId: number, symbol: string): string {
   return `${newsId}:${symbol}`;
 }
 
-async function readEntries(path: string, cutoff: number): Promise<Map<string, number>> {
+/** A file that cannot be read back is moved aside, not overwritten: it may hold history to repair. */
+async function readEntries(
+  path: string,
+  cutoff: number,
+  log: Pick<NewsLog, 'warn'>,
+): Promise<Map<string, number>> {
+  let text: string;
   try {
-    const parsed = seenFileSchema.safeParse(JSON.parse(await readFile(path, 'utf8')));
-    if (!parsed.success) return new Map();
-    return new Map(
-      parsed.data.seen
-        .map(({ key, at }) => [key, Date.parse(at)] as const)
-        .filter(([, at]) => at > cutoff),
-    );
-  } catch {
-    // A missing or unreadable file is an empty state: the worst case is one item seen twice.
-    return new Map();
+    text = await readFile(path, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Map();
+    return setAside(path, 'unreadable', log);
   }
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return setAside(path, 'not valid JSON', log);
+  }
+  const parsed = seenFileSchema.safeParse(json);
+  if (!parsed.success) return setAside(path, 'does not match its schema', log);
+  return new Map(
+    parsed.data.seen
+      .map(({ key, at }) => [key, Date.parse(at)] as const)
+      .filter(([, at]) => at > cutoff),
+  );
+}
+
+async function setAside(
+  path: string,
+  why: string,
+  log: Pick<NewsLog, 'warn'>,
+): Promise<Map<string, number>> {
+  const bad = `${path}${BAD_SUFFIX}`;
+  try {
+    await rename(path, bad);
+    log.warn(`whoknew: ${path} is ${why}; moved to ${bad}, history starts empty`);
+  } catch {
+    log.warn(`whoknew: ${path} is ${why} and could not be moved aside, history starts empty`);
+  }
+  return new Map();
 }
 
 /** Entries older than `ttlHours` are dropped: an item that old falls outside the poll window. */
 export async function openSeenStore(
   path: string | undefined,
   ttlHours: number,
+  log: Pick<NewsLog, 'warn'>,
 ): Promise<SeenStore> {
   const ttlMs = ttlHours * MS_PER_HOUR;
-  const entries = path ? await readEntries(path, Date.now() - ttlMs) : new Map<string, number>();
+  const entries = path
+    ? await readEntries(path, Date.now() - ttlMs, log)
+    : new Map<string, number>();
   let writes: Promise<void> = Promise.resolve();
 
   const persist = (): Promise<void> => {

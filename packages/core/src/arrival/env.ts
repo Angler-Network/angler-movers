@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { LOOPBACK_HOSTS } from '../loopback.ts';
 
+const SEC_PER_HOUR = 3_600;
+
 /** The ticket travels in this connection: wss only, and plain ws only to the local machine (tests). */
 const wsUrl = z.url({ protocol: /^wss?$/ }).refine((value) => {
   const url = new URL(value);
@@ -32,3 +34,12 @@ export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
     seenFile: 'whoknew-seen.json',
   } as const;
 }
+
+type ArrivalEnv = z.infer<typeof arrivalEnvSchema>;
+
+/** A decided id must outlive the poll window, or the poll would hand the same item back. */
+export const seenOutlivesPoll = (env: ArrivalEnv) =>
+  env.WHOKNEW_SEEN_TTL_HOURS * SEC_PER_HOUR >= env.WHOKNEW_POLL_LOOKBACK_SEC;
+
+export const reconnectRangeHolds = (env: ArrivalEnv) =>
+  env.WHOKNEW_RECONNECT_MAX_MS >= env.WHOKNEW_RECONNECT_MIN_MS;

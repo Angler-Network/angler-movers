@@ -33,7 +33,7 @@ describe('enriched channel message', () => {
       id: 1236516,
       title: 'English',
       url: 'https://example.com/a',
-      publishedAt: '2026-12-08T11:29:31.000Z',
+      publishedAt: '2026-12-08T11:29:31Z',
       coins: ['QI', 'SOL'],
       coinNames: { QI: 'Quantum Inu', SOL: 'Solana' },
     });

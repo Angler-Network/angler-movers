@@ -76,4 +76,16 @@ describe('trade buffer settings', () => {
       loadConfig({ PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' }),
     ).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
   });
+
+  it('keeps decided news ids longer than the poll window, and the reconnect range ordered', () => {
+    expect(() =>
+      loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '1', WHOKNEW_POLL_LOOKBACK_SEC: '7200' }),
+    ).toThrow(/WHOKNEW_SEEN_TTL_HOURS/);
+    expect(() =>
+      loadConfig({ WHOKNEW_RECONNECT_MIN_MS: '5000', WHOKNEW_RECONNECT_MAX_MS: '1000' }),
+    ).toThrow(/WHOKNEW_RECONNECT_MAX_MS/);
+    expect(() =>
+      loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '2', WHOKNEW_POLL_LOOKBACK_SEC: '7200' }),
+    ).not.toThrow();
+  });
 });

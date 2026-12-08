@@ -41,7 +41,7 @@ export function createNewsArrival(
     });
 
   async function replay(): Promise<void> {
-    const process = processor(await openSeenStore(undefined, arrival.seenTtlHours));
+    const process = processor(await openSeenStore(undefined, arrival.seenTtlHours, log));
     for (const news of await fixtureNewsFeed(fixturesRoot(config))) await process(news);
   }
 
@@ -49,7 +49,11 @@ export function createNewsArrival(
     const apiKey = config.angler.apiKey;
     if (!apiKey) throw new ConfigError('ANGLER_API_KEY is empty: live news arrival needs it');
     const angler = { baseUrl: config.angler.baseUrl, apiKey, timeoutMs: config.httpTimeoutMs };
-    const seen = await openSeenStore(join(config.dataDir, arrival.seenFile), arrival.seenTtlHours);
+    const seen = await openSeenStore(
+      join(config.dataDir, arrival.seenFile),
+      arrival.seenTtlHours,
+      log,
+    );
     const process = processor(seen, (id) => fetchNewsItem(angler, id));
     const stop = listenRealtime({
       url: arrival.wsUrl,

@@ -14,6 +14,8 @@ export interface RecentNews {
   items: ArrivedNews[];
   /** True when more items match than the limit returned: the window holds items this page misses. */
   truncated: boolean;
+  /** Items that did not match the schema and were left out. */
+  dropped: number;
 }
 
 /** Items published since `from`, with the tags and the ingest time the list route carries. */
@@ -21,16 +23,20 @@ export async function fetchRecentNews(
   { baseUrl, apiKey, timeoutMs }: ConnectOptions,
   from: Date,
   limit: number,
+  signal?: AbortSignal,
 ): Promise<RecentNews> {
   const url = routeUrl(baseUrl, NEWS_ENDPOINT);
   url.searchParams.set('from', from.toISOString());
   url.searchParams.set('limit', String(limit));
   const page = await fetchJson(url.toString(), feedPageSchema, NEWS_ENDPOINT, timeoutMs, {
     headers: bearer(apiKey),
+    ...(signal ? { signal } : {}),
   });
+  const parsed = page.items.map((item) => feedItemSchema.safeParse(item));
   return {
-    items: page.items.flatMap((item) => fromFeedItem(item) ?? []),
+    items: parsed.flatMap((item) => (item.success ? (fromFeedItem(item.data) ?? []) : [])),
     truncated: page.next_cursor !== undefined,
+    dropped: parsed.filter((item) => !item.success).length,
   };
 }
 

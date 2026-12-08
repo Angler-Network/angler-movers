@@ -35,22 +35,24 @@ function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | 
   return names;
 }
 
-/** Realtime items come from the raw stage: a publisher offset is possible, so it is normalised. */
-const publishedAt = z.iso
+/** A publisher offset is possible (the realtime stage is raw), so a time is normalised to UTC. */
+const utcTime = z.iso
   .datetime({ offset: true })
-  .transform((value) => new Date(value).toISOString());
+  .transform((value) => (value.endsWith('Z') ? value : new Date(value).toISOString()));
 
 /** `GET /v1/news` and `GET /v1/news/{id}`: the fields the arrival adds to the shared item schema. */
 export const feedItemSchema = apiNewsItemSchema.extend({
-  ingested_at: z.iso.datetime(),
+  published_at: utcTime,
+  ingested_at: utcTime,
   late: z.boolean().default(false),
   entities: z.array(entitySchema).nullish(),
 });
 export type FeedItem = z.infer<typeof feedItemSchema>;
 
+/** Items stay unparsed here: one bad item must not fail the page. `fetchRecentNews` parses each. */
 export const feedPageSchema = z.object({
   items: z
-    .array(feedItemSchema)
+    .array(z.unknown())
     .nullable()
     .transform((items) => items ?? []),
   next_cursor: z.string().optional(),
@@ -67,7 +69,7 @@ export const enrichedMessageSchema = z.object({
     // The realtime message tags coins as `{symbol, relevance}`, the REST routes as plain symbols.
     coins: z.array(z.object({ symbol: z.string() })).nullish(),
     entities: z.array(entitySchema).nullish(),
-    published_at: publishedAt,
+    published_at: utcTime,
   }),
 });
 

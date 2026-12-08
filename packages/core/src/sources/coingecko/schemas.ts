@@ -149,6 +149,8 @@ export const coinSchema = z.object({
   symbol: z.string(),
   name: z.string(),
   market_cap_rank: z.number().nullable(),
+  /** The chain the coin is native to; null for a coin with no home chain (SOL, BTC). */
+  asset_platform_id: z.string().nullable(),
   categories: z.array(z.string()),
   platforms: z.record(z.string(), z.string().nullable()),
   links: z.object({
