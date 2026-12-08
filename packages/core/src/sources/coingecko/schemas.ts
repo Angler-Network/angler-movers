@@ -121,12 +121,18 @@ export const ohlcvSchema = z.object({
   }),
 });
 
+/** A block time that does not parse fails at the boundary, not later as a missing trade. */
+const blockTime = z.string().refine((value) => !Number.isNaN(Date.parse(value)), 'not a time');
+
 export const tradesSchema = z.object({
   data: z.array(
     z.object({
       attributes: z.object({
-        block_timestamp: z.string(),
+        block_timestamp: blockTime,
         tx_hash: z.string(),
+        // Fixtures recorded before the schema listed these two lack them; the live route sends both.
+        tx_from_address: z.string().optional(),
+        is_anomalous: z.boolean().optional(),
         kind: z.enum(['buy', 'sell']),
         from_token_address: z.string(),
         to_token_address: z.string(),

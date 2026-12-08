@@ -22,6 +22,7 @@ export {
   type Sourced,
   type TrendingDuration,
 } from './source.ts';
+export type { TradesOptions } from './trades.ts';
 export {
   endpointOf,
   fixtureTransport,

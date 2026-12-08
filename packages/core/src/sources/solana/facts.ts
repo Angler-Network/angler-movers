@@ -11,11 +11,11 @@ export function formatUnits(amount: string, decimals: number): string {
   return fraction ? `${whole}.${fraction}` : whole;
 }
 
-/** The token page of an explorer. `tokenPath` is a path under the base, which may itself have a path. */
-export function tokenPageUrl(explorerUrl: string, tokenPath: string, mint: string): string {
+/** A page of an explorer (token, account or transaction). `path` is under the base, which may itself have a path. */
+export function explorerPageUrl(explorerUrl: string, path: string, id: string): string {
   const base = explorerUrl.replace(/\/+$/, '');
-  const path = tokenPath.replace(/^\/+|\/+$/g, '');
-  return new URL(`${base}/${path}/${mint}`).toString();
+  const segments = path.replace(/^\/+|\/+$/g, '');
+  return new URL(`${base}/${segments}/${id}`).toString();
 }
 
 export type ExplorerLinks = { url: string; tokenPath: string };
@@ -24,7 +24,7 @@ export function buildFacts(mint: string, raw: RawMint, explorer: ExplorerLinks):
   const mintInfo = raw.account.value?.data.parsed.info;
   if (!mintInfo) throw new Error(`${mint} is not a mint account`);
   const { supply, decimals } = mintInfo;
-  const page = tokenPageUrl(explorer.url, explorer.tokenPath, mint);
+  const page = explorerPageUrl(explorer.url, explorer.tokenPath, mint);
   const source = (endpoint: string): Source => ({
     provider: 'solana',
     url: page,

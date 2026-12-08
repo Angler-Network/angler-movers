@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
 import { fixturesRoot, listFixtureIds } from '../../fixtures.ts';
-import { buildFacts, formatUnits, tokenPageUrl } from './facts.ts';
+import { buildFacts, explorerPageUrl, formatUnits } from './facts.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createChainSource } from './index.ts';
 import { createRpc, RpcError, RpcUnavailableError } from './rpc.ts';
@@ -60,10 +60,10 @@ describe('units and links', () => {
   });
 
   it('keeps the path of an explorer base and takes the token path from config', () => {
-    expect(tokenPageUrl('https://x.example.com/explorer/', '/token/', MINT)).toBe(
+    expect(explorerPageUrl('https://x.example.com/explorer/', '/token/', MINT)).toBe(
       `https://x.example.com/explorer/token/${MINT}`,
     );
-    expect(tokenPageUrl('https://x.example.com', 'tokens', MINT)).toBe(
+    expect(explorerPageUrl('https://x.example.com', 'tokens', MINT)).toBe(
       `https://x.example.com/tokens/${MINT}`,
     );
   });

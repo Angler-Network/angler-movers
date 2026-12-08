@@ -12,10 +12,11 @@ import {
   tokenPoolsSchema,
   tokenSchema,
   topHoldersSchema,
-  tradesSchema,
+  type tradesSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
 } from './schemas.ts';
+import { type TradesOptions, tradesRequest } from './trades.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
 
 export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
@@ -65,7 +66,13 @@ export interface CoingeckoSource {
   /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
   topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
-  trades(pool: string): Promise<Sourced<z.infer<typeof tradesSchema>>>;
+  trades(pool: string, options?: TradesOptions): Promise<Sourced<z.infer<typeof tradesSchema>>>;
+  /** Trades above `minUsd` only: the same 300-trade cap then reaches further back. */
+  largeTrades(
+    pool: string,
+    minUsd: number,
+    options?: TradesOptions,
+  ): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
   /** Coins that match a symbol or a name, as Coingecko ranks them. */
   search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
@@ -206,17 +213,13 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         poolPage(pool),
       );
     },
-    async trades(rawPool) {
+    async trades(rawPool, options) {
       const pool = segment.pool(rawPool);
-      return load(
-        {
-          path: `${onchain}/pools/${pool}/trades`,
-          query: {},
-          schema: tradesSchema,
-          fixture: `trades/${pool}.json`,
-        },
-        poolPage(pool),
-      );
+      return load(tradesRequest(onchain, pool, options), poolPage(pool));
+    },
+    async largeTrades(rawPool, minUsd, options) {
+      const pool = segment.pool(rawPool);
+      return load(tradesRequest(onchain, pool, { ...options, minUsd }), poolPage(pool));
     },
     poolPageUrl: (rawPool) => poolPage(segment.pool(rawPool)),
     async coin(rawId) {

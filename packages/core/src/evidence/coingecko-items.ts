@@ -41,18 +41,19 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
 }
 
 /**
- * The pool with the most liquidity among the pools where the moved token is the base token. A pool
- * where it is the quote token reports the price, trades and candles of the other token. The id of a
- * base token is `<network>_<mint>`.
+ * The pools where the moved token is the base token, the most liquid first. A pool where it is the
+ * quote token reports the price, trades and candles of the other token. The id of a base token is
+ * `<network>_<mint>`.
  */
-export function topPool(pools: readonly Pool[], mint: string): Pool | undefined {
+export function topPools(pools: readonly Pool[], mint: string, limit: number): Pool[] {
   return pools
     .filter((pool) => pool.relationships.base_token.data.id.endsWith(`_${mint}`))
-    .reduce<Pool | undefined>(
-      (best, pool) =>
-        !best || pool.attributes.reserve_in_usd > best.attributes.reserve_in_usd ? pool : best,
-      undefined,
-    );
+    .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd)
+    .slice(0, limit);
+}
+
+export function topPool(pools: readonly Pool[], mint: string): Pool | undefined {
+  return topPools(pools, mint, 1)[0];
 }
 
 /** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */

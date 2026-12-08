@@ -10,6 +10,8 @@ export interface Request<S extends z.ZodType> {
   schema: S;
   /** Where the response lives in demo mode, relative to the Coingecko fixtures directory. */
   fixture: string;
+  /** Skip the response cache: the caller states how old the data is. */
+  fresh?: boolean;
 }
 
 /** Loads one validated response. The live and fixture transports are the only two. */
@@ -34,7 +36,7 @@ export function liveTransport(config: Config): Transport {
 
   return async <S extends z.ZodType>(request: Request<S>): Promise<z.infer<S>> => {
     const endpoint = endpointOf(request);
-    const cached = cache.get(endpoint);
+    const cached = request.fresh ? undefined : cache.get(endpoint);
     if (cached !== undefined) return cached as z.infer<S>;
 
     const value = await fetchJson(

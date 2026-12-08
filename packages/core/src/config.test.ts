@@ -58,3 +58,11 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
   });
 });
+
+describe('trade buffer settings', () => {
+  it('has a buffer that holds the window and the baseline', () => {
+    expect(() =>
+      loadConfig({ PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' }),
+    ).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
+  });
+});

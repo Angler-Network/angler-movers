@@ -7,6 +7,7 @@ export { fetchJson, HttpError, SchemaError } from './http.ts';
 export { type Manifest, readManifest } from './manifest.ts';
 export * from './model.ts';
 export * from './note/index.ts';
+export * from './prenews/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
 export * from './sources/coingecko/index.ts';
 export {
