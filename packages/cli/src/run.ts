@@ -15,11 +15,7 @@ import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
 import { whoknewActive, whoknewBuyers, whoknewShow, whoknewWatch } from './commands/whoknew.ts';
 import { errorLine, secretsOf } from './errors.ts';
-
-export type Io = {
-  out: (text: string) => void;
-  err: (text: string) => void;
-};
+import { type Io, logOf } from './log.ts';
 
 function execute(
   command: Exclude<Command, { name: 'help' }>,
@@ -34,13 +30,13 @@ function execute(
     case 'follow':
       return follow(config, command.wallet, io.out);
     case 'grade':
-      return grade(createGrader(config), { out: io.out, warn: io.err }, signal);
+      return grade(createGrader(config), logOf(io), signal);
     case 'notes':
       return notes(pipeline, io.out);
     case 'post':
       return post(config, pipeline, command.noteId, command.to, io.out);
     case 'whoknew-watch':
-      return whoknewWatch(config, { out: io.out, warn: io.err }, signal);
+      return whoknewWatch(config, logOf(io), signal);
     case 'whoknew-buyers':
       return whoknewBuyers(config, io.out);
     case 'whoknew-active':
@@ -50,7 +46,7 @@ function execute(
     case 'mcp':
       return mcp(config, pipeline, io.err, signal);
     case 'watch': {
-      const log = { out: io.out, warn: io.err };
+      const log = logOf(io);
       const grader = createGrader(config);
       return watch(config, pipeline, log, {
         once: command.once,

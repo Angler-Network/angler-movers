@@ -2,6 +2,7 @@ import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
 import type { ShortPost } from '../adapters/channel.ts';
 import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
+import type { Out } from '../log.ts';
 
 function shortContents({ link, attribution }: ShortPost): string {
   const parts = [
@@ -17,7 +18,7 @@ export async function post(
   pipeline: Pipeline,
   noteId: string,
   to: ChannelName,
-  out: (text: string) => void,
+  out: Out,
 ): Promise<void> {
   const stored = await pipeline.store.get(noteId);
   const whoKnew = stored ? undefined : await createWhoKnew(config).get(noteId);

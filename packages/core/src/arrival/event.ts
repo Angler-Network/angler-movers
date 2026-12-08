@@ -1,3 +1,5 @@
+import type { SubjectMatch } from './subject.ts';
+
 /** What the arrival emits for one coin that a news item mentions and that maps to a Solana mint. */
 export interface NewsEvent {
   newsId: number;
@@ -9,6 +11,10 @@ export interface NewsEvent {
   ingestedAt?: string | undefined;
   mint: string;
   symbol: string;
+  /** The coin Angler names for the tag. Absent in fixtures recorded before entities were kept. */
+  coinName?: string | undefined;
+  /** Why the news is about the coin. Absent when the subject rule is off. */
+  match?: SubjectMatch | undefined;
 }
 
 /** The plug-in point: the one function that receives every event. A rejection is logged, not retried. */

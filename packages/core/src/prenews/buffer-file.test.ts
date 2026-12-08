@@ -1,18 +1,12 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { tempDir } from '../testing.ts';
 import { type BufferState, emptyBuffer, readBuffer, writeBuffer } from './buffer-file.ts';
-
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
 
 describe('buffer file', () => {
   async function tempPath() {
-    const dir = await mkdtemp(join(tmpdir(), 'movers-buffer-'));
-    dirs.push(dir);
+    const dir = await tempDir('movers-buffer-');
     return join(dir, 'buffer.json');
   }
   const series = { trades: [], from: 1, to: 2, endpoint: '/x' };

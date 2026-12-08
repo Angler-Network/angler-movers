@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { errorName } from '../../error-name.ts';
-import { fetchJson, HttpError, SchemaError } from '../../http.ts';
+import { fetchJson, HttpError, SchemaError, schemaError } from '../../http.ts';
 
 export class RpcError extends Error {
   override name = 'RpcError';
@@ -64,9 +64,7 @@ export function createRpc(url: string, timeoutMs: number): Rpc {
       throw new RpcError(`${method}: ${response.error.message}`, response.error.code);
     }
     const parsed = resultSchema.safeParse(response.result);
-    if (!parsed.success) {
-      throw new SchemaError(`Unexpected response from ${endpoint}: ${parsed.error.message}`);
-    }
+    if (!parsed.success) throw schemaError(endpoint, parsed.error);
     return parsed.data;
   };
 }

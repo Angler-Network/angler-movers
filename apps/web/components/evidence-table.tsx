@@ -1,6 +1,7 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalAnchor } from '@/components/external-link';
 import { formatValue, PROVIDER_NAMES } from '@/src/core';
+import { withoutSeries } from '@/src/format';
 
 /** Every stored fact behind the note, each linked to the page it came from. */
 export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
@@ -13,15 +14,14 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
             title={item.label}
             className="min-w-0 flex-1 text-app-muted [overflow-wrap:anywhere]"
           >
-            {item.label}
+            {withoutSeries(item.label)}
           </span>
           <ExternalAnchor
             href={item.source.url}
+            title={String(item.value)}
             className="min-w-0 max-w-[55%] text-right font-semibold tabular-nums [overflow-wrap:anywhere] hover:underline"
           >
-            {item.unit === 'time' || item.unit === 'period'
-              ? String(item.value)
-              : formatValue(item)}
+            {formatValue(item)}
           </ExternalAnchor>
           <span className="w-20 shrink-0 text-right text-micro text-app-faint">
             {PROVIDER_NAMES[item.source.provider]}

@@ -5,9 +5,9 @@ import { fixturesRoot, loadConfig, readManifest, SHORT_POST_TEXT } from '@angler
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
-import { eventLine } from './commands/whoknew.ts';
+import { eventLine } from './commands/lines.ts';
 import { errorLine } from './errors.ts';
-import { run } from './run.ts';
+import { movers } from './testing.ts';
 
 const manifest = await readManifest(fixturesRoot(loadConfig({})));
 const [recorded] = manifest.tokens;
@@ -68,17 +68,6 @@ describe('movers in demo mode', () => {
     vi.unstubAllEnvs();
     await rm(dataDir, { recursive: true, force: true });
   });
-
-  async function movers(...argv: string[]) {
-    const out: string[] = [];
-    const err: string[] = [];
-    const code = await run(
-      argv,
-      { out: (t) => out.push(t), err: (t) => err.push(t) },
-      new AbortController().signal,
-    );
-    return { code, out: out.join('\n'), err: err.join('\n') };
-  }
 
   it('explains a token, stores the note and lists it', async () => {
     const explained = await movers('explain', recorded.mint);

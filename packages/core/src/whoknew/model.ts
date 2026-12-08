@@ -56,6 +56,8 @@ export const whoKnewNoteSchema = z.object({
   draft: noteDraftSchema,
   /** Absent in notes stored before the summary existed. */
   summary: z.array(poolSummarySchema).optional(),
+  /** Why the news is linked to the token: the tag Angler gave, the coin it names, and where the symbol or name stands in the news. Absent when the subject rule was off. */
+  why: z.object({ tag: evidenceId, coin: evidenceId.optional(), match: evidenceId }).optional(),
   /** Indexes of the sentences a short post keeps: the coverage and the limits. */
   brief: z.array(z.number().int().min(0)).optional(),
   evidence: z.array(evidenceSchema),

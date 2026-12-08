@@ -86,7 +86,7 @@ export const tokenSchema = z.object({
       fdv_usd: decimal.nullable(),
       market_cap_usd: decimal.nullable(),
       total_reserve_in_usd: decimal.nullable(),
-      volume_usd: z.object({ h24: decimal }),
+      volume_usd: z.object({ h24: decimal.nullable() }),
     }),
   }),
 });
