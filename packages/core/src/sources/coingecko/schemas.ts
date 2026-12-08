@@ -91,6 +91,13 @@ export const tokenSchema = z.object({
   }),
 });
 
+/** USD price per mint. A mint CoinGecko has no price for is left out of the answer or null. */
+export const tokenPricesSchema = z.object({
+  data: z.object({
+    attributes: z.object({ token_prices: z.record(z.string(), decimal.nullable()) }),
+  }),
+});
+
 export const tokenInfoSchema = z.object({
   data: z.object({
     attributes: z.object({

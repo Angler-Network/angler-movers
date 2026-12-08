@@ -7,6 +7,7 @@ import type {
   searchSchema,
   tokenInfoSchema,
   tokenPoolsSchema,
+  tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
   tradesSchema,
@@ -45,6 +46,8 @@ export interface CoingeckoSource {
   stablecoins(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
   trendingPools(duration: TrendingDuration): Promise<Sourced<z.infer<typeof trendingPoolsSchema>>>;
   token(mint: string): Promise<Sourced<z.infer<typeof tokenSchema>>>;
+  /** USD price of several mints in one call, at most `COINGECKO_PRICE_BATCH`. */
+  tokenPrices(mints: readonly string[]): Promise<Sourced<z.infer<typeof tokenPricesSchema>>>;
   tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
   tokenPools(mint: string): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
   /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
