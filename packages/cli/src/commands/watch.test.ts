@@ -4,6 +4,7 @@ import {
   type Grader,
   loadConfig,
   type Move,
+  MoveSkippedError,
   NOTE_FORMAT,
   type Note,
   type Pipeline,
@@ -114,6 +115,20 @@ describe('watch', () => {
     });
     await watch(config, pipeline, logs().log, { once: true, signal: new AbortController().signal });
     expect(committed).toEqual(['SKIP']);
+  });
+
+  it('reports a move that its evidence does not show and commits it, so it is not tried again', async () => {
+    const m = move('IDLE');
+    const { pipeline, committed } = scripted([[m]], async () => {
+      throw new MoveSkippedError('the top pool moved 0% over 24h, under the threshold of 10%');
+    });
+    const { warn, out, log } = logs();
+    await watch(config, pipeline, log, { once: true, signal: new AbortController().signal });
+    expect(committed).toEqual(['IDLE']);
+    expect(out).toEqual([]);
+    expect(warn).toEqual([
+      'watch: skipped IDLE: the top pool moved 0% over 24h, under the threshold of 10%',
+    ]);
   });
 
   it('a failed grading is reported and never throws', async () => {

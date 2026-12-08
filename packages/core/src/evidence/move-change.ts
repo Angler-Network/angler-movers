@@ -1,3 +1,4 @@
+import { exceedsThreshold } from '../detect/select.ts';
 import type { Evidence, Move } from '../model.ts';
 import { PRICE_CHANGE_LABEL } from './coingecko-items.ts';
 
@@ -11,4 +12,32 @@ export function withNoteChange(move: Move, evidence: readonly Evidence[]): Move 
     (item) => item.kind === 'price_change' && item.label === PRICE_CHANGE_LABEL,
   );
   return typeof cited?.value === 'number' ? { ...move, changePct: cited.value } : move;
+}
+
+/**
+ * The move to write a note for, or why there is none. The note cites the change of the top pool, so
+ * a move is noted only when that change exists, reaches the threshold and goes the way the detected
+ * move went. A coin can move on its markets row while its most liquid pool is idle: the note would
+ * then say "0%" under a move that was reported as large.
+ */
+export function noteMove(
+  move: Move,
+  evidence: readonly Evidence[],
+  thresholdPct: number,
+): { move: Move } | { skip: string } {
+  const noted = withNoteChange(move, evidence);
+  if (noted === move && !evidence.some((item) => item.label === PRICE_CHANGE_LABEL)) {
+    return { skip: `the top pool reports no price change over ${move.window}` };
+  }
+  if (!exceedsThreshold(noted.changePct, thresholdPct)) {
+    return {
+      skip: `the top pool moved ${noted.changePct}% over ${move.window}, under the threshold of ${thresholdPct}%`,
+    };
+  }
+  if (Math.sign(noted.changePct) !== Math.sign(move.changePct)) {
+    return {
+      skip: `the top pool moved ${noted.changePct}% over ${move.window}, against the detected ${move.changePct}%`,
+    };
+  }
+  return { move: noted };
 }
