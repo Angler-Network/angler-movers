@@ -7,6 +7,7 @@ import type { NewsFeed } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
 import { collectSilent, type SilentInput } from './collect.ts';
+import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';
 
 const HOUR = 3_600_000;
@@ -141,6 +142,36 @@ describe('collectSilent: the onchain candidates', () => {
     expect(value(/^Value of the large sell/)).toBe(1500);
   });
 
+  it('lists a new pool with its reserve, and none under the minimum reserve', async () => {
+    const [first] = youngPools().data.data;
+    if (!first) throw new Error('no pool fixture');
+    const withReserve = (reserve: number): PoolsResponse => {
+      const young = youngPools();
+      return {
+        ...young,
+        data: {
+          data: [
+            {
+              ...first,
+              attributes: {
+                ...first.attributes,
+                reserve_in_usd: reserve,
+                pool_created_at: new Date(detectedAt - HOUR).toISOString(),
+              },
+            },
+          ],
+        },
+      };
+    };
+    const reserveOf = async (pools: PoolsResponse) =>
+      (await collectSilent(input({ pools }))).find((item) => item.label === LABELS.poolReserve)
+        ?.value;
+    expect(await reserveOf(withReserve(settings.newPoolMinReserveUsd))).toBe(
+      settings.newPoolMinReserveUsd,
+    );
+    expect(await reserveOf(withReserve(36.44))).toBeUndefined();
+  });
+
   it('lists no large trades below the minimum count', async () => {
     const items = await collectSilent(
       input({
@@ -211,13 +242,28 @@ describe('collectSilent: holder concentration', () => {
   const shares = (items: Awaited<ReturnType<typeof collectSilent>>) =>
     items.filter((item) => item.kind === 'holder_concentration');
 
-  it('lists the holders at or above the configured share', async () => {
-    const holders = await holdersResponse(settings.holderShareMinPct);
-    expect(shares(await collectSilent(input({ holders })))).toHaveLength(2);
-  });
+  it.each([35.39, 70])(
+    'lists the holders at a share of %s%%: the section states it',
+    async (share) => {
+      const holders = await holdersResponse(share);
+      expect(shares(await collectSilent(input({ holders }))).map((item) => item.value)).toEqual([
+        1,
+        share,
+      ]);
+    },
+  );
 
-  it('lists nothing below the configured share', async () => {
-    const holders = await holdersResponse(settings.holderShareMinPct - 0.01);
-    expect(shares(await collectSilent(input({ holders })))).toEqual([]);
+  it('lists nothing for a token with no listed holder', async () => {
+    const holders = await holdersResponse(1);
+    const empty = {
+      ...holders,
+      data: {
+        data: {
+          ...holders.data.data,
+          attributes: { ...holders.data.data.attributes, holders: [] },
+        },
+      },
+    };
+    expect(shares(await collectSilent(input({ holders: empty })))).toEqual([]);
   });
 });

@@ -34,6 +34,7 @@ export const unitSchema = z.enum([
 export const evidenceSchema = z.object({
   id: z.string().regex(/^e\d+$/),
   kind: z.enum([
+    'token',
     'price',
     'price_change',
     'volume',

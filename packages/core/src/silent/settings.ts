@@ -8,7 +8,7 @@ export function silentSettings(config: Config) {
     newsWindowMs: config.silent.newsWindowSec * MS_PER_SEC,
     newPoolMaxAgeMs: config.silent.newPoolMaxAgeSec * MS_PER_SEC,
     largeTradesMin: config.silent.largeTradesMin,
-    holderShareMinPct: config.silent.holderShareMinPct,
+    newPoolMinReserveUsd: config.silent.newPoolMinReserveUsd,
     largeTradeUsd: config.prenews.largeTradeUsd,
     indexLagMs: config.prenews.indexLagSec * MS_PER_SEC,
     rules: seriesRules(config),

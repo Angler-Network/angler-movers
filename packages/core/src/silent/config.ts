@@ -5,7 +5,7 @@ export const silentEnvShape = {
   SILENT_NEWS_WINDOW_SEC: z.coerce.number().int().min(60).max(604_800).default(86_400),
   SILENT_NEW_POOL_MAX_AGE_SEC: z.coerce.number().int().min(60).max(2_592_000).default(86_400),
   SILENT_LARGE_TRADES_MIN: z.coerce.number().int().min(1).max(300).default(3),
-  SILENT_HOLDER_SHARE_MIN_PCT: z.coerce.number().positive().max(100).default(50),
+  SILENT_NEW_POOL_MIN_RESERVE_USD: z.coerce.number().min(0).default(10_000),
 };
 
 type SilentEnv = z.infer<z.ZodObject<typeof silentEnvShape>>;
@@ -15,6 +15,6 @@ export function buildSilentConfig(env: SilentEnv) {
     newsWindowSec: env.SILENT_NEWS_WINDOW_SEC,
     newPoolMaxAgeSec: env.SILENT_NEW_POOL_MAX_AGE_SEC,
     largeTradesMin: env.SILENT_LARGE_TRADES_MIN,
-    holderShareMinPct: env.SILENT_HOLDER_SHARE_MIN_PCT,
+    newPoolMinReserveUsd: env.SILENT_NEW_POOL_MIN_RESERVE_USD,
   } as const;
 }

@@ -42,13 +42,18 @@ export function feedUnreadItems(pageUrl: string, at: string): EvidenceDraft[] {
   return entry('news_check', LABELS.feedRead, 'no', 'text', anglerSource(pageUrl, at));
 }
 
+/** The creation time and the reserve now: a reader sees how large the pool is, not only that it exists. */
 export function newPoolItems(
-  createdAt: string,
+  pool: { createdAt: string; reserveUsd: number },
   response: PoolsResponse,
   poolPage: string,
   at: string,
 ): EvidenceDraft[] {
-  return entry('new_pool', LABELS.poolCreated, createdAt, 'time', sourceOf(response, at, poolPage));
+  const source = sourceOf(response, at, poolPage);
+  return [
+    ...entry('new_pool', LABELS.poolCreated, pool.createdAt, 'time', source),
+    ...entry('new_pool', LABELS.poolReserve, pool.reserveUsd, 'usd', source),
+  ];
 }
 
 export function largeTradeItems(
@@ -74,14 +79,13 @@ export function largeTradeItems(
   ];
 }
 
-/** The top holders as a candidate: only when their share of the supply reaches `minSharePct`. */
+/** The top holders as a candidate, whatever their share: the section states it and the reader judges it. */
 export function holderConcentrationItems(
   response: TopHoldersResponse,
-  minSharePct: number,
   at: string,
 ): EvidenceDraft[] {
   const held = holderShare(response);
-  if (!held || held.sharePct < minSharePct) return [];
+  if (!held) return [];
   const source = sourceOf(response, at);
   return [
     ...entry('holder_concentration', LABELS.holdersCount, held.count, 'count', source),

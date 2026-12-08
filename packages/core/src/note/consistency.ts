@@ -188,7 +188,7 @@ const MOVING_VERBS =
   'rose|fell|dropped|climbed|jumped|surged|slid|declined|gained|lost|increased|decreased';
 /** "The change fell": a change is not a thing that rises or falls, the token or its price does. */
 const CHANGE_AS_SUBJECT = new RegExp(
-  `\\b(?:change|move|movement)(?:\\s+of\\s+(?:the\\s+)?(?:top\\s+)?pool)?\\s+(?:${MOVING_VERBS})\\b`,
+  `\\b(?:change|move|movement)(?:\\s+(?:of|in)\\s+(?:the\\s+)?(?:top\\s+)?(?:pool|\\{e\\d+\\}))*\\s+(?:${MOVING_VERBS})\\b`,
   'i',
 );
 

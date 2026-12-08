@@ -82,7 +82,7 @@ describe('the Telegram and Discord adapters, posting to a local server', () => {
       // Discord shows each figure as plain text, so the check is that it is a stored figure.
       const content = `${embed?.title}\n${embed?.description}`;
       const [, stored] =
-        [...figures].find(([symbol]) => embed?.title.startsWith(`${symbol} `)) ?? [];
+        [...figures].find(([symbol]) => embed?.title.startsWith(`${symbol}:`)) ?? [];
       expect(stored, 'a stored note behind the post').toBeDefined();
       for (const shown of numbers(withoutLinks(content))) expect(stored).toContain(shown);
     }

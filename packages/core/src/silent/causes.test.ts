@@ -8,6 +8,7 @@ import { largeFlow, newPool } from './causes.ts';
 const HOUR = 3_600_000;
 const DETECTED = Date.parse('2026-12-08T12:00:00.000Z');
 const MAX_AGE = 24 * HOUR;
+const MIN_RESERVE = 5;
 
 const [first] = await fixtureMoves();
 if (!first) throw new Error('no fixture token');
@@ -36,14 +37,22 @@ describe('newPool', () => {
     ['leaves out a pool created after the move was detected', createdAgo(-1), undefined],
     ['leaves out a pool with no creation time', null, undefined],
   ])('%s', (_name, createdAt, address) => {
-    expect(newPool([pool('a', createdAt, 1)], mint, DETECTED, MAX_AGE)?.attributes.address).toBe(
-      address,
-    );
+    expect(
+      newPool([pool('a', createdAt, 10)], mint, DETECTED, MAX_AGE, MIN_RESERVE)?.attributes.address,
+    ).toBe(address);
   });
 
   it('takes the most liquid of the young pools', () => {
     const pools = [pool('small', createdAgo(HOUR), 10), pool('big', createdAgo(2 * HOUR), 99)];
-    expect(newPool(pools, mint, DETECTED, MAX_AGE)?.attributes.address).toBe('big');
+    expect(newPool(pools, mint, DETECTED, MAX_AGE, MIN_RESERVE)?.attributes.address).toBe('big');
+  });
+
+  it('leaves out a dust pool, however new, and keeps one at the minimum', () => {
+    const young = createdAgo(HOUR);
+    const dust = [pool('dust', young, MIN_RESERVE - 0.01)];
+    expect(newPool(dust, mint, DETECTED, MAX_AGE, MIN_RESERVE)).toBeUndefined();
+    const edge = [pool('edge', young, MIN_RESERVE), ...dust];
+    expect(newPool(edge, mint, DETECTED, MAX_AGE, MIN_RESERVE)?.attributes.address).toBe('edge');
   });
 });
 

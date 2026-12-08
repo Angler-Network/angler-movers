@@ -20,6 +20,7 @@ export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
 export const PRICE_CHANGE_LABEL = 'Price change of the top pool over the window';
 export const PRICE_WINDOW_LABEL = 'Window of the price change';
 export const POOL_CHOICE_LABEL = 'Top pool';
+export const TOKEN_LABEL = 'Token';
 export const POOL_VOLUME_LABEL = 'Trading volume of the top pool over the window';
 export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
 export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
@@ -39,6 +40,7 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
       ? { label: 'Market cap', value: attributes.market_cap_usd }
       : { label: 'Fully diluted valuation', value: attributes.fdv_usd };
   return [
+    ...entry('token', TOKEN_LABEL, attributes.symbol, 'text', source),
     ...entry('price', 'Price', attributes.price_usd, 'usd', source),
     ...entry(
       'volume',
