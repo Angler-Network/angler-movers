@@ -1,3 +1,4 @@
+import { errorName } from '../error-name.ts';
 import type { Source } from '../model.ts';
 
 export type Context = {
@@ -5,13 +6,6 @@ export type Context = {
   at: string;
   warn: (message: string) => void;
 };
-
-/** Error name and HTTP status only: both are key-free, and a 429 stays apart from schema drift. */
-function describeError(error: unknown): string {
-  if (!(error instanceof Error)) return 'unknown error';
-  const status = 'status' in error && typeof error.status === 'number' ? ` ${error.status}` : '';
-  return `${error.name}${status}`;
-}
 
 /**
  * Runs one fetch. A failure drops that fetch and the collection goes on. The log names the provider,
@@ -26,7 +20,7 @@ export async function attempt<T>(
   try {
     return await run();
   } catch (error) {
-    ctx.warn(`Evidence source failed: ${provider} ${call} (${describeError(error)})`);
+    ctx.warn(`Evidence source failed: ${provider} ${call} (${errorName(error)})`);
     return undefined;
   }
 }

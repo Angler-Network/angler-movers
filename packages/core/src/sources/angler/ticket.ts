@@ -28,7 +28,7 @@ export type ConnectOptions = Pick<LiveOptions, 'baseUrl' | 'apiKey' | 'timeoutMs
 /** One ticket opens one connection: call this once per connect and reconnect. */
 export async function mintTicket({ baseUrl, apiKey, timeoutMs }: ConnectOptions): Promise<Ticket> {
   const url = routeUrl(baseUrl, TICKET_ENDPOINT).toString();
-  const body = await fetchJson(url, ticketSchema, TICKET_ENDPOINT, timeoutMs, {
+  const body = await fetchJson(url, ticketSchema, TICKET_ENDPOINT, 'angler', timeoutMs, {
     method: 'POST',
     headers: { ...bearer(apiKey), 'content-type': 'application/json' },
     body: '{}',

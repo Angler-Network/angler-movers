@@ -338,14 +338,14 @@ describe('detectMoves on the recorded fixtures', () => {
       config,
       [marketRow(failingId, 60), marketRow(goodId, 30)],
       async (id) => {
-        if (id === failingId) throw new HttpError(429, '/coins/x');
+        if (id === failingId) throw new HttpError(429, '/coins/x', 'coingecko');
         return pages(id);
       },
     );
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.map((m) => m.token.coingeckoId)).toEqual([goodId]);
-    expect(warn).toHaveBeenCalledWith('detector: skipped coin lookup: HttpError');
+    expect(warn).toHaveBeenCalledWith('detector: skipped coin lookup: HttpError 429');
   });
 
   it('keeps going when a whole trigger fails', async () => {
@@ -354,12 +354,12 @@ describe('detectMoves on the recorded fixtures', () => {
     const source: CoingeckoSource = {
       ...real,
       markets: async () => {
-        throw new HttpError(500, '/coins/markets');
+        throw new HttpError(500, '/coins/markets', 'coingecko');
       },
     };
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
-    expect(warn).toHaveBeenCalledWith('detector: skipped markets: HttpError');
+    expect(warn).toHaveBeenCalledWith('detector: skipped markets: HttpError 500');
   });
 });

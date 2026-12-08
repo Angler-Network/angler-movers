@@ -125,6 +125,7 @@ describe('MCP server over an in-memory transport', () => {
         (m) => `${m.token.mint} ${m.window}`,
       );
     expect(reported(first).length).toBeGreaterThan(0);
+    expect(textOf(first)).toContain('Demo mode: explain_token answers for');
     expect(reported(second)).toEqual(reported(first));
     expect(existsSync(join(config.dataDir, config.detector.seenFile))).toBe(false);
   });

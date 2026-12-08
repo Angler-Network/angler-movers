@@ -199,7 +199,7 @@
       "kind": "news_check",
       "label": "Window checked in the Angler feed",
       "value": "2026-12-07T12:13:06.543Z to 2026-12-08T12:13:06.543Z",
-      "unit": "text",
+      "unit": "period",
       "source": {
         "provider": "angler",
         "url": "https://api.angler.network/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
@@ -303,7 +303,7 @@
       "kind": "large_trades",
       "label": "First large trade in the window of the move",
       "value": "2026-12-07T12:42:07.000Z",
-      "unit": "text",
+      "unit": "time",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
@@ -316,7 +316,7 @@
       "kind": "large_trades",
       "label": "Last large trade in the window of the move",
       "value": "2026-12-08T12:12:44.000Z",
-      "unit": "text",
+      "unit": "time",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",

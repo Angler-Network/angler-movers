@@ -44,6 +44,7 @@ export function liveTransport(config: Config): Transport {
       `${baseUrl}${endpoint}`,
       request.schema,
       endpoint,
+      'coingecko',
       httpTimeoutMs,
       {
         headers: { accept: 'application/json', [keyHeader]: apiKey },

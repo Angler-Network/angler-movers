@@ -1,6 +1,8 @@
+import { cp, rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
+import { FixtureMissingError, fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
@@ -8,6 +10,7 @@ import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { tempDir } from '../testing.ts';
+import { DemoNotRecordedError } from './demo-only.ts';
 import { createPipeline } from './pipeline.ts';
 
 const { tokens } = await readManifest(fixturesRoot(loadConfig({})));
@@ -50,8 +53,31 @@ describe('explain in demo mode', () => {
 
   it('says so when demo mode has no data for the symbol', async () => {
     const pipeline = await demoPipeline();
-    await expect(pipeline.explain('NOPE')).rejects.toThrow('No fixture recorded for search/nope');
+    const error = await pipeline.explain('NOPE').catch((e) => e);
+    expect(error).toBeInstanceOf(DemoNotRecordedError);
+    const symbols = (await readManifest(fixturesRoot(loadConfig({})))).tokens.map((t) => t.symbol);
+    expect(error.message).toContain(`recorded data for ${symbols.join(', ')} only`);
+    expect(error.message).not.toContain('fixture');
     expect(await pipeline.store.list()).toEqual([]);
+  });
+
+  it('says the same for the evidence of a token that was not recorded', async () => {
+    const error = await (await demoPipeline()).evidence('NOPE').catch((e) => e);
+    expect(error).toBeInstanceOf(DemoNotRecordedError);
+    expect(error.message).not.toContain('fixture');
+  });
+
+  it('keeps the missing-file error for a recorded token whose fixture is gone', async () => {
+    const root = await tempDir('movers-fixtures-');
+    await cp(fixturesRoot(loadConfig({})), root, { recursive: true });
+    await rm(join(root, 'coingecko', 'search', `${recorded.symbol.toLowerCase()}.json`));
+    const pipeline = createPipeline(
+      loadConfig({ MOVERS_DATA_DIR: await tempDir('movers-explain-'), MOVERS_FIXTURES_DIR: root }),
+    );
+    for (const call of [pipeline.explain, pipeline.evidence]) {
+      const error = await call(recorded.symbol).catch((e) => e);
+      expect(error).toBeInstanceOf(FixtureMissingError);
+    }
   });
 });
 

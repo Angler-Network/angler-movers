@@ -1,3 +1,4 @@
+export { DemoNotRecordedError, recordedSymbols } from './demo-only.ts';
 export {
   createPipeline,
   NoGroundedNoteError,
