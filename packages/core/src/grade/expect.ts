@@ -25,9 +25,10 @@ function poolOf(url: string): string | undefined {
 
 /**
  * The rule: a move goes on at its own pace (the change over the window, spread over its hours) when
- * the latest trades agree with its direction, and stalls when they do not. The expected size of
- * the next hour then falls in a band. No expectation when the evidence lacks the price change, the trades
- * (or has too few of them) or the pool.
+ * the latest trades agree with its direction. The expected size of the next hour then falls in a
+ * band. No expectation when the trades disagree with the move: until 8 December 2026 the rule said
+ * "flat" there and was never right (see the method on the track record page). Nor when the evidence
+ * lacks the price change, the trades (or has too few of them) or the pool.
  */
 export function expectReaction(
   evidence: readonly Evidence[],
@@ -47,12 +48,12 @@ export function expectReaction(
   const pace = change.value / windowHours;
   const confirmed =
     pace > 0 ? buyShare >= thresholds.confirmShare : buyShare <= 1 - thresholds.confirmShare;
-  const expectedPct = confirmed ? pace : 0;
-  const band = bandOf(expectedPct, thresholds);
+  if (!confirmed) return undefined;
+  const band = bandOf(pace, thresholds);
 
   return {
     rule: 'momentum_flow',
-    direction: directionOf(expectedPct, band),
+    direction: directionOf(pace, band),
     band,
     at: change.source.fetchedAt,
     pool,
@@ -62,7 +63,7 @@ export function expectReaction(
       buys: buys.value,
       sells: sells.value,
       buyShare,
-      expectedPct,
+      expectedPct: pace,
     },
     evidence: [change.id, buys.id, sells.id],
     thresholds,
