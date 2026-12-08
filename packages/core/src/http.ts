@@ -33,6 +33,16 @@ export class SchemaError extends Error {
   override name = 'SchemaError';
 }
 
+/** A 200 answer that is not JSON: a maintenance page or a proxy. `failureLine` words it without the route. */
+export class NotJsonError extends SchemaError {
+  override name = 'NotJsonError';
+  readonly service: Service;
+  constructor(endpoint: string, service: Service) {
+    super(`Unexpected response from ${endpoint}: the answer is not JSON`);
+    this.service = service;
+  }
+}
+
 const SCHEMA_ISSUES_SHOWN = 3;
 
 /** One line that names the failing fields: the Zod message is a multi-line JSON dump that a one-line error cuts at its first character. */
@@ -63,7 +73,7 @@ export async function fetchJson<T extends z.ZodType>(
   // The time limit also covers the body: a node that sends its headers and then stalls ends here.
   const body: unknown = await response.json().catch((error: unknown) => {
     if (signal.aborted) return unreachable(error);
-    throw new SchemaError(`Unexpected response from ${endpoint}: the answer is not JSON`);
+    throw new NotJsonError(endpoint, service);
   });
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw schemaError(endpoint, parsed.error);

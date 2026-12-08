@@ -1,12 +1,5 @@
-import Link from 'next/link';
+import { NotFoundPage } from '@/components/not-found-page';
 
 export default function NotFound() {
-  return (
-    <div className="py-16 text-center">
-      <p className="text-app-muted">This note does not exist.</p>
-      <Link href="/" className="mt-3 inline-block underline">
-        All moves
-      </Link>
-    </div>
-  );
+  return <NotFoundPage message="This page does not exist." />;
 }

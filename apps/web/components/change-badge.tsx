@@ -2,7 +2,13 @@ import type { Move } from '@angler-movers/core';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { formatValue } from '@/src/core';
 
-export function ChangeBadge({ move }: { move: Pick<Move, 'changePct' | 'window'> }) {
+export function ChangeBadge({
+  move,
+  withWindow = true,
+}: {
+  move: Pick<Move, 'changePct' | 'window'>;
+  withWindow?: boolean;
+}) {
   const up = move.changePct >= 0;
   const Icon = up ? TrendingUp : TrendingDown;
   return (
@@ -11,7 +17,7 @@ export function ChangeBadge({ move }: { move: Pick<Move, 'changePct' | 'window'>
     >
       <Icon className="size-3.5" aria-hidden />
       {formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' })}
-      <span className="font-normal text-app-faint">{move.window}</span>
+      {withWindow && <span className="font-normal text-app-faint">{move.window}</span>}
     </span>
   );
 }
