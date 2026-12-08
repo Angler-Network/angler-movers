@@ -1,13 +1,14 @@
 import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
 import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
+import type { Out } from '../log.ts';
 
 export async function post(
   config: Config,
   pipeline: Pipeline,
   noteId: string,
   to: ChannelName,
-  out: (text: string) => void,
+  out: Out,
 ): Promise<void> {
   const stored = await pipeline.store.get(noteId);
   const whoKnew = stored ? undefined : await createWhoKnew(config).get(noteId);
