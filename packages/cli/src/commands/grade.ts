@@ -1,6 +1,6 @@
-import { errorName, type Grader } from '@angler-movers/core';
+import { type Config, errorName, type Grader } from '@angler-movers/core';
 import type { Log } from '../log.ts';
-import { gradeLine, runLine } from './lines.ts';
+import { gradeLine, legendLines, runLine } from './lines.ts';
 
 /** Runs the grader and prints a line per new grade. */
 async function gradeAndPrint(grader: Grader, log: Log, signal: AbortSignal) {
@@ -10,8 +10,17 @@ async function gradeAndPrint(grader: Grader, log: Log, signal: AbortSignal) {
 }
 
 /** One grading run: a line per new grade and a summary line. */
-export async function grade(grader: Grader, log: Log, signal: AbortSignal): Promise<void> {
-  log.out(runLine(await gradeAndPrint(grader, log, signal)));
+export async function grade(
+  grader: Grader,
+  config: Pick<Config, 'demoMode' | 'grade'>,
+  log: Log,
+  signal: AbortSignal,
+): Promise<void> {
+  const run = await gradeAndPrint(grader, log, signal);
+  log.out(runLine(run));
+  if (run.grades.length > 0) {
+    for (const line of legendLines(config.grade.thresholds, config.demoMode)) log.out(line);
+  }
 }
 
 /** The grading pass of `movers watch`: a failure is reported and never stops the watch. */

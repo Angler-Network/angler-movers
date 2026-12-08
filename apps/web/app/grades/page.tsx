@@ -21,18 +21,36 @@ export default async function TrackRecord() {
   // A grade whose note the web view does not show (it failed the grounding check) is not shown either.
   const grades = (await createGrader(config).list()).filter((grade) => noteIds.has(grade.noteId));
   const summary = summarizeGrades(grades);
+  const rated = summary.graded >= config.grade.minRated;
 
   return (
     <>
       <h1 className="mb-4 text-xl font-semibold">Track record</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Hit rate">
-          <p className="text-3xl font-semibold tabular-nums">{percent(summary.directionRate)}</p>
-          <p className="mt-1 text-small text-app-muted">
-            of {summary.graded} graded {plural(summary.graded, 'note')} had the right direction. A
-            rule that always said flat would have scored {percent(summary.alwaysFlatRate)} on the
-            same notes.
-          </p>
+          {rated ? (
+            <>
+              <p className="text-3xl font-semibold tabular-nums">
+                {percent(summary.directionRate)}
+              </p>
+              <p className="mt-1 text-small text-app-muted">
+                of {summary.graded} graded {plural(summary.graded, 'note')} had the right direction.
+                A rule that always said flat would have scored {percent(summary.alwaysFlatRate)} on
+                the same notes.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="text-xl font-semibold">
+                {summary.graded} graded {plural(summary.graded, 'note')}: too few to rate
+              </p>
+              <p className="mt-1 text-small text-app-muted">
+                The hit rate shows from {config.grade.minRated} graded notes; a rate of one or a few
+                notes says little. So far {summary.directionHits} of {summary.graded}{' '}
+                {plural(summary.graded, 'note had', 'notes had')} the right direction.
+              </p>
+            </>
+          )}
           <ul className="mt-2 text-small text-app-muted">
             <li>
               Up or down expected: {summary.moving.hits} of {summary.moving.graded} right.
@@ -43,7 +61,10 @@ export default async function TrackRecord() {
             </li>
             <li>The size band was right in {percent(summary.bandRate)}.</li>
             {summary.ungraded > 0 && (
-              <li>{summary.ungraded} could not be graded and are not counted.</li>
+              <li>
+                {summary.ungraded} {plural(summary.ungraded, 'note')} could not be graded and
+                {plural(summary.ungraded, ' is', ' are')} not counted.
+              </li>
             )}
           </ul>
           {summary.period && (
