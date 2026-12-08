@@ -15,3 +15,4 @@ export {
   type TokenFacts,
 } from './sources/solana/index.ts';
 export * from './store/index.ts';
+export * from './wallet/index.ts';
