@@ -1,6 +1,10 @@
 import type { CoingeckoSource, OhlcvOptions, TrendingDuration } from './source.ts';
 
-/** One response, trimmed to the fields the schemas keep, ready to write as JSON. */
+/**
+ * One response ready to write as JSON. It is the parsed response, not the raw text: the schemas
+ * turn numeric strings into numbers and drop the keys they do not list, so a fixture holds only
+ * what the agent reads. The values are those the real API returned.
+ */
 export interface RecordedFile {
   /** Relative to the Coingecko fixtures directory. */
   path: string;
@@ -15,16 +19,17 @@ export interface RecordTokenOptions {
   maxTrades: number;
 }
 
-/** The responses that are not tied to one token. Call this on a live source. */
+/** The responses that are not tied to one token, including the stablecoin list. Call this on a live source. */
 export async function recordMarketData(
   source: CoingeckoSource,
   trendingDuration: TrendingDuration,
 ): Promise<RecordedFile[]> {
-  const [markets, trending] = await Promise.all([
-    source.markets(),
+  const responses = await Promise.all([
+    source.categoryMarkets(),
+    source.stablecoins(),
     source.trendingPools(trendingDuration),
   ]);
-  return [markets, trending].map((r) => ({ path: r.fixture, json: r.data }));
+  return responses.map((r) => ({ path: r.fixture, json: r.data }));
 }
 
 /**

@@ -1,7 +1,8 @@
 import type { z } from 'zod';
-import type { Config } from '../../config.ts';
+import { type Config, ConfigError } from '../../config.ts';
 import { readFixture } from '../../fixtures.ts';
 import { fetchJson } from '../../http.ts';
+import { createTtlCache } from './cache.ts';
 
 export interface Request<S extends z.ZodType> {
   path: string;
@@ -28,23 +29,24 @@ export function endpointOf(request: Request<z.ZodType>): string {
 export function liveTransport(config: Config): Transport {
   const { baseUrl, apiKey, keyHeader, cacheTtlSec } = config.coingecko;
   const { httpTimeoutMs } = config;
-  const cache = new Map<string, { expiresAt: number; value: unknown }>();
+  if (!apiKey) throw new ConfigError('COINGECKO_API_KEY is empty: live mode needs it');
+  const cache = createTtlCache<unknown>(cacheTtlSec * 1000);
 
   return async <S extends z.ZodType>(request: Request<S>): Promise<z.infer<S>> => {
     const endpoint = endpointOf(request);
     const cached = cache.get(endpoint);
-    if (cached && cached.expiresAt > Date.now()) return cached.value as z.infer<S>;
+    if (cached !== undefined) return cached as z.infer<S>;
 
-    const headers: Record<string, string> = { accept: 'application/json' };
-    if (apiKey) headers[keyHeader] = apiKey;
     const value = await fetchJson(
       `${baseUrl}${endpoint}`,
       request.schema,
       endpoint,
       httpTimeoutMs,
-      { headers },
+      {
+        headers: { accept: 'application/json', [keyHeader]: apiKey },
+      },
     );
-    cache.set(endpoint, { expiresAt: Date.now() + cacheTtlSec * 1000, value });
+    cache.set(endpoint, value);
     return value;
   };
 }

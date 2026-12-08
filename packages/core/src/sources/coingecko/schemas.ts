@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+export const trendingDurationSchema = z.enum(['5m', '1h', '6h', '24h']);
+export const ohlcvTimeframeSchema = z.enum(['minute', 'hour', 'day']);
+
 /** Onchain routes send numbers as strings; this keeps a number and rejects empty or non-numeric text. */
 const decimal = z
   .union([z.number(), z.string().min(1)])
@@ -87,9 +90,6 @@ export const tokenInfoSchema = z.object({
       name: z.string(),
       symbol: z.string(),
       coingecko_coin_id: z.string().nullable(),
-      websites: z.array(z.string()),
-      twitter_handle: z.string().nullable(),
-      description: z.string().nullable(),
       mint_authority: z.string().nullable(),
       freeze_authority: z.string().nullable(),
       holders: z
