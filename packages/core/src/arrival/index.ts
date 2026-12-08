@@ -15,6 +15,7 @@ import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from 
 import { listenRealtime } from './realtime.ts';
 import { openSeenStore, type SeenStore } from './seen.ts';
 
+export { soleSubject } from './entities.ts';
 export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 
 export interface NewsArrival {

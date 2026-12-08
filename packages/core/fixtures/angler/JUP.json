@@ -15,17 +15,20 @@
         {
           "type": "coin",
           "name": "Solana",
-          "symbol": "SOL"
+          "symbol": "SOL",
+          "role": "mentioned"
         },
         {
           "type": "coin",
           "name": "Manifesting",
-          "symbol": "MANIFEST"
+          "symbol": "MANIFEST",
+          "role": "primary"
         },
         {
           "type": "coin",
           "name": "Jupiter",
-          "symbol": "JUP"
+          "symbol": "JUP",
+          "role": "primary"
         }
       ],
       "coins": [

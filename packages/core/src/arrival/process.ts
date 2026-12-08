@@ -1,5 +1,6 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { entitySkip } from './entities.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
@@ -45,6 +46,12 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
       const name = news.coinNames?.[symbol];
       if (news.coinNames && !name) {
         log.info(`whoknew: news ${news.id} ${symbol} skipped: Angler names no coin for the tag`);
+        await decide(symbol);
+        continue;
+      }
+      const ambiguous = subjectFields.length > 0 ? entitySkip(news, symbol, name) : undefined;
+      if (ambiguous) {
+        log.info(`whoknew: news ${news.id} ${symbol} skipped: ${ambiguous}`);
         await decide(symbol);
         continue;
       }

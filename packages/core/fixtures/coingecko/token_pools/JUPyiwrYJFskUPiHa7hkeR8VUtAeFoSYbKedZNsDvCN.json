@@ -6,28 +6,28 @@
         "address": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
         "name": "JUP / SOL",
         "pool_created_at": "2024-03-19T03:11:43Z",
-        "base_token_price_usd": 0.2005417654,
-        "fdv_usd": 1376014390.83911,
-        "market_cap_usd": 665672160.258753,
-        "reserve_in_usd": 1390097.0554,
+        "base_token_price_usd": 0.1994106461,
+        "fdv_usd": 1368253232.30209,
+        "market_cap_usd": 661917557.687865,
+        "reserve_in_usd": 1382123.0001,
         "price_change_percentage": {
-          "h1": -0.27,
-          "h6": 0.69,
-          "h24": -0.5
+          "h1": -0.34,
+          "h6": 0.64,
+          "h24": -1.02
         },
         "volume_usd": {
-          "h1": 64081.0022627972,
-          "h6": 287302.004317066,
-          "h24": 824352.673856793
+          "h1": 20746.7248716655,
+          "h6": 196358.830481079,
+          "h24": 832977.990018726
         },
         "transactions": {
           "h1": {
-            "buys": 22,
-            "sells": 43
+            "buys": 20,
+            "sells": 7
           },
           "h24": {
-            "buys": 447,
-            "sells": 551
+            "buys": 410,
+            "sells": 561
           }
         }
       },
@@ -45,28 +45,28 @@
         "address": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
         "name": "JUP / SOL",
         "pool_created_at": "2026-05-01T00:00:03Z",
-        "base_token_price_usd": 0.1996545901,
-        "fdv_usd": 1369927050.49102,
-        "market_cap_usd": 662727297.889055,
-        "reserve_in_usd": 419751.5576,
+        "base_token_price_usd": 0.2000899962,
+        "fdv_usd": 1372914583.07934,
+        "market_cap_usd": 664172571.48879,
+        "reserve_in_usd": 416826.9605,
         "price_change_percentage": {
-          "h1": -0.73,
-          "h6": 0.37,
-          "h24": -0.82
+          "h1": -0.01,
+          "h6": 1.53,
+          "h24": -1.11
         },
         "volume_usd": {
-          "h1": 45086.8826632771,
-          "h6": 377414.609240843,
-          "h24": 1424259.15324591
+          "h1": 59710.9674160742,
+          "h6": 278599.34097926,
+          "h24": 1320442.57064237
         },
         "transactions": {
           "h1": {
-            "buys": 226,
-            "sells": 251
+            "buys": 346,
+            "sells": 226
           },
           "h24": {
-            "buys": 6843,
-            "sells": 5846
+            "buys": 6542,
+            "sells": 5683
           }
         }
       },
@@ -84,67 +84,28 @@
         "address": "HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL",
         "name": "JUP / USDC",
         "pool_created_at": "2024-05-27T22:12:00Z",
-        "base_token_price_usd": 0.1999487332,
-        "fdv_usd": 1371945309.07052,
-        "market_cap_usd": 663703667.436873,
-        "reserve_in_usd": 180222.9183,
+        "base_token_price_usd": 0.2003559709,
+        "fdv_usd": 1374739564.59414,
+        "market_cap_usd": 665055439.717112,
+        "reserve_in_usd": 178857.7997,
         "price_change_percentage": {
-          "h1": -0.62,
-          "h6": -0.28,
-          "h24": -1.1
+          "h1": -0.38,
+          "h6": 2.04,
+          "h24": 0.06
         },
         "volume_usd": {
-          "h1": 5170.7020372513,
-          "h6": 37021.6751837414,
-          "h24": 108457.924436199
+          "h1": 3695.3828181804,
+          "h6": 26799.767815835,
+          "h24": 108160.645508635
         },
         "transactions": {
           "h1": {
-            "buys": 15,
-            "sells": 15
+            "buys": 28,
+            "sells": 7
           },
           "h24": {
-            "buys": 315,
-            "sells": 306
-          }
-        }
-      },
-      "relationships": {
-        "base_token": {
-          "data": {
-            "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
-          }
-        }
-      }
-    },
-    {
-      "id": "solana_HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
-      "attributes": {
-        "address": "HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
-        "name": "JUP / SOL",
-        "pool_created_at": "2024-04-24T11:12:00Z",
-        "base_token_price_usd": 0.2000260071,
-        "fdv_usd": 1372475522.80542,
-        "market_cap_usd": 663960168.040835,
-        "reserve_in_usd": 164594.5106,
-        "price_change_percentage": {
-          "h1": -0.65,
-          "h6": 0.22,
-          "h24": -0.84
-        },
-        "volume_usd": {
-          "h1": 3474.0639976432,
-          "h6": 15549.8008664384,
-          "h24": 56295.2943267898
-        },
-        "transactions": {
-          "h1": {
-            "buys": 6,
-            "sells": 19
-          },
-          "h24": {
-            "buys": 192,
-            "sells": 271
+            "buys": 321,
+            "sells": 302
           }
         }
       },
@@ -162,28 +123,67 @@
         "address": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
         "name": "JUP / JitoSOL",
         "pool_created_at": "2024-03-19T03:11:43Z",
-        "base_token_price_usd": 0.1967758864,
-        "fdv_usd": 1350174867.14776,
-        "market_cap_usd": 653171817.478769,
-        "reserve_in_usd": 303123.5294,
+        "base_token_price_usd": 0.2005937284,
+        "fdv_usd": 1376370934.20374,
+        "market_cap_usd": 665844644.64072,
+        "reserve_in_usd": 299921.9103,
         "price_change_percentage": {
-          "h1": 0,
-          "h6": -1.4,
-          "h24": -1.81
+          "h1": 0.1,
+          "h6": 1.95,
+          "h24": 0.1
         },
         "volume_usd": {
-          "h1": 0,
-          "h6": 18188.7666062144,
-          "h24": 30320.0683462749
+          "h1": 6118.5902654237,
+          "h6": 12144.354498741,
+          "h24": 36438.6586116986
         },
         "transactions": {
           "h1": {
-            "buys": 0,
+            "buys": 70,
             "sells": 0
           },
           "h24": {
-            "buys": 88,
+            "buys": 158,
             "sells": 108
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
+      "attributes": {
+        "address": "HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
+        "name": "JUP / SOL",
+        "pool_created_at": "2024-04-24T11:12:00Z",
+        "base_token_price_usd": 0.2002978693,
+        "fdv_usd": 1374340901.31534,
+        "market_cap_usd": 664862579.055347,
+        "reserve_in_usd": 163690.0328,
+        "price_change_percentage": {
+          "h1": 0.19,
+          "h6": 1.18,
+          "h24": -1.08
+        },
+        "volume_usd": {
+          "h1": 2276.9689497117,
+          "h6": 14204.7509687258,
+          "h24": 53986.500844452
+        },
+        "transactions": {
+          "h1": {
+            "buys": 9,
+            "sells": 6
+          },
+          "h24": {
+            "buys": 176,
+            "sells": 260
           }
         }
       },
@@ -201,28 +201,28 @@
         "address": "EZVkeboWeXygtq8LMyENHyXdF5wpYrtExRNH9UwB1qYw",
         "name": "JUP / SOL 0.05%",
         "pool_created_at": "2024-02-08T02:04:35Z",
-        "base_token_price_usd": 0.1994539983,
-        "fdv_usd": 1368550692.7885,
-        "market_cap_usd": 662061459.645486,
-        "reserve_in_usd": 44978.3725,
+        "base_token_price_usd": 0.2000603415,
+        "fdv_usd": 1372711107.78892,
+        "market_cap_usd": 664074136.590845,
+        "reserve_in_usd": 44699.8924,
         "price_change_percentage": {
-          "h1": -1,
-          "h6": -0.25,
-          "h24": -1.01
+          "h1": 0.25,
+          "h6": 1.61,
+          "h24": -1.1
         },
         "volume_usd": {
-          "h1": 10211.1603289585,
-          "h6": 43040.6878094442,
-          "h24": 90901.456014444
+          "h1": 3084.1796508327,
+          "h6": 29131.7092455591,
+          "h24": 94938.6381028277
         },
         "transactions": {
           "h1": {
-            "buys": 149,
-            "sells": 116
+            "buys": 47,
+            "sells": 124
           },
           "h24": {
-            "buys": 2685,
-            "sells": 2042
+            "buys": 2594,
+            "sells": 2023
           }
         }
       },
@@ -240,28 +240,28 @@
         "address": "3xNGdc58axYtrJ64STQz5TrdQWVtWHLR888iRBbWZnEe",
         "name": "MET / JUP",
         "pool_created_at": "2025-10-25T12:43:00Z",
-        "base_token_price_usd": 0.1651198734,
-        "fdv_usd": 1390105593.51627,
-        "market_cap_usd": 672489037.603349,
-        "reserve_in_usd": 111728.6042,
+        "base_token_price_usd": 0.1609588002,
+        "fdv_usd": 1375487289.48072,
+        "market_cap_usd": 665417165.323941,
+        "reserve_in_usd": 111980.1561,
         "price_change_percentage": {
-          "h1": 0,
-          "h6": 0.83,
-          "h24": 0.23
+          "h1": 0.19,
+          "h6": 1.49,
+          "h24": 0
         },
         "volume_usd": {
-          "h1": 0,
-          "h6": 7418.6340182962,
-          "h24": 25191.1831342683
+          "h1": 1221.0796865123,
+          "h6": 4922.8010628814,
+          "h24": 25718.7950744214
         },
         "transactions": {
           "h1": {
-            "buys": 0,
+            "buys": 3,
             "sells": 0
           },
           "h24": {
-            "buys": 22,
-            "sells": 39
+            "buys": 25,
+            "sells": 38
           }
         }
       },
@@ -279,28 +279,28 @@
         "address": "4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP",
         "name": "JUP / USDC",
         "pool_created_at": "2026-05-01T00:00:03Z",
-        "base_token_price_usd": 0.1994416165,
-        "fdv_usd": 1368465735.24886,
-        "market_cap_usd": 662020359.879872,
-        "reserve_in_usd": 33531.5636,
+        "base_token_price_usd": 0.2001934114,
+        "fdv_usd": 1373624164.96194,
+        "market_cap_usd": 664515844.718934,
+        "reserve_in_usd": 33564.6963,
         "price_change_percentage": {
-          "h1": -1.3,
-          "h6": -0.57,
-          "h24": -1.23
+          "h1": 0.33,
+          "h6": 1.13,
+          "h24": -0.15
         },
         "volume_usd": {
-          "h1": 2993.8934470446,
-          "h6": 21315.0339484464,
-          "h24": 59393.5924554715
+          "h1": 2041.0980384588,
+          "h6": 15957.5880618038,
+          "h24": 57978.0907424313
         },
         "transactions": {
           "h1": {
-            "buys": 278,
-            "sells": 201
+            "buys": 106,
+            "sells": 209
           },
           "h24": {
-            "buys": 4537,
-            "sells": 4209
+            "buys": 4348,
+            "sells": 4226
           }
         }
       },
@@ -318,27 +318,27 @@
         "address": "6cDtJkcJKFEsGDhptmgvy3XtbwyRqnW3GoGcmnwVzJ7U",
         "name": "JUP / bSOL",
         "pool_created_at": "2024-03-19T03:11:43Z",
-        "base_token_price_usd": 0.2003267928,
-        "fdv_usd": 1374539359.48768,
-        "market_cap_usd": 664958586.83053,
-        "reserve_in_usd": 158643.9288,
+        "base_token_price_usd": 0.1990665836,
+        "fdv_usd": 1365892452.48945,
+        "market_cap_usd": 660775487.220986,
+        "reserve_in_usd": 157243.744,
         "price_change_percentage": {
-          "h1": -0.36,
-          "h6": 0.79,
-          "h24": -0.88
+          "h1": 0,
+          "h6": -0.99,
+          "h24": -0.68
         },
         "volume_usd": {
-          "h1": 3320.0340238858,
-          "h6": 3320.034142329,
-          "h24": 6587.3546527307
+          "h1": 0,
+          "h6": 6592.6576251549,
+          "h24": 9859.9743796839
         },
         "transactions": {
           "h1": {
             "buys": 0,
-            "sells": 32
+            "sells": 0
           },
           "h24": {
-            "buys": 2,
+            "buys": 40,
             "sells": 56
           }
         }
@@ -357,67 +357,28 @@
         "address": "Eio6hAieGTAmKgfvbEfbnXke6o5kfEd74tqHm2Z9SFjf",
         "name": "JUP / SOL",
         "pool_created_at": "2026-05-01T00:00:03Z",
-        "base_token_price_usd": 0.2000457387,
-        "fdv_usd": 1372610910.89029,
-        "market_cap_usd": 664025664.506228,
-        "reserve_in_usd": 16083.5485,
+        "base_token_price_usd": 0.2002614837,
+        "fdv_usd": 1374091242.05299,
+        "market_cap_usd": 664741801.815225,
+        "reserve_in_usd": 15975.2339,
         "price_change_percentage": {
-          "h1": -0.83,
-          "h6": 0.2,
-          "h24": -0.89
+          "h1": 0.11,
+          "h6": 1.14,
+          "h24": -1.28
         },
         "volume_usd": {
-          "h1": 4075.3582676252,
-          "h6": 25211.3203789369,
-          "h24": 62762.2045721838
+          "h1": 2190.9517682364,
+          "h6": 19785.9598416546,
+          "h24": 65593.8298080055
         },
         "transactions": {
           "h1": {
-            "buys": 91,
-            "sells": 132
+            "buys": 59,
+            "sells": 65
           },
           "h24": {
-            "buys": 1897,
-            "sells": 2043
-          }
-        }
-      },
-      "relationships": {
-        "base_token": {
-          "data": {
-            "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
-          }
-        }
-      }
-    },
-    {
-      "id": "solana_Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
-      "attributes": {
-        "address": "Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
-        "name": "JUP / USDC",
-        "pool_created_at": "2026-06-16T00:25:35Z",
-        "base_token_price_usd": 0.2018779614,
-        "fdv_usd": 1385182680.15438,
-        "market_cap_usd": 670107488.112156,
-        "reserve_in_usd": 67534.9771,
-        "price_change_percentage": {
-          "h1": 0,
-          "h6": 0,
-          "h24": 0.5
-        },
-        "volume_usd": {
-          "h1": 0,
-          "h6": 0,
-          "h24": 13051.3445838466
-        },
-        "transactions": {
-          "h1": {
-            "buys": 0,
-            "sells": 0
-          },
-          "h24": {
-            "buys": 16,
-            "sells": 38
+            "buys": 1885,
+            "sells": 2008
           }
         }
       },
@@ -435,28 +396,28 @@
         "address": "EoFtFBgdBXzKeqZc5dtYGvnKicWEvfEZGTZQM9eFTJ6b",
         "name": "MET / JUP",
         "pool_created_at": "2025-10-28T04:02:00Z",
-        "base_token_price_usd": 0.1641070468,
-        "fdv_usd": 1377937405.77247,
-        "market_cap_usd": 666602453.948575,
-        "reserve_in_usd": 30178.0086,
+        "base_token_price_usd": 0.1622040752,
+        "fdv_usd": 1372877592.58702,
+        "market_cap_usd": 664154676.66073,
+        "reserve_in_usd": 30206.2273,
         "price_change_percentage": {
-          "h1": -0.24,
-          "h6": 0.19,
-          "h24": -0.71
+          "h1": 0.36,
+          "h6": 1.11,
+          "h24": -0.23
         },
         "volume_usd": {
-          "h1": 130.433362769,
-          "h6": 1366.9211965895,
-          "h24": 9376.7978785794
+          "h1": 290.5345495616,
+          "h6": 1086.8082308383,
+          "h24": 8314.1484746578
         },
         "transactions": {
           "h1": {
-            "buys": 9,
-            "sells": 11
+            "buys": 8,
+            "sells": 16
           },
           "h24": {
             "buys": 396,
-            "sells": 427
+            "sells": 402
           }
         }
       },
@@ -474,28 +435,28 @@
         "address": "BhQEFZCRnWKQ21LEt4DUby7fKynfmLVJcNjfHNqjEF61",
         "name": "JUP / USDC",
         "pool_created_at": "2024-05-21T15:22:00Z",
-        "base_token_price_usd": 0.2004438287,
-        "fdv_usd": 1375342399.60416,
-        "market_cap_usd": 665347072.192796,
-        "reserve_in_usd": 12455.0473,
+        "base_token_price_usd": 0.2000611191,
+        "fdv_usd": 1372716443.27995,
+        "market_cap_usd": 664076717.732339,
+        "reserve_in_usd": 12452.4991,
         "price_change_percentage": {
-          "h1": -0.77,
-          "h6": -0.21,
-          "h24": -0.85
+          "h1": -0.05,
+          "h6": -0.27,
+          "h24": -0.43
         },
         "volume_usd": {
-          "h1": 41.2184994644,
-          "h6": 139.750011055,
-          "h24": 10783.8090920486
+          "h1": 33.4043200261,
+          "h6": 129.1541874298,
+          "h24": 7583.9765250054
         },
         "transactions": {
           "h1": {
-            "buys": 6,
-            "sells": 20
+            "buys": 16,
+            "sells": 13
           },
           "h24": {
-            "buys": 363,
-            "sells": 339
+            "buys": 306,
+            "sells": 307
           }
         }
       },
@@ -513,28 +474,28 @@
         "address": "9ZpFyuMaHjSbM8feuarrWf4VZN2gmLxtwEc3e471n1KN",
         "name": "JUP / RAY 0.25%",
         "pool_created_at": "2024-02-23T20:00:01Z",
-        "base_token_price_usd": 0.2001290644,
-        "fdv_usd": 1373182648.96239,
-        "market_cap_usd": 664302253.26874,
-        "reserve_in_usd": 13950.513,
+        "base_token_price_usd": 0.2001934114,
+        "fdv_usd": 1373624164.96194,
+        "market_cap_usd": 664515844.718934,
+        "reserve_in_usd": 13971.8197,
         "price_change_percentage": {
-          "h1": -0.74,
-          "h6": -0.18,
-          "h24": -0.58
+          "h1": 0.18,
+          "h6": 1.39,
+          "h24": -0.15
         },
         "volume_usd": {
-          "h1": 183.6274643872,
-          "h6": 896.5506046548,
-          "h24": 5411.5280650488
+          "h1": 329.6281446485,
+          "h6": 1068.4149300144,
+          "h24": 5572.2267953855
         },
         "transactions": {
           "h1": {
-            "buys": 0,
-            "sells": 36
+            "buys": 24,
+            "sells": 11
           },
           "h24": {
-            "buys": 275,
-            "sells": 500
+            "buys": 308,
+            "sells": 481
           }
         }
       },
@@ -552,28 +513,28 @@
         "address": "BdFK8v9bVSe9pSXSdGZfL4pzjRpeSyfrkePGiM1cZEdt",
         "name": "JUPCAT / JUP",
         "pool_created_at": "2026-09-06T10:16:53Z",
-        "base_token_price_usd": 0.00006848543049,
-        "fdv_usd": 1374739015.99673,
-        "market_cap_usd": 665055174.323052,
-        "reserve_in_usd": 24707.5113,
+        "base_token_price_usd": 0.00006812341912,
+        "fdv_usd": 1374981258.71246,
+        "market_cap_usd": 665172363.67295,
+        "reserve_in_usd": 24713.1746,
         "price_change_percentage": {
-          "h1": -0.04,
-          "h6": 0.68,
-          "h24": -1.32
+          "h1": 0,
+          "h6": 1.97,
+          "h24": -0.24
         },
         "volume_usd": {
-          "h1": 0.3514254271,
-          "h6": 416.7224392911,
-          "h24": 2345.5655390662
+          "h1": 0.8350004544,
+          "h6": 468.5486960335,
+          "h24": 2332.1382301777
         },
         "transactions": {
           "h1": {
             "buys": 0,
-            "sells": 2
+            "sells": 1
           },
           "h24": {
             "buys": 18,
-            "sells": 63
+            "sells": 65
           }
         }
       },
@@ -591,28 +552,28 @@
         "address": "6sT1fW2omQZxvUVnfrqSULdrauZ7tGDgdBcZcZF3Fu73",
         "name": "USDC / JUP",
         "pool_created_at": "2024-07-06T18:03:51Z",
-        "base_token_price_usd": 1.0016199079,
-        "fdv_usd": 1386679243.48482,
-        "market_cap_usd": 670831478.029537,
-        "reserve_in_usd": 7905.305,
+        "base_token_price_usd": 1.0015227798,
+        "fdv_usd": 1374119399.6036,
+        "market_cap_usd": 664755423.545975,
+        "reserve_in_usd": 7865.4566,
         "price_change_percentage": {
-          "h1": 0.04,
-          "h6": 0.82,
-          "h24": 0.26
+          "h1": 0.43,
+          "h6": 1.12,
+          "h24": 0.01
         },
         "volume_usd": {
-          "h1": 131.8936909861,
-          "h6": 1946.818633132,
-          "h24": 4807.8107767144
+          "h1": 273.8409454239,
+          "h6": 1066.1995100603,
+          "h24": 4794.3059665894
         },
         "transactions": {
           "h1": {
-            "buys": 0,
+            "buys": 3,
             "sells": 2
           },
           "h24": {
-            "buys": 51,
-            "sells": 44
+            "buys": 46,
+            "sells": 41
           }
         }
       },
@@ -631,17 +592,17 @@
         "name": "JUP / USDC",
         "pool_created_at": "2024-03-19T03:11:43Z",
         "base_token_price_usd": 0.1963919836,
-        "fdv_usd": 1347540723.69924,
+        "fdv_usd": 1347540723.6992,
         "market_cap_usd": 651897502.346978,
-        "reserve_in_usd": 78963.8456,
+        "reserve_in_usd": 78039.4076,
         "price_change_percentage": {
           "h1": 0,
-          "h6": -1.41,
+          "h6": 0,
           "h24": -1.71
         },
         "volume_usd": {
           "h1": 0,
-          "h6": 0.007038165113,
+          "h6": 0.00006907121119,
           "h24": 379.6473051717
         },
         "transactions": {
@@ -669,27 +630,27 @@
         "address": "Hk25q7zys179Awoyaa15DVT8DmLECwyha1F8Drp3r9Bj",
         "name": "MET / JUP",
         "pool_created_at": "2025-10-22T20:18:34Z",
-        "base_token_price_usd": 0.1621629073,
-        "fdv_usd": 1357815117.59456,
-        "market_cap_usd": 656867928.546867,
-        "reserve_in_usd": 16025.1768,
+        "base_token_price_usd": 0.1609850797,
+        "fdv_usd": 1375047086.08822,
+        "market_cap_usd": 665204208.87146,
+        "reserve_in_usd": 15708.1629,
         "price_change_percentage": {
-          "h1": 0,
-          "h6": -1.65,
-          "h24": -1.22
+          "h1": 0.19,
+          "h6": 1.31,
+          "h24": 0.03
         },
         "volume_usd": {
-          "h1": 0,
-          "h6": 637.5853738441,
-          "h24": 1423.7620828797
+          "h1": 159.2431700456,
+          "h6": 475.6567819129,
+          "h24": 1742.3278393748
         },
         "transactions": {
           "h1": {
-            "buys": 0,
+            "buys": 4,
             "sells": 0
           },
           "h24": {
-            "buys": 16,
+            "buys": 23,
             "sells": 36
           }
         }
@@ -708,27 +669,27 @@
         "address": "3v2am7LrJD3Vc3XN6b6gH8whQqXbR3u2La3N4BdCzxu3",
         "name": "JUP / PYTH 1%",
         "pool_created_at": "2024-02-08T02:04:35Z",
-        "base_token_price_usd": 0.2018016252,
-        "fdv_usd": 1384658900.43432,
-        "market_cap_usd": 669854100.080697,
-        "reserve_in_usd": 30230.2479,
+        "base_token_price_usd": 0.199998016,
+        "fdv_usd": 1372283462.28204,
+        "market_cap_usd": 663867255.245499,
+        "reserve_in_usd": 29988.3044,
         "price_change_percentage": {
           "h1": 0,
-          "h6": 0.66,
-          "h24": 1.07
+          "h6": 1.87,
+          "h24": 0.17
         },
         "volume_usd": {
-          "h1": 0,
-          "h6": 225.8774011525,
-          "h24": 633.5192851989
+          "h1": 10.5301060109,
+          "h6": 166.3152522539,
+          "h24": 702.7957748825
         },
         "transactions": {
           "h1": {
-            "buys": 0,
+            "buys": 3,
             "sells": 0
           },
           "h24": {
-            "buys": 43,
+            "buys": 69,
             "sells": 130
           }
         }
@@ -747,28 +708,28 @@
         "address": "7qt1qBnQ5CNNpMH1no6jYAzuyazP5QWXsUZB7dot5kga",
         "name": "JUP / SOL",
         "pool_created_at": "2026-05-01T00:01:12Z",
-        "base_token_price_usd": 0.200083514,
-        "fdv_usd": 1372870105.55886,
-        "market_cap_usd": 664151054.673734,
-        "reserve_in_usd": 9451.1328,
+        "base_token_price_usd": 0.200306752,
+        "fdv_usd": 1374401849.8315,
+        "market_cap_usd": 664892064.016179,
+        "reserve_in_usd": 9451.0672,
         "price_change_percentage": {
-          "h1": -0.76,
-          "h6": 0.21,
-          "h24": -0.84
+          "h1": 0.11,
+          "h6": 1.88,
+          "h24": -1.01
         },
         "volume_usd": {
-          "h1": 290.7318029766,
-          "h6": 753.2822849272,
-          "h24": 949.3042876659
+          "h1": 71.406100733,
+          "h6": 776.2147450344,
+          "h24": 1130.045103945
         },
         "transactions": {
           "h1": {
-            "buys": 49,
-            "sells": 59
+            "buys": 29,
+            "sells": 30
           },
           "h24": {
-            "buys": 642,
-            "sells": 706
+            "buys": 655,
+            "sells": 726
           }
         }
       },
@@ -776,6 +737,45 @@
         "base_token": {
           "data": {
             "id": "solana_JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN"
+          }
+        }
+      }
+    },
+    {
+      "id": "solana_HytGMpgATNyqF2pH1rvZ3JsK3EFneSSb66cTPRLs1va5",
+      "attributes": {
+        "address": "HytGMpgATNyqF2pH1rvZ3JsK3EFneSSb66cTPRLs1va5",
+        "name": "MM / JUP",
+        "pool_created_at": "2026-06-06T23:48:18Z",
+        "base_token_price_usd": 0.0007607793454,
+        "fdv_usd": 1368443846.78548,
+        "market_cap_usd": 662009770.934889,
+        "reserve_in_usd": 1580.9213,
+        "price_change_percentage": {
+          "h1": -0.46,
+          "h6": 1.27,
+          "h24": -0.27
+        },
+        "volume_usd": {
+          "h1": 225.4143984128,
+          "h6": 1090.7346307421,
+          "h24": 5125.0439401081
+        },
+        "transactions": {
+          "h1": {
+            "buys": 22,
+            "sells": 11
+          },
+          "h24": {
+            "buys": 281,
+            "sells": 245
+          }
+        }
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_Ax8PSfCXxmxb8C8kYTzN5CPpTe6PyeZfFf8rrXNCjupx"
           }
         }
       }

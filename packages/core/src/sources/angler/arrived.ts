@@ -4,6 +4,7 @@ import {
   apiNewsItemSchema,
   citableUrl,
   entitySchema,
+  type NewsEntity,
 } from './schema.ts';
 
 /** A news item that mentions coins, from the realtime channel, the list route or a fixture. */
@@ -23,11 +24,13 @@ export type ArrivedNews = {
    * recorded before entities were kept: a tag with no name can then only be matched by its symbol.
    */
   coinNames?: Record<string, string> | undefined;
+  /** Every entity Angler found, with its role. Absent where Angler gave none (a fixture recorded before they were kept). */
+  entities?: readonly NewsEntity[] | undefined;
   /** The short summary Angler gives, when it gives one. */
   summary?: string | undefined;
 };
 
-function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
+function coinNamesOf(entities: readonly NewsEntity[] | null | undefined) {
   const names: Record<string, string> = {};
   for (const { type, name, symbol } of entities ?? []) {
     const key = symbol?.toUpperCase();
@@ -85,6 +88,7 @@ export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | 
     publishedAt: item.published_at,
     coins: item.coins,
     coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
+    entities: item.entities ?? undefined,
     summary: item.summary_short,
   };
 }
@@ -116,6 +120,7 @@ export function fromEnrichedMessage(data: unknown): ArrivedNews | undefined {
     publishedAt: item.published_at,
     coins: (item.coins ?? []).map((coin) => coin.symbol.toUpperCase()),
     coinNames: coinNamesOf(item.entities),
+    entities: item.entities ?? undefined,
     summary: item.summary_short ?? undefined,
   };
 }
