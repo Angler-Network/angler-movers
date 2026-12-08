@@ -6,6 +6,7 @@ import {
   arrivalEnvSchema,
   buildArrivalConfig,
   reconnectRangeHolds,
+  seenOutlivesBackfill,
   seenOutlivesPoll,
 } from './arrival/env.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
@@ -75,6 +76,10 @@ const envSchema = z
 
     COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
     COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com/en/api/'),
+    // Where the web view sends a visitor to learn how Who knew notes are written.
+    WEB_WHOKNEW_DOCS_URL: z
+      .url()
+      .default('https://github.com/Angler-Network/angler-movers#who-knew-watcher'),
 
     TELEGRAM_BOT_TOKEN: optionalSecret,
     TELEGRAM_CHAT_ID: z.string().optional(),
@@ -104,6 +109,10 @@ const envSchema = z
   .refine(seenOutlivesPoll, {
     path: ['WHOKNEW_SEEN_TTL_HOURS'],
     message: 'must cover WHOKNEW_POLL_LOOKBACK_SEC',
+  })
+  .refine(seenOutlivesBackfill, {
+    path: ['WHOKNEW_SEEN_TTL_HOURS'],
+    message: 'must cover WHOKNEW_BACKFILL_HOURS',
   })
   .refine(reconnectRangeHolds, {
     path: ['WHOKNEW_RECONNECT_MAX_MS'],
@@ -175,6 +184,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
+    whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,
       chatId: env.TELEGRAM_CHAT_ID,

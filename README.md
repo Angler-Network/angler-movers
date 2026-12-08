@@ -159,7 +159,7 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 
 `movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
 
-1. It listens to the Angler realtime channel and polls the news list as a fallback.
+1. It listens to the Angler realtime channel and polls the news list as a fallback. On start it first reads the news of the last `WHOKNEW_BACKFILL_HOURS` hours (24; 0 turns it off) once, newest first, through the same rules, `WHOKNEW_MAX_PER_HOUR` and the decided ids, so a new data folder holds notes at once. A note for older news reaches only as far back as the trades route returns, and says where its data starts. Each 200 items cost about 700 KB.
 2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or in the first sentence of the summary. A coin named further down is mentioned in passing, and the item is skipped. Every skip is logged with its reason.
 3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC`, then stores the note, prints one line and posts the note.
 4. The price after the news is measured over a fixed horizon from the publication (`WHOKNEW_AFTER_HORIZON_SEC`, 60 minutes): from the first minute candle that starts at or after it to the last candle that ended within the horizon. A pool with no trade has no candle for that minute, so the first candle can start well after the news; the note gives the range and the number of candles. A note written before the horizon ends says so, and the watcher reads the candles of each pool again once, after the horizon (one more OHLCV call per pool), and replaces only the price-after part of the stored note (the buyers and the coverage stay as they were posted), without posting it again. If the read fails, the note is kept and the read is tried again (`WHOKNEW_REFRESH_TRIES`, `WHOKNEW_REFRESH_RETRY_SEC`). The page, `movers whoknew` and the MCP tool say when the price after was read again.
@@ -327,7 +327,7 @@ With no followed token and few moves, the total is about 300 calls an hour, and 
 
 ### Attribution
 
-The agent follows the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide). The guide allows one line for CoinGecko data and for GeckoTerminal onchain data. Every place that shows this data also shows "Powered by CoinGecko API", with a link to <https://www.coingecko.com/en/api/> (`COINGECKO_ATTRIBUTION_URL`):
+The agent follows the [CoinGecko attribution guide](https://brand.coingecko.com/resources/attribution-guide). The guide allows one line for CoinGecko data and for GeckoTerminal onchain data. Every place that shows this data, an empty page of the Who knew views included, also shows "Powered by CoinGecko API", with a link to <https://www.coingecko.com/en/api/> (`COINGECKO_ATTRIBUTION_URL`):
 
 - the end of each rendered note: terminal, MCP result, Telegram and Discord post;
 - the foot of the web view;

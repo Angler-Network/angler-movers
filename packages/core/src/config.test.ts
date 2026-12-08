@@ -128,8 +128,15 @@ describe('trade buffer settings', () => {
     expect(() =>
       loadConfig({ WHOKNEW_RECONNECT_MIN_MS: '5000', WHOKNEW_RECONNECT_MAX_MS: '1000' }),
     ).toThrow(/WHOKNEW_RECONNECT_MAX_MS/);
+    expect(() => loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '2', WHOKNEW_BACKFILL_HOURS: '24' })).toThrow(
+      /WHOKNEW_SEEN_TTL_HOURS/,
+    );
     expect(() =>
-      loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '2', WHOKNEW_POLL_LOOKBACK_SEC: '7200' }),
+      loadConfig({
+        WHOKNEW_SEEN_TTL_HOURS: '2',
+        WHOKNEW_POLL_LOOKBACK_SEC: '7200',
+        WHOKNEW_BACKFILL_HOURS: '2',
+      }),
     ).not.toThrow();
   });
 });
