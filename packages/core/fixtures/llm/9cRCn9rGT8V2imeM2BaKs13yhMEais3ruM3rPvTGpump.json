@@ -91,6 +91,32 @@
       "id": "e6"
     },
     {
+      "kind": "volume",
+      "label": "Trading volume of the top pool over the window",
+      "value": 701943.3115034,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+        "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e7"
+    },
+    {
+      "kind": "pool",
+      "label": "Top pool",
+      "value": "ANSEM / SOL, the most liquid pool that traded",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+        "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e8"
+    },
+    {
       "kind": "ohlcv",
       "label": "Highest price over the window",
       "value": 0.023268618421318613,
@@ -101,7 +127,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e7"
+      "id": "e9"
     },
     {
       "kind": "ohlcv",
@@ -114,7 +140,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e8"
+      "id": "e10"
     },
     {
       "kind": "trades",
@@ -127,7 +153,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e9"
+      "id": "e11"
     },
     {
       "kind": "trades",
@@ -140,7 +166,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e10"
+      "id": "e12"
     },
     {
       "kind": "trades",
@@ -153,7 +179,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e11"
+      "id": "e13"
     },
     {
       "kind": "window",
@@ -166,7 +192,7 @@
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e12"
+      "id": "e14"
     },
     {
       "kind": "holders",
@@ -179,7 +205,7 @@
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e13"
+      "id": "e15"
     },
     {
       "kind": "holders",
@@ -192,7 +218,7 @@
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e14"
+      "id": "e16"
     },
     {
       "kind": "supply",
@@ -205,7 +231,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e15"
+      "id": "e17"
     },
     {
       "kind": "authority",
@@ -218,7 +244,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e16"
+      "id": "e18"
     },
     {
       "kind": "authority",
@@ -231,7 +257,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e17"
+      "id": "e19"
     },
     {
       "kind": "news",
@@ -244,48 +270,47 @@
         "endpoint": "/v1/news",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
-      "id": "e18"
+      "id": "e20"
     }
   ],
   "draft": {
-    "headline": "ANSEM up {e4} in the top pool over the last {e5}",
+    "headline": "ANSEM up {e4} over the last {e5} in {e8}",
     "sentences": [
       {
-        "text": "ANSEM rose {e4} in the top pool over the last {e5}.",
+        "text": "ANSEM rose {e4} over the last {e5} in {e8}.",
         "evidence": [
           "e4",
-          "e5"
+          "e5",
+          "e8"
         ]
       },
       {
-        "text": "Within that window the price reached a low of {e8} and a high of {e7}, and the current price is {e1}.",
+        "text": "The window low was a price of {e10} and the window high was a price of {e9}.",
+        "evidence": [
+          "e9",
+          "e10"
+        ]
+      },
+      {
+        "text": "The top pool had volume of {e7} over the window and liquidity of {e6}.",
         "evidence": [
           "e7",
-          "e8",
-          "e1"
+          "e6"
         ]
       },
       {
-        "text": "Trading volume was {e2}, the top pool holds liquidity of {e6}, and the market cap is {e3}.",
+        "text": "Over {e14}, the latest trades hold {e11} buys and {e12} sells out of {e13} trades, which is buy-heavy within that range only.",
         "evidence": [
-          "e2",
-          "e6",
-          "e3"
-        ]
-      },
-      {
-        "text": "Over {e12}, the latest trades were {e9} buys and {e10} sells out of {e11}, so that short range leans toward buying.",
-        "evidence": [
+          "e14",
+          "e11",
           "e12",
-          "e9",
-          "e10",
-          "e11"
+          "e13"
         ]
       },
       {
-        "text": "A news item reads: {e18}, though the evidence does not show that it caused the move.",
+        "text": "A news item reads: {e20}.",
         "evidence": [
-          "e18"
+          "e20"
         ]
       }
     ]

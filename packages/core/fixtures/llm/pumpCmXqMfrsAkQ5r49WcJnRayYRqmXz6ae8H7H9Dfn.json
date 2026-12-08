@@ -91,6 +91,32 @@
       "id": "e6"
     },
     {
+      "kind": "volume",
+      "label": "Trading volume of the top pool over the window",
+      "value": 1928463.33322507,
+      "unit": "usd",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+        "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/pools",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      },
+      "id": "e7"
+    },
+    {
+      "kind": "pool",
+      "label": "Top pool",
+      "value": "PUMP / USDC, the most liquid pool that traded",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+        "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/pools",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      },
+      "id": "e8"
+    },
+    {
       "kind": "ohlcv",
       "label": "Highest price over the window",
       "value": 0.0024785354062275594,
@@ -101,7 +127,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e7"
+      "id": "e9"
     },
     {
       "kind": "ohlcv",
@@ -114,7 +140,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e8"
+      "id": "e10"
     },
     {
       "kind": "trades",
@@ -127,7 +153,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e9"
+      "id": "e11"
     },
     {
       "kind": "trades",
@@ -140,7 +166,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e10"
+      "id": "e12"
     },
     {
       "kind": "trades",
@@ -153,7 +179,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e11"
+      "id": "e13"
     },
     {
       "kind": "window",
@@ -166,7 +192,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e12"
+      "id": "e14"
     },
     {
       "kind": "holders",
@@ -179,7 +205,7 @@
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e13"
+      "id": "e15"
     },
     {
       "kind": "holders",
@@ -192,7 +218,7 @@
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e14"
+      "id": "e16"
     },
     {
       "kind": "supply",
@@ -205,7 +231,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e15"
+      "id": "e17"
     },
     {
       "kind": "authority",
@@ -218,7 +244,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e16"
+      "id": "e18"
     },
     {
       "kind": "authority",
@@ -231,7 +257,7 @@
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e17"
+      "id": "e19"
     },
     {
       "kind": "news_check",
@@ -244,7 +270,7 @@
         "endpoint": "/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e18"
+      "id": "e20"
     },
     {
       "kind": "news_check",
@@ -257,7 +283,7 @@
         "endpoint": "/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e19"
+      "id": "e21"
     },
     {
       "kind": "large_trades",
@@ -270,7 +296,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e20"
+      "id": "e22"
     },
     {
       "kind": "large_trades",
@@ -283,7 +309,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e21"
+      "id": "e23"
     },
     {
       "kind": "large_trades",
@@ -296,7 +322,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e22"
+      "id": "e24"
     },
     {
       "kind": "large_trades",
@@ -309,7 +335,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e23"
+      "id": "e25"
     },
     {
       "kind": "large_trades",
@@ -322,7 +348,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e24"
+      "id": "e26"
     },
     {
       "kind": "large_trades",
@@ -335,7 +361,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e25"
+      "id": "e27"
     },
     {
       "kind": "large_trades",
@@ -348,7 +374,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e26"
+      "id": "e28"
     },
     {
       "kind": "large_trades",
@@ -361,7 +387,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e27"
+      "id": "e29"
     },
     {
       "kind": "large_trades",
@@ -374,7 +400,7 @@
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e28"
+      "id": "e30"
     },
     {
       "kind": "holder_concentration",
@@ -387,7 +413,7 @@
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e29"
+      "id": "e31"
     },
     {
       "kind": "holder_concentration",
@@ -400,48 +426,48 @@
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
-      "id": "e30"
+      "id": "e32"
     }
   ],
   "draft": {
-    "headline": "PUMP up {e4} in the top pool over the last {e5}",
+    "headline": "PUMP up {e4} in {e8} over the last {e5}",
     "sentences": [
       {
-        "text": "PUMP rose {e4} in the top pool over the last {e5}.",
+        "text": "PUMP rose {e4} in {e8} over the last {e5}.",
         "evidence": [
           "e4",
+          "e8",
           "e5"
         ]
       },
       {
-        "text": "Over the same {e5}, the price ranged between a low of {e8} and a high of {e7}.",
+        "text": "The window low was {e10} and the window high was {e9}.",
         "evidence": [
-          "e5",
-          "e7",
-          "e8"
-        ]
-      },
-      {
-        "text": "Over {e12}, the latest trades show {e9} buys and {e10} sells out of {e11} trades, a one-sided buy flow within that range only.",
-        "evidence": [
-          "e12",
-          "e9",
           "e10",
-          "e11"
+          "e9"
         ]
       },
       {
-        "text": "The top pool holds liquidity of {e6}, and trading volume over the last day is {e2}.",
+        "text": "Volume of the top pool over the window was {e7}, against liquidity of {e6} in that pool.",
         "evidence": [
-          "e6",
-          "e2"
+          "e7",
+          "e6"
         ]
       },
       {
-        "text": "The largest {e13} holders hold {e14} of the supply, and onchain candidates (large trades, holder concentration) are listed in the separate section; none is named as the cause.",
+        "text": "Over {e14}, the latest trades hold {e11} buys and {e12} sells out of {e13} trades, so flow in that range was one-sided toward buys.",
         "evidence": [
-          "e13",
-          "e14"
+          "e14",
+          "e11",
+          "e12",
+          "e13"
+        ]
+      },
+      {
+        "text": "Onchain candidates, large trades and holder concentration, are listed in the section on onchain candidates; none is named as the cause.",
+        "evidence": [
+          "e16",
+          "e15"
         ]
       }
     ]

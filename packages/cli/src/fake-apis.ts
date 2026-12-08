@@ -79,12 +79,13 @@ export async function fakeApis(fixtures: string) {
         const idOf = (kind: string) => input.evidence.find((item) => item.kind === kind)?.id;
         const id = idOf('price_change') ?? 'e1';
         const window = idOf('window');
+        const pool = idOf('pool');
         const draft = {
           headline: `${input.move.symbol} moved over the last {${window}}`,
           sentences: [
             {
-              text: `The change over the last {${window}} was {${id}}.`,
-              evidence: [id, window],
+              text: `The change over the last {${window}} in {${pool}} was {${id}}.`,
+              evidence: [id, window, pool],
             },
           ],
         };

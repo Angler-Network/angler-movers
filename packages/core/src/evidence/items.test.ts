@@ -79,6 +79,49 @@ describe('topPool', () => {
     );
     expect(topPool([quote], move.token.mint)).toBeUndefined();
   });
+
+  /** The pool of the first fixture token, copied with its own address, reserve and volume. */
+  async function poolWith(address: string, reserve: number, volume: Record<string, number>) {
+    const [move] = await fixtureMoves();
+    if (!move) throw new Error('no fixture token');
+    const [base] = (await sources.coingecko.tokenPools(move.token.mint)).data.data;
+    if (!base) throw new Error('no pool');
+    const pool = structuredClone(base);
+    pool.attributes.address = address;
+    pool.attributes.reserve_in_usd = reserve;
+    pool.attributes.volume_usd = { h1: 0, h6: 0, h24: 0, ...volume };
+    return { pool, mint: move.token.mint };
+  }
+
+  it.each([
+    ['a dead pool with the most reserve', '24h', { h24: 5 }, 'Traded'],
+    ['a pool that traded in the day but not in the hour', '1h', { h1: 5 }, 'Hour'],
+  ] as const)('does not choose %s (window %s)', async (_, window, volume, winner) => {
+    const dead = await poolWith('Dead', 1_000_000, window === '1h' ? { h24: 9 } : {});
+    const traded = await poolWith(winner, 10, volume);
+    expect(topPool([dead.pool, traded.pool], dead.mint, window)?.attributes.address).toBe(winner);
+  });
+
+  it('falls back to the most liquid pool when no pool traded in the window', async () => {
+    const big = await poolWith('Big', 1_000_000, {});
+    const small = await poolWith('Small', 10, {});
+    expect(topPool([small.pool, big.pool], big.mint)?.attributes.address).toBe('Big');
+  });
+
+  it('says in the item which pool the note is about and that it traded', async () => {
+    const live = await poolWith('Live', 10, { h24: 5 });
+    const dead = await poolWith('Dead', 10, {});
+    const choice = (pool: typeof live.pool) =>
+      poolItems(
+        pool,
+        { data: { data: [pool] } } as never,
+        'https://www.coingecko.com/pool',
+        '24h',
+        AT,
+      ).find((item) => item.kind === 'pool')?.value;
+    expect(choice(live.pool)).toMatch(/the most liquid pool that traded$/);
+    expect(choice(dead.pool)).toMatch(/no pool of the token traded/);
+  });
 });
 
 /** The pools response and the top pool of the first fixture token, read in the given window. */

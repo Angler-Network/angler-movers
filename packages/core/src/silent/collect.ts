@@ -106,7 +106,7 @@ export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]
 
   const { mint } = move.token;
   const created = newPool(pools.data.data, mint, to.getTime(), settings.newPoolMaxAgeMs);
-  const top = topPool(pools.data.data, mint);
+  const top = topPool(pools.data.data, mint, move.window);
   return [
     ...check,
     ...(created?.attributes.pool_created_at

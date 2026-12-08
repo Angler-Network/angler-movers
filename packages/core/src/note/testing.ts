@@ -1,4 +1,5 @@
 import {
+  POOL_CHOICE_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   TRADES_RANGE_LABEL,
@@ -17,14 +18,16 @@ export function groundedDraft(move: Move, evidence: readonly Evidence[]): NoteDr
   const change = labelled(evidence, PRICE_CHANGE_LABEL) ?? evidence[0];
   const window = labelled(evidence, PRICE_WINDOW_LABEL);
   const range = labelled(evidence, TRADES_RANGE_LABEL);
+  const pool = labelled(evidence, POOL_CHOICE_LABEL);
   const id = change?.id ?? 'e1';
   const over = window ? ` over the last {${window.id}}` : '';
+  const inPool = pool ? ` in {${pool.id}}` : '';
   return {
     headline: `${move.token.symbol} moved${over}`,
     sentences: [
       {
-        text: `The change${over} was {${id}}.`,
-        evidence: [id, ...(window ? [window.id] : [])],
+        text: `The change${over}${inPool} was {${id}}.`,
+        evidence: [id, ...(window ? [window.id] : []), ...(pool ? [pool.id] : [])],
       },
       ...(range ? [{ text: `The trades cover {${range.id}}.`, evidence: [range.id] }] : []),
     ],
