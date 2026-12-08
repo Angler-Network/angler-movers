@@ -1,6 +1,7 @@
 import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
+import { isMissingFile } from '../fs-error.ts';
 import type { NewsLog } from './event.ts';
 
 const seenFileSchema = z.object({
@@ -31,7 +32,7 @@ async function readEntries(
   try {
     text = await readFile(path, 'utf8');
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return new Map();
+    if (isMissingFile(error)) return new Map();
     return setAside(path, 'unreadable', log);
   }
   let json: unknown;

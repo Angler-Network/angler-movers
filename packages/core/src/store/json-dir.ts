@@ -17,18 +17,34 @@ export interface JsonDir<T> {
 
 type Stored = { id: string; createdAt: string };
 
+/** How an item names itself and says when it was made, for the file name and the order. */
+export type ItemKeys<T> = { id: (item: T) => string; at: (item: T) => string };
+
+/** The keys of an item that carries its own `id` and `createdAt`. */
+export const storedKeys: ItemKeys<Stored> = {
+  id: (item) => item.id,
+  at: (item) => item.createdAt,
+};
+
 /** Newest first; items of the same moment keep the order of their ids. */
-export function newestFirst<T extends Stored>(items: readonly T[]): T[] {
+export function newestBy<T>(items: readonly T[], keys: ItemKeys<T>): T[] {
   return [...items].sort(
-    (a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id),
+    (a, b) => keys.at(b).localeCompare(keys.at(a)) || keys.id(a).localeCompare(keys.id(b)),
   );
 }
 
+export function newestFirst<T extends Stored>(items: readonly T[]): T[] {
+  return newestBy(items, storedKeys);
+}
+
 /** One JSON file per item in `dir`, validated with `schema` on every read and write. */
-export function createJsonDir<T extends Stored>(
+export function createJsonDir<T>(
   dir: string,
   schema: z.ZodType<T>,
   warn: (message: string) => void,
+  keys: ItemKeys<T>,
+  /** Names the store in the warning for a skipped file. */
+  label: string,
 ): JsonDir<T> {
   const fileOf = (id: string) => join(dir, `${id}${EXTENSION}`);
 
@@ -44,9 +60,9 @@ export function createJsonDir<T extends Stored>(
   return {
     async save(item) {
       const parsed = schema.parse(item);
-      idSchema.parse(parsed.id);
+      const id = idSchema.parse(keys.id(parsed));
       await mkdir(dir, { recursive: true });
-      await writeFileAtomic(fileOf(parsed.id), `${JSON.stringify(parsed, null, 2)}\n`);
+      await writeFileAtomic(fileOf(id), `${JSON.stringify(parsed, null, 2)}\n`);
     },
 
     async list() {
@@ -58,9 +74,12 @@ export function createJsonDir<T extends Stored>(
       }
       const items = await Promise.all(names.map((name) => read(join(dir, name))));
       names.forEach((name, i) => {
-        if (!items[i]) warn(`store: skipped ${name}: not valid`);
+        if (!items[i]) warn(`${label}: skipped ${name}: not valid`);
       });
-      return newestFirst(items.filter((item) => item !== undefined));
+      return newestBy(
+        items.filter((item) => item !== undefined),
+        keys,
+      );
     },
 
     async get(id) {
