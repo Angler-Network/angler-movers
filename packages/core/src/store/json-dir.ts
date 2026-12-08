@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
+import { isCurrent } from './format.ts';
 
 const EXTENSION = '.json';
 
@@ -10,20 +11,30 @@ export const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 
 export interface JsonDir<T> {
   save(item: T): Promise<void>;
-  /** Newest first. A file that is not a valid item is skipped and reported by name. */
+  /**
+   * Newest first, current format only. A file that is not a valid item is skipped and reported by
+   * name; an item of an earlier format stays on disk and is counted by `olderCount`.
+   */
   list(): Promise<T[]>;
+  /** How many stored items an earlier build wrote and `list` and `get` leave out. */
+  olderCount(): Promise<number>;
   get(id: string): Promise<T | undefined>;
 }
 
-type Stored = { id: string; createdAt: string };
+type Stored = { id: string; createdAt: string; format: number };
 
-/** How an item names itself and says when it was made, for the file name and the order. */
-export type ItemKeys<T> = { id: (item: T) => string; at: (item: T) => string };
+/** How an item names itself, says when it was made and which format wrote it, for the file name, the order and the view. */
+export type ItemKeys<T> = {
+  id: (item: T) => string;
+  at: (item: T) => string;
+  format: (item: T) => number;
+};
 
-/** The keys of an item that carries its own `id` and `createdAt`. */
+/** The keys of an item that carries its own `id`, `createdAt` and `format`. */
 export const storedKeys: ItemKeys<Stored> = {
   id: (item) => item.id,
   at: (item) => item.createdAt,
+  format: (item) => item.format,
 };
 
 /** Newest first; items of the same moment keep the order of their ids. */
@@ -57,6 +68,22 @@ export function createJsonDir<T>(
     }
   }
 
+  async function readAll(report: boolean): Promise<T[]> {
+    let names: string[];
+    try {
+      names = (await readdir(dir)).filter((name) => name.endsWith(EXTENSION)).sort();
+    } catch {
+      return [];
+    }
+    const items = await Promise.all(names.map((name) => read(join(dir, name))));
+    if (report) {
+      names.forEach((name, i) => {
+        if (!items[i]) warn(`${label}: skipped ${name}: not valid`);
+      });
+    }
+    return items.filter((item) => item !== undefined);
+  }
+
   return {
     async save(item) {
       const parsed = schema.parse(item);
@@ -66,25 +93,20 @@ export function createJsonDir<T>(
     },
 
     async list() {
-      let names: string[];
-      try {
-        names = (await readdir(dir)).filter((name) => name.endsWith(EXTENSION)).sort();
-      } catch {
-        return [];
-      }
-      const items = await Promise.all(names.map((name) => read(join(dir, name))));
-      names.forEach((name, i) => {
-        if (!items[i]) warn(`${label}: skipped ${name}: not valid`);
-      });
       return newestBy(
-        items.filter((item) => item !== undefined),
+        (await readAll(true)).filter((item) => isCurrent(keys.format(item))),
         keys,
       );
     },
 
+    async olderCount() {
+      return (await readAll(false)).filter((item) => !isCurrent(keys.format(item))).length;
+    },
+
     async get(id) {
       if (!idSchema.safeParse(id).success) return undefined;
-      return read(fileOf(id));
+      const item = await read(fileOf(id));
+      return item && isCurrent(keys.format(item)) ? item : undefined;
     },
   };
 }

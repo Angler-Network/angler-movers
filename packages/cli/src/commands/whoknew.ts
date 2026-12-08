@@ -1,6 +1,7 @@
 import {
   type Config,
   coingeckoSource,
+  countOlder,
   createEarlyActive,
   createNewsArrival,
   createWhoKnew,
@@ -15,6 +16,7 @@ import {
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
+import { withOlder } from '../older.ts';
 import { earlyLine, eventLine, plain, whoKnewLine } from './lines.ts';
 
 /**
@@ -83,18 +85,20 @@ export async function whoknewShow(config: Config, query: string, out: Out): Prom
 /** The wallets among the largest buyers before more than one news item, with the windows read. */
 export async function whoknewBuyers(config: Config, out: Out): Promise<void> {
   const report = await createWhoKnew(config).repeatBuyers();
-  out(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }));
+  const { whoKnew } = await countOlder(config);
+  out(
+    withOlder(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }), whoKnew),
+  );
 }
 
 /** The notes of watched wallets buying a token with no news in the Angler feed, and how many wallets are watched. */
 export async function whoknewActive(config: Config, out: Out): Promise<void> {
   const whoKnew = createWhoKnew(config);
   const early = createEarlyActive(config, whoKnew);
-  out(
-    earlyActiveMarkdown(await early.list(), {
-      coingeckoUrl: config.attribution.coingeckoUrl,
-      watched: await early.watched(),
-      demo: config.demoMode,
-    }),
-  );
+  const text = earlyActiveMarkdown(await early.list(), {
+    coingeckoUrl: config.attribution.coingeckoUrl,
+    watched: await early.watched(),
+    demo: config.demoMode,
+  });
+  out(withOlder(text, (await countOlder(config)).early));
 }

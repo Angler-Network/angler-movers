@@ -3,6 +3,7 @@ import {
   createNoteStore,
   llmFixturesDir,
   loadNoteFixtures,
+  NOTE_FORMAT,
   newestFirst,
   noteSchema,
   silentSection,
@@ -19,6 +20,7 @@ function noteFromFixture(fixture: NoteFixture): Note | undefined {
     draft: fixture.draft,
     evidence: fixture.evidence,
     ...(silent && { sections: [silent] }),
+    format: NOTE_FORMAT,
     createdAt: fixture.move.detectedAt,
     demo: true,
   });

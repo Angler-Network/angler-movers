@@ -3,9 +3,10 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { loadConfig } from '@/src/core';
+import { countOlder, loadConfig } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -20,7 +21,8 @@ export default async function WhoKnewList({
 }) {
   const config = loadConfig();
   const page = pageOf((await searchParams).page);
-  const { rows: notes, remaining } = paged(await listWhoKnew(config), page, config.webPageSize);
+  const [all, older] = await Promise.all([listWhoKnew(config), countOlder(config)]);
+  const { rows: notes, remaining } = paged(all, page, config.webPageSize);
 
   return (
     <>
@@ -70,6 +72,7 @@ export default async function WhoKnewList({
         remaining={remaining}
         size={config.webPageSize}
       />
+      <OlderNotes count={older.whoKnew} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );

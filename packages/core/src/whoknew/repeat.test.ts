@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
+import { NOTE_FORMAT } from '../store/format.ts';
 import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown } from './repeat-text.ts';
@@ -85,6 +86,7 @@ function noteOf({ newsId, symbol, pools, publishedAt = '2026-12-08T12:00:00.000Z
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     summary,
     evidence,
+    format: NOTE_FORMAT,
     createdAt: publishedAt,
     demo: false,
   };
