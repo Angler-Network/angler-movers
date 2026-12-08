@@ -76,7 +76,7 @@ const visits: Visit[] = [
       'never counted as a complete window',
       'Data behind the note',
     ],
-    sections: { 'The news': true, 'Buyers before publication': 2 },
+    sections: { 'The news': true, 'Buyers before publication': 1 },
   },
   {
     name: 'Early buyers are active (nothing watched in the recorded data)',
