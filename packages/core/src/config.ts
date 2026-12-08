@@ -82,6 +82,8 @@ const envSchema = z
 
     // Where the web view of a note lives. A channel with a short limit links to it. Optional.
     NOTE_BASE_URL: z.httpUrl().optional(),
+    // Rows of a list in the web view; "Show more" adds this many. A long list is slow and long on a phone.
+    WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
 
     HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
@@ -168,6 +170,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     },
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
+    webPageSize: env.WEB_PAGE_SIZE,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,
       chatId: env.TELEGRAM_CHAT_ID,
