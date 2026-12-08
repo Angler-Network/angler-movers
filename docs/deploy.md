@@ -66,6 +66,8 @@ GitHub Actions builds the image on every push to `main` (`.github/workflows/imag
 
 The package is public, so the host pulls it without a login. If it is ever made private, run `docker login ghcr.io` on the host first with a token that has only the `read:packages` scope.
 
+Every image carries the commit it was built from: `GET /api/health` answers `{"status":"ok","commit":"<sha>"}`. After a deploy, compare that commit with `main` to know the new image is live. The container health check uses the same route.
+
 Do not build the image on the host. Pull it:
 
 ```sh

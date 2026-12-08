@@ -21,6 +21,10 @@ get() {
   [[ "$code" == 200 ]] || fail "GET $1: HTTP $code"
 }
 
+get "$base/api/health"
+grep -q '"status":"ok"' "$page" || fail "/api/health: status is not ok"
+commit="$(grep -oE '"commit":"[^"]*"' "$page" | cut -d'"' -f4 || true)"
+
 get "$base/"
 note="$(grep -oE 'href="/notes/[^"]+"' "$page" | sed -n 1p | cut -d'"' -f2 || true)"
 [[ -n "$note" ]] || fail "main page: the store is empty, no note to check"
@@ -31,4 +35,4 @@ sources="$(grep -oE 'href="https://(www\.)?(geckoterminal|coingecko)\.com/[^"]*"
 [[ -n "$sources" ]] || fail "$note: no Coingecko data source link"
 grep -q "$attribution" "$page" || fail "$note: no '$attribution' attribution"
 
-echo "live smoke passed: $base/ and $base$note"
+echo "live smoke passed: $base/ and $base$note (commit ${commit:-unknown})"
