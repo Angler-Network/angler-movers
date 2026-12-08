@@ -5,6 +5,8 @@ const apiNewsItemSchema = z.object({
   id: z.number().int(),
   url: z.url().optional(),
   title: z.string(),
+  lang: z.string().optional(),
+  translations: z.record(z.string(), z.object({ title: z.string().optional() })).optional(),
   summary_short: z.string().optional(),
   coins: z.array(z.string()).default([]),
   importance_score: z.number().int().min(0).max(100),
@@ -21,6 +23,7 @@ export type ApiNewsPage = z.infer<typeof apiNewsPageSchema>;
 export type NewsItem = {
   id: number;
   url: string;
+  /** English: the `en` translation when the item is in another language. */
   title: string;
   summary?: string | undefined;
   coins: string[];
@@ -36,7 +39,7 @@ export function toNewsItems(page: ApiNewsPage): NewsItem[] {
           {
             id: item.id,
             url: item.url,
-            title: item.title,
+            title: item.translations?.en?.title ?? item.title,
             summary: item.summary_short,
             coins: item.coins,
             importanceScore: item.importance_score,

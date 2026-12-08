@@ -86,4 +86,22 @@ describe('angler response schema', () => {
     });
     expect(toNewsItems(page)).toEqual([]);
   });
+
+  it('uses the English translation of the title, and falls back to the original', () => {
+    const base = { importance_score: 5, published_at: '2026-12-07T10:00:00Z' };
+    const page = apiNewsPageSchema.parse({
+      items: [
+        {
+          ...base,
+          id: 1,
+          url: 'https://example.com/zh',
+          title: '原标题',
+          lang: 'zh',
+          translations: { en: { title: 'Original title' } },
+        },
+        { ...base, id: 2, url: 'https://example.com/ko', title: '제목', lang: 'ko' },
+      ],
+    });
+    expect(toNewsItems(page).map((n) => n.title)).toEqual(['Original title', '제목']);
+  });
 });

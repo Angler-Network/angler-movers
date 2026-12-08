@@ -4,6 +4,7 @@
       "id": 912195,
       "url": "https://t.me/channelpanews/187692",
       "title": "加密市场小幅上涨，Meme板块涨超3%，仅AI 板块小幅下跌\n\nPANews 11月24日消息，根据SoSoValue数据，受黄仁勋复职等综合因素影响，加密市场板块整体呈小幅上涨趋势，Meme板块表现突出，24小时上涨3.54%，其中币安人",
+      "lang": "zh",
       "summary_short": "Crypto markets edged higher on Nov. 24, led by the Meme sector’s 3.54% 24-hour gain; Binance Life rose 8.75%, BONK 7.32%, M 5.31% and PENGU 5.45%. BTC was up 0.54%, while ETH slipped 0.18%.",
       "coins": [
         "BTC",
@@ -12,12 +13,18 @@
         "PENGU"
       ],
       "importance_score": 12,
-      "published_at": "2026-11-24T02:25:54Z"
+      "published_at": "2026-11-24T02:25:54Z",
+      "translations": {
+        "en": {
+          "title": "Crypto Market Edges Higher; Meme Sector Gains Over 3%, While AI Is the Only Sector to Dip\n\nPANews, November 24 — According to SoSoValue data, the crypto market’s sectors are generally trending slightly higher, influenced by a combination of factors including Jensen Huang’s return to his position. The Meme sector stood out with a 3.54% gain over 24 hours, with Binance Person"
+        }
+      }
     },
     {
       "id": 629605,
       "url": "https://t.me/channelpanews/185832",
       "title": "加密市场普跌，Meme板块跌近4%，仅SocialFi板块相对坚挺\n\nPANews 11月12日消息，根据SoSoValue数据，加密市场整体呈现震荡下行趋势，Meme板块24小时下跌3.77%，板块内，Pepe（PEPE）下跌16.97%",
+      "lang": "zh",
       "summary_short": "Crypto markets broadly declined over 24 hours, with the Meme sector down 3.77%. Pepe fell 16.97%, USELESS 7.86% and Bonk 4.90%; SocialFi was relatively resilient.",
       "coins": [
         "PEPE",
@@ -29,12 +36,18 @@
         "NEAR"
       ],
       "importance_score": 12,
-      "published_at": "2026-11-12T02:00:53Z"
+      "published_at": "2026-11-12T02:00:53Z",
+      "translations": {
+        "en": {
+          "title": "Crypto market broadly declines, Meme sector falls nearly 4%, only SocialFi sector relatively resilient\n\nPANews, November 12 — According to SoSoValue data, the crypto market as a whole is showing a choppy downward trend. The Meme sector fell 3.77% in 24 hours. Within the sector, Pepe (PEPE) dropped 16.97%."
+        }
+      }
     },
     {
       "id": 588955,
       "url": "https://www.newsbtc.com/news/valour-lists-eight-new-crypto-etps-including-canton-morpho-and-raydium/",
       "title": "Valour Lists Eight New Crypto ETPs Including Canton, Morpho and Raydium",
+      "lang": "en",
       "summary_short": "DeFi Technologies subsidiary Valour listed eight new crypto ETPs on Sweden's Spotlight Stock Market. The SEK-denominated products track assets including RAY, BONK, WIF, MORPHO, and PUMP.",
       "coins": [
         "BONK",
@@ -52,6 +65,7 @@
       "id": 443596,
       "url": "https://www.benzinga.com/money/bonk-bonk-price-prediction",
       "title": "Bonk (BONK) Price Prediction: 2025, 2026, 2030",
+      "lang": "en",
       "summary_short": "Benzinga published long-range BONK price forecasts, including an analyst projection that the token could reach $0.00004508 by 2030. The article frames BONK as a Solana-linked memecoin whose value is heavily influenced by social sentiment, speculative demand, and broader crypto conditions.",
       "coins": [
         "BONK"
@@ -63,6 +77,7 @@
       "id": 427262,
       "url": "https://coinpost.jp/?p=746114",
       "title": "バイナンス、ハッキング後の出金再開を拡大、入金額が出金額上回る",
+      "lang": "ja",
       "summary_short": "Binance expanded the list of assets eligible for withdrawals after a roughly $6.3 billion hack, saying deposits exceeded withdrawals in a 46-hour period. Despite deposits of $5.695 billion, the exchange recorded $5.276 billion in net outflows and said it would absorb user losses itself.",
       "coins": [
         "BONK",
@@ -71,7 +86,12 @@
         "SHIB"
       ],
       "importance_score": 51,
-      "published_at": "2026-11-04T00:20:59Z"
+      "published_at": "2026-11-04T00:20:59Z",
+      "translations": {
+        "en": {
+          "title": "Binance expands withdrawal resumption after hack, deposits exceed withdrawals"
+        }
+      }
     }
   ]
 }
