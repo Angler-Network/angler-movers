@@ -10,7 +10,7 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import type { Candidate } from './candidates.ts';
 import { detectMoves } from './detect.ts';
 import type { SeenEntry } from './seen.ts';
-import { selectMoves } from './select.ts';
+import { reportedEntries, selectMoves } from './select.ts';
 
 const NOW = new Date('2026-12-08T12:00:00.000Z');
 const THRESHOLD = 15;
@@ -82,6 +82,35 @@ describe('selectMoves dedup', () => {
   });
 });
 
+describe('reportedEntries', () => {
+  it('records every window of a reported token that is over the threshold, and no other', () => {
+    const mint = '1'.repeat(32);
+    const candidates = [
+      candidate({ mint, window: '1h', changePct: 20 }),
+      candidate({ mint, window: '6h', changePct: 35 }),
+      candidate({ mint, window: '24h', changePct: THRESHOLD - 1 }),
+      candidate({ mint: '2'.repeat(32), window: '1h', changePct: THRESHOLD - 1 }),
+    ];
+    const options = { thresholdPct: THRESHOLD, windowsSec, seen: [], now: NOW };
+    const entries = reportedEntries(selectMoves(candidates, options), candidates, options);
+    expect(entries.map((e) => [e.mint, e.window]).sort()).toEqual([
+      [mint, '1h'],
+      [mint, '6h'],
+    ]);
+  });
+
+  it('keeps a token quiet on the next run, whatever its window', () => {
+    const mint = '1'.repeat(32);
+    const candidates = [
+      candidate({ mint, window: '1h', changePct: 20 }),
+      candidate({ mint, window: '24h', changePct: 35 }),
+    ];
+    const options = { thresholdPct: THRESHOLD, windowsSec, seen: [], now: NOW };
+    const seen = reportedEntries(selectMoves(candidates, options), candidates, options);
+    expect(selectMoves(candidates, { ...options, seen })).toEqual([]);
+  });
+});
+
 describe('selectMoves seen-state', () => {
   const mint = '1'.repeat(32);
   const reportedAt = (secondsAgo: number) =>
@@ -133,7 +162,7 @@ describe('detectMoves on the recorded fixtures', () => {
     return loadConfig({ MOVERS_DATA_DIR: dir, MOVE_THRESHOLD_PCT: '10', ...env });
   }
 
-  it('finds one move per token, never reports a token and window twice, and forgets after the window', async () => {
+  it('finds one move per token, reports it once, and forgets it after the window', async () => {
     const config = configFor();
     const source = coingeckoSource(config);
     const first = await detectMoves(config, source, { now: NOW, warn });
@@ -149,21 +178,9 @@ describe('detectMoves on the recorded fixtures', () => {
       first.map((m) => Math.abs(m.changePct)).sort((a, b) => b - a),
     );
 
-    const reported = new Set(first.map((m) => `${m.token.mint}:${m.window}`));
-    const windowCount = Object.keys(windowsSec).length;
-    let runs = 0;
-    for (let moves = first; moves.length > 0 && runs <= windowCount; runs++) {
-      moves = await detectMoves(config, source, {
-        now: new Date(NOW.getTime() + (runs + 1) * 1000),
-        warn,
-      });
-      for (const m of moves) {
-        const key = `${m.token.mint}:${m.window}`;
-        expect(reported.has(key), key).toBe(false);
-        reported.add(key);
-      }
-    }
-    expect(runs).toBeLessThanOrEqual(windowCount);
+    expect(
+      await detectMoves(config, source, { now: new Date(NOW.getTime() + 1000), warn }),
+    ).toEqual([]);
 
     const later = new Date(NOW.getTime() + (windowsSec['24h'] + 1) * 1000);
     expect((await detectMoves(config, source, { now: later, warn })).length).toBe(first.length);
@@ -178,7 +195,10 @@ describe('detectMoves on the recorded fixtures', () => {
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
-    expect(JSON.parse(await readFile(file, 'utf8')).seen.length).toBe(moves.length);
+    const { seen } = JSON.parse(await readFile(file, 'utf8')) as { seen: SeenEntry[] };
+    for (const move of moves) {
+      expect(seen.some((e) => e.mint === move.token.mint && e.window === move.window)).toBe(true);
+    }
   });
 
   it('checks followed tokens even when no list contains them', async () => {

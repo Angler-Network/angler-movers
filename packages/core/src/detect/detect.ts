@@ -6,7 +6,7 @@ import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
 import { readSeen, writeSeen } from './seen.ts';
-import { exceedsThreshold, selectMoves } from './select.ts';
+import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';
 
 type Detector = Config['detector'];
 
@@ -114,7 +114,7 @@ async function followedCandidates(
 
 /**
  * Finds the tokens that moved at least the threshold in a window and were not reported in it yet,
- * one move per token, and records them as reported. Followed tokens are checked on every run,
+ * one move per token, and records every window of those tokens over the threshold as reported. Followed tokens are checked on every run,
  * whether or not they appear in the markets or the trending list.
  */
 export async function detectMoves(
@@ -132,18 +132,19 @@ export async function detectMoves(
     followedCandidates(source, detector, network, warn),
   ]);
   const seen = await readSeen(seenPath);
-  const moves = selectMoves([...followed, ...trending, ...markets], {
+  const candidates = [...followed, ...trending, ...markets];
+  const select = {
     thresholdPct: detector.thresholdPct,
     windowsSec: detector.windowsSec,
     seen,
     now,
-  });
-
-  const reported = moves.map((m) => ({
-    mint: m.token.mint,
-    window: m.window,
-    reportedAt: m.detectedAt,
-  }));
-  await writeSeen(seenPath, [...seen, ...reported], detector.windowsSec, now);
+  };
+  const moves = selectMoves(candidates, select);
+  await writeSeen(
+    seenPath,
+    [...seen, ...reportedEntries(moves, candidates, select)],
+    detector.windowsSec,
+    now,
+  );
   return moves;
 }
