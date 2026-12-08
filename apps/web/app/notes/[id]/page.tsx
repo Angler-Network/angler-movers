@@ -1,8 +1,7 @@
-import { ArrowLeft } from 'lucide-react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
@@ -36,13 +35,7 @@ export default async function NotePage({ params }: Props) {
 
   return (
     <>
-      <Link
-        href="/"
-        className="mb-4 inline-flex items-center gap-1 text-[13px] text-app-muted hover:text-app-ink"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        All moves
-      </Link>
+      <BackLink href="/">All moves</BackLink>
 
       <div className="mb-4 flex items-center gap-3">
         <TokenAvatar symbol={move.token.symbol} size="detail" />
@@ -77,7 +70,12 @@ export default async function NotePage({ params }: Props) {
         {news.length > 0 && (
           <Card title="News">
             {news.map((item) => (
-              <NewsCard key={item.id} item={item} />
+              <NewsCard
+                key={item.id}
+                url={item.source.url}
+                title={String(item.value)}
+                publishedAt={item.source.publishedAt}
+              />
             ))}
           </Card>
         )}
