@@ -189,6 +189,10 @@ npm run start -w apps/web   # http://localhost:3000
 
 The web view reads the `.env` file in the repository root, like the CLI. The page foot shows the CoinGecko attribution when a figure or a source on the page comes from CoinGecko.
 
+### Docker
+
+The repository has a `Dockerfile` and a `compose.yaml` that run the web view and the watcher. [docs/deploy.md](docs/deploy.md) explains how to use them.
+
 ## Language model
 
 The note writer works with two providers. Set `LLM_PROVIDER` in `.env`:
