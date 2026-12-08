@@ -25,7 +25,13 @@ export async function readFixture<T extends z.ZodType>(
   } catch {
     throw new FixtureError(`No fixture recorded for ${relativePath}`);
   }
-  const parsed = schema.safeParse(JSON.parse(text));
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new FixtureError(`Fixture ${relativePath} is not valid JSON`);
+  }
+  const parsed = schema.safeParse(json);
   if (!parsed.success) {
     throw new FixtureError(`Fixture ${relativePath} no longer matches its schema`);
   }

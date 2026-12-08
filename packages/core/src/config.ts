@@ -27,7 +27,9 @@ const envSchema = z.object({
   ANGLER_API_KEY: optionalSecret,
   ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
 
-  SOLANA_RPC_URL: z.url().default('https://api.mainnet-beta.solana.com'),
+  SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
+  SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
+  SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
 
   LLM_PROVIDER: z.enum(['openai', 'anthropic']).default('openai'),
   LLM_BASE_URL: z.url().optional(),
@@ -86,7 +88,11 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       newsLimit: env.ANGLER_NEWS_LIMIT,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
-    solana: { rpcUrl: env.SOLANA_RPC_URL },
+    solana: {
+      rpcUrl: env.SOLANA_RPC_URL,
+      explorerUrl: env.SOLANA_EXPLORER_URL,
+      explorerTokenPath: env.SOLANA_EXPLORER_TOKEN_PATH,
+    },
     llm: {
       provider: env.LLM_PROVIDER,
       baseUrl: env.LLM_BASE_URL,

@@ -1,0 +1,25 @@
+{
+  "fetchedAt": "2026-12-08T09:17:49.339Z",
+  "account": {
+    "context": {
+      "slot": 478938192
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "type": "mint",
+          "info": {
+            "decimals": 5,
+            "supply": "8799426217692555678",
+            "mintAuthority": null,
+            "freezeAuthority": null
+          }
+        }
+      }
+    }
+  },
+  "holders": {
+    "status": "unavailable",
+    "reason": "getTokenLargestAccounts: the RPC node refused or limited the call. Set a keyed SOLANA_RPC_URL."
+  }
+}
