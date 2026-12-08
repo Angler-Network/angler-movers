@@ -13,7 +13,7 @@ export function Method({ config, grades }: { config: Config; grades: readonly Gr
   const { tradesPageMax } = config.coingecko;
 
   return (
-    <div className="grid gap-2 text-[13px] leading-relaxed text-app-muted">
+    <div className="grid gap-2 text-small leading-relaxed text-app-muted">
       <p>
         When a note is written, the agent states what it expects the price to do next: a direction
         (up, down, flat) and a size band. A rule in code derives it from the note's own evidence,
