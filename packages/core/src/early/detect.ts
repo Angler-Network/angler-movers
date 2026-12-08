@@ -1,4 +1,5 @@
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import { createHourCap } from '../hour-cap.ts';
 import { checkGrounding } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
@@ -119,7 +120,7 @@ export function createDetector(deps: DetectorDeps): Detector {
         } catch (error) {
           cap.refund();
           warn(
-            `early: ${candidate.mint}: read failed (${error instanceof Error ? error.name : 'error'}), tried again next pass`,
+            `early: ${candidate.mint}: read failed (${errorName(error)}), tried again next pass`,
           );
           continue;
         }
@@ -160,9 +161,7 @@ export function createDetector(deps: DetectorDeps): Detector {
           await store.save(note);
           notes.push(note);
         } catch (error) {
-          warn(
-            `early: ${candidate.mint}: no note (${error instanceof Error ? error.name : 'error'})`,
-          );
+          warn(`early: ${candidate.mint}: no note (${errorName(error)})`);
         }
       }
       return notes;

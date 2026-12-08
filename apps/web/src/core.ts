@@ -30,6 +30,7 @@ export const {
   createNoteStore,
   demoWallets,
   describeIssues,
+  errorName,
   evidenceById,
   FixtureError,
   fixturesRoot,

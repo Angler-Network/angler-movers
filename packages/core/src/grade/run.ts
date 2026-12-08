@@ -1,4 +1,5 @@
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import { sourceOf } from '../evidence/coingecko-items.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
@@ -168,7 +169,7 @@ export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Prom
       } else {
         const failures = (attempts.get(note.id) ?? 0) + 1;
         attempts.set(note.id, failures);
-        warn(`grade: failed ${symbol}: ${error instanceof Error ? error.name : 'Error'}`);
+        warn(`grade: failed ${symbol}: ${errorName(error)}`);
         if (failures >= config.grade.maxAttempts) {
           await keep(note, expectation, unreadSource(expectation.pool), {
             status: 'ungraded',
