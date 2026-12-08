@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Note } from '../model.ts';
-import { renderNote, UngroundedNoteError } from './render.ts';
+import { UngroundedNoteError } from './placeholders.ts';
+import { renderNote } from './render.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 const options = { coingeckoUrl: 'https://www.coingecko.com' };
@@ -62,7 +63,7 @@ describe('renderNote', () => {
 
   it('adds the Coingecko attribution only when Coingecko data is shown', () => {
     const withCg = renderNote(note('The token', 'Price {e2}.', ['e2']), 'markdown', options);
-    expect(withCg.endsWith('[Data from CoinGecko](https://www.coingecko.com/)')).toBe(true);
+    expect(withCg.endsWith('[Data provided by CoinGecko](https://www.coingecko.com/)')).toBe(true);
     const withoutCg = renderNote(note('The token', 'Mint is {e6}.', ['e6']), 'markdown', options);
     expect(withoutCg).not.toContain('CoinGecko');
   });
