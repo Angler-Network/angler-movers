@@ -4,6 +4,8 @@ import { base58Address } from '../address.ts';
 /** A raw token amount in base units. Digits only, so `BigInt` cannot throw or read hex. */
 const rawAmount = z.string().regex(/^\d+$/);
 
+const decimals = z.number().int().min(0);
+
 /** Result of `getTokenAccountsByOwner` with `jsonParsed`: only what the follow reads. */
 export const tokenAccountsResultSchema = z.object({
   value: z.array(
@@ -11,7 +13,10 @@ export const tokenAccountsResultSchema = z.object({
       account: z.object({
         data: z.object({
           parsed: z.object({
-            info: z.object({ mint: base58Address, tokenAmount: z.object({ amount: rawAmount }) }),
+            info: z.object({
+              mint: base58Address,
+              tokenAmount: z.object({ amount: rawAmount, decimals: decimals }),
+            }),
           }),
         }),
       }),
@@ -19,7 +24,7 @@ export const tokenAccountsResultSchema = z.object({
   ),
 });
 
-const tokenAccountSchema = z.object({ mint: base58Address, amount: rawAmount });
+const tokenAccountSchema = z.object({ mint: base58Address, amount: rawAmount, decimals });
 export type TokenAccount = z.infer<typeof tokenAccountSchema>;
 
 /** What the recorder stores and the fixture reader replays: one entry per token account, any program. */

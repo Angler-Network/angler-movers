@@ -32,7 +32,11 @@ export async function follow(config: Config, address: string, out: Out): Promise
   if (uncovered.length > 0) {
     out(`Not followed: ${uncovered.length} held mints that are not a CoinGecko coin.`);
   }
-  if (skipped > 0) out(`Not looked up: ${skipped} more held mints (WALLET_MAX_MINTS).`);
+  if (skipped > 0) {
+    out(
+      `Not looked up: ${skipped} held mints of lower value. Only the ${config.wallet.maxMints} most valuable are looked up (WALLET_MAX_MINTS): token amount times the CoinGecko price, or the token amount where CoinGecko has no price.`,
+    );
+  }
   if (rateLimited > 0) {
     out(
       `Not looked up: ${rateLimited} held mints, because CoinGecko limited the calls (rate limited). Run again later.`,
