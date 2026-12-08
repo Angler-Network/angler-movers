@@ -35,8 +35,9 @@ export interface Pipeline {
   detect(warn?: (message: string) => void): Promise<Detection>;
   /**
    * Null when the model wrote no grounded draft: nothing is stored then. Throws `MoveSkippedError`
-   * when the evidence does not show the move (no change, under the threshold, or the other way):
-   * no model call is made.
+   * when the evidence does not show the move (no change, under the threshold, or the other way) or
+   * when a note of the token and the window is younger than its window (`explain` wrote it, or an
+   * earlier pass did): no model call is made.
    */
   explainMove(move: Move): Promise<Note | null>;
   /** The numbered evidence for a symbol or a mint. Demo mode returns the recorded evidence a note cites. */
@@ -96,7 +97,15 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
 
   return {
     store,
-    explainMove: (move) => explainWith(move, true),
+    explainMove: async (move) => {
+      const recent = await recentNote(move.token.mint, move.window);
+      if (recent) {
+        throw new MoveSkippedError(
+          `already explained in note ${recent.id}, its window is not over`,
+        );
+      }
+      return explainWith(move, true);
+    },
     evidence: (query, window) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
