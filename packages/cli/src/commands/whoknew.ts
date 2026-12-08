@@ -6,6 +6,7 @@ import {
   createWhoKnew,
   type EarlyActiveNote,
   earlyActiveMarkdown,
+  errorName,
   followedList,
   type NewsEvent,
   renderNote,
@@ -15,8 +16,6 @@ import {
   type WhoKnewNote,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
-
-const errorName = (error: unknown) => (error instanceof Error ? error.name : 'error');
 
 type Log = { out: (text: string) => void; warn: (text: string) => void };
 

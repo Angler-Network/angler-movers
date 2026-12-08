@@ -1,5 +1,6 @@
 import {
   type Config,
+  errorName,
   type Note,
   type NoteFormat,
   renderBrief,
@@ -121,7 +122,7 @@ export async function postJson(
     return { ok: false, error: redact(`HTTP ${response.status}${suffix}`, secrets) };
   } catch (error) {
     const code = error instanceof Error && error.cause instanceof Error ? error.cause.name : '';
-    const name = error instanceof Error ? error.name : 'Error';
+    const name = errorName(error);
     return { ok: false, error: redact(`request failed (${code || name})`, secrets) };
   }
 }

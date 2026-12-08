@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { balancesByMint, recordWalletAccounts } from '../wallet/index.ts';
@@ -52,7 +53,7 @@ export async function recordWallet(
         }
       } catch (error) {
         // A public node refuses or limits some calls: that swap is skipped, the next one is tried.
-        warn(`wallet: a swap was skipped (${error instanceof Error ? error.name : 'Error'})`);
+        warn(`wallet: a swap was skipped (${errorName(error)})`);
       }
     }
   }
