@@ -6,20 +6,33 @@ import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { mapLimit } from './concurrency.ts';
 
+/** No pool of the token holds the reserve a price change needs to mean anything. */
+export class NoLiquidPoolError extends Error {
+  override name = 'NoLiquidPoolError';
+
+  constructor(symbol: string, minReserveUsd: number) {
+    super(
+      `No pool of ${symbol} holds at least ${minReserveUsd} USD in reserve (MOVE_MIN_RESERVE_USD). Its price change is a pool with no liquidity, not a market move.`,
+    );
+  }
+}
+
 /**
  * The items a note would cite for the top pool of the move, read the way the collector reads them,
- * so the figure here is the figure there. Undefined when the pools cannot be read.
+ * so the figure here is the figure there. Undefined when the pools cannot be read; `none` when the
+ * token has no pool at or above the reserve floor.
  */
 async function poolEvidence(
   source: CoingeckoSource,
   move: Move,
   at: string,
+  minReserveUsd: number,
   warn: (message: string) => void,
-): Promise<Evidence[] | undefined> {
+): Promise<Evidence[] | 'none' | undefined> {
   try {
     const response = await source.tokenPools(move.token.mint);
-    const pool = topPool(response.data.data, move.token.mint);
-    if (!pool) return [];
+    const pool = topPool(response.data.data, move.token.mint, move.window, minReserveUsd);
+    if (!pool) return 'none';
     const page = source.poolPageUrl(pool.attributes.address);
     return poolItems(pool, response, page, move.window, at).map((item, index) => ({
       ...item,
@@ -33,20 +46,25 @@ async function poolEvidence(
   }
 }
 
-/** The move with the change its note will state, for a token the user asked for by name. A move whose pools cannot be read keeps its figure. */
+/**
+ * The move with the change its note will state, for a token the user asked for by name. A move whose
+ * pools cannot be read keeps its figure. Throws `NoLiquidPoolError` when no pool holds the reserve floor.
+ */
 export async function withPoolChange(
   source: CoingeckoSource,
   move: Move,
+  minReserveUsd: number,
   warn: (message: string) => void = () => {},
 ): Promise<Move> {
-  const evidence = await poolEvidence(source, move, move.detectedAt, warn);
+  const evidence = await poolEvidence(source, move, move.detectedAt, minReserveUsd, warn);
+  if (evidence === 'none') throw new NoLiquidPoolError(move.token.symbol, minReserveUsd);
   return evidence ? withNoteChange(move, evidence) : move;
 }
 
 export interface NotedMoves {
   /** The moves a note can be written for, each with the change of the top pool. */
   moves: Move[];
-  /** The moves whose top pool shows no change, one under the threshold or one against the trigger. */
+  /** The moves whose top pool shows no change (or no liquid pool), one under the threshold or one against the trigger. */
   skipped: { move: Move; reason: string }[];
 }
 
@@ -57,10 +75,25 @@ export interface NotedMoves {
 export async function noteMoves(
   source: CoingeckoSource,
   moves: readonly Move[],
-  options: { thresholdPct: number; concurrency: number; warn: (message: string) => void },
+  options: {
+    thresholdPct: number;
+    minReserveUsd: number;
+    concurrency: number;
+    warn: (message: string) => void;
+  },
 ): Promise<NotedMoves> {
   const checked = await mapLimit(moves, options.concurrency, async (move) => {
-    const evidence = await poolEvidence(source, move, move.detectedAt, options.warn);
+    const evidence = await poolEvidence(
+      source,
+      move,
+      move.detectedAt,
+      options.minReserveUsd,
+      options.warn,
+    );
+    if (evidence === 'none') {
+      const reason = `no pool of the token holds at least ${options.minReserveUsd} USD in reserve`;
+      return { move, result: { skip: reason } };
+    }
     return { move, result: evidence ? noteMove(move, evidence, options.thresholdPct) : { move } };
   });
   const out: NotedMoves = { moves: [], skipped: [] };

@@ -1,9 +1,5 @@
 import { attempt, type Context } from '../evidence/attempt.ts';
-import {
-  type PoolsResponse,
-  type TopHoldersResponse,
-  topPool,
-} from '../evidence/coingecko-items.ts';
+import type { Pool, PoolsResponse, TopHoldersResponse } from '../evidence/coingecko-items.ts';
 import type { EvidenceDraft } from '../evidence/draft.ts';
 import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
@@ -30,6 +26,8 @@ export interface SilentInput {
   coingecko: CoingeckoSource;
   /** The pools the collector already read for the move; none when that read failed. */
   pools: PoolsResponse | undefined;
+  /** The top pool the CoinGecko collector chose; none when the token has no pool above the reserve floor. */
+  top: Pool | undefined;
   holders: TopHoldersResponse | undefined;
   ctx: Context;
 }
@@ -90,7 +88,7 @@ async function largeTradesOf(input: SilentInput, pool: string): Promise<Evidence
  * collector already made; the section picks it up.
  */
 export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]> {
-  const { move, settings, feed, coingecko, pools, holders, ctx } = input;
+  const { move, settings, feed, coingecko, pools, top, holders, ctx } = input;
   if (!feed) return [];
   const to = new Date(move.detectedAt);
   const from = new Date(to.getTime() - settings.newsWindowMs);
@@ -110,7 +108,6 @@ export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]
     settings.newPoolMaxAgeMs,
     settings.newPoolMinReserveUsd,
   );
-  const top = topPool(pools.data.data, mint, move.window);
   return [
     ...check,
     ...(created?.attributes.pool_created_at
