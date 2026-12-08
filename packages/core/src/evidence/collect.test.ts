@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { HttpError } from '../http.ts';
+import { type Evidence, evidenceSchema, type Move } from '../model.ts';
+import { topPool } from './coingecko-items.ts';
+import { collectEvidence, type EvidenceSources } from './collect.ts';
+import { AT, fixtureMoves, limits, sources } from './testing.ts';
+import { WINDOWS } from './window.ts';
+
+const options = { now: () => new Date(AT) };
+const secretUrl = 'https://rpc.example.com/?api-key=SECRET';
+const collect = (move: Move, from: EvidenceSources = sources, warn?: (message: string) => void) =>
+  collectEvidence(move, from, limits, warn ? { ...options, warn } : options);
+
+const fromProvider = (items: Evidence[], provider: Evidence['source']['provider']) =>
+  items.filter((item) => item.source.provider === provider);
+const withoutIds = (items: Evidence[]) => items.map(({ id: _id, ...rest }) => rest);
+const sequential = (items: Evidence[]) => items.map((_, index) => `e${index + 1}`);
+
+/** The first fixture token that has news, so a failed source always has items to drop. */
+async function moveWithNews(): Promise<[Move, Evidence[]]> {
+  for (const move of await fixtureMoves()) {
+    const items = await collect(move);
+    if (items.some((item) => item.kind === 'news')) return [move, items];
+  }
+  throw new Error('no fixture token has news');
+}
+
+describe('collectEvidence on fixtures', () => {
+  it('gives every token sourced items with unique ids e1..eN', async () => {
+    for (const move of await fixtureMoves()) {
+      const items = await collect(move);
+      expect(items.map((item) => item.id)).toEqual(sequential(items));
+      for (const item of items) {
+        expect(evidenceSchema.safeParse(item).success).toBe(true);
+        expect(item.source.url).toMatch(/^https:\/\//);
+        expect(item.source.endpoint).not.toBe('');
+      }
+      const kinds = new Set(items.map((item) => item.kind));
+      for (const kind of [
+        'price',
+        'price_change',
+        'volume',
+        'liquidity',
+        'market_cap',
+        'ohlcv',
+        'trades',
+        'supply',
+        'authority',
+      ] as const) {
+        expect(kinds.has(kind), `${move.token.symbol} has no ${kind}`).toBe(true);
+      }
+      expect(kinds.has('holders'), 'holders are unavailable in every recording').toBe(false);
+    }
+  });
+
+  it('links every pool figure to the page of the pool it comes from', async () => {
+    for (const move of await fixtureMoves()) {
+      const { data } = await sources.coingecko.tokenPools(move.token.mint);
+      const address = topPool(data.data, move.token.mint)?.attributes.address;
+      if (!address) throw new Error(`no top pool for ${move.token.symbol}`);
+      const items = await collect(move);
+      const poolKinds = new Set(['price_change', 'liquidity', 'ohlcv', 'trades']);
+      const poolItems = items.filter((item) => poolKinds.has(item.kind));
+      expect(poolItems.length).toBeGreaterThan(0);
+      for (const item of poolItems)
+        expect(item.source.url).toMatch(new RegExp(`/pools/${address}$`));
+    }
+  });
+
+  it.each(Object.keys(WINDOWS) as (keyof typeof WINDOWS)[])(
+    'reports the recorded figures and units for the %s window',
+    async (window) => {
+      for (const move of await fixtureMoves(window)) {
+        const { mint } = move.token;
+        const token = (await sources.coingecko.token(mint)).data.data.attributes;
+        const { data } = await sources.coingecko.tokenPools(mint);
+        const pool = data.data
+          .filter((p) => p.relationships.base_token.data.id.endsWith(`_${mint}`))
+          .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd)[0];
+        if (!pool) throw new Error('no base pool');
+        const items = await collect(move);
+        const find = (kind: Evidence['kind']) => items.find((item) => item.kind === kind);
+
+        expect(find('price')).toMatchObject({ value: token.price_usd, unit: 'usd' });
+        expect(find('volume')).toMatchObject({ value: token.volume_usd.h24, unit: 'usd' });
+        expect(find('market_cap')).toMatchObject({
+          value: token.market_cap_usd ?? token.fdv_usd,
+          unit: 'usd',
+        });
+        expect(find('price_change')).toMatchObject({
+          value: pool.attributes.price_change_percentage[WINDOWS[window].poolKey],
+          unit: 'pct',
+        });
+        expect(find('liquidity')).toMatchObject({
+          value: pool.attributes.reserve_in_usd,
+          unit: 'usd',
+        });
+      }
+    },
+  );
+
+  it('adds news with the article as the source', async () => {
+    const [, items] = await moveWithNews();
+    for (const item of items.filter((i) => i.kind === 'news')) {
+      expect(item.source.provider).toBe('angler');
+      expect(typeof item.value).toBe('string');
+      expect(item.unit).toBe('text');
+    }
+  });
+
+  it('stores a revoked authority as the word revoked', async () => {
+    const items = (await Promise.all((await fixtureMoves()).map((move) => collect(move)))).flat();
+    expect(items.some((i) => i.kind === 'authority' && i.value === 'revoked')).toBe(true);
+  });
+});
+
+describe('a failing source', () => {
+  const fail = () => Promise.reject(new Error(secretUrl));
+
+  it.each(['coingecko', 'solana', 'angler'] as const)(
+    'drops only the items of %s and logs its name',
+    async (failed) => {
+      const broken: EvidenceSources = {
+        coingecko: {
+          ...sources.coingecko,
+          ...(failed === 'coingecko' && { token: fail, tokenPools: fail }),
+        },
+        chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
+        news: failed === 'angler' ? { newsForCoin: fail } : sources.news,
+      };
+      const [move, full] = await moveWithNews();
+      const warnings: string[] = [];
+      const partial = await collect(move, broken, (message) => warnings.push(message));
+
+      expect(fromProvider(full, failed).length).toBeGreaterThan(0);
+      expect(fromProvider(partial, failed)).toEqual([]);
+      for (const provider of ['coingecko', 'solana', 'angler'] as const) {
+        if (provider === failed) continue;
+        expect(withoutIds(fromProvider(partial, provider))).toEqual(
+          withoutIds(fromProvider(full, provider)),
+        );
+      }
+      expect(partial.map((item) => item.id)).toEqual(sequential(partial));
+      expect(warnings.length).toBeGreaterThan(0);
+      for (const message of warnings) {
+        expect(message).toContain(failed);
+        expect(message).not.toContain('SECRET');
+      }
+    },
+  );
+
+  it('drops only the trade counts when one Coingecko call fails, and logs the call and status', async () => {
+    const [move, full] = await moveWithNews();
+    const warnings: string[] = [];
+    const broken: EvidenceSources = {
+      ...sources,
+      coingecko: {
+        ...sources.coingecko,
+        trades: () => Promise.reject(new HttpError(429, '/onchain/trades')),
+      },
+    };
+    const partial = await collect(move, broken, (message) => warnings.push(message));
+
+    expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'trades')));
+    expect(warnings).toEqual(['Evidence source failed: coingecko trades (HttpError 429)']);
+  });
+});

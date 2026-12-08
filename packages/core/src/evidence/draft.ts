@@ -18,10 +18,17 @@ export function entry(
 
 /**
  * Numbers the drafts e1..eN in order. A draft that fails the evidence schema (no valid source
- * URL, a value that is not finite) is dropped: no value without a source.
+ * URL, a value that is not finite) is dropped and reported by kind: no value without a source.
  */
-export function numberEvidence(drafts: readonly EvidenceDraft[]): Evidence[] {
+export function numberEvidence(
+  drafts: readonly EvidenceDraft[],
+  warn: (message: string) => void,
+): Evidence[] {
   return drafts
-    .filter((draft) => draftSchema.safeParse(draft).success)
+    .filter((draft) => {
+      const valid = draftSchema.safeParse(draft).success;
+      if (!valid) warn(`Evidence item dropped: invalid ${draft.kind} item`);
+      return valid;
+    })
     .map((draft, index) => ({ ...draft, id: `e${index + 1}` }));
 }

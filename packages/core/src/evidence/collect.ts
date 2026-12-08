@@ -1,3 +1,4 @@
+import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
@@ -17,20 +18,27 @@ export type EvidenceSources = {
 
 export type CollectOptions = {
   now?: () => Date;
-  /** Receives the name of a failed source, never an error message. */
+  /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
 };
 
 async function collectChain(move: Move, source: ChainSource, ctx: Context) {
-  const facts = await attempt('solana', ctx, () => source.tokenFacts(move.token.mint));
+  const facts = await attempt('solana', 'chain', ctx, () => source.tokenFacts(move.token.mint));
   return facts ? chainItems(facts) : [];
 }
 
-async function collectNews(move: Move, source: NewsSource, ctx: Context) {
+async function collectNews(
+  move: Move,
+  source: NewsSource,
+  limits: Config['evidence'],
+  ctx: Context,
+) {
   const to = new Date(move.detectedAt);
   const from = new Date(to.getTime() - WINDOWS[move.window].hours * MS_PER_HOUR);
-  const news = await attempt('angler', ctx, () => source.newsForCoin(move.token.symbol, from, to));
-  return news ? newsItems(news, ctx.at) : [];
+  const news = await attempt('angler', 'news', ctx, () =>
+    source.newsForCoin(move.token.symbol, from, to),
+  );
+  return news ? newsItems(news, ctx.at, limits) : [];
 }
 
 /**
@@ -40,14 +48,15 @@ async function collectNews(move: Move, source: NewsSource, ctx: Context) {
 export async function collectEvidence(
   move: Move,
   sources: EvidenceSources,
+  limits: Config['evidence'],
   options: CollectOptions = {},
 ): Promise<Evidence[]> {
   const { now = () => new Date(), warn = console.warn } = options;
   const ctx: Context = { at: now().toISOString(), warn };
   const parts: EvidenceDraft[][] = await Promise.all([
-    collectCoingecko(move, sources.coingecko, ctx),
+    collectCoingecko(move, sources.coingecko, limits, ctx),
     collectChain(move, sources.chain, ctx),
-    collectNews(move, sources.news, ctx),
+    collectNews(move, sources.news, limits, ctx),
   ]);
-  return numberEvidence(parts.flat());
+  return numberEvidence(parts.flat(), warn);
 }

@@ -1,7 +1,7 @@
 import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
-import { type MoveWindow, WINDOWS } from './window.ts';
+import { type MoveWindow, SECONDS_PER_HOUR, WINDOWS } from './window.ts';
 
 type Response<K extends keyof CoingeckoSource> = Awaited<ReturnType<CoingeckoSource[K]>>;
 export type TokenResponse = Response<'token'>;
@@ -10,12 +10,11 @@ export type OhlcvResponse = Response<'ohlcv'>;
 export type TradesResponse = Response<'trades'>;
 export type Pool = PoolsResponse['data']['data'][number];
 
-const sourceOf = ({ endpoint, pageUrl }: Response<keyof CoingeckoSource>, at: string): Source => ({
-  provider: 'coingecko',
-  url: pageUrl,
-  endpoint,
-  fetchedAt: at,
-});
+const sourceOf = (
+  { endpoint, pageUrl }: { endpoint: string; pageUrl: string },
+  at: string,
+  url = pageUrl,
+): Source => ({ provider: 'coingecko', url, endpoint, fetchedAt: at });
 
 export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[] {
   const attributes = response.data.data.attributes;
@@ -37,23 +36,31 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
   ];
 }
 
-/** The pool with the most liquidity. Coingecko orders pools by its own score, which can differ. */
-export function topPool(pools: readonly Pool[]): Pool | undefined {
-  return pools.reduce<Pool | undefined>(
-    (best, pool) =>
-      !best || pool.attributes.reserve_in_usd > best.attributes.reserve_in_usd ? pool : best,
-    undefined,
-  );
+/**
+ * The pool with the most liquidity among the pools where the moved token is the base token. A pool
+ * where it is the quote token reports the price, trades and candles of the other token. The id of a
+ * base token is `<network>_<mint>`.
+ */
+export function topPool(pools: readonly Pool[], mint: string): Pool | undefined {
+  return pools
+    .filter((pool) => pool.relationships.base_token.data.id.endsWith(`_${mint}`))
+    .reduce<Pool | undefined>(
+      (best, pool) =>
+        !best || pool.attributes.reserve_in_usd > best.attributes.reserve_in_usd ? pool : best,
+      undefined,
+    );
 }
 
+/** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */
 export function poolItems(
   pool: Pool,
   response: PoolsResponse,
+  poolPage: string,
   window: MoveWindow,
   at: string,
 ): EvidenceDraft[] {
   const { price_change_percentage, reserve_in_usd } = pool.attributes;
-  const source = sourceOf(response, at);
+  const source = sourceOf(response, at, poolPage);
   return [
     ...entry(
       'price_change',
@@ -66,16 +73,21 @@ export function poolItems(
   ];
 }
 
-/** High and low over the window: the newest candles, as many as the window has hours. */
+/**
+ * High and low of the candles in the window, counted back from the newest candle. A pool that traded
+ * for less than the window gives the candles it has; empty intervals have no candle, so counting
+ * candles would reach back past the window.
+ */
 export function ohlcvItems(
   response: OhlcvResponse,
   window: MoveWindow,
   at: string,
 ): EvidenceDraft[] {
-  const candles = [...response.data.data.attributes.ohlcv_list]
-    .sort((a, b) => b[0] - a[0])
-    .slice(0, WINDOWS[window].hours);
-  if (candles.length === 0) return [];
+  const all = response.data.data.attributes.ohlcv_list;
+  if (all.length === 0) return [];
+  const newest = Math.max(...all.map(([time]) => time));
+  const from = newest - WINDOWS[window].hours * SECONDS_PER_HOUR;
+  const candles = all.filter(([time]) => time > from);
   const source = sourceOf(response, at);
   const high = Math.max(...candles.map(([, , candleHigh]) => candleHigh));
   const low = Math.min(...candles.map(([, , , candleLow]) => candleLow));

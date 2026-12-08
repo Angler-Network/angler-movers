@@ -1,8 +1,9 @@
+import type { Config } from '../config.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { NEWS_ENDPOINT } from '../sources/angler/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 
-export const MAX_NEWS_ITEMS = 5;
+const ELLIPSIS = '…';
 
 /** Most important first, then newest. */
 function byImportance(a: NewsItem, b: NewsItem): number {
@@ -12,15 +13,27 @@ function byImportance(a: NewsItem, b: NewsItem): number {
 }
 
 /** The headline is the first line: a translated title can carry the start of the article after it. */
-function headline(item: NewsItem): string {
-  return item.title.split('\n')[0]?.trim() ?? '';
+function headline(item: NewsItem, maxChars: number): string {
+  const line = item.title.split('\n')[0]?.trim() ?? '';
+  return line.length <= maxChars
+    ? line
+    : `${line.slice(0, maxChars - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
 }
 
-export function newsItems(items: readonly NewsItem[], at: string): EvidenceDraft[] {
-  return [...items]
-    .sort(byImportance)
+/** One item per article: the same URL can come back under two ids. */
+function uniqueByUrl(items: readonly NewsItem[]): NewsItem[] {
+  const seen = new Set<string>();
+  return items.filter((item) => !seen.has(item.url) && seen.add(item.url));
+}
+
+export function newsItems(
+  items: readonly NewsItem[],
+  at: string,
+  limits: Pick<Config['evidence'], 'newsMaxItems' | 'headlineMaxChars'>,
+): EvidenceDraft[] {
+  return uniqueByUrl([...items].sort(byImportance))
     .flatMap((item) => {
-      const title = headline(item);
+      const title = headline(item, limits.headlineMaxChars);
       if (!title) return [];
       return entry('news', 'News headline', title, 'text', {
         provider: 'angler',
@@ -29,5 +42,5 @@ export function newsItems(items: readonly NewsItem[], at: string): EvidenceDraft
         fetchedAt: at,
       });
     })
-    .slice(0, MAX_NEWS_ITEMS);
+    .slice(0, limits.newsMaxItems);
 }
