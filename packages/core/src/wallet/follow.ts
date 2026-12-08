@@ -1,5 +1,6 @@
 import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
+import { plural } from '../note/format.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { balancesByMint } from './accounts.ts';
 import { rankByValue } from './rank.ts';
@@ -14,6 +15,8 @@ export class InvalidWalletError extends Error {
 
 export interface WalletPreview {
   wallet: string;
+  /** Mints with a balance above zero, before the limit and before any lookup. */
+  held: number;
   followed: FollowedToken[];
   uncovered: string[];
   /** Held mints beyond the limit: not looked up, so neither followed nor listed. */
@@ -22,6 +25,13 @@ export interface WalletPreview {
   rateLimited: number;
   /** Mints whose CoinGecko answer could not be read: not looked up either. */
   unreadable: number;
+}
+
+/** Why a wallet gives nothing to follow: it holds no token, or none of its tokens is a coin to follow. */
+export function nothingToFollowLine(held: number): string {
+  return held === 0
+    ? 'This wallet holds no tokens. Nothing to follow.'
+    : `No CoinGecko coin to follow among the ${held} ${plural(held, 'token')} this wallet holds (stablecoins are left out). Nothing to follow.`;
 }
 
 export interface FollowDeps {
@@ -63,12 +73,13 @@ export async function previewWallet(
   const looked = mints.slice(0, maxMints);
   const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
     coingecko,
-    config.coingecko.stablecoinCategoryName,
+    config.coingecko.stablecoinCategorySuffix,
     looked,
     config.detector.lookupConcurrency,
   );
   return {
     wallet: wallet.data,
+    held: holdings.size,
     followed,
     uncovered,
     skipped: mints.length - looked.length,

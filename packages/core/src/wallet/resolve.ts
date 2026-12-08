@@ -22,15 +22,16 @@ type Lookup =
 
 /**
  * A mint is a coin when CoinGecko's onchain token page links it to a coin id; a symbol never decides.
- * The coin page then says whether it is in the stablecoin category, which is decided per coin: a
- * list of the category would stop at its first page and miss the small ones. A coin whose page is
+ * The coin page then says whether it is a stablecoin, which is decided per coin by its categories: a
+ * list of one category would stop at its first page and miss the small ones, and a bridged stablecoin
+ * (the Wormhole USDT) is in "Bridged Stablecoin" and not in "Stablecoins". A coin whose page is
  * missing cannot be checked, so it is not followed. A 429 or an answer that does not match the schema
  * skips that mint and is counted; any other
  * failure throws, so a failed read never looks like an empty wallet.
  */
 async function lookup(
   source: CoingeckoSource,
-  stablecoinCategory: string,
+  stablecoinCategory: RegExp,
   mint: string,
 ): Promise<Lookup> {
   try {
@@ -38,7 +39,8 @@ async function lookup(
     const coingeckoId = attributes.coingecko_coin_id;
     if (!coingeckoId) return { kind: 'uncovered' };
     const coin = (await source.coin(coingeckoId)).data;
-    if (coin.categories.includes(stablecoinCategory)) return { kind: 'stablecoin' };
+    if (coin.categories.some((name) => stablecoinCategory.test(name)))
+      return { kind: 'stablecoin' };
     return {
       kind: 'coin',
       token: { mint, coingeckoId, symbol: attributes.symbol, name: attributes.name },
@@ -56,10 +58,11 @@ async function lookup(
 /** A stablecoin is left out of every list: nobody follows a dollar token's move. */
 export async function resolveMints(
   source: CoingeckoSource,
-  stablecoinCategory: string,
+  stablecoinCategorySuffix: string,
   mints: readonly string[],
   concurrency: number,
 ): Promise<Resolution> {
+  const stablecoinCategory = new RegExp(`${stablecoinCategorySuffix}s?$`, 'i');
   const looked = await mapLimit(mints, concurrency, (mint) =>
     lookup(source, stablecoinCategory, mint),
   );

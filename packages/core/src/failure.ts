@@ -1,28 +1,42 @@
 import { HttpError, type Service, UnreachableError } from './http.ts';
 
-const SERVICES: Record<Service, { name: string; key: string; reach: string }> = {
+const LATER = 'Run again later.';
+
+const SERVICES: Record<
+  Service,
+  { name: string; key: string; reach: string; slow: string; notFound?: string }
+> = {
   coingecko: {
     name: 'CoinGecko',
     key: 'COINGECKO_API_KEY and COINGECKO_API_TIER',
     reach: 'the network connection',
+    slow: LATER,
   },
-  angler: { name: 'Angler', key: 'ANGLER_API_KEY', reach: 'ANGLER_API_BASE_URL' },
-  solana: { name: 'Solana RPC', key: 'SOLANA_RPC_URL', reach: 'SOLANA_RPC_URL' },
+  angler: { name: 'Angler', key: 'ANGLER_API_KEY', reach: 'ANGLER_API_BASE_URL', slow: LATER },
+  solana: {
+    name: 'Solana RPC',
+    key: 'SOLANA_RPC_URL',
+    reach: 'SOLANA_RPC_URL',
+    slow: 'Set a keyed SOLANA_RPC_URL: the public node is slow for a wallet with many token accounts.',
+  },
   llm: {
     name: 'The language model',
     key: 'LLM_API_KEY and LLM_MODEL',
     reach: 'LLM_BASE_URL',
+    slow: LATER,
+    notFound: 'Check LLM_MODEL and LLM_BASE_URL.',
   },
 };
 
 const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 const BAD_REQUEST = 400;
+const NOT_FOUND = 404;
 const TOO_MANY_REQUESTS = 429;
 const SERVER_ERROR = 500;
 
 function statusLine({ service, status }: HttpError, fix: boolean): string {
-  const { name, key } = SERVICES[service];
+  const { name, key, notFound } = SERVICES[service];
   const check = (setting: string) => (fix ? ` ${setting}` : '');
   if (status === UNAUTHORIZED || status === FORBIDDEN) {
     return `${name} rejected the key (HTTP ${status}).${check(`Check ${key}.`)}`;
@@ -30,6 +44,9 @@ function statusLine({ service, status }: HttpError, fix: boolean): string {
   // CoinGecko answers 400 for a Pro key on the demo host, and the reverse.
   if (service === 'coingecko' && status === BAD_REQUEST) {
     return `CoinGecko refused the request (HTTP ${status}).${check('Check that COINGECKO_API_TIER matches the key.')}`;
+  }
+  if (status === NOT_FOUND && notFound) {
+    return `${name} answered HTTP ${status}: the model or the route does not exist.${check(notFound)}`;
   }
   if (status === TOO_MANY_REQUESTS)
     return `${name} limited the calls (HTTP ${status}). Run again later.`;
@@ -49,7 +66,8 @@ export function failureLine(
 ): string | undefined {
   if (error instanceof HttpError) return statusLine(error, fix);
   if (error instanceof UnreachableError) {
-    const { name, reach } = SERVICES[error.service];
+    const { name, reach, slow } = SERVICES[error.service];
+    if (error.timedOut) return `${name} did not answer in time.${fix ? ` ${slow}` : ''}`;
     return `${name} could not be reached.${fix ? ` Check ${reach}.` : ''}`;
   }
   return undefined;
