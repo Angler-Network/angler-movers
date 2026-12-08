@@ -8,6 +8,7 @@ import {
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
+import { rangeIssues } from './range-check.ts';
 
 type Where = GroundingIssue['where'];
 type Text = { where: Where; text: string };
@@ -208,8 +209,9 @@ function subjectIssues(texts: readonly Text[]): GroundingIssue[] {
 
 /**
  * Rejects a draft whose words disagree with its figures in a way the grounding check cannot see: a
- * change with no window, trade counts with no time range, "fell" next to a positive change, and a
- * "from X to Y" pair of prices that the percent does not connect.
+ * change with no window, trade counts with no time range, "fell" next to a positive change, a
+ * "from X to Y" pair of prices that the percent does not connect, and a low-high range that is
+ * narrower than the change stated beside it.
  */
 export function checkConsistency(
   draft: NoteDraft,
@@ -223,5 +225,6 @@ export function checkConsistency(
     ...directionIssues(texts, evidence),
     ...subjectIssues(texts),
     ...pairIssues(texts, evidence),
+    ...rangeIssues(texts, evidence),
   ];
 }

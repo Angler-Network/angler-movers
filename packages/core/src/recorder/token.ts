@@ -2,7 +2,7 @@ import { relative } from 'node:path';
 import type { Config } from '../config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
 import { withNoteChange } from '../evidence/move-change.ts';
-import { WINDOWS } from '../evidence/window.ts';
+import { candleLimit, WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { recordNoteFixture, saveNoteFixture } from '../note/record.ts';
@@ -30,8 +30,6 @@ export type LiveSources = {
   news: (symbol: string, from: Date, to: Date) => Promise<ApiNewsPage | undefined>;
   rpc: Rpc;
 };
-
-const LONGEST_WINDOW_HOURS = Math.max(...Object.values(WINDOWS).map((w) => w.hours));
 
 const MAX_REASON_CHARS = 300;
 
@@ -72,9 +70,8 @@ export async function recordMove(
     const { mint, symbol } = move.token;
     const coingecko = await recordToken(live.coingecko, mint, {
       ohlcv: {
-        timeframe: config.evidence.ohlcvTimeframe,
-        aggregate: config.evidence.ohlcvAggregate,
-        limit: LONGEST_WINDOW_HOURS,
+        ...WINDOWS[move.window].candles,
+        limit: candleLimit(move.window),
       },
       maxPools: config.recorder.maxPools,
       maxTrades: config.recorder.maxTrades,
