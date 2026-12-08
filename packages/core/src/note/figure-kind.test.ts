@@ -55,7 +55,13 @@ describe('checkFigureKinds', () => {
     ['a percent called a market cap', 'The market cap is {e4} of the window.', 'e4'],
     ['a count called liquidity', 'The top pool holds liquidity of {e8} today.', 'e8'],
     ['a market cap called liquidity', 'Top pool liquidity is {e3}.', 'e3'],
-    ['a price called a change', 'The change over the window was {e1}.', 'e1'],
+    [
+      'a price after words about liquidity',
+      'The top pool holds liquidity of {e5} against volume of {e1}.',
+      'e1',
+    ],
+    ['a price after words about volume', 'The market cap is {e3} and the volume of {e1}.', 'e1'],
+    ['a liquidity figure after words about price', 'Volume of {e2} against price of {e5}.', 'e5'],
   ])('rejects %s', (_name, text, id) => {
     expect(problemsOf(text)).toEqual([expect.stringContaining(`{${id}}`)]);
   });
@@ -73,6 +79,12 @@ describe('checkFigureKinds', () => {
     'Top pool liquidity is {e5}, and the largest holders control {e11} of supply, so concentration is a risk.',
     'The price rose {e4} over the window.',
     'The total supply is {e12}.',
+    'The share of supply is {e11}.',
+    'The token trades near its low at {e1}.',
+    'PUMP sits near the window high at {e1}.',
+    'After a drop it trades at {e1}.',
+    'The decline took it to {e1}.',
+    'The change over the window was {e1}.',
   ])('accepts a correct sentence: %s', (text) => {
     expect(problemsOf(text)).toEqual([]);
   });

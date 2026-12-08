@@ -6,8 +6,8 @@ type Kind = Evidence['kind'];
 /**
  * The nouns that name each kind of figure. The record is exhaustive on purpose: a new evidence kind
  * must say here which words name it. A kind with no words is never checked (the model does not
- * write about it). `price` names three kinds, because "the price rose {change}" and "a high price
- * of {high}" are right.
+ * write about it). The price kinds (`price`, `price_change`, `ohlcv`) share their words: "the price
+ * rose {change}", "it trades near its low at {price}" and "the decline took it to {price}" are right.
  */
 const NAMES: Record<Kind, readonly string[]> = {
   price: ['price'],
@@ -27,7 +27,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   liquidity: ['liquidity', 'reserve'],
   market_cap: ['cap', 'capitalization', 'capitalisation', 'valuation'],
   trades: ['buy', 'sell', 'buyer', 'seller'],
-  holders: ['holder', 'wallet', 'owner'],
+  holders: ['holder', 'wallet', 'owner', 'supply'],
   supply: ['supply'],
   authority: ['authority'],
   news: ['headline', 'article'],
@@ -43,6 +43,11 @@ const WORDS_BEFORE = 8;
 const WORDS_AFTER = 3;
 /** A shorter word keeps its last letter: "was", "gas". */
 const MIN_PLURAL_LENGTH = 4;
+
+const PRICE_KINDS: ReadonlySet<Kind> = new Set<Kind>(['price', 'price_change', 'ohlcv']);
+
+/** The kinds whose words may stand next to each other: the price kinds, and each other kind alone. */
+const compatible = (a: Kind, b: Kind) => a === b || (PRICE_KINDS.has(a) && PRICE_KINDS.has(b));
 
 const KINDS_BY_NAME = new Map<string, Set<Kind>>();
 for (const [kind, names] of Object.entries(NAMES) as [Kind, readonly string[]][]) {
@@ -97,14 +102,17 @@ function checkText(
 ): GroundingIssue[] {
   const tokens = tokenize(text);
   const issues: GroundingIssue[] = [];
-  /** The words right after a figure belong to it ("{e5} in liquidity against {e2}"): the next figure skips them. */
+  /** The words up to a figure's own name after it ("{e5} in liquidity") belong to it: the next figure skips them. */
   const claimed = new Set<number>();
   tokens.forEach((token, index) => {
     if (token.type !== 'figure') return;
     const item = byId.get(token.id);
     if (!item || NAMES[item.kind].length === 0) return;
-    const own = (word: Word) => word.kinds?.has(item.kind) === true;
-    for (const at of wordsNear(tokens, index, 1, WORDS_AFTER)) claimed.add(at);
+    const own = (word: Word) =>
+      word.kinds !== undefined && [...word.kinds].some((kind) => compatible(kind, item.kind));
+    const after = wordsNear(tokens, index, 1, WORDS_AFTER);
+    const named = after.findIndex((at) => own(wordAt(tokens, at)));
+    if (named >= 0) for (const at of after.slice(0, named + 1)) claimed.add(at);
     const before = wordsNear(tokens, index, -1, WORDS_BEFORE)
       .filter((at) => !claimed.has(at))
       .map((at) => wordAt(tokens, at));
