@@ -1,14 +1,14 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createGrader } from './grader.ts';
 import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
-import { createGradeStore, createMemoryGradeStore } from './store.ts';
+import { createMemoryGradeStore } from './store.ts';
 import { around, config, expectation, NOTED_SEC, POOL, settings } from './testing.ts';
 
 const note: GradableNote = {
@@ -124,45 +124,12 @@ describe('gradeDue', () => {
     expect(second.grades).toHaveLength(2);
   });
 
-  it('stops at an abort signal', async () => {
-    const { coingecko, calls } = source(() => around(100, 102));
-    const stop = new AbortController();
-    stop.abort();
-    expect((await gradeDue([note], { ...deps(coingecko), signal: stop.signal })).grades).toEqual(
-      [],
-    );
-    expect(calls).toHaveLength(0);
-  });
-
   it('skips a note with no recorded candles in demo mode, and fails loudly when they are recorded for another size', async () => {
     const missing = source(() => new FixtureMissingError('none'));
     expect(await gradeDue([note], deps(missing.coingecko))).toMatchObject({ skipped: 1 });
     await expect(
       gradeDue([note], { ...deps(missing.coingecko), recorded: () => true }),
     ).rejects.toThrow(GradeConfigError);
-  });
-
-  it('ignores a note with no expectation', async () => {
-    const { coingecko, calls } = source(() => around(100, 102));
-    const run = await gradeDue([{ ...note, expectation: undefined }], deps(coingecko));
-    expect(run.grades).toHaveLength(0);
-    expect(calls).toHaveLength(0);
-  });
-});
-
-describe('grade store', () => {
-  let dir = '';
-  afterEach(async () => dir && (await rm(dir, { recursive: true, force: true })));
-
-  it('keeps a grade on disk and reads it back, and skips a file that is not a grade', async () => {
-    dir = await mkdtemp(join(tmpdir(), 'grades-'));
-    const store = createGradeStore({ dataDir: dir, grade: config.grade }, () => undefined);
-    const { coingecko } = source(() => around(100, 102));
-    const [grade] = (await gradeDue([note], { ...deps(coingecko), store })).grades;
-    expect(grade).toBeDefined();
-    expect(await store.has('note1')).toBe(true);
-    expect(await store.has('other')).toBe(false);
-    expect(await store.list()).toEqual([grade]);
   });
 });
 

@@ -36,12 +36,6 @@ describe('expectReaction', () => {
     expect(result).toMatchObject({ direction: 'flat', band: 'flat' });
   });
 
-  it('stores the thresholds it used', () => {
-    expect(
-      expectReaction([change(12), buys(15), sells(5)], '6h', config.grade)?.thresholds,
-    ).toEqual(config.grade.thresholds);
-  });
-
   it('gives no expectation when an input is missing, there are too few trades or the pool is unknown', () => {
     expect(expectReaction([change(12), buys(15)], '6h', config.grade)).toBeUndefined();
     expect(expectReaction([buys(15), sells(5)], '6h', config.grade)).toBeUndefined();

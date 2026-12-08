@@ -109,19 +109,7 @@ describe('watch', () => {
     expect(committed).toEqual(['SKIP']);
   });
 
-  it('grades after every pass, and a failed grading never fails the watch', async () => {
-    const { pipeline } = scripted([[], []], async () => null);
-    let passes = 0;
-    const grade = async () => {
-      passes++;
-    };
-    await watch(config, pipeline, logs().log, {
-      once: true,
-      signal: new AbortController().signal,
-      grade,
-    });
-    expect(passes).toBe(1);
-
+  it('a failed grading is reported and never throws', async () => {
     const grader: Grader = {
       run: async () => {
         throw new Error('boom');

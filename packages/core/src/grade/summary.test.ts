@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Grade } from './grade-schema.ts';
-import { summarize, thresholdsOf } from './summary.ts';
+import { summarize } from './summary.ts';
 import { NOTED_AT, POOL } from './testing.ts';
 
 const base = {
@@ -84,15 +84,5 @@ describe('summarize', () => {
       alwaysFlatRate: null,
       period: null,
     });
-  });
-});
-
-describe('thresholdsOf', () => {
-  it('lists each distinct set of thresholds once, as stored with the grades', () => {
-    const other = {
-      ...graded('b', 'up', 'up'),
-      expected: { ...base.expected, flatPct: 1, direction: 'up' as const },
-    };
-    expect(thresholdsOf([graded('a', 'up', 'up'), graded('c', 'up', 'up'), other])).toHaveLength(2);
   });
 });

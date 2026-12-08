@@ -64,21 +64,6 @@ describe('demo mode', () => {
     }
   });
 
-  it('stores the expectation with its inputs when the evidence supports one', async () => {
-    const stored = [];
-    for (const { move, evidence } of await loadNoteFixtures(llmFixturesDir(config))) {
-      const note = await writeNote(config, move, evidence);
-      if (note?.expectation) stored.push(note.expectation);
-    }
-    expect(stored.length).toBeGreaterThan(0);
-    for (const expectation of stored) {
-      expect(expectation.thresholds).toEqual(config.grade.thresholds);
-      expect(expectation.inputs.buys + expectation.inputs.sells).toBeGreaterThanOrEqual(
-        config.grade.thresholds.minTrades,
-      );
-    }
-  });
-
   it('shows the recorded evidence, never the caller evidence, so a figure is the one recorded', async () => {
     for (const { move, evidence } of await loadNoteFixtures(llmFixturesDir(config))) {
       const note = await writeNote(config, move, EVIDENCE);

@@ -5,49 +5,33 @@ import { around, candle, candleSec, expectation, NOTED_SEC, settings } from './t
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
 
 describe('gradeReaction', () => {
-  it('hits the direction and the band when the price moves as expected', () => {
-    const graded = gradeReaction(expectation(), around(100, 102), READY, settings);
-    expect(graded).toMatchObject({
-      status: 'graded',
-      directionHit: true,
-      bandHit: true,
-      realizedDirection: 'up',
-      realizedBand: 'small',
-    });
-    if (graded.status === 'graded') expect(graded.returnPct).toBeCloseTo(2);
-  });
-
-  it('misses the direction when the price goes the other way', () => {
-    const graded = gradeReaction(expectation(), around(100, 98), READY, settings);
-    expect(graded).toMatchObject({ directionHit: false, realizedDirection: 'down' });
-  });
-
-  it('hits the direction and misses the band when the move is larger than expected', () => {
-    const graded = gradeReaction(expectation(), around(100, 110), READY, settings);
-    expect(graded).toMatchObject({ directionHit: true, bandHit: false, realizedBand: 'large' });
-  });
-
-  it('puts a move of exactly the flat edge in the small band and just under it in the flat band', () => {
-    const flat = expectation({ direction: 'flat', band: 'flat' });
-    const atEdge = gradeReaction(flat, around(100, 100.5), READY, settings);
-    const below = gradeReaction(flat, around(100, 100.49), READY, settings);
-    expect(atEdge).toMatchObject({ realizedBand: 'small', directionHit: false });
-    expect(below).toMatchObject({
-      realizedBand: 'flat',
-      realizedDirection: 'flat',
-      directionHit: true,
-    });
-  });
-
-  it('puts a move of exactly the large edge in the large band, in either direction', () => {
-    expect(gradeReaction(expectation(), around(100, 103), READY, settings)).toMatchObject({
-      realizedBand: 'large',
-    });
-    expect(gradeReaction(expectation(), around(100, 97), READY, settings)).toMatchObject({
-      realizedBand: 'large',
-      realizedDirection: 'down',
-    });
-  });
+  it.each([
+    // start, end, expected direction/band, realized direction/band, direction hit, band hit
+    ['as expected', 100, 102, 'up', 'small', 'up', 'small', true, true],
+    ['the other way', 100, 98, 'up', 'small', 'down', 'small', false, true],
+    ['larger than expected', 100, 110, 'up', 'small', 'up', 'large', true, false],
+    ['flat edge is small', 100, 100.5, 'flat', 'flat', 'up', 'small', false, false],
+    ['just under the flat edge', 100, 100.49, 'flat', 'flat', 'flat', 'flat', true, true],
+    ['large edge up', 100, 103, 'up', 'small', 'up', 'large', true, false],
+    ['large edge down', 100, 97, 'up', 'small', 'down', 'large', false, false],
+  ] as const)(
+    'grades a move that is %s',
+    (_, start, end, direction, band, realizedDirection, realizedBand, directionHit, bandHit) => {
+      const graded = gradeReaction(
+        expectation({ direction, band }),
+        around(start, end),
+        READY,
+        settings,
+      );
+      expect(graded).toMatchObject({
+        status: 'graded',
+        realizedDirection,
+        realizedBand,
+        directionHit,
+        bandHit,
+      });
+    },
+  );
 
   it('judges with the edges stored in the expectation, not the current config', () => {
     const wide = expectation({

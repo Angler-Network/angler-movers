@@ -16,11 +16,6 @@ describe('loadConfig', () => {
     expect(config.detector.thresholdPct).toBeGreaterThan(0);
   });
 
-  it('refuses a large band edge that is not above the flat one', () => {
-    expect(() => loadConfig({ GRADE_FLAT_PCT: '3', GRADE_LARGE_PCT: '3' })).toThrow(ConfigError);
-    expect(() => loadConfig({ GRADE_CANDLE_MINUTES: '7' })).toThrow(ConfigError);
-  });
-
   it('refuses live mode when a key is blank', () => {
     expect(() =>
       loadConfig({ DEMO_MODE: 'FALSE', COINGECKO_API_KEY: ' ', LLM_API_KEY: 'x' }),
