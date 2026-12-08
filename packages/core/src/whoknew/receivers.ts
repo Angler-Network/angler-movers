@@ -5,6 +5,7 @@ import { buyerRank, type KeyedDraft, type SeriesFlow } from '../prenews/index.ts
 import {
   explorerPageUrl,
   type Receiver,
+  RpcUnavailableError,
   receiverOf,
   type TransferSource,
 } from '../sources/solana/index.ts';
@@ -46,6 +47,8 @@ export async function resolveReceivers(flow: SeriesFlow, ctx: ReceiverContext): 
       receiver = receiverOf(await ctx.transfers.transfer(buyer.txHash, ctx.mint), buyer.wallet);
     } catch (error) {
       ctx.warn(`whoknew: receiver of a transaction not read (${errorName(error)})`);
+      // The node limits the calls: the rest of the note would only wait for the same refusal.
+      if (error instanceof RpcUnavailableError) ctx.budget.left = 0;
     }
     byBuyer.push(receiver);
     if (!receiver) continue;

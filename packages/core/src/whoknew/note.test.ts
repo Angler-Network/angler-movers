@@ -4,7 +4,11 @@ import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { SEC, series, T, trade } from '../prenews/testing.ts';
-import type { RawTransfer, TransferSource } from '../sources/solana/index.ts';
+import {
+  type RawTransfer,
+  RpcUnavailableError,
+  type TransferSource,
+} from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
@@ -107,7 +111,11 @@ describe('Who knew note', () => {
     [
       'the transaction credits another wallet',
       { transfer: async (tx) => received(tx, credit('RealOwnerWallet')) },
-      ['received the token in transaction', 'signed. The signer bought'],
+      [
+        'received the token in transaction',
+        'signed. The signer bought',
+        'The agent read each listed transaction',
+      ],
       ['Signer of buys'],
     ],
     [
@@ -116,8 +124,12 @@ describe('Who knew note', () => {
         transfer: async (tx) =>
           received(tx, [...credit('RelayWalletOne'), ...credit('RelayWalletTwo')]),
       },
-      ['Signer of buys before publication', 'does not show which wallet received the token'],
-      ['Buyer before publication', 'received the token in transaction'],
+      [
+        'Signer of buys before publication',
+        'does not show which wallet received the token',
+        'could not tell from the listed transactions which wallet received the token',
+      ],
+      ['Buyer before publication', 'received the token in transaction', 'read each listed'],
     ],
     [
       'the transaction cannot be read',
@@ -126,8 +138,8 @@ describe('Who knew note', () => {
           throw new Error('not found');
         },
       },
-      ['Signer of buys before publication'],
-      ['Buyer before publication'],
+      ['Signer of buys before publication', 'the wallets are signers'],
+      ['Buyer before publication', 'read each listed'],
     ],
     [
       'the transaction credits the signer',
@@ -172,6 +184,26 @@ describe('Who knew note', () => {
     const few = await note(capped, covered, { candles }, counting);
     expect(reads).toBe(1);
     expect(few?.summary?.[0]?.buyers.map((b) => b.receiver !== undefined)).toEqual([true, false]);
+  });
+
+  it('says it read the transactions only for the buyers it read, and stops reading when the node limits the calls', async () => {
+    let reads = 0;
+    const limited: TransferSource = {
+      transfer: async () => {
+        reads++;
+        throw new RpcUnavailableError('limited');
+      },
+    };
+    const n = await note(liveConfig, covered, { candles }, limited);
+    expect(reads).toBe(1);
+    expect(text(n)).toContain('the wallets are signers');
+
+    const some: TransferSource = {
+      transfer: async (tx) => received(tx, tx === 'BigBuyerTx' ? credit('BigBuyerWallet') : []),
+    };
+    const half = text(await note(liveConfig, covered, { candles }, some));
+    expect(half).toContain('in some of the listed transactions only');
+    expect(half).not.toContain('read each listed transaction');
   });
 
   it('lists no buyer below the minimum, and says what the minimum is', async () => {

@@ -7,7 +7,7 @@ import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
 import { type NewsSource, newsQueryUrl } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { receiverOf, type TransferSource } from '../sources/solana/index.ts';
+import { RpcUnavailableError, receiverOf, type TransferSource } from '../sources/solana/index.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { repeatEarlyBuyers } from '../whoknew/repeat.ts';
@@ -60,7 +60,7 @@ export async function watchedWallets(
       buyer.wallet,
       buyer.events.flatMap((event) => {
         const note = byId.get(event.noteId);
-        return note ? earlierBuys(note, buyer.wallet) : [];
+        return note ? earlierBuys(note, buyer.wallet, minBuyUsd) : [];
       }),
     ]),
   );
@@ -143,6 +143,8 @@ export function createDetector(deps: DetectorDeps): Detector {
         .then((raw) => receiverOf(raw, buy.wallet))
         .catch((error: unknown) => {
           warn(`early: receiver of a transaction not read (${errorName(error)})`);
+          // The node limits the calls: the rest of the pass would only wait for the same refusal.
+          if (error instanceof RpcUnavailableError) budget.left = 0;
           return undefined;
         });
       if (receiver?.status !== 'other') buys.push(buy);

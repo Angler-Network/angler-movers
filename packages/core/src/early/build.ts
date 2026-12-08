@@ -17,7 +17,9 @@ function earlierSentence(
     : ' The trade data did not hold the whole window.';
   return say(
     ids,
-    `Earlier, wallet [[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
+    e.credited
+      ? `Earlier, wallet [[${wallet}]] received the token in a transaction worth [[${key}.usd]], signed by another wallet, before the news item [[${key}.title]], published [[${key}.published]], in the window [[${key}.window]].${scope}${window}`
+      : `Earlier, wallet [[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
   );
 }
 

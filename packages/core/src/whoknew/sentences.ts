@@ -234,6 +234,21 @@ function whyIds(ids: Ids): NonNullable<WhoKnewNote['why']> {
   };
 }
 
+/** What the limits say about the signer, from how many of the listed transactions the agent could read. */
+function signerSentence(pools: readonly Chosen[]): string {
+  const listed = pools.flatMap(({ receivers }) => receivers);
+  const found = listed.filter((receiver) => receiver !== undefined).length;
+  const lead =
+    'Coingecko names the wallet that signed each transaction, which can differ from the wallet that received the token.';
+  if (listed.length === 0) return lead;
+  if (found === listed.length) {
+    return `${lead} The agent read each listed transaction on Solana to find the receiving wallet.`;
+  }
+  return found === 0
+    ? `${lead} The agent could not tell from the listed transactions which wallet received the token, so the wallets are signers.`
+    : `${lead} The agent found the receiving wallet in some of the listed transactions only; the other wallets are signers.`;
+}
+
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
@@ -247,11 +262,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
       'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',
       { cite: ['news.published'], brief: true },
     ),
-    say(
-      ids,
-      'Coingecko names the wallet that signed each transaction, which can differ from the wallet that received the token. The agent read each listed transaction on Solana to find the receiving wallet, and says where it could not.',
-      { cite: ['news.published'], brief: true },
-    ),
+    say(ids, signerSentence(parts.pools), { cite: ['news.published'], brief: true }),
   ]);
   if (!headline || tagged.length === 0) return undefined;
   return {

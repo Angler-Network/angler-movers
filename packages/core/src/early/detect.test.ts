@@ -6,9 +6,9 @@ import { loadConfig } from '../config.ts';
 import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { SEC, T } from '../prenews/testing.ts';
-import type { TransferSource } from '../sources/solana/index.ts';
+import { RpcUnavailableError, type TransferSource } from '../sources/solana/index.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
-import { createDetector } from './detect.ts';
+import { createDetector, watchedWallets } from './detect.ts';
 import { createEarlyActiveStore } from './store.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
@@ -19,7 +19,11 @@ const MINT = 'NewTokenMint1111111111111111111111111111111';
 const POOL = 'NewPool11111111111111111111111111111111111';
 
 /** A stored Who knew note in which the wallet is a largest buyer before a news item. */
-function earlierNote(newsId: number, series: 'all' | 'large' = 'all'): WhoKnewNote {
+function earlierNote(
+  newsId: number,
+  series: 'all' | 'large' = 'all',
+  over: { signer?: string; usd?: number } = {},
+): WhoKnewNote {
   const evidence: Evidence[] = [];
   const add = (
     kind: Evidence['kind'],
@@ -71,10 +75,11 @@ function earlierNote(newsId: number, series: 'all' | 'large' = 'all'): WhoKnewNo
         covered: add('trades', 'Data covers the whole window', 'yes', 'text'),
         buyers: [
           {
-            wallet: add('trades', 'wallet', WALLET, 'address'),
-            usd: add('trades', 'amount bought', 1234, 'usd'),
+            wallet: add('trades', 'wallet', over.signer ?? WALLET, 'address'),
+            usd: add('trades', 'amount bought', over.usd ?? 1234, 'usd'),
             tx: add('trades', 'tx', `OldTx${newsId}`, 'address'),
             txUsd: add('trades', 'amount of the largest buy', 1000, 'usd'),
+            ...(over.signer && { receiver: add('trades', 'receiver', WALLET, 'address') }),
           },
         ],
       },
@@ -124,15 +129,17 @@ interface Options {
   maxPerHour?: number;
   /** Who received the token in each transaction; by default no receiver is found. */
   transfers?: TransferSource;
+  receiverMaxCalls?: number;
 }
 
 function setup(
   published: string[],
-  { notes, store, failing, clock, maxPerHour = 2, transfers }: Options = {},
+  { notes, store, failing, clock, maxPerHour = 2, transfers, receiverMaxCalls = 10 }: Options = {},
 ) {
   const config = loadConfig({
     MOVERS_DATA_DIR: dir,
     EARLY_ACTIVE_MAX_PER_HOUR: String(maxPerHour),
+    WHOKNEW_RECEIVER_MAX_CALLS: String(receiverMaxCalls),
   });
   const shared = store ?? createEarlyActiveStore({ dataDir: dir, early: config.early });
   const feeds: string[] = [];
@@ -243,6 +250,53 @@ describe('the early buyers pass', () => {
     expect(await other.store.list()).toEqual([]);
     const own = setup([], { transfers: credits(WALLET) });
     expect(await own.detector.pass(buffered())).toHaveLength(1);
+  });
+
+  it('reads no more transactions in a pass than the budget, and keeps the buys it did not read', async () => {
+    let reads = 0;
+    const other: TransferSource = {
+      transfer: async () => {
+        reads++;
+        return { fetchedAt: '', mint: MINT, received: [{ owner: 'SomeoneElse', amount: '1' }] };
+      },
+    };
+    const capped = setup([], { transfers: other, receiverMaxCalls: 1 });
+    const [note] = await capped.detector.pass(buffered());
+    expect(reads).toBe(1);
+    expect(note?.txs).toEqual(['Txb']);
+  });
+
+  it('stops reading transactions for the rest of the pass when the node limits the calls', async () => {
+    let reads = 0;
+    const limited: TransferSource = {
+      transfer: async () => {
+        reads++;
+        throw new RpcUnavailableError('limited');
+      },
+    };
+    const [kept] = await setup([], { transfers: limited }).detector.pass(buffered());
+    expect(reads).toBe(1);
+    expect(kept?.txs.sort()).toEqual(['Txa', 'Txb']);
+  });
+
+  it('words an earlier event of a wallet that received the token in a transaction another wallet signed with that transaction only, and applies the minimum', async () => {
+    const relayed = [
+      earlierNote(1, 'all', { signer: 'RelayWallet' }),
+      earlierNote(2, 'all', { signer: 'RelayWallet' }),
+    ];
+    const [note] = await setup([], { notes: relayed }).detector.pass(buffered());
+    const byId = new Map(note?.evidence.map((item) => [item.id, item]));
+    const plain = (note?.draft.sentences.map((s) => s.text).join('\n') ?? '').replace(
+      /\{(e\d+)\}/g,
+      (_, id: string) => String(byId.get(id)?.value),
+    );
+    expect(plain).toContain(
+      'received the token in a transaction worth 1000, signed by another wallet',
+    );
+    expect(plain).not.toContain('1234');
+    expect(await watchedWallets([earlierNote(1), earlierNote(2)], 2000)).toEqual(new Map());
+    expect([...(await watchedWallets(relayed, 1000)).keys()]).toEqual([WALLET]);
+    expect(await watchedWallets(relayed, 1001)).toEqual(new Map());
   });
 
   it('writes no note for a pool the buffer does not hold, or when no wallet is watched', async () => {
