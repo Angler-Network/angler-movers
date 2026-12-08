@@ -134,6 +134,11 @@ describe('movers in demo mode', () => {
     expect(noteLines.length).toBeGreaterThan(0);
     const stored = (await movers('notes')).out;
     for (const line of noteLines) expect(stored).toContain(line);
+    // The list reads like the pages: the time in UTC to the minute, the change as a note writes it.
+    expect(stored).toMatch(
+      / {2}\d\d:\d\d UTC, \d{1,2} \w{3} \d{4} {2}\S+ [+-]\d+(\.\d{1,2})?% \d+h /,
+    );
+    expect(stored).not.toMatch(/\d{4}-\d\d-\d\dT[\d:.]+Z/);
 
     const second = await movers('watch', '--once');
     expect(second.code).toBe(0);

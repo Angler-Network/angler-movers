@@ -90,6 +90,18 @@ export function createWhoKnew(
     return demo;
   };
 
+  /** Demo mode analyses one recorded event only: it says which, instead of promising any news id. */
+  async function notFoundMessage(query: string): Promise<string> {
+    const found = `No stored Who knew note for ${query}.`;
+    if (!config.demoMode) {
+      return `${found} Notes are written as news arrives (movers whoknew watch); movers whoknew <news-id> analyses one news item now.`;
+    }
+    const recorded = (await readManifest(fixturesRoot(config))).whoknew;
+    return recorded
+      ? `${found} Demo mode has one recorded news event: movers whoknew ${recorded.newsId}.`
+      : `${found} Demo mode has no recorded news event.`;
+  }
+
   async function list(): Promise<WhoKnewNote[]> {
     const stored = await store.list();
     if (!config.demoMode) return stored;
@@ -158,9 +170,7 @@ export function createWhoKnew(
       const fetched =
         fetch && !config.demoMode && /^\d+$/.test(query) ? await fromAngler(Number(query)) : [];
       if (fetched.length > 0) return fetched;
-      throw new WhoKnewNotFoundError(
-        `No stored Who knew note for ${query}. Notes are written as news arrives (movers whoknew watch); movers whoknew <news-id> analyses one news item now.`,
-      );
+      throw new WhoKnewNotFoundError(await notFoundMessage(query));
     },
     async watcher(options) {
       const pending = await openPending(join(config.dataDir, config.whoKnew.pendingFile));

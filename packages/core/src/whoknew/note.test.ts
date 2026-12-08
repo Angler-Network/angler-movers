@@ -104,6 +104,20 @@ describe('Who knew note', () => {
     expect(article?.source).toMatchObject({ provider: 'angler', url: event.url });
   });
 
+  it('names CoinGecko, not Angler, as the source of the limit sentences about the trades', async () => {
+    const n = await note(liveConfig, covered);
+    const byId = evidenceById(n?.evidence ?? []);
+    const limits = (n?.draft.sentences ?? []).filter((s) =>
+      /does not show who owns|names the wallet that signed/.test(s.text),
+    );
+    expect(limits).toHaveLength(2);
+    for (const { evidence } of limits) {
+      expect(evidence.map((id) => byId.get(id)?.source.provider)).toEqual(
+        evidence.map(() => 'coingecko'),
+      );
+    }
+  });
+
   it('lists the largest buyers of the window first, each wallet and transaction linked to the explorer', async () => {
     const n = await note(liveConfig, covered);
     const wallets = n?.evidence.filter((i) => i.label.endsWith(': wallet'));
@@ -152,7 +166,7 @@ describe('Who knew note', () => {
     [
       'the transaction credits the signer',
       creditsSigner,
-      ['Buyer before publication', 'credits the token to this wallet'],
+      ['Buyer before publication', 'received the token in it. The signer bought'],
       ['Signer of buys'],
     ],
   ])(

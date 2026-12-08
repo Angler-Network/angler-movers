@@ -1,6 +1,6 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalAnchor } from '@/components/external-link';
-import { formatValue, splitPlaceholders } from '@/src/core';
+import { splitPlaceholders } from '@/src/core';
 
 /** Text with each figure as a link to the source of its evidence. */
 export function NoteText({ text, byId }: { text: string; byId: ReadonlyMap<string, Evidence> }) {
@@ -13,7 +13,7 @@ export function NoteText({ text, byId }: { text: string; byId: ReadonlyMap<strin
         href={segment.evidence.source.url}
         className="rounded-sm bg-app-chip px-1 font-semibold tabular-nums underline decoration-app-hairline-strong decoration-2 underline-offset-2 hover:decoration-app-focus"
       >
-        {formatValue(segment.evidence)}
+        {segment.shown}
       </ExternalAnchor>
     ),
   );

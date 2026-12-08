@@ -5,11 +5,14 @@ export type Dialect = {
   bold: (value: string) => string;
 };
 
-const MARKDOWN_SPECIAL = /[\\`*_[\]()<>|~#]/g;
+/** What Discord reads as markup, mentions and emoji: every character that could start one. */
+const DISCORD_SPECIAL = /[\\`*_[\]()<>|~#]/g;
+/** What Markdown reads in running text. A parenthesis only matters after a link label, which this text never follows. */
+const MARKDOWN_SPECIAL = /[\\`*_[\]<>]/g;
 
-function escapeMarkdown(value: string): string {
-  return value.replace(MARKDOWN_SPECIAL, '\\$&');
-}
+const escapeWith = (special: RegExp) => (value: string) => value.replace(special, '\\$&');
+const escapeMarkdown = escapeWith(MARKDOWN_SPECIAL);
+const escapeDiscord = escapeWith(DISCORD_SPECIAL);
 
 function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -37,9 +40,9 @@ function breakMentions(value: string): string {
 
 /** Discord's `<url>` form keeps the link from unfolding into a preview card. */
 const discord: Dialect = {
-  text: (value) => breakMentions(escapeMarkdown(value)),
+  text: (value) => breakMentions(escapeDiscord(value)),
   link: (label, url) =>
-    `[${breakMentions(escapeMarkdown(label))}](<${percentEncode(safeHref(url), /[<>()[\]]/g)}>)`,
+    `[${breakMentions(escapeDiscord(label))}](<${percentEncode(safeHref(url), /[<>()[\]]/g)}>)`,
   bold: markdown.bold,
 };
 
