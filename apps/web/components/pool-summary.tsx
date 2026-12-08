@@ -82,6 +82,25 @@ function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<stri
   );
 }
 
+/** What the signer sold in the same window. A note stored before the figure was kept shows that, not zero. */
+function soldCell(
+  buyer: Pick<PoolSummary['buyers'][number], 'soldUsd' | 'soldCount'>,
+  byId: ReadonlyMap<string, Evidence>,
+) {
+  if (!buyer.soldUsd || !buyer.soldCount) {
+    return <span className="text-app-muted">not stored in this note</span>;
+  }
+  const count = Number(byId.get(buyer.soldCount)?.value);
+  return (
+    <>
+      <FigureLink id={buyer.soldUsd} byId={byId} />{' '}
+      <span className="text-app-muted">
+        in <FigureLink id={buyer.soldCount} byId={byId} /> {plural(count, 'trade')}
+      </span>
+    </>
+  );
+}
+
 /**
  * One pool at a glance: the flow before the news, the buyers, the price after. Each cell is a stored
  * figure with its link. The sentences below hold the same facts as grounded text.
@@ -141,6 +160,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
                 <th className="py-1 pr-3 font-medium">Signer bought</th>
+                <th className="py-1 pr-3 font-medium">Same signer sold</th>
                 <th className="py-1 font-medium">Largest transaction</th>
               </tr>
             </thead>
@@ -149,7 +169,38 @@ export function PoolSummaryCard({ summary, byId }: Props) {
                 <tr key={buyer.wallet}>
                   <td className="py-1.5 pr-3">{walletCell(buyer, byId)}</td>
                   <td className="py-1.5 pr-3">{figure(buyer.usd)}</td>
+                  <td className="py-1.5 pr-3">{soldCell(buyer, byId)}</td>
                   <td className="py-1.5">{figure(buyer.tx)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {summary.boughtAndSold && summary.boughtAndSold.length > 0 && (
+        <div className="mt-4">
+          <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
+            Bought and sold in the window
+          </h3>
+          <p className="mb-1 text-small text-app-muted">
+            These wallets sold as much as they bought, or more. They are not listed as buyers before
+            publication.
+          </p>
+          <table className="w-full text-left text-small">
+            <thead className="text-micro uppercase tracking-wide text-app-faint">
+              <tr>
+                <th className="py-1 pr-3 font-medium">Wallet</th>
+                <th className="py-1 pr-3 font-medium">Signer bought</th>
+                <th className="py-1 font-medium">Same signer sold</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-app-hairline">
+              {summary.boughtAndSold.map((wallet) => (
+                <tr key={wallet.wallet}>
+                  <td className="py-1.5 pr-3">{figure(wallet.wallet)}</td>
+                  <td className="py-1.5 pr-3">{figure(wallet.usd)}</td>
+                  <td className="py-1.5">{soldCell(wallet, byId)}</td>
                 </tr>
               ))}
             </tbody>

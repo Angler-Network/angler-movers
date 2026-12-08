@@ -31,6 +31,13 @@ const repeatEventSchema = z.object({
    * the signer was another wallet.
    */
   signerOnly: z.boolean(),
+  /**
+   * What the same wallet sold in the window, in the pools where it is listed: USD and number of
+   * sells. Absent in a note stored before they were kept, and where the wallet is a receiver that
+   * signed none of the sells.
+   */
+  soldUsd: z.number().optional(),
+  soldCount: z.number().int().optional(),
   /** The window before publication: `<from> to <to>`, ISO. */
   window: z.string(),
   /** The trade data holds the whole window, in every pool the wallet is listed in. */
@@ -105,6 +112,8 @@ interface Purchase {
   covered: boolean;
   large: boolean;
   signerOnly: boolean;
+  /** What the signer sold in the window, when the wallet is the signer and the note kept it. */
+  sold?: { usd: number; count: number };
 }
 
 /**
@@ -130,8 +139,15 @@ function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase
     ) {
       return [];
     }
-    const credited = received !== undefined && received.value !== signer?.value ? txUsd : total;
+    const otherReceiver = received !== undefined && received.value !== signer?.value;
+    const credited = otherReceiver ? txUsd : total;
     if (typeof credited.value !== 'number' || credited.value < minBuyUsd) return [];
+    const soldUsd = byId.get(buyer.soldUsd ?? '')?.value;
+    const soldCount = byId.get(buyer.soldCount ?? '')?.value;
+    const sold =
+      !otherReceiver && typeof soldUsd === 'number' && typeof soldCount === 'number'
+        ? { sold: { usd: soldUsd, count: soldCount } }
+        : {};
     return [
       {
         wallet: wallet.value,
@@ -144,6 +160,7 @@ function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase
         covered: isCovered(byId, pool),
         large: pool.series === 'large',
         signerOnly: received === undefined,
+        ...sold,
       },
     ];
   });
@@ -151,6 +168,14 @@ function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase
 
 /** A wallet's purchases in one note, as one event: the sum over the pools, and its largest transaction. */
 function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase[]): RepeatEvent {
+  const solds = purchases.flatMap((p) => (p.sold ? [p.sold] : []));
+  const sold =
+    solds.length === purchases.length
+      ? {
+          soldUsd: solds.reduce((sum, p) => sum + p.usd, 0),
+          soldCount: solds.reduce((sum, p) => sum + p.count, 0),
+        }
+      : {};
   const largest = purchases.reduce((best, p) => (p.txUsd > best.txUsd ? p : best));
   return {
     noteId: note.id,
@@ -167,6 +192,7 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     txUrl: largest.txUrl,
     largeTradesOnly: purchases.some((p) => p.large),
     signerOnly: purchases.some((p) => p.signerOnly),
+    ...sold,
     window,
     covered: purchases.every((p) => p.covered),
     demo: note.demo,
@@ -176,7 +202,8 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
 /**
  * The wallets that were among the largest buyers before the publication of more than one news
  * item, from the stored Who knew notes. A wallet is listed once per news item it is a largest buyer
- * before, with at least `minBuyUsd` bought; the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
+ * before, with at least `minBuyUsd` bought and more bought than sold (a wallet that sold as much or
+ * more is in the note's `boughtAndSold`, not here); the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
  * buyers to read and is left out. Nothing here says why a wallet bought or who owns it: it is
  * a list of what the trade data holds, window by window.
  */

@@ -16,19 +16,19 @@
       "id": "solv-protocol-solvbtc-jupiter",
       "symbol": "SOLVBTC.JUP",
       "name": "Solv Protocol SolvBTC Jupiter",
-      "market_cap_rank": 3459
+      "market_cap_rank": 3458
     },
     {
       "id": "jupiter",
       "symbol": "JUP",
       "name": "Jupiter Project",
-      "market_cap_rank": 4905
+      "market_cap_rank": 4910
     },
     {
       "id": "jupiter-cat",
       "symbol": "JUPCAT",
       "name": "Jupiter Cat",
-      "market_cap_rank": 6027
+      "market_cap_rank": 6030
     },
     {
       "id": "jup-pad",
@@ -40,7 +40,7 @@
       "id": "burning-jup",
       "symbol": "BURN",
       "name": "Burning Jup",
-      "market_cap_rank": 11856
+      "market_cap_rank": 11855
     },
     {
       "id": "mockjup",

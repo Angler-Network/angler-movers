@@ -85,6 +85,10 @@ function figureItems(
 export const buyerRank = (index: number, windowScope: string) =>
   `Largest buyer before publication ${index + 1} (${windowScope})`;
 
+/** The start of the labels of one wallet that bought and sold in the window. */
+export const bothWaysRank = (index: number, windowScope: string) =>
+  `Wallet that bought and sold before publication ${index + 1} (${windowScope})`;
+
 function buyerItems(
   figures: FlowFigures,
   qualified: string,
@@ -116,6 +120,20 @@ function buyerItems(
         entry('trades', `${rank}: amount of its largest buy`, buyer.txUsd, 'usd', source),
       ),
       ...keyed(
+        `buyer.${index}.soldUsd`,
+        entry('trades', `${rank}: amount sold in the same window`, buyer.soldUsd, 'usd', source),
+      ),
+      ...keyed(
+        `buyer.${index}.soldCount`,
+        entry(
+          'trades',
+          `${rank}: number of sells in the same window`,
+          buyer.soldCount,
+          'count',
+          source,
+        ),
+      ),
+      ...keyed(
         `buyer.${index}.tx`,
         entry(
           'trades',
@@ -125,6 +143,36 @@ function buyerItems(
           explorerSource(tx, 'tx', iso(series.to)),
         ),
       ),
+    ];
+  });
+}
+
+function bothWaysItems(
+  figures: FlowFigures,
+  qualified: string,
+  series: Series,
+  source: Source,
+  { explorer }: FlowEvidenceContext,
+): KeyedDraft[] {
+  return figures.boughtAndSold.flatMap((buyer, index) => {
+    const rank = bothWaysRank(index, qualified);
+    const wallet = explorerPageUrl(explorer.url, explorer.accountPath, buyer.wallet);
+    const item = (name: string, what: string, value: number, unit: 'usd' | 'count') =>
+      keyed(`both.${index}.${name}`, entry('trades', `${rank}: ${what}`, value, unit, source));
+    return [
+      ...keyed(
+        `both.${index}.wallet`,
+        entry(
+          'trades',
+          `${rank}: wallet`,
+          buyer.wallet,
+          'address',
+          explorerSource(wallet, 'account', iso(series.to)),
+        ),
+      ),
+      ...item('usd', 'amount bought', buyer.usd, 'usd'),
+      ...item('soldUsd', 'amount sold in the same window', buyer.soldUsd, 'usd'),
+      ...item('soldCount', 'number of sells in the same window', buyer.soldCount, 'count'),
     ];
   });
 }
@@ -196,6 +244,7 @@ function seriesFlow(
         ),
       ),
       ...buyerItems(analysis.window, inWindow, series, source, ctx),
+      ...bothWaysItems(analysis.window, inWindow, series, source, ctx),
       ...(name === 'large'
         ? keyed(
             'series.minUsd',
