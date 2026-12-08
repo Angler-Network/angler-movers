@@ -2,7 +2,7 @@ import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { sourceOf } from '../evidence/source.ts';
 import { createHourCap } from '../hour-cap.ts';
-import { checkGrounding } from '../note/index.ts';
+import { groundedOnly } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
 import { type NewsSource, newsQueryUrl } from '../sources/angler/index.ts';
@@ -39,7 +39,7 @@ export interface Detector {
 export async function watchedWallets(
   notes: readonly WhoKnewNote[],
 ): Promise<Map<string, EarlierBuy[]>> {
-  const grounded = notes.filter((note) => checkGrounding(note.draft, note.evidence).ok);
+  const grounded = groundedOnly(notes);
   const byId = new Map(grounded.map((note) => [note.id, note]));
   const { buyers } = repeatEarlyBuyers(grounded, { maxWindows: 0 });
   return new Map(

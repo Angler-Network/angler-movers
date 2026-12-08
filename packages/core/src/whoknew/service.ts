@@ -3,7 +3,7 @@ import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '.
 import { type Config, ConfigError } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
-import { checkGrounding } from '../note/index.ts';
+import { groundedOnly } from '../note/index.ts';
 import { fetchNewsItem } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { newestFirst } from '../store/json-dir.ts';
@@ -106,11 +106,9 @@ export function createWhoKnew(
     store,
     list,
     async repeatBuyers() {
-      const grounded = (await list()).filter((note) => {
-        const result = checkGrounding(note.draft, note.evidence);
-        if (!result.ok) warn(`Note ${note.id} is left out of the repeat early buyers.`);
-        return result.ok;
-      });
+      const grounded = groundedOnly(await list(), (note) =>
+        warn(`Note ${note.id} is left out of the repeat early buyers.`),
+      );
       return repeatEarlyBuyers(grounded, { maxWindows: config.whoKnew.repeatMaxWindows });
     },
 

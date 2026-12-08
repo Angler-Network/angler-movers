@@ -76,3 +76,18 @@ export function checkGrounding(draft: NoteDraft, evidence: readonly Evidence[]):
 export function describeIssues(issues: readonly GroundingIssue[]): string {
   return issues.map((issue) => `- ${issue.where}: ${issue.problem}`).join('\n');
 }
+
+/** What a stored note needs to be checked again before it is shown or read. */
+export type Groundable = { id: string; draft: NoteDraft; evidence: readonly Evidence[] };
+
+/** The notes that pass the grounding check; `leftOut` hears of each one that does not. */
+export function groundedOnly<T extends Groundable>(
+  notes: readonly T[],
+  leftOut: (note: T, issues: GroundingIssue[]) => void = () => undefined,
+): T[] {
+  return notes.filter((note) => {
+    const result = checkGrounding(note.draft, note.evidence);
+    if (!result.ok) leftOut(note, result.issues);
+    return result.ok;
+  });
+}
