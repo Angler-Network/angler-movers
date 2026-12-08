@@ -4,6 +4,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
+import { ExternalAnchor } from '@/components/external-link';
 import {
   formatValue,
   LARGE_TRADES_ONLY,
@@ -28,15 +29,13 @@ const address = (value: string) => formatValue({ kind: 'trades', value, unit: 'a
 
 function External({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a
+    <ExternalAnchor
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
       className="inline-flex items-center gap-1 font-semibold underline decoration-app-hairline-strong underline-offset-2 hover:decoration-app-focus"
     >
       {children}
       <ExternalLink className="size-3 text-app-faint" aria-hidden />
-    </a>
+    </ExternalAnchor>
   );
 }
 

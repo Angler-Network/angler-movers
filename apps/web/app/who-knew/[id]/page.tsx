@@ -6,6 +6,7 @@ import { Card } from '@/components/card';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
+import { ExternalAnchor } from '@/components/external-link';
 import { NewsCard } from '@/components/news-card';
 import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
@@ -40,14 +41,12 @@ export default async function WhoKnewPage({ params }: Props) {
         <TokenAvatar symbol={token.symbol} size="detail" />
         <div className="flex flex-wrap items-center gap-2 text-[12px] text-app-muted">
           {tokenPage ? (
-            <a
+            <ExternalAnchor
               href={tokenPage}
-              target="_blank"
-              rel="noopener noreferrer"
               className="text-[15px] font-semibold text-app-ink underline decoration-app-hairline-strong underline-offset-2"
             >
               {token.symbol}
-            </a>
+            </ExternalAnchor>
           ) : (
             <span className="text-[15px] font-semibold text-app-ink">{token.symbol}</span>
           )}

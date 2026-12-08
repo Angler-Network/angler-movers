@@ -1,5 +1,7 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
+import { pillClass } from '@/components/badge';
+import { ExternalAnchor } from '@/components/external-link';
 import { citedSources } from '@/src/core';
 import { hostOf } from '@/src/format';
 
@@ -14,17 +16,15 @@ export function SourceLinks({
   return (
     <span className="ml-2 inline-flex flex-wrap items-center gap-1.5 align-middle">
       {citedSources(ids, byId).map(({ name, url }) => (
-        <a
+        <ExternalAnchor
           key={url}
           href={url}
-          target="_blank"
-          rel="noopener noreferrer"
           aria-label={`${name}, ${hostOf(url)}, opens in a new tab`}
-          className="inline-flex min-h-6 items-center gap-1 rounded-full border border-app-hairline-strong px-2 text-[11px] text-app-muted hover:text-app-ink"
+          className={`${pillClass('muted')} inline-flex min-h-6 items-center gap-1 hover:text-app-ink`}
         >
           {name}
           <ExternalLink className="size-3" aria-hidden />
-        </a>
+        </ExternalAnchor>
       ))}
     </span>
   );

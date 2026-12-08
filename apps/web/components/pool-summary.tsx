@@ -1,4 +1,5 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
+import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { FigureLink } from '@/components/figure-link';
 
@@ -32,9 +33,9 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </span>
         {figure(summary.pool)}
         <span className="text-app-muted">before the news, {figure(summary.window)}</span>
-        <span className="ml-auto rounded-full border border-app-hairline-strong px-2 py-0.5 text-[11px] text-app-muted">
+        <Badge className="ml-auto">
           {covered ? 'Whole window covered' : 'Does not cover the whole window'}
-        </span>
+        </Badge>
       </div>
       {summary.empty ? (
         <p className="text-[14px] text-app-muted">

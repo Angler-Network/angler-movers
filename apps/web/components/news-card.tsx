@@ -1,4 +1,5 @@
 import { ExternalLink, Newspaper } from 'lucide-react';
+import { ExternalAnchor } from '@/components/external-link';
 import { formatMoment, hostOf } from '@/src/format';
 
 type News = { url: string; title: string; publishedAt?: string | undefined };
@@ -17,15 +18,10 @@ export function NewsCard({ url, title, publishedAt }: News) {
         )}
       </div>
       <h3 className="mt-1.5 text-[15px] font-semibold leading-snug">
-        <a
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-start gap-1.5 hover:underline"
-        >
+        <ExternalAnchor href={url} className="inline-flex items-start gap-1.5 hover:underline">
           {title}
           <ExternalLink className="mt-1 size-3.5 shrink-0 text-app-faint" aria-hidden />
-        </a>
+        </ExternalAnchor>
       </h3>
     </article>
   );
