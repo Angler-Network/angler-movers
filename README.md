@@ -20,7 +20,7 @@ Limit: the CoinGecko trades route returns only recent trades, at most 300 per ca
 
 All pictures are the production build in demo mode, from the recorded data.
 
-A Who knew note: the article, then what the trades before it show. The recording does not cover a complete window, and the note says so.
+A Who knew note: the article, then what the trades before it show. The recorded event is thin: it holds one large buy from one wallet. The recording does not cover a complete window, and the note says so.
 
 ![A Who knew note: the news, the buyers before publication, the price after, the grounded text](docs/screenshots/whoknew-event.png)
 
@@ -32,7 +32,7 @@ The track record page. It grades the recorded notes against the recorded candles
 
 ![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/track-record.png)
 
-The repeat early buyers page. The recorded set holds one news event, so no wallet repeats and the page says so.
+The repeat early buyers page. The recorded set holds one news event, with one large buy from one wallet. So no wallet repeats, and the page says so.
 
 ![Repeat early buyers in the web view](docs/screenshots/repeat-buyers.png)
 
@@ -110,7 +110,7 @@ Set `DEMO_MODE=false` and these variables:
 | `DISCORD_WEBHOOK_URL` | No | Post notes to Discord. |
 | `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `WATCH_INTERVAL_SEC` | No | The move detector. |
 
-If a required variable is missing, the command stops and names the variable. It never prints the value of a key. The web view and the MCP server read the same `.env`.
+If a required variable is missing, the command stops and names the variable. It never prints the value of a key. `npm run movers` and the web view read `.env` in the repository root. The MCP server does not read `.env`. It reads only the environment that the MCP client gives it (see [MCP server](#mcp-server)).
 
 ## Features
 
@@ -128,7 +128,14 @@ Limits: the trades in a move note are the latest trades that the route returns (
 
 Some tokens move with no news. When the Angler feed has no item for a moving token in `SILENT_NEWS_WINDOW_SEC`, the note gets a "Silent move" section. It says "no news in the Angler feed in" that window and gives the number of items found. It never says that no news exists. If the Angler feed cannot be read, the move is not called silent.
 
-The section lists the onchain facts that the data shows, each with its source: a pool created shortly before the move, the large trades in the window of the move (count, value, buy and sell split, and the time range they cover), the share of the supply that the top holders own, and the current liquidity of the top pool. CoinGecko has no liquidity history, so the section states the current reserve and no change. It lists candidates and does not claim a cause. A fixed template writes it, not the model. `SILENT_*` in `.env.example` set the limits.
+The section lists the onchain facts that the data shows, each with its source:
+
+- a pool created shortly before the move;
+- the large trades in the window of the move: count, value, buy and sell split, and the time range they cover;
+- the share of the supply that the top holders own;
+- the current liquidity of the top pool. CoinGecko has no liquidity history, so the section states the current reserve and no change.
+
+The section lists candidates and does not claim a cause. A fixed template writes it, not the model. `SILENT_*` in `.env.example` set the limits.
 
 ### Repeat early buyers
 
@@ -151,7 +158,7 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 `movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
 
 1. It listens to the Angler realtime channel and polls the news list as a fallback.
-2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity: only the best ranked coin of the name that Angler gives, native to Solana, and the subject of the news (its name or symbol is a whole word in the title or summary) maps. Every skip is logged with its reason.
+2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or summary. Every skip is logged with its reason.
 3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC` so that the price after the news has candles, then stores the note, prints one line and posts the note.
 
 In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
@@ -201,7 +208,7 @@ npm run movers -- follow "$WALLET"
 
 A failure returns one line and an error flag. It never returns a stack or a key.
 
-Stdout carries the protocol only. Do not start the server with `npm run`, because npm prints a header on stdout. Start Node on the file, with the absolute path of the repository, after `npm ci`.
+Stdout carries the protocol only. Do not start the server with `npm run`, because npm prints a header on stdout. Start Node on the file, with the absolute path of the repository, after `npm ci`. The server does not read `.env`: give it the variables through the client (`-e KEY=value` or `env`), as the examples do.
 
 ```sh
 claude mcp add angler-movers -e DEMO_MODE=true -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
@@ -378,7 +385,13 @@ The code in this repository was written from 8 December 2026 for the hackathon. 
   - `apps/web/app/globals.css`: the light theme tokens of Angler News (`--app-*` colors, the Sora type, the framed shell).
   - `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link). It has none of the auth, backend or market parts.
   - `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar.
-- **Wallet logic.** `packages/core/src/wallet` applies the rules of the wallet coin filter of Angler News (angler-news pull requests 108, 109 and 110). Token amounts add up per mint over both token programs, and empty accounts are dropped. A token is a coin only when its mint resolves to a coin, never by its symbol. Stablecoins are left out, by the CoinGecko category of the coin. A failed read is an error, never an empty wallet. The code is new. Angler's coin registry and Jupiter are not used.
+- **Wallet logic.** `packages/core/src/wallet` reuses the rules of the wallet coin filter of Angler News. The rules are these:
+  - Token amounts add up per mint over both token programs, and empty accounts are dropped.
+  - A token is a coin only when its mint resolves to a coin, never by its symbol.
+  - Stablecoins are left out, by the CoinGecko category of the coin.
+  - A failed read is an error, never an empty wallet.
+
+  The code is new. Angler's coin registry and Jupiter are not used.
 
 `@angler-network/charts` is not used: the web view draws no chart.
 
