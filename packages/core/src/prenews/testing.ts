@@ -11,6 +11,7 @@ let counter = 0;
 export function trade(secondsBefore: number, over: Partial<Trade> = {}): Trade {
   counter++;
   return {
+    id: `id${counter}`,
     txHash: `tx${counter}`,
     at: T - secondsBefore * SEC,
     kind: 'buy',

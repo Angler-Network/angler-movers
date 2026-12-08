@@ -4,6 +4,7 @@ import { explorerPageUrl } from '../sources/solana/index.ts';
 import {
   type AnalysisOptions,
   analyzeFlow,
+  type Coverage,
   type FlowAnalysis,
   type FlowFigures,
 } from './analyze.ts';
@@ -26,19 +27,38 @@ export interface FlowEvidenceContext {
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const yesNo = (value: boolean) => (value ? 'yes' : 'no');
+const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
 /** The figures are the pool's, from the Coingecko trades route; `url` is where a reader checks them. */
-function sourceOf(series: Series, url: string): Source {
+function tradesSource(series: Series, url: string): Source {
   return { provider: 'coingecko', url, endpoint: series.endpoint, fetchedAt: iso(series.to) };
+}
+
+/** A wallet or a transaction: the explorer is where a reader checks it onchain. */
+function explorerSource(series: Series, url: string, page: 'account' | 'tx'): Source {
+  return {
+    provider: 'solana',
+    url,
+    endpoint: `solana:explorer/${page}`,
+    fetchedAt: iso(series.to),
+  };
+}
+
+/**
+ * The label suffix of one series. A period the data does not cover says so and gives the range the
+ * data is complete for, so a partial figure cannot be read as the full flow.
+ */
+function qualifier(scope: string, covered: boolean, { from, to }: Coverage): string {
+  return covered ? scope : `${scope}; partial: data from ${range(from, to)}`;
 }
 
 function figureItems(
   figures: FlowFigures,
   period: string,
-  scope: string,
+  qualified: string,
   source: Source,
 ): EvidenceDraft[] {
-  const label = (what: string) => `${what} ${period} (${scope})`;
+  const label = (what: string) => `${what} ${period} (${qualified})`;
   return [
     ...entry('trades', label('Buy volume'), figures.buyUsd, 'usd', source),
     ...entry('trades', label('Sell volume'), figures.sellUsd, 'usd', source),
@@ -50,23 +70,22 @@ function figureItems(
 
 function buyerItems(
   figures: FlowFigures,
-  scope: string,
+  qualified: string,
+  series: Series,
   source: Source,
   { explorer }: FlowEvidenceContext,
 ): EvidenceDraft[] {
   return figures.largestBuyers.flatMap((buyer, index) => {
-    const rank = `Largest buyer before publication ${index + 1} (${scope})`;
-    const link = (path: string, id: string): Source => ({
-      ...source,
-      url: explorerPageUrl(explorer.url, path, id),
-    });
+    const rank = `Largest buyer before publication ${index + 1} (${qualified})`;
+    const wallet = explorerPageUrl(explorer.url, explorer.accountPath, buyer.wallet);
+    const tx = explorerPageUrl(explorer.url, explorer.txPath, buyer.txHash);
     return [
       ...entry(
         'trades',
         `${rank}: wallet`,
         buyer.wallet,
         'text',
-        link(explorer.accountPath, buyer.wallet),
+        explorerSource(series, wallet, 'account'),
       ),
       ...entry('trades', `${rank}: amount bought`, buyer.usd, 'usd', source),
       ...entry(
@@ -74,7 +93,7 @@ function buyerItems(
         `${rank}: largest buy transaction`,
         buyer.txHash,
         'text',
-        link(explorer.txPath, buyer.txHash),
+        explorerSource(series, tx, 'tx'),
       ),
     ];
   });
@@ -83,7 +102,7 @@ function buyerItems(
 function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): EvidenceDraft[] {
   const { coverage, publishedAt, windowStart, baselineStart } = analysis;
   const label = (what: string) => `${what} (${scope})`;
-  const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
+  const time = (ms: number | null) => (ms === null ? null : iso(ms));
   return [
     ...entry(
       'trades',
@@ -106,20 +125,8 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): E
       'text',
       source,
     ),
-    ...entry(
-      'trades',
-      label('First trade used'),
-      coverage.firstTradeAt === null ? null : iso(coverage.firstTradeAt),
-      'text',
-      source,
-    ),
-    ...entry(
-      'trades',
-      label('Last trade used'),
-      coverage.lastTradeAt === null ? null : iso(coverage.lastTradeAt),
-      'text',
-      source,
-    ),
+    ...entry('trades', label('First trade used'), time(coverage.firstTradeAt), 'text', source),
+    ...entry('trades', label('Last trade used'), time(coverage.lastTradeAt), 'text', source),
     ...entry(
       'trades',
       label('Data covers the whole window'),
@@ -144,19 +151,23 @@ function seriesItems(
   ctx: FlowEvidenceContext,
 ): EvidenceDraft[] {
   const analysis = analyzeFlow(series, publishedAt, ctx.analysis);
-  const source = sourceOf(series, ctx.poolPageUrl);
+  const { coverage } = analysis;
+  const source = tradesSource(series, ctx.poolPageUrl);
+  const inWindow = qualifier(scope, coverage.windowCovered, coverage);
+  const inBaseline = qualifier(scope, coverage.baselineCovered, coverage);
   return [
     ...coverageItems(analysis, scope, source),
-    ...figureItems(analysis.window, 'before publication', scope, source),
-    ...figureItems(analysis.baseline, 'in the baseline window', scope, source),
-    ...buyerItems(analysis.window, scope, source, ctx),
+    ...figureItems(analysis.window, 'before publication', inWindow, source),
+    ...figureItems(analysis.baseline, 'in the baseline window', inBaseline, source),
+    ...buyerItems(analysis.window, inWindow, series, source, ctx),
   ];
 }
 
 /**
  * Evidence for the flow of one pool before a publication at `publishedAt` (epoch ms): every trade of
- * the buffer, then the large trades alone, which reach further back. A series the buffer lacks gives
- * no item.
+ * the buffer, then the large trades alone, which reach further back. The two series are named in
+ * every label, so a figure of one is never read as a figure of the other. A series the buffer lacks
+ * gives no item.
  */
 export function poolFlowItems(
   buffer: PoolBuffer,
@@ -164,9 +175,14 @@ export function poolFlowItems(
   ctx: FlowEvidenceContext,
 ): EvidenceDraft[] {
   return [
-    ...(buffer.all ? seriesItems(buffer.all, 'all trades', publishedAt, ctx) : []),
+    ...(buffer.all ? seriesItems(buffer.all, 'all-trades series', publishedAt, ctx) : []),
     ...(buffer.large
-      ? seriesItems(buffer.large, `trades above ${ctx.largeTradeUsd} USD`, publishedAt, ctx)
+      ? seriesItems(
+          buffer.large,
+          `large-trades series, only trades above ${ctx.largeTradeUsd} USD`,
+          publishedAt,
+          ctx,
+        )
       : []),
   ];
 }

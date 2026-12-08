@@ -51,6 +51,30 @@ describe('observe', () => {
     expect(second.trades.map((t) => t.txHash)).not.toContain(old.txHash);
   });
 
+  it('keeps two swaps that share a transaction hash', () => {
+    const a = trade(100);
+    const b = { ...trade(100), txHash: a.txHash };
+    expect(observe(undefined, fetched([a, b], 0), rules).trades).toHaveLength(2);
+  });
+
+  it('a short page after a gap longer than the lookback restarts the series', () => {
+    const long = { ...rules, spanMs: 1_000_000 * SEC };
+    const first = observe(undefined, fetched([trade(100)], 0), long);
+    const day = rules.lookbackMs / SEC;
+    const later = fetched([trade(-(day + 3600))], day + 7200);
+    const second = observe(first, later, long);
+    expect(second.from).toBe(later.at - rules.lookbackMs);
+    expect(second.trades).toHaveLength(1);
+  });
+
+  it('a short page after a gap inside the lookback keeps the whole range', () => {
+    const long = { ...rules, spanMs: 1_000_000 * SEC };
+    const first = observe(undefined, fetched([trade(100)], 0), long);
+    const second = observe(first, fetched([], 7200), long);
+    expect(second.from).toBe(first.from);
+    expect(second.trades).toHaveLength(1);
+  });
+
   it('drops trades older than the span and moves the start up to it', () => {
     const old = trade(7000);
     const fresh = trade(10);

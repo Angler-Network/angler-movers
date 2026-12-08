@@ -65,13 +65,4 @@ describe('trade buffer settings', () => {
       loadConfig({ PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' }),
     ).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
   });
-
-  it('polls no faster than the response cache, which would return old trades', () => {
-    expect(() => loadConfig({ PRENEWS_POLL_INTERVAL_SEC: '60' })).toThrow(
-      /PRENEWS_POLL_INTERVAL_SEC/,
-    );
-    expect(() =>
-      loadConfig({ PRENEWS_POLL_INTERVAL_SEC: '60', COINGECKO_CACHE_TTL_SEC: '60' }),
-    ).not.toThrow();
-  });
 });

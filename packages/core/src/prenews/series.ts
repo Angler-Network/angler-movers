@@ -38,15 +38,15 @@ export interface SeriesRules {
  */
 function reach(fetched: Fetched, rules: SeriesRules): number {
   if (fetched.trades.length < rules.pageMax) return fetched.at - rules.lookbackMs;
-  const oldest = Math.min(...fetched.trades.map((trade) => trade.at));
+  const oldest = fetched.trades.reduce((min, trade) => Math.min(min, trade.at), Infinity);
   return oldest + rules.resolutionMs;
 }
 
 /**
  * Adds one response to a series. A response that does not reach back to the previous poll leaves a
  * hole: the series then restarts at the response, because trades from before a hole are not part of
- * a complete range. Trades repeat between polls, so they are merged by transaction hash. One
- * transaction can hold several swaps of a pool; this key keeps one of them.
+ * a complete range. Trades repeat between polls, so they are merged by trade id (transaction hash,
+ * side and amounts), which keeps every swap of a transaction.
  */
 export function observe(
   previous: Series | undefined,
@@ -58,10 +58,10 @@ export function observe(
   const cutoff = fetched.at - rules.spanMs;
   const from = Math.max(continuous ? previous.from : reaches, cutoff);
 
-  const byHash = new Map<string, Trade>();
+  const byId = new Map<string, Trade>();
   for (const trade of [...(continuous ? previous.trades : []), ...fetched.trades]) {
-    if (trade.at >= from) byHash.set(trade.txHash, trade);
+    if (trade.at >= from) byId.set(trade.id, trade);
   }
-  const trades = [...byHash.values()].sort((a, b) => a.at - b.at);
+  const trades = [...byId.values()].sort((a, b) => a.at - b.at);
   return { trades, from, to: fetched.at, endpoint: fetched.endpoint };
 }

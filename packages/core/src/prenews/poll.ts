@@ -5,7 +5,7 @@ import type { BufferState, PoolBuffer } from './buffer-file.ts';
 import type { PoolRef } from './scope.ts';
 import { observe, type Series, type SeriesRules } from './series.ts';
 import { MS_PER_SEC } from './time.ts';
-import { toTrades } from './trade.ts';
+import { type Trade, toTrades } from './trade.ts';
 
 type TradeSource = Pick<CoingeckoSource, 'trades' | 'largeTrades'>;
 
@@ -25,6 +25,22 @@ export function seriesRules({ coingecko, prenews }: Config): SeriesRules {
   };
 }
 
+const FRESH = { fresh: true } as const;
+
+/**
+ * What a poll may claim to cover. Live: up to just before the call, less the index lag, because the
+ * route can trail the chain. Demo: a recorded file has no fetch time, so it covers up to its newest
+ * trade only and, with no lookback, no range at all: a recording never proves a window was complete.
+ */
+function observation(trades: readonly Trade[], startedAt: number, deps: PollDeps) {
+  const rules = seriesRules(deps.config);
+  if (!deps.config.demoMode) {
+    return { at: startedAt - deps.config.prenews.indexLagSec * MS_PER_SEC, rules };
+  }
+  const newest = trades.reduce((max, trade) => Math.max(max, trade.at), -Infinity);
+  return { at: newest, rules: { ...rules, lookbackMs: 0 } };
+}
+
 /** One call. A failure keeps the series as it was: the hole shows in the coverage of the next poll. A trade page nobody recorded (demo mode) is skipped without a warning. */
 async function fetchInto(
   previous: Series | undefined,
@@ -32,14 +48,13 @@ async function fetchInto(
   call: string,
   run: () => ReturnType<TradeSource['trades']>,
 ): Promise<Series | undefined> {
-  const at = deps.now();
+  const startedAt = deps.now();
   try {
     const response = await run();
-    return observe(
-      previous,
-      { trades: toTrades(response.data), at, endpoint: response.endpoint },
-      seriesRules(deps.config),
-    );
+    const trades = toTrades(response.data);
+    if (deps.config.demoMode && trades.length === 0) return previous;
+    const { at, rules } = observation(trades, startedAt, deps);
+    return observe(previous, { trades, at, endpoint: response.endpoint }, rules);
   } catch (error) {
     if (!isMissing(error)) {
       deps.warn(`Trade buffer: ${call} failed (${error instanceof Error ? error.name : 'error'})`);
@@ -51,9 +66,9 @@ async function fetchInto(
 async function pollPool(ref: PoolRef, previous: PoolBuffer | undefined, deps: PollDeps) {
   const { source, config } = deps;
   const [all, large] = await Promise.all([
-    fetchInto(previous?.all, deps, 'trades', () => source.trades(ref.pool)),
+    fetchInto(previous?.all, deps, 'trades', () => source.trades(ref.pool, FRESH)),
     fetchInto(previous?.large, deps, 'large trades', () =>
-      source.largeTrades(ref.pool, config.prenews.largeTradeUsd),
+      source.largeTrades(ref.pool, config.prenews.largeTradeUsd, FRESH),
     ),
   ]);
   const next: PoolBuffer = { mint: ref.mint, ...(all && { all }), ...(large && { large }) };

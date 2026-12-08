@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { base58Address } from './address.ts';
+import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
@@ -117,24 +118,12 @@ const envSchema = z
     RECORDER_MAX_POOLS: z.coerce.number().int().min(1).max(20).default(3),
     RECORDER_MAX_TRADES: z.coerce.number().int().min(1).max(300).default(20),
 
-    PRENEWS_WINDOW_SEC: z.coerce.number().int().min(60).max(86_400).default(900),
-    PRENEWS_TOP_BUYERS: z.coerce.number().int().min(1).max(20).default(5),
-    PRENEWS_LARGE_TRADE_USD: z.coerce.number().positive().default(1000),
-    PRENEWS_POLL_INTERVAL_SEC: z.coerce.number().int().min(1).default(300),
-    PRENEWS_BUFFER_SPAN_SEC: z.coerce.number().int().min(120).max(86_400).default(7_200),
-    PRENEWS_POOLS_PER_TOKEN: z.coerce.number().int().min(1).max(5).default(2),
-    PRENEWS_MAX_POOLS: z.coerce.number().int().min(1).max(100).default(10),
-    PRENEWS_POLL_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(3),
+    ...prenewsEnvShape,
   })
-  .refine((env) => env.PRENEWS_BUFFER_SPAN_SEC >= 2 * env.PRENEWS_WINDOW_SEC, {
+  .refine(spanHoldsBaseline, {
     path: ['PRENEWS_BUFFER_SPAN_SEC'],
     message: 'must hold the window and the baseline before it',
-  })
-  .refine((env) => env.PRENEWS_POLL_INTERVAL_SEC >= env.COINGECKO_CACHE_TTL_SEC, {
-    path: ['PRENEWS_POLL_INTERVAL_SEC'],
-    message: 'must not be shorter than the response cache, or a poll would read old trades',
   });
-
 export type Config = ReturnType<typeof buildConfig>;
 
 function buildConfig(env: z.infer<typeof envSchema>) {
@@ -213,17 +202,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
       seenFile: 'detector-seen.json',
     },
-    prenews: {
-      windowSec: env.PRENEWS_WINDOW_SEC,
-      topBuyers: env.PRENEWS_TOP_BUYERS,
-      largeTradeUsd: env.PRENEWS_LARGE_TRADE_USD,
-      pollIntervalSec: env.PRENEWS_POLL_INTERVAL_SEC,
-      bufferSpanSec: env.PRENEWS_BUFFER_SPAN_SEC,
-      poolsPerToken: env.PRENEWS_POOLS_PER_TOKEN,
-      maxPools: env.PRENEWS_MAX_POOLS,
-      pollConcurrency: env.PRENEWS_POLL_CONCURRENCY,
-      bufferFile: 'prenews-trades.json',
-    },
+    prenews: buildPrenewsConfig(env),
     recorder: {
       geckoTerminalApiUrl: env.GECKOTERMINAL_API_URL,
       geckoTerminalAccept: `application/json;version=${env.GECKOTERMINAL_API_VERSION}`,

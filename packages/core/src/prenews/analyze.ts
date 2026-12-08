@@ -102,7 +102,15 @@ export function analyzeFlow(
   const used = series.trades.filter((trade) => !trade.anomalous);
   const inWindow = used.filter((trade) => trade.at >= windowStart && trade.at < publishedAt);
   const inBaseline = used.filter((trade) => trade.at >= baselineStart && trade.at < windowStart);
-  const times = [...inBaseline, ...inWindow].map((trade) => trade.at);
+  const inPeriods = [...inBaseline, ...inWindow];
+  const first = inPeriods.reduce<number | null>(
+    (min, t) => (min === null ? t.at : Math.min(min, t.at)),
+    null,
+  );
+  const last = inPeriods.reduce<number | null>(
+    (max, t) => (max === null ? t.at : Math.max(max, t.at)),
+    null,
+  );
   const reachesPublication = series.to >= publishedAt;
   return {
     publishedAt,
@@ -111,8 +119,8 @@ export function analyzeFlow(
     window: figures(inWindow, topBuyers),
     baseline: figures(inBaseline, topBuyers),
     coverage: {
-      firstTradeAt: times.length > 0 ? Math.min(...times) : null,
-      lastTradeAt: times.length > 0 ? Math.max(...times) : null,
+      firstTradeAt: first,
+      lastTradeAt: last,
       from: series.from,
       to: series.to,
       windowCovered: reachesPublication && series.from <= windowStart,

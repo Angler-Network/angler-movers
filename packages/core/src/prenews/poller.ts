@@ -16,7 +16,7 @@ export async function runTradePoller(
 ): Promise<void> {
   const { config, warn } = deps;
   const path = join(config.dataDir, config.prenews.bufferFile);
-  let state = await readBuffer(path);
+  let state = await readBuffer(path, warn);
   while (!signal.aborted) {
     try {
       state = await pollOnce(state, await scope(), deps);
