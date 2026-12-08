@@ -42,7 +42,7 @@ export function FollowWallet({
 }) {
   const [state, action, pending] = useActionState(previewWalletAction, idle);
   return (
-    <Card title="Follow a wallet: preview">
+    <Card>
       <p className="mb-3 text-small text-app-muted">
         Paste a Solana wallet address to see the coins the detector would watch for it. Only the
         address is needed: public holdings are read, nothing is signed and nothing is stored.
