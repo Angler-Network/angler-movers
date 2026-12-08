@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const sourceSchema = z.object({
   provider: z.enum(['coingecko', 'angler', 'solana']),
   /** Page a reader can open to check the value: a Coingecko page, an article, an explorer link. */
-  url: z.url(),
+  url: z.httpUrl(),
   /** API route that returned the value, without the key. */
   endpoint: z.string(),
   fetchedAt: z.iso.datetime(),

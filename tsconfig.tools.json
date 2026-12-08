@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "node_modules/.cache/tsc/tools",
+    "tsBuildInfoFile": "node_modules/.cache/tsc/tools.tsbuildinfo"
+  },
+  "include": ["vitest.config.ts"]
+}

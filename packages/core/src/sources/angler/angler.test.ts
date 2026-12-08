@@ -63,11 +63,18 @@ describe('angler live mode', () => {
       }),
     );
     vi.stubGlobal('fetch', fetchMock);
-    const source = createNewsSource(loadConfig({ ...liveEnv, ANGLER_API_KEY: 'ang_test' }));
+    const source = createNewsSource(
+      loadConfig({
+        ...liveEnv,
+        ANGLER_API_KEY: 'ang_test',
+        ANGLER_API_BASE_URL: 'https://news.example.com/api',
+      }),
+    );
     const news = await source.newsForCoin('bonk', FROM, TO);
     expect(news.map((n) => n.id)).toEqual([1]);
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(new URL(url).searchParams.get('coin')).toBe('BONK');
+    expect(new URL(url).pathname).toBe('/api/v1/news');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer ang_test');
   });
 });
@@ -78,6 +85,17 @@ describe('angler response schema', () => {
       items: [{ id: 1, title: 'x', importance_score: 500, published_at: '2026-12-07T10:00:00Z' }],
     });
     expect(result.success).toBe(false);
+  });
+
+  it('drops only the items whose link is not http(s)', () => {
+    const base = { title: 'x', importance_score: 5, published_at: '2026-12-07T10:00:00Z' };
+    const page = apiNewsPageSchema.parse({
+      items: [
+        { ...base, id: 1, url: 'javascript:alert(1)' },
+        { ...base, id: 2, url: 'https://example.com/ok' },
+      ],
+    });
+    expect(toNewsItems(page).map((n) => n.id)).toEqual([2]);
   });
 
   it('drops an item without a url, because a note could not link to it', () => {
