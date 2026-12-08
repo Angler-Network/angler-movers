@@ -5,7 +5,14 @@ import { Method } from '@/components/grade-method';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
-import { countOlder, createGrader, loadConfig, plural, summarizeGrades } from '@/src/core';
+import {
+  countOlder,
+  createGrader,
+  loadConfig,
+  plural,
+  STALL_RULE_CHANGE,
+  summarizeGrades,
+} from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
@@ -23,7 +30,7 @@ export default async function TrackRecord() {
   // A grade whose note the web view does not show (it failed the grounding check) is not shown either.
   const grades = (await createGrader(config).list()).filter((grade) => noteIds.has(grade.noteId));
   const summary = summarizeGrades(grades);
-  const rated = summary.graded >= config.grade.minRated;
+  const rated = summary.moving.graded >= config.grade.minRated;
 
   return (
     <>
@@ -32,34 +39,35 @@ export default async function TrackRecord() {
         <Card title="Hit rate">
           {rated ? (
             <>
-              <p className="text-3xl font-semibold tabular-nums">
-                {percent(summary.directionRate)}
-              </p>
+              <p className="text-3xl font-semibold tabular-nums">{percent(summary.movingRate)}</p>
               <p className="mt-1 text-small text-app-muted">
-                of {summary.graded} graded {plural(summary.graded, 'note')} had the right direction.
-                A rule that always said flat would have scored {percent(summary.alwaysFlatRate)} on
-                the same notes.
+                of {summary.moving.graded} graded up or down {plural(summary.moving.graded, 'call')}{' '}
+                had the right direction ({summary.moving.hits} of {summary.moving.graded}). A rule
+                that always said flat would have scored {percent(summary.alwaysFlatRate)} on the
+                same notes.
               </p>
             </>
           ) : (
             <>
               <p className="text-xl font-semibold">
-                {summary.graded} graded {plural(summary.graded, 'note')}: too few to rate
+                {summary.moving.graded} graded up or down {plural(summary.moving.graded, 'call')}:
+                too few to rate
               </p>
               <p className="mt-1 text-small text-app-muted">
-                The hit rate shows from {config.grade.minRated} graded notes; a rate of one or a few
-                notes says little. So far {summary.directionHits} of {summary.graded}{' '}
-                {plural(summary.graded, 'note had', 'notes had')} the right direction.
+                The hit rate shows from {config.grade.minRated} graded up or down calls; a rate of
+                one or a few calls says little. So far {summary.moving.hits} of{' '}
+                {summary.moving.graded} {plural(summary.moving.graded, 'call had', 'calls had')} the
+                right direction.
               </p>
             </>
           )}
           <ul className="mt-2 text-small text-app-muted">
             <li>
-              Up or down expected: {summary.moving.hits} of {summary.moving.graded} right.
+              Flat expected, counted apart: {summary.flat.hits} of {summary.flat.graded} right. The
+              rule changed on {STALL_RULE_CHANGE.date}; see the method.
             </li>
             <li>
-              Flat expected: {summary.flat.hits} of {summary.flat.graded} right. A flat hour is
-              common, so these hits are the easy ones.
+              {summary.graded} graded {plural(summary.graded, 'note')} in all.
             </li>
             <li>The size band was right in {percent(summary.bandRate)}.</li>
             {summary.ungraded > 0 && (

@@ -1,5 +1,5 @@
 import type { Config, Grade } from '@angler-movers/core';
-import { thresholdsOf } from '@/src/core';
+import { STALL_RULE_CHANGE, thresholdsOf } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 
 /**
@@ -22,11 +22,19 @@ export function Method({ config, grades }: { config: Config; grades: readonly Gr
       <p>
         The rule takes the price change over the window of the move and divides it by the hours of
         the window. That is the average pace of the window, not recent momentum. It expects the move
-        to go on at that pace when the latest trades agree with its direction, and to stall (flat)
-        when they do not. Agreement means that the buys, for a rise, or the sells, for a fall, are
-        at least the confirm share of the trades. The trades are the latest the route returns: at
-        most {tradesPageMax}, often about one minute on a busy pool. With fewer trades than the
-        minimum, the note has no expectation and is not graded.
+        to go on at that pace when the latest trades agree with its direction. Agreement means that
+        the buys, for a rise, or the sells, for a fall, are at least the confirm share of the
+        trades. When the trades disagree, the note has no expectation and is not graded. The trades
+        are the latest the route returns: at most {tradesPageMax}, often about one minute on a busy
+        pool. With fewer trades than the minimum, the note has no expectation either.
+      </p>
+      <p>
+        Change of {STALL_RULE_CHANGE.date}: until then, a note whose trades disagreed with the move
+        expected a flat hour. That call was right in {STALL_RULE_CHANGE.right} of{' '}
+        {STALL_RULE_CHANGE.graded} graded notes on the live instance, so the rule now makes no call
+        there. Grades made before the change are kept and shown, and the flat calls among them are
+        counted apart from the up and down calls. A move whose pace is under the flat edge still
+        expects a flat hour. The thresholds were not tuned to this sample.
       </p>
       <p>
         After {formatDuration(delaySec)} the agent reads the {candleMinutes}-minute candles of the

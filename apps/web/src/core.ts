@@ -53,6 +53,7 @@ export const {
   priceAfterUpdated,
   readManifest,
   showsCoingecko,
+  STALL_RULE_CHANGE,
   silentSection,
   newsItems,
   windowText,
