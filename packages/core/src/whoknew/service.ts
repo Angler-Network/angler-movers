@@ -140,7 +140,10 @@ export function createWhoKnew(
       const grounded = groundedOnly(await list(), (note) =>
         warn(`Note ${note.id} is left out of the repeat early buyers.`),
       );
-      return repeatEarlyBuyers(grounded, { maxWindows: config.whoKnew.repeatMaxWindows });
+      return repeatEarlyBuyers(grounded, {
+        maxWindows: config.whoKnew.repeatMaxWindows,
+        minBuyUsd: config.whoKnew.minBuyUsd,
+      });
     },
 
     async get(id) {

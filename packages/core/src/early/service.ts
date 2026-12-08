@@ -1,6 +1,7 @@
 import type { Config } from '../config.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { createTransferSource } from '../sources/solana/index.ts';
 import type { WhoKnew } from '../whoknew/service.ts';
 import { createDetector, type Detector, watchedWallets } from './detect.ts';
 import type { EarlyActiveNote } from './model.ts';
@@ -31,13 +32,14 @@ export function createEarlyActive(
     store,
     list: () => store.list(),
     async watched() {
-      return (await watchedWallets(await whoKnew.list())).size;
+      return (await watchedWallets(await whoKnew.list(), config.whoKnew.minBuyUsd)).size;
     },
     detector() {
       return createDetector({
         config,
         coingecko: source ?? coingeckoSource(config),
         news: createNewsSource(config),
+        transfers: createTransferSource(config),
         notes: () => whoKnew.list(),
         store,
         warn,

@@ -9,6 +9,7 @@ import { noteFixtureSchema } from './note/fixtures.ts';
 import { apiNewsPageSchema } from './sources/angler/schema.ts';
 import { fixtureDirs } from './sources/coingecko/index.ts';
 import { rawMintSchema } from './sources/solana/schema.ts';
+import { rawTransferSchema } from './sources/solana/transfer.ts';
 import { walletAccountsSchema } from './wallet/schema.ts';
 
 const root = fixturesRoot(loadConfig({}));
@@ -19,6 +20,7 @@ const directories: Record<string, z.ZodType> = {
   angler: apiNewsPageSchema,
   llm: noteFixtureSchema,
   solana: rawMintSchema,
+  'solana/tx': rawTransferSchema,
   'solana/wallets': walletAccountsSchema,
   ...Object.fromEntries(
     Object.entries(fixtureDirs).map(([dir, schema]) => [`coingecko/${dir}`, schema]),

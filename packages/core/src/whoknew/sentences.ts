@@ -2,6 +2,7 @@ import type { SubjectMatch } from '../arrival/subject.ts';
 import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
+import type { Receiver } from '../sources/solana/index.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
 
@@ -56,22 +57,44 @@ function baselineSentence(key: Key, flow: SeriesFlow, ids: Ids) {
   );
 }
 
-function buyerSentences(key: Key, flow: SeriesFlow, ids: Ids) {
+/** Who received the token in each listed buyer's largest purchase; undefined where the transaction did not settle it. */
+type Receivers = readonly (Receiver | undefined)[];
+
+/**
+ * A listed wallet is the signer of its transactions. The note calls it a buyer only where the
+ * transaction shows it, or the wallet it credited, received the token; else it is a signer.
+ */
+function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: Ids) {
   const { largestBuyers } = flow.analysis.window;
   if (largestBuyers.length === 0) {
     return [
       say(
         ids,
-        `The data lists no buyer wallet before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
+        `The data lists no wallet that bought [[${key('buyers.minUsd')}]] or more before publication, out of [[${key('window.buyCount')}]] buy ${plural(flow.analysis.window.buyCount, 'trade')}.`,
       ),
     ];
   }
-  return largestBuyers.map((_, index) =>
-    say(
+  return largestBuyers.map((_, index) => {
+    const buyer = (name: string) => key(`buyer.${index}.${name}`);
+    const receiver = receivers[index];
+    if (receiver?.status === 'other') {
+      return say(
+        ids,
+        `Buyer before publication: wallet [[${buyer('receiver')}]] received the token in transaction [[${buyer('tx')}]], which wallet [[${buyer('wallet')}]] signed. The signer bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]].`,
+      );
+    }
+    if (receiver?.status === 'same') {
+      return say(
+        ids,
+        `Buyer before publication: wallet [[${buyer('wallet')}]] bought [[${buyer('usd')}]] in the window, and its largest purchase was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]], which credits the token to this wallet.`,
+        { cite: [buyer('receiver')] },
+      );
+    }
+    return say(
       ids,
-      `Buyer before publication: wallet [[${key(`buyer.${index}.wallet`)}]] bought [[${key(`buyer.${index}.usd`)}]] in the window, and its largest purchase was [[${key(`buyer.${index}.txUsd`)}]], in transaction [[${key(`buyer.${index}.tx`)}]].`,
-    ),
-  );
+      `Signer of buys before publication: wallet [[${buyer('wallet')}]] signed buys worth [[${buyer('usd')}]] in the window, and its largest was [[${buyer('txUsd')}]], in transaction [[${buyer('tx')}]]. The data does not show which wallet received the token.`,
+    );
+  });
 }
 
 function afterSentence(pool: string, ids: Ids) {
@@ -100,7 +123,7 @@ function emptySentence(pool: string, key: Key, covered: boolean, ids: Ids) {
 }
 
 /** What one pool's trades showed before the publication, then what its price did after. */
-function poolSentences(pool: string, flow: SeriesFlow, demo: boolean, ids: Ids): Tagged[] {
+function poolSentences({ pool, flow, receivers }: Chosen, demo: boolean, ids: Ids): Tagged[] {
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const { windowCovered } = flow.analysis.coverage;
   const { buyCount, sellCount } = flow.analysis.window;
@@ -124,7 +147,7 @@ function poolSentences(pool: string, flow: SeriesFlow, demo: boolean, ids: Ids):
       `Before publication the data holds [[${key('window.buyCount')}]] ${size}buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] ${size}sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
     ),
     baselineSentence(key, flow, ids),
-    ...buyerSentences(key, flow, ids),
+    ...buyerSentences(key, flow, receivers, ids),
     afterSentence(pool, ids),
   ]);
 }
@@ -153,7 +176,10 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
       const usd = id(key(`buyer.${index}.usd`));
       const tx = id(key(`buyer.${index}.tx`));
       const txUsd = id(key(`buyer.${index}.txUsd`));
-      return wallet && usd && tx && txUsd ? [{ wallet, usd, tx, txUsd }] : [];
+      const receiver = id(key(`buyer.${index}.receiver`));
+      return wallet && usd && tx && txUsd
+        ? [{ wallet, usd, tx, txUsd, ...(receiver && { receiver }) }]
+        : [];
     }),
     ...(after('change') !== undefined && {
       after: {
@@ -177,9 +203,15 @@ function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids
   );
 }
 
+/** One pool of the note: its key prefix, the series that describes it, and who received the token for each listed buyer. */
+export interface Chosen {
+  pool: string;
+  flow: SeriesFlow;
+  receivers: Receivers;
+}
+
 export interface DraftParts {
-  /** Per pool: its key prefix and the series that describes it. */
-  pools: readonly { pool: string; flow: SeriesFlow }[];
+  pools: readonly Chosen[];
   demo: boolean;
   /** What made the news about the coin; absent when the subject rule was off. */
   match?: SubjectMatch | undefined;
@@ -202,6 +234,21 @@ function whyIds(ids: Ids): NonNullable<WhoKnewNote['why']> {
   };
 }
 
+/** What the limits say about the signer, from how many of the listed transactions the agent could read. */
+function signerSentence(pools: readonly Chosen[]): string {
+  const listed = pools.flatMap(({ receivers }) => receivers);
+  const found = listed.filter((receiver) => receiver !== undefined).length;
+  const lead =
+    'CoinGecko names the wallet that signed each transaction, which can differ from the wallet that received the token.';
+  if (listed.length === 0) return lead;
+  if (found === listed.length) {
+    return `${lead} The agent read each listed transaction on Solana to find the receiving wallet.`;
+  }
+  return found === 0
+    ? `${lead} The agent could not tell from the listed transactions which wallet received the token, so the wallets are signers.`
+    : `${lead} The agent found the receiving wallet in some of the listed transactions only; the other wallets are signers.`;
+}
+
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
@@ -209,12 +256,13 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     say(ids, 'The news [[news.title]] came out at [[news.published]].'),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
-    ...parts.pools.flatMap(({ pool, flow }) => poolSentences(pool, flow, parts.demo, ids)),
+    ...parts.pools.flatMap((chosen) => poolSentences(chosen, parts.demo, ids)),
     say(
       ids,
       'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',
       { cite: ['news.published'], brief: true },
     ),
+    say(ids, signerSentence(parts.pools), { cite: ['news.published'], brief: true }),
   ]);
   if (!headline || tagged.length === 0) return undefined;
   return {

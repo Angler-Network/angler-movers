@@ -17,12 +17,14 @@ function earlierSentence(
     : ' The trade data did not hold the whole window.';
   return say(
     ids,
-    `Earlier, wallet [[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
+    e.credited
+      ? `Earlier, wallet [[${wallet}]] received the token in a transaction worth [[${key}.usd]], signed by another wallet, before the news item [[${key}.title]], published [[${key}.published]], in the window [[${key}.window]].${scope}${window}`
+      : `Earlier, wallet [[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
   );
 }
 
 const LIMITS =
-  'This note covers only the pools that the agent buffers: CoinGecko has no wallet stream, so purchases in other pools are not seen. The data does not show who owns the wallets or why they traded.';
+  'This note covers only the pools that the agent buffers: CoinGecko has no wallet stream, so purchases in other pools are not seen. A wallet is watched where it signs its own buys: CoinGecko names the signer, so a purchase made through a wallet that signs for it is not seen. A buy whose transaction credits another wallet is left out, and one that could not be read is counted for the signer. The data does not show who owns the wallets or why they traded.';
 
 /** The sentences of the note, in order. A sentence whose figure has no evidence is left out. */
 function sentencesOf(

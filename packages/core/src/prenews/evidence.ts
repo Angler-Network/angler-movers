@@ -39,6 +39,8 @@ export type SeriesName = 'all' | 'large';
 export interface SeriesFlow {
   name: SeriesName;
   analysis: FlowAnalysis;
+  /** What the labels of the window's figures say about the series and its coverage. */
+  windowScope: string;
   items: KeyedDraft[];
 }
 
@@ -79,6 +81,10 @@ function figureItems(
   ];
 }
 
+/** The start of the labels of one listed buyer. */
+export const buyerRank = (index: number, windowScope: string) =>
+  `Largest buyer before publication ${index + 1} (${windowScope})`;
+
 function buyerItems(
   figures: FlowFigures,
   qualified: string,
@@ -87,7 +93,7 @@ function buyerItems(
   { explorer }: FlowEvidenceContext,
 ): KeyedDraft[] {
   return figures.largestBuyers.flatMap((buyer, index) => {
-    const rank = `Largest buyer before publication ${index + 1} (${qualified})`;
+    const rank = buyerRank(index, qualified);
     const wallet = explorerPageUrl(explorer.url, explorer.accountPath, buyer.wallet);
     const tx = explorerPageUrl(explorer.url, explorer.txPath, buyer.txHash);
     return [
@@ -173,10 +179,21 @@ function seriesFlow(
   return {
     name,
     analysis,
+    windowScope: inWindow,
     items: [
       ...coverageItems(analysis, scope, source),
       ...figureItems(analysis.window, 'window', inWindow, source),
       ...figureItems(analysis.baseline, 'baseline', inBaseline, source),
+      ...keyed(
+        'buyers.minUsd',
+        entry(
+          'trades',
+          `Smallest total bought for a wallet to be listed (${scope})`,
+          ctx.analysis.minBuyUsd,
+          'usd',
+          source,
+        ),
+      ),
       ...buyerItems(analysis.window, inWindow, series, source, ctx),
     ],
   };

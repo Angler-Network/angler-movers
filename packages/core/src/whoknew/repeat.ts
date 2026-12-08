@@ -25,6 +25,12 @@ const repeatEventSchema = z.object({
   txUrl: z.httpUrl(),
   /** A pool is described by its large trades only: `usd` and `txUsd` are then a lower bound. */
   largeTradesOnly: z.boolean(),
+  /**
+   * The wallet is the signer of its transaction: the note did not read who received the token. Where
+   * it did, the wallet is the receiver, and `usd` counts only the transaction that credited it when
+   * the signer was another wallet.
+   */
+  signerOnly: z.boolean(),
   /** The window before publication: `<from> to <to>`, ISO. */
   window: z.string(),
   /** The trade data holds the whole window, in every pool the wallet is listed in. */
@@ -77,11 +83,6 @@ const textOf = (byId: ById, id: string | undefined) => {
   return typeof value === 'string' ? value : undefined;
 };
 
-const numberOf = (byId: ById, id: string | undefined) => {
-  const value = id === undefined ? undefined : byId.get(id)?.value;
-  return typeof value === 'number' ? value : undefined;
-};
-
 const isCovered = (byId: ById, pool: PoolSummary) => textOf(byId, pool.covered) === 'yes';
 
 /** The window every pool of a note shares: the publication fixes it. */
@@ -103,37 +104,46 @@ interface Purchase {
   txUrl: string;
   covered: boolean;
   large: boolean;
+  signerOnly: boolean;
 }
 
 /**
- * What each listed buyer of one pool bought, with the evidence the note stores for it. A buyer of a
- * note stored before the amount of its largest transaction was kept has no such figure and is left out.
+ * What each listed buyer of one pool bought, with the evidence the note stores for it. The wallet is
+ * the one that received the token when the note read it, else the signer. When another wallet
+ * received it, the signer's total is not that wallet's: only the transaction that credited it is. A
+ * buyer of a note stored before the amount of its largest transaction was kept has no such figure
+ * and is left out, as is one under the minimum.
  */
-function purchasesOf(byId: ById, pool: PoolSummary): Purchase[] {
+function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase[] {
   return pool.buyers.flatMap((buyer) => {
-    const wallet = byId.get(buyer.wallet);
+    const signer = byId.get(buyer.wallet);
+    const received = buyer.receiver === undefined ? undefined : byId.get(buyer.receiver);
+    const wallet = received ?? signer;
     const tx = byId.get(buyer.tx);
-    const usd = byId.get(buyer.usd);
-    const txUsd = numberOf(byId, buyer.txUsd);
+    const total = byId.get(buyer.usd);
+    const txUsd = byId.get(buyer.txUsd ?? '');
     if (
       typeof wallet?.value !== 'string' ||
       typeof tx?.value !== 'string' ||
-      typeof usd?.value !== 'number' ||
-      txUsd === undefined
+      typeof total?.value !== 'number' ||
+      typeof txUsd?.value !== 'number'
     ) {
       return [];
     }
+    const credited = received !== undefined && received.value !== signer?.value ? txUsd : total;
+    if (typeof credited.value !== 'number' || credited.value < minBuyUsd) return [];
     return [
       {
         wallet: wallet.value,
         walletUrl: wallet.source.url,
-        usd: usd.value,
-        usdSource: usd.source.url,
+        usd: credited.value,
+        usdSource: credited.source.url,
         tx: tx.value,
-        txUsd,
+        txUsd: txUsd.value,
         txUrl: tx.source.url,
         covered: isCovered(byId, pool),
         large: pool.series === 'large',
+        signerOnly: received === undefined,
       },
     ];
   });
@@ -156,6 +166,7 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     txUsd: largest.txUsd,
     txUrl: largest.txUrl,
     largeTradesOnly: purchases.some((p) => p.large),
+    signerOnly: purchases.some((p) => p.signerOnly),
     window,
     covered: purchases.every((p) => p.covered),
     demo: note.demo,
@@ -165,13 +176,13 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
 /**
  * The wallets that were among the largest buyers before the publication of more than one news
  * item, from the stored Who knew notes. A wallet is listed once per news item it is a largest buyer
- * before; the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
+ * before, with at least `minBuyUsd` bought; the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
  * buyers to read and is left out. Nothing here says why a wallet bought or who owns it: it is
  * a list of what the trade data holds, window by window.
  */
 export function repeatEarlyBuyers(
   notes: readonly WhoKnewNote[],
-  { maxWindows }: { maxWindows: number },
+  { maxWindows, minBuyUsd }: { maxWindows: number; minBuyUsd: number },
 ): RepeatReport {
   const windows: WindowRead[] = [];
   const byWallet = new Map<string, { walletUrl: string; events: RepeatEvent[] }>();
@@ -193,7 +204,7 @@ export function repeatEarlyBuyers(
 
     const perWallet = new Map<string, Purchase[]>();
     for (const pool of pools) {
-      for (const purchase of purchasesOf(byId, pool)) {
+      for (const purchase of purchasesOf(byId, pool, minBuyUsd)) {
         perWallet.set(purchase.wallet, [...(perWallet.get(purchase.wallet) ?? []), purchase]);
       }
     }

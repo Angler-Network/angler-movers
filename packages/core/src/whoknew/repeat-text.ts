@@ -13,7 +13,7 @@ export const REPEAT_INTRO =
   'Wallets that were among the largest buyers before the publication of more than one news item. This is what the trade data holds: it does not show who owns a wallet or why it bought.';
 
 export const REPEAT_LIMITS =
-  'Only pools that the agent buffered or took a snapshot of are read, and the trades route returns only recent trades, so a window may be only partly covered. Each event says whether its window is covered.';
+  'A wallet is the one that received the token in its largest transaction where the note read it; else it is the signer of the transaction, which the list marks. Only pools that the agent buffered or took a snapshot of are read, and the trades route returns only recent trades, so a window may be only partly covered. Each event says whether its window is covered.';
 
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
@@ -24,6 +24,9 @@ export const REPEAT_TOTAL =
 export const LARGE_TRADES_ONLY =
   'large trades only: the figure is a lower bound, because smaller trades are not in the data';
 
+export const SIGNER_ONLY =
+  'signer of the transaction: the note did not read which wallet received the token';
+
 export const WHOLE_WINDOW = 'the trade data holds the whole window';
 export const PARTIAL_WINDOW = 'the trade data does not hold the whole window';
 
@@ -32,8 +35,8 @@ export const windowText = (covered: boolean) => (covered ? WHOLE_WINDOW : PARTIA
 export const newsItems = (count: number) => `${count} news items`;
 
 /** The words after the amount of an event, so no view shows a lower bound as an exact figure. */
-export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly'>) =>
-  event.largeTradesOnly ? ` (${LARGE_TRADES_ONLY})` : '';
+export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly' | 'signerOnly'>) =>
+  `${event.largeTradesOnly ? ` (${LARGE_TRADES_ONLY})` : ''}${event.signerOnly ? ` (${SIGNER_ONLY})` : ''}`;
 
 export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmitted'>) =>
   report.windowsOmitted > 0

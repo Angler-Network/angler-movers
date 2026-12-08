@@ -167,6 +167,8 @@ In live mode, `movers whoknew <news-id>` for a news id with no note reads the it
 
 The event page leads with the news and why it is linked to the token (the Angler tag and the coin it names, and the quoted words where the symbol or name stands in the title or summary), then one card per pool, then the grounded text. The stored figures sit in a closed group, per pool, with times in UTC.
 
+A wallet is listed as a buyer only if it bought at least `WHOKNEW_MIN_BUY_USD` (100) in the window; otherwise the note says that no wallet did. The repeat early buyers list uses the same minimum and keys on the wallet that received the token, or on the signer, marked as such, where the transaction could not be read.
+
 Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
 
 ### Self-grading
@@ -338,6 +340,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | RPC method | Use |
 | --- | --- |
 | `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority. A revoked authority shows as `revoked`. Each is a stored fact in the note. |
+| `getTransaction` (parsed) on a buy of a listed buyer | Which wallet received the token. CoinGecko's `tx_from_address` is the transaction signer, and a routed or bot transaction credits another wallet. The agent takes the owner whose balance of the mint grew. The note calls a wallet a buyer only where the transaction shows it; else it says "signer". At most `WHOKNEW_RECEIVER_MAX_CALLS` (10) calls for one note, and the same bound for one pass of "Early buyers are active". |
 | `getTokenAccountsByOwner` for the Token program and the Token-2022 program | The token accounts of a wallet, for `movers follow` and the web preview. |
 
 - **Mints.** A Solana token is identified by its mint, never by its symbol. The Who knew mapping and the wallet follow both go from a mint to a CoinGecko coin, and a mint that CoinGecko does not know is never followed.
