@@ -40,7 +40,8 @@ export function earlierBuys(note: WhoKnewNote, wallet: string): EarlierBuy[] {
     pool.buyers.flatMap((buyer) => {
       const usd = byId.get(buyer.usd);
       const window = pool.window ? byId.get(pool.window) : undefined;
-      if (byId.get(buyer.wallet)?.value !== wallet || !usd || !window) return [];
+      const named = byId.get(buyer.receiver ?? buyer.wallet);
+      if (named?.value !== wallet || !usd || !window) return [];
       return [
         {
           noteId: note.id,

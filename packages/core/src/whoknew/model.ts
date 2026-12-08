@@ -24,6 +24,12 @@ const poolSummarySchema = z.object({
       tx: evidenceId,
       /** The USD of that transaction. Absent in notes stored before it was kept. */
       txUsd: evidenceId.optional(),
+      /**
+       * The wallet that received the token in that transaction, when the agent read it: the same
+       * address as `wallet` or another. Absent when it was not read, and in notes stored before it
+       * was: `wallet` is then only the signer.
+       */
+      receiver: evidenceId.optional(),
     }),
   ),
   after: z

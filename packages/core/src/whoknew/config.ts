@@ -8,6 +8,10 @@ export const whoKnewEnvShape = {
   WHOKNEW_AFTER_WINDOW_SEC: z.coerce.number().int().min(60).max(21_600).default(3_600),
   // Each analysis costs CoinGecko calls; past this many in an hour, an event gets no note.
   WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
+  // A wallet that bought less than this in the window is not listed as a buyer before publication.
+  WHOKNEW_MIN_BUY_USD: z.coerce.number().positive().default(100),
+  // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
+  WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
   // The repeat early buyers views list the windows of this many notes, newest first.
   WHOKNEW_REPEAT_MAX_WINDOWS: z.coerce.number().int().min(1).max(500).default(20),
 };
@@ -30,6 +34,8 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     /** The most candles one OHLCV call returns. */
     ohlcvMaxCandles: 1_000,
     maxPerHour: env.WHOKNEW_MAX_PER_HOUR,
+    minBuyUsd: env.WHOKNEW_MIN_BUY_USD,
+    receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     storeSubdir: 'whoknew',
     pendingFile: 'whoknew-pending.json',

@@ -7,7 +7,6 @@ import { iso } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
-  type Chosen,
   hasTrades,
   type NoteInput,
   newsItems,
@@ -15,7 +14,7 @@ import {
   poolEvidence,
   tokenItem,
 } from './pool-evidence.ts';
-import { type BuiltDraft, buildDraft } from './sentences.ts';
+import { type BuiltDraft, buildDraft, type Chosen } from './sentences.ts';
 
 export type { BuildDeps, Prepared } from './pool-evidence.ts';
 
@@ -93,6 +92,7 @@ export async function finish(
     publishedAt: Date.parse(event.publishedAt),
     nowMs,
     at: iso(nowMs),
+    receiverBudget: { left: deps.config.whoKnew.receiverMaxCalls },
   };
   const items: KeyedDraft[] = [...newsItems(event, input.at), tokenItem(input)];
   const chosen: Chosen[] = [];

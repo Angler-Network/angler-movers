@@ -6,6 +6,7 @@ import { loadConfig } from '../config.ts';
 import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { SEC, T } from '../prenews/testing.ts';
+import type { TransferSource } from '../sources/solana/index.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { createDetector } from './detect.ts';
 import { createEarlyActiveStore } from './store.ts';
@@ -121,11 +122,13 @@ interface Options {
   failing?: Set<string>;
   clock?: { at: number };
   maxPerHour?: number;
+  /** Who received the token in each transaction; by default no receiver is found. */
+  transfers?: TransferSource;
 }
 
 function setup(
   published: string[],
-  { notes, store, failing, clock, maxPerHour = 2 }: Options = {},
+  { notes, store, failing, clock, maxPerHour = 2, transfers }: Options = {},
 ) {
   const config = loadConfig({
     MOVERS_DATA_DIR: dir,
@@ -152,6 +155,7 @@ function setup(
         return { items: [], published };
       },
     },
+    transfers: transfers ?? { transfer: async () => ({ fetchedAt: '', mint: MINT, received: [] }) },
     notes: async () => notes ?? [earlierNote(1), earlierNote(2)],
     store: shared,
     warn: (message) => warnings.push(message),
@@ -224,6 +228,21 @@ describe('the early buyers pass', () => {
   it('writes a note when the only item of the feed is older than the window', async () => {
     const { detector } = setup([new Date(T - 86_400 * SEC - 1).toISOString()]);
     expect(await detector.pass(buffered())).toHaveLength(1);
+  });
+
+  it('leaves out a buy whose transaction credits another wallet, and keeps one that credits the signer', async () => {
+    const credits = (owner: string): TransferSource => ({
+      transfer: async () => ({
+        fetchedAt: '',
+        mint: MINT,
+        received: [{ owner, amount: '1' }],
+      }),
+    });
+    const other = setup([], { transfers: credits('SomeoneElse') });
+    expect(await other.detector.pass(buffered())).toEqual([]);
+    expect(await other.store.list()).toEqual([]);
+    const own = setup([], { transfers: credits(WALLET) });
+    expect(await own.detector.pass(buffered())).toHaveLength(1);
   });
 
   it('writes no note for a pool the buffer does not hold, or when no wallet is watched', async () => {

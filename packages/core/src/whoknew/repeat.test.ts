@@ -14,6 +14,8 @@ interface Buy {
   tx?: string;
   /** The USD of its largest transaction; defaults to `usd`. */
   txUsd?: number;
+  /** The wallet that received the token in that transaction, when the note read it. */
+  receiver?: string;
 }
 
 interface Spec {
@@ -66,6 +68,14 @@ function noteOf({ newsId, symbol, pools, publishedAt = '2026-12-08T12:00:00.000Z
         'https://explorer.test/tx',
       ),
       txUsd: add('trades', buyer.txUsd ?? buyer.usd, 'usd', 'https://pool.test'),
+      ...(buyer.receiver && {
+        receiver: add(
+          'trades',
+          buyer.receiver,
+          'address',
+          `https://explorer.test/account/${buyer.receiver}`,
+        ),
+      }),
     })),
   }));
   const note: WhoKnewNote = {
@@ -84,7 +94,8 @@ function noteOf({ newsId, symbol, pools, publishedAt = '2026-12-08T12:00:00.000Z
 const covered = (...buyers: Buy[]) => ({ buyers, covered: true });
 const partial = (...buyers: Buy[]) => ({ buyers, covered: false });
 const large = (...buyers: Buy[]) => ({ buyers, covered: false, series: 'large' as const });
-const read = (notes: WhoKnewNote[], maxWindows = 20) => repeatEarlyBuyers(notes, { maxWindows });
+const read = (notes: WhoKnewNote[], maxWindows = 20, minBuyUsd = 0) =>
+  repeatEarlyBuyers(notes, { maxWindows, minBuyUsd });
 const later = '2026-12-08T13:00:00.000Z';
 
 /** The second news item of a wallet that bought before two: covered, a $5 buy. */
@@ -95,6 +106,57 @@ const laterNote = () =>
     publishedAt: later,
     pools: [covered({ wallet: 'W', usd: 5 })],
   });
+
+describe('repeatEarlyBuyers: signer and receiver', () => {
+  const relay = { wallet: 'Relay', usd: 900, txUsd: 400, receiver: 'RealOwner' };
+  const notes = [
+    noteOf({ newsId: 1, symbol: 'AAA', pools: [covered(relay)] }),
+    noteOf({
+      newsId: 2,
+      symbol: 'AAA',
+      publishedAt: later,
+      pools: [covered({ wallet: 'Relay', usd: 700, txUsd: 300, receiver: 'RealOwner' })],
+    }),
+  ];
+
+  it('keys on the wallet that received the token, and counts only the transaction that credited it', () => {
+    const { buyers } = read(notes);
+    expect(buyers.map((b) => b.wallet)).toEqual(['RealOwner']);
+    expect(buyers[0]?.totalUsd).toBe(700);
+    expect(buyers[0]?.events.every((event) => !event.signerOnly)).toBe(true);
+  });
+
+  it('keys on the signer, and marks it, where the note did not read the receiver', () => {
+    const { buyers } = read([
+      noteOf({ newsId: 1, symbol: 'AAA', pools: [covered({ wallet: 'Relay', usd: 900 })] }),
+      noteOf({
+        newsId: 2,
+        symbol: 'AAA',
+        publishedAt: later,
+        pools: [covered({ wallet: 'Relay', usd: 700 })],
+      }),
+    ]);
+    expect(buyers.map((b) => b.wallet)).toEqual(['Relay']);
+    expect(buyers[0]?.events.every((event) => event.signerOnly)).toBe(true);
+    expect(
+      repeatMarkdown({ ...read(notes), buyers }, { coingeckoUrl: 'https://cg.test' }),
+    ).toContain('signer of the transaction');
+  });
+
+  it('does not rank a wallet that never bought the minimum', () => {
+    const dust = [
+      noteOf({ newsId: 1, symbol: 'AAA', pools: [covered({ wallet: 'Dust', usd: 0.4 })] }),
+      noteOf({
+        newsId: 2,
+        symbol: 'AAA',
+        publishedAt: later,
+        pools: [covered({ wallet: 'Dust', usd: 0.3 })],
+      }),
+    ];
+    expect(read(dust).buyers).toHaveLength(1);
+    expect(read(dust, 20, 100).buyers).toEqual([]);
+  });
+});
 
 describe('repeatEarlyBuyers', () => {
   it('lists a wallet only when it is a largest buyer before two news items', () => {

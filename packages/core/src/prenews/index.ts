@@ -15,6 +15,7 @@ export {
   writeBuffer,
 } from './buffer-file.ts';
 export {
+  buyerRank,
   type ExplorerPaths,
   type FlowEvidenceContext,
   type KeyedDraft,

@@ -4,6 +4,7 @@ import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { SEC, series, T, trade } from '../prenews/testing.ts';
+import type { RawTransfer, TransferSource } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
@@ -16,7 +17,7 @@ const ACCUSATION = /insider|front.?run|illegal|fraud|cheat|scam|leak|tipped|mani
 
 const trades = [
   trade(300, { wallet: 'BigBuyerWallet', usd: 9000, txHash: 'BigBuyerTx' }),
-  trade(200, { wallet: 'SmallBuyerWallet', usd: 50, txHash: 'SmallBuyerTx' }),
+  trade(200, { wallet: 'SmallBuyerWallet', usd: 150, txHash: 'SmallBuyerTx' }),
   trade(100, { kind: 'sell', wallet: 'SellerWallet', usd: 700 }),
   trade(900, { wallet: 'EarlierWallet', usd: 300 }),
 ];
@@ -32,15 +33,32 @@ const empty: BufferState = { pools: {} };
 
 type Data = Parameters<typeof fakeCoingecko>[1];
 
+const signers: Record<string, string> = {
+  BigBuyerTx: 'BigBuyerWallet',
+  SmallBuyerTx: 'SmallBuyerWallet',
+};
+const credit = (owner: string): RawTransfer['received'] => [{ owner, amount: '1000' }];
+const received = (txHash: string, to: RawTransfer['received']): RawTransfer => ({
+  fetchedAt: new Date(NOW).toISOString(),
+  mint: MINT,
+  received: txHash in signers ? to : [],
+});
+
+/** Each transaction credits its signer, unless the test says otherwise. */
+const creditsSigner: TransferSource = {
+  transfer: async (txHash) => received(txHash, credit(signers[txHash] ?? '')),
+};
+
 async function note(
   config: typeof liveConfig,
   buffer: BufferState,
   data: Data = { candles },
   about: NewsEvent = event,
   onSkip?: (reason: string) => void,
+  transfers: TransferSource = creditsSigner,
 ) {
   const source = fakeCoingecko(config, data);
-  const deps: BuildDeps = { config, source, warn: () => undefined, now: () => NOW };
+  const deps: BuildDeps = { config, source, transfers, warn: () => undefined, now: () => NOW };
   return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
 }
 
@@ -83,6 +101,100 @@ describe('Who knew note', () => {
     expect(n?.evidence.find((i) => i.value === 'BigBuyerTx')?.source.url).toBe(
       'https://solscan.io/tx/BigBuyerTx',
     );
+  });
+
+  it.each<[string, TransferSource, string[], string[]]>([
+    [
+      'the transaction credits another wallet',
+      { transfer: async (tx) => received(tx, credit('RealOwnerWallet')) },
+      ['received the token in transaction', 'signed. The signer bought'],
+      ['Signer of buys'],
+    ],
+    [
+      'the transaction credits several other wallets',
+      {
+        transfer: async (tx) =>
+          received(tx, [...credit('RelayWalletOne'), ...credit('RelayWalletTwo')]),
+      },
+      ['Signer of buys before publication', 'does not show which wallet received the token'],
+      ['Buyer before publication', 'received the token in transaction'],
+    ],
+    [
+      'the transaction cannot be read',
+      {
+        transfer: async () => {
+          throw new Error('not found');
+        },
+      },
+      ['Signer of buys before publication'],
+      ['Buyer before publication'],
+    ],
+    [
+      'the transaction credits the signer',
+      creditsSigner,
+      ['Buyer before publication', 'credits the token to this wallet'],
+      ['Signer of buys'],
+    ],
+  ])(
+    'calls a wallet a buyer only where the transaction shows it: %s',
+    async (_name, transfers, yes, no) => {
+      const n = await note(liveConfig, covered, { candles }, transfers);
+      const out = text(n);
+      for (const phrase of yes) expect(out).toContain(phrase);
+      for (const phrase of no) expect(out).not.toContain(phrase);
+      expect(
+        checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? []),
+      ).toEqual({
+        ok: true,
+      });
+    },
+  );
+
+  it('stores the receiving wallet next to the signer, and reads no more transactions than the budget', async () => {
+    let reads = 0;
+    const counting: TransferSource = {
+      transfer: async (tx) => {
+        reads++;
+        return received(tx, credit('RealOwnerWallet'));
+      },
+    };
+    const n = await note(liveConfig, covered, { candles }, counting);
+    const value = (id: string | undefined) => n?.evidence.find((i) => i.id === id)?.value;
+    const [first] = n?.summary?.[0]?.buyers ?? [];
+    expect([value(first?.wallet), value(first?.receiver)]).toEqual([
+      'BigBuyerWallet',
+      'RealOwnerWallet',
+    ]);
+    expect(reads).toBe(2);
+
+    reads = 0;
+    const capped = { ...liveConfig, whoKnew: { ...liveConfig.whoKnew, receiverMaxCalls: 1 } };
+    const few = await note(capped, covered, { candles }, counting);
+    expect(reads).toBe(1);
+    expect(few?.summary?.[0]?.buyers.map((b) => b.receiver !== undefined)).toEqual([true, false]);
+  });
+
+  it('lists no buyer below the minimum, and says what the minimum is', async () => {
+    const dust: BufferState = {
+      pools: {
+        [POOL]: {
+          mint: MINT,
+          all: series(
+            [
+              trade(100, { wallet: 'DustWallet', usd: 0.66 }),
+              trade(90, { wallet: 'DustWallet', usd: 0.23 }),
+              trade(80, { kind: 'sell', wallet: 'SellerWallet', usd: 585 }),
+            ],
+            2 * WINDOW + 60,
+            -60,
+          ),
+        },
+      },
+    };
+    const n = await note(liveConfig, dust);
+    expect(text(n)).toContain('lists no wallet that bought $100.00 or more before publication');
+    expect(n?.summary?.[0]?.buyers).toEqual([]);
+    expect(n?.evidence.some((i) => i.value === 'DustWallet')).toBe(false);
   });
 
   it('computes the price change after the publication from the candles after it', async () => {
@@ -209,7 +321,7 @@ describe('Who knew note', () => {
       pools: {
         [POOL]: {
           mint: MINT,
-          all: series([trade(100, { wallet: 'OnlyWallet', usd: 40 })], 2 * WINDOW + 60, -60),
+          all: series([trade(100, { wallet: 'OnlyWallet', usd: 140 })], 2 * WINDOW + 60, -60),
         },
       },
     };

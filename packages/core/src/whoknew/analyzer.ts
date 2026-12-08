@@ -5,6 +5,7 @@ import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import { type BufferState, emptyBuffer, readBuffer } from '../prenews/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
 import type { WhoKnewNote } from './model.ts';
 
@@ -30,6 +31,7 @@ export function createAnalyzer(
   config: Config,
   source: CoingeckoSource,
   warn: (message: string) => void,
+  transfers: TransferSource = createTransferSource(config),
 ): Analyzer {
   const bufferPath = join(config.dataDir, config.prenews.bufferFile);
   const recording = config.demoMode
@@ -44,7 +46,7 @@ export function createAnalyzer(
     const used: Config = recorded
       ? { ...config, prenews: { ...config.prenews, largeTradeUsd: recorded.largeTradeUsd } }
       : config;
-    return { config: used, source, warn, now: () => recorded?.at ?? Date.now() };
+    return { config: used, source, transfers, warn, now: () => recorded?.at ?? Date.now() };
   };
   const bufferNow = (): Promise<BufferState> =>
     config.demoMode ? Promise.resolve(emptyBuffer()) : readBuffer(bufferPath, warn);

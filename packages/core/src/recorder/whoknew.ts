@@ -12,7 +12,7 @@ import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { MS_PER_HOUR, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
 import { finish, prepare } from '../whoknew/build.ts';
 import { createWhoKnew } from '../whoknew/index.ts';
-import { recordReads } from './reads.ts';
+import { recordReads, recordTransfers } from './reads.ts';
 import { NothingRecordedError } from './run.ts';
 import { removeFiles, writeJson } from './staging.ts';
 import type { LiveSources } from './token.ts';
@@ -118,10 +118,11 @@ export async function recordWhoKnew(
     for (const news of items.slice(0, whoknewMaxNews)) {
       tried.add(news.id);
       const reads = recordReads(live.coingecko);
+      const transfers = recordTransfers(live.rpc);
       const events = await eventsOfNews(config, news, log, reads.source).catch(() => []);
       for (const event of events) {
-        const score = await scoreOf(config, event, reads, { now, warn });
-        if (score) attempts.push({ event, reads, ...score });
+        const score = await scoreOf(config, event, { reads, transfers }, { now, warn });
+        if (score) attempts.push({ event, reads, transfers, ...score });
       }
     }
     const best = attempts
@@ -144,6 +145,7 @@ export async function recordWhoKnew(
 interface Attempt {
   event: NewsEvent;
   reads: ReturnType<typeof recordReads>;
+  transfers: ReturnType<typeof recordTransfers>;
   /** USD bought before the publication, all pools. */
   usd: number;
   wallets: number;
@@ -153,10 +155,16 @@ interface Attempt {
 async function scoreOf(
   config: Config,
   event: NewsEvent,
-  reads: ReturnType<typeof recordReads>,
+  { reads, transfers }: Pick<Attempt, 'reads' | 'transfers'>,
   { now, warn }: WhoKnewRunOptions,
 ): Promise<{ usd: number; wallets: number } | undefined> {
-  const deps = { config, source: reads.source, warn, now: () => now.getTime() };
+  const deps = {
+    config,
+    source: reads.source,
+    transfers: transfers.source,
+    warn,
+    now: () => now.getTime(),
+  };
   try {
     const prepared = await prepare(event, emptyBuffer(), deps);
     const note = await finish(event, prepared, emptyBuffer(), deps);
@@ -181,7 +189,7 @@ async function scoreOf(
 async function record(
   config: Config,
   live: LiveSources,
-  { event, reads }: Attempt,
+  { event, reads, transfers }: Attempt,
   { now, warn }: WhoKnewRunOptions,
   manifest: Manifest,
 ): Promise<Manifest | undefined> {
@@ -197,6 +205,10 @@ async function record(
 
   const written = [...reads.files.keys()].map((path) => `coingecko/${path}`);
   for (const [path, json] of reads.files) await writeJson(staging, `coingecko/${path}`, json);
+  for (const [path, json] of transfers.files) {
+    await writeJson(staging, path, json);
+    written.push(path);
+  }
   const old = await readFixture(staging, `angler/${newsPath}`, apiNewsPageSchema).catch(
     () => undefined,
   );
