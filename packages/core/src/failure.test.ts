@@ -29,6 +29,11 @@ describe('failureLine', () => {
       401,
       'The language model rejected the key (HTTP 401). Check LLM_API_KEY and LLM_MODEL.',
     ],
+    [
+      'llm',
+      404,
+      'The language model answered HTTP 404: the model or the route does not exist. Check LLM_MODEL and LLM_BASE_URL.',
+    ],
     ['solana', 503, 'Solana RPC is not answering (HTTP 503). Run again later.'],
   ] as [Service, number, string][])(
     '%s HTTP %i is one line that names the service and the fix',
@@ -40,6 +45,15 @@ describe('failureLine', () => {
   it('says which setting to check when a service cannot be reached', () => {
     expect(failureLine(new UnreachableError('llm'))).toBe(
       'The language model could not be reached. Check LLM_BASE_URL.',
+    );
+  });
+
+  it('says a timeout is a timeout, and that a keyed node is the fix for the Solana RPC', () => {
+    expect(failureLine(new UnreachableError('solana', true))).toBe(
+      'Solana RPC did not answer in time. Set a keyed SOLANA_RPC_URL: the public node is slow for a wallet with many token accounts.',
+    );
+    expect(failureLine(new UnreachableError('solana', true), { fix: false })).toBe(
+      'Solana RPC did not answer in time.',
     );
   });
 
@@ -65,6 +79,21 @@ describe('errorName', () => {
 });
 
 describe('fetchJson', () => {
+  it('reports a body that stalls past the time limit as a timeout of the service', async () => {
+    vi.stubGlobal('fetch', async (_url: string, init: RequestInit) => ({
+      ok: true,
+      json: () =>
+        new Promise((_resolve, reject) =>
+          init.signal?.addEventListener('abort', () => reject(init.signal?.reason)),
+        ),
+    }));
+    const error = await fetchJson('https://x.test/y', z.unknown(), '/y', 'solana', 20).catch(
+      (e) => e,
+    );
+    expect(error).toBeInstanceOf(UnreachableError);
+    expect((error as UnreachableError).timedOut).toBe(true);
+  });
+
   it('fails with the service, and with no route in the line the user reads', async () => {
     vi.stubGlobal('fetch', async () => new Response('', { status: 401 }));
     const error = await fetchJson('https://x.test/y', z.unknown(), ROUTE, 'coingecko', 1000).catch(

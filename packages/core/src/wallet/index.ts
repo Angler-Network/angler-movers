@@ -3,6 +3,7 @@ export {
   type FollowDeps,
   followWallet,
   InvalidWalletError,
+  nothingToFollowLine,
   previewWallet,
   type WalletPreview,
 } from './follow.ts';
