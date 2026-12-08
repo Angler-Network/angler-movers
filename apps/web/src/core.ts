@@ -47,6 +47,7 @@ export const {
   noteFixtureSchema,
   noteSchema,
   plural,
+  priceAfterUpdated,
   readManifest,
   showsCoingecko,
   silentSection,

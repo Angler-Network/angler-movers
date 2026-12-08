@@ -171,6 +171,8 @@ export function createWhoKnew(
         pending,
         delaySec: config.whoKnew.analysisDelaySec,
         refreshLagSec: config.prenews.indexLagSec,
+        refreshTries: config.whoKnew.refreshTries,
+        refreshRetrySec: config.whoKnew.refreshRetrySec,
         demo: config.demoMode,
         maxPerHour: config.whoKnew.maxPerHour,
         accept: async (event) => !config.demoMode || recordedEvent(event),

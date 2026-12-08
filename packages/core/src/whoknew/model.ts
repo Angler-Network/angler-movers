@@ -81,6 +81,16 @@ export const whoKnewNoteSchema = z.object({
       horizonEndsAt: z.iso.datetime(),
       complete: z.boolean(),
       refreshedAt: z.iso.datetime().optional(),
+      /** Per pool, the evidence items and sentences of its price after: the part a later read replaces. */
+      pools: z
+        .array(
+          z.object({
+            pool: evidenceId,
+            items: z.array(evidenceId),
+            sentences: z.array(z.number().int().min(0)),
+          }),
+        )
+        .optional(),
     })
     .optional(),
   createdAt: z.iso.datetime(),

@@ -89,7 +89,7 @@ function flowContext(config: Config, poolPageUrl: string): FlowEvidenceContext {
   };
 }
 
-async function priceAfter(
+export async function priceAfter(
   pool: string,
   publishedAt: number,
   at: number,
@@ -113,7 +113,7 @@ async function priceAfter(
     });
   } catch (error) {
     if (!isMissing(error)) warn(`whoknew: candles of a pool not read (${errorName(error)})`);
-    return { items: [], candles: 0, complete: false };
+    return { items: [], candles: 0, complete: false, read: false };
   }
 }
 
@@ -169,7 +169,7 @@ export async function poolEvidence(
       pool,
       flow,
       receivers: receivers.byBuyer,
-      after: { candles: after.candles, complete: after.complete },
+      after: { candles: after.candles, complete: after.complete, read: after.read },
     },
     items: [
       keyed(`${pool}.address`, {

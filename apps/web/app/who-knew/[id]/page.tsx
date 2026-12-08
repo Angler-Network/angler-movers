@@ -13,7 +13,7 @@ import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, loadConfig, toPlainText } from '@/src/core';
+import { evidenceById, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
@@ -60,6 +60,7 @@ export default async function WhoKnewPage({ params }: Props) {
           )}
           <CoverageBadge note={note} />
           <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
+          {note.priceAfter?.refreshedAt && <span>{priceAfterUpdated(note)}</span>}
           {note.demo && <DemoBadge />}
         </div>
       </div>

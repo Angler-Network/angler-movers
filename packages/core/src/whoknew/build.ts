@@ -50,7 +50,7 @@ function assembleNote(
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
 ): WhoKnewNote {
-  const { draft, summary, brief, why } = built;
+  const { draft, summary, brief, why, afterParts } = built;
   const horizonEnd =
     Date.parse(event.publishedAt) + deps.config.whoKnew.afterHorizonSec * MS_PER_SEC;
   return {
@@ -68,7 +68,11 @@ function assembleNote(
     ...(why && { why }),
     brief,
     evidence,
-    priceAfter: { horizonEndsAt: iso(horizonEnd), complete: Date.parse(at) >= horizonEnd },
+    priceAfter: {
+      horizonEndsAt: iso(horizonEnd),
+      complete: Date.parse(at) >= horizonEnd,
+      pools: afterParts,
+    },
     createdAt: at,
     demo: deps.config.demoMode,
   };

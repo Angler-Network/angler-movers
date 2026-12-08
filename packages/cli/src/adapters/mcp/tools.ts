@@ -8,6 +8,7 @@ import {
   moveSchema,
   noteSchema,
   type Pipeline,
+  priceAfterUpdated,
   recordedSymbols,
   renderNote,
   repeatMarkdown,
@@ -175,7 +176,12 @@ ${markdownNote(note)}`
     },
     guard(secrets, async ({ query }: { query: string }) => {
       const notes = await whoKnew.find(query);
-      return ok({ notes }, notes.map(markdownNote).join('\n\n---\n\n'));
+      return ok(
+        { notes },
+        notes
+          .map((note) => `${markdownNote(note)}\n\n${priceAfterUpdated(note)}`.trimEnd())
+          .join('\n\n---\n\n'),
+      );
     }),
   );
 

@@ -8,6 +8,7 @@ import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
 import type { WhoKnewNote } from './model.ts';
+import { refreshPriceAfter } from './refresh.ts';
 
 export interface Analyzer {
   /** Reads what cannot be read later: the token's pools and a snapshot of the pools the buffer lacks. */
@@ -18,6 +19,8 @@ export interface Analyzer {
     prepared: Prepared,
     onSkip?: (reason: string) => void,
   ): Promise<WhoKnewNote | null>;
+  /** The stored note with its price after read again, or undefined when that cannot be done: the note is then kept. */
+  refresh(note: WhoKnewNote): Promise<WhoKnewNote | undefined>;
   /** `prepare` and `finish` at once, for an event asked for by hand. */
   analyze(event: NewsEvent, onSkip?: (reason: string) => void): Promise<WhoKnewNote | null>;
 }
@@ -57,6 +60,9 @@ export function createAnalyzer(
     },
     async finish(event, prepared, onSkip) {
       return finish(event, prepared, await bufferNow(), await deps(), onSkip);
+    },
+    async refresh(note) {
+      return refreshPriceAfter(note, await deps());
     },
     async analyze(event, onSkip) {
       return analyzer.finish(event, await analyzer.prepare(event), onSkip);

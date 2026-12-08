@@ -36,6 +36,8 @@ const entrySchema = z.object({
   prepared: preparedSchema.optional(),
   /** The note is stored; only its price after is read again at `dueAt`, when the horizon has passed. */
   refresh: z.literal(true).optional(),
+  /** Reads of the price after that failed so far. */
+  tries: z.number().int().min(0).optional(),
 });
 export type PendingEntry = z.infer<typeof entrySchema>;
 

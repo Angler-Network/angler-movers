@@ -98,7 +98,12 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
   });
 }
 
-function afterSentences(pool: string, { candles, complete }: Chosen['after'], ids: Ids) {
+/** The sentences about the price after of one pool: its measure and horizon, or why there is none. */
+export function afterSentences(
+  pool: string,
+  { candles, complete, read }: Chosen['after'],
+  ids: Ids,
+): Tagged[] {
   const key = (name: string) => `${pool}.after.${name}`;
   const horizon = complete
     ? `The horizon of the price after publication is [[${key('horizon')}]], and it had passed when the data was read.`
@@ -108,14 +113,18 @@ function afterSentences(pool: string, { candles, complete }: Chosen['after'], id
     `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], measured on [[${key('candles')}]] ${plural(candles, 'candle')}, a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
   );
   const note = say(ids, horizon, { cite: [key('complete')] });
-  if (measured) return [measured, note];
-  return [
-    say(
-      ids,
-      `The data has no whole candle after publication for the pool [[${pool}.address]]${note ? ' within the horizon' : ''}, so it shows no price change after it.`,
-    ),
-    note,
-  ];
+  const found = measured
+    ? [measured, note]
+    : [
+        say(
+          ids,
+          read
+            ? `The data has no whole candle after publication for the pool [[${pool}.address]] within the horizon, so it shows no price change after it.`
+            : `The candles of the pool [[${pool}.address]] could not be read, so the note shows no price change after publication.`,
+        ),
+        note,
+      ];
+  return present(found).map((tagged) => ({ ...tagged, after: pool }));
 }
 
 /** A pool with no trade in the window gets one line, not a page of zeros. */
@@ -173,7 +182,6 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   const address = id(`${pool}.address`);
   if (!address) return undefined;
   const { buyCount, sellCount, largestBuyers } = flow.analysis.window;
-  const after = (name: string) => id(`${pool}.after.${name}`);
   return {
     pool: address,
     series: flow.name,
@@ -195,18 +203,26 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
         ? [{ wallet, usd, tx, txUsd, ...(receiver && { receiver }) }]
         : [];
     }),
-    ...(after('change') !== undefined && {
-      after: {
-        horizon: after('horizon'),
-        complete: after('complete'),
-        candles: after('candles'),
-        range: after('range'),
-        open: after('open'),
-        close: after('close'),
-        change: after('change'),
-      },
-    }),
+    ...afterSummary(pool, ids),
   };
+}
+
+/** The ids of the price-after items of one pool, when it has a change to show. */
+export function afterSummary(pool: string, ids: Ids): Pick<PoolSummary, 'after'> {
+  const after = (name: string) => ids.get(`${pool}.after.${name}`);
+  return after('change') === undefined
+    ? {}
+    : {
+        after: {
+          horizon: after('horizon'),
+          complete: after('complete'),
+          candles: after('candles'),
+          range: after('range'),
+          open: after('open'),
+          close: after('close'),
+          change: after('change'),
+        },
+      };
 }
 
 /** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
@@ -225,7 +241,7 @@ export interface Chosen {
   pool: string;
   flow: SeriesFlow;
   receivers: Receivers;
-  after: Pick<After, 'candles' | 'complete'>;
+  after: Pick<After, 'candles' | 'complete' | 'read'>;
 }
 
 export interface DraftParts {
@@ -235,10 +251,30 @@ export interface DraftParts {
   match?: SubjectMatch | undefined;
 }
 
+export type AfterPart = NonNullable<NonNullable<WhoKnewNote['priceAfter']>['pools']>[number];
+
+/** The evidence ids and sentence indexes of the price after of each pool. */
+function afterPartsOf(tagged: readonly Tagged[], pools: readonly Chosen[], ids: Ids): AfterPart[] {
+  return pools.flatMap(({ pool }) => {
+    const address = ids.get(`${pool}.address`);
+    if (!address) return [];
+    const prefix = `${pool}.after.`;
+    return [
+      {
+        pool: address,
+        items: [...ids].filter(([key]) => key.startsWith(prefix)).map(([, id]) => id),
+        sentences: tagged.flatMap((t, index) => (t.after === pool ? [index] : [])),
+      },
+    ];
+  });
+}
+
 export interface BuiltDraft {
   draft: NoteDraft;
   summary: PoolSummary[];
   why?: WhoKnewNote['why'];
+  /** Where the price after of each pool stands in the note, so a later read replaces only that. */
+  afterParts: AfterPart[];
   /** Indexes of the sentences a short post keeps. */
   brief: number[];
 }
@@ -287,6 +323,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     draft: { headline: headline.sentence.text, sentences: tagged.map((t) => t.sentence) },
     summary: parts.pools.flatMap(({ pool, flow }) => summaryOf(pool, flow, ids) ?? []),
     ...(ids.has('news.tag') && ids.has('news.match') && { why: whyIds(ids) }),
+    afterParts: afterPartsOf(tagged, parts.pools, ids),
     brief: tagged.flatMap((t, index) => (t.brief ? [index] : [])),
   };
 }

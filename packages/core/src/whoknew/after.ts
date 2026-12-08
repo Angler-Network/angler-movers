@@ -23,6 +23,8 @@ export interface After {
   candles: number;
   /** The horizon had passed when the data was fetched. */
   complete: boolean;
+  /** The candles were read. False when the route failed: the note then says so, and a later read may fill it in. */
+  read: boolean;
 }
 
 const keyed = (key: string, drafts: ReturnType<typeof entry>): KeyedDraft[] =>
@@ -76,13 +78,14 @@ export function afterItems(
   const first = candles[0];
   const last = candles.at(-1);
   if (!first || !last || first[1] <= 0)
-    return { items: [...horizon, ...state], candles: 0, complete };
+    return { items: [...horizon, ...state], candles: 0, complete, read: true };
   const high = Math.max(...candles.map((candle) => candle[2]));
   const low = Math.min(...candles.map((candle) => candle[3]));
   const range = `${iso(first[0] * MS_PER_SEC)} to ${iso((last[0] + candleSec) * MS_PER_SEC)}`;
   return {
     candles: candles.length,
     complete,
+    read: true,
     items: [
       ...horizon,
       ...state,
