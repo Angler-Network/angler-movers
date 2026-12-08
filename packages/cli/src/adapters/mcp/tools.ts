@@ -8,6 +8,7 @@ import {
   moveSchema,
   noteSchema,
   type Pipeline,
+  recordedSymbols,
   renderNote,
   repeatMarkdown,
   repeatReportSchema,
@@ -62,7 +63,10 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     },
     guard(secrets, async () => {
       const { moves }: { moves: Move[] } = await pipeline.detect(warn);
-      return ok({ moves }, attributed(movesMarkdown(moves), config));
+      const hint = config.demoMode
+        ? `\n\nDemo mode: explain_token answers for ${(await recordedSymbols(config)).join(', ')} only.`
+        : '';
+      return ok({ moves }, `${attributed(movesMarkdown(moves), config)}${hint}`);
     }),
   );
 

@@ -15,14 +15,14 @@ const NEWS: Row[] = [
     'news_check',
     LABELS.newsWindow,
     '2026-12-07T10:00:00.000Z to 2026-12-08T10:00:00.000Z',
-    'text',
+    'period',
     'angler',
     QUERY,
   ],
   ['news_check', LABELS.newsCount, 0, 'count', 'angler', QUERY],
 ];
 const POOL: Row[] = [
-  ['new_pool', LABELS.poolCreated, '2026-12-08T04:00:00.000Z', 'text', 'coingecko', POOL_PAGE],
+  ['new_pool', LABELS.poolCreated, '2026-12-08T04:00:00.000Z', 'time', 'coingecko', POOL_PAGE],
 ];
 const LARGE: Row[] = [
   ['large_trades', LABELS.largeThreshold, 1000, 'usd', 'coingecko', POOL_PAGE],
@@ -31,8 +31,8 @@ const LARGE: Row[] = [
   ['large_trades', LABELS.largeSellCount, 2, 'count', 'coingecko', POOL_PAGE],
   ['large_trades', LABELS.largeBuyUsd, 21_000, 'usd', 'coingecko', POOL_PAGE],
   ['large_trades', LABELS.largeSellUsd, 4_000, 'usd', 'coingecko', POOL_PAGE],
-  ['large_trades', LABELS.largeFirst, '2026-12-08T09:01:00.000Z', 'text', 'coingecko', POOL_PAGE],
-  ['large_trades', LABELS.largeLast, '2026-12-08T09:50:00.000Z', 'text', 'coingecko', POOL_PAGE],
+  ['large_trades', LABELS.largeFirst, '2026-12-08T09:01:00.000Z', 'time', 'coingecko', POOL_PAGE],
+  ['large_trades', LABELS.largeLast, '2026-12-08T09:50:00.000Z', 'time', 'coingecko', POOL_PAGE],
   ['large_trades', LABELS.largeCovers, 'no', 'text', 'coingecko', POOL_PAGE],
 ];
 const holders = (share: number): Row[] => [

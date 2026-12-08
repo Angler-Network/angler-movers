@@ -22,16 +22,30 @@ describe('silentSection causes', () => {
 
   it('states the window and the number of items, as "no news in the Angler feed"', () => {
     const [opening] = textOf({ pool: false, large: false, liquidity: false });
-    expect(opening).toMatch(/^No news in the Angler feed in 2026-12-07T10:00:00.000Z to /);
+    expect(opening).toMatch(
+      /^No news in the Angler feed in 10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026:/,
+    );
+    expect(opening).not.toMatch(/\d:\d\d:\d\d|\.\d{3}Z/);
     expect(opening).toContain('the Angler feed returned 0 items for this token in this window');
     expect(opening).toContain('request needs an Angler key');
+  });
+
+  it('leaves out the Angler key hint in demo mode, where there is no link to open', () => {
+    const evidence = silentEvidence({});
+    const opening = (demo: boolean) =>
+      toPlainText(
+        silentSection(evidence, { demo })?.sentences[0]?.text ?? '',
+        evidenceById(evidence),
+      );
+    expect(opening(false)).toContain('needs an Angler key');
+    expect(opening(true)).not.toContain('Angler key');
   });
 
   it('lists a cause only when its evidence exists', () => {
     const bare = textOf({ pool: false, large: false, liquidity: false }).join('\n');
     expect(bare).not.toMatch(/new pool|Trades above|largest holders|reserve/);
     const full = textOf({ holderShare: 70 }).join('\n');
-    expect(full).toMatch(/new pool of this token was created at 2026-12-08T04:00:00.000Z/);
+    expect(full).toMatch(/new pool of this token was created at 04:00 UTC, 8 Dec 2026/);
     expect(full).toMatch(
       /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,
     );
