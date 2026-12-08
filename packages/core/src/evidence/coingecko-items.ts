@@ -1,6 +1,6 @@
-import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
+import { sourceOf } from './source.ts';
 import { type MoveWindow, SECONDS_PER_HOUR, WINDOWS } from './window.ts';
 
 type Response<K extends keyof CoingeckoSource> = Awaited<ReturnType<CoingeckoSource[K]>>;
@@ -21,12 +21,6 @@ export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
 export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
-
-export const sourceOf = (
-  { endpoint, pageUrl }: { endpoint: string; pageUrl: string },
-  at: string,
-  url = pageUrl,
-): Source => ({ provider: 'coingecko', url, endpoint, fetchedAt: at });
 
 export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[] {
   const attributes = response.data.data.attributes;
