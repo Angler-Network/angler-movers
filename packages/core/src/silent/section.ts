@@ -37,14 +37,19 @@ function sentence(text: string, slots: Record<string, Evidence | undefined>): Se
  * evidence holds the Angler check and no news item; each cause appears only when the data shows it. The wording is
  * fixed here, so the claim stays "no news in the Angler feed in the window", never "no news exists".
  */
-export function silentSection(evidence: readonly Evidence[]): NoteSection | undefined {
+export function silentSection(
+  evidence: readonly Evidence[],
+  { demo = false }: { demo?: boolean } = {},
+): NoteSection | undefined {
   if (!hasSilentSection(evidence)) return undefined;
   const find = (kind: Evidence['kind'], label: string) =>
     evidence.find((item) => item.kind === kind && item.label === label);
   const large = (label: string) => find('large_trades', label);
 
+  // The linked Angler request is the proof for a reader with a key; recorded data has none to open.
+  const keyHint = demo ? '' : ' The linked request needs an Angler key.';
   const opening = sentence(
-    'No news in the Angler feed in {window}: the Angler feed returned {count} items for this token in this window. The linked request needs an Angler key. The onchain data below may relate to the move; it does not prove a cause.',
+    `No news in the Angler feed in {window}: the Angler feed returned {count} items for this token in this window.${keyHint} The onchain data below may relate to the move; it does not prove a cause.`,
     { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
   );
   if (opening.length === 0) return undefined;

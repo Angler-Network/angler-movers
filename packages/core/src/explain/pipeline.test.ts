@@ -8,6 +8,7 @@ import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { tempDir } from '../testing.ts';
+import { DemoNotRecordedError } from './demo-only.ts';
 import { createPipeline } from './pipeline.ts';
 
 const { tokens } = await readManifest(fixturesRoot(loadConfig({})));
@@ -50,7 +51,11 @@ describe('explain in demo mode', () => {
 
   it('says so when demo mode has no data for the symbol', async () => {
     const pipeline = await demoPipeline();
-    await expect(pipeline.explain('NOPE')).rejects.toThrow('No fixture recorded for search/nope');
+    const error = await pipeline.explain('NOPE').catch((e) => e);
+    expect(error).toBeInstanceOf(DemoNotRecordedError);
+    const symbols = (await readManifest(fixturesRoot(loadConfig({})))).tokens.map((t) => t.symbol);
+    expect(error.message).toContain(`recorded data for ${symbols.join(', ')} only`);
+    expect(error.message).not.toContain('fixture');
     expect(await pipeline.store.list()).toEqual([]);
   });
 });

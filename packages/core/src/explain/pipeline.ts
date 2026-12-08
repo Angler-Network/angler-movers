@@ -9,6 +9,7 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import { createChainSource } from '../sources/solana/index.ts';
 import { createNoteStore, type NoteStore } from '../store/index.ts';
 import { MS_PER_SEC } from '../time.ts';
+import { demoOnly } from './demo-only.ts';
 import { resolveMove } from './resolve.ts';
 
 export class NoGroundedNoteError extends Error {
@@ -77,22 +78,24 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   return {
     store,
     explainMove,
-    async evidence(query) {
-      const move = await resolveMove(config, coingecko, query);
-      if (config.demoMode) {
-        const recorded = await loadDemoFixture(config, move);
-        return { move: recorded.move, evidence: [...recorded.evidence] };
-      }
-      return { move, evidence: await collectFor(move) };
-    },
+    evidence: (query) =>
+      demoOnly(config, async () => {
+        const move = await resolveMove(config, coingecko, query);
+        if (config.demoMode) {
+          const recorded = await loadDemoFixture(config, move);
+          return { move: recorded.move, evidence: [...recorded.evidence] };
+        }
+        return { move, evidence: await collectFor(move) };
+      }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
-    async explain(query) {
-      const move = await resolveMove(config, coingecko, query);
-      const recent = await recentNote(move);
-      if (recent) return recent;
-      const note = await explainMove(move);
-      if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
-      return note;
-    },
+    explain: (query) =>
+      demoOnly(config, async () => {
+        const move = await resolveMove(config, coingecko, query);
+        const recent = await recentNote(move);
+        if (recent) return recent;
+        const note = await explainMove(move);
+        if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
+        return note;
+      }),
   };
 }
