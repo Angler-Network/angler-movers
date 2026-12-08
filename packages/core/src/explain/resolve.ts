@@ -2,6 +2,8 @@ import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
 import { mapLimit } from '../detect/concurrency.ts';
+import { collectCandidates } from '../detect/detect.ts';
+import { selectMoves } from '../detect/select.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 
@@ -57,7 +59,10 @@ async function tokenFromMint(source: CoingeckoSource, mint: string): Promise<Tok
   };
 }
 
-/** The CoinGecko markets row of the coin when it has one, else the windows of its pools. */
+/**
+ * Every window of the token that CoinGecko reports: the markets row of the coin (1h and 24h) and the
+ * windows of its pool (1h, 6h and 24h). These are the changes the detector reads for a followed token.
+ */
 async function changesOf(
   source: CoingeckoSource,
   token: TokenRef,
@@ -65,29 +70,51 @@ async function changesOf(
   network: string,
 ): Promise<Change[]> {
   const row = markets.find((coin) => coin.id === token.coingeckoId);
-  if (row) return marketChanges([row]);
+  const fromRow = row ? marketChanges([row]) : [];
   const { data } = await source.tokenPools(token.mint);
   const pool = data.data.find(
     (p) => p.relationships.base_token.data.id === `${network}_${token.mint}`,
   );
-  if (!pool) return [];
-  return poolCandidates('followed', pool, {
-    address: token.mint,
-    name: token.name,
-    symbol: token.symbol,
-    coingecko_coin_id: token.coingeckoId ?? null,
-  });
+  const fromPool = pool
+    ? poolCandidates('followed', pool, {
+        address: token.mint,
+        name: token.name,
+        symbol: token.symbol,
+        coingecko_coin_id: token.coingeckoId ?? null,
+      })
+    : [];
+  return [...fromRow, ...fromPool];
 }
 
 /**
- * Turns a symbol or a mint into a Move with the token's largest current change. The symbol is
- * searched on CoinGecko and the mint read from its coin page, so no token is named in code.
+ * The move the detector would report for this token: its candidates from the markets, the trending
+ * pools and the followed tokens go through the detector's own selection, minus the seen-state (an
+ * explanation is not a report). Undefined when the detector sees no move for the token.
+ */
+async function detectorMove(
+  config: Config,
+  source: CoingeckoSource,
+  token: TokenRef,
+  now: Date,
+): Promise<Move | undefined> {
+  const { thresholdPct, windowsSec } = config.detector;
+  const found = await collectCandidates(config, source, () => {});
+  const own = found.filter((candidate) => candidate.token.mint === token.mint);
+  return selectMoves(own, { thresholdPct, windowsSec, seen: [], now })[0];
+}
+
+/**
+ * Turns a symbol or a mint into a Move. Without a window it is the move the detector reports for the
+ * token, so the detector and `explain` choose the same window; a token the detector does not report
+ * gets its largest change. With a window it is the change in that window. The symbol is searched on
+ * CoinGecko and the mint read from its coin page, so no token is named in code.
  */
 export async function resolveMove(
   config: Config,
   source: CoingeckoSource,
   query: string,
   now: Date = new Date(),
+  window?: Move['window'],
 ): Promise<Move> {
   const { network } = config.coingecko;
   const { data: markets } = await source.categoryMarkets();
@@ -99,9 +126,16 @@ export async function resolveMove(
       `CoinGecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
     );
   }
-  const changes = await changesOf(source, token, markets, network);
+  const reported = window ? undefined : await detectorMove(config, source, token, now);
+  if (reported) return reported;
+  const changes = (await changesOf(source, token, markets, network)).filter(
+    (change) => !window || change.window === window,
+  );
   const [largest] = changes.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
-  if (!largest) throw new UnknownTokenError(`CoinGecko has no price change for ${token.symbol}.`);
+  if (!largest) {
+    const over = window ? ` over ${window}` : '';
+    throw new UnknownTokenError(`CoinGecko has no price change${over} for ${token.symbol}.`);
+  }
   return {
     token,
     trigger: 'followed',

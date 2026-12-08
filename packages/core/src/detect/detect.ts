@@ -107,6 +107,24 @@ async function followedCandidates(
   return perToken.flat();
 }
 
+/** Every window of every token that the three inputs report, before the threshold and the seen-state apply. */
+export async function collectCandidates(
+  config: Config,
+  source: CoingeckoSource,
+  warn: (message: string) => void,
+): Promise<Candidate[]> {
+  const { detector } = config;
+  const { network } = config.coingecko;
+  const [markets, trending, followed] = await Promise.all([
+    isolated('markets', warn, () => marketCandidates(source, detector, network, warn)),
+    isolated('trending pools', warn, () => trendingCandidates(source, detector)),
+    followedList(config, warn).then((mints) =>
+      followedCandidates(source, detector, mints, network, warn),
+    ),
+  ]);
+  return [...followed, ...trending, ...markets];
+}
+
 /** The moves of one scan. A move stays unreported until `commit` records it. */
 export interface Detection {
   moves: Move[];
@@ -127,18 +145,10 @@ export async function scanMoves(
   { now = new Date(), warn = console.warn }: DetectOptions = {},
 ): Promise<Detection> {
   const { detector } = config;
-  const { network } = config.coingecko;
   const seenPath = `${config.dataDir}/${detector.seenFile}`;
 
-  const [markets, trending, followed] = await Promise.all([
-    isolated('markets', warn, () => marketCandidates(source, detector, network, warn)),
-    isolated('trending pools', warn, () => trendingCandidates(source, detector)),
-    followedList(config, warn).then((mints) =>
-      followedCandidates(source, detector, mints, network, warn),
-    ),
-  ]);
+  const candidates = await collectCandidates(config, source, warn);
   const seen = await readSeen(seenPath);
-  const candidates = [...followed, ...trending, ...markets];
   const select = {
     thresholdPct: detector.thresholdPct,
     windowsSec: detector.windowsSec,

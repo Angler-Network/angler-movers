@@ -35,6 +35,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   new_pool: [],
   large_trades: [],
   holder_concentration: [],
+  window: [],
 };
 
 /** Words before a figure that can describe it: from the last pause, at most this many. */

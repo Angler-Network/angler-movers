@@ -7,13 +7,12 @@
       "coingeckoId": "pump-fun"
     },
     "trigger": "gainers_losers",
-    "changePct": 5.02756,
+    "changePct": 5.01,
     "window": "24h",
     "detectedAt": "2026-12-08T12:13:06.543Z"
   },
   "evidence": [
     {
-      "id": "e1",
       "kind": "price",
       "label": "Price",
       "value": 0.002478226624,
@@ -23,10 +22,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e1"
     },
     {
-      "id": "e2",
       "kind": "volume",
       "label": "Trading volume over the last day",
       "value": 19698285.2255928,
@@ -36,10 +35,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e2"
     },
     {
-      "id": "e3",
       "kind": "market_cap",
       "label": "Market cap",
       "value": 868221075.441835,
@@ -49,12 +48,12 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e3"
     },
     {
-      "id": "e4",
       "kind": "price_change",
-      "label": "Price change over the window",
+      "label": "Price change of the top pool over the window",
       "value": 5.01,
       "unit": "pct",
       "source": {
@@ -62,10 +61,23 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/pools",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e4"
     },
     {
-      "id": "e5",
+      "kind": "window",
+      "label": "Window of the price change",
+      "value": "24 hours",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+        "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/pools",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      },
+      "id": "e5"
+    },
+    {
       "kind": "liquidity",
       "label": "Liquidity of the top pool",
       "value": 17969088.0842,
@@ -75,10 +87,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/pools",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e6"
     },
     {
-      "id": "e6",
       "kind": "ohlcv",
       "label": "Highest price over the window",
       "value": 0.0024785354062275594,
@@ -88,10 +100,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e7"
     },
     {
-      "id": "e7",
       "kind": "ohlcv",
       "label": "Lowest price over the window",
       "value": 0.0023000266195221195,
@@ -101,10 +113,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e8"
     },
     {
-      "id": "e8",
       "kind": "trades",
       "label": "Buy trades among the latest trades",
       "value": 20,
@@ -114,10 +126,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e9"
     },
     {
-      "id": "e9",
       "kind": "trades",
       "label": "Sell trades among the latest trades",
       "value": 0,
@@ -127,10 +139,36 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e10"
     },
     {
-      "id": "e10",
+      "kind": "trades",
+      "label": "Number of latest trades",
+      "value": 20,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      },
+      "id": "e11"
+    },
+    {
+      "kind": "window",
+      "label": "Time range of the latest trades",
+      "value": "2026-12-08T12:11:08.000Z to 2026-12-08T12:12:53.000Z",
+      "unit": "period",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      },
+      "id": "e12"
+    },
+    {
       "kind": "holders",
       "label": "Number of holders the share covers",
       "value": 10,
@@ -140,10 +178,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e13"
     },
     {
-      "id": "e11",
       "kind": "holders",
       "label": "Share of the supply held by the largest holders",
       "value": 59.6867,
@@ -153,10 +191,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e14"
     },
     {
-      "id": "e12",
       "kind": "supply",
       "label": "Total supply",
       "value": 818189390439.6512,
@@ -166,10 +204,10 @@
         "url": "https://solscan.io/token/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e15"
     },
     {
-      "id": "e13",
       "kind": "authority",
       "label": "Mint authority",
       "value": "revoked",
@@ -179,10 +217,10 @@
         "url": "https://solscan.io/token/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e16"
     },
     {
-      "id": "e14",
       "kind": "authority",
       "label": "Freeze authority",
       "value": "revoked",
@@ -192,10 +230,10 @@
         "url": "https://solscan.io/token/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e17"
     },
     {
-      "id": "e15",
       "kind": "news_check",
       "label": "Window checked in the Angler feed",
       "value": "2026-12-07T12:13:06.543Z to 2026-12-08T12:13:06.543Z",
@@ -205,10 +243,10 @@
         "url": "https://api.angler.network/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "endpoint": "/v1/news",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e18"
     },
     {
-      "id": "e16",
       "kind": "news_check",
       "label": "Angler items for the token in that window",
       "value": 0,
@@ -218,10 +256,10 @@
         "url": "https://api.angler.network/v1/news?coin=PUMP&from=2026-12-07T12%3A13%3A06.543Z&to=2026-12-08T12%3A13%3A06.543Z&limit=20",
         "endpoint": "/v1/news",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e19"
     },
     {
-      "id": "e17",
       "kind": "large_trades",
       "label": "Smallest trade counted as large",
       "value": 1000,
@@ -231,10 +269,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e20"
     },
     {
-      "id": "e18",
       "kind": "large_trades",
       "label": "Large trades in the window of the move",
       "value": 248,
@@ -244,10 +282,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e21"
     },
     {
-      "id": "e19",
       "kind": "large_trades",
       "label": "Large buy trades in the window of the move",
       "value": 146,
@@ -257,10 +295,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e22"
     },
     {
-      "id": "e20",
       "kind": "large_trades",
       "label": "Large sell trades in the window of the move",
       "value": 102,
@@ -270,10 +308,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e23"
     },
     {
-      "id": "e21",
       "kind": "large_trades",
       "label": "Value of the large buy trades in the window of the move",
       "value": 262834.9073818667,
@@ -283,10 +321,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e24"
     },
     {
-      "id": "e22",
       "kind": "large_trades",
       "label": "Value of the large sell trades in the window of the move",
       "value": 159504.96971690818,
@@ -296,10 +334,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e25"
     },
     {
-      "id": "e23",
       "kind": "large_trades",
       "label": "First large trade in the window of the move",
       "value": "2026-12-07T12:42:07.000Z",
@@ -309,10 +347,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e26"
     },
     {
-      "id": "e24",
       "kind": "large_trades",
       "label": "Last large trade in the window of the move",
       "value": "2026-12-08T12:12:44.000Z",
@@ -322,10 +360,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e27"
     },
     {
-      "id": "e25",
       "kind": "large_trades",
       "label": "Large-trades data covers the whole window of the move",
       "value": "no",
@@ -335,10 +373,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
         "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades?trade_volume_in_usd_greater_than=1000",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e28"
     },
     {
-      "id": "e26",
       "kind": "holder_concentration",
       "label": "Number of top holders of the token",
       "value": 10,
@@ -348,10 +386,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e29"
     },
     {
-      "id": "e27",
       "kind": "holder_concentration",
       "label": "Share of the supply held by the top holders together",
       "value": 59.6867,
@@ -361,45 +399,49 @@
         "url": "https://www.geckoterminal.com/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn",
         "endpoint": "/onchain/networks/solana/tokens/pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn/top_holders?holders=10",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e30"
     }
   ],
   "draft": {
-    "headline": "PUMP up on buy-heavy trading; onchain candidates listed separately",
+    "headline": "PUMP up {e4} in the top pool over the last {e5}",
     "sentences": [
       {
-        "text": "PUMP rose, with a change of {e4} over the window to a price of {e1}.",
+        "text": "PUMP rose {e4} in the top pool over the last {e5}.",
         "evidence": [
           "e4",
-          "e1"
-        ]
-      },
-      {
-        "text": "The window high was {e6} and the window low was {e7}, so the price closed near the top of its range.",
-        "evidence": [
-          "e6",
-          "e7",
-          "e1"
-        ]
-      },
-      {
-        "text": "Buy trades among the latest trades were {e8}, against sell trades of {e9}, so recent flow was one-sided toward buying.",
-        "evidence": [
-          "e8",
-          "e9"
-        ]
-      },
-      {
-        "text": "Trading volume over the last day was {e2}, with liquidity of {e5} in the top pool.",
-        "evidence": [
-          "e2",
           "e5"
         ]
       },
       {
-        "text": "Onchain candidates are listed in the section on onchain candidates, and none is named as the cause; the largest holders share of the supply is {e11}.",
+        "text": "Over the same {e5}, the price ranged between a low of {e8} and a high of {e7}.",
         "evidence": [
+          "e5",
+          "e7",
+          "e8"
+        ]
+      },
+      {
+        "text": "Over {e12}, the latest trades show {e9} buys and {e10} sells out of {e11} trades, a one-sided buy flow within that range only.",
+        "evidence": [
+          "e12",
+          "e9",
+          "e10",
           "e11"
+        ]
+      },
+      {
+        "text": "The top pool holds liquidity of {e6}, and trading volume over the last day is {e2}.",
+        "evidence": [
+          "e6",
+          "e2"
+        ]
+      },
+      {
+        "text": "The largest {e13} holders hold {e14} of the supply, and onchain candidates (large trades, holder concentration) are listed in the separate section; none is named as the cause.",
+        "evidence": [
+          "e13",
+          "e14"
         ]
       }
     ]
