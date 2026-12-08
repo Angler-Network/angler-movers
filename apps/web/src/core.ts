@@ -35,6 +35,7 @@ export const {
   failureLine,
   evidenceById,
   FixtureError,
+  gradeProgress,
   fixturesRoot,
   groundedOnly,
   formatAddress,

@@ -4,6 +4,7 @@ export type { Expectation } from './expectation-schema.ts';
 export type { Candle } from './grade.ts';
 export { type Grade, gradeSchema } from './grade-schema.ts';
 export { createGrader, type Grader } from './grader.ts';
+export { type GradeProgress, gradeProgress } from './progress.ts';
 export { STALL_RULE_CHANGE } from './rule-change.ts';
 export { candleRequest, type GradableNote, type GradeRun, gradeDue } from './run.ts';
 export { createGradeStore, type GradeStore } from './store.ts';
