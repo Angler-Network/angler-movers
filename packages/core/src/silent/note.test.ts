@@ -31,6 +31,34 @@ async function silentNote(): Promise<Note> {
   return note;
 }
 
+describe('a note written while the Angler feed could not be read', () => {
+  const unread = silentEvidence({ news: false, unread: true, pool: false, large: false });
+
+  it('says the news is not checked, never that there is no news, and has no silent section', async () => {
+    const note = await writeNote(config, move, unread, {
+      draft: async () => ({
+        headline: 'The pool holds {e2}',
+        sentences: [{ text: 'The top pool holds {e2} in liquidity.', evidence: ['e2'] }],
+      }),
+    });
+    expect(note?.sections?.map((section) => section.title)).toEqual(['News not checked']);
+    const out = renderNote(note as Note, 'markdown', options);
+    expect(out).toContain(
+      'The Angler feed could not be read, so the news for this token is not checked.',
+    );
+    expect(out).not.toMatch(FORBIDDEN);
+    expect(out).not.toContain('Silent move');
+  });
+
+  it('tells the model, and keeps the item away from it', () => {
+    const sent = buildConversation(move, unread)
+      .messages.map((m) => m.content)
+      .join();
+    expect(sent).toContain('"newsNotRead":true');
+    expect(sent).not.toContain('Angler feed was read');
+  });
+});
+
 describe('a note of a silent move', () => {
   it('carries the section, built from the evidence', async () => {
     const note = await silentNote();

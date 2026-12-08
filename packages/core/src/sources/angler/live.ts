@@ -43,6 +43,24 @@ export function newsQueryUrl(
   return url.toString();
 }
 
+export interface NewsRequest {
+  /** A page a reader can open: the public Angler feed. The API route answers 401 without a key. */
+  pageUrl: string;
+  /** The API route with its query, without host and key: what a reader with a key can repeat. */
+  endpoint: string;
+}
+
+/** The request that read the feed for one coin and window, as a source can cite it. */
+export function newsRequest(
+  options: Pick<LiveOptions, 'baseUrl' | 'newsLimit'> & { newsPageUrl: string },
+  symbol: string,
+  from: Date,
+  to: Date,
+): NewsRequest {
+  const { pathname, search } = new URL(newsQueryUrl(options, symbol, from, to));
+  return { pageUrl: options.newsPageUrl, endpoint: `${pathname}${search}` };
+}
+
 /** The page as the API returns it, for `newsForCoin` and for the fixture recorder. Needs the key. */
 export async function fetchNewsPage(
   options: LiveOptions,

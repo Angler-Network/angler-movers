@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Config } from '../config.ts';
 import { expectReaction } from '../grade/expect.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
-import { silentSection } from '../silent/index.ts';
+import { silentSection, unreadSection } from '../silent/index.ts';
 import { NOTE_FORMAT } from '../store/format.ts';
 import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
@@ -78,13 +78,14 @@ export async function writeNote(
       : { move, evidence, model: createNoteModel(config.llm) };
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
-  const silent = silentSection(source.evidence, { demo: config.demoMode });
+  const section =
+    silentSection(source.evidence, { demo: config.demoMode }) ?? unreadSection(source.evidence);
   const expectation = expectReaction(source.evidence, source.move.window, config.grade);
   const note: Note = {
     id: randomUUID(),
     move: source.move,
     draft,
-    ...(silent && { sections: [silent] }),
+    ...(section && { sections: [section] }),
     evidence: [...source.evidence],
     ...(expectation && { expectation }),
     format: NOTE_FORMAT,

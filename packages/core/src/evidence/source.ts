@@ -8,11 +8,15 @@ export const sourceOf = (
   url = pageUrl,
 ): Source => ({ provider: 'coingecko', url, endpoint, fetchedAt: at });
 
-/** A news item, or the request that was made to find none. `publishedAt` is set for an article. */
-export const anglerSource = (url: string, at: string, publishedAt?: string): Source => ({
+/** A news item, or the request that was made to find none. `publishedAt` is set for an article; `endpoint` for a request. */
+export const anglerSource = (
+  url: string,
+  at: string,
+  { publishedAt, endpoint = NEWS_ENDPOINT }: { publishedAt?: string; endpoint?: string } = {},
+): Source => ({
   provider: 'angler',
   url,
-  endpoint: NEWS_ENDPOINT,
+  endpoint,
   fetchedAt: at,
   ...(publishedAt && { publishedAt }),
 });

@@ -21,6 +21,7 @@ const NEWS: Row[] = [
   ],
   ['news_check', LABELS.newsCount, 0, 'count', 'angler', QUERY],
 ];
+const UNREAD: Row[] = [['news_check', LABELS.feedRead, 'no', 'text', 'angler', QUERY]];
 const POOL: Row[] = [
   ['new_pool', LABELS.poolCreated, '2026-12-08T04:00:00.000Z', 'time', 'coingecko', POOL_PAGE],
 ];
@@ -47,6 +48,8 @@ const ARTICLE: Row[] = [
 
 export interface Parts {
   news?: boolean;
+  /** The Angler feed could not be read: the item that says so instead of the check. */
+  unread?: boolean;
   pool?: boolean;
   large?: boolean;
   holderShare?: number;
@@ -60,6 +63,7 @@ export interface Parts {
 /** Evidence of a silent move, numbered e1..eN, with only the parts asked for. */
 export function silentEvidence({
   news = true,
+  unread = false,
   pool = true,
   large = true,
   holderShare,
@@ -69,6 +73,7 @@ export function silentEvidence({
 }: Parts = {}): Evidence[] {
   const rows = [
     ...(news ? NEWS : []),
+    ...(unread ? UNREAD : []),
     ...(pool ? POOL : []),
     ...(large ? LARGE : []),
     ...(holderShare === undefined ? [] : holders(holderShare)),
