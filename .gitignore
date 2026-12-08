@@ -42,3 +42,10 @@ android/local.properties
 # Agent tooling
 .orca/
 .claude/settings.local.json
+
+# Next.js
+.next/
+next-env.d.ts
+
+# Local agent data (notes store)
+/data/

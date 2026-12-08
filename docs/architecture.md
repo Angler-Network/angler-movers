@@ -1,0 +1,91 @@
+# Architecture
+
+Angler Movers finds a sharp move on a Solana token, collects the facts about it, and writes a short note in which every figure and every claim links to its source.
+
+## Components
+
+```
+packages/core      library: config, data clients, detector, evidence, note writer, store
+packages/cli       the `movers` command, and thin adapters: MCP server, Telegram, Discord
+apps/web           Next.js view of the stored notes, with every source clickable
+```
+
+The agent logic lives only in `packages/core`. The CLI, the MCP server, the bots and the web view call the same core functions and add no logic of their own.
+
+Core modules (one job each):
+
+| Module | Job |
+| --- | --- |
+| `config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
+| `http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
+| `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
+| `sources/coingecko` | Coingecko client: markets, gainers and losers, onchain pools, OHLCV, trades, token info. |
+| `sources/angler` | Angler news client: news by coin and time window. |
+| `sources/solana` | Solana RPC reader: supply, largest holders, mint and freeze authority. |
+| `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
+| `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
+| `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
+| `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
+| `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
+
+## Data flow
+
+```
+detect ──► Move ──► evidence ──► Evidence[] (e1..eN, each with a source URL)
+                                     │
+                                     ▼
+                       LLM writes NoteDraft with {eN} placeholders
+                                     │
+                                     ▼
+                grounding check ── fail ──► retry once, then drop the note
+                                     │ pass
+                                     ▼
+                     store ──► render ──► CLI / Telegram / Discord / MCP / web
+```
+
+`movers watch` runs this loop every `WATCH_INTERVAL_SEC`. `movers explain <token>` runs it once for one token.
+
+## Grounding model
+
+The track asks if the answers are grounded in data. The design makes an ungrounded figure impossible to publish, instead of asking the model to be careful.
+
+1. The evidence collector stores each fact as `Evidence`: an id (`e1`), a value, a unit, and a source (provider, a URL a reader can open, the API endpoint, the fetch time).
+2. The LLM gets only the evidence list and the move. It returns a `NoteDraft`: a headline and sentences. It writes no figure itself: a figure is a placeholder `{e3}`. Each sentence lists the evidence ids it relies on.
+3. The grounding check rejects the draft if any of these is true:
+   - a digit appears in the headline or a sentence outside a placeholder;
+   - a placeholder or a cited id is not in the evidence list;
+   - a sentence cites no evidence.
+4. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
+
+So every figure in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
+
+## Demo mode
+
+`DEMO_MODE=true` (the default) runs everything on fixtures committed under `packages/core/fixtures`: Coingecko, Angler, Solana RPC and the LLM draft. A judge runs `npm ci && npm run movers -- explain <token>` with no key. Fixtures are recorded from the real APIs and shaped by the same Zod schemas, so a fixture that drifts from the API fails the schema tests.
+
+In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never mix live prices with fixture news.
+
+## Stack
+
+Versions checked on 8 December 2026 (npm registry, nodejs.org).
+
+| Tool | Version | Why |
+| --- | --- | --- |
+| Node.js | 26 LTS | Current LTS. Runs TypeScript files directly (type stripping), so the CLI and adapters need no build step. |
+| TypeScript | 7.0.2 | Strict typecheck (`tsc -b`). Code uses erasable syntax only, so Node can run it as is. |
+| Zod | 4.6.7 | Schemas for env and for every external response. |
+| Biome | 2.6.10 | Lint and format in one tool; `noExplicitAny` is an error. |
+| Vitest | 5.1.2 | Tests. |
+| gitleaks | 8.30.1 | Secret scan in the pre-commit hook and in CI. |
+| Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card and chart components port directly. |
+| `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
+| grammY | 1.48 | Telegram adapter. |
+| Discord | webhook over `fetch` | Posting a note needs no gateway client. |
+| `@solana/kit` | 8.6 | Solana RPC reads. |
+| LLM | any OpenAI-compatible endpoint | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` from env; called with `fetch` and a Zod schema, no SDK. |
+
+Next.js type-checks with the TypeScript JS API, which TypeScript 7 does not ship. The web app keeps its own `typescript` 6 dev dependency for `next build`; CI type-checks with TypeScript 7.
+
+## Configuration
+
+`packages/core/src/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults there; keys have none. Logs and errors name a missing variable, never its value.

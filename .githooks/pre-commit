@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed (https://github.com/gitleaks/gitleaks). Install it before you commit." >&2
+  exit 1
+fi
+gitleaks git --staged --no-banner --redact
+npx --no-install biome check --staged --no-errors-on-unmatched
