@@ -108,6 +108,9 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       thresholdPct: env.MOVE_THRESHOLD_PCT,
       intervalSec: env.WATCH_INTERVAL_SEC,
       followedTokens: env.FOLLOWED_TOKENS,
+      trendingDuration: '1h',
+      windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
+      seenFile: 'detector-seen.json',
     },
   } as const;
 }
