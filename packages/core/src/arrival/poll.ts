@@ -3,7 +3,7 @@ import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type ConnectOptions, fetchRecentNews } from '../sources/angler/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import type { NewsLog } from './event.ts';
-import { type NewsProcessor, reason } from './process.ts';
+import { type Decision, type NewsProcessor, reason } from './process.ts';
 
 export interface PollOptions {
   angler: ConnectOptions;
@@ -32,48 +32,92 @@ export async function pollOnce(
   await processAll(recent.items.reverse(), process, log, signal);
 }
 
+export interface BackfillOptions extends PollOptions {
+  /** The most items one backfill reads, newest first. */
+  backfillMaxItems: number;
+}
+
 async function processAll(
   items: readonly ArrivedNews[],
   process: NewsProcessor,
   log: NewsLog,
   signal?: AbortSignal,
-): Promise<void> {
+): Promise<Decision[]> {
+  const decisions: Decision[] = [];
   for (const news of items) {
-    if (signal?.aborted) return;
+    if (signal?.aborted) break;
     try {
-      await process(news);
+      decisions.push(...(await process(news)));
     } catch (error) {
       log.warn(`whoknew: news ${news.id} failed, retried next poll: ${reason(error)}`);
     }
   }
+  return decisions;
+}
+
+/** The one line a start prints: what was read, what became of it, and whether the cap stopped it. */
+export function backfillSummary(
+  decisions: readonly Decision[],
+  read: number,
+  { hours, maxItems }: { hours: number; maxItems: number },
+): string {
+  const skipped = new Map<string, number>();
+  let events = 0;
+  let known = 0;
+  for (const decision of decisions) {
+    if (decision.kind === 'event') events++;
+    else if (decision.kind === 'known') known++;
+    else skipped.set(decision.reason, (skipped.get(decision.reason) ?? 0) + 1);
+  }
+  const total = [...skipped.values()].reduce((sum, count) => sum + count, 0);
+  const reasons = [...skipped]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([why, count]) => `${why} ${count}`)
+    .join(', ');
+  const capped =
+    read >= maxItems ? `; stopped at the cap of ${maxItems} items, older ones not read` : '';
+  return `whoknew: backfill read ${read} news items of the last ${hours} hours: ${events} events sent to analysis (a note follows each), ${known} items already decided, ${total} tags skipped${reasons ? ` (${reasons})` : ''}${capped}`;
 }
 
 /**
  * Reads the items of the last `lookbackMs` once, a page at a time, newest first, so that the hourly
  * cap of analyses keeps the newest. A page that the limit cuts is followed by the page before its
- * oldest item. Decided items are skipped by the processor, so a restart repeats nothing.
+ * oldest item, until `backfillMaxItems` items are read. Decided items are skipped by the processor,
+ * so a restart repeats nothing. It logs one summary line at the end.
  */
 export async function backfill(
-  options: PollOptions,
+  options: BackfillOptions,
   now: Date = new Date(),
   signal?: AbortSignal,
 ): Promise<void> {
-  const { angler, lookbackMs, limit, process, log } = options;
+  const { angler, lookbackMs, limit, backfillMaxItems, process, log } = options;
   const from = new Date(now.getTime() - lookbackMs);
   let to: Date | undefined;
   let read = 0;
+  const decisions: Decision[] = [];
   for (;;) {
     const page = await fetchRecentNews(angler, from, limit, signal, to);
     if (page.dropped > 0) log.warn(`whoknew: ${page.dropped} items left out: unexpected shape`);
-    await processAll(page.items, process, log, signal);
-    read += page.items.length;
+    const items = page.items.slice(0, backfillMaxItems - read);
+    decisions.push(...(await processAll(items, process, log, signal)));
+    read += items.length;
     const oldest = page.items.at(-1);
     const before = oldest && new Date(oldest.publishedAt);
-    if (signal?.aborted || !page.truncated || !before || (to && before >= to)) break;
+    if (
+      signal?.aborted ||
+      read >= backfillMaxItems ||
+      !page.truncated ||
+      !before ||
+      (to && before >= to)
+    )
+      break;
     to = before;
   }
   log.info(
-    `whoknew: backfill read ${read} news items of the last ${lookbackMs / MS_PER_HOUR} hours`,
+    backfillSummary(decisions, read, {
+      hours: lookbackMs / MS_PER_HOUR,
+      maxItems: backfillMaxItems,
+    }),
   );
 }
 

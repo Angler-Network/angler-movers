@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { Badge } from '@/components/badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
@@ -7,7 +8,7 @@ import { ListCard, NoteRow } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { countOlder, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
+import { countOlder, hasFlow, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -57,7 +58,11 @@ export default async function WhoKnewList({
               top={
                 <>
                   <span className="text-small font-semibold">{note.token.symbol}</span>
-                  <CoverageBadge note={note} />
+                  {hasFlow(note) ? (
+                    <CoverageBadge note={note} />
+                  ) : (
+                    <Badge tone="muted">No trade in the window</Badge>
+                  )}
                   {note.demo && <DemoBadge />}
                   <time
                     dateTime={note.news.publishedAt}

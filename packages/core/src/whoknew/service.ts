@@ -9,7 +9,7 @@ import { fetchNewsItem } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { newestFirst } from '../store/json-dir.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
-import type { WhoKnewNote } from './model.ts';
+import { flowFirst, type WhoKnewNote } from './model.ts';
 import { openPending } from './pending.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
@@ -21,7 +21,7 @@ export class WhoKnewNotFoundError extends Error {
 
 export interface WhoKnew {
   store: WhoKnewStore;
-  /** Newest first. Demo mode adds the notes of the recorded news event. */
+  /** Notes with flow first, newest first within each group. Demo mode adds the notes of the recorded news event. */
   list(): Promise<WhoKnewNote[]>;
   get(id: string): Promise<WhoKnewNote | undefined>;
   /**
@@ -104,10 +104,10 @@ export function createWhoKnew(
 
   async function list(): Promise<WhoKnewNote[]> {
     const stored = await store.list();
-    if (!config.demoMode) return stored;
+    if (!config.demoMode) return flowFirst(stored);
     const known = new Set(stored.map((note) => note.id));
     const recorded = (await demoNotes()).filter((note) => !known.has(note.id));
-    return newestFirst([...stored, ...recorded]);
+    return flowFirst(newestFirst([...stored, ...recorded]));
   }
 
   async function fromAngler(newsId: number): Promise<WhoKnewNote[]> {

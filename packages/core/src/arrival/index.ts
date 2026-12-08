@@ -78,6 +78,7 @@ export function createNewsArrival(
       intervalMs: arrival.pollIntervalSec * MS_PER_SEC,
       lookbackMs: arrival.pollLookbackSec * MS_PER_SEC,
       limit: arrival.pollLimit,
+      backfillMaxItems: arrival.backfillMaxItems,
       process,
       log,
     };

@@ -5,6 +5,7 @@ import {
   formatTime,
   type Grade,
   type GradeRun,
+  hasFlow,
   type NewsEvent,
   type Note,
   toPlainText,
@@ -33,7 +34,14 @@ export function eventLine(event: NewsEvent): string {
 }
 
 export function whoKnewLine(note: WhoKnewNote): string {
-  return [note.id, note.createdAt, note.token.symbol, `news ${note.news.id}`, note.news.title]
+  return [
+    note.id,
+    note.createdAt,
+    note.token.symbol,
+    `news ${note.news.id}`,
+    note.news.title,
+    ...(hasFlow(note) ? [] : ['no trade in the window']),
+  ]
     .map(plain)
     .join('  ');
 }
