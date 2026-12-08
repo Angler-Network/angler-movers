@@ -24,7 +24,8 @@ describe('the recorded demo set', () => {
 
     expect(out).toContain('**Silent move**');
     expect(out).toMatch(/No news in the Angler feed in \[/);
-    expect(out).toContain(`${config.angler.baseUrl}/v1/news?coin=${silent.symbol}`);
+    expect(out).toContain(`(${config.angler.newsPageUrl})`);
+    expect(out).toContain('the Angler API returned');
     expect(out).toMatch(/no liquidity history, so no change in liquidity is stated/);
     expect(out).not.toMatch(/no news (exists?|at all|anywhere)/i);
   });

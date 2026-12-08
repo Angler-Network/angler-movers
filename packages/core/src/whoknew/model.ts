@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { evidenceSchema, noteDraftSchema } from '../model.ts';
+import { formatSchema } from '../store/format.ts';
 
 /** An evidence id: every cell of a summary table is a stored item, never a computed value. */
 const evidenceId = z.string().regex(/^e\d+$/);
@@ -8,6 +9,8 @@ const evidenceId = z.string().regex(/^e\d+$/);
 const poolSummarySchema = z.object({
   pool: evidenceId,
   series: z.enum(['all', 'large']),
+  /** The smallest trade of the large-trades series; absent for all trades and in notes stored before it was kept. */
+  minTrade: evidenceId.optional(),
   /** No trade in the window: a view shows one line. */
   empty: z.boolean(),
   window: evidenceId.optional(),
@@ -93,6 +96,7 @@ export const whoKnewNoteSchema = z.object({
         .optional(),
     })
     .optional(),
+  format: formatSchema,
   createdAt: z.iso.datetime(),
   demo: z.boolean(),
 });

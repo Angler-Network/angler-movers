@@ -4,6 +4,8 @@ import {
   type Grader,
   loadConfig,
   type Move,
+  MoveSkippedError,
+  NOTE_FORMAT,
   type Note,
   type Pipeline,
 } from '@angler-movers/core';
@@ -35,6 +37,7 @@ function noteOf(m: Move): Note {
     move: m,
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     evidence: [{ id: 'e1', kind: 'price_change', label: 'c', value: 20, unit: 'pct', source }],
+    format: NOTE_FORMAT,
     createdAt: m.detectedAt,
     demo: true,
   };
@@ -44,7 +47,12 @@ function noteOf(m: Move): Note {
 function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note | null>) {
   const committed: string[] = [];
   const pipeline: Pipeline = {
-    store: { save: async () => undefined, list: async () => [], get: async () => undefined },
+    store: {
+      save: async () => undefined,
+      list: async () => [],
+      olderCount: async () => 0,
+      get: async () => undefined,
+    },
     explain: async () => {
       throw new Error('not used');
     },
@@ -107,6 +115,20 @@ describe('watch', () => {
     });
     await watch(config, pipeline, logs().log, { once: true, signal: new AbortController().signal });
     expect(committed).toEqual(['SKIP']);
+  });
+
+  it('reports a move that its evidence does not show and commits it, so it is not tried again', async () => {
+    const m = move('IDLE');
+    const { pipeline, committed } = scripted([[m]], async () => {
+      throw new MoveSkippedError('the top pool moved 0% over 24h, under the threshold of 10%');
+    });
+    const { warn, out, log } = logs();
+    await watch(config, pipeline, log, { once: true, signal: new AbortController().signal });
+    expect(committed).toEqual(['IDLE']);
+    expect(out).toEqual([]);
+    expect(warn).toEqual([
+      'watch: skipped IDLE: the top pool moved 0% over 24h, under the threshold of 10%',
+    ]);
   });
 
   it('a failed grading is reported and never throws', async () => {

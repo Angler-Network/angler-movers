@@ -1,6 +1,6 @@
 import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteSection } from '../model.ts';
-import { hasSilentSection } from './hint.ts';
+import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
 
 type Sentence = NoteSection['sentences'][number];
@@ -46,10 +46,12 @@ export function silentSection(
     evidence.find((item) => item.kind === kind && item.label === label);
   const large = (label: string) => find('large_trades', label);
 
-  // The linked Angler request is the proof for a reader with a key; recorded data has none to open.
-  const keyHint = demo ? '' : ' The linked request needs an Angler key.';
+  // The count comes from an API call a reader opens only with a key; the linked page is the public feed.
+  const origin = demo
+    ? 'The count comes from a recorded Angler API response.'
+    : 'The count comes from an Angler API request that needs an Angler key.';
   const opening = sentence(
-    `No news in the Angler feed in {window}: the Angler feed returned {count} items for this token in this window.${keyHint} The onchain data below may relate to the move; it does not prove a cause.`,
+    `No news in the Angler feed in {window}: the Angler API returned {count} items for this token in this window. ${origin} The linked page is the public Angler news feed, where the token can be searched. The onchain data below may relate to the move; it does not prove a cause.`,
     { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
   );
   if (opening.length === 0) return undefined;
@@ -85,4 +87,24 @@ export function silentSection(
     ),
   ];
   return { title: SECTION_TITLE, sentences: [...opening, ...causes] };
+}
+
+export const UNREAD_TITLE = 'News not checked';
+
+/**
+ * What the note says when the Angler feed could not be read: the news is not checked, which is not
+ * the same as "no news". The wording is fixed so a model cannot turn the gap into a finding.
+ */
+export function unreadSection(evidence: readonly Evidence[]): NoteSection | undefined {
+  const item = evidence.find((e) => e.kind === 'news_check' && e.label === LABELS.feedRead);
+  if (!item || !feedUnread(evidence)) return undefined;
+  return {
+    title: UNREAD_TITLE,
+    sentences: [
+      {
+        text: 'The Angler feed could not be read, so the news for this token is not checked. This note makes no claim about the news.',
+        evidence: [item.id],
+      },
+    ],
+  };
 }

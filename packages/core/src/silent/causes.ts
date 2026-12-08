@@ -1,4 +1,4 @@
-import { type Pool, topPools } from '../evidence/coingecko-items.ts';
+import { type Pool, poolsByLiquidity } from '../evidence/coingecko-items.ts';
 import type { Series } from '../prenews/series.ts';
 
 /** The most liquid pool of the token created at most `maxAgeMs` before the move; none if no pool is that young. */
@@ -8,7 +8,7 @@ export function newPool(
   detectedAt: number,
   maxAgeMs: number,
 ): Pool | undefined {
-  return topPools(pools, mint, pools.length).find(({ attributes }) => {
+  return poolsByLiquidity(pools, mint).find(({ attributes }) => {
     if (attributes.pool_created_at === null) return false;
     const age = detectedAt - Date.parse(attributes.pool_created_at);
     return age >= 0 && age <= maxAgeMs;

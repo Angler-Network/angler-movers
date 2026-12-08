@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { collectEvidence } from '../evidence/collect.ts';
 import { AT, demo, fixtureMoves, limits, sources } from '../evidence/testing.ts';
+import { HttpError } from '../http.ts';
 import type { NewsFeed, NewsSource } from '../sources/angler/index.ts';
 import { NewsNotReadError } from '../sources/angler/index.ts';
+import { feedUnread, hasSilentSection } from './hint.ts';
 import { silentSettings } from './settings.ts';
 
 const [move] = await fixtureMoves();
@@ -69,7 +71,8 @@ describe('collectEvidence with the silent check', () => {
 
   it('adds no check, and no warning, when the feed was not read for want of a key', async () => {
     const { items, warnings } = await collectWithFailure(new NewsNotReadError('no key'));
-    expect(kinds(items).has('news_check')).toBe(false);
+    expect(hasSilentSection(items)).toBe(false);
+    expect(feedUnread(items)).toBe(true);
     expect(warnings.filter((message) => /angler/.test(message))).toEqual([]);
   });
 
@@ -77,8 +80,19 @@ describe('collectEvidence with the silent check', () => {
     const { items, warnings } = await collectWithFailure(
       new Error('https://x.example/?key=SECRET'),
     );
-    expect(kinds(items).has('news_check')).toBe(false);
+    expect(hasSilentSection(items)).toBe(false);
+    expect(feedUnread(items)).toBe(true);
     expect(warnings.join()).toContain('angler news');
     expect(warnings.join()).not.toContain('SECRET');
+  });
+
+  it.each([
+    [401, 'Angler rejected the key (HTTP 401). Check ANGLER_API_KEY.'],
+    [503, 'Angler is not answering (HTTP 503). Run again later.'],
+  ])('names the setting or the wait when the Angler call answers %s', async (status, line) => {
+    const { warnings } = await collectWithFailure(new HttpError(status, '/v1/news', 'angler'));
+    expect(warnings.filter((message) => /angler/.test(message))).toEqual([
+      `Evidence source failed: angler news. ${line}`,
+    ]);
   });
 });

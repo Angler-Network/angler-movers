@@ -4,6 +4,7 @@ import {
   DemoFixtureError,
   errorName,
   type Move,
+  MoveSkippedError,
   MS_PER_SEC,
   type Pipeline,
 } from '@angler-movers/core';
@@ -32,6 +33,10 @@ async function explainOne(
     await deliver(config, note, (text) => log.warn(`watch: ${text}`));
     return true;
   } catch (error) {
+    if (error instanceof MoveSkippedError) {
+      log.warn(`watch: skipped ${move.token.symbol}: ${error.message}`);
+      return true;
+    }
     if (error instanceof DemoFixtureError) {
       log.warn(`watch: skipped ${move.token.symbol}: nothing recorded in demo mode`);
       return true;

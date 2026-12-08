@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { NOTE_FORMAT } from '../store/format.ts';
 import type { Grade } from './grade-schema.ts';
 import { summarize } from './summary.ts';
 import { NOTED_AT, POOL } from './testing.ts';
@@ -18,6 +19,7 @@ const base = {
     minTrades: 10,
   },
   candleSec: 300,
+  format: NOTE_FORMAT,
   source: {
     provider: 'coingecko',
     url: `https://www.geckoterminal.com/solana/pools/${POOL}`,
@@ -59,12 +61,12 @@ describe('summarize', () => {
       graded('c', 'down', 'down'),
       ungraded,
     ]);
-    expect(summary).toMatchObject({ graded: 3, ungraded: 1, directionHits: 2, bandHits: 1 });
-    expect(summary.directionRate).toBeCloseTo(2 / 3);
+    expect(summary).toMatchObject({ graded: 3, ungraded: 1, bandHits: 1 });
+    expect(summary.movingRate).toBeCloseTo(2 / 3);
     expect(summary.period).toEqual({ from: NOTED_AT, to: '2026-12-08T12:00:00.000Z' });
   });
 
-  it('reports flat expectations apart from up and down calls, with the always-flat baseline', () => {
+  it('leads with the up and down calls: flat calls stay out of the rate, and the baseline covers the same notes', () => {
     const summary = summarize([
       graded('a', 'flat', 'flat'),
       graded('b', 'flat', 'flat'),
@@ -73,14 +75,14 @@ describe('summarize', () => {
     ]);
     expect(summary.flat).toEqual({ graded: 2, hits: 2 });
     expect(summary.moving).toEqual({ graded: 2, hits: 1 });
-    expect(summary.directionRate).toBeCloseTo(3 / 4);
-    expect(summary.alwaysFlatRate).toBeCloseTo(3 / 4);
+    expect(summary.movingRate).toBeCloseTo(1 / 2);
+    expect(summary.alwaysFlatRate).toBeCloseTo(1 / 2);
   });
 
   it('has no rate and no period before the first graded note', () => {
     expect(summarize([])).toMatchObject({
       graded: 0,
-      directionRate: null,
+      movingRate: null,
       alwaysFlatRate: null,
       period: null,
     });

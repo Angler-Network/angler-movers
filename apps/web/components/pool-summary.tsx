@@ -53,8 +53,9 @@ function PriceAfter({
 }
 
 /**
- * CoinGecko names the signer of a transaction. The wallet is a buyer where the transaction shows it
- * received the token; when another wallet did, that wallet is shown and the signer named.
+ * CoinGecko names the signer of a transaction, and the amounts are the signer's. The cell says what
+ * the transaction showed about who received the token: the signer did, another wallet did, or it
+ * was not read. The sentences of the note use the same words.
  */
 function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>) {
   const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
@@ -66,7 +67,13 @@ function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<stri
       </>
     );
   }
-  if (receiver.value === byId.get(buyer.wallet)?.value) return figure(buyer.wallet);
+  if (receiver.value === byId.get(buyer.wallet)?.value) {
+    return (
+      <>
+        {figure(buyer.wallet)} <span className="text-app-muted">signed and received</span>
+      </>
+    );
+  }
   return (
     <>
       {figure(buyer.receiver)}{' '}
@@ -81,7 +88,9 @@ function walletCell(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<stri
  */
 export function PoolSummaryCard({ summary, byId }: Props) {
   const covered = isCovered(summary, byId);
+  const large = summary.series === 'large';
   const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
+  const series = large ? <>trades above {figure(summary.minTrade)} only</> : 'all trades';
   const trades = (id: string | undefined) => plural(Number(byId.get(id ?? '')?.value), 'trade');
   return (
     <Card>
@@ -91,14 +100,17 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </span>
         {figure(summary.pool)}
         <span className="text-app-muted">before the news, {figure(summary.window)}</span>
+        <span className="text-app-muted">({series})</span>
         <Badge className="ml-auto">
           {covered ? 'Whole window covered' : 'Does not cover the whole window'}
+          {large ? ', large trades only' : ''}
         </Badge>
       </div>
       {summary.empty ? (
         <p className="text-body text-app-muted">
-          No trades in the data for this window
-          {covered ? '' : ' (the data does not cover all of it)'}.
+          {large ? <>No trades above {figure(summary.minTrade)}</> : 'No trades'} in the window
+          {covered ? '' : ' (the data does not cover all of it)'}
+          {large ? '; smaller trades are not covered' : ''}.
         </p>
       ) : (
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
@@ -115,9 +127,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             </span>
           </Cell>
           <Cell label="Wallets">{figure(summary.wallets)}</Cell>
-          <Cell label="Series">
-            {summary.series === 'large' ? 'Large trades only' : 'All trades'}
-          </Cell>
+          <Cell label="Series">{series}</Cell>
         </dl>
       )}
 

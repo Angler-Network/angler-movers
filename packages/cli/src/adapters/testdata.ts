@@ -1,4 +1,4 @@
-import type { Evidence, Note } from '@angler-movers/core';
+import { type Evidence, NOTE_FORMAT, type Note } from '@angler-movers/core';
 
 const MINT = 'Mint1111111111111111111111111111111111111111';
 const PAGE = 'https://www.coingecko.com/en/coins/example-token';
@@ -28,6 +28,7 @@ export function buildNote(headline = 'Example Token rose {e1}', evidence = [CHAN
       sentences: [{ text: 'The price changed {e1} in a day.', evidence: ['e1'] }],
     },
     evidence,
+    format: NOTE_FORMAT,
     createdAt: FETCHED_AT,
     demo: true,
   };

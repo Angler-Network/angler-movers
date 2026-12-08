@@ -2,6 +2,7 @@
 export const LABELS = {
   newsWindow: 'Window checked in the Angler feed',
   newsCount: 'Angler items for the token in that window',
+  feedRead: 'Angler feed was read for this move',
   poolCreated: 'Time a new pool of the token was created',
   largeThreshold: 'Smallest trade counted as large',
   largeCount: 'Large trades in the window of the move',

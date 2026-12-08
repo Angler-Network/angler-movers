@@ -1,5 +1,6 @@
 import {
   BUY_TRADES_LABEL,
+  POOL_CHOICE_LABEL,
   PRICE_WINDOW_LABEL,
   SELL_TRADES_LABEL,
   TRADES_COUNT_LABEL,
@@ -58,6 +59,21 @@ function windowIssues(texts: readonly Text[], evidence: readonly Evidence[]): Gr
     });
   }
   return issues;
+}
+
+/** The note says which pool its change is from and why that pool: the most liquid one that traded. */
+function poolIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
+  const pool = labelled(evidence, 'pool', POOL_CHOICE_LABEL);
+  if (!pool) return [];
+  const [, ...sentences] = texts;
+  return sentences.some(({ text }) => placeholderIds(text).includes(pool.id))
+    ? []
+    : [
+        {
+          where: 'output',
+          problem: `no sentence says which pool the change is from. Write "in {${pool.id}}" in the sentence that states the change, and cite ${pool.id}.`,
+        },
+      ];
 }
 
 /** Words that give a view of the flow: they need the range of the trades next to them. */
@@ -167,6 +183,29 @@ function pairIssues(texts: readonly Text[], evidence: readonly Evidence[]): Grou
   );
 }
 
+const MOVING_VERBS =
+  'rose|fell|dropped|climbed|jumped|surged|slid|declined|gained|lost|increased|decreased';
+/** "The change fell": a change is not a thing that rises or falls, the token or its price does. */
+const CHANGE_AS_SUBJECT = new RegExp(
+  `\\b(?:change|move|movement)(?:\\s+of\\s+(?:the\\s+)?(?:top\\s+)?pool)?\\s+(?:${MOVING_VERBS})\\b`,
+  'i',
+);
+
+/** A direction verb belongs to the token or its price, never to "the change" or "the move". */
+function subjectIssues(texts: readonly Text[]): GroundingIssue[] {
+  return texts.flatMap(({ where, text }) => {
+    const found = CHANGE_AS_SUBJECT.exec(text);
+    return found
+      ? [
+          {
+            where,
+            problem: `says "${found[0]}": the change does not rise or fall, the token or its price does. Write "<symbol> ${found[0].split(/\s+/).pop()} {eN}" or "the price ${found[0].split(/\s+/).pop()} {eN}".`,
+          },
+        ]
+      : [];
+  });
+}
+
 /**
  * Rejects a draft whose words disagree with its figures in a way the grounding check cannot see: a
  * change with no window, trade counts with no time range, "fell" next to a positive change, and a
@@ -179,8 +218,10 @@ export function checkConsistency(
   const texts = textsOf(draft);
   return [
     ...windowIssues(texts, evidence),
+    ...poolIssues(texts, evidence),
     ...tradesIssues(texts, evidence),
     ...directionIssues(texts, evidence),
+    ...subjectIssues(texts),
     ...pairIssues(texts, evidence),
   ];
 }

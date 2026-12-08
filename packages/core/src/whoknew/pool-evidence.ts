@@ -42,7 +42,7 @@ export const hasTrades = (buffer: BufferState, pool: string) =>
 const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
 export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
-  const source = (url: string) => anglerSource(url, at, event.publishedAt);
+  const source = (url: string) => anglerSource(url, at, { publishedAt: event.publishedAt });
   const item = (label: string, value: string, unit: 'text' | 'time' = 'time') => ({
     kind: 'news' as const,
     label,

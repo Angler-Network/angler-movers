@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
 import { sourceSchema } from '../model.ts';
+import { formatSchema } from '../store/format.ts';
 import { bandSchema, directionSchema, thresholdsSchema } from './expectation-schema.ts';
 
 /** The price at one moment: the close of the last candle that ended at or before it. */
@@ -57,5 +58,6 @@ export const gradeSchema = z.object({
   /** CoinGecko pool candles: the endpoint, the pool page and the read time. */
   source: sourceSchema,
   outcome: outcomeSchema,
+  format: formatSchema,
 });
 export type Grade = z.infer<typeof gradeSchema>;

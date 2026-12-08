@@ -4,9 +4,17 @@ import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { ATTRIBUTION_TEXT, demoWallets, evidenceById, loadConfig, toPlainText } from '@/src/core';
+import {
+  ATTRIBUTION_TEXT,
+  countOlder,
+  demoWallets,
+  evidenceById,
+  loadConfig,
+  toPlainText,
+} from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
@@ -20,7 +28,7 @@ export default async function NoteList({
 }) {
   const config = loadConfig();
   const page = pageOf((await searchParams).page);
-  const all = await listNotes(config);
+  const [all, older] = await Promise.all([listNotes(config), countOlder(config)]);
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
   const [example] = config.demoMode ? await demoWallets(config) : [];
 
@@ -83,6 +91,7 @@ export default async function NoteList({
         </ListCard>
       )}
       <ShowMore href={`/?page=${page + 1}`} remaining={remaining} size={config.webPageSize} />
+      <OlderNotes count={older.notes} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
     </>
   );

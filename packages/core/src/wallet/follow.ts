@@ -2,6 +2,7 @@ import { base58Address } from '../address.ts';
 import type { Config } from '../config.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { balancesByMint } from './accounts.ts';
+import { rankByValue } from './rank.ts';
 import { createWalletReader } from './reader.ts';
 import { resolveMints } from './resolve.ts';
 import type { FollowedToken, WalletReader } from './schema.ts';
@@ -31,14 +32,9 @@ export interface FollowDeps {
   maxMints?: number;
 }
 
-/** The mints a wallet holds, the largest base-unit amount first. Amounts of different decimals are not comparable, so this only keeps dust and spam from pushing out real holdings. */
-function largestFirst(balances: ReadonlyMap<string, bigint>): string[] {
-  return [...balances].sort(([, a], [, b]) => (a < b ? 1 : a > b ? -1 : 0)).map(([mint]) => mint);
-}
-
 /**
  * What following a wallet would do, without storing anything: reads its token accounts, drops empty
- * balances, keeps the largest `maxMints` by base-unit amount, resolves them to CoinGecko coins and
+ * balances, keeps the `maxMints` most valuable (token amount times CoinGecko price, see `rankByValue`), resolves them to CoinGecko coins and
  * drops stablecoins.
  */
 export async function previewWallet(
@@ -54,7 +50,16 @@ export async function previewWallet(
   if (!wallet.success) throw new InvalidWalletError('Not a Solana wallet address');
 
   const { accounts } = await reader.tokenAccounts(wallet.data);
-  const mints = largestFirst(balancesByMint(accounts));
+  const holdings = balancesByMint(accounts);
+  const mints =
+    holdings.size <= maxMints
+      ? [...holdings.keys()]
+      : await rankByValue(
+          coingecko,
+          holdings,
+          config.coingecko.priceBatch,
+          config.detector.lookupConcurrency,
+        );
   const looked = mints.slice(0, maxMints);
   const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
     coingecko,

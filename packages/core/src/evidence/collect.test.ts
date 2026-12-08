@@ -172,7 +172,9 @@ describe('a failing source', () => {
         full.filter((item) => item.kind !== 'trades' && item.label !== TRADES_RANGE_LABEL),
       ),
     );
-    expect(warnings).toEqual(['Evidence source failed: coingecko trades (HttpError 429)']);
+    expect(warnings).toEqual([
+      'Evidence source failed: coingecko trades. CoinGecko limited the calls (HTTP 429). Run again later.',
+    ]);
   });
 });
 
@@ -217,8 +219,14 @@ describe('the top-holders share', () => {
   });
 
   it.each([
-    [new HttpError(403, '/top_holders', 'coingecko'), 'HttpError 403'],
-    [new FixtureError('Fixture top_holders/x.json no longer matches its schema'), 'FixtureError'],
+    [
+      new HttpError(403, '/top_holders', 'coingecko'),
+      '. CoinGecko rejected the key (HTTP 403). Check COINGECKO_API_KEY and COINGECKO_API_TIER.',
+    ],
+    [
+      new FixtureError('Fixture top_holders/x.json no longer matches its schema'),
+      ' (FixtureError)',
+    ],
   ])('logs the call and the error kind on %s, and keeps the other items', async (error, kind) => {
     const [move] = await fixtureMoves();
     if (!move) throw new Error('no fixtures');
@@ -230,6 +238,6 @@ describe('the top-holders share', () => {
     };
     const partial = await collect(move, from, (m) => warnings.push(m));
     expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'holders')));
-    expect(warnings).toEqual([`Evidence source failed: coingecko top_holders (${kind})`]);
+    expect(warnings).toEqual([`Evidence source failed: coingecko top_holders${kind}`]);
   });
 });

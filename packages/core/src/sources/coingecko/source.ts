@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { Config } from '../../config.ts';
-import { segment } from './ids.ts';
+import { InvalidIdError, segment } from './ids.ts';
 import { selectMovers } from './movers.ts';
 import {
   coinSchema,
@@ -10,6 +10,7 @@ import {
   searchSchema,
   tokenInfoSchema,
   tokenPoolsSchema,
+  tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
   trendingDurationSchema,
@@ -115,6 +116,20 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           fixture: `tokens/${mint}.json`,
         },
         `${terminal}/tokens/${mint}`,
+      );
+    },
+    async tokenPrices(rawMints) {
+      const mints = rawMints.map(segment.mint);
+      const [first] = mints;
+      if (first === undefined) throw new InvalidIdError('No Solana mint address to price');
+      return load(
+        {
+          path: `/onchain/simple/networks/${network}/token_price/${mints.join(',')}`,
+          query: {},
+          schema: tokenPricesSchema,
+          fixture: `token_prices/${first}.${mints.length}.json`,
+        },
+        `${terminal}/tokens/${first}`,
       );
     },
     async tokenInfo(rawMint) {

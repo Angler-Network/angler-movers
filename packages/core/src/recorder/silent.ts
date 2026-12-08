@@ -4,7 +4,7 @@ import { resolveMove } from '../explain/resolve.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { loadDemoFixture } from '../note/index.ts';
 import type { NoteModel } from '../note/provider.ts';
-import { isSilent, itemsInWindow } from '../silent/index.ts';
+import { hasSilentSection, isSilent, itemsInWindow } from '../silent/index.ts';
 import { MS_PER_SEC } from '../time.ts';
 import { NothingRecordedError, readNews, triable } from './run.ts';
 import { writeJson } from './staging.ts';
@@ -65,7 +65,7 @@ export async function recordSilentMove(
       continue;
     }
     const recorded = await loadDemoFixture(config, move);
-    if (!recorded.evidence.some((item) => item.kind === 'news_check')) {
+    if (!hasSilentSection(recorded.evidence)) {
       throw new Error(`${symbol} was recorded without the Angler check: the set is not usable`);
     }
     warn(`recorded ${symbol}: no news in the Angler feed in the silent window`);

@@ -3,6 +3,7 @@ import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import { type BufferState, type KeyedDraft, pollOnce } from '../prenews/index.ts';
+import { NOTE_FORMAT } from '../store/format.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
@@ -73,6 +74,7 @@ function assembleNote(
       complete: Date.parse(at) >= horizonEnd,
       pools: afterParts,
     },
+    format: NOTE_FORMAT,
     createdAt: at,
     demo: deps.config.demoMode,
   };

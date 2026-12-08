@@ -1,7 +1,7 @@
 import type { Config } from '../config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
-import { withNoteChange } from '../evidence/move-change.ts';
+import { noteMove, withNoteChange } from '../evidence/move-change.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { silentSettings } from '../silent/index.ts';
@@ -17,6 +17,11 @@ export class NoGroundedNoteError extends Error {
   override name = 'NoGroundedNoteError';
 }
 
+/** The move is real but its note would not show it: nothing is written, and the move is done. */
+export class MoveSkippedError extends Error {
+  override name = 'MoveSkippedError';
+}
+
 export interface Pipeline {
   store: NoteStore;
   /**
@@ -28,7 +33,11 @@ export interface Pipeline {
   explain(query: string, window?: Move['window']): Promise<Note>;
   /** The moves the detector has not reported yet; commit each one once its note is stored. */
   detect(warn?: (message: string) => void): Promise<Detection>;
-  /** Null when the model wrote no grounded draft: nothing is stored then. */
+  /**
+   * Null when the model wrote no grounded draft: nothing is stored then. Throws `MoveSkippedError`
+   * when the evidence does not show the move (no change, under the threshold, or the other way):
+   * no model call is made.
+   */
   explainMove(move: Move): Promise<Note | null>;
   /** The numbered evidence for a symbol or a mint. Demo mode returns the recorded evidence a note cites. */
   evidence(query: string, window?: Move['window']): Promise<{ move: Move; evidence: Evidence[] }>;
@@ -58,10 +67,16 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   const collectFor = (move: Move) =>
     collectEvidence(move, sources, config.evidence, { silent: silentSettings(config) });
 
-  async function explainMove(move: Move): Promise<Note | null> {
+  /** `checked`: a move the detector found must be shown by its evidence; one a user asked for is explained as it is. */
+  async function explainWith(move: Move, checked: boolean): Promise<Note | null> {
     // Demo mode shows the recorded evidence, so collecting it would be wasted calls.
     const evidence = config.demoMode ? [] : await collectFor(move);
-    const note = await writeNote(config, withNoteChange(move, evidence), evidence, model);
+    const noted =
+      checked && !config.demoMode
+        ? noteMove(move, evidence, config.detector.thresholdPct)
+        : { move: withNoteChange(move, evidence) };
+    if ('skip' in noted) throw new MoveSkippedError(noted.skip);
+    const note = await writeNote(config, noted.move, evidence, model);
     if (note) await store.save(note);
     return note;
   }
@@ -81,7 +96,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
 
   return {
     store,
-    explainMove,
+    explainMove: (move) => explainWith(move, true),
     evidence: (query, window) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
@@ -97,7 +112,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         const move = await resolveMove(config, coingecko, query, new Date(), window);
         const recent = await recentNote(move.token.mint, window);
         if (recent) return recent;
-        const note = await explainMove(move);
+        const note = await explainWith(move, false);
         if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
         return note;
       }),

@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest, SHORT_POST_TEXT } from '@angler-movers/core';
@@ -91,6 +91,19 @@ describe('movers in demo mode', () => {
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
   });
 
+  it('leaves a note written before the format number out of the list and says so', async () => {
+    await movers('explain', recorded.mint);
+    const notesDir = join(dataDir, 'notes');
+    const [file] = await readdir(notesDir);
+    const path = join(notesDir, file ?? '');
+    const { format: _, ...unversioned } = JSON.parse(await readFile(path, 'utf8'));
+    await writeFile(path, JSON.stringify(unversioned));
+
+    const listed = await movers('notes');
+    expect(listed.out).not.toContain(recorded.mint);
+    expect(listed.out).toContain('1 older note written by an earlier version is not shown.');
+  });
+
   it('says that a repeated explain returned the stored note, with its time', async () => {
     const first = await movers('explain', recorded.mint);
     expect(first.out).toMatch(/Stored as note [0-9a-f-]{36}/);
@@ -121,6 +134,11 @@ describe('movers in demo mode', () => {
     expect(noteLines.length).toBeGreaterThan(0);
     const stored = (await movers('notes')).out;
     for (const line of noteLines) expect(stored).toContain(line);
+    // The list reads like the pages: the time in UTC to the minute, the change as a note writes it.
+    expect(stored).toMatch(
+      / {2}\d\d:\d\d UTC, \d{1,2} \w{3} \d{4} {2}\S+ [+-]\d+(\.\d{1,2})?% \d+h /,
+    );
+    expect(stored).not.toMatch(/\d{4}-\d\d-\d\dT[\d:.]+Z/);
 
     const second = await movers('watch', '--once');
     expect(second.code).toBe(0);

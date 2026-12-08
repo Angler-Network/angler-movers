@@ -33,9 +33,11 @@ describe('expectReaction', () => {
     expect(result).toMatchObject({ direction: 'down', band: 'large' });
   });
 
-  it('expects the move to stall when the trades disagree with it', () => {
-    const result = expectReaction([change(-40), buys(15), sells(5)], '6h', config.grade);
-    expect(result).toMatchObject({ direction: 'flat', band: 'flat', inputs: { expectedPct: 0 } });
+  it.each([
+    ['a fall that the buyers contradict', change(-40), buys(15), sells(5)],
+    ['a rise that the sellers contradict', change(12), buys(5), sells(15)],
+  ])('makes no expectation for %s', (_, move, bought, sold) => {
+    expect(expectReaction([move, bought, sold], '6h', config.grade)).toBeUndefined();
   });
 
   it('expects flat when the pace is below the flat edge', () => {

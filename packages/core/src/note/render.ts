@@ -1,7 +1,6 @@
 import type { Evidence, Note, NoteDraft } from '../model.ts';
 import { ATTRIBUTION_TEXT, citedSources, showsCoingecko } from './cited.ts';
 import { DIALECTS, type Dialect, type NoteFormat } from './dialects.ts';
-import { formatValue } from './format.ts';
 import { evidenceById, splitPlaceholders } from './placeholders.ts';
 import { assertGrounded } from './sections.ts';
 
@@ -24,7 +23,7 @@ function fillPlaceholders(
   return splitPlaceholders(text, byId)
     .map((segment) => {
       if (segment.kind === 'text') return dialect.text(segment.text);
-      const shown = formatValue(segment.evidence);
+      const { shown } = segment;
       return linkFigures ? dialect.link(shown, segment.evidence.source.url) : dialect.text(shown);
     })
     .join('');

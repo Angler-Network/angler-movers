@@ -12,7 +12,7 @@ import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { tempDir } from '../testing.ts';
 import { DemoNotRecordedError } from './demo-only.ts';
-import { createPipeline } from './pipeline.ts';
+import { createPipeline, MoveSkippedError } from './pipeline.ts';
 
 const { tokens } = await readManifest(fixturesRoot(loadConfig({})));
 const [recorded] = tokens;
@@ -137,5 +137,18 @@ describe('explain in live mode', () => {
       const named = note.evidence.find((item) => item.kind === 'window');
       expect(named?.value).toBe(note.move.window === '1h' ? '1 hour' : '6 hours');
     }
+  });
+
+  it('skips a detected move that its evidence does not show: no model call, no note', async () => {
+    const { pipeline, seen } = await livePipeline();
+    const { move } = await pipeline.evidence(recorded.mint);
+
+    const error = await pipeline
+      .explainMove({ ...move, changePct: -move.changePct })
+      .catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(MoveSkippedError);
+    expect(seen).toEqual([]);
+    expect(await pipeline.store.list()).toEqual([]);
   });
 });

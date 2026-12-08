@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import {
   BUY_TRADES_LABEL,
+  POOL_CHOICE_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   SELL_TRADES_LABEL,
@@ -81,6 +82,11 @@ describe('checkConsistency', () => {
       problem: 'says the price went down, but the change it shows is positive',
     },
     {
+      name: 'a change that falls',
+      note: draft(GOOD_HEADLINE, ['The price change fell {e1} over the last {e2}.', ['e1', 'e2']]),
+      problem: 'the change does not rise or fall, the token or its price does',
+    },
+    {
       name: 'a headline with no window',
       note: draft('It fell', ['The price fell {e1} over the last {e2}.', ['e1', 'e2']]),
       problem: 'does not name the window of the price change',
@@ -118,6 +124,13 @@ describe('checkConsistency', () => {
       note: draft(GOOD_HEADLINE, [
         'Despite higher volume {e10}, the pool changed {e1} over the last {e2}.',
         ['e10', 'e1', 'e2'],
+      ]),
+    },
+    {
+      name: 'a change that is stated, with a direction verb for the token',
+      note: draft(GOOD_HEADLINE, [
+        'The change shows the token fell {e1} over the last {e2}.',
+        ['e1', 'e2'],
       ]),
     },
     {
@@ -163,6 +176,27 @@ describe('checkConsistency', () => {
     expect(checkConsistency(note, evidence).map((issue) => issue.problem)).toEqual([
       expect.stringContaining('speaks of the flow without the time range'),
     ]);
+  });
+
+  it('asks for the pool the change is from when the evidence names it', () => {
+    const named = [
+      ...evidence,
+      item('e12', 'pool', POOL_CHOICE_LABEL, 'ABC / SOL, the most liquid pool that traded', 'text'),
+    ];
+    const without = draft(
+      GOOD_HEADLINE,
+      ['The price fell {e1} over the last {e2}.', ['e1', 'e2']],
+      GOOD_TRADES,
+    );
+    const within = draft(
+      GOOD_HEADLINE,
+      ['The price fell {e1} over the last {e2} in {e12}.', ['e1', 'e2', 'e12']],
+      GOOD_TRADES,
+    );
+    expect(checkConsistency(without, named).map((issue) => issue.problem)).toEqual([
+      expect.stringContaining('which pool the change is from'),
+    ]);
+    expect(checkConsistency(within, named)).toEqual([]);
   });
 
   it('leaves a note alone when the evidence has no window to name', () => {
