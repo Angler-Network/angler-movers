@@ -57,7 +57,10 @@ async function tokenFromMint(source: CoingeckoSource, mint: string): Promise<Tok
   };
 }
 
-/** The CoinGecko markets row of the coin when it has one, else the windows of its pools. */
+/**
+ * Every window of the token that CoinGecko reports: the markets row of the coin (1h and 24h) and the
+ * windows of its pool (1h, 6h and 24h). These are the changes the detector reads for a followed token.
+ */
 async function changesOf(
   source: CoingeckoSource,
   token: TokenRef,
@@ -65,29 +68,33 @@ async function changesOf(
   network: string,
 ): Promise<Change[]> {
   const row = markets.find((coin) => coin.id === token.coingeckoId);
-  if (row) return marketChanges([row]);
+  const fromRow = row ? marketChanges([row]) : [];
   const { data } = await source.tokenPools(token.mint);
   const pool = data.data.find(
     (p) => p.relationships.base_token.data.id === `${network}_${token.mint}`,
   );
-  if (!pool) return [];
-  return poolCandidates('followed', pool, {
-    address: token.mint,
-    name: token.name,
-    symbol: token.symbol,
-    coingecko_coin_id: token.coingeckoId ?? null,
-  });
+  const fromPool = pool
+    ? poolCandidates('followed', pool, {
+        address: token.mint,
+        name: token.name,
+        symbol: token.symbol,
+        coingecko_coin_id: token.coingeckoId ?? null,
+      })
+    : [];
+  return [...fromRow, ...fromPool];
 }
 
 /**
- * Turns a symbol or a mint into a Move with the token's largest current change. The symbol is
- * searched on CoinGecko and the mint read from its coin page, so no token is named in code.
+ * Turns a symbol or a mint into a Move with the token's largest current change, or its change in
+ * `window` when one is asked for. The symbol is searched on CoinGecko and the mint read from its coin
+ * page, so no token is named in code.
  */
 export async function resolveMove(
   config: Config,
   source: CoingeckoSource,
   query: string,
   now: Date = new Date(),
+  window?: Move['window'],
 ): Promise<Move> {
   const { network } = config.coingecko;
   const { data: markets } = await source.categoryMarkets();
@@ -99,9 +106,14 @@ export async function resolveMove(
       `CoinGecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
     );
   }
-  const changes = await changesOf(source, token, markets, network);
+  const changes = (await changesOf(source, token, markets, network)).filter(
+    (change) => !window || change.window === window,
+  );
   const [largest] = changes.sort((a, b) => Math.abs(b.changePct) - Math.abs(a.changePct));
-  if (!largest) throw new UnknownTokenError(`CoinGecko has no price change for ${token.symbol}.`);
+  if (!largest) {
+    const over = window ? ` over ${window}` : '';
+    throw new UnknownTokenError(`CoinGecko has no price change${over} for ${token.symbol}.`);
+  }
   return {
     token,
     trigger: 'followed',

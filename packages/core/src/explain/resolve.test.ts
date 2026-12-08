@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { readManifest } from '../manifest.ts';
+import {
+  coingeckoSource,
+  createCoingeckoSource,
+  type Transport,
+} from '../sources/coingecko/index.ts';
 import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
 
 const config = loadConfig({});
@@ -67,4 +73,23 @@ describe('resolveMove by symbol', () => {
     ]);
     await expect(resolveMove(config, source, 'DUP')).rejects.toThrow(UnknownTokenError);
   });
+});
+
+describe('resolveMove in a window', () => {
+  it.each(['1h', '6h', '24h'] as const)(
+    'reports the change over %s when that window is asked for',
+    async (window) => {
+      const { tokens } = await readManifest(fixturesRoot(config));
+      const [recorded] = tokens;
+      if (!recorded) throw new Error('the fixture manifest lists no token');
+      const move = await resolveMove(
+        config,
+        coingeckoSource(config),
+        recorded.mint,
+        new Date(),
+        window,
+      );
+      expect(move.window).toBe(window);
+    },
+  );
 });

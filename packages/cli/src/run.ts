@@ -26,7 +26,7 @@ function execute(
 ): Promise<void> {
   switch (command.name) {
     case 'explain':
-      return explain(config, pipeline, command.query, io.out);
+      return explain(config, pipeline, command.query, command.window, io.out);
     case 'follow':
       return follow(config, command.wallet, io.out);
     case 'grade':

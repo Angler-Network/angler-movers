@@ -46,6 +46,9 @@ const token = z
   .string()
   .min(1)
   .describe('Token symbol (for example a ticker) or Solana mint address');
+const window = moveSchema.shape.window
+  .optional()
+  .describe("Window of the price change to explain; the token's largest change when omitted");
 
 /** Each tool calls one pipeline function and renders its result; the logic stays in core. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
@@ -77,7 +80,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Explain a token move',
       description:
         'Explain why a Solana token moved. Returns a short note in which every figure links to its source, and stores the note.',
-      inputSchema: { token },
+      inputSchema: { token, window },
       outputSchema: { note: noteSchema },
       annotations: {
         readOnlyHint: false,
@@ -86,12 +89,17 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
         openWorldHint: true,
       },
     },
-    guard(secrets, async ({ token: query }: { token: string }) => {
-      const startedAt = Date.now();
-      const note = await pipeline.explain(query);
-      const stored = storedNoteLine(note, startedAt);
-      return ok({ note }, stored ? `${stored}\n\n${markdownNote(note)}` : markdownNote(note));
-    }),
+    guard(
+      secrets,
+      async ({ token: query, window }: { token: string; window?: Move['window'] | undefined }) => {
+        const startedAt = Date.now();
+        const note = await pipeline.explain(query, window);
+        const stored = storedNoteLine(note, startedAt);
+        return ok({ note }, stored ? `${stored}
+
+${markdownNote(note)}` : markdownNote(note));
+      },
+    ),
   );
 
   server.registerTool(
@@ -100,14 +108,17 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       title: 'Get evidence',
       description:
         'The numbered facts (e1, e2, ...) a note about this token is built from, each with its source link. Nothing is stored.',
-      inputSchema: { token },
+      inputSchema: { token, window },
       outputSchema: { move: moveSchema, evidence: z.array(evidenceSchema) },
       annotations: READ_ONLY,
     },
-    guard(secrets, async ({ token: query }: { token: string }) => {
-      const { move, evidence } = await pipeline.evidence(query);
-      return ok({ move, evidence }, attributed(evidenceMarkdown(move, evidence), config));
-    }),
+    guard(
+      secrets,
+      async ({ token: query, window }: { token: string; window?: Move['window'] | undefined }) => {
+        const { move, evidence } = await pipeline.evidence(query, window);
+        return ok({ move, evidence }, attributed(evidenceMarkdown(move, evidence), config));
+      },
+    ),
   );
 
   server.registerTool(

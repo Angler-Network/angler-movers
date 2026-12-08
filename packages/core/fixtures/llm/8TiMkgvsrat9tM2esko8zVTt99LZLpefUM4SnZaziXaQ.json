@@ -13,7 +13,6 @@
   },
   "evidence": [
     {
-      "id": "e1",
       "kind": "price",
       "label": "Price",
       "value": 0.0006157159826,
@@ -23,10 +22,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e1"
     },
     {
-      "id": "e2",
       "kind": "volume",
       "label": "Trading volume over the last day",
       "value": 237002.800115757,
@@ -36,10 +35,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e2"
     },
     {
-      "id": "e3",
       "kind": "market_cap",
       "label": "Market cap",
       "value": 586533.763571696,
@@ -49,12 +48,12 @@
         "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e3"
     },
     {
-      "id": "e4",
       "kind": "price_change",
-      "label": "Price change over the window",
+      "label": "Price change of the top pool over the window",
       "value": -34.69,
       "unit": "pct",
       "source": {
@@ -62,10 +61,23 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/pools",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e4"
     },
     {
-      "id": "e5",
+      "kind": "window",
+      "label": "Window of the price change",
+      "value": "24 hours",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e5"
+    },
+    {
       "kind": "liquidity",
       "label": "Liquidity of the top pool",
       "value": 85934.5271,
@@ -75,10 +87,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/pools",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e6"
     },
     {
-      "id": "e6",
       "kind": "ohlcv",
       "label": "Highest price over the window",
       "value": 0.0009230151834077873,
@@ -88,10 +100,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e7"
     },
     {
-      "id": "e7",
       "kind": "ohlcv",
       "label": "Lowest price over the window",
       "value": 0.0005631632573212121,
@@ -101,10 +113,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e8"
     },
     {
-      "id": "e8",
       "kind": "trades",
       "label": "Buy trades among the latest trades",
       "value": 16,
@@ -114,10 +126,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e9"
     },
     {
-      "id": "e9",
       "kind": "trades",
       "label": "Sell trades among the latest trades",
       "value": 4,
@@ -127,10 +139,36 @@
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
         "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e10"
     },
     {
-      "id": "e10",
+      "kind": "trades",
+      "label": "Number of latest trades",
+      "value": 20,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e11"
+    },
+    {
+      "kind": "window",
+      "label": "Time range of the latest trades",
+      "value": "2026-12-08T11:00:50.000Z to 2026-12-08T11:06:53.000Z",
+      "unit": "period",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e12"
+    },
+    {
       "kind": "holders",
       "label": "Number of holders the share covers",
       "value": 10,
@@ -140,10 +178,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e13"
     },
     {
-      "id": "e11",
       "kind": "holders",
       "label": "Share of the supply held by the largest holders",
       "value": 25.7112,
@@ -153,10 +191,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "/onchain/networks/solana/tokens/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e14"
     },
     {
-      "id": "e12",
       "kind": "supply",
       "label": "Total supply",
       "value": 952604415.218378,
@@ -166,10 +204,10 @@
         "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e15"
     },
     {
-      "id": "e13",
       "kind": "authority",
       "label": "Mint authority",
       "value": "revoked",
@@ -179,10 +217,10 @@
         "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e16"
     },
     {
-      "id": "e14",
       "kind": "authority",
       "label": "Freeze authority",
       "value": "revoked",
@@ -192,10 +230,10 @@
         "url": "https://solscan.io/token/8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e17"
     },
     {
-      "id": "e15",
       "kind": "news",
       "label": "News headline",
       "value": "Today's Hot Meme: QI on Solana Market Cap Surpasses $1.44 Million",
@@ -205,45 +243,49 @@
         "url": "https://www.odaily.news/zh-CN/newsflash/541830",
         "endpoint": "/v1/news",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e18"
     }
   ],
   "draft": {
-    "headline": "QI falls {e4} over the window",
+    "headline": "QI down {e4} in the top pool over the last {e5}",
     "sentences": [
       {
-        "text": "QI is down, with a change of {e4} over the window and a current price of {e1}.",
+        "text": "QI fell {e4} in the top pool over the last {e5}, and the price is now {e1}.",
         "evidence": [
           "e4",
+          "e5",
           "e1"
         ]
       },
       {
-        "text": "The window high was {e6} and the low was {e7}, so the price sits near the bottom of that range.",
+        "text": "The window high was {e7} and the window low was {e8}.",
         "evidence": [
-          "e6",
-          "e7"
+          "e7",
+          "e8"
         ]
       },
       {
-        "text": "Market cap is now {e3}, while the news headline reads {e15}.",
-        "evidence": [
-          "e3",
-          "e15"
-        ]
-      },
-      {
-        "text": "Trading volume over the last day was {e2}, against liquidity of {e5} in the top pool.",
+        "text": "Trading volume over the last day was {e2}, against a market cap of {e3} and liquidity of {e6} in the top pool.",
         "evidence": [
           "e2",
-          "e5"
+          "e3",
+          "e6"
         ]
       },
       {
-        "text": "Buy trades number {e8} and sell trades number {e9} among the latest trades, so recent flow does not show heavy selling.",
+        "text": "Over {e12}, the latest trades hold {e9} buys and {e10} sells out of {e11} trades, so that range does not show sell pressure.",
         "evidence": [
-          "e8",
-          "e9"
+          "e9",
+          "e10",
+          "e11",
+          "e12"
+        ]
+      },
+      {
+        "text": "The evidence names no catalyst for the drop; the only news item reads {e18}.",
+        "evidence": [
+          "e18"
         ]
       }
     ]

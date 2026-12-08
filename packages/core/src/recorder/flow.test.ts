@@ -5,6 +5,7 @@ import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
+import { groundedModel as grounded } from '../note/testing.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import { type Rpc, RpcError } from '../sources/solana/index.ts';
 import { tempDir } from '../testing.ts';
@@ -17,12 +18,6 @@ const [demoToken] = tokens;
 if (!demoToken) throw new Error('the fixture manifest lists no token');
 
 const NOW = new Date();
-const grounded: NoteModel = {
-  draft: async () => ({
-    headline: 'The token moved {e1}',
-    sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }],
-  }),
-};
 const ungrounded: NoteModel = {
   draft: async () => ({
     headline: 'The token rose 5%',
