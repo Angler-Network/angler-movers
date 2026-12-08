@@ -65,7 +65,7 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
           keyed(
             'news.match',
             item(
-              `The ${event.match.kind} of the coin stands in the ${event.match.field} of the news`,
+              `The ${event.match.kind} of the coin stands in the ${event.match.field === 'summary' ? 'first sentence of the summary' : 'title'} of the news`,
               event.match.quote,
               'text',
             ),

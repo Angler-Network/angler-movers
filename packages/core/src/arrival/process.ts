@@ -3,7 +3,7 @@ import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
-import { type SubjectField, subjectMatch } from './subject.ts';
+import { namedAnywhere, type SubjectField, subjectMatch } from './subject.ts';
 
 export interface ProcessorDeps {
   source: CoingeckoSource;
@@ -50,7 +50,10 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
       }
       const match = subjectMatch(news, symbol, name, subjectFields);
       if (subjectFields.length > 0 && !match) {
-        log.info(`whoknew: news ${news.id} ${symbol} skipped: not the subject`);
+        const why = namedAnywhere(news, symbol, name)
+          ? 'mentioned in passing, not in the title or the first sentence of the summary'
+          : 'not the subject';
+        log.info(`whoknew: news ${news.id} ${symbol} skipped: ${why}`);
         await decide(symbol);
         continue;
       }

@@ -55,7 +55,7 @@ npm ci
 node -p "const m = JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')); [m.tokens.map((t) => t.symbol).join(' '), m.whoknew.newsId, m.whoknew.symbol, m.wallet].join('\n')"
 ```
 
-The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1230554`, `FARTCOIN` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
+The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1247221`, `JUP` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
 
 Run the commands with values from the manifest:
 
@@ -160,7 +160,7 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 `movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
 
 1. It listens to the Angler realtime channel and polls the news list as a fallback.
-2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or summary. Every skip is logged with its reason.
+2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when three rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or in the first sentence of the summary. A coin named further down is mentioned in passing, and the item is skipped. Every skip is logged with its reason.
 3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC`, then stores the note, prints one line and posts the note.
 4. The price after the news is measured over a fixed horizon from the publication (`WHOKNEW_AFTER_HORIZON_SEC`, 60 minutes): from the first minute candle that starts at or after it to the last candle that ended within the horizon. A pool with no trade has no candle for that minute, so the first candle can start well after the news; the note gives the range and the number of candles. A note written before the horizon ends says so, and the watcher reads the candles of each pool again once, after the horizon (one more OHLCV call per pool), and replaces only the price-after part of the stored note (the buyers and the coverage stay as they were posted), without posting it again. If the read fails, the note is kept and the read is tried again (`WHOKNEW_REFRESH_TRIES`, `WHOKNEW_REFRESH_RETRY_SEC`). The page, `movers whoknew` and the MCP tool say when the price after was read again.
 
@@ -235,7 +235,7 @@ For Claude Desktop, add this to `claude_desktop_config.json` (Settings, Develope
 }
 ```
 
-`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about FARTCOIN?" (a symbol from the manifest), or "List the moves you detect."
+`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about JUP?" (a symbol from the manifest), or "List the moves you detect."
 
 ### Telegram and Discord
 

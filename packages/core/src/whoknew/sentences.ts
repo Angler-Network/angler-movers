@@ -228,7 +228,10 @@ export function afterSummary(pool: string, ids: Ids): Pick<PoolSummary, 'after'>
 /** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
 function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids) {
   if (!match) return undefined;
-  const where = `the ${match.field} of the news`;
+  const where =
+    match.field === 'summary'
+      ? 'the first sentence of the summary of the news'
+      : 'the title of the news';
   const name = match.kind === 'symbol' ? 'its symbol' : 'its name';
   return say(
     ids,
