@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { type Config, loadConfig } from '../config.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
@@ -156,6 +156,36 @@ function coinPages(pages: Record<string, string>): CoingeckoSource['coin'] {
   };
 }
 
+const marketRow = (id: string, change1h: number) => ({
+  id,
+  symbol: id,
+  name: id,
+  current_price: null,
+  market_cap: null,
+  total_volume: null,
+  price_change_percentage_1h_in_currency: change1h,
+  price_change_percentage_24h_in_currency: null,
+  last_updated: NOW.toISOString(),
+});
+
+/** The recorded source with the given market rows and no trending pools, so only those rows move. */
+function withMarkets(
+  config: Config,
+  rows: ReturnType<typeof marketRow>[],
+  coin?: CoingeckoSource['coin'],
+): CoingeckoSource {
+  const real = coingeckoSource(config);
+  return {
+    ...real,
+    markets: async () => ({ ...(await real.markets()), data: rows }),
+    trendingPools: async (duration) => ({
+      ...(await real.trendingPools(duration)),
+      data: { data: [] },
+    }),
+    ...(coin && { coin }),
+  };
+}
+
 describe('detectMoves on the recorded fixtures', () => {
   let dir: string;
   const demo = loadConfig({});
@@ -229,16 +259,7 @@ describe('detectMoves on the recorded fixtures', () => {
     const [mint] = await listFixtureIds(root, 'tokens');
     if (!mint) throw new Error('fixtures are empty');
     const config = configFor({ MOVE_THRESHOLD_PCT: '0.001', ...extra });
-    const real = coingeckoSource(config);
-    const source: CoingeckoSource = {
-      ...real,
-      markets: async () => ({ ...(await real.markets()), data: [] }),
-      trendingPools: async (duration) => ({
-        ...(await real.trendingPools(duration)),
-        data: { data: [] },
-      }),
-    };
-    return { config, source, mint };
+    return { config, source: withMarkets(config, []), mint };
   }
 
   it('checks followed tokens even when no list contains them', async () => {
@@ -279,30 +300,11 @@ describe('detectMoves on the recorded fixtures', () => {
     if (!mint) throw new Error('fixtures are empty');
     const coinId = 'coin-a';
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
-    const real = coingeckoSource(config);
-    const row = (id: string, change1h: number) => ({
-      id,
-      symbol: id,
-      name: id,
-      current_price: null,
-      market_cap: null,
-      total_volume: null,
-      price_change_percentage_1h_in_currency: change1h,
-      price_change_percentage_24h_in_currency: null,
-      last_updated: NOW.toISOString(),
-    });
-    const source: CoingeckoSource = {
-      ...real,
-      markets: async () => ({
-        ...(await real.markets()),
-        data: [row(coinId, -30), row('coin-without-fixture', 40)],
-      }),
-      trendingPools: async (duration) => ({
-        ...(await real.trendingPools(duration)),
-        data: { data: [] },
-      }),
-      coin: coinPages({ [coinId]: mint }),
-    };
+    const source = withMarkets(
+      config,
+      [marketRow(coinId, -30), marketRow('coin-without-fixture', 40)],
+      coinPages({ [coinId]: mint }),
+    );
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves).toHaveLength(1);
@@ -328,37 +330,18 @@ describe('detectMoves on the recorded fixtures', () => {
 
   it('skips a coin lookup that fails and still reports the other coins', async () => {
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
-    const real = coingeckoSource(config);
     const [mint] = await listFixtureIds(root, 'tokens');
     if (!mint) throw new Error('fixtures are empty');
     const [goodId, failingId] = ['coin-a', 'coin-b'] as const;
     const pages = coinPages({ [goodId]: mint, [failingId]: mint });
-    const row = (id: string, change1h: number) => ({
-      id,
-      symbol: id,
-      name: id,
-      current_price: null,
-      market_cap: null,
-      total_volume: null,
-      price_change_percentage_1h_in_currency: change1h,
-      price_change_percentage_24h_in_currency: null,
-      last_updated: NOW.toISOString(),
-    });
-    const source: CoingeckoSource = {
-      ...real,
-      markets: async () => ({
-        ...(await real.markets()),
-        data: [row(failingId, 60), row(goodId, 30)],
-      }),
-      trendingPools: async (duration) => ({
-        ...(await real.trendingPools(duration)),
-        data: { data: [] },
-      }),
-      coin: async (id) => {
+    const source = withMarkets(
+      config,
+      [marketRow(failingId, 60), marketRow(goodId, 30)],
+      async (id) => {
         if (id === failingId) throw new HttpError(429, '/coins/x');
         return pages(id);
       },
-    };
+    );
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.map((m) => m.token.coingeckoId)).toEqual([goodId]);
