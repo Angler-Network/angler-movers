@@ -6,6 +6,7 @@ import {
   followWallet,
   plural,
 } from '@angler-movers/core';
+import type { Out } from '../log.ts';
 
 /** In demo mode only a recorded wallet can be read: name the ones that can. */
 async function demoHint(config: Config): Promise<string> {
@@ -13,11 +14,7 @@ async function demoHint(config: Config): Promise<string> {
   return `Demo mode can follow only a recorded wallet: ${recorded.join(', ')}`;
 }
 
-export async function follow(
-  config: Config,
-  address: string,
-  out: (text: string) => void,
-): Promise<void> {
+export async function follow(config: Config, address: string, out: Out): Promise<void> {
   let result: Awaited<ReturnType<typeof followWallet>>;
   try {
     result = await followWallet(config, address);

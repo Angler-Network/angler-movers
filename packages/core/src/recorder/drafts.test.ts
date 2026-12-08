@@ -1,23 +1,17 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { NoteModel } from '../note/provider.ts';
+import { tempDir } from '../testing.ts';
 import { recordDrafts } from './drafts.ts';
 import { NothingRecordedError } from './run.ts';
 import { committed } from './testing.ts';
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 async function staged() {
-  const parent = await mkdtemp(join(tmpdir(), 'recorder-drafts-'));
-  dirs.push(parent);
+  const parent = await tempDir('recorder-drafts-');
   const staging = join(parent, 'staging');
   await cp(fixturesRoot(committed), staging, { recursive: true });
   return loadConfig({ MOVERS_FIXTURES_DIR: staging });

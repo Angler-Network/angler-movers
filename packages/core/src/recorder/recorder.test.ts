@@ -1,9 +1,9 @@
-import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../config.ts';
+import { tempDir } from '../testing.ts';
 import { createPacer } from './pace.ts';
 import { createStaging, restoreInterrupted, swapIn, writeJson } from './staging.ts';
 import { onchainProvider, recordingTransport } from './transport.ts';
@@ -11,21 +11,13 @@ import { onchainProvider, recordingTransport } from './transport.ts';
 const transportFor = (config: ReturnType<typeof loadConfig>) =>
   recordingTransport(config, createPacer(config.recorder));
 
-const dirs: string[] = [];
-async function tempDir(): Promise<string> {
-  const dir = await mkdtemp(join(tmpdir(), 'recorder-test-'));
-  dirs.push(dir);
-  return dir;
-}
-
 afterEach(async () => {
   vi.unstubAllGlobals();
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
 describe('fixture swap', () => {
   it('replaces the whole old set with the staged one', async () => {
-    const parent = await tempDir();
+    const parent = await tempDir('recorder-test-');
     const root = join(parent, 'fixtures');
     await mkdir(join(root, 'old'), { recursive: true });
     await writeFile(join(root, 'old', 'a.json'), '{}');
@@ -40,14 +32,14 @@ describe('fixture swap', () => {
   });
 
   it('refuses to write outside the staging directory', async () => {
-    const staging = await tempDir();
+    const staging = await tempDir('recorder-test-');
     await expect(writeJson(staging, '../escape.json', {})).rejects.toThrow('outside');
   });
 });
 
 describe('fixture swap failure', () => {
   it('keeps the old set when the staged directory is missing', async () => {
-    const parent = await tempDir();
+    const parent = await tempDir('recorder-test-');
     const root = join(parent, 'fixtures');
     await mkdir(root, { recursive: true });
     await writeFile(join(root, 'kept.json'), '{}');
@@ -61,7 +53,7 @@ describe('fixture swap failure', () => {
 
 describe('interrupted swap', () => {
   it('puts the old set back when a signal came between the two renames', async () => {
-    const parent = await tempDir();
+    const parent = await tempDir('recorder-test-');
     const root = join(parent, 'fixtures');
     const staging = join(parent, 'fixtures.staging-x');
     await mkdir(`${staging}.previous`);
@@ -73,7 +65,7 @@ describe('interrupted swap', () => {
   });
 
   it('leaves a complete fixtures directory alone', async () => {
-    const parent = await tempDir();
+    const parent = await tempDir('recorder-test-');
     const root = join(parent, 'fixtures');
     const staging = join(parent, 'fixtures.staging-x');
     await mkdir(root);

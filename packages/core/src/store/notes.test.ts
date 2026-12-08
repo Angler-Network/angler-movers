@@ -1,18 +1,12 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Note } from '../model.ts';
+import { tempDir } from '../testing.ts';
 import { createNoteStore } from './notes.ts';
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 async function tempStore(warn: (message: string) => void = () => undefined) {
-  const dataDir = await mkdtemp(join(tmpdir(), 'movers-store-'));
-  dirs.push(dataDir);
+  const dataDir = await tempDir('movers-store-');
   return { dataDir, store: createNoteStore({ dataDir }, warn) };
 }
 
