@@ -3,6 +3,7 @@ import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
   ohlcvItems,
+  type Pool,
   type PoolsResponse,
   poolItems,
   type TopHoldersResponse,
@@ -39,14 +40,24 @@ async function fromTopHolders(
   return { response, drafts: response ? topHolderItems(response, ctx.at) : [] };
 }
 
-type PoolPart = { drafts: EvidenceDraft[]; pools: PoolsResponse | undefined };
+type PoolPart = {
+  drafts: EvidenceDraft[];
+  pools: PoolsResponse | undefined;
+  /** The pool the note reads: the silent collector reads its trades, so both name one pool. */
+  top: Pool | undefined;
+};
 
 /** Needs the top pool first: the candles and the trades are read from that pool. */
-async function fromTopPool(move: Move, source: CoingeckoSource, ctx: Context): Promise<PoolPart> {
+async function fromTopPool(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+  minReserveUsd: number,
+): Promise<PoolPart> {
   const { mint } = move.token;
   const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
-  const pool = pools && topPool(pools.data.data, mint, move.window);
-  if (!pools || !pool) return { drafts: [], pools };
+  const pool = pools && topPool(pools.data.data, mint, move.window, minReserveUsd);
+  if (!pools || !pool) return { drafts: [], pools, top: undefined };
   const address = pool.attributes.address;
   const [ohlcv, trades] = await Promise.all([
     attempt('coingecko', 'ohlcv', ctx, () =>
@@ -59,6 +70,7 @@ async function fromTopPool(move: Move, source: CoingeckoSource, ctx: Context): P
   ]);
   return {
     pools,
+    top: pool,
     drafts: [
       ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
       ...(ohlcv
@@ -76,14 +88,16 @@ export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
+  minReserveUsd: number,
 ): Promise<CoingeckoPart> {
   const [token, poolPart, holders] = await Promise.all([
     fromToken(move, source, ctx),
-    fromTopPool(move, source, ctx),
+    fromTopPool(move, source, ctx, minReserveUsd),
     fromTopHolders(move, source, ctx),
   ]);
   return {
     pools: poolPart.pools,
+    top: poolPart.top,
     holders: holders.response,
     drafts: [...token, ...poolPart.drafts, ...holders.drafts],
   };

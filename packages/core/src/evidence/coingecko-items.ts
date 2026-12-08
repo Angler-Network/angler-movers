@@ -71,15 +71,19 @@ export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
 
 /**
  * The most liquid pools that traded in the window. When no pool traded, the most liquid pools, as
- * there is nothing better to read.
+ * there is nothing better to read. A pool with less than `minReserveUsd` in reserve is not a
+ * candidate: its price moves on a few dollars.
  */
 export function topPools(
   pools: readonly Pool[],
   mint: string,
   limit: number,
   window: MoveWindow = '24h',
+  minReserveUsd = 0,
 ): Pool[] {
-  const own = poolsByLiquidity(pools, mint);
+  const own = poolsByLiquidity(pools, mint).filter(
+    (pool) => pool.attributes.reserve_in_usd >= minReserveUsd,
+  );
   const traded = own.filter((pool) => tradedIn(pool, window));
   return (traded.length > 0 ? traded : own).slice(0, limit);
 }
@@ -87,9 +91,10 @@ export function topPools(
 export function topPool(
   pools: readonly Pool[],
   mint: string,
-  window?: MoveWindow,
+  window: MoveWindow,
+  minReserveUsd: number,
 ): Pool | undefined {
-  return topPools(pools, mint, 1, window)[0];
+  return topPools(pools, mint, 1, window, minReserveUsd)[0];
 }
 
 /** The creation time of a pool that is younger than the window: its data starts there, not at the window start. */
