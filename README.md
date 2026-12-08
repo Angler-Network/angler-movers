@@ -270,7 +270,8 @@ Both need `LLM_API_KEY` and `LLM_MODEL`. The model gets the evidence list and wr
 - a numeral outside a placeholder;
 - an unknown evidence id;
 - a figure that its sentence does not cite;
-- a sentence with no source.
+- a sentence with no source;
+- a figure that the words before it call by the name of another kind of figure (a price called a volume, a percent called a market cap).
 
 If a note fails, the agent retries once with the errors. If it fails again, the agent drops the note. The renderer fills in each stored value with its link. The Who knew notes, the silent section and the grades use fixed templates and rules: the model does not write them. Demo mode uses the recorded drafts in `packages/core/fixtures/llm`. [docs/architecture.md](docs/architecture.md) has the design and its limits.
 
@@ -349,9 +350,10 @@ npm run record-fixtures              # a full new set (replaces the old one if t
 npm run record-fixtures -- --silent  # add the silent move to the set
 npm run record-fixtures -- --whoknew # record the Who knew event
 npm run record-fixtures -- --grades  # record the candles that grade the notes
+npm run record-fixtures -- --drafts  # write the note drafts again on the recorded evidence
 ```
 
-The recorder picks the tokens from live data and never by hand. It needs `ANGLER_API_KEY` and, for the note drafts, `LLM_API_KEY` and `LLM_MODEL`. A full run replaces the set, so run `--silent`, `--whoknew` and `--grades` after it (`--grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes). `RECORDER_*` in `.env.example` set the counts, the pauses and the retries. Without a CoinGecko key the recorder reads the onchain routes from the public GeckoTerminal API and skips the top holders; `manifest.json` says so in `onchainProvider`.
+The recorder picks the tokens from live data and never by hand. It needs `ANGLER_API_KEY` and, for the note drafts, `LLM_API_KEY` and `LLM_MODEL`. `--drafts` needs only the language model (`LLM_*`, and `COINGECKO_API_TIER=demo` so that the config loads without a key): it keeps every token and every recorded response and writes only the drafts. A full run replaces the set, so run `--silent`, `--whoknew` and `--grades` after it (`--grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes). `RECORDER_*` in `.env.example` set the counts, the pauses and the retries. Without a CoinGecko key the recorder reads the onchain routes from the public GeckoTerminal API and skips the top holders; `manifest.json` says so in `onchainProvider`.
 
 ## Tests and CI
 

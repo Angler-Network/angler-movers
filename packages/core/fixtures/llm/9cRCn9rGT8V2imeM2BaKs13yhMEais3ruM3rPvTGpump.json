@@ -13,6 +13,7 @@
   },
   "evidence": [
     {
+      "id": "e1",
       "kind": "price",
       "label": "Price",
       "value": 0.02014761506,
@@ -22,10 +23,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e1"
+      }
     },
     {
+      "id": "e2",
       "kind": "volume",
       "label": "Trading volume over the last day",
       "value": 1068432.72633814,
@@ -35,10 +36,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e2"
+      }
     },
     {
+      "id": "e3",
       "kind": "market_cap",
       "label": "Market cap",
       "value": 20094477.8596397,
@@ -48,10 +49,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e3"
+      }
     },
     {
+      "id": "e4",
       "kind": "price_change",
       "label": "Price change over the window",
       "value": 19.64,
@@ -61,10 +62,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/pools",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e4"
+      }
     },
     {
+      "id": "e5",
       "kind": "liquidity",
       "label": "Liquidity of the top pool",
       "value": 734222.7977,
@@ -74,10 +75,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/pools",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e5"
+      }
     },
     {
+      "id": "e6",
       "kind": "ohlcv",
       "label": "Highest price over the window",
       "value": 0.023268618421318613,
@@ -87,10 +88,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e6"
+      }
     },
     {
+      "id": "e7",
       "kind": "ohlcv",
       "label": "Lowest price over the window",
       "value": 0.01635378431734279,
@@ -100,10 +101,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/ohlcv/hour?aggregate=1&limit=24&currency=usd",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e7"
+      }
     },
     {
+      "id": "e8",
       "kind": "trades",
       "label": "Buy trades among the latest trades",
       "value": 15,
@@ -113,10 +114,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e8"
+      }
     },
     {
+      "id": "e9",
       "kind": "trades",
       "label": "Sell trades among the latest trades",
       "value": 5,
@@ -126,10 +127,10 @@
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
         "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e9"
+      }
     },
     {
+      "id": "e10",
       "kind": "holders",
       "label": "Number of holders the share covers",
       "value": 10,
@@ -139,10 +140,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e10"
+      }
     },
     {
+      "id": "e11",
       "kind": "holders",
       "label": "Share of the supply held by the largest holders",
       "value": 59.2789,
@@ -152,10 +153,10 @@
         "url": "https://www.geckoterminal.com/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "/onchain/networks/solana/tokens/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump/top_holders?holders=10",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e11"
+      }
     },
     {
+      "id": "e12",
       "kind": "supply",
       "label": "Total supply",
       "value": 997351017.538613,
@@ -165,10 +166,10 @@
         "url": "https://solscan.io/token/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e12"
+      }
     },
     {
+      "id": "e13",
       "kind": "authority",
       "label": "Mint authority",
       "value": "revoked",
@@ -178,10 +179,10 @@
         "url": "https://solscan.io/token/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e13"
+      }
     },
     {
+      "id": "e14",
       "kind": "authority",
       "label": "Freeze authority",
       "value": "revoked",
@@ -191,10 +192,10 @@
         "url": "https://solscan.io/token/9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "endpoint": "solana:getAccountInfo",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e14"
+      }
     },
     {
+      "id": "e15",
       "kind": "news",
       "label": "News headline",
       "value": "Ansem: ANSEM treasury and token operating funds will be held in BitGo multisig cold storage custody",
@@ -204,48 +205,44 @@
         "url": "https://www.techflowpost.com/zh-CN/newsletter/148334",
         "endpoint": "/v1/news",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      },
-      "id": "e15"
+      }
     }
   ],
   "draft": {
-    "headline": "ANSEM up {e4} over the window, with trending-pool listing and a custody news item",
+    "headline": "ANSEM up {e4} on a trending pool, with a custody news item on file",
     "sentences": [
       {
-        "text": "ANSEM rose {e4} over the window to {e1}, with a swing between a low of {e7} and a high of {e6}.",
+        "text": "ANSEM rose by a change of {e4} over the window and trades at a price of {e1}.",
         "evidence": [
           "e1",
-          "e4",
+          "e4"
+        ]
+      },
+      {
+        "text": "The window high price was {e6} and the window low price was {e7}.",
+        "evidence": [
           "e6",
           "e7"
         ]
       },
       {
-        "text": "Trading volume over the last day was {e1} in price terms against {e2} in volume, and the market cap stands at {e3}.",
+        "text": "Trading volume over the last day was {e2}, against a market cap of {e3} and top pool liquidity of {e5}.",
         "evidence": [
-          "e1",
           "e2",
-          "e3"
+          "e3",
+          "e5"
         ]
       },
       {
-        "text": "Recent trades lean toward buyers, with {e8} buys against {e9} sells among the latest trades.",
+        "text": "Latest trades lean toward buying: buy trades were {e8} and sell trades were {e9}.",
         "evidence": [
           "e8",
           "e9"
         ]
       },
       {
-        "text": "A news item reports that treasury and token operating funds will be held in BitGo multisig cold storage custody: {e15}.",
+        "text": "A news item reads: {e15}, which may relate to the move, but the evidence does not show it caused the rise.",
         "evidence": [
-          "e15"
-        ]
-      },
-      {
-        "text": "The evidence does not show that the news caused the move, so the cause is not confirmed. Top pool liquidity is {e5}, and the largest holders control {e11} of supply, so concentration is a risk.",
-        "evidence": [
-          "e5",
-          "e11",
           "e15"
         ]
       }

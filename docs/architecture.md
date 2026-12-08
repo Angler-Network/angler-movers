@@ -97,6 +97,8 @@ The track asks if the answers are grounded in data. The design makes a numeral w
    - a numeral (any Unicode number character: digits, fractions, superscripts, Roman numerals) appears in the headline or a sentence outside a placeholder;
    - a placeholder or a cited id is not in the evidence list;
    - a sentence shows a placeholder that is not in its own evidence list, or cites no evidence.
+
+   The writer then runs one more check on a model draft, `figure-kind.ts`: a figure whose words just before it name another kind of figure is rejected the same way (retry once, then drop). It proves that the sentence uses the figure for what it is: a price is not called a volume, a percent is not called a market cap. It reads the words before the figure, up to a pause, and stays silent when a word of the figure's own kind is there too. The three price kinds (price, change, high and low) share their words, and `supply` is also a holders word. The nouns of each evidence kind are one exhaustive table, so a new kind must name its words. It does not run on template sentences (Who knew, the silent section), which the code writes.
 4. A note may also carry `sections`: sentences the agent builds from the evidence itself (the "Silent move" section). They follow the same rules, and the renderer refuses a note whose section fails the check.
 5. The renderer replaces each placeholder with the formatted value and a link to its source, and adds the Coingecko attribution.
 
@@ -104,7 +106,7 @@ Limits of the silent section: the Angler feed is queried by the token's symbol, 
 
 So every numeral in a published note is a stored value, and every sentence links to the data or the article behind it. The check is a unit-tested pure function.
 
-Limit: the check cannot catch a figure spelled in words ("twenty percent", "doubled") or a wrong direction word ("fell" next to a positive change), because that needs a word list or a reading of meaning, and the repository rules forbid hardcoded lists. The prompt forbids spelled-out figures, and the rendered figure keeps its sign and its link, so a reader sees a contradiction. The guarantee is "no numeral without a source", not "every claim is true".
+Limits: the checks cannot catch a figure spelled in words ("twenty percent", "doubled") or a wrong direction word ("fell" next to a positive change), because that needs a reading of meaning. The figure-kind check is a small heuristic on the nouns before a figure, not a reading of the sentence: it misses a wrong name that comes after the figure ("{e1} in volume") and words that are verbs as well as nouns. The prompt forbids spelled-out figures and asks for each figure to be named by its own label, and the rendered figure keeps its sign and its link, so a reader sees a contradiction. The guarantee is "no numeral without a source, and no figure under the name of another kind", not "every claim is true".
 
 ## Self-grading
 

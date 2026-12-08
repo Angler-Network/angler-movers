@@ -10,6 +10,7 @@ import {
   createStaging,
   NothingRecordedError,
   onchainProvider,
+  recordDrafts,
   recordFixtures,
   recordGrades,
   recordingTransport,
@@ -39,6 +40,9 @@ const SILENT_FLAG = '--silent';
 /** `--grades` keeps the committed set and adds the candles that grade its notes, once their hour is over. */
 const GRADES_FLAG = '--grades';
 
+/** `--drafts` keeps the committed set and writes its note drafts again with the live model. */
+const DRAFTS_FLAG = '--drafts';
+
 /** `--whoknew` keeps the committed set and adds the Who knew event to it. */
 const WHOKNEW_FLAG = '--whoknew';
 
@@ -53,8 +57,10 @@ async function main(): Promise<void> {
   const silentOnly = process.argv.includes(SILENT_FLAG);
   const gradesOnly = process.argv.includes(GRADES_FLAG);
   const whoknewOnly = process.argv.includes(WHOKNEW_FLAG);
+  const draftsOnly = process.argv.includes(DRAFTS_FLAG);
   const staging = await createStaging(root);
-  if (silentOnly || gradesOnly || whoknewOnly) await cp(root, staging, { recursive: true });
+  if (silentOnly || gradesOnly || whoknewOnly || draftsOnly)
+    await cp(root, staging, { recursive: true });
   const dataDir = await mkdtemp(join(tmpdir(), 'movers-recorder-'));
   let swapped = false;
   const onSignal = (signal: NodeJS.Signals) => {
@@ -76,7 +82,7 @@ async function main(): Promise<void> {
       MOVERS_FIXTURES_DIR: staging,
       MOVERS_DATA_DIR: dataDir,
     });
-    if (!config.angler.apiKey && !gradesOnly) {
+    if (!config.angler.apiKey && !gradesOnly && !draftsOnly) {
       throw new Error('ANGLER_API_KEY is empty: the recorder picks tokens that have news');
     }
     console.log(
@@ -97,27 +103,31 @@ async function main(): Promise<void> {
     if (!model) console.log('LLM not configured: no note drafts are recorded');
     if (silentOnly && !model)
       throw new Error('LLM is not configured: the silent move needs a note draft');
+    if (draftsOnly && !model) throw new Error('LLM is not configured: no draft can be recorded');
     const warn = console.log;
     const manifest = gradesOnly
       ? await recordGrades(config, live, { now, warn })
-      : whoknewOnly
-        ? await recordWhoKnew(
-            config,
-            {
-              ...live,
-              recentNews: async (from, to, limit) =>
-                (await pacer(() => fetchRecentNews(newsOptions, from, limit, undefined, to))).items,
-            },
-            { now, warn },
-          )
-        : silentOnly && model
-          ? await recordSilentMove(config, live, { now, model, warn })
-          : await recordFixtures(config, live, {
-              now,
-              onchainProvider: onchainProvider(config),
-              model,
-              warn,
-            });
+      : draftsOnly && model
+        ? await recordDrafts(config, { model, warn })
+        : whoknewOnly
+          ? await recordWhoKnew(
+              config,
+              {
+                ...live,
+                recentNews: async (from, to, limit) =>
+                  (await pacer(() => fetchRecentNews(newsOptions, from, limit, undefined, to)))
+                    .items,
+              },
+              { now, warn },
+            )
+          : silentOnly && model
+            ? await recordSilentMove(config, live, { now, model, warn })
+            : await recordFixtures(config, live, {
+                now,
+                onchainProvider: onchainProvider(config),
+                model,
+                warn,
+              });
     const leftover = await swapIn(root, staging);
     swapped = true;
     if (leftover) console.error(`The old set could not be removed: ${leftover}`);

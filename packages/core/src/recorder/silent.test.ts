@@ -17,7 +17,7 @@ const NOW = new Date();
 const model: NoteModel = {
   draft: async () => ({
     headline: 'The token moved {e1}',
-    sentences: [{ text: 'The change was {e1}.', evidence: ['e1'] }],
+    sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }],
   }),
 };
 const feed = (published: string[]): ApiNewsPage => ({
