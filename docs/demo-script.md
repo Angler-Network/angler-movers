@@ -10,7 +10,7 @@ Do these steps once. Do not show them in the video.
 
 1. Set up `.env` for live mode: `DEMO_MODE=false`, `COINGECKO_API_KEY`, `LLM_API_KEY`, `LLM_MODEL`, `ANGLER_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Never show `.env` on screen. Never show a key.
 2. Lower `MOVE_THRESHOLD_PCT` in `.env` if the market is quiet, so that the detector finds a move.
-3. Build the web view and start it in a second terminal. Note its process ID. Stop it by that ID when you finish.
+3. Build the web view and start it in a second terminal. It reads the `.env` in the repository root, so it runs in live mode too. Note its process ID. Stop it by that ID when you finish.
    ```sh
    npm run build -w apps/web
    npm run start -w apps/web
@@ -30,9 +30,9 @@ Rehearse with `explain`, not with `watch`. The `watch` command marks a move as r
 | 0:15 to 0:50 | 35 s | Terminal. | `npm run movers -- watch --once` | "This is live mode. The agent reads the Solana movers and the trending pools from the CoinGecko API. It finds a token over the threshold. It collects the price action, the liquidity, the onchain facts and the news. Then it writes the note. Here is the move: `<symbol>`." |
 | 0:50 to 1:30 | 40 s | Browser: `http://localhost:3000`, open the new note. Click each link in turn. | none | "The note has one sentence for each fact. Click the price. It opens the CoinGecko page. Click the liquidity. It opens the pool page. Click the news. It opens the article, from the Angler API. Click the mint authority. It opens the Solana token page. The table at the foot lists all the data behind the note." |
 | 1:30 to 1:50 | 20 s | Terminal. | `npx vitest run packages/core/src/note/grounding.test.ts` | "The agent cannot invent a number. The model writes a placeholder, not a figure. A check rejects any note with a number that has no source. This is the test for that check." |
-| 1:50 to 2:10 | 20 s | Telegram: the note that `watch` posted. Click one figure. | none (the `watch` command in step 2 posted the note) | "The same note arrived in Telegram. Each figure is still a link. The note ends with the CoinGecko attribution." |
+| 1:50 to 2:10 | 20 s | Telegram: the note that `watch` posted. Click one figure. | none (the `watch` command in the 0:15 shot posted the note) | "The same note arrived in Telegram. Each figure is still a link. The note ends with the line Powered by CoinGecko API." |
 | 2:10 to 2:35 | 25 s | MCP client (Claude Code or Claude Desktop). Show the tool list. Then type the prompt. | In the client: `/mcp`, then the prompt: `Why did <symbol> move?` | "The agent also works as an MCP server. It has five tools: detect moves, explain a token, get the evidence, list notes and get a note. Ask a client why `<symbol>` moved. The client calls `explain_token`. It returns the same grounded note." |
-| 2:35 to 2:55 | 20 s | Web view foot: the line "Data provided by CoinGecko". Then the "Follow a wallet" field. Then the README top. | none | "Every place that shows CoinGecko data shows the attribution. You can also paste a Solana wallet. The agent follows the coins in it. Nothing is signed. Angler Movers: every claim, with its source." |
+| 2:35 to 2:55 | 20 s | Web view foot: the line "Powered by CoinGecko API". Then the "Follow a wallet" field. Then the README top. | none | "Every place that shows CoinGecko data shows the attribution. You can also paste a Solana wallet. The agent follows the coins in it. Nothing is signed. Angler Movers: every claim, with its source." |
 
 The times add up to 2 minutes 55 seconds. Speak at a calm pace. Each voice line has at most 2 words for each second.
 
