@@ -1,25 +1,19 @@
-import { access, cp, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { MANIFEST_FILE, readManifest } from '../manifest.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { tempDir } from '../testing.ts';
 import { recordGrades } from './grades.ts';
 import { NothingRecordedError } from './run.ts';
 import { writeJson } from './staging.ts';
 import { committed } from './testing.ts';
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 /** A copy of the committed set with no grading candles recorded yet, as the staging directory of a run. */
 async function staging() {
-  const dir = await mkdtemp(join(tmpdir(), 'grades-staging-'));
-  dirs.push(dir);
+  const dir = await tempDir('grades-staging-');
   await cp(fixturesRoot(committed), dir, { recursive: true });
   const manifest = await readManifest(dir);
   const tokens = manifest.tokens.map(({ gradesRecordedAt: _, ...token }) => token);

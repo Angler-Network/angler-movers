@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type ApiRequest, fakeApis } from './fake-apis.ts';
-import { run } from './run.ts';
+import { movers } from './testing.ts';
 
 const fixtures = fixturesRoot(loadConfig({}));
 const [recorded] = (await readManifest(fixtures)).tokens;
@@ -43,17 +43,6 @@ describe('movers in live mode, against fakes of the outside APIs', () => {
     await apis.close();
     await rm(dataDir, { recursive: true, force: true });
   });
-
-  async function movers(...argv: string[]) {
-    const out: string[] = [];
-    const err: string[] = [];
-    const code = await run(
-      argv,
-      { out: (t) => out.push(t), err: (t) => err.push(t) },
-      new AbortController().signal,
-    );
-    return { code, out: out.join('\n'), err: err.join('\n') };
-  }
 
   const called = (prefix: string) => apis.requests.filter((r) => r.path.startsWith(prefix));
   const header = (request: ApiRequest, name: string) => request.headers[name];

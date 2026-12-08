@@ -27,6 +27,18 @@ function countingNews(feed: NewsFeed | Error) {
 
 const kinds = (items: { kind: string }[]) => new Set(items.map((item) => item.kind));
 
+/** The evidence of a move whose feed read fails with `error`, and the warnings it gave. */
+const collectWithFailure = async (error: Error) => {
+  const warnings: string[] = [];
+  const { news } = countingNews(error);
+  const items = await collectEvidence(move, news, limits, {
+    now: options.now,
+    warn: (message) => warnings.push(message),
+    silent: silentSettings(demo),
+  });
+  return { items, warnings };
+};
+
 describe('collectEvidence with the silent check', () => {
   it('reads the Angler feed once for the news items and the check', async () => {
     const { calls, news } = countingNews({ items: [], published: [] });
@@ -56,25 +68,15 @@ describe('collectEvidence with the silent check', () => {
   });
 
   it('adds no check, and no warning, when the feed was not read for want of a key', async () => {
-    const warnings: string[] = [];
-    const { news } = countingNews(new NewsNotReadError('no key'));
-    const items = await collectEvidence(move, news, limits, {
-      now: options.now,
-      warn: (message) => warnings.push(message),
-      silent: silentSettings(demo),
-    });
+    const { items, warnings } = await collectWithFailure(new NewsNotReadError('no key'));
     expect(kinds(items).has('news_check')).toBe(false);
     expect(warnings.filter((message) => /angler/.test(message))).toEqual([]);
   });
 
   it('adds no check, and warns by provider, when the feed failed', async () => {
-    const warnings: string[] = [];
-    const { news } = countingNews(new Error('https://x.example/?key=SECRET'));
-    const items = await collectEvidence(move, news, limits, {
-      now: options.now,
-      warn: (message) => warnings.push(message),
-      silent: silentSettings(demo),
-    });
+    const { items, warnings } = await collectWithFailure(
+      new Error('https://x.example/?key=SECRET'),
+    );
     expect(kinds(items).has('news_check')).toBe(false);
     expect(warnings.join()).toContain('angler news');
     expect(warnings.join()).not.toContain('SECRET');

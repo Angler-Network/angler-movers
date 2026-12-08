@@ -1,12 +1,12 @@
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { MANIFEST_FILE, readManifest } from '../manifest.ts';
 import type { NoteModel } from '../note/provider.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
+import { tempDir } from '../testing.ts';
 import { NothingRecordedError } from './run.ts';
 import { recordSilentMove } from './silent.ts';
 import { writeJson } from './staging.ts';
@@ -36,15 +36,9 @@ const live = (page: ApiNewsPage): LiveSources => ({
   rpc,
 });
 
-const dirs: string[] = [];
-afterEach(async () => {
-  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
-});
-
 /** A copy of the committed set without its first token: that token is the one a run can add. */
 async function stagedWithoutFirst() {
-  const parent = await mkdtemp(join(tmpdir(), 'recorder-silent-'));
-  dirs.push(parent);
+  const parent = await tempDir('recorder-silent-');
   const staging = join(parent, 'staging');
   await cp(fixturesRoot(committed), staging, { recursive: true });
   const [dropped, ...kept] = tokens;
