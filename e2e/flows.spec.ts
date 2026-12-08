@@ -83,6 +83,12 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
   await shot(page, testInfo, 'who-knew-back-on-the-list');
 });
 
+test('the news id alone opens the Who knew note of that news item', async ({ page }) => {
+  await page.goto(`/who-knew/${whoKnew.newsId}`);
+  await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(whoKnew.symbol);
+});
+
 test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {

@@ -61,19 +61,21 @@ Run the commands with values from the manifest:
 
 ```sh
 SYMBOL=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens[0].symbol")
+SILENT=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens.find((t) => t.silent).symbol")
 NEWS_ID=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")
 
 npm run movers -- whoknew "$NEWS_ID"   # the Who knew note of the recorded news item
 npm run movers -- whoknew buyers       # repeat early buyers (the demo set has none)
 npm run movers -- whoknew active       # early buyers are active (the demo set watches no wallet)
 npm run movers -- explain "$SYMBOL"    # a move note, with a link on every figure
+npm run movers -- explain "$SILENT"    # the silent move: no news in the Angler feed, so the note lists what the data shows
 npm run movers -- notes                # the stored notes
 npm run movers -- grade                # grade the stored notes against the recorded candles
 ```
 
 Each command prints Markdown on the terminal. `explain` also stores its note in `data/`. The `explain` note ends with `Stored as note <id> (demo mode: recorded data).`
 
-To see the web view, build the app and start it. Then open <http://localhost:3000>.
+To see the web view, build the app and start it. Then open <http://localhost:3000>. While the store is empty, the home page lists every recorded move, the silent one too. Once `explain` has stored a note, it lists only the stored notes. So the silent move shows only after `explain "$SILENT"`.
 
 ```sh
 npm run build -w apps/web
@@ -83,7 +85,7 @@ npm run start -w apps/web
 | Page | What it shows |
 | --- | --- |
 | `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
-| `/who-knew` | The Who knew notes. `/who-knew/<id>` shows one. |
+| `/who-knew` | The Who knew notes. `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
 | `/who-knew/buyers` | The repeat early buyers |
 | `/who-knew/active` | Early buyers that are active |
 | `/grades` | The track record |
