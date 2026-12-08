@@ -103,6 +103,19 @@ describe('fetchJson', () => {
     expect(failureLine(error)).not.toContain('/coins');
   });
 
+  it('words a 200 answer that is not JSON without the route or the query (issue 175)', async () => {
+    vi.stubGlobal('fetch', async () => new Response('<html>Maintenance</html>', { status: 200 }));
+    const error = await fetchJson('https://x.test/y', z.unknown(), ROUTE, 'coingecko', 1000).catch(
+      (e) => e,
+    );
+    expect(failureLine(error)).toBe(
+      'CoinGecko answered with a page that is not data (maintenance?). Run again later.',
+    );
+    expect(failureLine(error, { fix: false })).toBe(
+      'CoinGecko answered with a page that is not data (maintenance?).',
+    );
+  });
+
   it('reports a network failure as the service being unreachable, not as a fetch TypeError', async () => {
     vi.stubGlobal('fetch', async () => {
       throw new TypeError('fetch failed');
