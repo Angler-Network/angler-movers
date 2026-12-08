@@ -33,6 +33,7 @@ export const {
   noteSchema,
   readManifest,
   showsCoingecko,
+  silentSection,
   splitPlaceholders,
   summarizeGrades,
   thresholdsOf,

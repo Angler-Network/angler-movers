@@ -63,7 +63,7 @@ export default async function NotePage({ params }: Props) {
         <NoteText text={draft.headline} byId={byId} />
       </h1>
 
-      <div className="grid gap-4">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card>
           <SentenceList sentences={draft.sentences} byId={byId} />
         </Card>

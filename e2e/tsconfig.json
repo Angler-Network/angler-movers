@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": "../node_modules/.cache/tsc/e2e",
+    "tsBuildInfoFile": "../node_modules/.cache/tsc/e2e.tsbuildinfo",
+    "rewriteRelativeImportExtensions": false,
+    "lib": ["es2024", "dom"],
+    "resolveJsonModule": true
+  },
+  "include": [".", "../playwright.config.ts"]
+}
