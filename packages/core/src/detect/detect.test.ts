@@ -1,9 +1,10 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ConfigError, loadConfig } from '../config.ts';
 import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
+import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import type { Candidate } from './candidates.ts';
@@ -52,19 +53,32 @@ describe('selectMoves threshold', () => {
 });
 
 describe('selectMoves dedup', () => {
-  it('keeps one move for a token that two triggers found, and prefers the followed trigger', () => {
+  it('keeps one move for a token that two triggers found: the larger change', () => {
     const moves = select([
-      candidate({ trigger: 'gainers_losers', changePct: 50 }),
-      candidate({ trigger: 'trending_pool', changePct: 30 }),
       candidate({ trigger: 'followed', changePct: 20 }),
+      candidate({ trigger: 'gainers_losers', changePct: -50 }),
+      candidate({ trigger: 'trending_pool', changePct: 30 }),
     ]);
     expect(moves).toHaveLength(1);
-    expect(moves[0]).toMatchObject({ trigger: 'followed', changePct: 20 });
+    expect(moves[0]).toMatchObject({ trigger: 'gainers_losers', changePct: -50 });
   });
 
-  it('keeps the same token once per window', () => {
-    const moves = select([candidate({ window: '1h' }), candidate({ window: '24h' })]);
-    expect(moves.map((m) => m.window).sort()).toEqual(['1h', '24h']);
+  it('prefers the followed trigger when two triggers report the same change', () => {
+    const moves = select([
+      candidate({ trigger: 'gainers_losers', changePct: 20 }),
+      candidate({ trigger: 'followed', changePct: 20 }),
+    ]);
+    expect(moves.map((m) => m.trigger)).toEqual(['followed']);
+  });
+
+  it('keeps one move per token across windows: the largest change', () => {
+    const moves = select([
+      candidate({ window: '1h', changePct: 20 }),
+      candidate({ window: '6h', changePct: 35 }),
+      candidate({ window: '24h', changePct: 25 }),
+    ]);
+    expect(moves).toHaveLength(1);
+    expect(moves[0]).toMatchObject({ window: '6h', changePct: 35 });
   });
 });
 
@@ -87,12 +101,18 @@ describe('selectMoves seen-state', () => {
 
   it('does not mix windows or tokens', () => {
     const seen: SeenEntry[] = [{ mint, window: '1h', reportedAt: reportedAt(1) }];
-    const moves = select([
-      candidate({ mint, window: '24h' }),
-      candidate({ mint: '2'.repeat(32), window: '1h' }),
+    const moves = select(
+      [
+        candidate({ mint, window: '1h', changePct: 90 }),
+        candidate({ mint, window: '24h', changePct: 20 }),
+        candidate({ mint: '2'.repeat(32), window: '1h', changePct: 40 }),
+      ],
+      seen,
+    );
+    expect(moves.map((m) => [m.token.mint, m.window])).toEqual([
+      ['2'.repeat(32), '1h'],
+      [mint, '24h'],
     ]);
-    expect(moves).toHaveLength(2);
-    expect(select([candidate({ mint, window: '24h' })], seen)).toHaveLength(1);
   });
 });
 
@@ -101,7 +121,10 @@ describe('detectMoves on the recorded fixtures', () => {
   const demo = loadConfig({});
   const root = `${fixturesRoot(demo)}/coingecko`;
 
+  const warn = vi.fn<(message: string) => void>();
+
   beforeEach(async () => {
+    warn.mockClear();
     dir = await mkdtemp(join(tmpdir(), 'movers-detect-'));
   });
   afterEach(() => rm(dir, { recursive: true, force: true }));
@@ -110,14 +133,14 @@ describe('detectMoves on the recorded fixtures', () => {
     return loadConfig({ MOVERS_DATA_DIR: dir, MOVE_THRESHOLD_PCT: '10', ...env });
   }
 
-  it('finds moves over the threshold, one per token and window, and reports each once', async () => {
+  it('finds one move per token, never reports a token and window twice, and forgets after the window', async () => {
     const config = configFor();
     const source = coingeckoSource(config);
-    const first = await detectMoves(config, source, NOW);
+    const first = await detectMoves(config, source, { now: NOW, warn });
 
     expect(first.length).toBeGreaterThan(0);
-    const keys = first.map((m) => `${m.token.mint}:${m.window}`);
-    expect(new Set(keys).size).toBe(keys.length);
+    const mints = first.map((m) => m.token.mint);
+    expect(new Set(mints).size).toBe(mints.length);
     for (const move of first) {
       expect(Math.abs(move.changePct)).toBeGreaterThanOrEqual(config.detector.thresholdPct);
       expect(move.detectedAt).toBe(NOW.toISOString());
@@ -126,9 +149,24 @@ describe('detectMoves on the recorded fixtures', () => {
       first.map((m) => Math.abs(m.changePct)).sort((a, b) => b - a),
     );
 
-    expect(await detectMoves(config, source, new Date(NOW.getTime() + 1000))).toEqual([]);
+    const reported = new Set(first.map((m) => `${m.token.mint}:${m.window}`));
+    const windowCount = Object.keys(windowsSec).length;
+    let runs = 0;
+    for (let moves = first; moves.length > 0 && runs <= windowCount; runs++) {
+      moves = await detectMoves(config, source, {
+        now: new Date(NOW.getTime() + (runs + 1) * 1000),
+        warn,
+      });
+      for (const m of moves) {
+        const key = `${m.token.mint}:${m.window}`;
+        expect(reported.has(key), key).toBe(false);
+        reported.add(key);
+      }
+    }
+    expect(runs).toBeLessThanOrEqual(windowCount);
+
     const later = new Date(NOW.getTime() + (windowsSec['24h'] + 1) * 1000);
-    expect((await detectMoves(config, source, later)).length).toBe(first.length);
+    expect((await detectMoves(config, source, { now: later, warn })).length).toBe(first.length);
   });
 
   it('starts from an empty state when the seen file is broken', async () => {
@@ -138,7 +176,7 @@ describe('detectMoves on the recorded fixtures', () => {
     const file = join(dir, config.detector.seenFile);
     await writeFile(file, '{"seen": [{"mint": 1}]}');
 
-    const moves = await detectMoves(config, source, NOW);
+    const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(JSON.parse(await readFile(file, 'utf8')).seen.length).toBe(moves.length);
   });
@@ -157,7 +195,7 @@ describe('detectMoves on the recorded fixtures', () => {
       },
     };
 
-    const moves = await detectMoves(config, source, NOW);
+    const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((m) => m.trigger === 'followed' && m.token.mint === mint)).toBe(true);
   });
@@ -192,7 +230,7 @@ describe('detectMoves on the recorded fixtures', () => {
       }),
     };
 
-    const moves = await detectMoves(config, source, NOW);
+    const moves = await detectMoves(config, source, { now: NOW, warn });
     expect(moves).toHaveLength(1);
     expect(moves[0]).toMatchObject({
       trigger: 'gainers_losers',
@@ -200,5 +238,86 @@ describe('detectMoves on the recorded fixtures', () => {
       changePct: -30,
       token: { mint, coingeckoId: coinId },
     });
+  });
+
+  it('skips a followed token that fails and still reports the others', async () => {
+    const [mint] = await listFixtureIds(root, 'token_pools');
+    if (!mint) throw new Error('fixtures are empty');
+    const unknownMint = '1'.repeat(32);
+    const config = configFor({
+      FOLLOWED_TOKENS: `${unknownMint},${mint}`,
+      MOVE_THRESHOLD_PCT: '0.001',
+    });
+    const real = coingeckoSource(config);
+    const source: CoingeckoSource = {
+      ...real,
+      markets: async () => ({ ...(await real.markets()), data: [] }),
+      trendingPools: async (duration) => ({
+        ...(await real.trendingPools(duration)),
+        data: { data: [] },
+      }),
+    };
+
+    const moves = await detectMoves(config, source, { now: NOW, warn });
+    expect(moves.length).toBeGreaterThan(0);
+    expect(moves.every((m) => m.token.mint === mint)).toBe(true);
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledWith('detector: skipped followed token: FixtureError');
+  });
+
+  it('skips a coin lookup that fails and still reports the other coins', async () => {
+    const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
+    const real = coingeckoSource(config);
+    const [goodId, failingId] = await listFixtureIds(root, 'coins');
+    if (!goodId || !failingId) throw new Error('fixtures are empty');
+    const row = (id: string, change1h: number) => ({
+      id,
+      symbol: id,
+      name: id,
+      current_price: null,
+      market_cap: null,
+      total_volume: null,
+      price_change_percentage_1h_in_currency: change1h,
+      price_change_percentage_24h_in_currency: null,
+      last_updated: NOW.toISOString(),
+    });
+    const source: CoingeckoSource = {
+      ...real,
+      markets: async () => ({
+        ...(await real.markets()),
+        data: [row(failingId, 60), row(goodId, 30)],
+      }),
+      trendingPools: async (duration) => ({
+        ...(await real.trendingPools(duration)),
+        data: { data: [] },
+      }),
+      coin: async (id) => {
+        if (id === failingId) throw new HttpError(429, '/coins/x');
+        return real.coin(id);
+      },
+    };
+
+    const moves = await detectMoves(config, source, { now: NOW, warn });
+    expect(moves.map((m) => m.token.coingeckoId)).toEqual([goodId]);
+    expect(warn).toHaveBeenCalledWith('detector: skipped coin lookup: HttpError');
+  });
+
+  it('keeps going when a whole trigger fails', async () => {
+    const config = configFor();
+    const real = coingeckoSource(config);
+    const source: CoingeckoSource = {
+      ...real,
+      markets: async () => {
+        throw new HttpError(500, '/coins/markets');
+      },
+    };
+
+    const moves = await detectMoves(config, source, { now: NOW, warn });
+    expect(moves.length).toBeGreaterThan(0);
+    expect(warn).toHaveBeenCalledWith('detector: skipped markets: HttpError');
+  });
+
+  it('refuses a followed token that is not a Solana mint', () => {
+    expect(() => loadConfig({ FOLLOWED_TOKENS: 'not-a-mint' })).toThrow(ConfigError);
   });
 });

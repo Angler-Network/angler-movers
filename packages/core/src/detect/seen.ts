@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { z } from 'zod';
@@ -50,7 +51,7 @@ export async function writeSeen(
 ): Promise<void> {
   const live = entries.filter((e) => expiresAt(e, windowsSec) > now.getTime());
   await mkdir(dirname(path), { recursive: true });
-  const temp = `${path}.tmp`;
+  const temp = `${path}.${randomUUID()}.tmp`;
   await writeFile(temp, `${JSON.stringify({ seen: live })}\n`);
   await rename(temp, path);
 }

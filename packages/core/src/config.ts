@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { base58Address } from './address.ts';
 
 const flag = z
   .string()
@@ -56,7 +57,9 @@ const envSchema = z.object({
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean),
-    ),
+    )
+    .pipe(z.array(base58Address)),
+  MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
 });
 
 export type Config = ReturnType<typeof buildConfig>;
@@ -108,6 +111,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       thresholdPct: env.MOVE_THRESHOLD_PCT,
       intervalSec: env.WATCH_INTERVAL_SEC,
       followedTokens: env.FOLLOWED_TOKENS,
+      lookupConcurrency: env.MOVE_LOOKUP_CONCURRENCY,
       trendingDuration: '1h',
       windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
       seenFile: 'detector-seen.json',
