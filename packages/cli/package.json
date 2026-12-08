@@ -7,6 +7,7 @@
     "movers": "./src/main.ts"
   },
   "dependencies": {
-    "@angler-movers/core": "0.0.0"
+    "@angler-movers/core": "0.0.0",
+    "zod": "4.6.7"
   }
 }

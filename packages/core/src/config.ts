@@ -10,6 +10,14 @@ const flag = z
 
 const optionalSecret = z.string().optional();
 
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** A token travels in this URL: https only, and plain http only to the local machine (tests). */
+const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
+  const url = new URL(value);
+  return url.protocol === 'https:' || LOOPBACK_HOSTS.has(url.hostname);
+}, 'must use https');
+
 const envSchema = z.object({
   DEMO_MODE: flag.default(true),
   MOVERS_DATA_DIR: z.string().default('data'),
@@ -49,7 +57,8 @@ const envSchema = z.object({
 
   TELEGRAM_BOT_TOKEN: optionalSecret,
   TELEGRAM_CHAT_ID: z.string().optional(),
-  DISCORD_WEBHOOK_URL: optionalSecret,
+  TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
+  DISCORD_WEBHOOK_URL: secretUrl.optional(),
 
   HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
@@ -117,7 +126,11 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       maxTokens: env.LLM_MAX_TOKENS,
     },
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
-    telegram: { botToken: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID },
+    telegram: {
+      botToken: env.TELEGRAM_BOT_TOKEN,
+      chatId: env.TELEGRAM_CHAT_ID,
+      apiBaseUrl: env.TELEGRAM_API_BASE_URL,
+    },
     discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
     detector: {
       thresholdPct: env.MOVE_THRESHOLD_PCT,

@@ -81,7 +81,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | gitleaks | 8.30.1 | Secret scan in the pre-commit hook and in CI. |
 | Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card and chart components port directly. |
 | `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
-| grammY | 1.48 | Telegram adapter. |
+| Telegram | Bot API over `fetch` | One `sendMessage` call needs no library; grammY (1.48) would add a dependency and a polling framework this adapter never uses. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |
 | JSON-RPC over `fetch` | n/a | Solana RPC reads: two methods (`getAccountInfo`, `getTokenLargestAccounts`), each validated with Zod, so `@solana/kit` would add a dependency and no value. |
 | LLM | OpenAI-compatible endpoint (`openai` 7.71) or Anthropic API (`@anthropic-ai/sdk` 1.18) | `LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL`, optional `LLM_BASE_URL` from env. Both sit behind one `NoteModel` interface and return structured output that a Zod schema validates. |
