@@ -33,5 +33,6 @@ export const {
   showsCoingecko,
   splitPlaceholders,
   summarizeGrades,
+  thresholdsOf,
   toPlainText,
 } = core;

@@ -34,7 +34,7 @@ function execute(
     case 'follow':
       return follow(config, command.wallet, io.out);
     case 'grade':
-      return grade(createGrader(config), { out: io.out, warn: io.err });
+      return grade(createGrader(config), { out: io.out, warn: io.err }, signal);
     case 'notes':
       return notes(pipeline, io.out);
     case 'post':
@@ -49,7 +49,7 @@ function execute(
       return watch(config, pipeline, log, {
         once: command.once,
         signal,
-        grade: () => gradingPass(grader, log),
+        grade: (stop) => gradingPass(grader, log, stop),
       });
     }
   }

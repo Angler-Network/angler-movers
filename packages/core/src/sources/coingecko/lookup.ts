@@ -1,5 +1,5 @@
 import { isMissing } from './missing.ts';
-import type { CoingeckoSource } from './source.ts';
+import type { CoingeckoSource } from './types.ts';
 
 /** A coin with no page (no fixture in demo mode, 404 live) has no mint to explain: skip it quietly. */
 export async function lookupMint(

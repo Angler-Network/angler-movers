@@ -14,6 +14,13 @@ export const bandEdgesSchema = z.object({
 });
 export type BandEdges = z.infer<typeof bandEdgesSchema>;
 
+/** Everything the rule and the grader read from config, stored with the expectation. */
+export const thresholdsSchema = bandEdgesSchema.extend({
+  confirmShare: z.number(),
+  minTrades: z.number().int(),
+});
+export type Thresholds = z.infer<typeof thresholdsSchema>;
+
 /**
  * What the agent expects the price to do in the hour after a note, and the inputs of the rule that
  * said so. It is derived from the note's evidence only; a note whose evidence does not support
@@ -37,9 +44,6 @@ export const expectationSchema = z.object({
   }),
   /** The evidence items the inputs come from. */
   evidence: z.array(z.string()).min(1),
-  thresholds: bandEdgesSchema.extend({
-    confirmShare: z.number(),
-    minTrades: z.number().int(),
-  }),
+  thresholds: thresholdsSchema,
 });
 export type Expectation = z.infer<typeof expectationSchema>;

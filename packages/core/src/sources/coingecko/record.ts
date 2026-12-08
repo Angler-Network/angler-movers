@@ -1,4 +1,4 @@
-import type { CoingeckoSource, OhlcvOptions, TrendingDuration } from './source.ts';
+import type { CoingeckoSource, OhlcvOptions, TrendingDuration } from './types.ts';
 
 /**
  * One response ready to write as JSON. It is the parsed response, not the raw text: the schemas

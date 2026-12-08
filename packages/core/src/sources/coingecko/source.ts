@@ -12,33 +12,12 @@ import {
   tokenPoolsSchema,
   tokenSchema,
   topHoldersSchema,
-  type tradesSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
 } from './schemas.ts';
-import { type TradesOptions, tradesRequest } from './trades.ts';
+import { tradesRequest } from './trades.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
-
-export type TrendingDuration = z.infer<typeof trendingDurationSchema>;
-export type OhlcvTimeframe = z.infer<typeof ohlcvTimeframeSchema>;
-export interface OhlcvOptions {
-  timeframe: OhlcvTimeframe;
-  aggregate: number;
-  limit: number;
-  /** Seconds since the epoch: only candles that opened before this time. The newest candles when absent. */
-  beforeTimestamp?: number;
-}
-
-/** A response with what a note needs to cite it. */
-export interface Sourced<T> {
-  data: T;
-  /** Key-free API route that returned the data. */
-  endpoint: string;
-  /** Public page where a reader can check the data. */
-  pageUrl: string;
-  /** Path of the recorded copy, relative to the Coingecko fixtures directory. */
-  fixture: string;
-}
+import type { CoingeckoSource, Sourced } from './types.ts';
 
 const MARKETS_ORDER = 'market_cap_desc';
 const MARKETS_PAGE = 1;
@@ -53,34 +32,6 @@ const COIN_PAGE_QUERY = {
   community_data: 'false',
   developer_data: 'false',
 } as const;
-
-export interface CoingeckoSource {
-  /** Solana movers: the category without stablecoins, the largest 1h or 24h change first. */
-  markets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
-  /** The category list as Coingecko returns it. */
-  categoryMarkets(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
-  /** The stablecoin category, which `markets` leaves out. */
-  stablecoins(): Promise<Sourced<z.infer<typeof marketsSchema>>>;
-  trendingPools(duration: TrendingDuration): Promise<Sourced<z.infer<typeof trendingPoolsSchema>>>;
-  token(mint: string): Promise<Sourced<z.infer<typeof tokenSchema>>>;
-  tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
-  tokenPools(mint: string): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
-  /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
-  topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
-  ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
-  trades(pool: string, options?: TradesOptions): Promise<Sourced<z.infer<typeof tradesSchema>>>;
-  /** Trades above `minUsd` only: the same 300-trade cap then reaches further back. */
-  largeTrades(
-    pool: string,
-    minUsd: number,
-    options?: TradesOptions,
-  ): Promise<Sourced<z.infer<typeof tradesSchema>>>;
-  coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
-  /** Coins that match a symbol or a name, as Coingecko ranks them. */
-  search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
-  /** Public page of one pool, where a reader can check what the pool reports. */
-  poolPageUrl(pool: string): string;
-}
 
 export function createCoingeckoSource(config: Config, transport: Transport): CoingeckoSource {
   const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency, topHolders } =

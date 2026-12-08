@@ -51,7 +51,11 @@ describe('recorded fixtures', () => {
   it('the fixture source answers every route with a source to cite', async () => {
     const source = coingeckoSource(demo);
     const [mint] = await listFixtureIds(root, 'tokens');
-    const [poolAndTimeframe] = await listFixtureIds(root, 'ohlcv');
+    const { ohlcvTimeframe, ohlcvAggregate } = demo.evidence;
+    const wanted = `.${ohlcvTimeframe}.${ohlcvAggregate}`;
+    const poolAndTimeframe = (await listFixtureIds(root, 'ohlcv')).find((id) =>
+      id.endsWith(wanted),
+    );
     const [duration] = await listFixtureIds(root, 'trending_pools');
     const [pool, timeframeName, aggregate] = (poolAndTimeframe ?? '').split('.');
     if (!mint || !pool || !timeframeName || !aggregate || !duration) {

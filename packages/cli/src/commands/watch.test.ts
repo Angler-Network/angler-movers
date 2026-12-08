@@ -129,7 +129,7 @@ describe('watch', () => {
       list: async () => [],
     };
     const { warn, log } = logs();
-    await gradingPass(grader, log);
+    await gradingPass(grader, log, new AbortController().signal);
     expect(warn).toEqual(['grade: pass failed: Error']);
   });
 });

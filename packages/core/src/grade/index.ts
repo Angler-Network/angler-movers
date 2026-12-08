@@ -6,4 +6,4 @@ export { type Grade, gradeSchema } from './grade-schema.ts';
 export { createGrader, type Grader } from './grader.ts';
 export { candleRequest, type GradableNote, type GradeRun, gradeDue } from './run.ts';
 export { createGradeStore, type GradeStore } from './store.ts';
-export { type GradeSummary, summarize as summarizeGrades } from './summary.ts';
+export { type GradeSummary, summarize as summarizeGrades, thresholdsOf } from './summary.ts';
