@@ -1,0 +1,351 @@
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
+import { HttpError } from '../http.ts';
+import type { ArrivedNews } from '../sources/angler/index.ts';
+import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import type { NewsEvent } from './event.ts';
+import { pollOnce } from './poll.ts';
+import { createProcessor } from './process.ts';
+import { openSeenStore } from './seen.ts';
+
+const config = loadConfig({});
+const KEY = 'angler-test-key';
+const NO_LOG = { warn: () => undefined };
+
+const COIN_BASE = { categories: [], links: { homepage: [], twitter_screen_name: null } };
+const coin = (id: string, symbol: string, rank: number | null, name = id) => ({
+  id,
+  symbol,
+  name,
+  market_cap_rank: rank,
+});
+const page = (
+  id: string,
+  symbol: string,
+  rank: number,
+  home: string,
+  platforms: Record<string, string>,
+  name = id,
+) => ({
+  ...coin(id, symbol, rank, name),
+  ...COIN_BASE,
+  asset_platform_id: home,
+  platforms,
+});
+
+/**
+ * DUP: two ranked native Solana coins share the symbol. MISS: only an unranked one. OFF: not on
+ * Solana. SAME: the real coin (Ethereum, rank 5) and a Solana copycat of the same name and symbol.
+ * BRG: a coin native to Ethereum with a bridged Solana mint.
+ */
+const PAGES: Record<string, unknown> = {
+  '/search?query=ONE': { coins: [coin('one', 'ONE', 10)] },
+  '/search?query=DUP': { coins: [coin('dup-a', 'DUP', 20), coin('dup-b', 'DUP', 30)] },
+  '/search?query=MISS': { coins: [coin('miss', 'MISS', null)] },
+  '/search?query=OFF': { coins: [coin('off', 'OFF', 40)] },
+  '/search?query=SAME': {
+    coins: [coin('same-real', 'SAME', 5, 'Same'), coin('same-copy', 'SAME', 900, 'Same')],
+  },
+  '/search?query=TWO': { coins: [coin('two', 'TWO', 11)] },
+  '/coins/two': page('two', 'TWO', 11, 'solana', { solana: 'MintTwo' }),
+  '/search?query=BRG': { coins: [coin('brg', 'BRG', 7)] },
+  '/coins/one': page('one', 'ONE', 10, 'solana', { solana: 'MintOne' }),
+  '/coins/dup-a': page('dup-a', 'DUP', 20, 'solana', { solana: 'MintA' }),
+  '/coins/dup-b': page('dup-b', 'DUP', 30, 'solana', { solana: 'MintB' }),
+  '/coins/off': page('off', 'OFF', 40, 'ethereum', { ethereum: '0xabc' }),
+  '/coins/same-real': page('same-real', 'SAME', 5, 'ethereum', { ethereum: '0xdef' }, 'Same'),
+  '/coins/same-copy': page('same-copy', 'SAME', 900, 'solana', { solana: 'MintCopy' }, 'Same'),
+  '/coins/brg': page('brg', 'BRG', 7, 'ethereum', { ethereum: '0x1', solana: 'MintBrg' }),
+};
+
+const transport: Transport = async (request) => {
+  const key = request.path === '/search' ? `/search?query=${request.query.query}` : request.path;
+  const page = PAGES[key];
+  if (!page) throw new HttpError(404, request.path);
+  return request.schema.parse(page);
+};
+
+const news = (id: number, coins: string[], extra: Partial<ArrivedNews> = {}): ArrivedNews => ({
+  id,
+  title: `news ${id}`,
+  url: `https://example.com/${id}`,
+  publishedAt: '2026-12-08T10:00:00Z',
+  coins,
+  ...extra,
+});
+
+let dir: string;
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'whoknew-'));
+});
+afterEach(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function harness(detail?: (id: number) => Promise<ArrivedNews | undefined>) {
+  const events: NewsEvent[] = [];
+  const info: string[] = [];
+  const warn: string[] = [];
+  const build = async () =>
+    createProcessor({
+      source: createCoingeckoSource(config, transport),
+      network: 'solana',
+      lookupConcurrency: 2,
+      seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
+      emit: (event) => void events.push(event),
+      log: { info: (m) => void info.push(m), warn: (m) => void warn.push(m) },
+      detail,
+    });
+  return { events, info, warn, build };
+}
+
+describe('news processor', () => {
+  it('emits one event per tag that maps to a mint and skips the others with a reason', async () => {
+    const h = harness();
+    const process = await h.build();
+    await process(news(1, ['ONE', 'DUP', 'MISS', 'OFF', 'NOPE']));
+    expect(h.events).toEqual([
+      {
+        newsId: 1,
+        title: 'news 1',
+        url: 'https://example.com/1',
+        publishedAt: '2026-12-08T10:00:00Z',
+        ingestedAt: undefined,
+        mint: 'MintOne',
+        symbol: 'ONE',
+      },
+    ]);
+    expect(h.info.join('\n')).toMatch(/DUP skipped: DUP matches several Solana tokens/);
+    expect(h.info.filter((m) => m.includes('skipped'))).toHaveLength(4);
+  });
+
+  it('maps a tag only to the coin of the name Angler gives, and skips a tag with no name', async () => {
+    const h = harness();
+    const process = await h.build();
+    await process(news(1, ['ONE', 'OFF'], { coinNames: { ONE: 'Bitcoin', OFF: 'Off' } }));
+    await process(news(2, ['DUP', 'ONE'], { coinNames: { DUP: 'dup-b' } }));
+    expect(h.events.map((e) => [e.newsId, e.symbol, e.mint])).toEqual([[2, 'DUP', 'MintB']]);
+    expect(h.info).toEqual([
+      'whoknew: news 1 ONE skipped: no ranked Coingecko coin named Bitcoin',
+      'whoknew: news 1 OFF skipped: the coin named Off has no Solana mint',
+      'whoknew: news 2 ONE skipped: Angler names no coin for the tag',
+    ]);
+  });
+
+  it('maps only the best ranked coin of a name, so a same-name copycat never wins', async () => {
+    const h = harness();
+    const process = await h.build();
+    await process(news(1, ['SAME'], { coinNames: { SAME: 'Same' } }));
+    expect(h.events).toEqual([]);
+    expect(h.info).toEqual([
+      'whoknew: news 1 SAME skipped: the coin named Same has no Solana mint',
+    ]);
+  });
+
+  it('skips a bridged coin: the news is about its home chain, not its Solana wrapper', async () => {
+    const h = harness();
+    const process = await h.build();
+    await process(news(1, ['BRG'], { coinNames: { BRG: 'brg' } }));
+    expect(h.events).toEqual([]);
+    expect(h.info).toEqual([
+      'whoknew: news 1 BRG skipped: bridged: the coin named brg is native to another chain',
+    ]);
+  });
+
+  it('saves the decision before the handler runs and reads the detail once for each item', async () => {
+    let saved = false;
+    let lookups = 0;
+    const path = join(dir, 'seen.json');
+    const process = createProcessor({
+      source: createCoingeckoSource(config, transport),
+      network: 'solana',
+      lookupConcurrency: 2,
+      seen: await openSeenStore(path, 24, NO_LOG),
+      emit: async () => {
+        saved = (await readFile(path, 'utf8')).includes('1:ONE');
+      },
+      log: { info: () => undefined, warn: () => undefined },
+      detail: async () => {
+        lookups++;
+        return undefined;
+      },
+    });
+    await process(news(1, ['ONE', 'TWO']));
+    expect(saved).toBe(true);
+    expect(lookups).toBe(1);
+  });
+
+  it('skips a late item and reads the ingest time of the others from the detail route', async () => {
+    const detail = async (id: number) =>
+      news(id, ['ONE'], { ingestedAt: '2026-12-08T10:00:40Z', late: id === 2 });
+    const h = harness(detail);
+    const process = await h.build();
+    await process(news(1, ['ONE']));
+    await process(news(2, ['ONE']));
+    await process(news(3, ['ONE'], { late: true }));
+    expect(h.events.map((e) => [e.newsId, e.ingestedAt])).toEqual([[1, '2026-12-08T10:00:40Z']]);
+    expect(h.info.filter((m) => m.includes('flagged late'))).toHaveLength(2);
+  });
+
+  it('does not process a decided item again, also after a restart', async () => {
+    const first = harness();
+    await (await first.build())(news(1, ['ONE', 'DUP']));
+    const second = harness();
+    const process = await second.build();
+    await process(news(1, ['ONE', 'DUP']));
+    expect(first.events).toHaveLength(1);
+    expect(second.events).toHaveLength(0);
+    expect(second.info).toHaveLength(0);
+  });
+
+  it('keeps an item undecided when Coingecko fails, so the next poll tries again', async () => {
+    const h = harness();
+    const broken: Transport = async () => {
+      throw new HttpError(503, '/search');
+    };
+    const process = createProcessor({
+      source: createCoingeckoSource(config, broken),
+      network: 'solana',
+      lookupConcurrency: 2,
+      seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
+      emit: (event) => void h.events.push(event),
+      log: { info: () => undefined, warn: () => undefined },
+    });
+    await expect(process(news(1, ['ONE']))).rejects.toThrow('HTTP 503');
+    await (await h.build())(news(1, ['ONE']));
+    expect(h.events).toHaveLength(1);
+  });
+
+  it('logs a failing handler and does not run the item again', async () => {
+    const warn: string[] = [];
+    const process = createProcessor({
+      source: createCoingeckoSource(config, transport),
+      network: 'solana',
+      lookupConcurrency: 2,
+      seen: await openSeenStore(undefined, 24, NO_LOG),
+      emit: () => Promise.reject(new Error('analysis down')),
+      log: { info: () => undefined, warn: (m) => void warn.push(m) },
+    });
+    await process(news(1, ['ONE']));
+    await process(news(1, ['ONE']));
+    expect(warn).toEqual(['whoknew: handler failed for news 1 ONE: analysis down']);
+  });
+});
+
+describe('poll against a fake Angler server', () => {
+  let server: Server;
+  let baseUrl: string;
+  const requests: { url: string; auth: string | undefined }[] = [];
+
+  const item = (id: number, coins: string[], late = false) => ({
+    id,
+    url: `https://example.com/${id}`,
+    title: `news ${id}`,
+    coins,
+    importance_score: 10,
+    published_at: '2026-12-08T10:00:00Z',
+    ingested_at: '2026-12-08T10:00:30Z',
+    entities: coins.map((symbol) => ({ type: 'coin', name: symbol.toLowerCase(), symbol })),
+    ...(late ? { late: true } : {}),
+  });
+
+  beforeEach(async () => {
+    requests.length = 0;
+    server = createServer((request, response) => {
+      requests.push({ url: request.url ?? '', auth: request.headers.authorization });
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify({
+          items: [
+            { id: 5 },
+            { ...item(6, ['ONE']), published_at: '2026-12-08T13:00:00+03:00' },
+            item(4, ['ONE'], true),
+            item(3, []),
+            item(2, ['DUP', 'ONE']),
+            item(1, ['ONE']),
+          ],
+          next_cursor: 'more',
+        }),
+      );
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    const address = server.address();
+    baseUrl = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
+  });
+  afterEach(() => new Promise<void>((done) => server.close(() => done())));
+
+  it('processes the window oldest first, once, and warns when the page is truncated', async () => {
+    const h = harness();
+    const process = await h.build();
+    const options = {
+      angler: { baseUrl, apiKey: KEY, timeoutMs: 2_000 },
+      intervalMs: 1,
+      lookbackMs: 600_000,
+      limit: 50,
+      process,
+      log: { info: (m: string) => void h.info.push(m), warn: (m: string) => void h.warn.push(m) },
+    };
+    const now = new Date('2026-12-08T10:05:00Z');
+    await pollOnce(options, now);
+    await pollOnce(options, now);
+
+    expect(h.events.map((e) => [e.newsId, e.symbol, e.publishedAt])).toEqual([
+      [1, 'ONE', '2026-12-08T10:00:00Z'],
+      [2, 'ONE', '2026-12-08T10:00:00Z'],
+      [6, 'ONE', '2026-12-08T10:00:00.000Z'],
+    ]);
+    expect(h.warn.filter((m) => m.includes('1 poll items left out'))).toHaveLength(2);
+    await expect(pollOnce(options, now, AbortSignal.abort())).rejects.toThrow();
+    const url = new URL(requests[0]?.url ?? '', baseUrl);
+    expect(url.pathname).toBe('/v1/news');
+    expect(url.searchParams.get('from')).toBe('2026-12-08T09:55:00.000Z');
+    expect(url.searchParams.get('limit')).toBe('50');
+    expect(requests.every((r) => r.auth === `Bearer ${KEY}`)).toBe(true);
+    expect(h.warn.filter((m) => m.includes('more than 50 items'))).toHaveLength(2);
+  });
+});
+
+describe('seen store', () => {
+  const warnings: string[] = [];
+  const log = { warn: (m: string) => void warnings.push(m) };
+  const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+
+  beforeEach(async () => {
+    warnings.length = 0;
+    dir = await mkdtemp(join(tmpdir(), 'whoknew-seen-'));
+  });
+
+  it('forgets a decision older than the ttl and keeps a newer one', async () => {
+    const path = join(dir, 'seen.json');
+    const seen = [
+      { key: '1:OLD', at: hoursAgo(30) },
+      { key: '2:NEW', at: hoursAgo(2) },
+    ];
+    await writeFile(path, JSON.stringify({ seen }));
+    const store = await openSeenStore(path, 24, log);
+    expect([store.has('1:OLD'), store.has('2:NEW')]).toEqual([false, true]);
+    await store.add('3:ADDED');
+    const saved = JSON.parse(await readFile(path, 'utf8')).seen.map((e: { key: string }) => e.key);
+    expect(saved).toEqual(['2:NEW', '3:ADDED']);
+    expect(warnings).toEqual([]);
+  });
+
+  it.each([
+    ['not valid JSON', '{nope'],
+    ['does not match its schema', JSON.stringify({ seen: [{ key: 1 }] })],
+  ])('moves a damaged file aside (%s) instead of overwriting it', async (why, text) => {
+    const path = join(dir, 'seen.json');
+    await writeFile(path, text);
+    const store = await openSeenStore(path, 24, log);
+    expect(store.has('1:ONE')).toBe(false);
+    await store.add('1:ONE');
+    expect(await readFile(`${path}.bad`, 'utf8')).toBe(text);
+    expect(JSON.parse(await readFile(path, 'utf8')).seen).toHaveLength(1);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain(why);
+  });
+});

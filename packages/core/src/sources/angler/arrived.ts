@@ -1,0 +1,107 @@
+import { z } from 'zod';
+import { apiNewsItemSchema, citableUrl } from './schema.ts';
+
+/** A news item that mentions coins, from the realtime channel, the list route or a fixture. */
+export type ArrivedNews = {
+  id: number;
+  title: string;
+  url: string;
+  publishedAt: string;
+  /** Uppercase symbols as Angler tags them. */
+  coins: string[];
+  /** Absent from the realtime message and from fixtures recorded before the field was stored. */
+  ingestedAt?: string | undefined;
+  /** Absent from the realtime message: `GET /v1/news/{id}` has it. A late item is never pushed. */
+  late?: boolean | undefined;
+  /**
+   * The coin each tag names, by symbol, as Angler's entities give it. Absent from fixtures, which
+   * keep no entities: a tag with no name can then only be matched by its symbol.
+   */
+  coinNames?: Record<string, string> | undefined;
+};
+
+const entitySchema = z.object({
+  type: z.string(),
+  name: z.string(),
+  symbol: z.string().nullish(),
+});
+
+function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
+  const names: Record<string, string> = {};
+  for (const { type, name, symbol } of entities ?? []) {
+    const key = symbol?.toUpperCase();
+    if (type === 'coin' && key && !(key in names)) names[key] = name;
+  }
+  return names;
+}
+
+/** A publisher offset is possible (the realtime stage is raw), so a time is normalised to UTC. */
+const utcTime = z.iso
+  .datetime({ offset: true })
+  .transform((value) => (value.endsWith('Z') ? value : new Date(value).toISOString()));
+
+/** `GET /v1/news` and `GET /v1/news/{id}`: the fields the arrival adds to the shared item schema. */
+export const feedItemSchema = apiNewsItemSchema.extend({
+  published_at: utcTime,
+  ingested_at: utcTime,
+  late: z.boolean().default(false),
+  entities: z.array(entitySchema).nullish(),
+});
+export type FeedItem = z.infer<typeof feedItemSchema>;
+
+/** Items stay unparsed here: one bad item must not fail the page. `fetchRecentNews` parses each. */
+export const feedPageSchema = z.object({
+  items: z
+    .array(z.unknown())
+    .nullable()
+    .transform((items) => items ?? []),
+  next_cursor: z.string().optional(),
+});
+
+/** Message of the `news.enriched` channel: the enriched item inside an envelope. */
+export const enrichedMessageSchema = z.object({
+  news_item_id: z.number().int(),
+  item: z.object({
+    url: z.string().optional(),
+    title: z.string(),
+    title_en: z.string().nullish(),
+    translations: z.record(z.string(), z.object({ title: z.string().nullish() })).nullish(),
+    // The realtime message tags coins as `{symbol, relevance}`, the REST routes as plain symbols.
+    coins: z.array(z.object({ symbol: z.string() })).nullish(),
+    entities: z.array(entitySchema).nullish(),
+    published_at: utcTime,
+  }),
+});
+
+/** An item with no http(s) link cannot back a claim, so it is dropped here. */
+export function fromFeedItem(item: FeedItem): ArrivedNews | undefined {
+  const url = citableUrl(item.url);
+  if (url === undefined) return undefined;
+  return {
+    id: item.id,
+    title: item.translations?.en?.title ?? item.title,
+    url,
+    publishedAt: item.published_at,
+    coins: item.coins,
+    ingestedAt: item.ingested_at,
+    late: item.late,
+    coinNames: coinNamesOf(item.entities),
+  };
+}
+
+/** The item of a realtime message, or undefined when the message is not a usable news item. */
+export function fromEnrichedMessage(data: unknown): ArrivedNews | undefined {
+  const parsed = enrichedMessageSchema.safeParse(data);
+  if (!parsed.success) return undefined;
+  const { news_item_id: id, item } = parsed.data;
+  const url = citableUrl(item.url);
+  if (url === undefined) return undefined;
+  return {
+    id,
+    title: item.translations?.en?.title ?? item.title_en ?? item.title,
+    url,
+    publishedAt: item.published_at,
+    coins: (item.coins ?? []).map((coin) => coin.symbol.toUpperCase()),
+    coinNames: coinNamesOf(item.entities),
+  };
+}

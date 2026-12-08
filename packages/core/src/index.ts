@@ -1,3 +1,4 @@
+export * from './arrival/index.ts';
 export { type Config, ConfigError, loadConfig } from './config.ts';
 export * from './detect/index.ts';
 export * from './evidence/index.ts';

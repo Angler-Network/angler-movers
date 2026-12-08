@@ -100,6 +100,7 @@ npm test
 ```sh
 npm run movers -- explain <symbol|mint>          # one note for one token
 npm run movers -- watch [--once]                 # detect moves, write and post notes
+npm run movers -- whoknew watch                  # print each news item that names a Solana token
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- notes                          # the stored notes, newest first
 npm run movers -- post <note-id> --to telegram   # or discord

@@ -25,6 +25,7 @@ Core modules (one job each):
 | `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
 | `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
+| `arrival` | News arrival ("Who knew?"): Angler realtime channel plus a short poll, tag to Solana mint through Coingecko, one `NewsEvent` per mapped coin to a single handler, decided ids kept in the data dir. `movers whoknew watch` prints the events. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
@@ -48,6 +49,21 @@ detect ──► Move ──► evidence ──► Evidence[] (e1..eN, each with
 ```
 
 `movers watch` runs this loop every `WATCH_INTERVAL_SEC`. `movers explain <token>` runs it once for one token.
+
+## News arrival
+
+```
+Angler `news.enriched` channel ─┐
+                                ├─► processor ─► mint mapping ─► NewsEvent ─► one handler
+`GET /v1/news` poll (fallback) ─┘      │
+                                       └─ seen store (whoknew-seen.json)
+```
+
+- The realtime client is `centrifuge` 5.8.0. Each connect mints a new ticket (`POST /v1/ws/ticket`); the client reconnects with its own backoff. It subscribes to the enriched channel the ticket grants, because only that channel carries the coin tags. `coin.<SYMBOL>` channels need one subscription per known symbol, so they cannot cover an open set of tokens.
+- The poll reads the last minutes of `/v1/news` and fills the gaps that a disconnect leaves. Both paths share one processor, so an item is never handled twice.
+- A tag becomes an event only when Coingecko search returns ranked coins with that symbol **and the name Angler gives for the coin**, the best ranked of them (a same-name copycat never wins) is **native to Solana** (`asset_platform_id` is `solana`), and its page lists the Solana mint. A symbol alone is not an identity: `BTC` is also a Solana copycat. A bridged coin (AAVE, ENA, STRK) is skipped as `bridged`: the news is about its home market, not its Solana wrapper pool. Every skip is logged with its reason.
+- An item flagged `late` is skipped. Its ingest time and flag come from `GET /v1/news/{id}`, because the realtime message has neither.
+- A fixture holds no entities, so demo mode has no name: any single ranked native Solana coin with the symbol maps, and its events carry no ingest time.
 
 ## Grounding model
 

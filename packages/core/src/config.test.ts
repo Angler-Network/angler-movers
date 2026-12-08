@@ -57,6 +57,17 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://127.0.0.1:8080' })).not.toThrow();
     expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
   });
+
+  it('sends the Angler ticket over wss, or over ws to the local machine only', () => {
+    expect(() => loadConfig({ ANGLER_WS_URL: 'ws://ws.angler.network/ws' })).toThrow(
+      /ANGLER_WS_URL/,
+    );
+    expect(() => loadConfig({ ANGLER_WS_URL: 'https://ws.angler.network/ws' })).toThrow(
+      /ANGLER_WS_URL/,
+    );
+    expect(() => loadConfig({ ANGLER_WS_URL: 'wss://ws.example.com/ws' })).not.toThrow();
+    expect(() => loadConfig({ ANGLER_WS_URL: 'ws://127.0.0.1:8000/ws' })).not.toThrow();
+  });
 });
 
 describe('trade buffer settings', () => {
@@ -64,5 +75,17 @@ describe('trade buffer settings', () => {
     expect(() =>
       loadConfig({ PRENEWS_WINDOW_SEC: '3600', PRENEWS_BUFFER_SPAN_SEC: '7000' }),
     ).toThrow(/PRENEWS_BUFFER_SPAN_SEC/);
+  });
+
+  it('keeps decided news ids longer than the poll window, and the reconnect range ordered', () => {
+    expect(() =>
+      loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '1', WHOKNEW_POLL_LOOKBACK_SEC: '7200' }),
+    ).toThrow(/WHOKNEW_SEEN_TTL_HOURS/);
+    expect(() =>
+      loadConfig({ WHOKNEW_RECONNECT_MIN_MS: '5000', WHOKNEW_RECONNECT_MAX_MS: '1000' }),
+    ).toThrow(/WHOKNEW_RECONNECT_MAX_MS/);
+    expect(() =>
+      loadConfig({ WHOKNEW_SEEN_TTL_HOURS: '2', WHOKNEW_POLL_LOOKBACK_SEC: '7200' }),
+    ).not.toThrow();
   });
 });

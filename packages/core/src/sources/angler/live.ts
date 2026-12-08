@@ -17,9 +17,13 @@ export type LiveOptions = {
 };
 
 /** Joins the route under the base path, so a base like `https://host/api` keeps its prefix. */
-function routeUrl(baseUrl: string, route: string): URL {
+export function routeUrl(baseUrl: string, route: string): URL {
   const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   return new URL(route.replace(/^\//, ''), base);
+}
+
+export function bearer(apiKey: string | undefined): Record<string, string> {
+  return { Authorization: `Bearer ${apiKey}` };
 }
 
 /** The page as the API returns it, for `newsForCoin` and for the fixture recorder. Needs the key. */
@@ -35,7 +39,7 @@ export async function fetchNewsPage(
   url.searchParams.set('to', to.toISOString());
   url.searchParams.set('limit', String(newsLimit));
   return fetchJson(url.toString(), apiNewsPageSchema, NEWS_ENDPOINT, timeoutMs, {
-    headers: { Authorization: `Bearer ${apiKey}` },
+    headers: bearer(apiKey),
   });
 }
 

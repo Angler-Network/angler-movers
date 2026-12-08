@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { parseCommand, UsageError } from './args.ts';
+import { eventLine } from './commands/whoknew.ts';
 import { errorLine } from './errors.ts';
 import { run } from './run.ts';
 
@@ -21,6 +22,7 @@ describe('parseCommand', () => {
       to: 'discord',
     });
     expect(parseCommand(['follow', 'abc'])).toEqual({ name: 'follow', wallet: 'abc' });
+    expect(parseCommand(['whoknew', 'watch'])).toEqual({ name: 'whoknew-watch' });
     expect(parseCommand([])).toEqual({ name: 'help' });
   });
 
@@ -29,8 +31,24 @@ describe('parseCommand', () => {
     expect(() => parseCommand(['follow'])).toThrow(UsageError);
     expect(() => parseCommand(['post', 'abc'])).toThrow(UsageError);
     expect(() => parseCommand(['post', 'abc', '--to', 'slack'])).toThrow(UsageError);
+    expect(() => parseCommand(['whoknew'])).toThrow(UsageError);
+    expect(() => parseCommand(['whoknew', 'stop'])).toThrow(UsageError);
     expect(() => parseCommand(['nope'])).toThrow(UsageError);
     expect(() => parseCommand(['notes', '--bogus'])).toThrow(UsageError);
+  });
+});
+
+describe('eventLine', () => {
+  it('strips control characters from the title and the URL', () => {
+    const line = eventLine({
+      newsId: 1,
+      title: 'a\u001b[31mred',
+      url: 'https://example.com/\u001b]0;x\u0007',
+      publishedAt: '2026-12-08T10:00:00Z',
+      mint: 'M',
+      symbol: 'S',
+    });
+    expect(line).not.toMatch(/\p{Cc}/u);
   });
 });
 
@@ -75,6 +93,18 @@ describe('movers in demo mode', () => {
     const listed = await movers('notes');
     expect(listed.out).toContain(recorded.symbol);
     expect(listed.out).toContain((explained.out.match(/note ([0-9a-f-]{36})/) ?? [])[1]);
+  });
+
+  it('replays the recorded news as events and says why a tag was skipped', async () => {
+    const watched = await movers('whoknew', 'watch');
+    expect(watched.code).toBe(0);
+    const lines = watched.out.split('\n');
+    expect(watched.out).not.toBe('');
+    for (const line of lines)
+      expect(line).toMatch(
+        /^\d{4}-\d\d-\d\dT[\d:]+Z {2}\S+ {2}[1-9A-HJ-NP-Za-km-z]{32,44} {2}news \d+ {2}.+ {2}https:\/\//,
+      );
+    expect(watched.err).toMatch(/skipped/);
   });
 
   it('fails with one line when the token is unknown', async () => {

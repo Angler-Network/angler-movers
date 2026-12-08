@@ -1,0 +1,45 @@
+import { z } from 'zod';
+import { LOOPBACK_HOSTS } from '../loopback.ts';
+
+const SEC_PER_HOUR = 3_600;
+
+/** The ticket travels in this connection: wss only, and plain ws only to the local machine (tests). */
+const wsUrl = z.url({ protocol: /^wss?$/ }).refine((value) => {
+  const url = new URL(value);
+  return url.protocol === 'wss:' || LOOPBACK_HOSTS.has(url.hostname);
+}, 'must use wss');
+
+/** Env keys of the news arrival; `config.ts` merges them into the one env schema. */
+export const arrivalEnvSchema = z.object({
+  ANGLER_WS_URL: wsUrl.default('wss://ws.angler.network/connection/websocket'),
+  WHOKNEW_POLL_INTERVAL_SEC: z.coerce.number().int().min(5).max(3_600).default(30),
+  // The poll only fills gaps of the realtime channel: it reads the last few minutes. A page of 200
+  // items is about 700 KB, so a wide window or a short interval costs bandwidth.
+  WHOKNEW_POLL_LOOKBACK_SEC: z.coerce.number().int().min(60).max(86_400).default(300),
+  WHOKNEW_POLL_LIMIT: z.coerce.number().int().min(1).max(200).default(200),
+  WHOKNEW_RECONNECT_MIN_MS: z.coerce.number().int().min(100).default(1_000),
+  WHOKNEW_RECONNECT_MAX_MS: z.coerce.number().int().min(100).default(30_000),
+  WHOKNEW_SEEN_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+});
+
+export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
+  return {
+    wsUrl: env.ANGLER_WS_URL,
+    pollIntervalSec: env.WHOKNEW_POLL_INTERVAL_SEC,
+    pollLookbackSec: env.WHOKNEW_POLL_LOOKBACK_SEC,
+    pollLimit: env.WHOKNEW_POLL_LIMIT,
+    reconnectMinMs: env.WHOKNEW_RECONNECT_MIN_MS,
+    reconnectMaxMs: env.WHOKNEW_RECONNECT_MAX_MS,
+    seenTtlHours: env.WHOKNEW_SEEN_TTL_HOURS,
+    seenFile: 'whoknew-seen.json',
+  } as const;
+}
+
+type ArrivalEnv = z.infer<typeof arrivalEnvSchema>;
+
+/** A decided id must outlive the poll window, or the poll would hand the same item back. */
+export const seenOutlivesPoll = (env: ArrivalEnv) =>
+  env.WHOKNEW_SEEN_TTL_HOURS * SEC_PER_HOUR >= env.WHOKNEW_POLL_LOOKBACK_SEC;
+
+export const reconnectRangeHolds = (env: ArrivalEnv) =>
+  env.WHOKNEW_RECONNECT_MAX_MS >= env.WHOKNEW_RECONNECT_MIN_MS;
