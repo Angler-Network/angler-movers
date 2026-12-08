@@ -9,7 +9,7 @@ import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
 import type { NewsEvent } from './event.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
-import { createProcessor } from './process.ts';
+import { createProcessor, type SkipKind } from './process.ts';
 import { openSeenStore } from './seen.ts';
 import type { SubjectField } from './subject.ts';
 
@@ -466,16 +466,16 @@ describe('backfill against a fake Angler server', () => {
 
 describe('backfill summary', () => {
   it('counts the skipped tags by reason, the most frequent first', () => {
-    const skip = (reason: 'not the subject' | 'no Solana mint') =>
-      ({ kind: 'skip', reason }) as const;
+    const skip = (reason: SkipKind) => ({ kind: 'skip', reason }) as const;
     const decisions = [
       skip('not the subject'),
       skip('no Solana mint'),
       skip('not the subject'),
+      skip('another asset is primary'),
       { kind: 'event' } as const,
     ];
     expect(backfillSummary(decisions, 12, { hours: 24, maxItems: 5_000 })).toBe(
-      'whoknew: backfill read 12 news items of the last 24 hours: 1 events sent to analysis (a note follows each), 0 items already decided, 3 tags skipped (not the subject 2, no Solana mint 1)',
+      'whoknew: backfill read 12 news items of the last 24 hours: 1 events sent to analysis (a note follows each), 0 items already decided, 4 tags skipped (not the subject 2, another asset is primary 1, no Solana mint 1)',
     );
   });
 });

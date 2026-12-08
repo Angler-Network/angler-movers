@@ -59,7 +59,7 @@ const rows: [string, NewsEntity[] | undefined, string | undefined][] = [
 
 describe('entity rule of the subject (#170)', () => {
   it.each(rows)('%s', (_name, entities, skip) => {
-    expect(entitySkip({ entities }, 'META', 'MetaDAO')).toBe(skip);
+    expect(entitySkip({ entities }, 'META', 'MetaDAO')?.reason).toBe(skip);
   });
 
   it('knows the coin is the one primary subject only when no other entity is primary', () => {

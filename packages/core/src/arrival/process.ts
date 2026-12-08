@@ -1,6 +1,6 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { entitySkip } from './entities.ts';
+import { type EntitySkipKind, entitySkip } from './entities.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
@@ -21,6 +21,7 @@ export interface ProcessorDeps {
 
 export type SkipKind =
   | MapSkip
+  | EntitySkipKind
   | 'flagged late'
   | 'no coin name from Angler'
   | 'mentioned in passing'
@@ -70,8 +71,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
       }
       const ambiguous = subjectFields.length > 0 ? entitySkip(news, symbol, name) : undefined;
       if (ambiguous) {
-        log.info(`whoknew: news ${news.id} ${symbol} skipped: ${ambiguous}`);
-        await decide(symbol);
+        await skip(symbol, ambiguous.kind, ambiguous.reason);
         continue;
       }
       const match = subjectMatch(news, symbol, name, subjectFields);
