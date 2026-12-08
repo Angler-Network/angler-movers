@@ -1,0 +1,50 @@
+import { type Config, createPipeline, loadConfig, type Pipeline } from '@angler-movers/core';
+import { type Command, parseCommand, USAGE } from './args.ts';
+import { explain } from './commands/explain.ts';
+import { notes } from './commands/notes.ts';
+import { post } from './commands/post.ts';
+import { watch } from './commands/watch.ts';
+import { errorLine, secretsOf } from './errors.ts';
+
+export type Io = {
+  out: (text: string) => void;
+  err: (text: string) => void;
+};
+
+function execute(
+  command: Exclude<Command, { name: 'help' }>,
+  config: Config,
+  pipeline: Pipeline,
+  io: Io,
+  signal: AbortSignal,
+): Promise<void> {
+  switch (command.name) {
+    case 'explain':
+      return explain(config, pipeline, command.query, io.out);
+    case 'notes':
+      return notes(pipeline, io.out);
+    case 'post':
+      return post(config, pipeline, command.noteId, command.to, io.out);
+    case 'watch':
+      return watch(config, pipeline, { out: io.out, warn: io.err }, { once: command.once, signal });
+  }
+}
+
+/** Runs one command and returns the exit code. A failure prints one line and no stack. */
+export async function run(argv: string[], io: Io, signal: AbortSignal): Promise<number> {
+  let secrets: string[] = [];
+  try {
+    const command = parseCommand(argv);
+    if (command.name === 'help') {
+      io.out(USAGE);
+      return 0;
+    }
+    const config = loadConfig();
+    secrets = secretsOf(config);
+    await execute(command, config, createPipeline(config), io, signal);
+    return 0;
+  } catch (error) {
+    io.err(errorLine(error, secrets));
+    return 1;
+  }
+}

@@ -4,6 +4,7 @@ import { type CoingeckoSource, createCoingeckoSource } from './source.ts';
 import { fixtureTransport, liveTransport } from './transport.ts';
 
 export { InvalidIdError } from './ids.ts';
+export { lookupMint } from './lookup.ts';
 export {
   type RecordedFile,
   type RecordTokenOptions,

@@ -6,6 +6,7 @@ export class InvalidIdError extends Error {
 }
 
 const coinId = z.string().regex(/^[a-z0-9-]+$/);
+const symbol = z.string().regex(/^[A-Za-z0-9]{1,20}$/);
 
 function checked(schema: z.ZodString, kind: string, value: string): string {
   if (!schema.safeParse(value).success) throw new InvalidIdError(`Not a valid ${kind}`);
@@ -17,4 +18,5 @@ export const segment = {
   mint: (value: string) => checked(base58Address, 'Solana mint address', value),
   pool: (value: string) => checked(base58Address, 'Solana pool address', value),
   coin: (value: string) => checked(coinId, 'Coingecko coin id', value),
+  symbol: (value: string) => checked(symbol, 'token symbol', value),
 };

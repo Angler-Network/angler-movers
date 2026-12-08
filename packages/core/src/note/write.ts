@@ -38,17 +38,21 @@ export async function writeDraft(
   return null;
 }
 
-type Source = { evidence: readonly Evidence[]; model: NoteModel };
+type Source = { move: Move; evidence: readonly Evidence[]; model: NoteModel };
 
-/** Demo mode shows the recorded evidence with the recorded draft, so a figure is the one recorded. */
+/** Demo mode shows the recorded move, evidence and draft together, so the note agrees with itself. */
 async function demoSource(config: Config, move: Move): Promise<Source> {
   const fixture = await loadDemoFixture(config, move);
-  return { evidence: fixture.evidence, model: { draft: async () => fixture.draft } };
+  return {
+    move: fixture.move,
+    evidence: fixture.evidence,
+    model: { draft: async () => fixture.draft },
+  };
 }
 
 /**
  * A note, or null when no grounded draft exists: an ungrounded note is never returned.
- * In demo mode the evidence argument is ignored in favour of the recorded evidence.
+ * In demo mode the move and evidence arguments give way to the recorded ones (the move only picks the token).
  */
 export async function writeNote(
   config: Config,
@@ -57,15 +61,15 @@ export async function writeNote(
   model?: NoteModel,
 ): Promise<Note | null> {
   const source: Source = model
-    ? { evidence, model }
+    ? { move, evidence, model }
     : config.demoMode
       ? await demoSource(config, move)
-      : { evidence, model: createNoteModel(config.llm) };
-  const draft = await writeDraft(move, source.evidence, source.model);
+      : { move, evidence, model: createNoteModel(config.llm) };
+  const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
   return {
     id: randomUUID(),
-    move,
+    move: source.move,
     draft,
     evidence: [...source.evidence],
     createdAt: new Date().toISOString(),

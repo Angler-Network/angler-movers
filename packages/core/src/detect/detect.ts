@@ -1,16 +1,12 @@
 import type { Config } from '../config.ts';
-import { FixtureError } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
 import { readSeen, writeSeen } from './seen.ts';
 import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';
 
 type Detector = Config['detector'];
-
-const NOT_FOUND = 404;
 
 export interface DetectOptions {
   now?: Date;
@@ -29,25 +25,6 @@ async function isolated(
   } catch (error) {
     warn(`detector: skipped ${source}: ${error instanceof Error ? error.name : 'Error'}`);
     return [];
-  }
-}
-
-/** A coin with no page (no fixture in demo mode, 404 live) has no mint to explain: skip it quietly. */
-async function lookupMint(
-  source: CoingeckoSource,
-  id: string,
-  network: string,
-): Promise<string | undefined> {
-  try {
-    return (await source.coin(id)).data.platforms[network] ?? undefined;
-  } catch (error) {
-    if (
-      error instanceof FixtureError ||
-      (error instanceof HttpError && error.status === NOT_FOUND)
-    ) {
-      return undefined;
-    }
-    throw error;
   }
 }
 

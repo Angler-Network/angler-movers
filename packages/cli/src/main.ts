@@ -1,5 +1,11 @@
 #!/usr/bin/env node
-import { loadConfig } from '@angler-movers/core';
+import { run } from './run.ts';
 
-const config = loadConfig();
-console.log(`angler-movers: ${config.demoMode ? 'demo mode (fixtures)' : 'live mode'}`);
+const stop = new AbortController();
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => stop.abort());
+
+process.exitCode = await run(
+  process.argv.slice(2),
+  { out: (text) => console.log(text), err: (text) => console.error(text) },
+  stop.signal,
+);

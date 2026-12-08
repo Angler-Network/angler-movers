@@ -27,6 +27,7 @@ Core modules (one job each):
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
+| `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |
 
 ## Data flow
 

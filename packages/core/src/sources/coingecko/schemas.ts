@@ -149,3 +149,15 @@ export const coinSchema = z.object({
     twitter_screen_name: z.string().nullable(),
   }),
 });
+
+/** `/search`: the coins whose name or symbol match a query. */
+export const searchSchema = z.object({
+  coins: z.array(
+    z.object({
+      id: z.string(),
+      symbol: z.string(),
+      name: z.string(),
+      market_cap_rank: z.number().nullable(),
+    }),
+  ),
+});

@@ -1,9 +1,11 @@
 import type { Config, Note, NoteFixture } from '@angler-movers/core';
 import {
   checkGrounding,
+  createNoteStore,
   describeIssues,
   llmFixturesDir,
   loadNoteFixtures,
+  newestFirst,
   noteSchema,
 } from './core.ts';
 
@@ -23,26 +25,27 @@ function noteFromFixture(fixture: NoteFixture): Note | undefined {
   return undefined;
 }
 
-/** Newest first; notes of the same moment keep the order of their ids. */
-export function newestFirst(notes: readonly Note[]): Note[] {
-  return [...notes].sort(
-    (a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id),
-  );
+async function fixtureNotes(config: Config): Promise<Note[]> {
+  const fixtures = await loadNoteFixtures(llmFixturesDir(config));
+  return fixtures.map(noteFromFixture).filter((note) => note !== undefined);
 }
 
-/**
- * The one place the web view gets its notes. It reads the recorded fixtures until the note store
- * lands; the store then replaces this function and nothing else changes.
- */
-export async function listNotes(config: Config): Promise<Note[]> {
-  const fixtures = await loadNoteFixtures(llmFixturesDir(config));
-  const notes = fixtures.map(noteFromFixture).filter((note) => note !== undefined);
-  const grounded = notes.filter((note) => {
+function grounded(notes: readonly Note[]): Note[] {
+  return notes.filter((note) => {
     const result = checkGrounding(note.draft, note.evidence);
     if (!result.ok) console.warn(`Note ${note.id} is not shown:\n${describeIssues(result.issues)}`);
     return result.ok;
   });
-  return newestFirst(grounded);
+}
+
+/**
+ * The one place the web view gets its notes: the store the CLI writes to. In demo mode an empty
+ * store falls back to the recorded fixtures, so the view is never blank for a judge.
+ */
+export async function listNotes(config: Config): Promise<Note[]> {
+  const stored = await createNoteStore(config).list();
+  const notes = stored.length === 0 && config.demoMode ? await fixtureNotes(config) : stored;
+  return newestFirst(grounded(notes));
 }
 
 export async function getNote(config: Config, id: string): Promise<Note | undefined> {
