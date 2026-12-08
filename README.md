@@ -39,6 +39,9 @@ Reused from our existing Angler apps:
 
 - News data comes from the Angler API, our existing crypto and finance news product, used as an external data source.
 - The visual design (colors, type, components, chart style) is adapted from our Angler News and Angler Terminal web apps.
+- `apps/web/app/globals.css`: the light theme tokens (`--app-*` colors, the Sora type, the framed shell) of Angler News, reduced to the tokens the web view uses.
+- `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link), without its auth, backend and market parts.
+- `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors and the round token mark of Angler News.
 - To be completed with every other reused part as it is added.
 
 ## Setup
@@ -54,9 +57,20 @@ The note writer works with two providers. Set `LLM_PROVIDER` in `.env`:
 
 Both need `LLM_API_KEY` and `LLM_MODEL`. Both return the same structured note, which is validated, checked for grounding (a numeral outside a placeholder, an unknown evidence id, a figure the sentence does not cite or a sentence with no source is rejected), retried once with the errors, and dropped if it still fails. Demo mode (`DEMO_MODE=true`) needs no key: it uses the recorded drafts in `packages/core/fixtures/llm`.
 
+## Web view
+
+`apps/web` is a Next.js app that lists the notes and shows each note with every figure and source clickable. It reads notes through `@angler-movers/core`, on the server. Until the note store lands it shows the notes built from the recorded fixtures.
+
+```sh
+npm run build -w apps/web
+npm run start -w apps/web   # http://localhost:3000
+```
+
 ## Screenshots
 
-To be added.
+![The list of notes](docs/screenshots/web-list.png)
+
+![One note: figures linked to their sources, the news card and the data behind the note](docs/screenshots/web-note.png)
 
 ## License
 

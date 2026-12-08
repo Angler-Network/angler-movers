@@ -3,8 +3,12 @@ import { DIALECTS, type Dialect, type NoteFormat } from './dialects.ts';
 import { formatValue } from './format.ts';
 import { checkGrounding, describeIssues, placeholderIds, placeholderPattern } from './grounding.ts';
 
-const PROVIDER_NAMES = { coingecko: 'CoinGecko', angler: 'Angler', solana: 'Solana' } as const;
-const ATTRIBUTION_TEXT = 'Data from CoinGecko';
+export const PROVIDER_NAMES = {
+  coingecko: 'CoinGecko',
+  angler: 'Angler',
+  solana: 'Solana',
+} as const;
+export const ATTRIBUTION_TEXT = 'Data from CoinGecko';
 
 export type RenderOptions = { coingeckoUrl: string };
 
