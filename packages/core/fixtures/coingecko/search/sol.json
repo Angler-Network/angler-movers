@@ -1,0 +1,154 @@
+{
+  "coins": [
+    {
+      "id": "solana",
+      "symbol": "SOL",
+      "name": "Solana",
+      "market_cap_rank": 7
+    },
+    {
+      "id": "solv-protocol",
+      "symbol": "SOLV",
+      "name": "Solv Protocol",
+      "market_cap_rank": 681
+    },
+    {
+      "id": "solstice",
+      "symbol": "SLX",
+      "name": "Solstice",
+      "market_cap_rank": 905
+    },
+    {
+      "id": "solomon-usdv",
+      "symbol": "USDV",
+      "name": "Solomon USDv",
+      "market_cap_rank": 1071
+    },
+    {
+      "id": "solayer",
+      "symbol": "LAYER",
+      "name": "Solayer",
+      "market_cap_rank": 1256
+    },
+    {
+      "id": "resolv",
+      "symbol": "RESOLV",
+      "name": "Resolv",
+      "market_cap_rank": 1387
+    },
+    {
+      "id": "solomon",
+      "symbol": "SOLO",
+      "name": "Solomon",
+      "market_cap_rank": 1511
+    },
+    {
+      "id": "solcasino-token",
+      "symbol": "SCS",
+      "name": "Solcasino Token",
+      "market_cap_rank": 1555
+    },
+    {
+      "id": "swipe",
+      "symbol": "SXP",
+      "name": "Solar",
+      "market_cap_rank": 1881
+    },
+    {
+      "id": "soli-coin-2",
+      "symbol": "SOLI",
+      "name": "SOLI coin",
+      "market_cap_rank": 1938
+    },
+    {
+      "id": "solid-x",
+      "symbol": "SOLIDX",
+      "name": "Solid X",
+      "market_cap_rank": 2023
+    },
+    {
+      "id": "solmev",
+      "symbol": "SN116",
+      "name": "SolMev",
+      "market_cap_rank": 2083
+    },
+    {
+      "id": "solpump",
+      "symbol": "SOLPUMP",
+      "name": "SOLPUMP",
+      "market_cap_rank": 2434
+    },
+    {
+      "id": "wrapped-fragsol",
+      "symbol": "WFRAGSOL",
+      "name": "Wrapped fragSOL",
+      "market_cap_rank": 2472
+    },
+    {
+      "id": "solo-coin",
+      "symbol": "SOLO",
+      "name": "Sologenic",
+      "market_cap_rank": 2540
+    },
+    {
+      "id": "solana-name-service",
+      "symbol": "SNS",
+      "name": "Solana Name Service",
+      "market_cap_rank": 2659
+    },
+    {
+      "id": "solcex",
+      "symbol": "SOLCEX",
+      "name": "SolCex",
+      "market_cap_rank": 2782
+    },
+    {
+      "id": "solberg",
+      "symbol": "SLB",
+      "name": "Solberg",
+      "market_cap_rank": 2956
+    },
+    {
+      "id": "solnic",
+      "symbol": "SOLNIC",
+      "name": "Solnic",
+      "market_cap_rank": 2970
+    },
+    {
+      "id": "solaxy",
+      "symbol": "SOLX",
+      "name": "Solaxy",
+      "market_cap_rank": 3091
+    },
+    {
+      "id": "solayer-usd",
+      "symbol": "SUSD",
+      "name": "Solayer USD",
+      "market_cap_rank": 3136
+    },
+    {
+      "id": "solarcoin-2",
+      "symbol": "SLR",
+      "name": "Solarcoin",
+      "market_cap_rank": 3199
+    },
+    {
+      "id": "frogonsol",
+      "symbol": "FROG",
+      "name": "Frogonsol",
+      "market_cap_rank": 3403
+    },
+    {
+      "id": "solarba",
+      "symbol": "SOLARBA",
+      "name": "SolARBa",
+      "market_cap_rank": 3461
+    },
+    {
+      "id": "solv-protocol-solvbtc-jupiter",
+      "symbol": "SOLVBTC.JUP",
+      "name": "Solv Protocol SolvBTC Jupiter",
+      "market_cap_rank": 3462
+    }
+  ]
+}

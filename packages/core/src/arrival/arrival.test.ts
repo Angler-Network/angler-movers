@@ -138,13 +138,19 @@ describe('news processor: the subject rule', () => {
       false,
     ],
     ['the rule is off', { title: 'Latency of perpetual venues' }, [], true],
+    [
+      'only a later sentence of the summary names it',
+      { summary: 'A venue changes its fees. ONE is one of twelve coins listed.' },
+      ['title', 'summary'],
+      false,
+    ],
   ];
   it.each(rows)('%s', async (_name, extra, fields, emitted) => {
     const h = harness(undefined, fields);
     const process = await h.build();
     await process(news(1, ['ONE'], { title: 'Plain', ...extra }));
     expect(h.events).toHaveLength(emitted ? 1 : 0);
-    if (!emitted) expect(h.info.join()).toContain('not the subject');
+    if (!emitted) expect(h.info.join()).toMatch(/not the subject|mentioned in passing/);
   });
 });
 

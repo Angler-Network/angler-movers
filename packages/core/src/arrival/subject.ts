@@ -43,9 +43,44 @@ function find(
 }
 
 /**
+ * The first sentence of a text. A period ends it only after a lowercase letter, a digit or a
+ * closing mark and before a capital, a digit or an opening mark, so "U.S. SEC" and "0.5 percent"
+ * stay whole.
+ */
+export function firstSentence(text: string): string {
+  const [first = ''] = text.split(/(?<=[a-z0-9)"'\]][.!?])\s+(?=[A-Z0-9"'([])/);
+  return first;
+}
+
+/** The text of a field that decides the subject: the title, or the first sentence of the summary. */
+const subjectText = (news: Pick<ArrivedNews, 'title' | 'summary'>, field: SubjectField) => {
+  const raw = news[field];
+  if (!raw) return undefined;
+  const text = plainText(raw);
+  return field === 'summary' ? firstSentence(text) : text;
+};
+
+/** Whether the symbol or the name stands as a whole word anywhere in the title or the summary. */
+export function namedAnywhere(
+  news: Pick<ArrivedNews, 'title' | 'summary'>,
+  symbol: string,
+  name: string | undefined,
+): boolean {
+  return [news.title, news.summary].some((raw) => {
+    if (!raw) return false;
+    const text = plainText(raw);
+    return (
+      find(text, symbol, '') !== undefined ||
+      (name !== undefined && find(text, name, 'i') !== undefined)
+    );
+  });
+}
+
+/**
  * Where the coin is what the news is about: its symbol (as Angler tags it, in capitals) or its name
- * (any case) stands as a whole word in one of `fields`, tried in that order. A tag is not a subject:
- * an article about a latency test can carry the tags of every coin it names in passing.
+ * (any case) stands as a whole word in one of `fields`, tried in that order. For the summary only
+ * its first sentence counts: a coin named further down is mentioned in passing. A tag is not a
+ * subject: an article about a latency test can carry the tags of every coin it names in passing.
  * Undefined when none holds it.
  */
 export function subjectMatch(
@@ -55,9 +90,8 @@ export function subjectMatch(
   fields: readonly SubjectField[],
 ): SubjectMatch | undefined {
   for (const field of fields) {
-    const raw = news[field];
-    if (!raw) continue;
-    const text = plainText(raw);
+    const text = subjectText(news, field);
+    if (!text) continue;
     const bySymbol = find(text, symbol, '');
     if (bySymbol)
       return { field, kind: 'symbol', quote: quoteOf(text, bySymbol.index, bySymbol.length) };

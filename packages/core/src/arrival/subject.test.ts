@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { subjectMatch } from './subject.ts';
+import { firstSentence, namedAnywhere, subjectMatch } from './subject.ts';
 
 const news = {
   title: 'Binance will adjust the minimum price tick size for 12 perpetual contracts',
@@ -45,5 +45,24 @@ describe('subjectMatch', () => {
 
   it('reads only the fields it is given', () => {
     expect(subjectMatch(news, 'FARTCOIN', 'Fartcoin', ['title'])).toBeUndefined();
+  });
+
+  it('takes a coin named after the first sentence of the summary as a passing mention', () => {
+    const passing = {
+      title: 'SEC official questions whether immutable lending contracts count as securities',
+      summary:
+        'An SEC official said that immutable lending contracts may not be securities. On October 26, 2026, Aave Labs, Veda and Kamino submitted a confidential legal framework paper.',
+    };
+    expect(subjectMatch(passing, 'KMNO', 'Kamino', ['title', 'summary'])).toBeUndefined();
+    expect(namedAnywhere(passing, 'KMNO', 'Kamino')).toBe(true);
+    expect(namedAnywhere(passing, 'ONE', undefined)).toBe(false);
+  });
+
+  it.each([
+    ['U.S. SEC says KMNO is not a security. More later.', 'U.S. SEC says KMNO is not a security.'],
+    ['Price rose 0.5 percent. Then fell.', 'Price rose 0.5 percent.'],
+    ['One sentence only', 'One sentence only'],
+  ])('ends the first sentence of "%s" at a full stop before a capital', (text, first) => {
+    expect(firstSentence(text)).toBe(first);
   });
 });

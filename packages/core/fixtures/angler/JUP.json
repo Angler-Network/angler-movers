@@ -1,0 +1,40 @@
+{
+  "items": [
+    {
+      "id": 1247221,
+      "url": "https://www.techflowpost.com/zh-CN/newsletter/148936",
+      "title": "Manifest 称 Jupiter 在成交问题投诉后停止向其路由订单",
+      "lang": "zh",
+      "translations": {
+        "en": {
+          "title": "Manifest says Jupiter stopped routing orders to it after complaints about trade execution"
+        }
+      },
+      "summary_short": "Solana order-book exchange Manifest says its business was just shut down. Manifest says aggregator Jupiter quietly stopped routing orders to it after complaints about poor trade execution.",
+      "entities": [
+        {
+          "type": "coin",
+          "name": "Solana",
+          "symbol": "SOL"
+        },
+        {
+          "type": "coin",
+          "name": "Manifesting",
+          "symbol": "MANIFEST"
+        },
+        {
+          "type": "coin",
+          "name": "Jupiter",
+          "symbol": "JUP"
+        }
+      ],
+      "coins": [
+        "SOL",
+        "MANIFEST",
+        "JUP"
+      ],
+      "importance_score": 35,
+      "published_at": "2026-12-08T18:41:39Z"
+    }
+  ]
+}

@@ -2,6 +2,13 @@
   "recordedAt": "2026-12-08T11:06:52.791Z",
   "onchainProvider": "coingecko",
   "wallet": "3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6",
+  "whoknew": {
+    "newsId": 1247221,
+    "symbol": "JUP",
+    "mint": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+    "recordedAt": "2026-12-08T19:12:13.007Z",
+    "largeTradeUsd": 100
+  },
   "tokens": [
     {
       "symbol": "QI",
@@ -28,12 +35,5 @@
       "silent": true,
       "gradesRecordedAt": "2026-12-08T13:19:14.332Z"
     }
-  ],
-  "whoknew": {
-    "newsId": 1230554,
-    "symbol": "FARTCOIN",
-    "mint": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
-    "recordedAt": "2026-12-08T13:49:46.238Z",
-    "largeTradeUsd": 100
-  }
+  ]
 }

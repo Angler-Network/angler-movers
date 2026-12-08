@@ -15,7 +15,8 @@ type Visit = {
   /** Text the page shows. */
   shows: string[];
   /** Sections the page has (true) or must not have (false), by heading. */
-  sections?: Record<string, boolean>;
+  /** How many headings of that name the page holds: true is one, false none. */
+  sections?: Record<string, boolean | number>;
 };
 
 const noteVisits: Visit[] = manifest.tokens.map(({ symbol, mint, silent }) => ({
@@ -66,10 +67,10 @@ const visits: Visit[] = [
       whoKnew.symbol,
       'Partial data',
       'Does not cover the whole window',
-      'These trades do not cover the whole window',
+      'never counted as a complete window',
       'Data behind the note',
     ],
-    sections: { 'The news': true, 'Buyers before publication': true },
+    sections: { 'The news': true, 'Buyers before publication': 2 },
   },
   {
     name: 'Early buyers are active (nothing watched in the recorded data)',
@@ -101,7 +102,7 @@ test.describe('every page', () => {
       const main = page.locator('main');
       for (const text of visit.shows) await expect(main).toContainText(text);
       for (const [name, present] of Object.entries(visit.sections ?? {})) {
-        await expect(main.getByRole('heading', { name, exact: true })).toHaveCount(present ? 1 : 0);
+        await expect(main.getByRole('heading', { name, exact: true })).toHaveCount(Number(present));
       }
 
       await shot(page, testInfo, visit.name.replace(/\W+/g, '-'));
