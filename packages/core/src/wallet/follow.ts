@@ -63,7 +63,7 @@ export async function previewWallet(
   const looked = mints.slice(0, maxMints);
   const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
     coingecko,
-    config.coingecko.stablecoinCategoryName,
+    config.coingecko.stablecoinCategorySuffix,
     looked,
     config.detector.lookupConcurrency,
   );

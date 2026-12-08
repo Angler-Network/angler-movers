@@ -121,7 +121,7 @@ If a required variable is missing, the command stops and names the variable. It 
 The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana category without stablecoins, the trending pools and the tokens you follow (`FOLLOWED_TOKENS` and followed wallets). A token is a move when its change in a window is at least `MOVE_THRESHOLD_PCT`. For each move it collects the price action, the liquidity, the holders, the onchain facts and the news, and writes a short note. Every figure and every claim links to the data or the article behind it.
 
 - `movers explain <symbol|mint> [--window 1h|6h|24h]` writes one note now, for the window you give or the token's largest change. If the detector already wrote a note for the token and its window is not over, `explain` returns that note.
-- `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. In demo mode `watch` skips a move that has no recorded data.
+- `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. It skips a token that has a stored note whose window is not over, the rule `explain` uses, so `explain` then `watch` writes one note. In demo mode it skips the movers that have no recorded data and names them in one line.
 - `movers notes` lists the stored notes. `movers post <note-id> --to telegram|discord` posts one.
 
 Limits: the trades in a move note are the latest trades that the route returns (at most 300). A note states a cause only when the data shows one. When it does not, it says so.
@@ -185,7 +185,7 @@ Limits: a pool has no candle in a minute with no trades. The agent never fills s
 `movers follow <wallet>` reads the public token accounts of a Solana wallet and follows the CoinGecko coins in it. It needs the address only. It signs nothing and holds no key.
 
 - It keeps the `WALLET_MAX_MINTS` most valuable holdings: token amount (in whole tokens, by decimals) times the CoinGecko USD price, and by token amount alone where CoinGecko has no price. It resolves each mint to a CoinGecko coin. A mint that is not a CoinGecko coin is counted and never followed.
-- It leaves out stablecoins, by the CoinGecko category of the coin.
+- It leaves out stablecoins: a coin with a CoinGecko category that ends in "Stablecoin" or "Stablecoins" ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin") is not followed. The Wormhole USDT is one of them.
 - If CoinGecko rate limits one mint, the command counts that mint and goes on.
 - It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` and `whoknew watch` read it on every pass.
 

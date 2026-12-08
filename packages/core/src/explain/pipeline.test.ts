@@ -41,6 +41,13 @@ describe('explain in demo mode', () => {
     expect(await pipeline.store.list()).toHaveLength(1);
   });
 
+  it('does not write a second note for a move the stored note already explains', async () => {
+    const pipeline = await demoPipeline();
+    const first = await pipeline.explain(recorded.mint);
+    await expect(pipeline.explainMove(first.move)).rejects.toThrow(MoveSkippedError);
+    expect(await pipeline.store.list()).toHaveLength(1);
+  });
+
   it('writes a new note once the stored one is older than the window', async () => {
     const pipeline = await demoPipeline();
     const first = await pipeline.explain(recorded.mint);
@@ -60,6 +67,15 @@ describe('explain in demo mode', () => {
     expect(error.message).toContain(`recorded data for ${symbols.join(', ')} only`);
     expect(error.message).not.toContain('fixture');
     expect(await pipeline.store.list()).toEqual([]);
+  });
+
+  it('points the token of the Who knew event to its command, not to a missing draft', async () => {
+    const { whoknew } = await readManifest(fixturesRoot(loadConfig({})));
+    if (!whoknew) throw new Error('the fixture manifest has no Who knew event');
+    const error = await (await demoPipeline()).explain(whoknew.symbol).catch((e) => e);
+    expect(error).toBeInstanceOf(DemoNotRecordedError);
+    expect(error.message).toContain(`movers whoknew ${whoknew.newsId}`);
+    expect(error.message).not.toContain('No recorded draft');
   });
 
   it('says the same for the evidence of a token that was not recorded', async () => {
