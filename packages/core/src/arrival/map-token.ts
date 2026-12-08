@@ -2,7 +2,15 @@ import { mapLimit } from '../detect/concurrency.ts';
 import type { TokenRef } from '../model.ts';
 import { type CoingeckoSource, InvalidIdError, isMissing } from '../sources/coingecko/index.ts';
 
-export type TokenMapping = { token: TokenRef } | { skip: string };
+/** The kinds of skip the mapping gives: a summary groups by them, the log line keeps the detail. */
+export type MapSkip =
+  | 'no ranked CoinGecko coin'
+  | 'several Solana tokens'
+  | 'bridged coin'
+  | 'no Solana mint'
+  | 'no CoinGecko data';
+
+export type TokenMapping = { token: TokenRef } | { skip: string; kind: MapSkip };
 
 type Coin = Awaited<ReturnType<CoingeckoSource['coin']>>['data'];
 type Candidate = { id: string; name: string; rank: number };
@@ -61,7 +69,8 @@ export async function mapSymbol(
   try {
     const all = await candidatesOf(source, symbol);
     const candidates = name === undefined ? all : realCoin(all, name);
-    if (candidates.length === 0) return { skip: `no ranked CoinGecko coin${label}` };
+    if (candidates.length === 0)
+      return { skip: `no ranked CoinGecko coin${label}`, kind: 'no ranked CoinGecko coin' };
     const pages = await mapLimit(candidates, concurrency, (c) => pageOf(source, c.id));
     const found = pages.flatMap((page) => {
       const mint = native(page, network);
@@ -69,7 +78,10 @@ export async function mapSymbol(
     });
     if (found.length > 1) {
       const list = found.map(({ page, mint }) => `${page.name} (${mint})`).join(', ');
-      return { skip: `${symbol} matches several Solana tokens: ${list}` };
+      return {
+        skip: `${symbol} matches several Solana tokens: ${list}`,
+        kind: 'several Solana tokens',
+      };
     }
     const [only] = found;
     if (only) {
@@ -83,14 +95,15 @@ export async function mapSymbol(
       return { token: ref };
     }
     const bridged = pages.some((p) => p?.platforms[network]);
-    return {
-      skip: bridged
-        ? `bridged: the coin${label} is native to another chain`
-        : `the coin${label} has no Solana mint`,
-    };
+    return bridged
+      ? {
+          skip: `bridged: the coin${label} is native to another chain`,
+          kind: 'bridged coin',
+        }
+      : { skip: `the coin${label} has no Solana mint`, kind: 'no Solana mint' };
   } catch (error) {
     if (error instanceof InvalidIdError || isMissing(error)) {
-      return { skip: 'CoinGecko has no data for it' };
+      return { skip: 'CoinGecko has no data for it', kind: 'no CoinGecko data' };
     }
     throw error;
   }

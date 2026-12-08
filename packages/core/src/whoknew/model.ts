@@ -120,3 +120,13 @@ export const whoKnewNoteSchema = z.object({
 export type WhoKnewNote = z.infer<typeof whoKnewNoteSchema>;
 
 export const whoKnewNoteId = (newsId: number, mint: string) => `${newsId}-${mint}`;
+
+/** Whether any pool of the note holds a trade in the window. A note stored before the summary existed is taken to. */
+export const hasFlow = (note: Pick<WhoKnewNote, 'summary'>) =>
+  note.summary === undefined || note.summary.some((pool) => !pool.empty);
+
+/** The notes with flow first, each group in its order: a visitor sees the examples that show something first. */
+export const flowFirst = <T extends Pick<WhoKnewNote, 'summary'>>(notes: readonly T[]): T[] => [
+  ...notes.filter(hasFlow),
+  ...notes.filter((note) => !hasFlow(note)),
+];

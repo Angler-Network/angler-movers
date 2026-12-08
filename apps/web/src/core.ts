@@ -38,6 +38,7 @@ export const {
   gradeProgress,
   fixturesRoot,
   groundedOnly,
+  hasFlow,
   formatAddress,
   formatPeriod,
   formatUsd,

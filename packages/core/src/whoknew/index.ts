@@ -1,5 +1,6 @@
 export { type Analyzer, createAnalyzer } from './analyzer.ts';
 export {
+  hasFlow,
   type PoolSummary,
   type WhoKnewNote,
   whoKnewNoteId,

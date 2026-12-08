@@ -4,6 +4,14 @@ const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ''
 
 const PRIMARY = 'primary';
 
+export type EntitySkipKind = 'another asset is primary' | 'only mentioned by Angler';
+
+/** Why Angler's entities rule a tag out: the kind a summary groups by, and the sentence the log keeps. */
+export interface EntitySkip {
+  kind: EntitySkipKind;
+  reason: string;
+}
+
 /** Another entity that Angler calls a primary subject and that shares the symbol or the name of the coin. */
 function rival(
   entities: readonly NewsEntity[],
@@ -30,7 +38,7 @@ export function entitySkip(
   news: Pick<ArrivedNews, 'entities'>,
   symbol: string,
   name: string | undefined,
-): string | undefined {
+): EntitySkip | undefined {
   const { entities } = news;
   if (!entities || name === undefined) return undefined;
   const wanted = symbol.toUpperCase();
@@ -42,10 +50,13 @@ export function entitySkip(
   );
   if (own.length === 0 || own.every((entity) => !entity.role)) return undefined;
   const other = rival(entities, own, wanted, name);
-  if (other) return `${symbol} is ${other.name} here`;
+  if (other) return { kind: 'another asset is primary', reason: `${symbol} is ${other.name} here` };
   return own.some((entity) => entity.role === PRIMARY)
     ? undefined
-    : `${name} is only mentioned in the news, Angler does not name it a primary subject`;
+    : {
+        kind: 'only mentioned by Angler',
+        reason: `${name} is only mentioned in the news, Angler does not name it a primary subject`,
+      };
 }
 
 /** Whether the news has no primary entity besides the coin: the coin is then the one subject Angler names. */
