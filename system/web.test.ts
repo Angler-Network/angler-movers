@@ -218,6 +218,12 @@ describe('next start on the production build, with no key in the environment', (
     }
   });
 
+  it('reports health and the build commit on /api/health', async () => {
+    const response = await page('/api/health');
+    expect(response.status).toBe(200);
+    expect(JSON.parse(response.html)).toMatchObject({ status: 'ok', commit: expect.any(String) });
+  });
+
   it('answers 404 for a note that does not exist', async () => {
     expect((await page('/notes/no-such-note')).status).toBe(404);
     expect((await page('/who-knew/no-such-note')).status).toBe(404);
