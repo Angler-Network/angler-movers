@@ -95,10 +95,10 @@ The watcher image has the web health check too. It reports `unhealthy` for the w
 No key is needed. This prints a note from the recorded fixtures:
 
 ```sh
-docker run --rm -v movers-data:/data angler-movers movers explain JUP
+docker run --rm -v movers-data:/data angler-movers movers explain <symbol>
 ```
 
-`BONK` and `WIF` also work. Then open `http://localhost:3000`. The web view lists the stored note.
+To see which symbols the demo has recorded, read the Command line section of the README. Then open `http://localhost:3000`. The web view lists the stored note.
 
 ### Run the MCP server
 
@@ -111,6 +111,15 @@ Put this command in the MCP client settings. Keep `-i` and do not use `-t`: stdo
 ## Health check
 
 The image checks `GET /` on `PORT` every 30 seconds. `docker ps` shows `healthy` when the web view answers. The page reads the data folder, so a broken volume also fails the check.
+
+## Live mode
+
+The live instance needs these settings:
+
+- `DEMO_MODE=false`.
+- `COINGECKO_API_TIER=pro`, with the hackathon key in `COINGECKO_API_KEY`.
+
+Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120, at most 300). This cache keeps the number of calls inside the plan. Do not set the value to 0 in a long-running process.
 
 ## Language model
 
@@ -129,12 +138,12 @@ Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` t
 
 | Item | Variable | Needed for |
 | --- | --- | --- |
-| Coingecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. |
+| Coingecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. The top holders share needs a paid plan, which the hackathon key has. |
 | Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing notes. Required in live mode. |
 | Telegram bot token and chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Posts to Telegram. Both are needed. |
 | Discord webhook URL | `DISCORD_WEBHOOK_URL` | Posts to Discord. |
 | Angler API key | `ANGLER_API_KEY` | News in notes. Without it, live notes have no news. |
-| Solana RPC URL with a key | `SOLANA_RPC_URL` | Top holders. Public nodes refuse this call. |
+| Solana RPC URL | `SOLANA_RPC_URL` | Optional. The public node is enough for supply, authorities and wallet accounts. |
 | Tokens to follow | `FOLLOWED_TOKENS` | Optional. Comma-separated mints. |
 | A host name, TLS and a reverse proxy | none | The web view serves plain HTTP and has no login. |
 

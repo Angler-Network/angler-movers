@@ -3,8 +3,13 @@
 .githooks
 .claude
 .orca
-.env
-.env.*
+**/.env
+**/.env.*
+**/*.pem
+**/*.p12
+**/*.jks
+**/*.keystore
+**/google-services.json
 data
 **/node_modules
 **/.next
