@@ -20,7 +20,13 @@ To be written.
 
 ## What is new in this repository
 
-Everything in this repository was written from 8 December 2026 for the hackathon. News comes from the Angler API, our existing crypto and finance news product, used here as an external data source.
+The code in this repository was written from 8 December 2026 for the hackathon, except the parts listed below.
+
+Reused from our existing Angler apps:
+
+- News data comes from the Angler API, our existing crypto and finance news product, used as an external data source.
+- The visual design (colors, type, components, chart style) is adapted from our Angler News and Angler Terminal web apps.
+- To be completed with every other reused part as it is added.
 
 ## Setup
 
