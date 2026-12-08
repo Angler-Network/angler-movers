@@ -11,6 +11,7 @@ import {
 } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
+import { refreshPriceAfter } from './refresh.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
 
 const WINDOW = 600;
@@ -60,9 +61,16 @@ async function note(
   about: NewsEvent = event,
   onSkip?: (reason: string) => void,
   transfers: TransferSource = creditsSigner,
+  now = NOW,
 ) {
   const source = fakeCoingecko(config, data);
-  const deps: BuildDeps = { config, source, transfers, warn: () => undefined, now: () => NOW };
+  const deps: BuildDeps = {
+    config,
+    source,
+    transfers,
+    warn: () => undefined,
+    now: () => now,
+  };
   return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
 }
 
@@ -239,7 +247,102 @@ describe('Who knew note', () => {
       forming?.evidence.find((i) => i.label === 'Pool price change after publication')?.value,
     ).toBeCloseTo(50, 5);
     const none = await note(liveConfig, covered, { candles: [] });
-    expect(none?.evidence.some((i) => i.label.includes('after publication'))).toBe(false);
+    expect(none?.evidence.some((i) => i.label === 'Pool price change after publication')).toBe(
+      false,
+    );
+    expect(text(none)).toContain('no whole candle after publication');
+  });
+
+  it('says how little of the horizon one late candle covers, as the pool was silent until minute 5', async () => {
+    const n = await note(liveConfig, covered, { candles: [candle(5, 1, 0.9)] });
+    const out = text(n);
+    expect(out).toContain('over 12:05 to 12:06 UTC, 8 Dec 2026, measured on 1 candle,');
+    expect(out).toContain('12:00 to 13:00 UTC, 8 Dec 2026');
+    expect(out).toContain(
+      'It had not passed when the data was read, so the price after covers only part of it',
+    );
+    expect(n?.priceAfter).toMatchObject({
+      horizonEndsAt: new Date(T + 3600 * SEC).toISOString(),
+      complete: false,
+    });
+  });
+
+  describe('reading the price after again', () => {
+    const early = [candle(5, 1, 0.9)];
+    const later = [candle(5, 1, 0.9), candle(20, 0.9, 1.2), candle(59, 1.2, 1.8)];
+    const refresh = async (first: Note, data: Data) => {
+      const source = fakeCoingecko(liveConfig, data);
+      const deps: BuildDeps = {
+        config: liveConfig,
+        source,
+        transfers: creditsSigner,
+        warn: () => undefined,
+        now: () => T + 61 * 60 * SEC,
+      };
+      return refreshPriceAfter(first, deps);
+    };
+
+    it('replaces only the price after: the buyers, the coverage and the other sentences stay as posted', async () => {
+      const first = await note(liveConfig, covered, { candles: early });
+      if (!first) throw new Error('no note');
+      const again = await refresh(first, { candles: later });
+      expect(again).toBeDefined();
+      if (!again) return;
+
+      const oldAfter = new Set(first.priceAfter?.pools?.flatMap((p) => p.items));
+      const untouched = first.evidence.filter((item) => !oldAfter.has(item.id));
+      for (const item of untouched) expect(again.evidence).toContainEqual(item);
+      expect(again.summary?.[0]?.buyers).toEqual(first.summary?.[0]?.buyers);
+
+      const old = new Set(first.priceAfter?.pools?.flatMap((p) => p.sentences));
+      const stay = first.draft.sentences.filter((_, index) => !old.has(index));
+      for (const sentence of stay) expect(again.draft.sentences).toContainEqual(sentence);
+      const brief = (n: Note) => (n.brief ?? []).map((i) => n.draft.sentences[i]?.text);
+      expect(brief(again)).toEqual(brief(first));
+
+      const after = text(again);
+      expect(after).toContain('measured on 3 candles');
+      expect(after).toContain('and it had passed when the data was read');
+      expect(after).not.toContain('measured on 1 candle');
+      expect(again.priceAfter).toMatchObject({ complete: true });
+      expect(again.priceAfter?.refreshedAt).toBe(new Date(T + 61 * 60 * SEC).toISOString());
+      expect(again.createdAt).toBe(first.createdAt);
+      expect(checkGrounding(again.draft, again.evidence)).toEqual({ ok: true });
+      const change = again.evidence.find((i) => i.id === again.summary?.[0]?.after?.change);
+      expect(change?.value).toBeCloseTo(80, 5);
+      for (const part of again.priceAfter?.pools ?? []) {
+        for (const index of part.sentences) {
+          expect(again.draft.sentences[index]?.text).toMatch(/horizon|After publication/);
+        }
+      }
+    });
+
+    it('keeps the stored note when the candles cannot be read, or when it records no price after', async () => {
+      const first = await note(liveConfig, covered, { candles: early });
+      if (!first) throw new Error('no note');
+      expect(await refresh(first, { noCandles: true })).toBeUndefined();
+      const { priceAfter: _recorded, ...old } = first;
+      expect(await refresh(old as Note, { candles: later })).toBeUndefined();
+    });
+  });
+
+  it('measures over the horizon only, and says it had passed, when the note is written later', async () => {
+    const later = [...candles, candle(59, 1.5, 3), candle(60, 3, 9)];
+    const n = await note(
+      liveConfig,
+      covered,
+      { candles: later },
+      event,
+      undefined,
+      creditsSigner,
+      T + 61 * 60 * SEC,
+    );
+    const value = (label: string) => n?.evidence.find((i) => i.label === label)?.value;
+    expect(value('Number of candles used after publication')).toBe(4);
+    expect(value('Pool price at the end of the last candle used')).toBe(3);
+    expect(value('Pool price change after publication')).toBeCloseTo(200, 5);
+    expect(text(n)).toContain('and it had passed when the data was read');
+    expect(n?.priceAfter?.complete).toBe(true);
   });
 
   const coverage: [string, BufferState, Data, string[], string[]][] = [

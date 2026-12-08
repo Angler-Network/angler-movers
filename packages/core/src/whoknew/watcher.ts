@@ -4,7 +4,7 @@ import { errorName } from '../error-name.ts';
 import { createHourCap } from '../hour-cap.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { Analyzer } from './analyzer.ts';
-import type { WhoKnewNote } from './model.ts';
+import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';
 import type { WhoKnewStore } from './store.ts';
 
@@ -25,6 +25,11 @@ export interface WatcherOptions {
   signal: AbortSignal;
   /** Wait after the publication before the note is written; demo mode waits for nothing. */
   delaySec: number;
+  /** Wait after the horizon of the price after has ended before its candles are read again. */
+  refreshLagSec: number;
+  /** How many times the price after is read after the horizon, and the wait between two reads. */
+  refreshTries: number;
+  refreshRetrySec: number;
   demo: boolean;
   /** Analyses that may start in an hour: each costs CoinGecko calls. */
   maxPerHour: number;
@@ -42,13 +47,59 @@ export interface WatcherOptions {
  * the process was down is written at once.
  */
 export function createWatcher(options: WatcherOptions): Watcher {
-  const { analyzer, store, pending, log, signal, delaySec, demo, maxPerHour, accept, onNote } =
-    options;
+  const {
+    analyzer,
+    store,
+    pending,
+    log,
+    signal,
+    delaySec,
+    refreshLagSec,
+    refreshTries,
+    refreshRetrySec,
+    demo,
+    maxPerHour,
+    accept,
+    onNote,
+  } = options;
   const now = options.now ?? Date.now;
   const running = new Set<Promise<void>>();
   const cap = createHourCap(maxPerHour, now);
 
+  const waitUntil = (dueAt: number) =>
+    sleep(demo ? 0 : Math.max(0, dueAt - now()), undefined, { signal }).catch(() => undefined);
+
+  /**
+   * Reads the price after again once the horizon has passed, and replaces only that part of the
+   * stored note, which keeps everything else it was posted with. A read that fails leaves the note as
+   * it is and is tried again, `refreshTries` times in all. The note is not posted again. If the stop
+   * comes first the entry stays pending.
+   */
+  async function refreshAfter(event: NewsEvent, saved: PendingEntry): Promise<void> {
+    await waitUntil(saved.dueAt);
+    if (signal.aborted) return;
+    const first = await store.get(whoKnewNoteId(event.newsId, event.mint));
+    const again = first ? await analyzer.refresh(first).catch(() => undefined) : undefined;
+    if (again) {
+      await store.save(again);
+      await pending.remove(event);
+      return;
+    }
+    const tries = (saved.tries ?? 0) + 1;
+    if (!first || tries >= refreshTries) {
+      log.warn(
+        `whoknew: news ${event.newsId} ${event.symbol}: price after not read again, the note is kept as it is`,
+      );
+      await pending.remove(event);
+      return;
+    }
+    const next = { ...saved, tries, dueAt: now() + refreshRetrySec * MS_PER_SEC };
+    await pending.put(next);
+    return refreshAfter(event, next);
+  }
+
   async function analyse(event: NewsEvent, saved?: PendingEntry): Promise<void> {
+    if (saved?.refresh) return refreshAfter(event, saved);
     if (!(await accept(event))) return;
     if (!cap.take()) {
       log.warn(
@@ -61,18 +112,40 @@ export function createWatcher(options: WatcherOptions): Watcher {
     await pending.put({ event, dueAt, ...(saved?.prepared && { prepared: saved.prepared }) });
     const prepared = saved?.prepared ?? (await analyzer.prepare(event));
     if (!saved?.prepared) await pending.put({ event, dueAt, prepared });
-    await sleep(demo ? 0 : Math.max(0, dueAt - now()), undefined, { signal }).catch(
-      () => undefined,
-    );
+    await waitUntil(dueAt);
     if (signal.aborted) return;
     const note = await analyzer.finish(event, prepared);
-    await pending.remove(event);
     if (!note) {
+      await pending.remove(event);
       log.warn(`whoknew: news ${event.newsId} ${event.symbol}: no trade data, no note written`);
       return;
     }
+    const horizonEndsAt =
+      note.priceAfter && !note.priceAfter.complete && !demo
+        ? Date.parse(note.priceAfter.horizonEndsAt)
+        : undefined;
+    if (horizonEndsAt === undefined) await pending.remove(event);
+    else
+      await pending.put({
+        event,
+        dueAt: horizonEndsAt + refreshLagSec * MS_PER_SEC,
+        prepared,
+        refresh: true,
+      });
     await store.save(note);
-    await onNote(note);
+    await Promise.resolve()
+      .then(() => onNote(note))
+      .catch((error: unknown) => {
+        log.warn(`whoknew: news ${event.newsId} ${event.symbol}: post failed: ${errorName(error)}`);
+      });
+    if (horizonEndsAt !== undefined) {
+      await refreshAfter(event, {
+        event,
+        dueAt: horizonEndsAt + refreshLagSec * MS_PER_SEC,
+        prepared,
+        refresh: true,
+      });
+    }
   }
 
   function start(event: NewsEvent, saved?: PendingEntry): void {

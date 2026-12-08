@@ -30,4 +30,5 @@ export {
 } from './repeat-text.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
+export { priceAfterUpdated } from './updated.ts';
 export type { Watcher } from './watcher.ts';

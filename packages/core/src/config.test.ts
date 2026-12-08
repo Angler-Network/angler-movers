@@ -91,6 +91,7 @@ describe('trade buffer settings', () => {
         PRENEWS_WINDOW_SEC: '900',
         PRENEWS_BUFFER_SPAN_SEC: '2399',
         WHOKNEW_ANALYSIS_DELAY_SEC: '600',
+        WHOKNEW_AFTER_HORIZON_SEC: '600',
       },
       true,
     ],
@@ -100,8 +101,19 @@ describe('trade buffer settings', () => {
         PRENEWS_WINDOW_SEC: '900',
         PRENEWS_BUFFER_SPAN_SEC: '2400',
         WHOKNEW_ANALYSIS_DELAY_SEC: '600',
+        WHOKNEW_AFTER_HORIZON_SEC: '600',
       },
       false,
+    ],
+    [
+      'the price-after horizon, which is read again when it has passed',
+      {
+        PRENEWS_WINDOW_SEC: '900',
+        PRENEWS_BUFFER_SPAN_SEC: '2400',
+        WHOKNEW_ANALYSIS_DELAY_SEC: '600',
+        WHOKNEW_AFTER_HORIZON_SEC: '3600',
+      },
+      true,
     ],
   ])('has a buffer that holds %s', (_name, env, throws) => {
     const load = () => loadConfig(env);
