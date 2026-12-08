@@ -15,7 +15,7 @@ Do these steps once. Do not show them in the video.
    npm run build -w apps/web
    npm run start -w apps/web
    ```
-4. Register the MCP server in the client that you record (Claude Code or Claude Desktop). Use the live variables. See "MCP server" in the README. Check that the client lists five tools.
+4. Register the MCP server in the client that you record (Claude Code or Claude Desktop). Use the live variables. See "MCP server" in the README. Check that the client lists eight tools.
 5. Open Telegram on the chat that receives the notes. Make the chat empty or show only the new note.
 6. Open `http://localhost:3000` in the browser. Set the browser zoom to 125 percent so that the links are easy to see.
 7. Make the terminal font large (at least 18 pt). Clear the screen.
@@ -31,7 +31,7 @@ Rehearse with `explain`, not with `watch`. The `watch` command marks a move as r
 | 0:50 to 1:30 | 40 s | Browser: `http://localhost:3000`, open the new note. Click each link in turn. | none | "The note has one sentence for each fact. Click the price. It opens the CoinGecko page. Click the liquidity. It opens the pool page. Click the news. It opens the article, from the Angler API. Click the mint authority. It opens the Solana token page. The table at the foot lists all the data behind the note." |
 | 1:30 to 1:50 | 20 s | Terminal. | `npx vitest run packages/core/src/note/grounding.test.ts` | "The agent cannot invent a number. The model writes a placeholder, not a figure. A check rejects any note with a number that has no source. This is the test for that check." |
 | 1:50 to 2:10 | 20 s | Telegram: the note that `watch` posted. Click one figure. | none (the `watch` command in the 0:15 shot posted the note) | "The same note arrived in Telegram. Each figure is still a link. The note ends with the line Powered by CoinGecko API." |
-| 2:10 to 2:35 | 25 s | MCP client (Claude Code or Claude Desktop). Show the tool list. Then type the prompt. | In the client: `/mcp`, then the prompt: `Why did <symbol> move?` | "The agent also works as an MCP server. It has five tools: detect moves, explain a token, get the evidence, list notes and get a note. Ask a client why `<symbol>` moved. The client calls `explain_token`. It returns the same grounded note." |
+| 2:10 to 2:35 | 25 s | MCP client (Claude Code or Claude Desktop). Show the tool list. Then type the prompt. | In the client: `/mcp`, then the prompt: `Why did <symbol> move?` | "The agent also works as an MCP server. It has eight tools: detect moves, explain a token, the evidence, the notes, and the Who knew tools. Ask a client why `<symbol>` moved. The client calls `explain_token`. It returns the same grounded note." |
 | 2:35 to 2:55 | 20 s | Web view foot: the line "Powered by CoinGecko API". Then the "Follow a wallet" field. Then the README top. | none | "Every place that shows CoinGecko data shows the attribution. You can also paste a Solana wallet. The agent follows the coins in it. Nothing is signed. Angler Movers: every claim, with its source." |
 
 The times add up to 2 minutes 55 seconds. Speak at a calm pace. Each voice line has at most 2 words for each second.

@@ -10,7 +10,7 @@ One image has three commands. They share the same code and the same data folder.
 | --- | --- | --- | --- |
 | Web view | `next start` (the image default) | Shows the stored notes. Each figure links to its source. | 3000 (HTTP) |
 | Watcher | `movers watch` | Finds moves, writes notes, stores them, posts them to Telegram and Discord. | none |
-| Who knew watcher | `movers whoknew watch` | Listens for news about Solana tokens, keeps the trade buffer of the pools in scope, writes a Who knew note for each news event, stores it and posts it. | none |
+| Who knew watcher | `movers whoknew watch` | Listens for news about Solana tokens, keeps the trade buffer of the pools in scope, writes a Who knew note for each news event, writes the "Early buyers are active" notes, stores them and posts them. | none |
 
 The MCP server (`movers mcp`) is a third command. It talks over stdio, so it opens no port. An MCP client starts it with `docker run -i --rm`. See [Run the MCP server](#run-the-mcp-server).
 
@@ -51,7 +51,7 @@ Live mode adds the size of the API answers and the model reply. We did not measu
 
 ## Data volume
 
-The notes, the Who knew notes (`whoknew/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`) and the Who knew events that wait for their note (`whoknew-pending.json`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
+The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes (`early-active/`), the grades (`grades/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`) and the Who knew events that wait for their note (`whoknew-pending.json`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
 
 - Use a named volume (`-v movers-data:/data`). Docker gives it to the user `node`.
 - With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.
@@ -113,7 +113,7 @@ No key is needed. This prints a note from the recorded fixtures:
 docker run --rm -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers explain <symbol>
 ```
 
-To see which symbols the demo has recorded, read the Command line section of the README. Then open `http://localhost:3000`. The web view lists the stored note.
+The recorded symbols are in `packages/core/fixtures/manifest.json` (see the Quick start of the README). Then open `http://localhost:3000`. The web view lists the stored note.
 
 ### Run the MCP server
 
@@ -141,10 +141,15 @@ Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120
 `movers whoknew watch` writes the notes of the Who knew pages (`/who-knew`). Run one instance only: two would poll the same pools twice and write the same notes twice.
 
 - It needs `DEMO_MODE=false`, `ANGLER_API_KEY` and the Coingecko key. It does not need the language model: it writes each note from templates.
-- It polls the trades of the pools in scope (followed tokens first, then trending pools) every `PRENEWS_POLL_INTERVAL_SEC` seconds, two calls per pool. With the defaults (10 pools, 300 seconds) that is 240 calls an hour. Each news event then costs about 9 or 10 Coingecko calls with an empty buffer, and 4 to 6 when the pool is in the buffer. `WHOKNEW_MAX_PER_HOUR` (default 30) caps the analyses an hour.
+- It polls the trades of the pools in scope (followed tokens first, then trending pools) every `PRENEWS_POLL_INTERVAL_SEC` seconds, two calls per pool, plus one call for the trending pools and one for each followed token. With the defaults (10 pools, 300 seconds, no followed token) that is about 250 calls an hour. Each news event then costs about 9 or 10 Coingecko calls with an empty buffer, and 4 to 6 when the pool is in the buffer. `WHOKNEW_MAX_PER_HOUR` (default 30) caps the analyses an hour.
 - A note is written `WHOKNEW_ANALYSIS_DELAY_SEC` seconds after the publication, so the price after it has candles. If the container stops during that wait, the event is kept in `whoknew-pending.json` and written at the next start.
+- It also checks, after each trade poll, whether a repeat early buyer buys a token with no item in the Angler feed. It reads the Angler feed at most `EARLY_ACTIVE_MAX_PER_HOUR` (20) times an hour. See the README, "Early buyers are active".
 - It posts each note to the channels that are set up, like the watcher does. A post longer than the channel limit keeps the headline, the coverage and the limits, with a link to the full note when `NOTE_BASE_URL` is set.
 - The first minutes after a start have an empty buffer: a note for news that arrives then says so, and its window is partial.
+
+## Live smoke check
+
+`.github/workflows/live-smoke.yml` checks the live instance every hour from GitHub. Set the repository variable `LIVE_BASE_URL` (for example `https://movers.angler.network`) to turn it on. The check loads the main page, opens the first stored note, and looks for a CoinGecko or GeckoTerminal source link and the "Powered by CoinGecko API" line. It fails if the store is empty. On a failure it opens one issue with the label `live-smoke`, and it closes the issue when the check passes again.
 
 ## Language model
 
