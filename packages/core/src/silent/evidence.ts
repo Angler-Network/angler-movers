@@ -6,21 +6,22 @@ import {
 } from '../evidence/coingecko-items.ts';
 import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
+import type { NewsRequest } from '../sources/angler/index.ts';
 import { iso } from '../time.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
 
 /**
- * The check has no article to link: its source is the request that was made, without the key. A
- * reader with an Angler key can repeat it and count the items.
+ * The check has no article to link: its page is the public Angler feed, and its endpoint is the API
+ * request that was made, without the key. A reader with an Angler key can repeat it and count the items.
  */
 export function newsCheckItems(
   window: { from: Date; to: Date },
   count: number,
-  queryUrl: string,
+  request: NewsRequest,
   at: string,
 ): EvidenceDraft[] {
-  const source = anglerSource(queryUrl, at);
+  const source = anglerSource(request.pageUrl, at, { endpoint: request.endpoint });
   return [
     ...entry(
       'news_check',

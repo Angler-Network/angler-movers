@@ -13,7 +13,11 @@ export function silentSettings(config: Config) {
     indexLagMs: config.prenews.indexLagSec * MS_PER_SEC,
     rules: seriesRules(config),
     demoMode: config.demoMode,
-    news: { baseUrl: config.angler.baseUrl, newsLimit: config.angler.newsLimit },
+    news: {
+      baseUrl: config.angler.baseUrl,
+      newsLimit: config.angler.newsLimit,
+      newsPageUrl: config.angler.newsPageUrl,
+    },
   } as const;
 }
 export type SilentSettings = ReturnType<typeof silentSettings>;

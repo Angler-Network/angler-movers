@@ -26,11 +26,14 @@ describe('silentSection causes', () => {
       /^No news in the Angler feed in 10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026:/,
     );
     expect(opening).not.toMatch(/\d:\d\d:\d\d|\.\d{3}Z/);
-    expect(opening).toContain('the Angler feed returned 0 items for this token in this window');
-    expect(opening).toContain('request needs an Angler key');
+    expect(opening).toContain('the Angler API returned 0 items for this token in this window');
+    expect(opening).toContain(
+      'The count comes from an Angler API request that needs an Angler key',
+    );
+    expect(opening).toContain('The linked page is the public Angler news feed');
   });
 
-  it('leaves out the Angler key hint in demo mode, where there is no link to open', () => {
+  it('says in demo mode that the count is a recorded API response, not a request that needs a key', () => {
     const evidence = silentEvidence({});
     const opening = (demo: boolean) =>
       toPlainText(
@@ -38,6 +41,7 @@ describe('silentSection causes', () => {
         evidenceById(evidence),
       );
     expect(opening(false)).toContain('needs an Angler key');
+    expect(opening(true)).toContain('recorded Angler API response');
     expect(opening(true)).not.toContain('Angler key');
   });
 
