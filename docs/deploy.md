@@ -56,10 +56,15 @@ The notes, the list of seen moves (`detector-seen.json`) and the followed wallet
 
 ## Run it
 
-Build the image once. This builds Node packages, so it takes about two minutes.
+GitHub Actions builds the image on every push to `main` (`.github/workflows/image.yml`, on GitHub-hosted runners) and pushes it to the GitHub container registry with two tags:
+
+- `ghcr.io/angler-network/angler-movers:main`: the latest build of `main`.
+- `ghcr.io/angler-network/angler-movers:sha-<short commit>`: one build, for a pinned deploy or a rollback.
+
+Do not build the image on the host. Pull it:
 
 ```sh
-docker build -t angler-movers .
+docker pull ghcr.io/angler-network/angler-movers:main
 ```
 
 ### With Docker Compose
@@ -68,6 +73,7 @@ docker build -t angler-movers .
 
 ```sh
 cp .env.example .env      # then fill in the keys, or keep DEMO_MODE=true
+docker compose pull
 docker compose up -d
 docker compose logs -f watch
 ```
@@ -81,11 +87,11 @@ docker volume create movers-data
 
 docker run -d --name movers-web -p 3000:3000 \
   --env-file .env -e MOVERS_DATA_DIR=/data \
-  -v movers-data:/data angler-movers
+  -v movers-data:/data ghcr.io/angler-network/angler-movers:main
 
 docker run -d --name movers-watch \
   --env-file .env -e MOVERS_DATA_DIR=/data \
-  -v movers-data:/data angler-movers movers watch
+  -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers watch
 ```
 
 The watcher image has the web health check too. It reports `unhealthy` for the watcher because the watcher has no port. Ignore it, or add `--no-healthcheck` to the watcher command.
@@ -95,7 +101,7 @@ The watcher image has the web health check too. It reports `unhealthy` for the w
 No key is needed. This prints a note from the recorded fixtures:
 
 ```sh
-docker run --rm -v movers-data:/data angler-movers movers explain <symbol>
+docker run --rm -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers explain <symbol>
 ```
 
 To see which symbols the demo has recorded, read the Command line section of the README. Then open `http://localhost:3000`. The web view lists the stored note.
@@ -103,7 +109,7 @@ To see which symbols the demo has recorded, read the Command line section of the
 ### Run the MCP server
 
 ```sh
-docker run -i --rm -v movers-data:/data -e DEMO_MODE=true angler-movers movers mcp
+docker run -i --rm -v movers-data:/data -e DEMO_MODE=true ghcr.io/angler-network/angler-movers:main movers mcp
 ```
 
 Put this command in the MCP client settings. Keep `-i` and do not use `-t`: stdout carries the protocol only.
