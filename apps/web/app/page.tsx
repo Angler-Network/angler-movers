@@ -5,7 +5,7 @@ import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
 import { TokenAvatar } from '@/components/token-avatar';
-import { demoWallets, evidenceById, loadConfig, toPlainText } from '@/src/core';
+import { ATTRIBUTION_TEXT, demoWallets, evidenceById, loadConfig, toPlainText } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
 
@@ -18,7 +18,10 @@ export default async function NoteList() {
 
   return (
     <>
-      <FollowWallet example={example} />
+      <FollowWallet
+        example={example}
+        attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
+      />
       <h1 className="mb-4 mt-8 text-xl font-semibold">Latest moves</h1>
       {notes.length === 0 ? (
         <p className="text-app-muted">No notes yet.</p>

@@ -5,7 +5,7 @@ import { followWalletAction } from '@/app/actions';
 import { Card } from '@/components/card';
 import { type FollowState, idle } from '@/src/follow-state';
 
-function Result({ state }: { state: FollowState }) {
+function Result({ state, attribution }: { state: FollowState; attribution: Attribution }) {
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
@@ -31,11 +31,24 @@ function Result({ state }: { state: FollowState }) {
       {skipped > 0 && (
         <p className="text-app-muted">{skipped} more held tokens were not looked up (limit).</p>
       )}
+      <p className="text-[12px] text-app-muted">
+        <a href={attribution.url} target="_blank" rel="noopener noreferrer" className="underline">
+          {attribution.text}
+        </a>
+      </p>
     </div>
   );
 }
 
-export function FollowWallet({ example }: { example: string | undefined }) {
+type Attribution = { text: string; url: string };
+
+export function FollowWallet({
+  example,
+  attribution,
+}: {
+  example: string | undefined;
+  attribution: Attribution;
+}) {
   const [state, action, pending] = useActionState(followWalletAction, idle);
   return (
     <Card title="Follow a wallet">
@@ -64,7 +77,7 @@ export function FollowWallet({ example }: { example: string | undefined }) {
           {pending ? 'Reading…' : 'Follow'}
         </button>
       </form>
-      <Result state={state} />
+      <Result state={state} attribution={attribution} />
     </Card>
   );
 }
