@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks the public instance from outside: main page, attribution, one stored note with a data source.
-# The app has no /health route; GET / is the health check, as in the Dockerfile.
+# /api/health gives the status and the build commit; then the main page and one note are checked.
 set -euo pipefail
 
 base="${LIVE_BASE_URL%/}"
