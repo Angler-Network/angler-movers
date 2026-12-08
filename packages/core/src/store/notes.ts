@@ -53,18 +53,15 @@ export function createNoteStore(
     async list() {
       let names: string[];
       try {
-        names = (await readdir(dir)).filter((name) => name.endsWith(EXTENSION));
+        names = (await readdir(dir)).filter((name) => name.endsWith(EXTENSION)).sort();
       } catch {
         return [];
       }
-      const notes = await Promise.all(
-        names.map(async (name) => {
-          const note = await readNote(join(dir, name));
-          if (!note) warn(`store: skipped ${name}: not a valid note`);
-          return note;
-        }),
-      );
-      return newestFirst(notes.filter((note) => note !== undefined));
+      const read = await Promise.all(names.map((name) => readNote(join(dir, name))));
+      names.forEach((name, i) => {
+        if (!read[i]) warn(`store: skipped ${name}: not a valid note`);
+      });
+      return newestFirst(read.filter((note) => note !== undefined));
     },
 
     async get(id) {
