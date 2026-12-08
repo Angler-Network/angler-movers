@@ -148,17 +148,32 @@ export function afterSentences(
   return present(found).map((tagged) => ({ ...tagged, after: pool, brief: true }));
 }
 
-/** A pool with no trade in the window gets one line, not a page of zeros. */
-function emptySentence(pool: string, flow: SeriesFlow, key: Key, ids: Ids) {
-  const covered = flow.analysis.coverage.windowCovered;
+/**
+ * A pool with no trade in the window gets one line, not a page of zeros. "Holds no trade" is said
+ * only of a window the data covers; where the data starts after the window starts, the line says
+ * that trades before it were not read. A recording has no range, so it keeps the plain line.
+ */
+function emptySentence(pool: string, flow: SeriesFlow, key: Key, demo: boolean, ids: Ids) {
+  const { windowCovered, from } = flow.analysis.coverage;
+  const options = { cite: [key('windowCovered')], brief: true };
+  if (!demo && !windowCovered && from > flow.analysis.windowStart) {
+    const scope =
+      flow.name === 'large' ? ` above [[${key('series.minUsd')}]] and nothing smaller` : '';
+    return say(
+      ids,
+      `The trade data of the pool [[${pool}.address]]${scope} starts at [[${key('dataStart')}]]; trades before it were not read. The window [[${key('windowRange')}]] before publication begins earlier, so the note shows no figure for it.`,
+      options,
+    );
+  }
   const found =
     flow.name === 'large'
       ? `The data holds no trade above [[${key('series.minUsd')}]] of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication. It does not cover smaller trades.`
       : `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`;
-  return say(ids, covered ? found : `${found} These trades do not cover the whole window.`, {
-    cite: [key('windowCovered')],
-    brief: true,
-  });
+  return say(
+    ids,
+    windowCovered ? found : `${found} These trades do not cover the whole window.`,
+    options,
+  );
 }
 
 /** What one pool's trades showed before the publication, then what its price did after. */
@@ -170,7 +185,10 @@ function poolSentences(
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const { buyCount, sellCount } = flow.analysis.window;
   if (buyCount + sellCount === 0) {
-    return present([emptySentence(pool, flow, key, ids), ...afterSentences(pool, after, ids)]);
+    return present([
+      emptySentence(pool, flow, key, demo, ids),
+      ...afterSentences(pool, after, ids),
+    ]);
   }
   return present([
     say(

@@ -15,6 +15,8 @@ export interface PollDeps {
   config: Config;
   warn: (message: string) => void;
   now: () => number;
+  /** Keep every trade a response holds. The span limits what the rolling buffer stores, not what one read may use. */
+  keepAll?: boolean;
 }
 
 export function seriesRules({ coingecko, prenews }: Config): SeriesRules {
@@ -36,11 +38,15 @@ const FRESH = { fresh: true } as const;
  */
 function observation(trades: readonly Trade[], startedAt: number, deps: PollDeps) {
   const rules = seriesRules(deps.config);
+  const keep = deps.keepAll ? Number.POSITIVE_INFINITY : undefined;
   if (!deps.config.demoMode) {
-    return { at: startedAt - deps.config.prenews.indexLagSec * MS_PER_SEC, rules };
+    return {
+      at: startedAt - deps.config.prenews.indexLagSec * MS_PER_SEC,
+      rules: { ...rules, spanMs: keep ?? rules.spanMs },
+    };
   }
   const newest = trades.reduce((max, trade) => Math.max(max, trade.at), -Infinity);
-  return { at: newest, rules: { ...rules, spanMs: rules.lookbackMs } };
+  return { at: newest, rules: { ...rules, spanMs: keep ?? rules.lookbackMs } };
 }
 
 /** One call. A failure keeps the series as it was: the hole shows in the coverage of the next poll. A trade page nobody recorded (demo mode) is skipped without a warning. */
