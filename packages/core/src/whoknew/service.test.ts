@@ -1,0 +1,62 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadConfig } from '../config.ts';
+import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { createWhoKnew, WhoKnewNotFoundError } from './service.ts';
+
+let dataDir: string;
+beforeEach(async () => {
+  dataDir = await mkdtemp(join(tmpdir(), 'movers-whoknew-'));
+});
+afterEach(async () => {
+  vi.unstubAllGlobals();
+  await rm(dataDir, { recursive: true, force: true });
+});
+
+const live = () =>
+  loadConfig({
+    DEMO_MODE: 'false',
+    MOVERS_DATA_DIR: dataDir,
+    COINGECKO_API_KEY: 'cg-test',
+    ANGLER_API_KEY: 'angler-test',
+    LLM_API_KEY: 'x',
+    LLM_MODEL: 'x',
+  });
+
+const item = (id: number, coins: string[]) => ({
+  id,
+  url: `https://example.com/${id}`,
+  title: 'A press release',
+  coins,
+  importance_score: 5,
+  published_at: '2026-12-08T11:29:31Z',
+  ingested_at: '2026-12-08T11:30:10Z',
+});
+
+describe('whoKnew.find for a news id with no stored note', () => {
+  it('says that Angler has no such news item', async () => {
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 404 }));
+    const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
+    const error = await whoKnew.find('99999999').catch((e) => e);
+    expect(error).toBeInstanceOf(WhoKnewNotFoundError);
+    expect(error.message).toBe('Angler has no news item 99999999.');
+  });
+
+  it('says that a news item with no coin tag has nothing to analyse', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(item(1243000, [])));
+    const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
+    await expect(whoKnew.find('1243000')).rejects.toThrow(
+      'News item 1243000 is tagged with no coin, so there is nothing to analyse.',
+    );
+  });
+
+  it('gives the reason the arrival skipped the tag, not a guess', async () => {
+    vi.stubGlobal('fetch', async () => Response.json(item(1243001, ['SOL'])));
+    const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
+    await expect(whoKnew.find('1243001')).rejects.toThrow(
+      'News item 1243001 gave no token to analyse: SOL skipped: Angler names no coin for the tag.',
+    );
+  });
+});

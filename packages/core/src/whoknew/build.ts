@@ -75,13 +75,14 @@ function assembleNote(
 /**
  * The note for one news event, from the buffer where it holds the pool and from the arrival's
  * snapshot where it does not. Null when no pool has trade data: a note with nothing to show is not
- * written. Throws if the draft fails the grounding check, which is a bug and never a note.
+ * written, and `onSkip` is told why. Throws if the draft fails the grounding check, which is a bug and never a note.
  */
 export async function finish(
   event: NewsEvent,
   prepared: Prepared,
   buffer: BufferState,
   deps: BuildDeps,
+  onSkip: (reason: string) => void = () => undefined,
 ): Promise<WhoKnewNote | null> {
   const nowMs = deps.now();
   const input: NoteInput = {
@@ -101,14 +102,24 @@ export async function finish(
     chosen.push(found.chosen);
     items.push(...found.items);
   }
-  if (chosen.length === 0) return null;
+  if (chosen.length === 0) {
+    onSkip(
+      prepared.refs.length === 0
+        ? `${event.symbol} has no pool in which it is the base token`
+        : `no pool of ${event.symbol} holds trades that could be read`,
+    );
+    return null;
+  }
 
   const { evidence, ids } = numberKeyed(items, deps.warn);
   const built = buildDraft(
     { pools: tradedFirst(chosen), demo: deps.config.demoMode, match: event.match },
     ids,
   );
-  if (!built) return null;
+  if (!built) {
+    onSkip('no sentence of the note could cite its data');
+    return null;
+  }
   const grounding = checkGrounding(built.draft, evidence);
   if (!grounding.ok) {
     throw new UngroundedNoteError(

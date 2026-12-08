@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '../arrival/index.ts';
 import { type Config, ConfigError } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
+import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
 import { groundedOnly } from '../note/index.ts';
 import { fetchNewsItem } from '../sources/angler/index.ts';
@@ -35,6 +36,7 @@ export interface WhoKnew {
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
 }
 
+const NOT_FOUND = 404;
 const NO_LOG: NewsLog = { info: () => undefined, warn: () => undefined };
 
 function matches(query: string, note: WhoKnewNote): boolean {
@@ -53,10 +55,13 @@ export function createWhoKnew(
 ): WhoKnew {
   const store = createWhoKnewStore(config, warn);
 
-  async function analyseAll(events: readonly NewsEvent[]): Promise<WhoKnewNote[]> {
+  async function analyseAll(
+    events: readonly NewsEvent[],
+    onSkip?: (reason: string) => void,
+  ): Promise<WhoKnewNote[]> {
     const notes: WhoKnewNote[] = [];
     for (const event of events) {
-      const note = await analyzer.analyze(event);
+      const note = await analyzer.analyze(event, onSkip);
       if (note) notes.push(note);
     }
     return notes;
@@ -96,8 +101,34 @@ export function createWhoKnew(
   async function fromAngler(newsId: number): Promise<WhoKnewNote[]> {
     const { apiKey, baseUrl } = config.angler;
     if (!apiKey) throw new ConfigError('ANGLER_API_KEY is empty: a news id is read from Angler');
-    const news = await fetchNewsItem({ baseUrl, apiKey, timeoutMs: config.httpTimeoutMs }, newsId);
-    const notes = await analyseAll(news ? await eventsOfNews(config, news, NO_LOG, source) : []);
+    const news = await fetchNewsItem(
+      { baseUrl, apiKey, timeoutMs: config.httpTimeoutMs },
+      newsId,
+    ).catch((error: unknown) => {
+      if (error instanceof HttpError && error.status === NOT_FOUND) {
+        throw new WhoKnewNotFoundError(`Angler has no news item ${newsId}.`);
+      }
+      throw error;
+    });
+    // The arrival says why it skips a tag; that is the reason to give, not a guess.
+    const skipped: string[] = [];
+    const arrivalLog: NewsLog = {
+      info: (message) => skipped.push(message.replace(/^whoknew: news \d+ /, '')),
+      warn: (message) => skipped.push(message.replace(/^whoknew: /, '')),
+    };
+    const events = news ? await eventsOfNews(config, news, arrivalLog, source) : [];
+    if (events.length === 0) {
+      throw new WhoKnewNotFoundError(
+        skipped.length > 0
+          ? `News item ${newsId} gave no token to analyse: ${skipped.join('; ')}.`
+          : `News item ${newsId} is tagged with no coin, so there is nothing to analyse.`,
+      );
+    }
+    const noNote: string[] = [];
+    const notes = await analyseAll(events, (reason) => noNote.push(reason));
+    if (notes.length === 0) {
+      throw new WhoKnewNotFoundError(`News item ${newsId} gave no note: ${noNote.join('; ')}.`);
+    }
     for (const note of notes) await store.save(note);
     return notes;
   }

@@ -1,5 +1,6 @@
 import { type Config, type Pipeline, renderNote } from '@angler-movers/core';
 import type { Out } from '../log.ts';
+import { storedNoteLine } from '../stored-note.ts';
 
 export async function explain(
   config: Config,
@@ -7,7 +8,13 @@ export async function explain(
   query: string,
   out: Out,
 ): Promise<void> {
+  const startedAt = Date.now();
   const note = await pipeline.explain(query);
   out(renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl }));
-  out(`\nStored as note ${note.id}${note.demo ? ' (demo mode: recorded data)' : ''}.`);
+  const stored = storedNoteLine(note, startedAt);
+  out(
+    stored
+      ? `\n${stored}`
+      : `\nStored as note ${note.id}${note.demo ? ' (demo mode: recorded data)' : ''}.`,
+  );
 }
