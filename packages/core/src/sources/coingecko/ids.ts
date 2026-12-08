@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { base58Address } from '../../address.ts';
 
 export class InvalidIdError extends Error {
   override name = 'InvalidIdError';
 }
 
-const base58Address = z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/);
 const coinId = z.string().regex(/^[a-z0-9-]+$/);
 
 function checked(schema: z.ZodString, kind: string, value: string): string {
