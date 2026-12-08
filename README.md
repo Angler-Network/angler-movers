@@ -196,7 +196,7 @@ The web view reads the `.env` file in the repository root, like the CLI. The pag
 
 ### Docker
 
-The repository has a `Dockerfile` and a `compose.yaml` that run the web view and the watcher. [docs/deploy.md](docs/deploy.md) explains how to use them.
+The repository has a `Dockerfile` and a `compose.yaml` that run the web view and the watcher. GitHub Actions builds the image on every push to `main` and publishes it as `ghcr.io/angler-network/angler-movers:main`; `compose.yaml` pulls that image. [docs/deploy.md](docs/deploy.md) explains how to use them.
 
 ## Demo fixtures
 

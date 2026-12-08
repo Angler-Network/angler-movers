@@ -61,6 +61,8 @@ GitHub Actions builds the image on every push to `main` (`.github/workflows/imag
 - `ghcr.io/angler-network/angler-movers:main`: the latest build of `main`.
 - `ghcr.io/angler-network/angler-movers:sha-<short commit>`: one build, for a pinned deploy or a rollback.
 
+The package is public, so the host pulls it without a login. If it is ever made private, run `docker login ghcr.io` on the host first with a token that has only the `read:packages` scope.
+
 Do not build the image on the host. Pull it:
 
 ```sh
