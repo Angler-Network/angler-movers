@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import type { Move } from '../model.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { buildFacts, type RawMint } from '../sources/solana/index.ts';
 import { chainItems } from './chain-items.ts';
 import {
+  BUY_TRADES_LABEL,
   type OhlcvResponse,
   ohlcvItems,
+  PRICE_WINDOW_LABEL,
+  poolItems,
+  SELL_TRADES_LABEL,
   type TopHoldersResponse,
+  TRADES_COUNT_LABEL,
+  TRADES_RANGE_LABEL,
   tokenItems,
   topHolderItems,
   topPool,
+  tradeItems,
 } from './coingecko-items.ts';
 import { numberEvidence } from './draft.ts';
 import { newsItems } from './news-items.ts';
 import { AT, fixtureMoves, limits, sources } from './testing.ts';
+import { WINDOWS } from './window.ts';
 
 const mint = '1'.repeat(32);
 const explorer = { url: 'https://explorer.example.com', tokenPath: '/token/' };
@@ -69,6 +78,46 @@ describe('topPool', () => {
       base.attributes.address,
     );
     expect(topPool([quote], move.token.mint)).toBeUndefined();
+  });
+});
+
+/** The pools response and the top pool of the first fixture token, read in the given window. */
+async function topPoolOf(window: Move['window'] = '24h') {
+  const [move] = await fixtureMoves(window);
+  if (!move) throw new Error('no fixture token');
+  const pools = await sources.coingecko.tokenPools(move.token.mint);
+  const pool = topPool(pools.data.data, move.token.mint);
+  if (!pool) throw new Error('no pool');
+  return { pools, pool };
+}
+
+describe('poolItems', () => {
+  it.each(['1h', '6h', '24h'] as const)(
+    'names the window of the %s change as an item of its own',
+    async (window) => {
+      const { pools, pool } = await topPoolOf(window);
+      const items = poolItems(pool, pools, 'https://www.coingecko.com/pool', window, AT);
+      const named = items.find((item) => item.kind === 'window');
+      expect(named).toMatchObject({ label: PRICE_WINDOW_LABEL, value: WINDOWS[window].text });
+      expect(items.some((item) => item.kind === 'price_change')).toBe(true);
+    },
+  );
+});
+
+describe('tradeItems', () => {
+  it('gives the number of trades and the range from the first to the last of them', async () => {
+    const { pool } = await topPoolOf();
+    const response = await sources.coingecko.trades(pool.attributes.address);
+    const times = response.data.data.map((trade) => Date.parse(trade.attributes.block_timestamp));
+
+    const items = tradeItems(response, AT);
+    const value = (label: string) => items.find((item) => item.label === label)?.value;
+
+    expect(value(TRADES_COUNT_LABEL)).toBe(times.length);
+    expect(value(TRADES_RANGE_LABEL)).toBe(
+      `${new Date(Math.min(...times)).toISOString()} to ${new Date(Math.max(...times)).toISOString()}`,
+    );
+    expect(Number(value(BUY_TRADES_LABEL)) + Number(value(SELL_TRADES_LABEL))).toBe(times.length);
   });
 });
 

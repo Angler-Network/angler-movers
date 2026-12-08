@@ -61,19 +61,21 @@ Run the commands with values from the manifest:
 
 ```sh
 SYMBOL=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens[0].symbol")
+SILENT=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).tokens.find((t) => t.silent).symbol")
 NEWS_ID=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")
 
 npm run movers -- whoknew "$NEWS_ID"   # the Who knew note of the recorded news item
 npm run movers -- whoknew buyers       # repeat early buyers (the demo set has none)
 npm run movers -- whoknew active       # early buyers are active (the demo set watches no wallet)
 npm run movers -- explain "$SYMBOL"    # a move note, with a link on every figure
+npm run movers -- explain "$SILENT"    # the silent move: no news in the Angler feed, so the note lists what the data shows
 npm run movers -- notes                # the stored notes
 npm run movers -- grade                # grade the stored notes against the recorded candles
 ```
 
 Each command prints Markdown on the terminal. `explain` also stores its note in `data/`. The `explain` note ends with `Stored as note <id> (demo mode: recorded data).`
 
-To see the web view, build the app and start it. Then open <http://localhost:3000>.
+To see the web view, build the app and start it. Then open <http://localhost:3000>. While the store is empty, the home page lists every recorded move, the silent one too. Once `explain` has stored a note, it lists only the stored notes. So the silent move shows only after `explain "$SILENT"`.
 
 ```sh
 npm run build -w apps/web
@@ -83,7 +85,7 @@ npm run start -w apps/web
 | Page | What it shows |
 | --- | --- |
 | `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
-| `/who-knew` | The Who knew notes. `/who-knew/<id>` shows one. |
+| `/who-knew` | The Who knew notes. `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
 | `/who-knew/buyers` | The repeat early buyers |
 | `/who-knew/active` | Early buyers that are active |
 | `/grades` | The track record |
@@ -118,7 +120,7 @@ If a required variable is missing, the command stops and names the variable. It 
 
 The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana category without stablecoins, the trending pools and the tokens you follow (`FOLLOWED_TOKENS` and followed wallets). A token is a move when its change in a window is at least `MOVE_THRESHOLD_PCT`. For each move it collects the price action, the liquidity, the holders, the onchain facts and the news, and writes a short note. Every figure and every claim links to the data or the article behind it.
 
-- `movers explain <symbol|mint>` writes one note now.
+- `movers explain <symbol|mint> [--window 1h|6h|24h]` writes one note now, for the window you give or the token's largest change. If the detector already wrote a note for the token and its window is not over, `explain` returns that note.
 - `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. In demo mode `watch` skips a move that has no recorded data.
 - `movers notes` lists the stored notes. `movers post <note-id> --to telegram|discord` posts one.
 
@@ -202,8 +204,8 @@ npm run movers -- follow "$WALLET"
 | Tool | Input | Result |
 | --- | --- | --- |
 | `detect_moves` | none | The moves not reported yet. It does not mark them as seen. |
-| `explain_token` | `token`: symbol or mint | A grounded note. The note is stored. |
-| `get_evidence` | `token` | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
+| `explain_token` | `token`: symbol or mint; `window` (optional): `1h`, `6h` or `24h` | A grounded note. The note is stored. |
+| `get_evidence` | `token`; `window` (optional) | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
 | `get_note` | `id` | One stored note. |
 | `who_knew` | `query`: a news id, or a token symbol or mint | The Who knew notes: buyers before publication, each wallet and transaction linked, the price after, and the window the trade data covers. |

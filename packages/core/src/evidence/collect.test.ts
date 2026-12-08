@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FixtureError, FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
-import { topPool } from './coingecko-items.ts';
+import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS } from './window.ts';
@@ -167,7 +167,11 @@ describe('a failing source', () => {
     };
     const partial = await collect(move, broken, (message) => warnings.push(message));
 
-    expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'trades')));
+    expect(withoutIds(partial)).toEqual(
+      withoutIds(
+        full.filter((item) => item.kind !== 'trades' && item.label !== TRADES_RANGE_LABEL),
+      ),
+    );
     expect(warnings).toEqual(['Evidence source failed: coingecko trades (HttpError 429)']);
   });
 });

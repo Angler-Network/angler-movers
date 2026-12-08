@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { MANIFEST_FILE, readManifest } from '../manifest.ts';
-import type { NoteModel } from '../note/provider.ts';
+import { groundedModel as model } from '../note/testing.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import { tempDir } from '../testing.ts';
 import { NothingRecordedError } from './run.ts';
@@ -14,12 +14,6 @@ import { committed, committedSource, rpc, tokens } from './testing.ts';
 import type { LiveSources } from './token.ts';
 
 const NOW = new Date();
-const model: NoteModel = {
-  draft: async () => ({
-    headline: 'The token moved {e1}',
-    sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }],
-  }),
-};
 const feed = (published: string[]): ApiNewsPage => ({
   items: published.map((published_at, id) => ({
     id,
