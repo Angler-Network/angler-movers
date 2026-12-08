@@ -9,6 +9,22 @@ const decimal = z
   .transform(Number)
   .pipe(z.number().finite());
 
+/** What the onchain routes say about a token, wherever they embed it. */
+const tokenIdentity = {
+  address: z.string(),
+  name: z.string(),
+  symbol: z.string(),
+  coingecko_coin_id: z.string().nullable(),
+};
+
+/** What `/coins/{id}` and `/search` both say about a coin. */
+const coinIdentity = {
+  id: z.string(),
+  symbol: z.string(),
+  name: z.string(),
+  market_cap_rank: z.number().nullable(),
+};
+
 const windows = z.object({ h1: decimal, h6: decimal, h24: decimal });
 const trades = z.object({ buys: z.number(), sells: z.number() });
 
@@ -52,12 +68,7 @@ export const trendingPoolsSchema = z.object({
       z.object({
         id: z.string(),
         type: z.string(),
-        attributes: z.object({
-          address: z.string(),
-          name: z.string(),
-          symbol: z.string(),
-          coingecko_coin_id: z.string().nullable(),
-        }),
+        attributes: z.object(tokenIdentity),
       }),
     )
     .optional(),
@@ -68,11 +79,8 @@ export const tokenPoolsSchema = z.object({ data: z.array(poolSchema) });
 export const tokenSchema = z.object({
   data: z.object({
     attributes: z.object({
-      address: z.string(),
-      name: z.string(),
-      symbol: z.string(),
+      ...tokenIdentity,
       decimals: z.number(),
-      coingecko_coin_id: z.string().nullable(),
       normalized_total_supply: decimal.nullable(),
       price_usd: decimal.nullable(),
       fdv_usd: decimal.nullable(),
@@ -86,10 +94,7 @@ export const tokenSchema = z.object({
 export const tokenInfoSchema = z.object({
   data: z.object({
     attributes: z.object({
-      address: z.string(),
-      name: z.string(),
-      symbol: z.string(),
-      coingecko_coin_id: z.string().nullable(),
+      ...tokenIdentity,
       mint_authority: z.string().nullable(),
       freeze_authority: z.string().nullable(),
       holders: z
@@ -145,10 +150,7 @@ export const tradesSchema = z.object({
 });
 
 export const coinSchema = z.object({
-  id: z.string(),
-  symbol: z.string(),
-  name: z.string(),
-  market_cap_rank: z.number().nullable(),
+  ...coinIdentity,
   /** The chain the coin is native to; null for a coin with no home chain (SOL, BTC). */
   asset_platform_id: z.string().nullable(),
   categories: z.array(z.string()),
@@ -161,14 +163,7 @@ export const coinSchema = z.object({
 
 /** `/search`: the coins whose name or symbol match a query. */
 export const searchSchema = z.object({
-  coins: z.array(
-    z.object({
-      id: z.string(),
-      symbol: z.string(),
-      name: z.string(),
-      market_cap_rank: z.number().nullable(),
-    }),
-  ),
+  coins: z.array(z.object(coinIdentity)),
 });
 
 const percent = decimal.pipe(z.number().min(0).max(100));

@@ -52,20 +52,20 @@ export default async function RepeatEarlyBuyers() {
         <h1 className="text-xl font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}
       </div>
-      <p className="mt-1 text-[14px] text-app-muted">{REPEAT_INTRO}</p>
-      <p className="mb-4 mt-2 text-[14px] text-app-muted">{REPEAT_LIMITS}</p>
+      <p className="mt-1 text-body text-app-muted">{REPEAT_INTRO}</p>
+      <p className="mb-4 mt-2 text-body text-app-muted">{REPEAT_LIMITS}</p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {buyers.length === 0 ? (
           <Card>
-            <p className="text-[15px]">{REPEAT_EMPTY}</p>
+            <p className="text-lead">{REPEAT_EMPTY}</p>
           </Card>
         ) : (
           <>
-            <p className="text-[13px] text-app-muted">{REPEAT_TOTAL}</p>
+            <p className="text-small text-app-muted">{REPEAT_TOTAL}</p>
             {buyers.map((buyer) => (
               <Card key={buyer.wallet}>
-                <div className="flex flex-wrap items-baseline gap-x-3 text-[14px]">
+                <div className="flex flex-wrap items-baseline gap-x-3 text-body">
                   <External href={buyer.walletUrl}>{address(buyer.wallet)}</External>
                   <span className="text-app-muted">
                     {usd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)}
@@ -73,7 +73,7 @@ export default async function RepeatEarlyBuyers() {
                 </div>
                 <ul className="mt-3 divide-y divide-app-hairline">
                   {buyer.events.map((event) => (
-                    <li key={event.noteId} className="py-2.5 text-[14px] [overflow-wrap:anywhere]">
+                    <li key={event.noteId} className="py-2.5 text-body [overflow-wrap:anywhere]">
                       <div className="flex flex-wrap items-baseline gap-x-2">
                         <span className="font-semibold">{event.symbol}</span>
                         <External href={event.newsUrl}>{event.newsTitle}</External>
@@ -112,12 +112,12 @@ export default async function RepeatEarlyBuyers() {
         )}
 
         <Card title="Notes read">
-          <p className="mb-2 text-[14px] text-app-muted">
+          <p className="mb-2 text-body text-app-muted">
             {report.notesRead} {report.notesRead === 1 ? 'note' : 'notes'} read; {covered} of the{' '}
             {windows.length} listed hold the whole window of their publication.{' '}
             {windowsNote(report)}
           </p>
-          <ul className="divide-y divide-app-hairline text-[13px]">
+          <ul className="divide-y divide-app-hairline text-small">
             {windows.map((read) => (
               <li key={read.noteId} className="py-2 [overflow-wrap:anywhere]">
                 <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">

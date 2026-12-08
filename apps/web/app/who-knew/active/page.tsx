@@ -1,6 +1,6 @@
-import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { SentenceList } from '@/components/sentence-list';
@@ -26,17 +26,11 @@ export default async function EarlyBuyersActive() {
 
   return (
     <>
-      <Link
-        href="/who-knew"
-        className="mb-4 inline-flex items-center gap-1 text-[13px] text-app-muted hover:text-app-ink"
-      >
-        <ArrowLeft className="size-4" aria-hidden />
-        All Who knew notes
-      </Link>
+      <BackLink href="/who-knew">All Who knew notes</BackLink>
       <h1 className="text-xl font-semibold">Early buyers are active</h1>
-      <p className="mt-1 text-[14px] text-app-muted">{EARLY_INTRO}</p>
-      <p className="mb-4 mt-2 text-[14px] text-app-muted">{EARLY_LIMITS}</p>
-      <p className="mb-4 text-[14px]">
+      <p className="mt-1 text-body text-app-muted">{EARLY_INTRO}</p>
+      <p className="mb-4 mt-2 text-body text-app-muted">{EARLY_LIMITS}</p>
+      <p className="mb-4 text-body">
         Watched wallets: {watched}{' '}
         <Link href="/who-knew/buyers" className="underline">
           Repeat early buyers
@@ -46,7 +40,7 @@ export default async function EarlyBuyersActive() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {notes.length === 0 ? (
           <Card>
-            <p className="text-[15px]">
+            <p className="text-lead">
               {config.demoMode && watched === 0 ? EARLY_DEMO_EMPTY : EARLY_EMPTY}
             </p>
           </Card>
@@ -58,10 +52,10 @@ export default async function EarlyBuyersActive() {
                 <div id={note.id} className="mb-3 flex items-center gap-3">
                   <TokenAvatar symbol={note.token.symbol} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold">
+                    <p className="text-lead font-semibold">
                       {toPlainText(note.draft.headline, byId)}
                     </p>
-                    <p className="flex flex-wrap items-center gap-2 text-[12px] text-app-muted">
+                    <p className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
                       <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
                       {note.demo && <DemoBadge />}
                     </p>
@@ -69,7 +63,7 @@ export default async function EarlyBuyersActive() {
                 </div>
                 <SentenceList sentences={note.draft.sentences} byId={byId} />
                 {note.earlier.length > 0 && (
-                  <p className="mt-2 text-[13px] text-app-muted">
+                  <p className="mt-2 text-small text-app-muted">
                     Earlier events:{' '}
                     {note.earlier.map((earlier, index) => (
                       <span key={earlier.noteId}>

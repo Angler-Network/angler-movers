@@ -27,7 +27,7 @@ export type ArrivedNews = {
   summary?: string | undefined;
 };
 
-export function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
+function coinNamesOf(entities: readonly z.infer<typeof entitySchema>[] | null | undefined) {
   const names: Record<string, string> = {};
   for (const { type, name, symbol } of entities ?? []) {
     const key = symbol?.toUpperCase();
@@ -59,7 +59,7 @@ export const feedPageSchema = z.object({
 });
 
 /** Message of the `news.enriched` channel: the enriched item inside an envelope. */
-export const enrichedMessageSchema = z.object({
+const enrichedMessageSchema = z.object({
   news_item_id: z.number().int(),
   item: z.object({
     url: z.string().optional(),
@@ -74,23 +74,6 @@ export const enrichedMessageSchema = z.object({
   }),
 });
 
-/** An item with no http(s) link cannot back a claim, so it is dropped here. */
-export function fromFeedItem(item: FeedItem): ArrivedNews | undefined {
-  const url = citableUrl(item.url);
-  if (url === undefined) return undefined;
-  return {
-    id: item.id,
-    title: item.translations?.en?.title ?? item.title,
-    url,
-    publishedAt: item.published_at,
-    coins: item.coins,
-    ingestedAt: item.ingested_at,
-    late: item.late,
-    coinNames: coinNamesOf(item.entities),
-    summary: item.summary_short,
-  };
-}
-
 /** An item of a page as the news route or a fixture holds it: no ingest time, no `late` flag. */
 export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | undefined {
   const url = citableUrl(item.url);
@@ -104,6 +87,19 @@ export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | 
     coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
     summary: item.summary_short,
   };
+}
+
+/** An item with no http(s) link cannot back a claim, so it is dropped here. */
+export function fromFeedItem(item: FeedItem): ArrivedNews | undefined {
+  const news = fromApiItem(item);
+  return (
+    news && {
+      ...news,
+      ingestedAt: item.ingested_at,
+      late: item.late,
+      coinNames: coinNamesOf(item.entities),
+    }
+  );
 }
 
 /** The item of a realtime message, or undefined when the message is not a usable news item. */
