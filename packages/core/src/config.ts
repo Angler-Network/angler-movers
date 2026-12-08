@@ -2,6 +2,8 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { base58Address } from './address.ts';
+import { arrivalEnvSchema, buildArrivalConfig } from './arrival/env.ts';
+import { LOOPBACK_HOSTS } from './loopback.ts';
 import { buildPrenewsConfig, prenewsEnvShape, spanHoldsBaseline } from './prenews/config.ts';
 import { ohlcvTimeframeSchema } from './sources/coingecko/schemas.ts';
 
@@ -16,8 +18,6 @@ const flag = z
 
 const optionalSecret = z.string().optional();
 
-const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-
 /** A token travels in this URL: https only, and plain http only to the local machine (tests). */
 const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
   const url = new URL(value);
@@ -26,6 +26,7 @@ const secretUrl = z.url({ protocol: /^https?$/ }).refine((value) => {
 
 const envSchema = z
   .object({
+    ...arrivalEnvSchema.shape,
     DEMO_MODE: flag.default(true),
     MOVERS_DATA_DIR: z.string().default('data'),
     MOVERS_FIXTURES_DIR: z.string().optional(),
@@ -158,6 +159,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       apiKey: env.ANGLER_API_KEY,
       newsLimit: env.ANGLER_NEWS_LIMIT,
     },
+    arrival: buildArrivalConfig(env),
     evidence: {
       newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
       headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,

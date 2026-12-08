@@ -1,0 +1,84 @@
+import { join } from 'node:path';
+import { type Config, ConfigError } from '../config.ts';
+import { fixturesRoot } from '../fixtures.ts';
+import { fetchNewsItem, fixtureNewsFeed, mintTicket } from '../sources/angler/index.ts';
+import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import type { NewsEventHandler, NewsLog } from './event.ts';
+import { runPoll } from './poll.ts';
+import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from './process.ts';
+import { listenRealtime } from './realtime.ts';
+import { openSeenStore, type SeenStore } from './seen.ts';
+
+export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
+
+export interface NewsArrival {
+  /** Demo mode replays the recorded news and returns. Live mode runs until `signal` aborts. */
+  run(signal: AbortSignal): Promise<void>;
+}
+
+const MS_PER_SEC = 1_000;
+
+/**
+ * Turns news about coins into events about Solana tokens and hands each to `emit`, the one plug-in
+ * point of the "Who knew?" analysis. Keep one instance per process: the Coingecko source caches.
+ */
+export function createNewsArrival(
+  config: Config,
+  emit: NewsEventHandler,
+  log: NewsLog,
+  source: CoingeckoSource = coingeckoSource(config),
+): NewsArrival {
+  const { arrival } = config;
+  const processor = (seen: SeenStore, detail?: ProcessorDeps['detail']): NewsProcessor =>
+    createProcessor({
+      source,
+      network: config.coingecko.network,
+      lookupConcurrency: config.detector.lookupConcurrency,
+      seen,
+      emit,
+      log,
+      detail,
+    });
+
+  async function replay(): Promise<void> {
+    const process = processor(await openSeenStore(undefined, arrival.seenTtlHours));
+    for (const news of await fixtureNewsFeed(fixturesRoot(config))) await process(news);
+  }
+
+  async function listen(signal: AbortSignal): Promise<void> {
+    const apiKey = config.angler.apiKey;
+    if (!apiKey) throw new ConfigError('ANGLER_API_KEY is empty: live news arrival needs it');
+    const angler = { baseUrl: config.angler.baseUrl, apiKey, timeoutMs: config.httpTimeoutMs };
+    const seen = await openSeenStore(join(config.dataDir, arrival.seenFile), arrival.seenTtlHours);
+    const process = processor(seen, (id) => fetchNewsItem(angler, id));
+    const stop = listenRealtime({
+      url: arrival.wsUrl,
+      reconnectMinMs: arrival.reconnectMinMs,
+      reconnectMaxMs: arrival.reconnectMaxMs,
+      mintTicket: () => mintTicket(angler),
+      onNews: (news) => {
+        process(news).catch((error) =>
+          log.warn(`whoknew: news ${news.id} failed, retried next poll: ${reason(error)}`),
+        );
+      },
+      log,
+    });
+    try {
+      await runPoll(
+        {
+          angler,
+          intervalMs: arrival.pollIntervalSec * MS_PER_SEC,
+          lookbackMs: arrival.pollLookbackSec * MS_PER_SEC,
+          limit: arrival.pollLimit,
+          process,
+          log,
+        },
+        signal,
+      );
+    } finally {
+      stop();
+    }
+  }
+
+  return { run: (signal) => (config.demoMode ? replay() : listen(signal)) };
+}

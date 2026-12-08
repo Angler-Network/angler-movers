@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /** The fields we use from the Angler `NewsItem` schema. `url` is optional there; see `toNewsItem`. */
-const apiNewsItemSchema = z.object({
+export const apiNewsItemSchema = z.object({
   id: z.number().int(),
   url: z.string().optional(),
   title: z.string(),
@@ -36,16 +36,22 @@ export type NewsItem = {
 
 const linkSchema = z.httpUrl();
 
+/** The link of an item when it is an http(s) URL a reader can open. */
+export function citableUrl(url: string | undefined): string | undefined {
+  const link = linkSchema.safeParse(url);
+  return link.success ? link.data : undefined;
+}
+
 /** Keeps only items with an http(s) link: a publisher URL becomes a link in every channel. */
 export function toNewsItems(page: ApiNewsPage): NewsItem[] {
   return page.items.flatMap((item) => {
-    const link = linkSchema.safeParse(item.url);
-    return !link.success
+    const url = citableUrl(item.url);
+    return url === undefined
       ? []
       : [
           {
             id: item.id,
-            url: link.data,
+            url,
             title: item.translations?.en?.title ?? item.title,
             summary: item.summary_short,
             coins: item.coins,

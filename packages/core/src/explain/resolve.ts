@@ -15,20 +15,28 @@ export class AmbiguousTokenError extends Error {
   override name = 'AmbiguousTokenError';
 }
 
+const plainName = (name: string) => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
 /**
  * The ranked coin with this symbol that has a Solana address. An unranked coin is skipped: it is
  * mostly a copycat. When several coins qualify the symbol does not name one token, so it refuses.
+ * A symbol is not an identity (BTC is also a Solana copycat): with `name` only a coin of that
+ * name qualifies, and an empty result means the symbol names no Solana token.
  */
-async function tokenFromSymbol(
+export async function tokenFromSymbol(
   source: CoingeckoSource,
   symbol: string,
   network: string,
   concurrency: number,
+  name?: string,
 ): Promise<TokenRef | undefined> {
   const wanted = symbol.toLowerCase();
   const { coins } = (await source.search(symbol)).data;
   const ranked = coins.filter(
-    (coin) => coin.symbol.toLowerCase() === wanted && coin.market_cap_rank !== null,
+    (coin) =>
+      coin.symbol.toLowerCase() === wanted &&
+      coin.market_cap_rank !== null &&
+      (name === undefined || plainName(coin.name) === plainName(name)),
   );
   const mints = await mapLimit(ranked, concurrency, (coin) => lookupMint(source, coin.id, network));
   const found = ranked.flatMap((coin, i) => {

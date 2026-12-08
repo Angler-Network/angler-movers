@@ -57,6 +57,17 @@ describe('loadConfig', () => {
     expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://127.0.0.1:8080' })).not.toThrow();
     expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
   });
+
+  it('sends the Angler ticket over wss, or over ws to the local machine only', () => {
+    expect(() => loadConfig({ ANGLER_WS_URL: 'ws://ws.angler.network/ws' })).toThrow(
+      /ANGLER_WS_URL/,
+    );
+    expect(() => loadConfig({ ANGLER_WS_URL: 'https://ws.angler.network/ws' })).toThrow(
+      /ANGLER_WS_URL/,
+    );
+    expect(() => loadConfig({ ANGLER_WS_URL: 'wss://ws.example.com/ws' })).not.toThrow();
+    expect(() => loadConfig({ ANGLER_WS_URL: 'ws://127.0.0.1:8000/ws' })).not.toThrow();
+  });
 });
 
 describe('trade buffer settings', () => {

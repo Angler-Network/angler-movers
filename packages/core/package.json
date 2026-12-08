@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
+    "centrifuge": "5.8.0",
     "openai": "7.71.0",
     "zod": "4.6.7"
   }

@@ -1,0 +1,48 @@
+import { fetchJson } from '../../http.ts';
+import {
+  type ArrivedNews,
+  type FeedItem,
+  feedItemSchema,
+  feedPageSchema,
+  fromFeedItem,
+} from './arrived.ts';
+import { bearer, NEWS_ENDPOINT, routeUrl } from './live.ts';
+import type { ConnectOptions } from './ticket.ts';
+
+export interface RecentNews {
+  /** Newest first, as the API returns them. Items with no usable link are left out. */
+  items: ArrivedNews[];
+  /** True when more items match than the limit returned: the window holds items this page misses. */
+  truncated: boolean;
+}
+
+/** Items published since `from`, with the tags and the ingest time the list route carries. */
+export async function fetchRecentNews(
+  { baseUrl, apiKey, timeoutMs }: ConnectOptions,
+  from: Date,
+  limit: number,
+): Promise<RecentNews> {
+  const url = routeUrl(baseUrl, NEWS_ENDPOINT);
+  url.searchParams.set('from', from.toISOString());
+  url.searchParams.set('limit', String(limit));
+  const page = await fetchJson(url.toString(), feedPageSchema, NEWS_ENDPOINT, timeoutMs, {
+    headers: bearer(apiKey),
+  });
+  return {
+    items: page.items.flatMap((item) => fromFeedItem(item) ?? []),
+    truncated: page.next_cursor !== undefined,
+  };
+}
+
+/** One item with its ingest time and `late` flag, which the realtime message lacks. */
+export async function fetchNewsItem(
+  { baseUrl, apiKey, timeoutMs }: ConnectOptions,
+  id: number,
+): Promise<ArrivedNews | undefined> {
+  const endpoint = `${NEWS_ENDPOINT}/{id}`;
+  const url = routeUrl(baseUrl, `${NEWS_ENDPOINT}/${id}`).toString();
+  const item: FeedItem = await fetchJson(url, feedItemSchema, endpoint, timeoutMs, {
+    headers: bearer(apiKey),
+  });
+  return fromFeedItem(item);
+}

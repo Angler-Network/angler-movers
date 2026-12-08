@@ -4,4 +4,4 @@ export {
   type Pipeline,
   type PipelineDeps,
 } from './pipeline.ts';
-export { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
+export { AmbiguousTokenError, resolveMove, tokenFromSymbol, UnknownTokenError } from './resolve.ts';
