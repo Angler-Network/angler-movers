@@ -222,7 +222,9 @@ describe('Who knew note', () => {
 
   it('writes no note when no pool has trade data, and says why', async () => {
     const reasons: string[] = [];
-    expect(await note(liveConfig, empty, { noTrades: true }, event, (r) => reasons.push(r))).toBeNull();
+    expect(
+      await note(liveConfig, empty, { noTrades: true }, event, (r) => reasons.push(r)),
+    ).toBeNull();
     expect(reasons).toEqual([`no pool of ${event.symbol} holds trades that could be read`]);
   });
 
