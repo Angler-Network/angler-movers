@@ -61,6 +61,15 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
   // The data of the recorded event does not span the window, and the page must say so.
   await expect(page.locator('main')).toContainText('These trades do not cover the whole window');
 
+  // The page says why the news is linked to the token, and keeps the stored figures behind a closed group.
+  await expect(page.locator('main')).toContainText(
+    'Linked to this token: Angler tagged the news with',
+  );
+  const data = page.locator('details', { hasText: 'Data behind the note' });
+  await expect(data).not.toHaveAttribute('open', '');
+  await data.locator('summary').click();
+  await expect(data.getByRole('heading', { name: /^Pool / }).first()).toBeVisible();
+
   const buyer = page.locator('main table tbody tr td:first-child a').first();
   await expect(buyer).toHaveAttribute('rel', /noopener/);
   const href = (await buyer.getAttribute('href')) ?? '';

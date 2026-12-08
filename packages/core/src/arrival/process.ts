@@ -3,7 +3,7 @@ import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
-import { isSubject, type SubjectField } from './subject.ts';
+import { type SubjectField, subjectMatch } from './subject.ts';
 
 export interface ProcessorDeps {
   source: CoingeckoSource;
@@ -48,7 +48,8 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         await decide(symbol);
         continue;
       }
-      if (!isSubject(news, symbol, name, subjectFields)) {
+      const match = subjectMatch(news, symbol, name, subjectFields);
+      if (subjectFields.length > 0 && !match) {
         log.info(`whoknew: news ${news.id} ${symbol} skipped: not the subject`);
         await decide(symbol);
         continue;
@@ -75,6 +76,8 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
           ingestedAt: known.ingestedAt,
           mint: mapping.token.mint,
           symbol,
+          coinName: name,
+          match,
         });
       } catch (error) {
         log.warn(`whoknew: handler failed for news ${news.id} ${symbol}: ${reason(error)}`);

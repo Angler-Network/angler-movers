@@ -163,6 +163,8 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 
 In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
 
+The event page leads with the news and why it is linked to the token (the Angler tag and the coin it names, and the quoted words where the symbol or name stands in the title or summary), then one card per pool, then the grounded text. The stored figures sit in a closed group, per pool, with times in UTC.
+
 Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
 
 ### Self-grading

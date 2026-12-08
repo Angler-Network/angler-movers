@@ -54,6 +54,22 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
     ...(event.ingestedAt
       ? [keyed('news.ingested', item('Time Angler ingested the news', event.ingestedAt))]
       : []),
+    ...(event.match
+      ? [
+          keyed('news.tag', item('Coin tag Angler gave the news', event.symbol, 'text')),
+          ...(event.coinName
+            ? [keyed('news.coin', item('Coin Angler names for the tag', event.coinName, 'text'))]
+            : []),
+          keyed(
+            'news.match',
+            item(
+              `The ${event.match.kind} of the coin stands in the ${event.match.field} of the news`,
+              event.match.quote,
+              'text',
+            ),
+          ),
+        ]
+      : []),
   ];
 }
 

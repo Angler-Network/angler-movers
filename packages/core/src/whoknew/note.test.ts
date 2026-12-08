@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { NewsEvent } from '../arrival/event.ts';
 import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import type { BufferState } from '../prenews/index.ts';
@@ -31,10 +32,15 @@ const empty: BufferState = { pools: {} };
 
 type Data = Parameters<typeof fakeCoingecko>[1];
 
-async function note(config: typeof liveConfig, buffer: BufferState, data: Data = { candles }) {
+async function note(
+  config: typeof liveConfig,
+  buffer: BufferState,
+  data: Data = { candles },
+  about: NewsEvent = event,
+) {
   const source = fakeCoingecko(config, data);
   const deps: BuildDeps = { config, source, warn: () => undefined, now: () => NOW };
-  return finish(event, await prepare(event, buffer, deps), buffer, deps);
+  return finish(about, await prepare(about, buffer, deps), buffer, deps);
 }
 
 type Note = NonNullable<Awaited<ReturnType<typeof note>>>;
