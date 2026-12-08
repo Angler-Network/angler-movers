@@ -5,7 +5,7 @@ import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts'
 import { followedMints, readFollowStore } from '../wallet/store.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
 import { mapLimit } from './concurrency.ts';
-import { withPoolChange } from './pool-change.ts';
+import { noteMoves } from './pool-change.ts';
 import { readSeen, writeSeen } from './seen.ts';
 import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';
 
@@ -138,8 +138,9 @@ export interface Detection {
  * one move per token. Nothing is recorded until `commit`: a move whose note failed comes back on
  * the next scan. A commit records every window of the token over the threshold, so the token does
  * not return with its next window. Followed tokens are checked on every run, whether or not they
- * appear in the markets or the trending list. The change of a move is the one its note will state, the
- * top pool's, so a list and a note show one number.
+ * appear in the markets or the trending list. A move is listed only if its note
+ * can be written: the top pool shows a change that reaches the threshold and goes the way the
+ * trigger went (`noteMove`). The change listed is the top pool's, so a list and a note show one number.
  */
 export async function scanMoves(
   config: Config,
@@ -158,11 +159,15 @@ export async function scanMoves(
     now,
   };
   const selected = selectMoves(candidates, select);
-  const moves = await withPoolChange(source, selected, detector.lookupConcurrency, warn);
+  const { moves, skipped } = await noteMoves(source, selected, {
+    thresholdPct: detector.thresholdPct,
+    concurrency: detector.lookupConcurrency,
+    warn,
+  });
 
   const committed: Move[] = [];
   let writing: Promise<void> = Promise.resolve();
-  return {
+  const detection: Detection = {
     moves,
     commit(move) {
       committed.push(move);
@@ -177,6 +182,12 @@ export async function scanMoves(
       return writing;
     },
   };
+  // A skipped move is decided: it is logged once and recorded, so the next scan does not raise it again.
+  for (const { move, reason } of skipped) {
+    warn(`detector: skipped ${move.token.symbol}: ${reason}`);
+    await detection.commit(move);
+  }
+  return detection;
 }
 
 /** The moves of a scan, all recorded as reported at once. */

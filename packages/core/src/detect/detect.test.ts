@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../config.ts';
-import { topPool } from '../evidence/coingecko-items.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
@@ -187,6 +186,34 @@ function withMarkets(
   };
 }
 
+/** The source with the h1 change of the pools of `mint` set to `h1`, or with no pool when `h1` is undefined. */
+function withPoolH1(
+  source: CoingeckoSource,
+  mint: string,
+  h1: number | undefined,
+): CoingeckoSource {
+  return {
+    ...source,
+    tokenPools: async (asked) => {
+      const real = await source.tokenPools(asked);
+      if (asked !== mint) return real;
+      if (h1 === undefined) return { ...real, data: { data: [] } };
+      return {
+        ...real,
+        data: {
+          data: real.data.data.map((pool) => ({
+            ...pool,
+            attributes: {
+              ...pool.attributes,
+              price_change_percentage: { ...pool.attributes.price_change_percentage, h1 },
+            },
+          })),
+        },
+      };
+    },
+  };
+}
+
 describe('detectMoves on the recorded fixtures', () => {
   let dir: string;
   const demo = loadConfig({});
@@ -301,10 +328,14 @@ describe('detectMoves on the recorded fixtures', () => {
     if (!mint) throw new Error('fixtures are empty');
     const coinId = 'coin-a';
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
-    const source = withMarkets(
-      config,
-      [marketRow(coinId, -30), marketRow('coin-without-fixture', 40)],
-      coinPages({ [coinId]: mint }),
+    const source = withPoolH1(
+      withMarkets(
+        config,
+        [marketRow(coinId, -30), marketRow('coin-without-fixture', 40)],
+        coinPages({ [coinId]: mint }),
+      ),
+      mint,
+      -20,
     );
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
@@ -316,16 +347,44 @@ describe('detectMoves on the recorded fixtures', () => {
     });
   });
 
-  it('reports the change of the top pool, the figure the note states, not the one that triggered the move', async () => {
+  it('lists the change of the top pool, the figure the note states, not the one that triggered the move', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');
     if (!mint) throw new Error('fixtures are empty');
     const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
-    const source = withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint }));
-    const pool = topPool((await source.tokenPools(mint)).data.data, mint);
+    const source = withPoolH1(
+      withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint })),
+      mint,
+      -21.5,
+    );
     const [move] = await detectMoves(config, source, { now: NOW, warn });
-    expect(pool?.attributes.price_change_percentage.h1).not.toBe(-30);
-    expect(move?.changePct).toBe(pool?.attributes.price_change_percentage.h1);
+    expect(move?.changePct).toBe(-21.5);
   });
+
+  it.each([
+    ['an idle top pool', 0, /top pool moved 0% over 1h, under the threshold of 15%/],
+    ['a top pool under the threshold', -4, /under the threshold of 15%/],
+    ['a top pool that went the other way', 25, /against the detected -30%/],
+    ['no pool at all', undefined, /reports no price change over 1h/],
+  ])(
+    'does not list a move whose pool shows %s, says why, and does not raise it again',
+    async (_name, h1, reason) => {
+      const [mint] = await listFixtureIds(root, 'tokens');
+      if (!mint) throw new Error('fixtures are empty');
+      const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
+      const source = withPoolH1(
+        withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint })),
+        mint,
+        h1,
+      );
+      expect(await detectMoves(config, source, { now: NOW, warn })).toEqual([]);
+      const skipped = warn.mock.calls.map(([message]) => message).filter((m) => /skipped/.test(m));
+      expect(skipped).toHaveLength(1);
+      expect(skipped[0]).toMatch(reason);
+      warn.mockClear();
+      expect(await detectMoves(config, source, { now: NOW, warn })).toEqual([]);
+      expect(warn).not.toHaveBeenCalled();
+    },
+  );
 
   it('skips a followed token that fails and still reports the others', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');
@@ -345,13 +404,13 @@ describe('detectMoves on the recorded fixtures', () => {
     if (!mint) throw new Error('fixtures are empty');
     const [goodId, failingId] = ['coin-a', 'coin-b'] as const;
     const pages = coinPages({ [goodId]: mint, [failingId]: mint });
-    const source = withMarkets(
-      config,
-      [marketRow(failingId, 60), marketRow(goodId, 30)],
-      async (id) => {
+    const source = withPoolH1(
+      withMarkets(config, [marketRow(failingId, 60), marketRow(goodId, 30)], async (id) => {
         if (id === failingId) throw new HttpError(429, '/coins/x', 'coingecko');
         return pages(id);
-      },
+      }),
+      mint,
+      20,
     );
 
     const moves = await detectMoves(config, source, { now: NOW, warn });
