@@ -30,11 +30,11 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## What it looks like
 
-Three pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. The move note is the production build in demo mode, from the recorded data: the live site has no move note at the time of writing, because its language model gateway is down.
+Two pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. Two pictures are demo data: the production build in demo mode, from the recorded data. The live site has no move note at the time of writing, because its language model gateway is down, so the home page and the move note come from the demo build.
 
-The home page on a 1280 px screen. It leads with a Who knew note about HUMA: the news item, "1 buyer before publication" and "Whole window covered". Under it, "Latest moves" is empty on the live instance: it has no move note yet, and it says that 232 older notes written by an earlier version are not shown.
+The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item, "1 buyer before publication" and "Partial data". Under it, "Latest moves" lists the move notes (PQC, ANSEM, QI, PUMP).
 
-![The home page: a Who knew card with its buyer count and window, then an empty list of moves](docs/screenshots/home.png)
+![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
 
 A Who knew note about HUMA. It gives the news and the time of publication, then one card for each pool: what was bought and sold in the 15 minutes before publication, the number of wallets, the buyers before publication with a link to the explorer for each wallet and transaction, and the pool price after the news.
 
