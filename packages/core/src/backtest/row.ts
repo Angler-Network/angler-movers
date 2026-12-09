@@ -2,46 +2,15 @@ import type { z } from 'zod';
 import type { GradeConfig } from '../grade/config.ts';
 import type { Move } from '../model.ts';
 import { MS_PER_SEC } from '../time.ts';
-import { asOfMove } from './features.ts';
+import { featuresAt } from './features.ts';
 import { labelMove } from './label.ts';
 import type { PoolRef, tokenInfoFileSchema, tradesFileSchema } from './raw.ts';
 import type { FoundMove } from './replay.ts';
-import { round } from './round.ts';
 import type { BacktestRow } from './row-schema.ts';
 import type { Series } from './series.ts';
 
-const USD_DECIMALS = 2;
-
 type TradesFile = z.infer<typeof tradesFileSchema>;
 type TokenInfoFile = z.infer<typeof tokenInfoFileSchema>;
-
-/** The flow of the trades the route still holds, up to the move; null when fewer than `minTrades` are at or before it. */
-export function tradesAsOf(
-  file: TradesFile | undefined,
-  moveSec: number,
-  minTrades: number,
-): BacktestRow['trades'] {
-  const used = (file?.data ?? [])
-    .map((t) => t.attributes)
-    .filter((t) => Date.parse(t.block_timestamp) <= moveSec * MS_PER_SEC);
-  if (used.length < minTrades) return null;
-  const usd = (kind: 'buy' | 'sell') =>
-    round(
-      used.filter((t) => t.kind === kind).reduce((sum, t) => sum + t.volume_in_usd, 0),
-      USD_DECIMALS,
-    );
-  const senders = used.flatMap((t) => (t.tx_from_address ? [t.tx_from_address] : []));
-  const oldest = Math.min(...used.map((t) => Date.parse(t.block_timestamp)));
-  return {
-    from: new Date(oldest).toISOString(),
-    count: used.length,
-    buys: used.filter((t) => t.kind === 'buy').length,
-    sells: used.filter((t) => t.kind === 'sell').length,
-    buyUsd: usd('buy'),
-    sellUsd: usd('sell'),
-    wallets: senders.length > 0 ? new Set(senders).size : null,
-  };
-}
 
 function todayOf(pool: PoolRef, info: TokenInfoFile | undefined): BacktestRow['today'] {
   const attributes = info?.info?.data.attributes;
@@ -79,8 +48,15 @@ export function buildRow({
   info,
   trades,
 }: RowInput): BacktestRow | undefined {
-  const asOf = asOfMove(series, move.moveSec, windowsSec[move.window], pool.createdAt);
-  if (!asOf) return undefined;
+  const features = featuresAt({
+    series,
+    atSec: move.moveSec,
+    windowSec: windowsSec[move.window],
+    createdAt: pool.createdAt,
+    minTrades,
+    trades,
+  });
+  if (!features) return undefined;
   return {
     id: `${pool.pool}:${move.moveSec}`,
     pool: pool.pool,
@@ -89,9 +65,9 @@ export function buildRow({
     window: move.window,
     moveDirection: move.changePct > 0 ? 'up' : 'down',
     moveAt: new Date(move.moveSec * MS_PER_SEC).toISOString(),
-    asOf,
+    asOf: features.asOf,
     today: todayOf(pool, info),
-    trades: tradesAsOf(trades, move.moveSec, minTrades),
+    trades: features.trades,
     label: labelMove(series, move.moveSec, grade),
   };
 }
