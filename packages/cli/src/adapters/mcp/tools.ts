@@ -10,6 +10,7 @@ import {
   noteSchema,
   type Pipeline,
   priceAfterUpdated,
+  recordedMoves,
   recordedSymbols,
   renderNote,
   repeatMarkdown,
@@ -69,10 +70,13 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       annotations: READ_ONLY,
     },
     guard(secrets, async () => {
-      const { moves }: { moves: Move[] } = await pipeline.detect(warn);
-      const hint = config.demoMode
-        ? `\n\nDemo mode: explain_token answers for ${(await recordedSymbols(config)).join(', ')} only.`
-        : '';
+      const detected: { moves: Move[] } = await pipeline.detect(warn);
+      if (!config.demoMode) {
+        return ok({ moves: detected.moves }, attributed(movesMarkdown(detected.moves), config));
+      }
+      const { moves, left } = await recordedMoves(config, detected.moves);
+      const symbols = (await recordedSymbols(config)).join(', ');
+      const hint = `\n\nDemo mode: only the recorded tokens are listed (${symbols}), because explain_token answers for them only.${left > 0 ? ` ${left} more ${left === 1 ? 'mover has' : 'movers have'} no recording and ${left === 1 ? 'is' : 'are'} left out.` : ''}`;
       return ok({ moves }, `${attributed(movesMarkdown(moves), config)}${hint}`);
     }),
   );

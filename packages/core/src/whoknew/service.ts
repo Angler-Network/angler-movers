@@ -185,7 +185,8 @@ export function createWhoKnew(
         refreshRetrySec: config.whoKnew.refreshRetrySec,
         demo: config.demoMode,
         maxPerHour: config.whoKnew.maxPerHour,
-        accept: async (event) => !config.demoMode || recordedEvent(event),
+        accept: async (event) =>
+          !config.demoMode || (await recordedEvent(event)) || 'no recorded trades in demo mode',
       });
       watcher.resume();
       return watcher;
