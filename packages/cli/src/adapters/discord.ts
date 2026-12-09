@@ -1,10 +1,4 @@
-import {
-  ATTRIBUTION_TEXT,
-  type Config,
-  plainHeadline,
-  renderBrief,
-  renderNote,
-} from '@angler-movers/core';
+import { ATTRIBUTION_TEXT, type Config, plainHeadline } from '@angler-movers/core';
 import { z } from 'zod';
 import {
   type Channel,
@@ -14,6 +8,7 @@ import {
   noteUrlOf,
   type Postable,
   postJson,
+  renders,
   type ShortPost,
 } from './channel.ts';
 
@@ -35,8 +30,8 @@ type Embed = {
 /**
  * The note as an embed: the headline is the title (a link to the full note when the web address is
  * set), the body with its source links is the description, the CoinGecko attribution is the footer.
- * The full render is tried first, then the one with a link per source, then the short post (the
- * kept sentences and a pointer to the full note), which `short` marks. Undefined when none fits.
+ * The renders are tried fullest first (see `renders`); a short one is marked by `short`. Undefined
+ * when none fits.
  */
 function embedOf(config: Config, note: Postable): { embed: Embed; short?: ShortPost } | undefined {
   const title = plainHeadline(note);
@@ -45,19 +40,8 @@ function embedOf(config: Config, note: Postable): { embed: Embed; short?: ShortP
     : undefined;
   const url = noteUrlOf(config, note);
   const { coingeckoUrl } = config.attribution;
-  const options = { coingeckoUrl, headline: false };
-  const renders = [
-    () => renderNote(note, 'discord', options),
-    () => renderNote(note, 'discord', { ...options, compact: true }),
-    () =>
-      renderBrief(note, 'discord', {
-        ...options,
-        ...(note.brief && { keep: note.brief }),
-        noteUrl: url,
-      }),
-  ];
-  for (const render of renders) {
-    const description = render();
+  for (const render of renders(config, note, 'discord', { headline: false })) {
+    const description = render.text();
     const total = title.length + description.length + (footer?.length ?? 0);
     if (
       title.length > DISCORD_EMBED_TITLE_LIMIT ||
@@ -72,7 +56,7 @@ function embedOf(config: Config, note: Postable): { embed: Embed; short?: ShortP
       description,
       ...(footer && { footer: { text: footer } }),
     };
-    return render === renders.at(-1)
+    return render.short
       ? {
           embed,
           short: {

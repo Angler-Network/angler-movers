@@ -265,7 +265,7 @@ describe('discord channel', () => {
       expect(embedLength(embed)).toBeLessThanOrEqual(DISCORD_EMBED_TOTAL_LIMIT);
     });
 
-    it('keeps the news line, the price after, the coverage and the limits of a Who knew note in the short post', async () => {
+    it('keeps the news line, the flow, the buyers, the price after, the coverage and the limits of a Who knew note in the short post, and drops the baseline and the horizon', async () => {
       reply = { status: 204, body: {} };
       const [note] = await createWhoKnew(loadConfig({ DEMO_MODE: 'true' })).list();
       if (!note) throw new Error('the demo set holds no Who knew note');
@@ -285,6 +285,10 @@ describe('discord channel', () => {
       expect(description).toContain(SHORT_POST_TEXT);
       expect(description).toContain(note.news.title);
       expect(description).toContain('After publication the pool price went from');
+      expect(description).toContain('buy trades worth');
+      expect(description).toContain('Buyer before publication');
+      expect(description).not.toContain('The horizon of the price after');
+      expect(description).not.toContain('flow is not compared');
       expect(description).toContain('does not show who owns the wallets or why they traded');
       expect(description).toContain('do not cover the whole window');
     });
