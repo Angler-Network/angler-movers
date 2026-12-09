@@ -432,9 +432,7 @@ describe('detectMoves on the recorded fixtures', () => {
       window: '1h',
       detectedAt: NOW.toISOString(),
     };
-    await expect(withPoolChange(source, move, config.evidence.poolMinReserveUsd)).rejects.toThrow(
-      NoLiquidPoolError,
-    );
+    await expect(withPoolChange(source, move, config.evidence)).rejects.toThrow(NoLiquidPoolError);
   });
 
   it('says a token that is only the quote token of its pools is one, and not that no pool holds the reserve', async () => {
@@ -463,9 +461,7 @@ describe('detectMoves on the recorded fixtures', () => {
       window: '24h',
       detectedAt: NOW.toISOString(),
     };
-    const error = await withPoolChange(source, move, config.evidence.poolMinReserveUsd).catch(
-      (e: unknown) => e,
-    );
+    const error = await withPoolChange(source, move, config.evidence).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(NoLiquidPoolError);
     expect((error as Error).message).toMatch(
       /^USDC is the quote token of its pools; no pool has it as the base token\./,

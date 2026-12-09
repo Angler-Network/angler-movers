@@ -1,6 +1,7 @@
 import { errorName } from '../error-name.ts';
 import {
   ohlcvItems,
+  type PoolFloors,
   poolItems,
   poolsByLiquidity,
   poolWithCandles,
@@ -62,13 +63,13 @@ async function poolEvidence(
   source: CoingeckoSource,
   move: Move,
   at: string,
-  minReserveUsd: number,
+  floors: PoolFloors,
   warn: (message: string) => void,
 ): Promise<Evidence[] | NoPool | undefined> {
   try {
     const response = await source.tokenPools(move.token.mint);
     const pools = response.data.data;
-    const pool = topPool(pools, move.token.mint, move.window, minReserveUsd);
+    const pool = topPool(pools, move.token.mint, move.window, floors);
     if (!pool) {
       const quoteOnly = pools.length > 0 && poolsByLiquidity(pools, move.token.mint).length === 0;
       return quoteOnly ? 'quote-only' : 'none';
@@ -97,12 +98,12 @@ async function poolEvidence(
 export async function withPoolChange(
   source: CoingeckoSource,
   move: Move,
-  minReserveUsd: number,
+  floors: PoolFloors,
   warn: (message: string) => void = () => {},
 ): Promise<Move> {
-  const evidence = await poolEvidence(source, move, move.detectedAt, minReserveUsd, warn);
+  const evidence = await poolEvidence(source, move, move.detectedAt, floors, warn);
   if (typeof evidence === 'string') {
-    throw new NoLiquidPoolError(move.token.symbol, minReserveUsd, evidence);
+    throw new NoLiquidPoolError(move.token.symbol, floors.poolMinReserveUsd, evidence);
   }
   return evidence ? withNoteChange(move, evidence) : move;
 }
@@ -123,7 +124,7 @@ export async function noteMoves(
   moves: readonly Move[],
   options: {
     thresholdPct: number;
-    minReserveUsd: number;
+    floors: PoolFloors;
     concurrency: number;
     warn: (message: string) => void;
   },
@@ -133,14 +134,14 @@ export async function noteMoves(
       source,
       move,
       move.detectedAt,
-      options.minReserveUsd,
+      options.floors,
       options.warn,
     );
     if (typeof evidence === 'string') {
       const reason =
         evidence === 'quote-only'
           ? `the token ${QUOTE_ONLY}`
-          : `no pool of the token holds at least ${options.minReserveUsd} USD in reserve`;
+          : `no pool of the token holds at least ${options.floors.poolMinReserveUsd} USD in reserve`;
       return { move, result: { skip: reason } };
     }
     return { move, result: evidence ? noteMove(move, evidence, options.thresholdPct) : { move } };

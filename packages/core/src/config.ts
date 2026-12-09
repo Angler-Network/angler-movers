@@ -108,6 +108,7 @@ const envSchema = z
     FOLLOWED_TOKENS: csvList('').pipe(z.array(base58Address)),
     MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
     MOVE_MIN_RESERVE_USD: z.coerce.number().min(0).default(10_000),
+    MOVE_MIN_VOLUME_SHARE: z.coerce.number().min(0).max(1).default(0.01),
 
     ...recorderEnvShape,
     ...prenewsEnvShape,
@@ -185,6 +186,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
       headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
       poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,
+      poolMinVolumeShare: env.MOVE_MIN_VOLUME_SHARE,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     llm: {
