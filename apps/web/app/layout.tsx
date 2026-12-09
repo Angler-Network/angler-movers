@@ -15,13 +15,13 @@ const sora = Sora({
   display: 'swap',
 });
 
-// The address of the web view (NOTE_BASE_URL) makes the image of a shared link absolute.
+// The address of the web view (NOTE_BASE_URL) gives the image of a shared link its whole address; without it there is none.
 export function generateMetadata(): Metadata {
   const { noteBaseUrl } = loadConfig();
   return {
     ...(noteBaseUrl && { metadataBase: new URL(noteBaseUrl) }),
     title: { template: `%s · ${SITE_NAME}`, default: SITE_NAME },
-    ...shareMetadata(SITE_NAME, SITE_DESCRIPTION),
+    ...shareMetadata(SITE_NAME, SITE_DESCRIPTION, noteBaseUrl),
   };
 }
 
