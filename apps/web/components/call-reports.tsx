@@ -26,21 +26,27 @@ export function CallReports({
           </p>
           {report.rate === null || report.called < minRated ? (
             <p className="mt-1 text-small text-app-muted">
-              {report.called} {plural(report.called, 'call')} stated: too few to rate.
+              {report.kind === 'direction' && report.called === 0
+                ? 'Never stated. No threshold chosen on the earlier moves made the direction beat its baselines, so every note says the direction is unclear.'
+                : `${report.called} ${plural(report.called, 'call')} stated: too few to rate.`}
             </p>
           ) : (
             <>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{percent(report.rate)}</p>
               <p className="text-small text-app-muted">
-                right in {report.hits} of {report.called} stated {plural(report.called, 'call')};{' '}
-                {gainLine(report.gain)}.
+                right in {report.hits} of {report.called} stated {plural(report.called, 'call')}
+                {report.interval &&
+                  ` (95% interval ${percent(report.interval.low)} to ${percent(report.interval.high)})`}
+                ; {gainLine(report.gain)}.
               </p>
             </>
           )}
           <p className="mt-1 text-caption text-app-muted">
-            Always the majority class: {percent(report.majority)}. Coin flip:{' '}
-            {percent(report.coinFlip)}. Moves counted: {report.n}.
-            {report.kind === 'direction' && report.coverage !== null && (
+            Baselines: always calling the most common class of the earlier moves,{' '}
+            {percent(report.trainMajority)}; of these moves, {percent(report.heldOutMajority)}; a
+            coin flip, {percent(report.coinFlip)}. The gain is measured against the highest. Moves
+            counted: {report.n}.
+            {report.kind === 'direction' && report.coverage !== null && report.called > 0 && (
               <> A direction was stated on {percent(report.coverage)} of the moves.</>
             )}
           </p>

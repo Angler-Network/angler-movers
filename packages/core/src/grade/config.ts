@@ -15,8 +15,12 @@ export const gradeEnvShape = {
     .default(5),
   // A price is the close of the last candle that ended at or before its time, if it ended at most this long before.
   GRADE_MAX_CANDLE_AGE_SEC: z.coerce.number().int().min(60).max(3_600).default(900),
-  // The model file: coefficients, threshold and filter of the call, and its held-out record. Relative to the repo root.
-  GRADE_MODEL_FILE: z.string().min(1).default('packages/core/model/call-model.json'),
+  // The coefficients of the three calls, as trained on the train rows of the backtest table, and the
+  // held-out results of that training. Both are relative to the repo root.
+  GRADE_MODEL_FILE: z.string().min(1).default('backtest/model.json'),
+  GRADE_RESULTS_FILE: z.string().min(1).default('backtest/results.json'),
+  // A call names this many of the signs that drove it.
+  GRADE_CALL_DRIVERS: z.coerce.number().int().min(1).max(5).default(2),
   // The hit rate is shown as a rate only from this many graded notes; below it the page says the sample is too small.
   GRADE_MIN_RATED: z.coerce.number().int().min(1).max(1_000).default(10),
   // Candle reads per grading run. Notes beyond it wait for the next run.
@@ -34,6 +38,7 @@ export function buildGradeConfig(env: GradeEnv) {
     candleSec: env.GRADE_CANDLE_MINUTES * SEC_PER_MIN,
     candleMinutes: env.GRADE_CANDLE_MINUTES,
     maxCandleAgeSec: env.GRADE_MAX_CANDLE_AGE_SEC,
+    callDrivers: env.GRADE_CALL_DRIVERS,
     minRated: env.GRADE_MIN_RATED,
     maxPerRun: env.GRADE_MAX_PER_RUN,
     maxAttempts: env.GRADE_MAX_ATTEMPTS,

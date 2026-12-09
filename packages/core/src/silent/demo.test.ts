@@ -34,6 +34,6 @@ describe('the recorded demo set', () => {
     const other = tokens.find((token) => !token.silent);
     if (!other) throw new Error('no other token');
     const note = await createPipeline(config).explain(other.symbol);
-    expect(note.sections).toBeUndefined();
+    expect(note.sections?.map(({ title }) => title)).not.toContain('Silent move');
   });
 });

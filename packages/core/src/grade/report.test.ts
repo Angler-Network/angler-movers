@@ -1,29 +1,84 @@
 import { describe, expect, it } from 'vitest';
 import { baselines, gainOver } from './calls.ts';
 import type { CallsGrade } from './grade-schema.ts';
-import { callReport, headlineCall, liveTallies } from './report.ts';
+import { callReport, headlineCall, heldOutReports, liveTallies } from './report.ts';
 import { callsExpectation, NOTED_AT, POOL } from './testing.ts';
 
+const result = (
+  rows: number,
+  classShare: Record<string, number>,
+  hits: number | null,
+  majority: string,
+) => ({
+  rows,
+  classShare,
+  rate: hits === null ? null : { hits, n: rows, rate: hits / rows, low: 0.5, high: 0.6 },
+  majority: { class: majority, rate: classShare[majority] ?? 0 },
+});
+
+/** The held-out test of 9 December 2026 (989 moves): the class that was most common in train is not the one in test. */
+const results = {
+  test: {
+    rows: 989,
+    from: '2026-12-01T11:45:00.000Z',
+    to: '2026-12-09T08:05:00.000Z',
+    distinctDays: 9,
+  },
+  asOf: {
+    size: result(989, { flat: 0.2376, small: 0.2993, large: 0.4631 }, 570, 'small'),
+    risk: result(989, { no_crash: 0.8504, crash: 0.1496 }, 876, 'no_crash'),
+    continuation: result(
+      989,
+      { flat: 0.2376, reversed: 0.3862, continued: 0.3761 },
+      null,
+      'reversed',
+    ),
+  },
+};
+
+describe('the held-out reports', () => {
+  const [size, risk, direction] = heldOutReports(results);
+
+  it('measures a call against the stricter of the train majority, the held-out majority and a coin flip', () => {
+    expect(size?.trainMajority).toBeCloseTo(0.2993, 3);
+    expect(size?.heldOutMajority).toBeCloseTo(0.4631, 3);
+    expect(size?.majority).toBeCloseTo(0.4631, 3);
+    // 57.6% is 28 points over the train majority, but only 11 over always calling "large".
+    expect(size?.rate).toBeCloseTo(0.5763, 3);
+    expect(size?.gain).toBeCloseTo(0.1132, 3);
+    expect(risk?.gain).toBeCloseTo(0.0354, 3);
+    expect(risk?.interval).toEqual({ low: 0.5, high: 0.6 });
+  });
+
+  it('leads with the call of the largest gain, and has no rate for a direction that was never stated', () => {
+    expect(headlineCall([size, risk, direction].flatMap((r) => (r ? [r] : [])))?.kind).toBe('size');
+    expect(direction).toMatchObject({ rate: null, gain: null, coverage: 0, coinFlip: 0.5 });
+  });
+});
+
 describe('baselines and gain', () => {
-  it('takes the majority class from the train split, and a coin flip over the classes a call chooses between', () => {
+  it('takes the train majority class and the held-out one, and a coin flip over the classes a call chooses between', () => {
     const counts = { flat: 10, small: 60, large: 30 };
-    expect(baselines('size', counts, 'small')).toEqual({ n: 100, majority: 0.6, coinFlip: 1 / 3 });
-    // The train majority is not the held-out majority: the baseline calls the class the train rows chose.
-    expect(baselines('size', counts, 'large').majority).toBe(0.3);
+    expect(baselines('size', counts, 'large')).toMatchObject({
+      trainMajority: 0.3,
+      heldOutMajority: 0.6,
+      majority: 0.6,
+    });
     // A flat hour is not a stated direction, so a coin flip is one of two.
     expect(baselines('direction', { continued: 4, reversed: 4, flat: 2 }, 'flat').coinFlip).toBe(
       0.5,
     );
   });
 
-  it('counts a gain only above the better of the two baselines', () => {
-    expect(gainOver(0.7, { n: 10, majority: 0.6, coinFlip: 0.5 })).toBeCloseTo(0.1);
-    expect(gainOver(0.55, { n: 10, majority: 0.6, coinFlip: 0.5 })).toBeCloseTo(-0.05);
+  it('counts a gain only above the best baseline', () => {
+    const base = { n: 10, trainMajority: 0.3, heldOutMajority: 0.6, majority: 0.6, coinFlip: 0.5 };
+    expect(gainOver(0.7, base)).toBeCloseTo(0.1);
+    expect(gainOver(0.55, base)).toBeCloseTo(-0.05);
   });
 });
 
-describe('headlineCall', () => {
-  it('leads with the call that gains most over its baseline, not the one with the highest rate', () => {
+describe('callReport', () => {
+  it('leads with the call that gains most, not the one with the highest rate', () => {
     const risk = callReport(
       'risk',
       { counts: { no_crash: 95, crash: 5 }, called: 100, hits: 96 },
@@ -36,16 +91,6 @@ describe('headlineCall', () => {
     );
     expect(risk.rate).toBeGreaterThan(size.rate ?? 0);
     expect(headlineCall([risk, size])?.kind).toBe('size');
-  });
-
-  it('reports coverage for a direction the model was not always sure of', () => {
-    const direction = callReport(
-      'direction',
-      { counts: { continued: 30, reversed: 50, flat: 20 }, called: 25, hits: 20 },
-      'reversed',
-    );
-    expect(direction).toMatchObject({ coverage: 0.25, rate: 0.8, majority: 0.5 });
-    expect(direction.gain).toBeCloseTo(0.3);
   });
 
   it('has no headline and no rate when nothing was stated', () => {

@@ -72,7 +72,7 @@ const stated = <T extends z.ZodType>(call: T) =>
  * is absent when the evidence lacks a feature of its model. The direction is `unclear` when the model
  * is not strong enough on it; size and risk always stand.
  */
-const threeCallsSchema = z
+export const threeCallsSchema = z
   .object({
     rule: z.literal('three_calls'),
     at: z.iso.datetime(),

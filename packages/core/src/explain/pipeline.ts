@@ -81,7 +81,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         ? noteMove(move, evidence, config.detector.thresholdPct)
         : { move: withNoteChange(move, evidence) };
     if ('skip' in noted) throw new MoveSkippedError(noted.skip);
-    const note = await writeNote(config, noted.move, evidence, model);
+    const note = await writeNote(config, noted.move, evidence, model, coingecko);
     if (note) await store.save(note);
     return note;
   }

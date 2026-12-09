@@ -9,8 +9,6 @@ import { ListCard } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import {
-  CALL_KINDS,
-  callReport,
   callsGrades,
   countOlder,
   createGrader,
@@ -18,7 +16,7 @@ import {
   gradeProgress,
   headlineCall,
   heldOutReports,
-  liveTallies,
+  liveReports,
   loadConfig,
   momentumGrades,
   NOTE_FORMATS,
@@ -65,14 +63,9 @@ export default async function TrackRecord({
   const rated = summary.moving.graded >= config.grade.minRated;
   const band = bandLine(summary, config.grade.minRated);
 
-  const { model } = config.grade;
-  const held = heldOutReports(model);
-  const tallies = liveTallies(calls);
-  const live =
-    model.status === 'trained'
-      ? CALL_KINDS.map((kind) => callReport(kind, tallies[kind], model.heldOut[kind].majorityClass))
-      : [];
-  const period = held.length > 0 && model.status === 'trained' ? model.heldOut.size : undefined;
+  const { results } = config.grade;
+  const held = heldOutReports(results);
+  const live = liveReports(calls, results);
 
   return (
     <>
@@ -86,33 +79,26 @@ export default async function TrackRecord({
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Held-out test">
           <p className="text-lead font-semibold">{headlineLine(headlineCall(held))}</p>
-          {period && (
-            <p className="mt-1 text-small text-app-muted">
-              Measured once on moves from {formatTime(period.from)} to {formatTime(period.to)}, all
-              later than the moves the models were fitted on. A rate on the fitted moves is never
-              shown.
-            </p>
-          )}
-          {held.length > 0 ? (
-            <CallReports reports={held} minRated={config.grade.minRated} />
-          ) : (
-            <p className="mt-1 text-small text-app-muted">
-              No model has been trained and tested yet, so notes state no calls and nothing is
-              graded under the new rule.
-            </p>
-          )}
-          {held.length === 0 && (
-            <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
-          )}
+          <p className="mt-1 text-small text-app-muted">
+            Measured on {results.test.rows} moves over {results.test.distinctDays} days, from{' '}
+            {formatTime(results.test.from)} to {formatTime(results.test.to)}, all later than the
+            moves the models were fitted on. A rate on the fitted moves is never shown. The moves of
+            one day are not independent, so the interval is wider than it looks.
+          </p>
+          <CallReports reports={held} minRated={config.grade.minRated} />
         </Card>
 
-        {live.length > 0 && (
+        {calls.length > 0 && (
           <Card title="Live record of the calls">
             <p className="text-small text-app-muted">
               Notes of the agent graded after their hour, per call, against the same baselines.
-              {calls.length === 0 && ' No note with calls has been graded yet.'}
             </p>
             <CallReports reports={live} minRated={config.grade.minRated} />
+          </Card>
+        )}
+
+        {progress.notes > 0 && (
+          <Card title="Notes written by this version">
             <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
           </Card>
         )}

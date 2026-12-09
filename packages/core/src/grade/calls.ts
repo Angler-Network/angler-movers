@@ -62,22 +62,37 @@ export function realizedClasses(
 
 export type Counts = Partial<Record<string, number>>;
 
-export type Baselines = { n: number; majority: number; coinFlip: number };
+export type Baselines = {
+  n: number;
+  /** The share of the class most common in the train split. */
+  trainMajority: number;
+  /** The share of the class most common among the moves counted. */
+  heldOutMajority: number;
+  /** The stricter of the two: always calling a class can score as high as either. */
+  majority: number;
+  coinFlip: number;
+};
 
 /**
- * The two baselines of a call, as shares of the moves counted: always calling the majority class (the
- * most common class of the train rows) and a coin flip (1 over the classes the call chooses between).
- * A call is worth something only above both.
+ * The baselines of a call, as shares of the moves counted: always calling the class most common in
+ * the train split, always calling the class most common among the moves counted, and a coin flip (1
+ * over the classes the call chooses between). The first can sit far below the second when the mix of
+ * classes shifts between the splits, so a call is worth something only above the best of the three.
  */
-export function baselines(kind: CallKind, counts: Counts, majorityClass: string): Baselines {
+export function baselines(kind: CallKind, counts: Counts, trainMajorityClass: string): Baselines {
   const n = Object.values(counts).reduce<number>((sum, count) => sum + (count ?? 0), 0);
+  if (n === 0) return { n, trainMajority: 0, heldOutMajority: 0, majority: 0, coinFlip: 0 };
+  const trainMajority = (counts[trainMajorityClass] ?? 0) / n;
+  const heldOutMajority = Math.max(...Object.values(counts).map((count) => (count ?? 0) / n));
   return {
     n,
-    majority: n === 0 ? 0 : (counts[majorityClass] ?? 0) / n,
-    coinFlip: n === 0 ? 0 : 1 / CHOICES[kind].length,
+    trainMajority,
+    heldOutMajority,
+    majority: Math.max(trainMajority, heldOutMajority),
+    coinFlip: 1 / CHOICES[kind].length,
   };
 }
 
-/** The honest gain of a rate: how far it is above the better of the two baselines. */
+/** The honest gain of a rate: how far it is above the best baseline. */
 export const gainOver = (rate: number, { majority, coinFlip }: Baselines) =>
   rate - Math.max(majority, coinFlip);

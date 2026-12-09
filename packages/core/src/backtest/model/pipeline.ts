@@ -42,19 +42,29 @@ export function fitPipeline(
   };
 }
 
-export function scorePipeline({ model, filter }: Pipeline, call: CallSpec, row: ModelRow): Scored {
+/** What the pipeline says of a move whose outcome is not known yet: the live note reads it, the held-out test adds the label. */
+export function scoreFeatures(
+  { model, filter }: Pipeline,
+  row: Pick<ModelRow, 'features'>,
+): Omit<Scored, 'label'> {
   const scores = scoreRow(model, row);
   const leaning = lean(scores);
   return {
-    label: row.classes[call.name],
     scores,
     ...leaning,
     blocked: leaning.predicted === CONTINUED && row.features.moveUp === 1 && rugSigns(filter, row),
   };
 }
 
+export function scorePipeline(pipeline: Pipeline, call: CallSpec, row: ModelRow): Scored {
+  return { label: row.classes[call.name], ...scoreFeatures(pipeline, row) };
+}
+
 /** The class a note states. For the direction: none when the model is not sure enough or the filter stops the call. */
-export function stated(scored: Scored, threshold: number | null): string | undefined {
+export function stated(
+  scored: Pick<Scored, 'blocked' | 'confidence' | 'predicted'>,
+  threshold: number | null,
+): string | undefined {
   if (threshold === null || scored.blocked || scored.confidence < threshold) return undefined;
   return scored.predicted;
 }

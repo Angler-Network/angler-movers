@@ -1,4 +1,3 @@
-import type { CallModelFile } from './call-model-schema.ts';
 import {
   type Baselines,
   baselines,
@@ -8,6 +7,7 @@ import {
   gainOver,
 } from './calls.ts';
 import type { CallsGrade } from './grade-schema.ts';
+import type { Results } from './results-schema.ts';
 
 /** What one call did over a set of moves: the held-out set of a model or the graded notes of the live agent. */
 export type Tally = {
@@ -26,11 +26,18 @@ export type CallReport = Baselines & {
   rate: number | null;
   /** Share of the moves the call was stated for. */
   coverage: number | null;
-  /** The rate above the better of the two baselines; null with none stated. */
+  /** The rate above the best baseline; null with none stated. */
   gain: number | null;
+  /** The 95% interval of the rate, as the held-out test measured it; null for the live record. */
+  interval: { low: number; high: number } | null;
 };
 
-export function callReport(kind: CallKind, tally: Tally, majorityClass: string): CallReport {
+export function callReport(
+  kind: CallKind,
+  tally: Tally,
+  majorityClass: string,
+  interval: CallReport['interval'] = null,
+): CallReport {
   const base = baselines(kind, tally.counts, majorityClass);
   const rate = tally.called > 0 ? tally.hits / tally.called : null;
   return {
@@ -41,6 +48,7 @@ export function callReport(kind: CallKind, tally: Tally, majorityClass: string):
     rate,
     coverage: base.n > 0 ? tally.called / base.n : null,
     gain: rate === null ? null : gainOver(rate, base),
+    interval,
   };
 }
 
@@ -81,10 +89,28 @@ export function liveTallies(grades: readonly CallsGrade[]): Record<CallKind, Tal
   return tallies;
 }
 
-/** The held-out report of each call, from the model file; none while no model is trained. */
-export function heldOutReports(model: CallModelFile): CallReport[] {
-  if (model.status === 'none') return [];
+/** The results file names the direction call "continuation". */
+const RESULT_KEY = { size: 'size', risk: 'risk', direction: 'continuation' } as const;
+
+/**
+ * The held-out report of each call, from the results file. A call that was never stated has no rate;
+ * for the direction that is the result: no threshold on the train split made it better than the baselines.
+ */
+export function heldOutReports(results: Results): CallReport[] {
+  return CALL_KINDS.map((kind) => {
+    const { rows, classShare, rate, majority } = results.asOf[RESULT_KEY[kind]];
+    const counts = Object.fromEntries(
+      Object.entries(classShare).map(([name, share]) => [name, Math.round(share * rows)]),
+    );
+    const tally = { counts, called: rate?.n ?? 0, hits: rate?.hits ?? 0 };
+    return callReport(kind, tally, majority.class, rate && { low: rate.low, high: rate.high });
+  });
+}
+
+/** The live record of the graded notes that stated calls, against the same baselines as the held-out test. */
+export function liveReports(grades: readonly CallsGrade[], results: Results): CallReport[] {
+  const tallies = liveTallies(grades);
   return CALL_KINDS.map((kind) =>
-    callReport(kind, model.heldOut[kind], model.heldOut[kind].majorityClass),
+    callReport(kind, tallies[kind], results.asOf[RESULT_KEY[kind]].majority.class),
   );
 }

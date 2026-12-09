@@ -38,7 +38,7 @@ export function createGrader(config: Config, deps: GraderDeps = defaultDeps(conf
   async function notes(): Promise<GradableNote[]> {
     const stored = await deps.notes.list();
     return stored.length === 0 && config.demoMode
-      ? demoGradables(config)
+      ? demoGradables(config, deps.coingecko)
       : stored.map(({ id, move, expectation }) => ({ id, move, expectation }));
   }
 

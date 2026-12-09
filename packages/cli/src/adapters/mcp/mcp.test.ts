@@ -115,7 +115,12 @@ describe('MCP server over an in-memory transport', () => {
     const explained = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
     const { note } = explained.structuredContent as { note: Note };
     const evidence = await client.callTool({ name: 'get_evidence', arguments: { token: mint } });
-    expect(evidence.structuredContent).toMatchObject({ evidence: note.evidence });
+    // The note cites these first and in order; the signs its calls name are numbered after them.
+    const { evidence: listed } = evidence.structuredContent as { evidence: unknown[] };
+    expect(listed.length).toBeGreaterThan(0);
+    expect(evidence.structuredContent).toMatchObject({
+      evidence: note.evidence.slice(0, listed.length),
+    });
     expect(textOf(evidence)).toContain('Powered by CoinGecko API');
   });
 

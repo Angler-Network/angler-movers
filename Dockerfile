@@ -21,6 +21,8 @@ ENV NODE_ENV=production \
 COPY package.json package-lock.json ./
 COPY packages packages
 COPY apps apps
+# The models and their held-out results: the config reads them at start. The 3 MB table is not needed to run.
+COPY backtest/model.json backtest/results.json backtest/
 RUN npm ci --omit=dev && npm cache clean --force
 COPY --from=build --chown=node:node /app/apps/web/.next apps/web/.next
 RUN mkdir /data && chown node:node /data

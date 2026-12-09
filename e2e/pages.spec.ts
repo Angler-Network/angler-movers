@@ -41,7 +41,7 @@ const visits: Visit[] = [
     shows: [
       'Track record',
       'Held-out test',
-      'No model has been trained and tested yet',
+      'Never stated',
       'written by this version',
       'Demo mode: the candles are recorded',
     ],

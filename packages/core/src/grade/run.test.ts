@@ -197,8 +197,14 @@ describe('grade store', () => {
 });
 
 describe('grader in demo mode', () => {
-  it('grades nothing while no model states a call: the recorded notes claim nothing to grade', async () => {
+  it('grades the recorded notes from the recorded candles: the calls come from the same file as the hour', async () => {
     const demo = loadConfig({ MOVERS_DATA_DIR: await mkdtemp(join(tmpdir(), 'grader-')) });
-    expect(await createGrader(demo).list()).toEqual([]);
+    const grades = await createGrader(demo).list();
+    expect(grades.length).toBeGreaterThan(0);
+    for (const grade of grades) {
+      expect(grade.outcome.status).toBe('graded');
+      expect(grade.expected).toMatchObject({ rule: 'three_calls', direction: 'unclear' });
+      expect(grade.source.url).toMatch(/^https:\/\/www\.geckoterminal\.com\/solana\/pools\//);
+    }
   });
 });

@@ -1,5 +1,4 @@
-export { expectCalls } from './call.ts';
-export type { CallModelFile, HeldOut } from './call-model-schema.ts';
+export { type Calls, expectCalls } from './call.ts';
 export { CALL_KINDS, type CallKind, CLASSES } from './calls.ts';
 export { demoGradables } from './demo.ts';
 export type { Driver, Expectation, ThreeCalls } from './expectation-schema.ts';
@@ -18,6 +17,7 @@ export {
   callReport,
   headlineCall,
   heldOutReports,
+  liveReports,
   liveTallies,
   type Tally,
 } from './report.ts';

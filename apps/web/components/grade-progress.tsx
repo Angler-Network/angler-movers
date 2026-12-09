@@ -23,8 +23,8 @@ export function GradeProgressList({
       {noCall && (
         <p>
           At least {formatDuration(delaySec)} have passed since the first note, and none of the
-          notes states a call, so there is nothing to grade. A note states calls only once the
-          models are trained and tested on held-out moves.
+          notes states a call, so there is nothing to grade. A note states calls only when the
+          candles of its pool can be read.
         </p>
       )}
     </div>

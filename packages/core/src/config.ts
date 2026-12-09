@@ -13,7 +13,7 @@ import { backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
 import { backtestModelEnvShape, buildBacktestModelConfig } from './backtest/model/config.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
 import { csvList } from './env-schema.ts';
-import { CallModelError, loadCallModel } from './grade/call-model.ts';
+import { CallModelError, loadCallModel, loadResults } from './grade/call-model.ts';
 import { buildGradeConfig, gradeEnvShape } from './grade/config.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
@@ -229,6 +229,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     grade: {
       ...buildGradeConfig(env),
       model: loadCallModel(resolve(REPO_ROOT, env.GRADE_MODEL_FILE)),
+      results: loadResults(resolve(REPO_ROOT, env.GRADE_RESULTS_FILE)),
     },
     backtest: buildBacktestConfig(env, REPO_ROOT),
     backtestModel: buildBacktestModelConfig(env),

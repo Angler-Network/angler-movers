@@ -88,8 +88,9 @@ export function Method({
         Size: will the hour be flat, small or large. Risk: will the lowest price of the hour be a
         sharp drop under the price of the note. Direction: does the move go on or turn. The
         direction is stated only when the model is strong on it; otherwise the note says the
-        direction is unclear, and the size and risk calls still stand. No word list takes part: the
-        models read figures of the pool.
+        direction is unclear, and the size and risk calls still stand. No threshold chosen on the
+        earlier moves made the direction beat its baselines, so for now every note says it is
+        unclear. No word list takes part: the models read figures of the pool.
       </p>
       <p>
         Each call is graded on its own against its own baselines. The first baseline always calls
