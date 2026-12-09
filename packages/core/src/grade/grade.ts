@@ -1,6 +1,7 @@
 import { MS_PER_SEC } from '../time.ts';
 import { bandOf, directionOf } from './bands.ts';
-import type { Expectation } from './expectation-schema.ts';
+import { realizedClasses } from './calls.ts';
+import type { Expectation, ThreeCalls } from './expectation-schema.ts';
 import type { GradedPrice, Outcome } from './grade-schema.ts';
 
 /** One OHLCV row as CoinGecko sends it: opening time (s), open, high, low, close, volume. */
@@ -52,10 +53,99 @@ export function readyAt(expectation: Pick<Expectation, 'at'>, settings: GradeSet
 
 export type Graded = { status: 'too_young'; readyAt: string } | Outcome;
 
+const LOW = 3;
+const OPEN = 0;
+
+type Hour = { start: GradedPrice; end: GradedPrice; returnPct: number; maxDropPct: number | null };
+
+const round = (pct: number) => Number(pct.toFixed(RETURN_DECIMALS));
+
 /**
- * Grades one expectation against the candles of its pool: the price at the note time against the price
- * one delay later, and the realized move against the expected direction and size band. Nothing is
- * interpolated. A note younger than the delay plus the settle time is not graded yet.
+ * The price at the note and one delay later, and the deepest drop of the candles that opened in
+ * between against the start price (null when none opened). Nothing is interpolated.
+ */
+function hourOf(
+  { at }: Pick<Expectation, 'at'>,
+  candles: readonly Candle[],
+  settings: GradeSettings,
+): Hour | Extract<Outcome, { status: 'ungraded' }> {
+  const startMs = Date.parse(at);
+  const endMs = startMs + settings.delaySec * MS_PER_SEC;
+
+  const start = priceAt(candles, startMs / MS_PER_SEC, settings);
+  if (!start.ok) return { status: 'ungraded', reason: `start_${start.reason}` };
+  const end = priceAt(candles, endMs / MS_PER_SEC, settings);
+  if (!end.ok) return { status: 'ungraded', reason: `end_${end.reason}` };
+
+  const lows = candles
+    .filter((c) => c[OPEN] * MS_PER_SEC >= startMs && c[OPEN] * MS_PER_SEC < endMs)
+    .map((c) => c[LOW]);
+  return {
+    start: start.price,
+    end: end.price,
+    returnPct: round((end.price.usd / start.price.usd - 1) * 100),
+    maxDropPct:
+      lows.length === 0
+        ? null
+        : round(Math.min(0, (Math.min(...lows) / start.price.usd - 1) * 100)),
+  };
+}
+
+function gradeCalls(expectation: ThreeCalls, hour: Hour): Outcome {
+  const { size, risk, direction } = realizedClasses(
+    hour,
+    expectation.moveDirection,
+    expectation.edges,
+  );
+  const { start, end, returnPct, maxDropPct } = hour;
+  return {
+    status: 'graded',
+    start,
+    end,
+    returnPct,
+    maxDropPct,
+    calls: {
+      ...(expectation.size && {
+        size: { realized: size, hit: size === expectation.size.predicted },
+      }),
+      ...(expectation.risk && {
+        risk: { realized: risk, hit: risk === expectation.risk.predicted },
+      }),
+      ...(expectation.direction && {
+        direction: {
+          realized: direction,
+          ...(expectation.direction.call !== 'unclear' && {
+            hit: direction === expectation.direction.call,
+          }),
+        },
+      }),
+    },
+  };
+}
+
+function gradeMomentum(
+  expectation: Extract<Expectation, { rule: 'momentum_flow' }>,
+  hour: Hour,
+): Outcome {
+  const realizedBand = bandOf(hour.returnPct, expectation.thresholds);
+  const realizedDirection = directionOf(hour.returnPct, realizedBand);
+  return {
+    status: 'graded',
+    start: hour.start,
+    end: hour.end,
+    returnPct: hour.returnPct,
+    realizedDirection,
+    realizedBand,
+    directionHit: realizedDirection === expectation.direction,
+    bandHit: realizedBand === expectation.band,
+  };
+}
+
+/**
+ * Grades one expectation against the candles of its pool: the price at the note time against the
+ * price one delay later. The first rule is judged on the direction and band it expected; the three
+ * calls are each judged on their own class. A note younger than the delay plus the settle time is
+ * not graded yet.
  */
 export function gradeReaction(
   expectation: Expectation,
@@ -65,25 +155,9 @@ export function gradeReaction(
 ): Graded {
   const ready = readyAt(expectation, settings);
   if (now < ready) return { status: 'too_young', readyAt: ready.toISOString() };
-  const startMs = Date.parse(expectation.at);
-  const endMs = startMs + settings.delaySec * MS_PER_SEC;
-
-  const start = priceAt(candles, startMs / MS_PER_SEC, settings);
-  if (!start.ok) return { status: 'ungraded', reason: `start_${start.reason}` };
-  const end = priceAt(candles, endMs / MS_PER_SEC, settings);
-  if (!end.ok) return { status: 'ungraded', reason: `end_${end.reason}` };
-
-  const returnPct = Number(((end.price.usd / start.price.usd - 1) * 100).toFixed(RETURN_DECIMALS));
-  const realizedBand = bandOf(returnPct, expectation.thresholds);
-  const realizedDirection = directionOf(returnPct, realizedBand);
-  return {
-    status: 'graded',
-    start: start.price,
-    end: end.price,
-    returnPct,
-    realizedDirection,
-    realizedBand,
-    directionHit: realizedDirection === expectation.direction,
-    bandHit: realizedBand === expectation.band,
-  };
+  const hour = hourOf(expectation, candles, settings);
+  if ('status' in hour) return hour;
+  return expectation.rule === 'three_calls'
+    ? gradeCalls(expectation, hour)
+    : gradeMomentum(expectation, hour);
 }

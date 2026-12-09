@@ -19,7 +19,7 @@ export async function grade(
   const run = await gradeAndPrint(grader, log, signal);
   log.out(runLine(run, (await countOlder(config)).notes));
   if (run.grades.length > 0) {
-    for (const line of legendLines(config.grade.thresholds, config.demoMode)) log.out(line);
+    for (const line of legendLines(config.backtest, config.demoMode)) log.out(line);
   }
 }
 

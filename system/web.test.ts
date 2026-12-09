@@ -32,7 +32,7 @@ type Visit = { symbol: string; headline: string } | undefined;
 /** What each route must show a visitor, as text. A route found in `app/` with no entry here fails the suite. */
 const expected: Record<string, (visit: Visit) => string[]> = {
   '/': () => ['Latest moves', ...tokens.map((token) => token.symbol), ATTRIBUTION],
-  '/grades': () => ['Track record', 'Hit rate', 'Method'],
+  '/grades': () => ['Track record', 'Held-out test', 'Method'],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
   '/who-knew/buyers': () => [
     'Repeat early buyers',

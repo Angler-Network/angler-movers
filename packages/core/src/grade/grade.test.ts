@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { gradeReaction, priceAt } from './grade.ts';
-import { around, candle, candleSec, expectation, NOTED_SEC, settings } from './testing.ts';
+import {
+  around,
+  callsExpectation,
+  candle,
+  candleSec,
+  expectation,
+  NOTED_SEC,
+  settings,
+} from './testing.ts';
 
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
 
@@ -69,6 +77,71 @@ describe('gradeReaction', () => {
     const candles = [...around(100, 102).slice(0, 1), candle(settings.delaySec, 150)];
     expect(gradeReaction(expectation(), candles, READY, settings)).toMatchObject({
       status: 'ungraded',
+    });
+  });
+});
+
+describe('gradeReaction of the three calls', () => {
+  const driver = { feature: 'f', contribution: 1, evidence: ['e4'], phrase: '{e4}' };
+  const calls = (overrides = {}) =>
+    callsExpectation({
+      size: { predicted: 'large', confidence: 0.7, drivers: [driver] },
+      risk: { predicted: 'no_crash', confidence: 0.9, drivers: [] },
+      direction: { call: 'continued', confidence: 0.8, drivers: [driver] },
+      ...overrides,
+    });
+
+  it.each([
+    // end price, extra candle inside the hour, realized size / risk / direction, hits of size / risk / direction
+    ['a large rise that goes on', 105, [], 'large', 'no_crash', 'continued', true, true, true],
+    ['a large fall against a rise', 96, [], 'large', 'no_crash', 'reversed', true, true, false],
+    [
+      'a dip past the crash size that recovers',
+      101,
+      [candle(600, 85)],
+      'small',
+      'crash',
+      'continued',
+      false,
+      false,
+      true,
+    ],
+    ['a flat hour', 100.2, [], 'flat', 'no_crash', 'flat', false, true, false],
+  ] as const)(
+    'judges each call on its own class: %s',
+    (_, end, inside, size, risk, direction, sizeHit, riskHit, directionHit) => {
+      const graded = gradeReaction(calls(), [...around(100, end), ...inside], READY, settings);
+      expect(graded).toMatchObject({
+        status: 'graded',
+        calls: {
+          size: { realized: size, hit: sizeHit },
+          risk: { realized: risk, hit: riskHit },
+          direction: { realized: direction, hit: directionHit },
+        },
+      });
+    },
+  );
+
+  it('claims nothing for an unclear direction: no hit, no miss', () => {
+    const unclear = calls({ direction: { call: 'unclear', confidence: 0.55, drivers: [] } });
+    const graded = gradeReaction(unclear, around(100, 105), READY, settings);
+    expect(graded).toMatchObject({ calls: { direction: { realized: 'continued' } } });
+    expect(graded).not.toHaveProperty('calls.direction.hit');
+  });
+
+  it('grades a fall that goes on for a note that moved down, with the crash read from the lowest low', () => {
+    const fell = calls({ moveDirection: 'down' });
+    const graded = gradeReaction(fell, around(100, 85), READY, settings);
+    expect(graded).toMatchObject({
+      maxDropPct: -15,
+      calls: { risk: { realized: 'crash' }, direction: { realized: 'continued' } },
+    });
+  });
+
+  it('judges with the edges stored in the expectation, not the current config', () => {
+    const wide = calls({ edges: { flatPct: 5, largePct: 9, crashPct: 10 } });
+    expect(gradeReaction(wide, around(100, 105), READY, settings)).toMatchObject({
+      calls: { size: { realized: 'small' } },
     });
   });
 });

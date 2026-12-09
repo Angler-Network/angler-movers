@@ -1,6 +1,6 @@
 import type { Config } from '../config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
-import { expectReaction } from './expect.ts';
+import { expectCalls } from './call.ts';
 import type { GradableNote } from './run.ts';
 
 /**
@@ -12,6 +12,6 @@ export async function demoGradables(config: Config): Promise<GradableNote[]> {
   return fixtures.map(({ move, evidence }) => ({
     id: move.token.mint,
     move,
-    expectation: expectReaction(evidence, move.window, config.grade),
+    expectation: expectCalls(evidence, move.window, config),
   }));
 }

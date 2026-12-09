@@ -186,19 +186,13 @@ describe('movers in demo mode', () => {
     expect(second.out).not.toMatch(/^[0-9a-f-]{36} {2}/m);
   });
 
-  it('grade grades the recorded notes and says how many', async () => {
+  it('grade says that no note states a call while no model is trained', async () => {
     const graded = await movers('grade');
     expect(graded.code).toBe(0);
-    const lines = graded.out.split('\n');
-    // The summary line is followed by what a grade line means and, in demo mode, by what the candles are.
-    expect(lines.at(-2)).toMatch(/^Each line: the expected direction\/size band/);
-    expect(lines.at(-1)).toMatch(/^Demo mode: the candles are recorded/);
-    const summary = lines.at(-3) ?? '';
-    const count = Number(/^grade: (\d+) graded/.exec(summary)?.[1]);
-    expect(count).toBeGreaterThan(0);
-    expect(lines.filter((line) => /direction (hit|miss), band (hit|miss)/.test(line))).toHaveLength(
-      count,
+    expect(graded.out).toMatch(
+      /^grade: 0 graded, 0 waiting, 0 deferred, 0 without candles, 0 failed, \d+ without an expectation/m,
     );
+    expect(graded.out).not.toMatch(/Each line:/);
   });
 
   describe('with Telegram and Discord answering', () => {

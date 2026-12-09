@@ -12,7 +12,8 @@ import {
 import { backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
 import { csvList } from './env-schema.ts';
-import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
+import { CallModelError, loadCallModel } from './grade/call-model.ts';
+import { buildGradeConfig, gradeEnvShape } from './grade/config.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
@@ -137,9 +138,9 @@ const envSchema = z
     message:
       'must hold the window and the baseline before it, and the longer of the wait before a note (WHOKNEW_ANALYSIS_DELAY_SEC) and the price-after horizon (WHOKNEW_AFTER_HORIZON_SEC)',
   })
-  .refine(flatBelowLarge, {
-    path: ['GRADE_LARGE_PCT'],
-    message: 'must be above GRADE_FLAT_PCT',
+  .refine((env) => env.BACKTEST_SIZE_FLAT_PCT < env.BACKTEST_SIZE_LARGE_PCT, {
+    path: ['BACKTEST_SIZE_LARGE_PCT'],
+    message: 'must be above BACKTEST_SIZE_FLAT_PCT',
   });
 export type Config = ReturnType<typeof buildConfig>;
 
@@ -223,7 +224,10 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     silent: buildSilentConfig(env),
     whoKnew: buildWhoKnewConfig(env),
     early: buildEarlyConfig(env),
-    grade: buildGradeConfig(env),
+    grade: {
+      ...buildGradeConfig(env),
+      model: loadCallModel(resolve(REPO_ROOT, env.GRADE_MODEL_FILE)),
+    },
     backtest: buildBacktestConfig(env, REPO_ROOT),
     ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),
@@ -259,7 +263,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!parsed.success) {
     throw new ConfigError(`Invalid environment: ${issueLines(parsed.error)}`);
   }
-  const config = buildConfig(parsed.data);
+  let config: Config;
+  try {
+    config = buildConfig(parsed.data);
+  } catch (error) {
+    if (error instanceof CallModelError) throw new ConfigError(error.message);
+    throw error;
+  }
   if (!config.demoMode) {
     const missing = [
       ['COINGECKO_API_KEY', config.coingecko.apiKey],

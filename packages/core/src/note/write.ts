@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Config } from '../config.ts';
-import { expectReaction } from '../grade/expect.ts';
+import { expectCalls } from '../grade/index.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
+import { callSection } from './call-section.ts';
 import { candleCoverageSentence } from './candle-coverage.ts';
 import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
@@ -83,11 +84,12 @@ export async function writeNote(
       : { move, evidence, model: createNoteModel(config.llm) };
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
+  const expectation = expectCalls(source.evidence, source.move.window, config);
   const sections = [
     silentSection(source.evidence, { demo: config.demoMode }) ?? unreadSection(source.evidence),
     leftOutSection(source.evidence),
+    callSection(expectation),
   ].filter((section) => section !== undefined);
-  const expectation = expectReaction(source.evidence, source.move.window, config.grade);
   const note: Note = {
     id: randomUUID(),
     move: source.move,

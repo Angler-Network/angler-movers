@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandLine, hiddenLine, populationLine } from './grade-card.ts';
+import { bandLine, headlineLine, hiddenLine, populationLine } from './grade-card.ts';
 
 describe('the first card of the track record', () => {
   it.each([
@@ -52,5 +52,23 @@ describe('the first card of the track record', () => {
     expect(bandLine({ graded: 1, bandRate: 1 }, 10)).toBeUndefined();
     expect(bandLine({ graded: 0, bandRate: null }, 10)).toBeUndefined();
     expect(bandLine({ graded: 62, bandRate: 0.48 }, 10)).toBe('The size band was right in 48%.');
+  });
+});
+
+describe('the held-out headline', () => {
+  it.each([
+    ['no call tested', undefined, 'No call has been tested on held-out moves yet.'],
+    [
+      'a call above its baselines',
+      { kind: 'size', rate: 0.66, gain: 0.18 },
+      'The call that gains most over its baseline is size: right in 66% of its calls, 18 points above the better baseline.',
+    ],
+    [
+      'a best call that still does not beat its baselines',
+      { kind: 'risk', rate: 0.9, gain: -0.04 },
+      'No call beats its baselines. The best is risk: right in 90% of its calls, 4 points below the better baseline.',
+    ],
+  ] as const)('says %s plainly', (_, report, line) => {
+    expect(headlineLine(report)).toBe(line);
   });
 });
