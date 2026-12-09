@@ -9,6 +9,7 @@ import {
   seenOutlivesBackfill,
   seenOutlivesPoll,
 } from './arrival/env.ts';
+import { backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
 import { csvList } from './env-schema.ts';
 import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
@@ -116,6 +117,7 @@ const envSchema = z
     ...whoKnewEnvShape,
     ...earlyEnvShape,
     ...gradeEnvShape,
+    ...backtestEnvShape,
     ...solanaEnvShape,
   })
   .refine(seenOutlivesPoll, {
@@ -222,6 +224,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     whoKnew: buildWhoKnewConfig(env),
     early: buildEarlyConfig(env),
     grade: buildGradeConfig(env),
+    backtest: buildBacktestConfig(env, REPO_ROOT),
     ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),
   } as const;
