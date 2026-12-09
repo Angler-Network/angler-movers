@@ -1,6 +1,6 @@
-import { base58Address } from '../address.ts';
+import { walletAddress } from '../address.ts';
 import type { Config } from '../config.ts';
-import { plural } from '../note/format.ts';
+import { formatAddress, plural } from '../note/format.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { balancesByMint } from './accounts.ts';
 import { rankByValue } from './rank.ts';
@@ -56,8 +56,10 @@ export async function previewWallet(
     maxMints = config.wallet.maxMints,
   }: FollowDeps = {},
 ): Promise<WalletPreview> {
-  const wallet = base58Address.safeParse(address.trim());
-  if (!wallet.success) throw new InvalidWalletError('Not a Solana wallet address');
+  const wallet = walletAddress.safeParse(address.trim());
+  if (!wallet.success) {
+    throw new InvalidWalletError(`${formatAddress(address.trim())} is not a Solana wallet address`);
+  }
 
   const { accounts } = await reader.tokenAccounts(wallet.data);
   const holdings = balancesByMint(accounts);
