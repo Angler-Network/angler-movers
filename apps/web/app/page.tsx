@@ -44,7 +44,8 @@ export default async function NoteList({
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
   const leadWhoKnew = leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
-  const footAttributes = notes.some(showsCoingecko);
+  const shown = leadWhoKnew ? [leadWhoKnew, ...notes] : notes;
+  const footAttributes = shown.some(showsCoingecko);
 
   return (
     <>
@@ -125,7 +126,7 @@ export default async function NoteList({
           />
         </div>
       </details>
-      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} />
+      <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
     </>
   );
 }
