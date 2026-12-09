@@ -9,17 +9,20 @@ import { OlderNotes } from '@/components/older-notes';
 import {
   amountQualifier,
   countOlder,
+  EARLIER_NOTE,
   formatAddress,
   formatPeriod,
   formatUsd,
   loadConfig,
   newsItems,
+  olderNotRead,
   plural,
   REPEAT_EMPTY,
   REPEAT_INTRO,
   REPEAT_LIMITS,
   REPEAT_TOTAL,
   soldText,
+  tokensText,
   windowsNote,
   windowText,
 } from '@/src/core';
@@ -74,7 +77,8 @@ export default async function RepeatEarlyBuyers() {
                 <div className="flex flex-wrap items-baseline gap-x-3 text-body">
                   <External href={buyer.walletUrl}>{formatAddress(buyer.wallet)}</External>
                   <span className="text-app-muted">
-                    {formatUsd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)}
+                    {formatUsd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)},{' '}
+                    {tokensText(buyer.tokenCount)}
                   </span>
                 </div>
                 <ul className="mt-3 divide-y divide-app-hairline">
@@ -86,12 +90,16 @@ export default async function RepeatEarlyBuyers() {
                       </div>
                       <p className="mt-0.5 text-app-muted">
                         Published {formatMoment(event.publishedAt)}. Bought{' '}
-                        <Link
-                          href={`/who-knew/${event.noteId}`}
-                          className="font-semibold underline"
-                        >
-                          {formatUsd(event.usd)}
-                        </Link>
+                        {event.earlier ? (
+                          <span className="font-semibold">{formatUsd(event.usd)}</span>
+                        ) : (
+                          <Link
+                            href={`/who-knew/${event.noteId}`}
+                            className="font-semibold underline"
+                          >
+                            {formatUsd(event.usd)}
+                          </Link>
+                        )}
                         {amountQualifier(event)}, from the pools' figures{' '}
                         {event.usdSources.map((url, index) => (
                           <span key={url}>
@@ -105,9 +113,13 @@ export default async function RepeatEarlyBuyers() {
                       </p>
                       <p className="text-app-muted">
                         Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-                        <Link href={`/who-knew/${event.noteId}`} className="underline">
-                          Who knew note
-                        </Link>
+                        {event.earlier ? (
+                          <span className="first-letter:uppercase">{EARLIER_NOTE}.</span>
+                        ) : (
+                          <Link href={`/who-knew/${event.noteId}`} className="underline">
+                            Who knew note
+                          </Link>
+                        )}
                       </p>
                     </li>
                   ))}
@@ -126,12 +138,17 @@ export default async function RepeatEarlyBuyers() {
           <ul className="divide-y divide-app-hairline text-small">
             {windows.map((read) => (
               <li key={read.noteId} className="py-2 [overflow-wrap:anywhere]">
-                <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">
-                  {read.symbol}
-                </Link>{' '}
+                {read.earlier ? (
+                  <span className="font-semibold">{read.symbol}</span>
+                ) : (
+                  <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">
+                    {read.symbol}
+                  </Link>
+                )}{' '}
                 <span className="text-app-muted">
                   published {formatMoment(read.publishedAt)}, window {formatPeriod(read.window)}:{' '}
                   {windowText(read.covered)}
+                  {read.earlier && `; ${EARLIER_NOTE}`}
                 </span>
               </li>
             ))}
@@ -139,7 +156,7 @@ export default async function RepeatEarlyBuyers() {
         </Card>
       </div>
 
-      <OlderNotes count={older.whoKnew} />
+      <OlderNotes count={olderNotRead(report, older.whoKnew)} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );

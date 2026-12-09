@@ -77,6 +77,7 @@ describe('previewState', () => {
     skipped: 0,
     rateLimited: 0,
     unreadable: 0,
+    unchecked: [],
   };
   const coin = { symbol: 'BONK', name: 'Bonk', mint: 'm', coingeckoId: 'bonk' };
 

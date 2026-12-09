@@ -6,6 +6,7 @@ import {
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
 import { type GroundingIssue, placeholderIds } from './grounding.ts';
+import { headlineText } from './headline-text.ts';
 
 type Sentence = NoteDraft['sentences'][number];
 
@@ -26,7 +27,7 @@ export function youngPoolHeadline(evidence: readonly Evidence[]): string | undef
   const token = labelled(evidence, 'token', TOKEN_LABEL);
   const change = labelled(evidence, 'price_change', PRICE_CHANGE_LABEL);
   return created && token && change
-    ? `{${token.id}}: {${change.id}} since its pool opened at {${created.id}}`
+    ? headlineText(token.id, change, `since its pool opened at {${created.id}}`)
     : undefined;
 }
 

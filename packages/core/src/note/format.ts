@@ -12,8 +12,14 @@ export const ELLIPSIS = '…';
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const CHANGE_DECIMALS = 2;
 const change = new Intl.NumberFormat(LOCALE, {
-  maximumFractionDigits: 2,
+  maximumFractionDigits: CHANGE_DECIMALS,
+  signDisplay: 'exceptZero',
+});
+/** A flat change keeps its significant digits: "+0.001%" is a figure, "0%" would hide it. */
+const flatChange = new Intl.NumberFormat(LOCALE, {
+  maximumSignificantDigits: 2,
   signDisplay: 'exceptZero',
 });
 /** A share of supply has no direction, so it carries no sign. */
@@ -46,6 +52,9 @@ const priceDecimals = (decimals: number) =>
 const priceUnderTen = priceDecimals(DECIMALS_UNDER_TEN);
 const priceFromTen = priceDecimals(DECIMALS_FROM_TEN);
 const UNDER_TEN = 10;
+
+/** A change that rounds to zero at the precision a note shows: no direction, so no up or down. */
+export const isFlatChange = (pct: number): boolean => Math.abs(pct) < 0.5 * 10 ** -CHANGE_DECIMALS;
 
 export function formatUsd(value: number): string {
   const size = Math.abs(value);
@@ -119,7 +128,8 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
     case 'usd':
       return kind === 'price' || kind === 'ohlcv' ? formatPrice(value) : formatUsd(value);
     case 'pct':
-      return `${(kind === 'price_change' ? change : share).format(value)}%`;
+      if (kind !== 'price_change') return `${share.format(value)}%`;
+      return `${(isFlatChange(value) ? flatChange : change).format(value)}%`;
     case 'count':
     case 'tokens':
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);

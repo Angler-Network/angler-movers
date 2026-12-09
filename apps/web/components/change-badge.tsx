@@ -1,6 +1,6 @@
 import type { Move } from '@angler-movers/core';
-import { TrendingDown, TrendingUp } from 'lucide-react';
-import { formatValue } from '@/src/core';
+import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
+import { formatValue, isFlatChange } from '@/src/core';
 
 export function ChangeBadge({
   move,
@@ -9,11 +9,13 @@ export function ChangeBadge({
   move: Pick<Move, 'changePct' | 'window'>;
   withWindow?: boolean;
 }) {
+  const flat = isFlatChange(move.changePct);
   const up = move.changePct >= 0;
-  const Icon = up ? TrendingUp : TrendingDown;
+  const Icon = flat ? Minus : up ? TrendingUp : TrendingDown;
+  const tone = flat ? 'text-app-muted' : up ? 'text-app-up' : 'text-app-down';
   return (
     <span
-      className={`inline-flex items-center gap-1 text-small font-semibold tabular-nums ${up ? 'text-app-up' : 'text-app-down'}`}
+      className={`inline-flex items-center gap-1 text-small font-semibold tabular-nums ${tone}`}
     >
       <Icon className="size-3.5" aria-hidden />
       {formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' })}
