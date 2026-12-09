@@ -2,13 +2,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import {
   type Config,
   DemoFixtureError,
-  errorName,
   type Move,
   MoveSkippedError,
   MS_PER_SEC,
   type Pipeline,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
+import { errorText, secretsOf } from '../errors.ts';
 import type { Log } from '../log.ts';
 import { noteLine } from './lines.ts';
 
@@ -16,9 +16,12 @@ class WatchFailedError extends Error {
   override name = 'WatchFailedError';
 }
 
+/** The symbols of the moves that failed, by the cause in words: one cause is reported once per pass. */
+type Failures = Map<string, string[]>;
+
 /**
  * True when the move is done: it has a stored note, or demo mode has nothing recorded for it (its
- * symbol goes to `unrecorded`, reported once per pass).
+ * symbol goes to `unrecorded`, reported once per pass). A failure goes to `failures`.
  */
 async function explainOne(
   config: Config,
@@ -26,6 +29,7 @@ async function explainOne(
   move: Move,
   log: Log,
   unrecorded: string[],
+  failures: Failures,
 ): Promise<boolean> {
   try {
     const note = await pipeline.explainMove(move);
@@ -45,7 +49,8 @@ async function explainOne(
       unrecorded.push(move.token.symbol);
       return true;
     }
-    log.warn(`watch: failed ${move.token.symbol}: ${errorName(error)}`);
+    const cause = errorText(error, secretsOf(config));
+    failures.set(cause, [...(failures.get(cause) ?? []), move.token.symbol]);
     return false;
   }
 }
@@ -55,9 +60,19 @@ async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<numbe
   const detection = await pipeline.detect(log.warn);
   let failed = 0;
   const unrecorded: string[] = [];
+  const failures: Failures = new Map();
   for (const move of detection.moves) {
-    if (await explainOne(config, pipeline, move, log, unrecorded)) await detection.commit(move);
-    else failed++;
+    if (await explainOne(config, pipeline, move, log, unrecorded, failures)) {
+      await detection.commit(move);
+    } else failed++;
+  }
+  for (const [cause, symbols] of failures) {
+    const [only] = symbols;
+    log.warn(
+      symbols.length === 1
+        ? `watch: ${only} not explained: ${cause}`
+        : `watch: ${symbols.length} moves not explained: ${cause}`,
+    );
   }
   if (unrecorded.length > 0) {
     log.warn(
@@ -89,7 +104,7 @@ export async function watch(
       failed = await pass(config, pipeline, log);
     } catch (error) {
       if (once) throw error;
-      log.warn(`watch: pass failed: ${errorName(error)}`);
+      log.warn(`watch: pass failed: ${errorText(error, secretsOf(config))}`);
     }
     await grade?.(signal);
     if (once) {

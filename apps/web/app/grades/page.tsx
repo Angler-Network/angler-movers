@@ -52,7 +52,7 @@ export default async function TrackRecord({
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Track record</h1>
+      <h1 className="text-2xl font-semibold">Track record</h1>
       <p className="mb-4 mt-1 text-body text-app-muted">
         Each note states what the price is expected to do. After{' '}
         {formatDuration(config.grade.delaySec)} the agent grades that call against the CoinGecko
