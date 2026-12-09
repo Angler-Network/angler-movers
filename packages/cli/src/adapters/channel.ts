@@ -17,6 +17,8 @@ export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
   path?: string | undefined;
   /** The sentences a short post keeps; a Who knew note names its coverage and its limits. */
   brief?: readonly number[] | undefined;
+  /** Written from recorded fixtures: the post carries a demo marker. */
+  demo?: boolean | undefined;
 };
 
 export type ChannelName = 'telegram' | 'discord';
@@ -83,7 +85,11 @@ export function renders(
   format: NoteFormat,
   options: { headline?: boolean } = {},
 ): Render[] {
-  const base = { coingeckoUrl: config.attribution.coingeckoUrl, ...options };
+  const base = {
+    coingeckoUrl: config.attribution.coingeckoUrl,
+    ...(note.demo && { demo: true }),
+    ...options,
+  };
   const brief = (compact: boolean) => () =>
     renderBrief(note, format, {
       ...base,

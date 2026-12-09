@@ -1,4 +1,10 @@
-import { createWhoKnew, loadConfig, renderNote, SHORT_POST_TEXT } from '@angler-movers/core';
+import {
+  createWhoKnew,
+  DEMO_POST_TEXT,
+  loadConfig,
+  renderNote,
+  SHORT_POST_TEXT,
+} from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   DISCORD_CONTENT_LIMIT,
@@ -310,5 +316,36 @@ describe('discord channel', () => {
       expect(result.ok ? '' : result.error).toContain('over the discord limit');
       expect(seen).toEqual([]);
     });
+  });
+});
+
+describe('the demo marker of a post', () => {
+  const longNote = (demo: boolean) => {
+    const note = { ...buildNote(), demo };
+    note.draft.sentences = Array.from({ length: 80 }, () => ({
+      text: `${'x'.repeat(100)} {e1}`,
+      evidence: ['e1'],
+    }));
+    return note;
+  };
+  const posted = () => String(seen[0]?.body.text ?? sentEmbed().description);
+
+  it.each([
+    ['telegram', () => telegram(), 'a full post', () => buildNote()],
+    ['telegram', () => telegram(), 'a short post', () => longNote(true)],
+    ['discord', () => discord(), 'a full post', () => buildNote()],
+    ['discord', () => discord(), 'a short post', () => longNote(true)],
+  ])('%s: %s of a demo note says it is demo data', async (_name, channel, _kind, note) => {
+    reply = { status: 200, body: { ok: true } };
+    await channel().send(note());
+    expect(posted()).toContain(DEMO_POST_TEXT);
+  });
+
+  it.each([
+    ['telegram', () => telegram()],
+    ['discord', () => discord()],
+  ])('%s: a post of a live note has no demo marker', async (_name, channel) => {
+    await channel().send({ ...buildNote(), demo: false });
+    expect(posted()).not.toContain(DEMO_POST_TEXT);
   });
 });

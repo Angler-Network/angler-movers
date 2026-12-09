@@ -8,7 +8,8 @@ import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { groundedDraft } from '../note/testing.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
-import { coingeckoSource } from '../sources/coingecko/index.ts';
+import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { withYoungPool } from '../sources/coingecko/testing.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { tempDir } from '../testing.ts';
 import { DemoNotRecordedError } from './demo-only.ts';
@@ -111,7 +112,9 @@ describe('explain in demo mode', () => {
 });
 
 /** Live mode with the fixture sources standing in for the live APIs and a model that writes a grounded draft. */
-async function livePipeline() {
+async function livePipeline(
+  wrap: (source: CoingeckoSource) => CoingeckoSource = (source) => source,
+) {
   const dataDir = await tempDir('movers-live-');
   const config = loadConfig({
     DEMO_MODE: 'false',
@@ -121,7 +124,7 @@ async function livePipeline() {
     MOVERS_DATA_DIR: dataDir,
   });
   const demo = loadConfig({});
-  const coingecko = coingeckoSource(demo);
+  const coingecko = wrap(coingeckoSource(demo));
   const sources = { coingecko, chain: createChainSource(demo), news: createNewsSource(demo) };
   const seen: { move: Move; evidence: readonly Evidence[] }[] = [];
   const model = {
@@ -165,6 +168,20 @@ describe('explain in live mode', () => {
       const named = note.evidence.find((item) => item.kind === 'window');
       expect(named?.value).toBe(note.move.window === '1h' ? '1 hour' : '6 hours');
     }
+  });
+
+  it('gives a young pool the change of its evidence, since the open of its first candle', async () => {
+    const start = Math.floor(Date.now() / 1000) - 20 * 60;
+    const { pipeline } = await livePipeline((source) =>
+      withYoungPool(source, recorded.mint, new Date(start * 1000).toISOString(), [
+        [start, 1, 2, 1, 2, 100],
+        [start + 600, 2, 6, 2, 5, 100],
+      ]),
+    );
+    const { move, evidence } = await pipeline.evidence(recorded.mint, '1h');
+    const changes = evidence.filter((item) => item.kind === 'price_change');
+    expect(changes.map((item) => item.value)).toEqual([400]);
+    expect(move).toMatchObject({ changePct: 400, sinceOpen: true });
   });
 
   it('skips a detected move that its evidence does not show: no model call, no note', async () => {
