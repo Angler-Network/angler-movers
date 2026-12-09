@@ -18,6 +18,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:system": "vitest run --config vitest.system.config.ts",
+    "demo": "node packages/cli/src/main.ts demo",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
     "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
   },

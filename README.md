@@ -18,13 +18,13 @@ Limit: the CoinGecko trades route returns only recent trades, at most 300 per ca
 
 ## Run the demo
 
-Demo mode runs on data recorded in this repository. It needs no key and no account. You need Node.js 26 and npm (the `.nvmrc` file names the version). This command installs the packages and prints the Who knew note of the recorded news item:
+Demo mode runs on data recorded in this repository. It needs no key and no account. You need Node.js 26 and npm (the `.nvmrc` file names the version). This prints the Who knew note of the recorded news item:
 
 ```sh
-git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && nvm use && npm ci && npm run movers -- whoknew "$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")"
+git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
 ```
 
-The command prints `.env not found. Continuing without it.` This is normal. [Quick start](#quick-start-demo-mode) has the other commands and the web view.
+The command prints a Markdown note with a link on every figure. [Quick start](#quick-start-demo-mode) has the other commands and the web view.
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
@@ -262,6 +262,7 @@ Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHO
 ## Commands
 
 ```sh
+npm run demo                                     # the Who knew note of the recorded event, in demo mode
 npm run movers -- explain <symbol|mint>          # one note for one token
 npm run movers -- watch [--once]                 # detect moves, write and post notes, grade
 npm run movers -- notes                          # the stored notes, newest first

@@ -6,6 +6,7 @@ import {
   type Pipeline,
 } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
+import { demo } from './commands/demo.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
 import { grade, gradingPass } from './commands/grade.ts';
@@ -25,6 +26,8 @@ function execute(
   signal: AbortSignal,
 ): Promise<void> {
   switch (command.name) {
+    case 'demo':
+      return demo(config, io.out);
     case 'explain':
       return explain(
         config,

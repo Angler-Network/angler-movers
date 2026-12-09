@@ -13,6 +13,7 @@ export const USAGE = `Usage: movers <command>
                                    --force writes a new note even if one is younger than its window
   watch [--once]                   explain every new move, every WATCH_INTERVAL_SEC
   grade                            grade the notes whose hour is over against the pool price
+  demo                             the Who knew note of the recorded news item (demo mode, no key)
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
@@ -31,6 +32,7 @@ export type Command =
   | { name: 'whoknew-active' }
   | { name: 'whoknew'; query: string }
   | { name: 'grade' }
+  | { name: 'demo' }
   | { name: 'follow'; wallet: string }
   | { name: 'notes' }
   | { name: 'post'; noteId: string; to: ChannelName }
@@ -80,6 +82,7 @@ export function parseCommand(argv: string[]): Command {
       if (query === 'buyers') return { name: 'whoknew-buyers' };
       return query === 'active' ? { name: 'whoknew-active' } : { name, query };
     }
+    case 'demo':
     case 'grade':
     case 'notes':
     case 'mcp':
