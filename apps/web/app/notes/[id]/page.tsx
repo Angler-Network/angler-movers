@@ -13,6 +13,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { evidenceById, formatTime, loadConfig, toPlainText } from '@/src/core';
 import { getNote } from '@/src/notes';
+import { shareMetadata } from '@/src/share';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,7 +22,10 @@ type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await getNote(loadConfig(), (await params).id);
   if (!note) return {};
-  return { title: toPlainText(note.draft.headline, evidenceById(note.evidence)) };
+  const byId = evidenceById(note.evidence);
+  const title = toPlainText(note.draft.headline, byId);
+  const [lead] = note.draft.sentences;
+  return { title, ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title) };
 }
 
 export default async function NotePage({ params }: Props) {

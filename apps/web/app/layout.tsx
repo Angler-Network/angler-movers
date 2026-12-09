@@ -4,6 +4,8 @@ import { Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { MainNav } from '@/components/main-nav';
+import { loadConfig } from '@/src/core';
+import { SITE_DESCRIPTION, SITE_NAME, shareMetadata } from '@/src/share';
 import './globals.css';
 
 const sora = Sora({
@@ -13,10 +15,15 @@ const sora = Sora({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
-  title: { template: '%s · Angler Movers', default: 'Angler Movers' },
-  description: 'Why a Solana token moved, with a source behind every figure.',
-};
+// The address of the web view (NOTE_BASE_URL) makes the image of a shared link absolute.
+export function generateMetadata(): Metadata {
+  const { noteBaseUrl } = loadConfig();
+  return {
+    ...(noteBaseUrl && { metadataBase: new URL(noteBaseUrl) }),
+    title: { template: `%s · ${SITE_NAME}`, default: SITE_NAME },
+    ...shareMetadata(SITE_NAME, SITE_DESCRIPTION),
+  };
+}
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
