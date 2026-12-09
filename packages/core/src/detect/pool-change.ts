@@ -1,6 +1,15 @@
 import { errorName } from '../error-name.ts';
-import { poolItems, poolsByLiquidity, topPool } from '../evidence/coingecko-items.ts';
+import {
+  ohlcvItems,
+  poolItems,
+  poolsByLiquidity,
+  poolWithCandles,
+  topPool,
+  youngPoolCreatedAt,
+} from '../evidence/coingecko-items.ts';
+import type { EvidenceDraft } from '../evidence/draft.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
+import { youngPoolCandles } from '../evidence/window.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
@@ -24,6 +33,26 @@ type NoPool = 'none' | 'quote-only';
 
 const QUOTE_ONLY = 'is the quote token of its pools; no pool has it as the base token';
 
+/** The candles of a young pool; when they cannot be read, none, and the move keeps CoinGecko's figure. */
+async function youngCandles(
+  source: CoingeckoSource,
+  address: string,
+  move: Move,
+  created: string,
+  at: string,
+  warn: (message: string) => void,
+): Promise<EvidenceDraft[]> {
+  try {
+    const response = await source.ohlcv(address, youngPoolCandles(created, at));
+    return ohlcvItems(response, move.window, at, created);
+  } catch (error) {
+    if (!(error instanceof FixtureMissingError)) {
+      warn(`detector: could not read the candles of ${move.token.symbol}: ${errorName(error)}`);
+    }
+    return [];
+  }
+}
+
 /**
  * The items a note would cite for the top pool of the move, read the way the collector reads them,
  * so the figure here is the figure there. Undefined when the pools cannot be read; `none` when the
@@ -44,11 +73,15 @@ async function poolEvidence(
       const quoteOnly = pools.length > 0 && poolsByLiquidity(pools, move.token.mint).length === 0;
       return quoteOnly ? 'quote-only' : 'none';
     }
-    const page = source.poolPageUrl(pool.attributes.address);
-    return poolItems(pool, response, page, move.window, at).map((item, index) => ({
-      ...item,
-      id: `e${index + 1}`,
-    }));
+    const address = pool.attributes.address;
+    const created = youngPoolCreatedAt(pool, move.window, at);
+    // A pool younger than the window is noted by the change from its candles, so the list reads them.
+    const candles = created ? await youngCandles(source, address, move, created, at, warn) : [];
+    const drafts = poolWithCandles(
+      poolItems(pool, response, source.poolPageUrl(address), move.window, at),
+      candles,
+    );
+    return drafts.map((item, index) => ({ ...item, id: `e${index + 1}` }));
   } catch (error) {
     // Demo mode: a mover that was not recorded has no pools file, and the watcher says so once.
     if (error instanceof FixtureMissingError) return undefined;

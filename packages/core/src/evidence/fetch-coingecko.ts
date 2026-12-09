@@ -2,12 +2,11 @@ import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
-  CHANGE_SINCE_OPEN_LABEL,
   ohlcvItems,
   type Pool,
   type PoolsResponse,
-  PRICE_CHANGE_LABEL,
   poolItems,
+  poolWithCandles,
   type TopHoldersResponse,
   tokenItems,
   topHolderItems,
@@ -74,15 +73,12 @@ async function fromTopPool(
     attempt('coingecko', 'trades', ctx, () => source.trades(address)),
   ]);
   const candles = ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at, created) : [];
-  const computed = candles.some((draft) => draft.label === CHANGE_SINCE_OPEN_LABEL);
   const poolDrafts = poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at);
   return {
     pools,
     top: pool,
     drafts: [
-      // The change computed from the candles stands for the one CoinGecko reports for the window.
-      ...poolDrafts.filter((draft) => !(computed && draft.label === PRICE_CHANGE_LABEL)),
-      ...candles,
+      ...poolWithCandles(poolDrafts, candles),
       ...(trades ? tradeItems(trades, ctx.at) : []),
     ],
   };
