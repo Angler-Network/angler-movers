@@ -51,12 +51,12 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
     const decisions: Decision[] = [];
     const decide = (symbol: string) => seen.add(seenKey(news.id, symbol));
     const skip = async (symbol: string, reason: SkipKind, detail: string) => {
-      log.info(`whoknew: news ${news.id} ${symbol} skipped: ${detail}`);
+      log.debug(`whoknew: news ${news.id} ${symbol} skipped: ${detail}`);
       decisions.push({ kind: 'skip', reason });
       await decide(symbol);
     };
     const skipLate = async () => {
-      log.info(`whoknew: news ${news.id} skipped: flagged late`);
+      log.debug(`whoknew: news ${news.id} skipped: flagged late`);
       for (const symbol of pending) {
         decisions.push({ kind: 'skip', reason: 'flagged late' });
         await decide(symbol);

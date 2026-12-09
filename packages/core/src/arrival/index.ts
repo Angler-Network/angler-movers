@@ -12,8 +12,14 @@ import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/inde
 import { stablecoinCategory } from '../stablecoin.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
-import { backfill, runPoll } from './poll.ts';
-import { createProcessor, type NewsProcessor, type ProcessorDeps, reason } from './process.ts';
+import { backfill, runPoll, skippedLine } from './poll.ts';
+import {
+  createProcessor,
+  type Decision,
+  type NewsProcessor,
+  type ProcessorDeps,
+  reason,
+} from './process.ts';
 import { listenRealtime } from './realtime.ts';
 import { openSeenStore, type SeenStore } from './seen.ts';
 
@@ -51,7 +57,12 @@ export function createNewsArrival(
 
   async function replay(): Promise<void> {
     const process = processor(await openSeenStore(undefined, arrival.seenTtlHours, log));
-    for (const news of await fixtureNewsFeed(fixturesRoot(config))) await process(news);
+    const decisions: Decision[] = [];
+    for (const news of await fixtureNewsFeed(fixturesRoot(config))) {
+      decisions.push(...(await process(news)));
+    }
+    const line = skippedLine(decisions);
+    if (line) log.info(line);
   }
 
   async function listen(signal: AbortSignal): Promise<void> {
