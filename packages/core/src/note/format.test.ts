@@ -54,6 +54,20 @@ describe('formatValue', () => {
   });
 });
 
+describe('a length of time', () => {
+  it.each([
+    ['a fraction of a minute from the time of the note is rounded', 141.87, '2 hours 22 minutes'],
+    ['a minute is singular', 1, '1 minute'],
+    ['under an hour is minutes', 45.4, '45 minutes'],
+    ['whole hours drop the minutes', 120, '2 hours'],
+    ['six hours and over drop the minutes', 6 * 60 + 29, '6 hours'],
+    ['a pool aged 1,450 hours is shown in days', 1450 * 60, '60 days'],
+    ['a pool of a few days keeps hours', 40 * 60, '40 hours'],
+  ] as const)('%s', (_name, minutes, shown) => {
+    expect(formatValue({ kind: 'pool', value: minutes, unit: 'minutes' })).toBe(shown);
+  });
+});
+
 describe('plural', () => {
   it.each([
     [1, 'trade', undefined, 'trade'],

@@ -17,13 +17,15 @@ export type Source = z.infer<typeof sourceSchema>;
 /**
  * `address`: a wallet, a transaction or a pool, shown shortened and linked in full. `time`: an ISO
  * instant. `period`: two ISO instants, `<from> to <to>`. Both are shown in UTC without seconds; the
- * stored value keeps the full ISO text.
+ * stored value keeps the full ISO text. `minutes`: a length of time, stored in minutes and shown in
+ * the plain unit that fits it.
  */
 export const unitSchema = z.enum([
   'usd',
   'pct',
   'count',
   'tokens',
+  'minutes',
   'text',
   'address',
   'time',
