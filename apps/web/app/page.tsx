@@ -15,6 +15,7 @@ import {
   countOlder,
   demoWallets,
   evidenceById,
+  leadNote,
   loadConfig,
   moveSpan,
   showsCoingecko,
@@ -40,7 +41,7 @@ export default async function NoteList({
     listWhoKnew(config),
   ]);
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
-  const [latestWhoKnew] = whoKnew;
+  const leadWhoKnew = leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
   const footAttributes = notes.some(showsCoingecko);
 
@@ -53,8 +54,8 @@ export default async function NoteList({
           short note. Every figure in it links to its source.
         </p>
       </section>
-      {latestWhoKnew ? (
-        <WhoKnewLead note={latestWhoKnew} total={whoKnew.length} />
+      {leadWhoKnew ? (
+        <WhoKnewLead note={leadWhoKnew} total={whoKnew.length} />
       ) : (
         <p className="mb-6 text-body">
           <Link href="/who-knew" className="font-medium underline">
