@@ -69,6 +69,72 @@ describe('angler live mode', () => {
   });
 });
 
+describe('angler live mode: a short failure', () => {
+  const env = {
+    DEMO_MODE: 'false',
+    COINGECKO_API_KEY: 'cg-test',
+    LLM_BASE_URL: 'https://llm.example.com/v1',
+    LLM_API_KEY: 'llm-test',
+    LLM_MODEL: 'test-model',
+    ANGLER_API_KEY: 'ang_test',
+    ANGLER_RETRY_DELAY_MS: '0',
+    HTTP_TIMEOUT_MS: '20',
+  };
+  const page = () =>
+    Response.json({
+      items: [
+        {
+          id: 1,
+          url: 'https://example.com/a',
+          title: 'A',
+          importance_score: 5,
+          published_at: '2026-12-07T10:00:00Z',
+        },
+      ],
+    });
+  /** A host that never answers: the call ends at its time limit. */
+  const timeout = (_url: string, init: RequestInit) =>
+    new Promise<Response>((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    });
+
+  it.each([
+    ['HTTP 500', async () => new Response('', { status: 500 })],
+    ['HTTP 429', async () => new Response('', { status: 429 })],
+    ['a timeout', timeout],
+  ])('reads the feed again once after %s', async (_name, first) => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(first)
+      .mockImplementation(async () => page());
+    vi.stubGlobal('fetch', fetchMock);
+    const feed = await createNewsSource(loadConfig(env)).newsFeed(SYMBOL, FROM, TO);
+    expect(feed.items).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ['a rejected key', 401],
+    ['an unknown route', 404],
+  ])('does not retry after %s', async (_name, status) => {
+    const fetchMock = vi.fn(async () => new Response('', { status }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(createNewsSource(loadConfig(env)).newsFeed(SYMBOL, FROM, TO)).rejects.toThrow(
+      `HTTP ${status}`,
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('gives up after the one retry', async () => {
+    const fetchMock = vi.fn(async () => new Response('', { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(createNewsSource(loadConfig(env)).newsFeed(SYMBOL, FROM, TO)).rejects.toThrow(
+      'HTTP 503',
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('angler response schema', () => {
   it('reads a null item list, which the API sends for a coin with no news, as no news', () => {
     expect(toNewsItems(apiNewsPageSchema.parse({ items: null }))).toEqual([]);
