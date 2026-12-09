@@ -28,11 +28,11 @@ async function main(): Promise<void> {
   if (command === 'record') {
     await record({ config, client: createClient(config, budget), budget, raw, log });
   } else if (command === 'build') {
-    const rows = await buildRows(config, raw, budget.recordedAt);
-    const manifest = await writeTable(config, rows, budget.recordedAt, budget.calls());
+    const table = await buildRows(config, raw, budget.recordedAt);
+    const manifest = await writeTable(config, table, budget.recordedAt, budget.calls());
     log(JSON.stringify(manifest, null, 2));
   } else if (command === 'edges') {
-    const rows = await buildRows(config, raw, budget.recordedAt);
+    const { rows } = await buildRows(config, raw, budget.recordedAt);
     const split = splitByTime(rows, config.backtest.trainShare, config.grade.delaySec);
     if (!split) throw new Error('no rows to split');
     log(

@@ -120,6 +120,8 @@ export const backtestManifestSchema = z.object({
   firstMoveAt: z.iso.datetime(),
   lastMoveAt: z.iso.datetime(),
   rows: z.number().int().min(0),
+  /** Moves the replay found, before the caps for each pool and each day took their even samples. */
+  movesFound: z.number().int().min(0),
   graded: z.number().int().min(0),
   pools: z.number().int().min(0),
   tokens: z.number().int().min(0),
@@ -137,6 +139,8 @@ export const backtestManifestSchema = z.object({
     flatPct: finite,
     largePct: finite,
     minVolume24hUsd: finite,
+    maxMovesPerPool: finite,
+    maxMovesPerDay: finite,
     scanSec: finite,
   }),
   /** Size edges and crash size of the three calls, as chosen on the train rows of this table. */

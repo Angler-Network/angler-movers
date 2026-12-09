@@ -27,6 +27,16 @@ label that the self-grader would give it.
   as `detector-seen.json` does (`reportedEntries` and `isSeen` are the live functions).
 - **Young pool.** When the pool is younger than the window, the change is the one since its first
   candle (`asOf.sinceOpen = true`), as a note states it.
+- **Cap for each pool.** A pool keeps at most `BACKTEST_MAX_MOVES_PER_POOL` (8) of its moves, evenly
+  spaced in time (`spreadMoves`, always the first and the last). Without it a few volatile pools make most
+  of the table: the first full run found 30,198 moves in 709 pools, 43 for each pool. The manifest holds
+  `movesFound` (before the cap) and `rows` (after). The raw recordings hold every candle, so another cap is a
+  rebuild with no call.
+- **Cap for each day.** A UTC day keeps at most `BACKTEST_MAX_MOVES_PER_DAY` (150) rows, evenly spaced. The pool
+  lists are read on the day of the recording and are mostly young pools, so the last days hold most of the moves
+  (the first build held 38% of its rows on the last two days, which would make the held-out split three days).
+  The cap makes the quiet and the busy days weigh nearly the same. It is a sampling choice: the table is not the
+  live rate of moves, and a consumer must not read the number of rows of a day as the activity of that day.
 - **Liquidity floor.** The live detector skips a pool with less than `MOVE_MIN_RESERVE_USD` in
   reserve. CoinGecko has no reserve history, so the recorder cannot apply that floor as of the
   move. It keeps a move only when the pool traded at least `BACKTEST_MIN_VOLUME_24H_USD` (USD) in
@@ -68,8 +78,11 @@ note says "direction unclear". The size and risk calls always stand.
 `BACKTEST_CRASH_PCT` are set from the `train` split of the table (the quantiles of `abs(returnPct)`
 and of `maxDropPct` of the train rows, so that each class has enough rows), then fixed in config.
 The test split is never read to choose them. `manifest.json` records the edges and the number of
-train rows they came from (`edges`). The values in `.env.example` and in the config are the grader's
-edges and a crash size of 10 until the recorder run sets them.
+train rows they came from (`edges`). The values now in config come from the table recorded on 9 December 2026
+(1,920 train rows, 1,722 of them graded, train until 1 December 10:45 UTC): flat below 2.87 %, large from 10 %, crash at a drop of
+28.79 % or more (the 33rd and 67th percentile of the size of the next hour, and the drop that 10 % of the train rows
+exceed). They are far wider than the grader's 0.5 % and 3 %: the pools of this table are young and volatile. They
+are not the edges the live notes use today, and a product that shows the size call must say which edges it uses.
 
 The baselines of a call are on the held-out split: the share of its most frequent class
 (always-majority, with the majority class taken from `train`), and a coin flip (1 over the number of

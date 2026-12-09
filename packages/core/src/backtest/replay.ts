@@ -62,3 +62,13 @@ export function replayMoves(
   }
   return found;
 }
+
+/** At most `cap` of the moves, evenly spaced by order in time, always the first and the last. */
+export function spreadMoves<T>(moves: readonly T[], cap: number): T[] {
+  if (moves.length <= cap) return [...moves];
+  if (cap === 1) return [moves[0] as T];
+  return Array.from(
+    { length: cap },
+    (_, i) => moves[Math.round((i * (moves.length - 1)) / (cap - 1))] as T,
+  );
+}
