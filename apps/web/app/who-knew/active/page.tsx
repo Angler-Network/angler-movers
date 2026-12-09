@@ -35,7 +35,7 @@ export default async function EarlyBuyersActive() {
   return (
     <>
       <BackLink href="/who-knew">All Who knew notes</BackLink>
-      <h1 className="text-xl font-semibold">Early buyers are active</h1>
+      <h1 className="text-2xl font-semibold">Early buyers are active</h1>
       <p className="mt-1 text-body text-app-muted">{EARLY_INTRO}</p>
       <p className="mb-4 mt-2 text-body text-app-muted">{EARLY_LIMITS}</p>
       <p className="mb-4 text-body">

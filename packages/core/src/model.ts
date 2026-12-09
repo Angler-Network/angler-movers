@@ -81,7 +81,7 @@ export type Move = z.infer<typeof moveSchema>;
 
 /** The span a move's change covers, as a list shows it next to the figure. */
 export const moveSpan = ({ window, sinceOpen }: Pick<Move, 'window' | 'sinceOpen'>): string =>
-  sinceOpen ? 'since pool opened' : window;
+  sinceOpen ? 'since first candle' : window;
 
 /**
  * What the LLM returns. Figures appear only as `{eN}` placeholders that point to evidence;
