@@ -272,7 +272,7 @@ The move-note writer works with two providers. Set `LLM_PROVIDER`:
 - `openai`: the OpenAI API, or any OpenAI-compatible server (`LLM_BASE_URL`). A strict JSON Schema response format constrains the reply.
 - `anthropic`: the Anthropic API. A forced tool call constrains the reply.
 
-Both need `LLM_API_KEY` and `LLM_MODEL`. The model gets the evidence list and writes a headline and sentences with placeholders (`{e3}`), never a figure. The grounding check rejects a note with any of these faults:
+Both need `LLM_API_KEY` and `LLM_MODEL`. When the provider fails, the error line quotes the first sentence of its error message (for example "The language model is not answering (HTTP 503): OAuth access token has expired."). It never prints the key or the base URL. It says "Run again later" only for HTTP 429 and for a 5xx with no message. The model gets the evidence list and writes a headline and sentences with placeholders (`{e3}`), never a figure. The grounding check rejects a note with any of these faults:
 
 - a numeral outside a placeholder;
 - an unknown evidence id;

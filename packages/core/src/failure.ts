@@ -43,7 +43,7 @@ export function isKeyRejected(error: unknown): error is HttpError {
 }
 
 function statusLine(error: HttpError, fix: boolean): string {
-  const { service, status } = error;
+  const { service, status, detail } = error;
   const { name, key, notFound } = SERVICES[service];
   const check = (setting: string) => (fix ? ` ${setting}` : '');
   if (isKeyRejected(error)) {
@@ -56,10 +56,14 @@ function statusLine(error: HttpError, fix: boolean): string {
   if (status === NOT_FOUND && notFound) {
     return `${name} answered HTTP ${status}: the model or the route does not exist.${check(notFound)}`;
   }
-  if (status === TOO_MANY_REQUESTS)
-    return `${name} limited the calls (HTTP ${status}). Run again later.`;
-  if (status >= SERVER_ERROR) return `${name} is not answering (HTTP ${status}). Run again later.`;
-  return `${name} answered HTTP ${status}.`;
+  const why = fix && detail ? `: ${detail}` : '';
+  if (status === TOO_MANY_REQUESTS) {
+    return `${name} limited the calls (HTTP ${status})${why}. Run again later.`;
+  }
+  if (status >= SERVER_ERROR) {
+    return `${name} is not answering (HTTP ${status})${why}.${why ? '' : ` ${LATER}`}`;
+  }
+  return `${name} answered HTTP ${status}${why}.`;
 }
 
 /**
