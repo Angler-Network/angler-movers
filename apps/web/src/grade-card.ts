@@ -24,3 +24,17 @@ export function bandLine(
   if (summary.bandRate === null || summary.graded < minRated) return undefined;
   return `The size band was right in ${percent(summary.bandRate)}.`;
 }
+
+/**
+ * Says up front that graded notes have hidden text. The rows are the proof of the rate, so a reader
+ * must know when some of them cannot be opened, and that their grades count all the same.
+ */
+export function hiddenLine(graded: number, hidden: number): string | undefined {
+  if (hidden === 0) return undefined;
+  const who =
+    hidden === graded
+      ? `All ${graded} graded ${plural(graded, 'note comes', 'notes come')}`
+      : `${hidden} of the ${graded} graded ${plural(graded, 'note')} ${plural(hidden, 'comes', 'come')}`;
+  const rest = hidden === graded ? ' A note of the current version counts once it is graded.' : '';
+  return `${who} from an earlier version of the agent. Their text is hidden and their grades still count in the hit rate.${rest}`;
+}
