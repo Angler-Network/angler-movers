@@ -39,7 +39,7 @@ export function createGrader(config: Config, deps: GraderDeps = defaultDeps(conf
     const stored = await deps.notes.list();
     return stored.length === 0 && config.demoMode
       ? demoGradables(config, deps.coingecko)
-      : stored.map(({ id, move, expectation }) => ({ id, move, expectation }));
+      : stored.map(({ id, move, expectation, format }) => ({ id, move, expectation, format }));
   }
 
   /** In demo mode the candles were read when the grades were recorded; live, they are read now. */

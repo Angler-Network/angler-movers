@@ -23,6 +23,7 @@ import {
 const note: GradableNote = {
   id: 'note1',
   move: { token: { symbol: 'AAA', name: 'Aaa', mint: POOL } },
+  format: NOTE_FORMATS.move,
   expectation: expectation(),
 };
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
@@ -97,6 +98,13 @@ describe('gradeDue', () => {
       outcome: { status: 'graded', calls: { size: { hit: true }, direction: { hit: true } } },
     });
     expect(grades[0]?.expected).not.toHaveProperty('band');
+  });
+
+  it('stamps a grade with the format of its own note, so a note of an earlier version is graded as one', async () => {
+    const { coingecko } = source(() => around(100, 102));
+    const earlier: GradableNote = { ...note, id: 'old', format: NOTE_FORMATS.move - 1 };
+    const { grades } = await gradeDue([earlier], deps(coingecko));
+    expect(grades[0]?.format).toBe(NOTE_FORMATS.move - 1);
   });
 
   it('keeps a note that is too young for later, without calling the API', async () => {

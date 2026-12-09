@@ -66,6 +66,7 @@ export default async function TrackRecord({
   const { results } = config.grade;
   const held = heldOutReports(results);
   const live = liveReports(calls, results);
+  const threshold = results.asOf.continuation.threshold;
 
   return (
     <>
@@ -85,7 +86,11 @@ export default async function TrackRecord({
             moves the models were fitted on. A rate on the fitted moves is never shown. The moves of
             one day are not independent, so the interval is wider than it looks.
           </p>
-          <CallReports reports={held} minRated={config.grade.minRated} />
+          <CallReports
+            reports={held}
+            minRated={config.grade.minRated}
+            directionThreshold={threshold}
+          />
         </Card>
 
         {calls.length > 0 && (
@@ -93,7 +98,11 @@ export default async function TrackRecord({
             <p className="text-small text-app-muted">
               Notes of the agent graded after their hour, per call, against the same baselines.
             </p>
-            <CallReports reports={live} minRated={config.grade.minRated} />
+            <CallReports
+              reports={live}
+              minRated={config.grade.minRated}
+              directionThreshold={threshold}
+            />
           </Card>
         )}
 

@@ -5,7 +5,6 @@ import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { NOTE_FORMATS } from '../store/format.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { Candle } from './grade.ts';
@@ -24,6 +23,8 @@ export class GradeConfigError extends Error {
 export type GradableNote = {
   id: string;
   move: Pick<Move, 'token'>;
+  /** The format of the note: its grade carries it, so the page shows a grade exactly when it shows the note. */
+  format: number;
   expectation?: Expectation | undefined;
 };
 
@@ -97,7 +98,7 @@ function buildGrade(
     candleSec: grade.candleSec,
     source,
     outcome,
-    format: NOTE_FORMATS.move,
+    format: note.format,
   };
   if (expectation.rule === 'momentum_flow') {
     return {

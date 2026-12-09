@@ -1,20 +1,23 @@
 import type { CallReport } from '@angler-movers/core';
 import { plural } from '@/src/core';
-import { CALL_QUESTIONS, CALL_TITLES, gainLine } from '@/src/grade-card';
+import { CALL_QUESTIONS, CALL_TITLES, directionNeverLine, gainLine } from '@/src/grade-card';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /**
- * One block per call: its rate, the two baselines it has to beat and its sample size. A call is
- * worth something only above the better baseline, so the gain is the line that matters. A rate under
+ * One block per call: its rate, the three baselines it has to beat and its sample size. A call is
+ * worth something only above the highest baseline, so the gain is the line that matters. A rate under
  * `minRated` moves is not shown as a rate.
  */
 export function CallReports({
   reports,
   minRated,
+  directionThreshold,
 }: {
   reports: readonly CallReport[];
   minRated: number;
+  /** The confidence a direction is stated at, from the model file; null when none is. */
+  directionThreshold: number | null;
 }) {
   return (
     <ul className="mt-3 grid gap-3">
@@ -26,9 +29,10 @@ export function CallReports({
           </p>
           {report.rate === null || report.called < minRated ? (
             <p className="mt-1 text-small text-app-muted">
-              {report.kind === 'direction' && report.called === 0
-                ? 'Never stated. No threshold chosen on the earlier moves made the direction beat its baselines, so every note says the direction is unclear.'
-                : `${report.called} ${plural(report.called, 'call')} stated: too few to rate.`}
+              {(report.kind === 'direction' && report.called === 0
+                ? directionNeverLine(directionThreshold)
+                : undefined) ??
+                `${report.called} ${plural(report.called, 'call')} stated: too few to rate.`}
             </p>
           ) : (
             <>

@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import { expectCalls } from './call.ts';
 import type { GradableNote } from './run.ts';
 
@@ -16,6 +17,7 @@ export async function demoGradables(
     fixtures.map(async ({ move, evidence }) => ({
       id: move.token.mint,
       move,
+      format: NOTE_FORMATS.move,
       expectation: (await expectCalls(evidence, move, config, coingecko, () => undefined))
         ?.expectation,
     })),

@@ -18,6 +18,7 @@ const result = (
 
 /** The held-out test of 9 December 2026 (989 moves): the class that was most common in train is not the one in test. */
 const results = {
+  edges: { sizeFlatPct: 2.87, sizeLargePct: 10, crashPct: 28.79 },
   test: {
     rows: 989,
     from: '2026-12-01T11:45:00.000Z',
@@ -27,12 +28,10 @@ const results = {
   asOf: {
     size: result(989, { flat: 0.2376, small: 0.2993, large: 0.4631 }, 570, 'small'),
     risk: result(989, { no_crash: 0.8504, crash: 0.1496 }, 876, 'no_crash'),
-    continuation: result(
-      989,
-      { flat: 0.2376, reversed: 0.3862, continued: 0.3761 },
-      null,
-      'reversed',
-    ),
+    continuation: {
+      ...result(989, { flat: 0.2376, reversed: 0.3862, continued: 0.3761 }, null, 'reversed'),
+      threshold: null,
+    },
   },
 };
 

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { bandLine, headlineLine, hiddenLine, populationLine } from './grade-card.ts';
+import {
+  bandLine,
+  directionNeverLine,
+  directionRule,
+  headlineLine,
+  hiddenLine,
+  populationLine,
+} from './grade-card.ts';
 
 describe('the first card of the track record', () => {
   it.each([
@@ -70,5 +77,18 @@ describe('the held-out headline', () => {
     ],
   ] as const)('says %s plainly', (_, report, line) => {
     expect(headlineLine(report)).toBe(line);
+  });
+});
+
+describe('what the page says of the direction', () => {
+  it('follows the threshold of the model file: never stated with none, the probability with one', () => {
+    expect(directionRule(null)).toMatch(
+      /so no direction is stated and every note says it is unclear/,
+    );
+    expect(directionNeverLine(null)).toMatch(/^Never stated\./);
+    expect(directionRule(0.8)).toBe(
+      'The direction is stated when the model gives continuing or turning a probability of at least 80%.',
+    );
+    expect(directionNeverLine(0.8)).toBeUndefined();
   });
 });

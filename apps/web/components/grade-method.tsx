@@ -1,6 +1,7 @@
 import type { CallsGrade, Config, MomentumGrade } from '@angler-movers/core';
 import { STALL_RULE_CHANGE, thresholdsOf } from '@/src/core';
 import { formatDuration } from '@/src/duration';
+import { directionRule } from '@/src/grade-card';
 
 /**
  * What the rule depends on and where the hour is judged. The thresholds are the ones stored with
@@ -88,18 +89,19 @@ export function Method({
         Size: will the hour be flat, small or large. Risk: will the lowest price of the hour be a
         sharp drop under the price of the note. Direction: does the move go on or turn. The
         direction is stated only when the model is strong on it; otherwise the note says the
-        direction is unclear, and the size and risk calls still stand. No threshold chosen on the
-        earlier moves made the direction beat its baselines, so for now every note says it is
-        unclear. No word list takes part: the models read figures of the pool.
+        direction is unclear, and the size and risk calls still stand.{' '}
+        {directionRule(config.grade.results.asOf.continuation.threshold)} No word list takes part:
+        the models read figures of the pool.
       </p>
       <p>
-        Each call is graded on its own against its own baselines. The first baseline always calls
-        the most common class of the rows the model was fitted on. The second is a coin flip between
-        the classes the call chooses between. A call is worth something only above the better of the
-        two. The models were fitted on the earlier moves and tested once on later ones; the page
-        shows only that held-out test and the live grades, never a rate on the moves a model was
-        fitted on. The held-out moves are many pools on few days, so they are not independent. The
-        sample is the pools that CoinGecko lists today; pools that died are under-represented.
+        Each call is graded on its own against three baselines. The first always calls the most
+        common class of the rows the model was fitted on. The second always calls the most common
+        class of the rows it is tested on. The third is a coin flip between the classes the call
+        chooses between. A call is worth something only above the highest of the three. The models
+        were fitted on the earlier moves and tested once on later ones; the page shows only that
+        held-out test and the live grades, never a rate on the moves a model was fitted on. The
+        held-out moves are many pools on few days, so they are not independent. The sample is the
+        pools that CoinGecko lists today; pools that died are under-represented.
       </p>
       <p>
         After {formatDuration(delaySec)} the agent reads the {candleMinutes}-minute candles of the

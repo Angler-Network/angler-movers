@@ -7,7 +7,7 @@ import { PRICE_CHANGE_LABEL } from '../evidence/coingecko-items.ts';
 import { sourceOf } from '../evidence/source.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { type Figure, figureOf } from './call-figures.ts';
+import { type FigureItem, figureOf } from './call-figures.ts';
 import { type Driver, type ThreeCalls, threeCallsSchema } from './expectation-schema.ts';
 import { poolOf } from './pool.ts';
 
@@ -84,7 +84,7 @@ export async function expectCalls(
     at,
   );
   /** One stored item for each figure a driver names, however many calls or features use it. */
-  function store({ kind, label, unit, value }: Figure): string {
+  function store({ kind, label, unit, value }: FigureItem): string {
     const known = idOf.get(label);
     if (known) return known;
     const id = `e${firstId + items.length}`;
@@ -96,10 +96,11 @@ export async function expectCalls(
   function drivers(pipeline: Pipeline, predicted: string): Driver[] {
     const named = new Map<string, Driver>();
     for (const { feature, contribution } of contributions(pipeline, predicted, features)) {
-      const figure = figureOf(feature, row);
-      if (!figure || named.has(figure.label)) continue;
-      const id = store(figure);
-      named.set(figure.label, { feature, contribution, evidence: [id], phrase: figure.phrase(id) });
+      const figure = figureOf(feature, row, grade.candleSec);
+      const key = figure?.items.map(({ label }) => label).join('|');
+      if (!figure || !key || named.has(key)) continue;
+      const ids = figure.items.map(store);
+      named.set(key, { feature, contribution, evidence: ids, phrase: figure.phrase(ids) });
       if (named.size === grade.callDrivers) break;
     }
     return [...named.values()];

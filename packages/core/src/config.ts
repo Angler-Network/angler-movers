@@ -9,16 +9,19 @@ import {
   seenOutlivesBackfill,
   seenOutlivesPoll,
 } from './arrival/env.ts';
-import { backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
+import { type BacktestConfig, backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
 import { backtestModelEnvShape, buildBacktestModelConfig } from './backtest/model/config.ts';
+import type { ModelFile } from './backtest/model/file.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
 import { csvList } from './env-schema.ts';
 import { CallModelError, loadCallModel, loadResults } from './grade/call-model.ts';
 import { buildGradeConfig, gradeEnvShape } from './grade/config.ts';
+import type { Results } from './grade/results-schema.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
+import { SEC_PER_MIN } from './time.ts';
 import {
   buildWhoKnewConfig,
   spanHoldsBaselineAndDelay,
@@ -26,6 +29,13 @@ import {
 } from './whoknew/config.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
+/** The variable that sets each edge, for an error that names it. */
+const BACKTEST_VARIABLES = {
+  sizeFlatPct: 'BACKTEST_SIZE_FLAT_PCT',
+  sizeLargePct: 'BACKTEST_SIZE_LARGE_PCT',
+  crashPct: 'BACKTEST_CRASH_PCT',
+} as const;
+
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
 const flag = z
@@ -147,6 +157,8 @@ const envSchema = z
 export type Config = ReturnType<typeof buildConfig>;
 
 function buildConfig(env: z.infer<typeof envSchema>) {
+  const backtest = buildBacktestConfig(env, REPO_ROOT);
+  const callFiles = callFilesOf(env, backtest);
   return {
     demoMode: env.DEMO_MODE,
     commit: env.MOVERS_COMMIT,
@@ -228,10 +240,14 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     early: buildEarlyConfig(env),
     grade: {
       ...buildGradeConfig(env),
-      model: loadCallModel(resolve(REPO_ROOT, env.GRADE_MODEL_FILE)),
-      results: loadResults(resolve(REPO_ROOT, env.GRADE_RESULTS_FILE)),
+      get model() {
+        return callFiles.load().model;
+      },
+      get results() {
+        return callFiles.load().results;
+      },
     },
-    backtest: buildBacktestConfig(env, REPO_ROOT),
+    backtest,
     backtestModel: buildBacktestModelConfig(env),
     ...buildSolanaConfig(env),
     recorder: buildRecorderConfig(env),
@@ -240,6 +256,50 @@ function buildConfig(env: z.infer<typeof envSchema>) {
 
 export class ConfigError extends Error {
   override name = 'ConfigError';
+}
+
+/**
+ * The models and their held-out results, read the first time a note or the page needs them. Training
+ * reads the config too, and it must run when the file it writes is missing or out of date. A file that
+ * cannot be used, or that was made with other edges or another candle size than the config holds,
+ * stops the agent with a ConfigError: a live note is never labelled with edges the model was not
+ * trained on.
+ */
+function callFilesOf(env: z.infer<typeof envSchema>, backtest: BacktestConfig) {
+  let loaded: { model: ModelFile; results: Results } | undefined;
+  function load() {
+    if (loaded) return loaded;
+    try {
+      const results = loadResults(resolve(REPO_ROOT, env.GRADE_RESULTS_FILE));
+      const model = loadCallModel(resolve(REPO_ROOT, env.GRADE_MODEL_FILE));
+      const made = results.edges;
+      const config = {
+        sizeFlatPct: backtest.sizeFlatPct,
+        sizeLargePct: backtest.sizeLargePct,
+        crashPct: backtest.crashPct,
+      };
+      for (const [name, value] of Object.entries(config)) {
+        const trained = made[name as keyof typeof config];
+        if (trained !== value) {
+          throw new CallModelError(
+            `${BACKTEST_VARIABLES[name as keyof typeof config]} is ${value}, but the models in ${env.GRADE_RESULTS_FILE} were trained with ${trained}`,
+          );
+        }
+      }
+      // The features count candles (12 in an hour, 288 in a day): they hold for the candle size of the table only.
+      if (SEC_PER_MIN * env.GRADE_CANDLE_MINUTES !== backtest.scanSec) {
+        throw new CallModelError(
+          `GRADE_CANDLE_MINUTES must be ${backtest.scanSec / SEC_PER_MIN}: the models were trained on candles of that size`,
+        );
+      }
+      loaded = { model, results };
+      return loaded;
+    } catch (error) {
+      if (error instanceof CallModelError) throw new ConfigError(error.message);
+      throw error;
+    }
+  }
+  return { load };
 }
 
 /** Each failing variable with the reason, on one line. A message never holds the value that failed. */
@@ -267,13 +327,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!parsed.success) {
     throw new ConfigError(`Invalid environment: ${issueLines(parsed.error)}`);
   }
-  let config: Config;
-  try {
-    config = buildConfig(parsed.data);
-  } catch (error) {
-    if (error instanceof CallModelError) throw new ConfigError(error.message);
-    throw error;
-  }
+  const config = buildConfig(parsed.data);
   if (!config.demoMode) {
     const missing = [
       ['COINGECKO_API_KEY', config.coingecko.apiKey],

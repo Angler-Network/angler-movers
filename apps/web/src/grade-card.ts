@@ -83,3 +83,17 @@ export function headlineLine(
   }
   return `The call that gains most over its baseline is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
 }
+
+/**
+ * What the page says of the direction, from the threshold of the model file: the confidence a direction
+ * is stated at, or null when no confidence chosen on the earlier moves made it beat its baselines.
+ */
+export function directionRule(threshold: number | null): string {
+  return threshold === null
+    ? 'No confidence chosen on the earlier moves made the direction beat its baselines, so no direction is stated and every note says it is unclear.'
+    : `The direction is stated when the model gives continuing or turning a probability of at least ${percent(threshold)}.`;
+}
+
+/** The line of a direction that no graded call has stated; undefined when the model states directions. */
+export const directionNeverLine = (threshold: number | null): string | undefined =>
+  threshold === null ? `Never stated. ${directionRule(threshold)}` : undefined;
