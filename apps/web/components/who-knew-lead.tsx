@@ -11,7 +11,7 @@ import { formatTime } from '@/src/core';
 export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number }) {
   return (
     <section aria-labelledby="whoknew-lead" className="mb-8">
-      <h2 id="whoknew-lead" className="text-xl font-semibold">
+      <h2 id="whoknew-lead" className="text-section font-semibold">
         Who knew?
       </h2>
       <p className="mb-3 mt-1 text-body text-app-muted">
