@@ -114,6 +114,12 @@ describe('checkConsistency', () => {
       problem: 'gives trade counts without the time range the trades cover',
     },
     {
+      name: 'a direction word next to a change that rounds to zero',
+      note: draft(GOOD_HEADLINE, ['The price rose {e9} over the last {e2}.', ['e9', 'e2']]),
+      evidence: [...evidence, item('e9', 'price_change', PRICE_CHANGE_LABEL, 0.001, 'pct')],
+      problem: 'the change it shows rounds to zero',
+    },
+    {
       name: 'a from-to pair of prices that the percent does not connect',
       note: draft(GOOD_HEADLINE, [
         'The price fell {e1} over the last {e2}, from {e4} to {e3}.',
