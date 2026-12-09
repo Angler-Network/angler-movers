@@ -134,6 +134,16 @@ export const whoKnewNoteId = (newsId: number, mint: string) => `${newsId}-${mint
 export const hasFlow = (note: Pick<WhoKnewNote, 'summary'>) =>
   note.summary === undefined || note.summary.some((pool) => !pool.empty);
 
+/** Newest publication first: the time a card shows. Notes of one news item keep the order of the time they were written. */
+export const byPublication = <T extends Pick<WhoKnewNote, 'news' | 'createdAt'>>(
+  notes: readonly T[],
+): T[] =>
+  [...notes].sort(
+    (a, b) =>
+      Date.parse(b.news.publishedAt) - Date.parse(a.news.publishedAt) ||
+      b.createdAt.localeCompare(a.createdAt),
+  );
+
 /** The notes with flow first, each group in its order: a visitor sees the examples that show something first. */
 export const flowFirst = <T extends Pick<WhoKnewNote, 'summary'>>(notes: readonly T[]): T[] => [
   ...notes.filter(hasFlow),

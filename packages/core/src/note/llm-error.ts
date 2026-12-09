@@ -21,8 +21,10 @@ function readable(message: string, unwraps = 0): string | undefined {
   const text = message.trim().replace(GATEWAY_TAGS, '');
   if (!text.startsWith('{')) return text;
   if (unwraps >= MAX_UNWRAPS) return undefined;
+  // A gateway can append its own note after the upstream JSON, e.g. "(reset after 1m 50s)".
+  const json = text.slice(0, text.lastIndexOf('}') + 1);
   try {
-    const inner = bodyMessage(JSON.parse(text));
+    const inner = bodyMessage(JSON.parse(json));
     return inner ? readable(inner, unwraps + 1) : undefined;
   } catch {
     return undefined;

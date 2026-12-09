@@ -33,13 +33,13 @@ export const TRADES_RANGE_LABEL = 'Time range of the latest trades';
 export const HIGH_LABEL = 'Highest price over the window';
 export const LOW_LABEL = 'Lowest price over the window';
 export const CANDLES_RANGE_LABEL = 'Time range of the candles behind the highest and lowest price';
-export const OPEN_AFTER_CREATION_LABEL = 'Open of the first candle after the pool was created';
-export const FIRST_CANDLE_START_LABEL = 'Start of the first candle after the pool was created';
+export const FIRST_CANDLE_OPEN_LABEL = 'Open of the first candle of the pool';
+export const FIRST_CANDLE_START_LABEL = 'Start of the first candle of the pool';
 export const FIRST_CANDLE_GAP_LABEL =
-  'Time from the creation of the pool to the start of its first candle after it';
+  'Time from the creation of the pool to the start of its first candle';
 export const CLOSE_LATEST_LABEL = 'Close of the latest candle';
 export const CHANGE_SINCE_OPEN_LABEL =
-  'Price change of the top pool from the open of its first candle after its creation';
+  'Price change of the top pool from the open of its first candle';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
@@ -72,8 +72,14 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
 export function poolsByLiquidity(pools: readonly Pool[], mint: string): Pool[] {
   return pools
     .filter((pool) => pool.relationships.base_token.data.id.endsWith(`_${mint}`))
-    .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd);
+    .sort((a, b) => (b.attributes.reserve_in_usd ?? 0) - (a.attributes.reserve_in_usd ?? 0));
 }
+
+/** A pool CoinGecko gives no reserve figure for holds no reserve: it is below every floor, zero included. */
+export const holdsReserve = (pool: Pool, minReserveUsd: number): boolean => {
+  const reserve = pool.attributes.reserve_in_usd;
+  return reserve !== null && reserve >= minReserveUsd;
+};
 
 /** A pool with reserve and no trade has a price that does not move: its change says nothing about the token. */
 export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
@@ -91,9 +97,7 @@ export function topPools(
   window: MoveWindow = '24h',
   minReserveUsd = 0,
 ): Pool[] {
-  const own = poolsByLiquidity(pools, mint).filter(
-    (pool) => pool.attributes.reserve_in_usd >= minReserveUsd,
-  );
+  const own = poolsByLiquidity(pools, mint).filter((pool) => holdsReserve(pool, minReserveUsd));
   const traded = own.filter((pool) => tradedIn(pool, window));
   return (traded.length > 0 ? traded : own).slice(0, limit);
 }
@@ -155,11 +159,12 @@ export function poolItems(
  * candle out could be narrower than the change. A pool that traded for less than the window gives the
  * candles it has; empty intervals have no candle, so counting candles would reach back past the window.
  * The range ends at the end of the newest candle, or at `at` when that candle is not over yet.
- * A pool younger than the window opens its first candle at its creation price, often far from every
- * price traded after it: that candle is left out, unless it is the only one. The change of such a pool
- * is computed from the open of its first candle after the creation to the close of the newest candle,
- * because CoinGecko's figure for the window starts at an instant the note cannot show. The low and the
- * high are of the same candles, so the range and the change agree.
+ * A pool younger than the window gives its candles from its creation on. The candle that holds the
+ * creation is kept: with minute candles its open is the first trade of the pool, and leaving it out
+ * would start the change after the price had already moved, which can flip its sign. The change of
+ * such a pool is computed from the open of its first candle to the close of the newest candle,
+ * because CoinGecko's figure for the window starts at an instant the note cannot show. The low and
+ * the high are of the same candles, so the range and the change agree.
  */
 export function ohlcvItems(
   response: OhlcvResponse,
@@ -174,10 +179,13 @@ export function ohlcvItems(
   const newest = Math.max(...all.map(([time]) => time));
   const inWindow = all.filter(([time]) => time >= newest - hours * SEC_PER_HOUR);
   const created = poolCreatedAt ? Date.parse(poolCreatedAt) / MS_PER_SEC : undefined;
-  const afterCreation = inWindow.filter(([time]) => created === undefined || time > created);
-  const kept = afterCreation.length > 0 ? afterCreation : inWindow;
+  const candleLength = candleSeconds(spec.timeframe, spec.aggregate);
+  const sinceCreation = inWindow.filter(
+    ([time]) => created === undefined || time + candleLength > created,
+  );
+  const kept = sinceCreation.length > 0 ? sinceCreation : inWindow;
   const first = Math.min(...kept.map(([time]) => time));
-  const candleEnd = newest + candleSeconds(spec.timeframe, spec.aggregate);
+  const candleEnd = newest + candleLength;
   const rangeEnd = Math.max(newest, Math.min(candleEnd, Date.parse(at) / MS_PER_SEC));
   const source = sourceOf(response, at);
   const high = Math.max(...kept.map(([, , candleHigh]) => candleHigh));
@@ -192,15 +200,16 @@ export function ohlcvItems(
       'period',
       source,
     ),
-    ...(afterCreation.length > 0 && created !== undefined
-      ? sinceOpenItems(afterCreation, created, source)
+    ...(sinceCreation.length > 0 && created !== undefined
+      ? sinceOpenItems(sinceCreation, created, source)
       : []),
   ];
 }
 
 /**
- * Open of the oldest candle, its start and how long after the creation it starts, close of the
- * newest, and the change between them; none when the open is not a price.
+ * Open of the oldest candle, close of the newest, and the change between them; none when the open is
+ * not a price. A pool with no trade in the minute of its creation has a first candle that starts
+ * later: that start and how long after the creation it is are stored too, so a note can name them.
  */
 function sinceOpenItems(
   candles: readonly Candle[],
@@ -212,10 +221,21 @@ function sinceOpenItems(
   const open = oldest[1];
   const close = newest[4];
   if (open <= 0) return [];
+  const startsAfterCreation = oldest[0] > createdSec;
   return [
-    ...entry('ohlcv', OPEN_AFTER_CREATION_LABEL, open, 'usd', source),
-    ...entry('window', FIRST_CANDLE_START_LABEL, iso(oldest[0] * MS_PER_SEC), 'time', source),
-    ...entry('window', FIRST_CANDLE_GAP_LABEL, gapText(oldest[0] - createdSec), 'text', source),
+    ...entry('ohlcv', FIRST_CANDLE_OPEN_LABEL, open, 'usd', source),
+    ...(startsAfterCreation
+      ? [
+          ...entry('window', FIRST_CANDLE_START_LABEL, iso(oldest[0] * MS_PER_SEC), 'time', source),
+          ...entry(
+            'window',
+            FIRST_CANDLE_GAP_LABEL,
+            gapText(oldest[0] - createdSec),
+            'text',
+            source,
+          ),
+        ]
+      : []),
     ...entry('ohlcv', CLOSE_LATEST_LABEL, close, 'usd', source),
     ...entry(
       'price_change',

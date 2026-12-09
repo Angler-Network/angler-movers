@@ -14,8 +14,5 @@ export { type ConnectOptions, enrichedChannels, mintTicket, type Ticket } from '
 
 export function createNewsSource(config: Config): NewsSource {
   if (config.demoMode) return createFixtureNewsSource(config.fixturesDir);
-  if (!config.angler.apiKey) {
-    console.warn('ANGLER_API_KEY is not set: live notes carry no news.');
-  }
   return createLiveNewsSource({ ...config.angler, timeoutMs: config.httpTimeoutMs });
 }
