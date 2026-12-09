@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { type Config, ConfigError } from '../config.ts';
+import { isKeyRejected } from '../failure.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import {
   type ArrivedNews,
@@ -63,11 +64,23 @@ export function createNewsArrival(
       log,
     );
     const process = processor(seen, (id) => fetchNewsItem(angler, id));
+    const halt = new AbortController();
+    const stopSignal = AbortSignal.any([signal, halt.signal]);
+    let rejected: unknown;
+    const noteRejection = (error: unknown) => {
+      if (!isKeyRejected(error)) return;
+      rejected ??= error;
+      halt.abort();
+    };
     const stop = listenRealtime({
       url: arrival.wsUrl,
       reconnectMinMs: arrival.reconnectMinMs,
       reconnectMaxMs: arrival.reconnectMaxMs,
-      mintTicket: () => mintTicket(angler),
+      mintTicket: () =>
+        mintTicket(angler).catch((error: unknown) => {
+          noteRejection(error);
+          throw error;
+        }),
       onNews: (news) => {
         process(news).catch((error) =>
           log.warn(`whoknew: news ${news.id} failed, retried next poll: ${reason(error)}`),
@@ -89,15 +102,17 @@ export function createNewsArrival(
         await backfill(
           { ...poll, lookbackMs: arrival.backfillHours * MS_PER_HOUR },
           new Date(),
-          signal,
+          stopSignal,
         ).catch((error: unknown) => {
-          if (!signal.aborted) log.warn(`whoknew: backfill failed: ${reason(error)}`);
+          noteRejection(error);
+          if (!stopSignal.aborted) log.warn(`whoknew: backfill failed: ${reason(error)}`);
         });
       }
-      await runPoll(poll, signal);
+      await runPoll(poll, stopSignal).catch(noteRejection);
     } finally {
       stop();
     }
+    if (rejected) throw rejected;
   }
 
   return { run: (signal) => (config.demoMode ? replay() : listen(signal)) };

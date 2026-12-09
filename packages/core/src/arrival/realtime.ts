@@ -26,6 +26,7 @@ export function listenRealtime(options: RealtimeOptions): () => void {
   const { url, mintTicket, onNews, log } = options;
   let grants: string[] = [];
   let subscribed = false;
+  let stopping = false;
 
   hideNodeLocalStorage();
   const client = new Centrifuge(url, {
@@ -48,11 +49,16 @@ export function listenRealtime(options: RealtimeOptions): () => void {
     for (const channel of channels) subscribe(client, channel, onNews, log);
   });
   client.on('disconnected', (ctx) =>
-    log.warn(`whoknew: realtime disconnected (${ctx.code} ${ctx.reason})`),
+    log.warn(
+      stopping ? 'whoknew: realtime stopped' : `whoknew: realtime disconnected (${ctx.reason})`,
+    ),
   );
   client.on('error', (ctx) => log.warn(`whoknew: realtime error: ${ctx.error.message}`));
   client.connect();
-  return () => client.disconnect();
+  return () => {
+    stopping = true;
+    client.disconnect();
+  };
 }
 
 function subscribe(

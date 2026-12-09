@@ -97,18 +97,20 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
       return say(
         ids,
         `Buyer before publication: wallet [[${name('receiver')}]] received the token in transaction [[${name('tx')}]], which wallet [[${name('wallet')}]] signed. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
+        { brief: true },
       );
     }
     if (receiver?.status === 'same') {
       return say(
         ids,
         `Buyer before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]] and received the token in it. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
-        { cite: [name('receiver')] },
+        { cite: [name('receiver')], brief: true },
       );
     }
     return say(
       ids,
       `Signer of buys before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]]. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold} The data does not show which wallet received the token.`,
+      { brief: true },
     );
   });
   const both = boughtAndSold.map((buyer, index) => {
@@ -123,6 +125,7 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
       say(
         ids,
         `The data lists no wallet that bought [[${key('buyers.minUsd')}]] or more before publication, out of [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')}.`,
+        { brief: true },
       ),
     ];
   }
@@ -131,6 +134,7 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
       say(
         ids,
         `The data lists no buyer before publication: no wallet bought [[${key('buyers.minUsd')}]] or more and more than it sold, out of [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')}.`,
+        { brief: true },
       ),
       ...both,
     ];
@@ -151,20 +155,18 @@ export function afterSentences(
   const measured = say(
     ids,
     `After publication the pool price went from [[${key('open')}]] to [[${key('close')}]] over [[${key('range')}]], measured on [[${key('candles')}]] ${plural(candles, 'candle')}, a change of [[${key('change')}]]. In that time it ranged from [[${key('low')}]] to [[${key('high')}]].`,
+    { brief: true },
   );
-  const note = say(ids, horizon, { cite: [key('complete')] });
-  const found = measured
-    ? [measured, note]
-    : [
-        say(
-          ids,
-          read
-            ? `The data has no whole candle after publication for the pool [[${pool}.address]] within the horizon, so it shows no price change after it.`
-            : `The candles of the pool [[${pool}.address]] could not be read, so the note shows no price change after publication.`,
-        ),
-        note,
-      ];
-  return present(found).map((tagged) => ({ ...tagged, after: pool, brief: true }));
+  const noPrice = say(
+    ids,
+    read
+      ? `The data has no whole candle after publication for the pool [[${pool}.address]] within the horizon, so it shows no price change after it.`
+      : `The candles of the pool [[${pool}.address]] could not be read, so the note shows no price change after publication.`,
+    { brief: true },
+  );
+  // The horizon is the first thing a short post drops: the range of the candles already says what the price covers.
+  const horizonNote = say(ids, horizon, { cite: [key('complete')] });
+  return present([measured ?? noPrice, horizonNote]).map((tagged) => ({ ...tagged, after: pool }));
 }
 
 /**
@@ -173,12 +175,20 @@ export function afterSentences(
  * there is no data for the window and, outside demo mode, when the data starts. A recording has no
  * real range, so it gives no start.
  */
-function emptySentence(pool: string, flow: SeriesFlow, key: Key, demo: boolean, ids: Ids) {
+function emptySentence(
+  pool: string,
+  flow: SeriesFlow,
+  key: Key,
+  { demo, anyFlow }: { demo: boolean; anyFlow: boolean },
+  ids: Ids,
+) {
   const { windowCovered, from } = flow.analysis.coverage;
-  const options = { cite: [key('windowCovered')], brief: true };
+  const noData = !windowCovered && from > flow.analysis.windowStart;
+  // A pool with no data is the first card a short post drops, unless no pool of the note has any.
+  const options = { cite: [key('windowCovered')], brief: !noData || !anyFlow };
   const scope =
     flow.name === 'large' ? ` above [[${key('series.minUsd')}]] and nothing smaller` : '';
-  if (!windowCovered && from > flow.analysis.windowStart) {
+  if (noData) {
     return say(
       ids,
       demo
@@ -206,14 +216,15 @@ function emptySentence(pool: string, flow: SeriesFlow, key: Key, demo: boolean, 
 /** What one pool's trades showed before the publication, then what its price did after. */
 function poolSentences(
   { pool, flow, receivers, after }: Chosen,
-  demo: boolean,
+  context: { demo: boolean; anyFlow: boolean },
   ids: Ids,
 ): Tagged[] {
+  const { demo } = context;
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const { buyCount, sellCount } = flow.analysis.window;
   if (buyCount + sellCount === 0) {
     return present([
-      emptySentence(pool, flow, key, demo, ids),
+      emptySentence(pool, flow, key, context, ids),
       ...afterSentences(pool, after, ids),
     ]);
   }
@@ -221,11 +232,13 @@ function poolSentences(
     say(
       ids,
       `Trades of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication (${seriesName(flow, key)}).`,
+      { brief: true },
     ),
     coverageSentence(key, flow, demo, ids),
     say(
       ids,
       `Before publication, among ${seriesName(flow, key)}, the data holds [[${key('window.buyCount')}]] buy ${plural(buyCount, 'trade')} worth [[${key('window.buyUsd')}]] and [[${key('window.sellCount')}]] sell ${plural(sellCount, 'trade')} worth [[${key('window.sellUsd')}]], made by [[${key('window.wallets')}]] ${plural(flow.analysis.window.wallets, 'wallet')}.`,
+      { brief: true },
     ),
     baselineSentence(key, flow, ids),
     ...buyerSentences(key, flow, receivers, ids),
@@ -400,6 +413,9 @@ function signerSentence(pools: readonly Chosen[]): string {
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
+  const anyFlow = parts.pools.some(
+    ({ flow }) => flow.analysis.window.buyCount + flow.analysis.window.sellCount > 0,
+  );
   const tagged = present([
     say(
       ids,
@@ -410,7 +426,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     ),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
-    ...parts.pools.flatMap((chosen) => poolSentences(chosen, parts.demo, ids)),
+    ...parts.pools.flatMap((chosen) => poolSentences(chosen, { demo: parts.demo, anyFlow }, ids)),
     say(
       ids,
       'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',

@@ -4,8 +4,9 @@ import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
 import type { Out } from '../log.ts';
 
-/** A Who knew note marks its news line, its price after, its coverage and its limits for a short post. */
-const WHO_KNEW_KEPT = 'the news line, the price after, the coverage and the limits';
+/** A Who knew note marks the sentences of its finding for a short post. */
+const WHO_KNEW_KEPT =
+  'the news line, the flow before publication, the buyers, the price after, the coverage and the limits';
 
 export function shortContents(
   { link, attribution, sentences }: ShortPost,
