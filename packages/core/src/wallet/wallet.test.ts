@@ -22,7 +22,7 @@ const DEMO_WALLET = recorded.wallet ?? '';
 const demoAccounts = (
   await readFixture(fixturesRoot(demo), `solana/wallets/${DEMO_WALLET}.json`, walletAccountsSchema)
 ).accounts;
-const WALLET = 'W'.repeat(44);
+const WALLET = '2'.repeat(44);
 const MINT_A = 'A'.repeat(44);
 const MINT_B = 'B'.repeat(44);
 const MINT_C = 'C'.repeat(44);
@@ -221,10 +221,19 @@ describe('followWallet', () => {
     expect(nothingToFollowLine(unknown.held)).toContain('among the 1 token this wallet holds');
   });
 
-  it('refuses an address that is not base58 and writes nothing', async () => {
-    for (const bad of ['', 'hello', `${WALLET}0`, 'a'.repeat(31), '0'.repeat(40)]) {
-      await expect(followWallet(config(), bad)).rejects.toThrow(InvalidWalletError);
+  it('refuses an address that is not 32 bytes of base58, before any RPC call, and writes nothing', async () => {
+    const reader: WalletReader = {
+      tokenAccounts: async () => {
+        throw new Error('the RPC was called');
+      },
+    };
+    const wrongSize = [DEMO_WALLET.slice(0, -1), 'z'.repeat(44)];
+    for (const bad of ['', 'hello', `${WALLET}0`, 'a'.repeat(31), '0'.repeat(40), ...wrongSize]) {
+      await expect(followWallet(config(), bad, { reader })).rejects.toThrow(InvalidWalletError);
     }
+    await expect(followWallet(config(), 'hello')).rejects.toThrow(
+      'hello is not a Solana wallet address',
+    );
     await expect(readFile(storePath())).rejects.toThrow();
   });
 
