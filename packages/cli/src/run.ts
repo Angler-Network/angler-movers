@@ -1,4 +1,5 @@
 import {
+  assertChannelUrls,
   type Config,
   createGrader,
   createPipeline,
@@ -17,6 +18,9 @@ import { watch } from './commands/watch.ts';
 import { whoknewActive, whoknewBuyers, whoknewShow, whoknewWatch } from './commands/whoknew.ts';
 import { errorLine, secretsOf } from './errors.ts';
 import { type Io, logOf } from './log.ts';
+
+/** The commands that send a note to a channel. */
+const POSTING: ReadonlySet<Command['name']> = new Set(['post', 'watch', 'whoknew-watch']);
 
 function execute(
   command: Exclude<Command, { name: 'help' }>,
@@ -78,6 +82,7 @@ export async function run(argv: string[], io: Io, signal: AbortSignal): Promise<
     }
     const config = loadConfig();
     secrets = secretsOf(config);
+    if (POSTING.has(command.name)) assertChannelUrls(config);
     await execute(command, config, createPipeline(config), io, signal);
     return 0;
   } catch (error) {
