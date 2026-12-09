@@ -35,17 +35,49 @@ export const apiNewsPageSchema = z.object({
 });
 export type ApiNewsPage = z.infer<typeof apiNewsPageSchema>;
 
-/** A news item that can back a claim: it always has a URL a reader can open. */
-export type NewsItem = {
+/** What the subject rule reads of an item, linked or not. */
+export type NewsText = {
   id: number;
-  url: string;
   /** English: the `en` translation when the item is in another language. */
   title: string;
   summary?: string | undefined;
   coins: string[];
-  importanceScore: number;
+  /** Every entity Angler found, with its role. Absent where Angler gave none. */
+  entities?: readonly NewsEntity[] | undefined;
+  /** The coin each tag names, by symbol. Absent where Angler gave no entities. */
+  coinNames?: Record<string, string> | undefined;
   publishedAt: string;
 };
+
+/** A news item that can back a claim: it always has a URL a reader can open. */
+export type NewsItem = NewsText & {
+  url: string;
+  importanceScore: number;
+};
+
+/** The name of each coin entity by its upper-case symbol; the first entity of a symbol wins. */
+export function coinNamesOf(entities: readonly NewsEntity[] | null | undefined) {
+  const names: Record<string, string> = {};
+  for (const { type, name, symbol } of entities ?? []) {
+    const key = symbol?.toUpperCase();
+    if (type === 'coin' && key && !(key in names)) names[key] = name;
+  }
+  return names;
+}
+
+type ApiNewsItem = z.infer<typeof apiNewsItemSchema>;
+
+function toNewsText(item: ApiNewsItem): NewsText {
+  return {
+    id: item.id,
+    title: item.translations?.en?.title ?? item.title,
+    summary: item.summary_short,
+    coins: item.coins,
+    entities: item.entities ?? undefined,
+    coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
+    publishedAt: item.published_at,
+  };
+}
 
 const linkSchema = z.httpUrl();
 
@@ -57,33 +89,27 @@ export function citableUrl(url: string | undefined): string | undefined {
 
 /** Keeps only items with an http(s) link: a publisher URL becomes a link in every channel. */
 export function toNewsItems(page: ApiNewsPage): NewsItem[] {
-  return page.items.flatMap((item) => {
-    const url = citableUrl(item.url);
-    return url === undefined
-      ? []
-      : [
-          {
-            id: item.id,
-            url,
-            title: item.translations?.en?.title ?? item.title,
-            summary: item.summary_short,
-            coins: item.coins,
-            importanceScore: item.importance_score,
-            publishedAt: item.published_at,
-          },
-        ];
-  });
+  return toNewsFeed(page).items;
 }
 
-/** One read of the feed for a coin: the items a note can cite, and when every item was published. */
+/** One read of the feed for a coin: the items a note can cite, and the text of those it cannot. */
 export interface NewsFeed {
   items: NewsItem[];
-  /** Publication time of every item of the page, linked or not: an item with no link is still news in the feed. */
+  /** The items of the page with no link a reader can open: still news in the feed, never cited. */
+  unlinked: NewsText[];
+  /** Publication time of every item of the page, linked or not. */
   published: string[];
 }
 
 export function toNewsFeed(page: ApiNewsPage): NewsFeed {
-  return { items: toNewsItems(page), published: page.items.map((item) => item.published_at) };
+  const feed: NewsFeed = { items: [], unlinked: [], published: [] };
+  for (const item of page.items) {
+    const url = citableUrl(item.url);
+    feed.published.push(item.published_at);
+    if (url === undefined) feed.unlinked.push(toNewsText(item));
+    else feed.items.push({ ...toNewsText(item), url, importanceScore: item.importance_score });
+  }
+  return feed;
 }
 
 export interface NewsSource {

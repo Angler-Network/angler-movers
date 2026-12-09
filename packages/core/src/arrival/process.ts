@@ -1,11 +1,11 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { type EntitySkipKind, entitySkip } from './entities.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
-import { namedAnywhere, type SubjectField, subjectMatch } from './subject.ts';
+import type { SubjectField } from './subject.ts';
 import { languageName } from './translation.ts';
+import { type SubjectSkipKind, subjectVerdict } from './verdict.ts';
 
 export interface ProcessorDeps {
   source: CoingeckoSource;
@@ -22,13 +22,7 @@ export interface ProcessorDeps {
   detail?: ((id: number) => Promise<ArrivedNews | undefined>) | undefined;
 }
 
-export type SkipKind =
-  | MapSkip
-  | EntitySkipKind
-  | 'flagged late'
-  | 'no coin name from Angler'
-  | 'mentioned in passing'
-  | 'not the subject';
+export type SkipKind = MapSkip | SubjectSkipKind | 'flagged late';
 
 /** What became of one tag of a news item (or of the whole item, when it was decided before). */
 export type Decision = { kind: 'event' } | { kind: 'known' } | { kind: 'skip'; reason: SkipKind };
@@ -68,29 +62,12 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
     let detailed = false;
     let known = news;
     for (const symbol of pending) {
-      const name = news.coinNames?.[symbol];
-      if (news.coinNames && !name) {
-        await skip(symbol, 'no coin name from Angler', 'Angler names no coin for the tag');
+      const verdict = subjectVerdict(news, symbol, subjectFields);
+      if (!verdict.subject) {
+        await skip(symbol, verdict.kind, verdict.detail);
         continue;
       }
-      const ambiguous = subjectFields.length > 0 ? entitySkip(news, symbol, name) : undefined;
-      if (ambiguous) {
-        await skip(symbol, ambiguous.kind, ambiguous.reason);
-        continue;
-      }
-      const match = subjectMatch(news, symbol, name, subjectFields);
-      if (subjectFields.length > 0 && !match) {
-        if (namedAnywhere(news, symbol, name)) {
-          await skip(
-            symbol,
-            'mentioned in passing',
-            'mentioned in passing, not in the title or the first sentence of the summary',
-          );
-        } else {
-          await skip(symbol, 'not the subject', 'not the subject');
-        }
-        continue;
-      }
+      const { name, match } = verdict;
       const mapping = await mapSymbol(source, symbol, network, stablecoin, lookupConcurrency, name);
       if ('skip' in mapping) {
         await skip(symbol, mapping.kind, mapping.skip);
