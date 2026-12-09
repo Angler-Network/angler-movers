@@ -20,6 +20,7 @@
     "test:system": "vitest run --config vitest.system.config.ts",
     "demo": "node packages/cli/src/main.ts demo",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
+    "backtest": "node --env-file-if-exists=.env packages/core/scripts/backtest.ts",
     "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
   },
   "devDependencies": {

@@ -12,6 +12,8 @@ export const backtestEnvShape = {
   // Under the 500 per minute of the Pro key, which other jobs of the account share.
   BACKTEST_REQUESTS_PER_MIN: z.coerce.number().int().min(1).max(450).default(240),
   // How far back moves are searched. The 5-minute candles cost one call for every 3.5 days of a pool.
+  // Readers in flight; the rate limit above is shared by all of them.
+  BACKTEST_CONCURRENCY: z.coerce.number().int().min(1).max(8).default(4),
   BACKTEST_HISTORY_DAYS: z.coerce.number().int().min(2).max(120).default(30),
   // Pools to read, over the age bands below.
   BACKTEST_POOLS: z.coerce.number().int().min(1).max(5_000).default(1_200),
@@ -35,6 +37,11 @@ export const backtestEnvShape = {
   BACKTEST_SIZE_FLAT_PCT: z.coerce.number().positive().default(0.5),
   BACKTEST_SIZE_LARGE_PCT: z.coerce.number().positive().default(3),
   BACKTEST_CRASH_PCT: z.coerce.number().positive().default(10),
+  // Where `backtest edges` cuts the train rows to suggest those three values: the quantile of the size
+  // of the next hour that ends "flat", the one that starts "large", and the share of rows that crash.
+  BACKTEST_FLAT_QUANTILE: z.coerce.number().gt(0).lt(1).default(0.33),
+  BACKTEST_LARGE_QUANTILE: z.coerce.number().gt(0).lt(1).default(0.67),
+  BACKTEST_CRASH_QUANTILE: z.coerce.number().gt(0).lt(0.5).default(0.1),
 };
 
 type BacktestEnv = z.infer<z.ZodObject<typeof backtestEnvShape>>;
@@ -43,6 +50,7 @@ export function buildBacktestConfig(env: BacktestEnv, repoRoot: string) {
   return {
     maxCalls: env.BACKTEST_MAX_CALLS,
     requestsPerMin: env.BACKTEST_REQUESTS_PER_MIN,
+    concurrency: env.BACKTEST_CONCURRENCY,
     historyDays: env.BACKTEST_HISTORY_DAYS,
     pools: env.BACKTEST_POOLS,
     listPages: env.BACKTEST_LIST_PAGES,
@@ -53,6 +61,11 @@ export function buildBacktestConfig(env: BacktestEnv, repoRoot: string) {
     sizeFlatPct: env.BACKTEST_SIZE_FLAT_PCT,
     sizeLargePct: env.BACKTEST_SIZE_LARGE_PCT,
     crashPct: env.BACKTEST_CRASH_PCT,
+    edgeQuantiles: {
+      flat: env.BACKTEST_FLAT_QUANTILE,
+      large: env.BACKTEST_LARGE_QUANTILE,
+      crash: env.BACKTEST_CRASH_QUANTILE,
+    },
     /** The scan grid of the replay is one candle: a scan never sees a candle that is still open. */
     scanSec: 300,
     /** The table and the manifest are committed here; the raw recordings live under `<dataDir>/backtest` and are not. */

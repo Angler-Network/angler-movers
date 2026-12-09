@@ -119,7 +119,8 @@ never in the middle of one instant, are `train`. The rest are `test`. Never spli
 and its confidence threshold is chosen, on `train` only. Precision and coverage are measured once on `test`.
 The page shows the `test` figures and never a train rate.
 
-Leave a gap: drop from `train` every row whose label hour ends after the first `moveAt` of `test`
+The split is the function `splitByTime` in `packages/core/src/backtest/split.ts`. Use it, do not write a second one.
+It leaves a gap: it drops from `train` every row whose label hour ends after the first `moveAt` of `test`
 (`moveAt` + `GRADE_DELAY_SEC` later than `testStart`), so no train label looks at prices of the test period.
 Moves on one day are correlated (a market-wide dump moves many pools at once), so say that
 the test rows are not independent and give the number of distinct days in `test`.
@@ -139,6 +140,24 @@ stated one. A row that ends `flat` is a miss for a stated direction, as the grad
   of the table.
 - The detector sees the markets and trending lists first. The backtest sees every pool in its
   universe. The moves are therefore more than the live agent would have noted.
+
+## How the recorder works
+
+`npm run backtest -- record` reads CoinGecko (Pro key in `COINGECKO_API_KEY`), `-- build` turns the
+recordings into the table with no call, `-- edges` prints the size edges and the crash size that the train
+rows suggest. The recorder is resumable (each file on disk is skipped), paced under `BACKTEST_REQUESTS_PER_MIN`
+and counts every call (retries too) in `data/backtest/state.json`; it stops before `BACKTEST_MAX_CALLS`.
+
+1. The universe: trending pools, top pools by 24 hour volume, new pools, and one megafilter list for each
+   age band of `BACKTEST_AGE_BANDS_HOURS`, many pages each, one pool for each token, the lists taking turns.
+2. The 5-minute candles of each pool, newest first with `before_timestamp`, back to
+   `BACKTEST_HISTORY_DAYS` plus one day, or to the first trade of the pool.
+3. A replay of the scans over those candles (`replay.ts`): every 5 minutes, the live `selectMoves` and seen-state.
+4. The token info (holders, top-10 share, authorities) of each token with a move, and the trades of each pool
+   with a move in the last 24 hours.
+
+The change over a window is computed from candle closes, not read from the CoinGecko field. They agree to
+within the movement between two reads, and differ when a pool has a one-candle spike in its history.
 
 ## Files
 
