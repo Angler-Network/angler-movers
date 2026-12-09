@@ -1,0 +1,271 @@
+{
+  "schemaVersion": 1,
+  "edges": {
+    "sizeFlatPct": 2.87,
+    "sizeLargePct": 10,
+    "crashPct": 28.79,
+    "trainRows": 1920,
+    "trainUntil": "2026-12-01T10:45:00.000Z"
+  },
+  "train": {
+    "rows": 1722,
+    "from": "2026-10-25T09:15:00.000Z",
+    "to": "2026-12-01T10:45:00.000Z"
+  },
+  "test": {
+    "rows": 989,
+    "from": "2026-12-01T11:45:00.000Z",
+    "to": "2026-12-09T08:05:00.000Z",
+    "distinctDays": 9
+  },
+  "asOf": {
+    "size": {
+      "rows": 989,
+      "classShare": {
+        "flat": 0.23761375126390294,
+        "small": 0.2992922143579373,
+        "large": 0.46309403437815977
+      },
+      "rate": {
+        "hits": 570,
+        "n": 989,
+        "rate": 0.5763397371081901,
+        "low": 0.545305741386715,
+        "high": 0.6067829704480833
+      },
+      "majority": {
+        "class": "small",
+        "rate": 0.2992922143579373
+      },
+      "coinFlip": 0.3333333333333333,
+      "gain": 0.24300640377485677,
+      "gainLow": 0.21197240805338163,
+      "perClass": [
+        {
+          "class": "flat",
+          "said": 182,
+          "right": 101
+        },
+        {
+          "class": "large",
+          "said": 619,
+          "right": 380
+        },
+        {
+          "class": "small",
+          "said": 188,
+          "right": 89
+        }
+      ]
+    },
+    "risk": {
+      "rows": 989,
+      "classShare": {
+        "no_crash": 0.8503538928210314,
+        "crash": 0.14964610717896865
+      },
+      "rate": {
+        "hits": 876,
+        "n": 989,
+        "rate": 0.8857431749241659,
+        "low": 0.8644059931287138,
+        "high": 0.9040952461424854
+      },
+      "majority": {
+        "class": "no_crash",
+        "rate": 0.8503538928210314
+      },
+      "coinFlip": 0.5,
+      "gain": 0.03538928210313452,
+      "gainLow": 0.014052100307682447,
+      "perClass": [
+        {
+          "class": "crash",
+          "said": 101,
+          "right": 68
+        },
+        {
+          "class": "no_crash",
+          "said": 888,
+          "right": 808
+        }
+      ]
+    },
+    "continuation": {
+      "rows": 989,
+      "classShare": {
+        "flat": 0.23761375126390294,
+        "reversed": 0.3862487360970677,
+        "continued": 0.37613751263902934
+      },
+      "rate": null,
+      "majority": {
+        "class": "reversed",
+        "rate": 0.3862487360970677
+      },
+      "coinFlip": 0.5,
+      "gain": null,
+      "gainLow": null,
+      "perClass": [],
+      "coverage": 0,
+      "atCoverage": [
+        {
+          "coverage": 0.2,
+          "rate": {
+            "hits": 95,
+            "n": 198,
+            "rate": 0.4797979797979798,
+            "low": 0.41125812421650265,
+            "high": 0.5491068352368508
+          }
+        },
+        {
+          "coverage": 0.4,
+          "rate": {
+            "hits": 190,
+            "n": 396,
+            "rate": 0.4797979797979798,
+            "low": 0.43102200749841185,
+            "high": 0.528962146226463
+          }
+        },
+        {
+          "coverage": 0.6,
+          "rate": {
+            "hits": 281,
+            "n": 594,
+            "rate": 0.4730639730639731,
+            "low": 0.43321439800530703,
+            "high": 0.5132597182154445
+          }
+        }
+      ],
+      "threshold": null
+    }
+  },
+  "withToday": {
+    "size": {
+      "rows": 989,
+      "classShare": {
+        "flat": 0.23761375126390294,
+        "small": 0.2992922143579373,
+        "large": 0.46309403437815977
+      },
+      "rate": {
+        "hits": 557,
+        "n": 989,
+        "rate": 0.5631951466127402,
+        "low": 0.5320972344556737,
+        "high": 0.593804017063199
+      },
+      "majority": {
+        "class": "small",
+        "rate": 0.2992922143579373
+      },
+      "coinFlip": 0.3333333333333333,
+      "gain": 0.22986181327940686,
+      "gainLow": 0.19876390112234038,
+      "perClass": [
+        {
+          "class": "flat",
+          "said": 202,
+          "right": 103
+        },
+        {
+          "class": "large",
+          "said": 609,
+          "right": 372
+        },
+        {
+          "class": "small",
+          "said": 178,
+          "right": 82
+        }
+      ]
+    },
+    "risk": {
+      "rows": 989,
+      "classShare": {
+        "no_crash": 0.8503538928210314,
+        "crash": 0.14964610717896865
+      },
+      "rate": {
+        "hits": 879,
+        "n": 989,
+        "rate": 0.8887765419615774,
+        "low": 0.8676571066304849,
+        "high": 0.9068873927136202
+      },
+      "majority": {
+        "class": "no_crash",
+        "rate": 0.8503538928210314
+      },
+      "coinFlip": 0.5,
+      "gain": 0.03842264914054605,
+      "gainLow": 0.017303213809453544,
+      "perClass": [
+        {
+          "class": "crash",
+          "said": 110,
+          "right": 74
+        },
+        {
+          "class": "no_crash",
+          "said": 879,
+          "right": 805
+        }
+      ]
+    },
+    "continuation": {
+      "rows": 989,
+      "classShare": {
+        "flat": 0.23761375126390294,
+        "reversed": 0.3862487360970677,
+        "continued": 0.37613751263902934
+      },
+      "rate": null,
+      "majority": {
+        "class": "reversed",
+        "rate": 0.3862487360970677
+      },
+      "coinFlip": 0.5,
+      "gain": null,
+      "gainLow": null,
+      "perClass": [],
+      "coverage": 0,
+      "atCoverage": [
+        {
+          "coverage": 0.2,
+          "rate": {
+            "hits": 93,
+            "n": 198,
+            "rate": 0.4696969696969697,
+            "low": 0.40141849474412705,
+            "high": 0.5391289444359033
+          }
+        },
+        {
+          "coverage": 0.4,
+          "rate": {
+            "hits": 191,
+            "n": 396,
+            "rate": 0.4823232323232323,
+            "low": 0.43351370543822554,
+            "high": 0.53147242907104
+          }
+        },
+        {
+          "coverage": 0.6,
+          "rate": {
+            "hits": 286,
+            "n": 594,
+            "rate": 0.48148148148148145,
+            "low": 0.44154731131008446,
+            "high": 0.5216536435916821
+          }
+        }
+      ],
+      "threshold": null
+    }
+  }
+}

@@ -21,7 +21,8 @@
     "demo": "node packages/cli/src/main.ts demo",
     "movers": "node --env-file-if-exists=.env packages/cli/src/main.ts",
     "backtest": "node --env-file-if-exists=.env packages/core/scripts/backtest.ts",
-    "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts"
+    "record-fixtures": "node --env-file-if-exists=.env packages/core/scripts/record-fixtures.ts",
+    "train-backtest": "node --env-file-if-exists=.env packages/core/scripts/train-backtest.ts && biome format --write backtest/model.json backtest/results.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

@@ -178,6 +178,8 @@ within the movement between two reads, and differ when a pool has a one-candle s
 | --- | --- | --- |
 | `backtest/moves.jsonl` | yes | One `BacktestRow` (`packages/core/src/backtest/row-schema.ts`) per line, sorted by `moveAt` |
 | `backtest/manifest.json` | yes | `BacktestManifest`: rows, days, calls, the settings used |
+| `backtest/model.json` | yes | The coefficients of the three calls, the filter cuts and the direction threshold (`modelFileSchema`). It has no rate |
+| `backtest/results.json` | yes | The held-out result of the model, from `npm run train-backtest`. It is the source of the numbers below |
 | `data/backtest/` | no (`/data/` is ignored) | Raw recordings, compressed (`*.json.gz`): pool lists, merged 5-minute candles of each pool, token info, trades, and the state of the recorder (calls used, pools done) |
 
 The table has no raw responses. Rebuild it from the raw recordings with no CoinGecko call.
@@ -187,3 +189,67 @@ The table has no raw responses. Rebuild it from the raw recordings with no CoinG
 Everything is in `packages/core/src/backtest/config.ts` (`BACKTEST_*` variables, typed, with the
 limits). The thresholds, windows, horizon and band edges are the ones of the detector and the grader.
 Coefficients and the confidence threshold of the model are `bt-model`'s config; they are not here.
+
+## The model and its result
+
+`npm run train-backtest` fits one small model for each call on the `train` rows and measures it once on
+the `test` rows. The code is in `packages/core/src/backtest/model/`.
+
+**Method.**
+- Each call is a ridge logistic regression with one head for each class against the rest. A figure is
+  standardized with the mean and deviation of the train rows. A missing figure counts as the mean.
+- The 23 figures are as of the move (`model/features.ts`). Those in the direction of the move are signed,
+  so a positive value is "with the move" for up and down moves alike.
+- The penalty of each call is chosen by the log loss of forward-chaining folds inside `train`. A fold is
+  fitted on earlier rows only, less the label hour.
+- The direction threshold is the lowest confidence at which the out-of-fold calls of `train` reach
+  `BACKTEST_MODEL_TARGET_PRECISION` (0.9) with at least `BACKTEST_MODEL_MIN_CALLS` (30) calls. If no
+  confidence does, there is no threshold and no direction is ever stated.
+- The rug and exhaustion filter takes back "this up move goes on". Its cuts come from the train rows, and a
+  cut is kept only where at most `BACKTEST_MODEL_FILTER_MAX_CONTINUED_SHARE` of the up moves beyond it went on.
+- The `test` rows are used once, for the numbers below. Nothing was tuned on them, and no `train` rate is shown.
+
+**Result on the held-out rows** (989 graded moves, 1 December 11:45 UTC to 9 December 08:05 UTC, 9 distinct
+days; 1,722 train rows; edges: flat under 2.87%, large from 10%, crash at 28.79% drop). The interval is 95%
+(Wilson). The gain is the rate minus the better of the two baselines. `gain low` is the same from the
+low end of the interval.
+
+| Call | Hit rate | Always-majority (class of train) | Coin flip | Gain | Gain low | n |
+| --- | --- | --- | --- | --- | --- | --- |
+| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 33.3% | +24.3 | +21.2 | 989 |
+| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 50.0% | +3.5 | +1.4 | 989 |
+| Direction (continued / reversed) | no strong call | 38.6% (`reversed`) | 50.0% | none | none | 989 |
+
+- **Headline: the size call.** It has the largest gain over its baseline. The class of train that is most
+  frequent (`small`) is not the most frequent class of the test rows (`large`, 46.3%); against always
+  saying `large` the size call is still 11.3 points ahead.
+- **Risk** is better than "no crash" by 3.5 points. It says "crash" 101 times and is right 68 times
+  (67%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
+- **Direction.** No confidence of the train rows reached 90% precision, so the threshold is null: **no
+  direction is stated, coverage is 0%, and every note says "direction unclear"**. The model has no skill
+  here. Ranking the held-out rows by its confidence, its top rows are right at about the rate of a coin
+  that only chooses between going on and turning, and below the 76% that a row can reach at most (a row that
+  ends flat is a miss):
+
+| Coverage (top rows by confidence) | Precision | 95% interval | Rows |
+| --- | --- | --- | --- |
+| 20% | 47.5% | 40.6 to 54.4 | 198 |
+| 40% | 48.0% | 43.1 to 52.9 | 396 |
+| 60% | 47.3% | 43.3 to 51.3 | 594 |
+
+  A threshold of the best train precision, which does not reach the target, was tried once in the first run: 48
+  calls, 39.6% right. It is below a coin flip. For that reason a threshold that misses the target is
+  not kept.
+
+**Figures of the recording day.** The same run with `today` figures (reserve, holders, top-10 share,
+authorities) added gives size 56.3%, risk 88.9% and no direction threshold, with the same coverage points
+at 47.0%, 48.2% and 48.1%. They add nothing that is not noise, so the model in `model.json` does not read them.
+
+**Limits.**
+- The 9 test days are not independent: a market-wide move shapes many pools in one day. The intervals
+  above treat the rows as independent, so they are too narrow.
+- Liquidity removed, holder concentration at the move, authorities at the move and exact-split bot trades
+  are not in the data (see "What the model may use"). The risk call cannot read them, and the note cannot
+  state them as the sign of a risk from this model.
+- The table holds 46 days of one market regime. The size call mostly says that a volatile pool stays
+  volatile; it is not a claim about a different regime.

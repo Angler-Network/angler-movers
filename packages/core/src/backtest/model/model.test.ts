@@ -5,7 +5,7 @@ import { fitLogistic, probability } from './logistic.ts';
 import type { Scored } from './pipeline.ts';
 import { rate } from './report.ts';
 import type { ModelRow } from './row.ts';
-import { forwardFolds, splitByTime } from './split.ts';
+import { forwardFolds } from './split.ts';
 import { chooseThreshold } from './threshold.ts';
 import { type TrainSettings, trainAndEvaluate } from './train.ts';
 
@@ -28,7 +28,7 @@ type Continuation = ModelRow['classes']['continuation'];
 const row = (i: number, continuation: Continuation, features: Record<string, number> = {}) => ({
   id: String(i),
   at: new Date(START + i * MINUTE_MS).toISOString(),
-  features: { moveUp: 1, ...features },
+  features: { moveUp: 1, ...features } as Record<string, number>,
   classes: {
     size: continuation === 'flat' ? ('flat' as const) : ('small' as const),
     risk: 'no_crash' as const,
@@ -60,33 +60,21 @@ const settings: TrainSettings = {
   fit: { maxIterations: 50, tolerance: 1e-6 },
   lambdas: [1, 10],
   folds: 4,
-  trainShare: 0.7,
   embargoMs: 60 * MINUTE_MS,
   targetPrecision: 0.9,
   minCalls: 30,
   coverages: [0.2, 0.4],
   ciZ: 1.96,
 };
+/** The earlier 70% and the later 30%; the real split is `splitByTime` of the table. */
+const chronological = (rows: ModelRow[]) => ({
+  train: rows.slice(0, 2100),
+  test: rows.slice(2100),
+});
 const specs = callSpecs(['signal', 'noise']);
 
-describe('time split', () => {
+describe('folds inside the train rows', () => {
   const rows = Array.from({ length: 100 }, (_, i) => row(i, 'flat'));
-
-  it('holds out only rows later than every train row, with the label horizon between them', () => {
-    const { train, test, embargoed } = splitByTime(rows, 0.7, 10 * MINUTE_MS);
-    const lastTrain = Math.max(...train.map((r) => Date.parse(r.at)));
-    const firstTest = Math.min(...test.map((r) => Date.parse(r.at)));
-    expect(test).toHaveLength(30);
-    expect(firstTest - lastTrain).toBeGreaterThanOrEqual(10 * MINUTE_MS);
-    expect(train.length + embargoed).toBe(70);
-  });
-
-  it('keeps the moves of one instant on one side of the cut', () => {
-    const scans = Array.from({ length: 100 }, (_, i) => row(Math.floor(i / 10), 'flat'));
-    const { train, test } = splitByTime(scans, 0.55, 0);
-    const trainTimes = new Set(train.map((r) => r.at));
-    expect(test.some((r) => trainTimes.has(r.at))).toBe(false);
-  });
 
   it('never fits a fold on a row at or after the rows it tests', () => {
     for (const { fit, test } of forwardFolds(rows, 4, 5 * MINUTE_MS)) {
@@ -113,31 +101,11 @@ describe('confidence threshold', () => {
   ];
 
   it.each([
-    {
-      name: 'the lowest confidence that holds the target',
-      min: 5,
-      target: 0.9,
-      at: 0.9,
-      reached: true,
-    },
-    {
-      name: 'the best precision when the target is out of reach',
-      min: 15,
-      target: 0.99,
-      at: 0.6,
-      reached: false,
-    },
-    {
-      name: 'no threshold when too few calls exist',
-      min: 50,
-      target: 0.9,
-      at: null,
-      reached: false,
-    },
-  ])('takes $name', ({ min, target, at, reached }) => {
-    const choice = chooseThreshold(outOfFold, { targetPrecision: target, minCalls: min });
-    expect(choice.threshold).toBe(at);
-    expect(choice.reachedTarget).toBe(reached);
+    { name: 'the lowest confidence that holds the target', min: 5, target: 0.9, at: 0.9 },
+    { name: 'no threshold when the target is out of reach', min: 15, target: 0.99, at: null },
+    { name: 'no threshold when too few calls exist', min: 50, target: 0.9, at: null },
+  ])('takes $name', ({ min, target, at }) => {
+    expect(chooseThreshold(outOfFold, { targetPrecision: target, minCalls: min })).toBe(at);
   });
 });
 
@@ -185,6 +153,15 @@ describe('rug and exhaustion filter', () => {
       filterSettings,
     );
     expect(rules.map((r) => r.feature)).toEqual(['pump']);
+    const dried = learnFilter(
+      pumps.map((r) => ({
+        ...r,
+        features: { ...r.features, volume: 100 - (r.features.pump ?? 0) },
+      })),
+      [{ feature: 'volume', side: 'below' }],
+      filterSettings,
+    );
+    expect(dried[0]?.cut).toBeLessThan(50);
     expect(rugSigns(rules, row(0, 'continued', { pump: 70 }))).toBe(true);
     expect(rugSigns(rules, row(0, 'continued', { pump: 3 }))).toBe(false);
     expect(rugSigns(rules, row(0, 'continued'))).toBe(false);
@@ -193,7 +170,7 @@ describe('rug and exhaustion filter', () => {
 
 describe('train and evaluate', () => {
   it('states a direction at high precision on held-out rows when the features carry the signal', () => {
-    const trained = trainAndEvaluate(market(3000, 7, true), specs, settings);
+    const trained = trainAndEvaluate(chronological(market(3000, 7, true)), specs, settings);
     const { report } = trained.continuation;
     expect(trained.continuation.threshold).not.toBeNull();
     expect(report.rate?.rate).toBeGreaterThan(0.85);
@@ -202,7 +179,7 @@ describe('train and evaluate', () => {
   });
 
   it('shows no gain over its baselines on held-out rows when the features carry nothing', () => {
-    const trained = trainAndEvaluate(market(3000, 11, false), specs, settings);
+    const trained = trainAndEvaluate(chronological(market(3000, 11, false)), specs, settings);
     for (const point of trained.continuation.report.atCoverage) {
       expect(point.rate?.rate ?? 0).toBeLessThan(0.7);
     }

@@ -7,7 +7,7 @@ export type FilterSpec = { feature: string; side: 'above' | 'below' };
 export type FilterRule = FilterSpec & { cut: number };
 
 export type FilterSettings = {
-  /** Candidate cuts: these quantiles of the feature in the train split. */
+  /** Candidate cuts: the feature value that leaves this share of the train rows on the safe side. */
   quantiles: readonly number[];
   /** A cut is kept only if the share of up moves that went on, among the rows beyond it, is at most this. */
   maxContinuedShare: number;
@@ -41,7 +41,9 @@ export function learnFilter(
   for (const spec of specs) {
     const known = upMoves.filter((row) => typeof row.features[spec.feature] === 'number');
     const sorted = known.flatMap((row) => row.features[spec.feature] ?? []).sort((a, b) => a - b);
-    const cuts = [...new Set(settings.quantiles.map((q) => quantile(sorted, q)))];
+    // A quantile is the share of rows left on the safe side: the tail it cuts off is the same for both sides.
+    const tail = (q: number) => quantile(sorted, spec.side === 'above' ? q : 1 - q);
+    const cuts = [...new Set(settings.quantiles.map(tail))];
     // The widest cut is the one that trips on the most rows.
     cuts.sort((a, b) => (spec.side === 'above' ? a - b : b - a));
     for (const cut of cuts) {

@@ -20,8 +20,8 @@ export const backtestModelEnvShape = {
   BACKTEST_MODEL_COVERAGES: numberList('0.2,0.4,0.6').pipe(z.array(z.number().gt(0).lte(1)).min(1)),
   // Width of the interval on a reported rate, in standard errors (1.96: 95%).
   BACKTEST_MODEL_CI_Z: z.coerce.number().positive().default(1.96),
-  // Candidate cuts of a rug or exhaustion sign, as quantiles of the feature in the train split.
-  BACKTEST_MODEL_FILTER_QUANTILES: numberList('0.5,0.7,0.8,0.9,0.95').pipe(
+  // Candidate cuts of a rug or exhaustion sign: the value that leaves this share of the train rows on the safe side.
+  BACKTEST_MODEL_FILTER_QUANTILES: numberList('0.7,0.8,0.9,0.95').pipe(
     z.array(z.number().gt(0).lt(1)).min(1),
   ),
   // A cut is kept only where, in the train split, at most this share of the up moves beyond it went on.

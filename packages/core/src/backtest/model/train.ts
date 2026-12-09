@@ -15,7 +15,7 @@ import {
   type ReportSettings,
 } from './report.ts';
 import type { ModelRow } from './row.ts';
-import { forwardFolds, splitByTime } from './split.ts';
+import { forwardFolds } from './split.ts';
 import { chooseThreshold, type ThresholdSettings } from './threshold.ts';
 
 export type TrainSettings = PipelineSettings &
@@ -23,8 +23,7 @@ export type TrainSettings = PipelineSettings &
   ReportSettings & {
     lambdas: readonly number[];
     folds: number;
-    trainShare: number;
-    /** The label horizon: a train row this close to the cut is dropped. */
+    /** The label horizon: a fold is not fitted on a row whose label hour reaches into the rows it tests. */
     embargoMs: number;
   };
 
@@ -36,14 +35,13 @@ export type TrainedCall<R> = {
 };
 
 export type Trained = {
-  train: { rows: number; from: string; to: string; embargoed: number };
+  train: { rows: number; from: string; to: string };
   test: { rows: number; from: string; to: string };
   size: TrainedCall<CallReport>;
   risk: TrainedCall<CallReport>;
   continuation: TrainedCall<DirectionReport> & {
+    /** Null: no confidence in the train rows reached the target precision, so no direction is stated. */
     threshold: number | null;
-    /** False when no confidence in the train rows reached the target precision. */
-    reachedTarget: boolean;
   };
 };
 
@@ -92,16 +90,15 @@ function fitCall(train: readonly ModelRow[], call: CallSpec, settings: TrainSett
 export type CallSpecs = Record<'size' | 'risk' | 'continuation', CallSpec>;
 
 /**
- * The whole procedure, for the three calls on one split. Everything is chosen on the earlier rows:
+ * The whole procedure, for the three calls on the split of docs/backtest.md (`splitByTime`). Everything is chosen on the earlier rows:
  * the penalty by forward-chaining folds, the confidence threshold of the direction on the
  * out-of-fold calls, the filter cuts on the train rows. The later rows are scored once at the end.
  */
 export function trainAndEvaluate(
-  rows: readonly ModelRow[],
+  { train, test }: { train: readonly ModelRow[]; test: readonly ModelRow[] },
   specs: CallSpecs,
   settings: TrainSettings,
 ): Trained {
-  const { train, test, embargoed } = splitByTime(rows, settings.trainShare, settings.embargoMs);
   if (train.length === 0 || test.length === 0) throw new Error('Too few rows to split by time.');
   const span = (list: readonly ModelRow[]) => ({
     from: list[0]?.at ?? '',
@@ -121,10 +118,10 @@ export function trainAndEvaluate(
   };
 
   const direction = fitCall(train, specs.continuation, settings);
-  const { threshold, reachedTarget } = chooseThreshold(direction.folded, settings);
+  const threshold = chooseThreshold(direction.folded, settings);
 
   return {
-    train: { rows: train.length, ...span(train), embargoed },
+    train: { rows: train.length, ...span(train) },
     test: { rows: test.length, ...span(test) },
     size: answer(specs.size),
     risk: answer(specs.risk),
@@ -132,7 +129,6 @@ export function trainAndEvaluate(
       pipeline: direction.pipeline,
       lambda: direction.lambda,
       threshold,
-      reachedTarget,
       report: evaluateDirection(
         scoreTest(direction, specs.continuation),
         threshold,
