@@ -7,6 +7,7 @@ import {
   TRADES_RANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../model.ts';
+import { isFlatChange } from './format.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
 import { rangeIssues } from './range-check.ts';
 import { poolCreated, youngPoolIssues } from './young-pool.ts';
@@ -125,10 +126,12 @@ function statedDirection(words: string): 'up' | 'down' | undefined {
 }
 
 const wording = (sign: number) => (sign > 0 ? 'up' : 'down');
+const signOf = (change: number) => (isFlatChange(change) ? 0 : Math.sign(change));
 
 /**
  * The direction words next to a change figure agree with its sign, and a headline that shows no
- * change figure agrees with the change the note cites. Words elsewhere in the sentence are not read:
+ * change figure agrees with the change the note cites. A change that rounds to zero is flat: no
+ * direction word agrees with it. Words elsewhere in the sentence are not read:
  * "despite higher volume, the pool changed {e4}" says nothing about the change.
  */
 function directionIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
@@ -137,17 +140,20 @@ function directionIssues(texts: readonly Text[], evidence: readonly Evidence[]):
       item.kind === 'price_change' && typeof item.value === 'number' ? [[item.id, item.value]] : [],
     ),
   );
-  const noteSigns = new Set(Array.from(changes.values(), Math.sign));
+  const noteSigns = new Set(Array.from(changes.values(), signOf));
   const wrong = (where: Where, said: 'up' | 'down', sign: number): GroundingIssue => ({
     where,
-    problem: `says the price went ${said}, but the change it shows is ${sign > 0 ? 'positive' : 'negative'}. State the direction the change has.`,
+    problem:
+      sign === 0
+        ? `says the price went ${said}, but the change it shows rounds to zero. Say the price was flat, with no up or down word.`
+        : `says the price went ${said}, but the change it shows is ${sign > 0 ? 'positive' : 'negative'}. State the direction the change has.`,
   });
   return texts.flatMap(({ where, text }) => {
     const shown = Array.from(text.matchAll(placeholderPattern())).flatMap((match) => {
       const value = changes.get(match[1] ?? '');
       return value === undefined
         ? []
-        : [{ sign: Math.sign(value), at: match.index ?? 0, len: match[0].length }];
+        : [{ sign: signOf(value), at: match.index ?? 0, len: match[0].length }];
     });
     if (shown.length === 0) {
       const [only] = noteSigns;
@@ -155,8 +161,8 @@ function directionIssues(texts: readonly Text[], evidence: readonly Evidence[]):
       return said && only && wording(only) !== said ? [wrong(where, said, only)] : [];
     }
     return shown.flatMap(({ sign, at, len }) => {
-      const said = sign === 0 ? undefined : statedDirection(neighbourhood(text, at, at + len));
-      return said && wording(sign) !== said ? [wrong(where, said, sign)] : [];
+      const said = statedDirection(neighbourhood(text, at, at + len));
+      return said && (sign === 0 || wording(sign) !== said) ? [wrong(where, said, sign)] : [];
     });
   });
 }
