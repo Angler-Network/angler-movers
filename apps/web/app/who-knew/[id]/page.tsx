@@ -5,6 +5,7 @@ import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { ExternalAnchor } from '@/components/external-link';
@@ -14,7 +15,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhyToken } from '@/components/why-token';
 import { evidenceById, formatTime, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
-import { getWhoKnew, noteIdOfNews } from '@/src/who-knew';
+import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +35,11 @@ export default async function WhoKnewPage({ params }: Props) {
     if (noteId) redirect(`/who-knew/${noteId}`);
   }
   const note = await getWhoKnew(config, id);
-  if (!note) notFound();
+  if (!note) {
+    const earlier = await getEarlierWhoKnew(config, id);
+    if (earlier) return <EarlierNote note={earlier} />;
+    notFound();
+  }
 
   const { token, news, draft, evidence } = note;
   const byId = evidenceById(evidence);

@@ -60,6 +60,7 @@ export const {
   NOTE_FORMATS,
   noteSchema,
   nothingToFollowLine,
+  isCurrent,
   olderLine,
   plural,
   priceAfterUpdated,
