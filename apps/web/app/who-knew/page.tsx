@@ -9,8 +9,7 @@ import { ListCard, NoteRow } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { countOlder, hasFlow, loadConfig, noFlowLine, WHOKNEW_EMPTY } from '@/src/core';
-import { formatMoment } from '@/src/format';
+import { countOlder, formatTime, hasFlow, loadConfig, noFlowLine, WHOKNEW_EMPTY } from '@/src/core';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
 
@@ -72,7 +71,7 @@ export default async function WhoKnewList({
               }
               time={
                 <time dateTime={note.news.publishedAt}>
-                  Published {formatMoment(note.news.publishedAt)}
+                  Published {formatTime(note.news.publishedAt)}
                 </time>
               }
             >

@@ -12,6 +12,7 @@ import {
   EARLIER_NOTE,
   formatAddress,
   formatPeriod,
+  formatTime,
   formatUsd,
   loadConfig,
   newsItems,
@@ -26,7 +27,6 @@ import {
   windowsNote,
   windowText,
 } from '@/src/core';
-import { formatMoment } from '@/src/format';
 import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -89,7 +89,7 @@ export default async function RepeatEarlyBuyers() {
                         <External href={event.newsUrl}>{event.newsTitle}</External>
                       </div>
                       <p className="mt-0.5 text-app-muted">
-                        Published {formatMoment(event.publishedAt)}. Bought{' '}
+                        Published {formatTime(event.publishedAt)}. Bought{' '}
                         {event.earlier ? (
                           <span className="font-semibold">{formatUsd(event.usd)}</span>
                         ) : (
@@ -146,7 +146,7 @@ export default async function RepeatEarlyBuyers() {
                   </Link>
                 )}{' '}
                 <span className="text-app-muted">
-                  published {formatMoment(read.publishedAt)}, window {formatPeriod(read.window)}:{' '}
+                  published {formatTime(read.publishedAt)}, window {formatPeriod(read.window)}:{' '}
                   {windowText(read.covered)}
                   {read.earlier && `; ${EARLIER_NOTE}`}
                 </span>

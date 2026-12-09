@@ -5,7 +5,7 @@ import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
-import { formatMoment } from '@/src/format';
+import { formatTime } from '@/src/core';
 
 /** The headline feature on the first screen: one Who knew note, and the way to the rest. */
 export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number }) {
@@ -31,7 +31,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
           }
           time={
             <time dateTime={note.news.publishedAt}>
-              Published {formatMoment(note.news.publishedAt)}
+              Published {formatTime(note.news.publishedAt)}
             </time>
           }
         >
