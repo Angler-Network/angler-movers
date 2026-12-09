@@ -1,3 +1,4 @@
+import { ELLIPSIS } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 
 export type SubjectField = 'title' | 'summary';
@@ -27,10 +28,23 @@ const plainText = (text: string) =>
 /** Characters kept on each side of the match in its quote. */
 const QUOTE_CONTEXT = 50;
 
+/**
+ * The words around a match, cut at a word edge on each side: a quote that ends in half a word is no
+ * evidence of the link. The match itself stays whole, whatever its length.
+ */
 function quoteOf(text: string, index: number, length: number): string {
-  const from = Math.max(0, index - QUOTE_CONTEXT);
-  const to = Math.min(text.length, index + length + QUOTE_CONTEXT);
-  return `${from > 0 ? '...' : ''}${text.slice(from, to).trim()}${to < text.length ? '...' : ''}`;
+  const matchEnd = index + length;
+  let from = Math.max(0, index - QUOTE_CONTEXT);
+  let to = Math.min(text.length, matchEnd + QUOTE_CONTEXT);
+  if (from > 0 && text[from - 1] !== ' ') {
+    const space = text.indexOf(' ', from);
+    from = space === -1 || space >= index ? index : space + 1;
+  }
+  if (to < text.length && text[to] !== ' ') {
+    const space = text.lastIndexOf(' ', to);
+    to = Math.max(space, matchEnd);
+  }
+  return `${from > 0 ? ELLIPSIS : ''}${text.slice(from, to).trim()}${to < text.length ? ELLIPSIS : ''}`;
 }
 
 function find(
