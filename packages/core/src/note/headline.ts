@@ -11,7 +11,7 @@ import { youngPoolHeadline } from './young-pool.ts';
  * The headline of a move note: the token, its signed change and the window, for every move and every
  * silent move, so a list of notes reads in one style. A symbol with a digit ("401k") is a stored
  * item like any figure, because a numeral may not appear in the text itself. A pool younger than the
- * window gives its change since its first candle after the creation instead of the window. Undefined when the evidence
+ * window gives its change since its first candle instead of the window. Undefined when the evidence
  * lacks one of the three: the model's own headline stands.
  */
 export function moveHeadline(evidence: readonly Evidence[]): string | undefined {

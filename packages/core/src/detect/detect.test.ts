@@ -458,7 +458,9 @@ describe('detectMoves on the recorded fixtures', () => {
     expect(moves.length).toBeGreaterThan(0);
     expect(moves.every((m) => m.token.mint === mint)).toBe(true);
     expect(warn).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledWith('detector: skipped followed token: FixtureError');
+    expect(warn).toHaveBeenCalledWith(
+      `detector: skipped followed token ${'1'.repeat(32)}: FixtureError`,
+    );
   });
 
   it('skips a coin lookup that fails and still reports the other coins', async () => {

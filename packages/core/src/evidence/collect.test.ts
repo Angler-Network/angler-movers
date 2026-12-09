@@ -86,7 +86,9 @@ describe('collectEvidence on fixtures', () => {
         const { data } = await sources.coingecko.tokenPools(mint);
         const pool = data.data
           .filter((p) => p.relationships.base_token.data.id.endsWith(`_${mint}`))
-          .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd)[0];
+          .sort(
+            (a, b) => (b.attributes.reserve_in_usd ?? 0) - (a.attributes.reserve_in_usd ?? 0),
+          )[0];
         if (!pool) throw new Error('no base pool');
         const items = await collect(move);
         const find = (kind: Evidence['kind']) => items.find((item) => item.kind === kind);
