@@ -9,9 +9,9 @@ type News = { url: string; title: string; publishedAt?: string | undefined };
 export function NewsCard({ url, title, publishedAt }: News) {
   return (
     <article className="border-b border-app-hairline py-(--news-padding) last:border-b-0">
-      <div className="flex min-w-0 items-center gap-2 text-caption text-app-muted">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-caption text-app-muted">
         <Newspaper className="size-4 shrink-0 text-app-faint" aria-hidden />
-        <span className="min-w-0 truncate font-medium text-app-ink">{hostOf(url)}</span>
+        <span className="max-w-full min-w-0 truncate font-medium text-app-ink">{hostOf(url)}</span>
         {publishedAt && (
           <time dateTime={publishedAt} className="ml-auto shrink-0 tabular-nums">
             Published {formatTime(publishedAt)}

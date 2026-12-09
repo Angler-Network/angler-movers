@@ -61,6 +61,32 @@ export function nothingToFollowLine(held: number): string {
     : `No CoinGecko coin to follow among the ${held} ${plural(held, 'token')} this wallet holds (stablecoins are left out). Nothing to follow.`;
 }
 
+/**
+ * The lead line of a follow that followed nothing because lookups failed: the wallet may hold a
+ * coin that was not looked up, so "no coin to follow" would state what the run did not establish.
+ * Undefined when no lookup failed.
+ */
+export function couldNotLookUpLine({
+  held,
+  rateLimited,
+  unreadable,
+}: Pick<WalletPreview, 'held' | 'rateLimited' | 'unreadable'>): string | undefined {
+  const failed = rateLimited + unreadable;
+  if (failed === 0) return undefined;
+  const reasons: [number, string][] = [
+    [rateLimited, 'CoinGecko limited the calls'],
+    [unreadable, 'CoinGecko sent an answer the agent could not read'],
+  ];
+  const given = reasons.filter(([count]) => count !== 0);
+  const why =
+    given.length === 1
+      ? given[0]?.[1]
+      : given.map(([count, reason]) => `${count} because ${reason}`).join(', ');
+  const which =
+    failed === held ? `the ${held} ${plural(held, 'token')}` : `${failed} of the ${held} tokens`;
+  return `Could not look up ${which} this wallet holds: ${why}. Nothing was followed. Run again later.`;
+}
+
 export interface FollowDeps {
   reader?: WalletReader;
   coingecko?: CoingeckoSource;
