@@ -119,11 +119,11 @@ describe('movers whoknew', () => {
     );
     expect(result.code, result.stderr).toBe(0);
     const lines = result.stdout.split('\n').filter(Boolean);
-    const events = lines.filter((line) => / {2}https:\/\/\S+$/.test(line));
+    const events = lines.filter((line) => line.startsWith('news arrived: '));
     expect(events.length).toBeGreaterThan(0);
     const notes = lines.filter((line) => !events.includes(line));
     expect(notes).toHaveLength(1);
-    expect(notes[0]).toContain(`news ${event.newsId}`);
+    expect(notes[0]).toContain(`note written: ${event.symbol}, news ${event.newsId}`);
     expect(result.stderr).toMatch(/skipped/);
   });
 

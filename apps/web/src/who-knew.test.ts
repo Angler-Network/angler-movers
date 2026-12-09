@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { fixturesRoot, loadConfig, readManifest } from './core.ts';
+import { fixturesRoot, loadConfig, readManifest, showsCoingecko } from './core.ts';
 import { getWhoKnew, listWhoKnew, windowCoverage } from './who-knew.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-web-whoknew-'));
@@ -17,6 +17,11 @@ describe('Who knew view data', () => {
     const [note] = notes;
     expect(note && (await getWhoKnew(config, note.id))?.id).toBe(note?.id);
     expect(note && windowCoverage(note.evidence)).toBe('partial');
+  });
+
+  it('counts the recorded note as CoinGecko data, so a home page with no move note still carries the attribution (issue 264)', async () => {
+    const [note] = await listWhoKnew(config);
+    expect(note && showsCoingecko(note)).toBe(true);
   });
 
   it('finds nothing for an id that is not a note', async () => {
