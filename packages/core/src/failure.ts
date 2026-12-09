@@ -21,10 +21,10 @@ const SERVICES: Record<
   },
   llm: {
     name: 'The language model',
-    key: 'LLM_API_KEY and LLM_MODEL',
+    key: 'LLM_API_KEY, LLM_MODEL and LLM_BASE_URL (most servers need the path /v1)',
     reach: 'LLM_BASE_URL',
     slow: LATER,
-    notFound: 'Check LLM_MODEL and LLM_BASE_URL.',
+    notFound: 'Check LLM_BASE_URL (most servers need the path /v1) and LLM_MODEL.',
   },
 };
 
