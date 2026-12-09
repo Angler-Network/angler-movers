@@ -2,6 +2,7 @@ import type { Evidence, PoolSummary } from '@angler-movers/core';
 import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { FigureLink } from '@/components/figure-link';
+import { stacked } from '@/components/stacked-table';
 import { plural } from '@/src/core';
 
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
@@ -155,8 +156,8 @@ export function PoolSummaryCard({ summary, byId }: Props) {
           <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
             Buyers before publication
           </h3>
-          <table className="w-full text-left text-small">
-            <thead className="text-micro uppercase tracking-wide text-app-faint">
+          <table className={stacked.table}>
+            <thead className={stacked.head}>
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
                 <th className="py-1 pr-3 font-medium">Signer bought</th>
@@ -164,13 +165,21 @@ export function PoolSummaryCard({ summary, byId }: Props) {
                 <th className="py-1 font-medium">Largest transaction</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-app-hairline">
+            <tbody className={stacked.body}>
               {summary.buyers.map((buyer) => (
-                <tr key={buyer.wallet}>
-                  <td className="py-1.5 pr-3">{walletCell(buyer, byId)}</td>
-                  <td className="py-1.5 pr-3">{figure(buyer.usd)}</td>
-                  <td className="py-1.5 pr-3">{soldCell(buyer, byId)}</td>
-                  <td className="py-1.5">{figure(buyer.tx)}</td>
+                <tr key={buyer.wallet} className={stacked.row}>
+                  <td data-label="Wallet" className={stacked.cell}>
+                    {walletCell(buyer, byId)}
+                  </td>
+                  <td data-label="Signer bought" className={stacked.cell}>
+                    {figure(buyer.usd)}
+                  </td>
+                  <td data-label="Same signer sold" className={stacked.cell}>
+                    {soldCell(buyer, byId)}
+                  </td>
+                  <td data-label="Largest transaction" className={stacked.cell}>
+                    {figure(buyer.tx)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -187,20 +196,26 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             These wallets sold as much as they bought, or more. They are not listed as buyers before
             publication.
           </p>
-          <table className="w-full text-left text-small">
-            <thead className="text-micro uppercase tracking-wide text-app-faint">
+          <table className={stacked.table}>
+            <thead className={stacked.head}>
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
                 <th className="py-1 pr-3 font-medium">Signer bought</th>
                 <th className="py-1 font-medium">Same signer sold</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-app-hairline">
+            <tbody className={stacked.body}>
               {summary.boughtAndSold.map((wallet) => (
-                <tr key={wallet.wallet}>
-                  <td className="py-1.5 pr-3">{figure(wallet.wallet)}</td>
-                  <td className="py-1.5 pr-3">{figure(wallet.usd)}</td>
-                  <td className="py-1.5">{soldCell(wallet, byId)}</td>
+                <tr key={wallet.wallet} className={stacked.row}>
+                  <td data-label="Wallet" className={stacked.cell}>
+                    {figure(wallet.wallet)}
+                  </td>
+                  <td data-label="Signer bought" className={stacked.cell}>
+                    {figure(wallet.usd)}
+                  </td>
+                  <td data-label="Same signer sold" className={stacked.cell}>
+                    {soldCell(wallet, byId)}
+                  </td>
                 </tr>
               ))}
             </tbody>
