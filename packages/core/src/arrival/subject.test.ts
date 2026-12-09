@@ -7,6 +7,40 @@ const news = {
     'Binance Futures will adjust the minimum price tick size of FARTCOINUSDT and 11 other perpetual contracts, FARTCOIN included, from 8 Dec 2026.',
 };
 
+describe('subjectMatch of a post in another language', () => {
+  const korean = {
+    title: 'Huma Finance completes burn of unclaimed HUMA tokens',
+    summary: 'Huma Finance (HUMA) completed a burn of unclaimed tokens.',
+    lang: 'ko',
+    titleTranslated: true,
+  };
+
+  it("marks the title as Angler's English title and names the language of the post", () => {
+    expect(subjectMatch(korean, 'HUMA', 'Huma Finance', ['title'])).toMatchObject({
+      field: 'title',
+      translated: true,
+      language: 'Korean',
+    });
+  });
+
+  it('marks the summary as a translation too when the post is in another language, even with its own title', () => {
+    const own = { ...korean, title: '후마파이낸스 소각', titleTranslated: false };
+    expect(subjectMatch(own, 'HUMA', 'Huma Finance', ['title', 'summary'])).toMatchObject({
+      field: 'summary',
+      translated: true,
+      language: 'Korean',
+    });
+  });
+
+  it('leaves an English post as the title of the news', () => {
+    const english = { ...korean, lang: 'en', titleTranslated: false };
+    expect(subjectMatch(english, 'HUMA', 'Huma Finance', ['title'])).toMatchObject({
+      translated: false,
+      language: undefined,
+    });
+  });
+});
+
 describe('subjectMatch', () => {
   it('quotes the words around the symbol, in the first field that holds it', () => {
     const match = subjectMatch(news, 'FARTCOIN', 'Fartcoin', ['title', 'summary']);

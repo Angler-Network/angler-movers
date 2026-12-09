@@ -5,6 +5,7 @@ import type { NewsEventHandler, NewsLog } from './event.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
 import { namedAnywhere, type SubjectField, subjectMatch } from './subject.ts';
+import { languageName } from './translation.ts';
 
 export interface ProcessorDeps {
   source: CoingeckoSource;
@@ -107,6 +108,8 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         await emit({
           newsId: news.id,
           title: news.title,
+          titleTranslated: news.titleTranslated,
+          language: news.titleTranslated ? languageName(news.lang) : undefined,
           url: news.url,
           publishedAt: news.publishedAt,
           ingestedAt: known.ingestedAt,

@@ -6,7 +6,9 @@ import {
   failureLine,
   InvalidWalletError,
   nothingToFollowLine,
+  PreviewBusyError,
   plural,
+  WalletTooLargeError,
 } from './core.ts';
 import type { PreviewState } from './follow-state.ts';
 
@@ -17,18 +19,24 @@ const MESSAGES = {
   failed: 'The wallet could not be read. Try again later.',
 } as const;
 
-/** One message for each failure, never the raw error text: it may name a provider URL. A failed service call names the service and the setting to check. */
-function failure(error: unknown): PreviewState {
-  const message =
-    error instanceof InvalidWalletError
-      ? MESSAGES.invalid
-      : error instanceof FixtureError
-        ? MESSAGES.demo
-        : (failureLine(error, { fix: false }) ?? MESSAGES.failed);
-  if (message !== MESSAGES.invalid && message !== MESSAGES.demo) {
-    console.error(`wallet preview failed: ${errorName(error)}`);
+/** One message for each failure, never the raw error text: it may name a provider URL. A failed service call names the service, as `movers follow` does, without the setting to check. */
+export function previewFailure(error: unknown, accountLimit: number): PreviewState {
+  if (error instanceof InvalidWalletError) return { status: 'error', message: MESSAGES.invalid };
+  if (error instanceof FixtureError) return { status: 'error', message: MESSAGES.demo };
+  if (error instanceof PreviewBusyError) {
+    return {
+      status: 'error',
+      message: `The preview is busy. Try again in ${error.retryInSec} s.`,
+    };
   }
-  return { status: 'error', message };
+  if (error instanceof WalletTooLargeError) {
+    return {
+      status: 'error',
+      message: `This wallet has more than ${accountLimit} token accounts, more than the web preview reads. Run movers follow <address> to read it.`,
+    };
+  }
+  console.error(`wallet preview failed: ${errorName(error)}`);
+  return { status: 'error', message: failureLine(error, { fix: false }) ?? MESSAGES.failed };
 }
 
 let preview: ReturnType<typeof createWalletPreview> | undefined;
@@ -60,10 +68,10 @@ export async function runPreview(config: Config, address: string): Promise<Previ
           : undefined,
       notLookedText:
         notLooked > 0
-          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (the most valuable are looked up first; or a rate limit, or an unreadable answer).`
+          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (the web preview looks up only the first tokens of a large wallet, or CoinGecko limited the calls, or its answer was unreadable). movers follow looks up more.`
           : undefined,
     };
   } catch (error) {
-    return failure(error);
+    return previewFailure(error, config.wallet.web.maxAccounts);
   }
 }
