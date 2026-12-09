@@ -58,7 +58,7 @@ export async function buildRows(
         move,
         windowsSec: config.detector.windowsSec,
         grade: config.grade,
-        minTrades: config.grade.thresholds.minTrades,
+        minTrades: config.backtest.minTrades,
         ...(info && { info }),
         ...(trades && { trades }),
       });
