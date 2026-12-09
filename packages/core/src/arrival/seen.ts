@@ -2,16 +2,26 @@ import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import { isMissingFile } from '../fs-error.ts';
+import { formatSchema, isCurrent, NOTE_FORMAT } from '../store/format.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import type { NewsLog } from './event.ts';
 
 const seenFileSchema = z.object({
-  seen: z.array(z.object({ key: z.string(), at: z.iso.datetime() })),
+  seen: z.array(z.object({ key: z.string(), at: z.iso.datetime(), format: formatSchema })),
 });
+
+interface Entry {
+  at: number;
+  format: number;
+}
 
 const BAD_SUFFIX = '.bad';
 
-/** Which (news, coin) pairs were decided already, so a restart does not process them again. */
+/**
+ * Which (news, coin) pairs were decided already, so a restart does not process them again. A pair
+ * decided under an older NOTE_FORMAT counts as not decided: its note is hidden from the views, so the
+ * pair is decided again and written anew.
+ */
 export interface SeenStore {
   has(key: string): boolean;
   /** Resolves when the file holds the key. Without a path nothing is written (demo mode). */
@@ -27,7 +37,7 @@ async function readEntries(
   path: string,
   cutoff: number,
   log: Pick<NewsLog, 'warn'>,
-): Promise<Map<string, number>> {
+): Promise<Map<string, Entry>> {
   let text: string;
   try {
     text = await readFile(path, 'utf8');
@@ -45,8 +55,8 @@ async function readEntries(
   if (!parsed.success) return setAside(path, 'does not match its schema', log);
   return new Map(
     parsed.data.seen
-      .map(({ key, at }) => [key, Date.parse(at)] as const)
-      .filter(([, at]) => at > cutoff),
+      .map(({ key, at, format }) => [key, { at: Date.parse(at), format }] as const)
+      .filter(([, entry]) => entry.at > cutoff),
   );
 }
 
@@ -54,7 +64,7 @@ async function setAside(
   path: string,
   why: string,
   log: Pick<NewsLog, 'warn'>,
-): Promise<Map<string, number>> {
+): Promise<Map<string, Entry>> {
   const bad = `${path}${BAD_SUFFIX}`;
   try {
     await rename(path, bad);
@@ -74,7 +84,7 @@ export async function openSeenStore(
   const ttlMs = ttlHours * MS_PER_HOUR;
   const entries = path
     ? await readEntries(path, Date.now() - ttlMs, log)
-    : new Map<string, number>();
+    : new Map<string, Entry>();
   let writes: Promise<void> = Promise.resolve();
 
   const persist = (): Promise<void> => {
@@ -84,17 +94,24 @@ export async function openSeenStore(
       .then(() => {
         const cutoff = Date.now() - ttlMs;
         const seen = [...entries]
-          .filter(([, at]) => at > cutoff)
-          .map(([key, at]) => ({ key, at: new Date(at).toISOString() }));
+          .filter(([, entry]) => entry.at > cutoff)
+          .map(([key, entry]) => ({
+            key,
+            at: new Date(entry.at).toISOString(),
+            format: entry.format,
+          }));
         return writeFileAtomic(path, `${JSON.stringify({ seen })}\n`);
       });
     return writes;
   };
 
   return {
-    has: (key) => entries.has(key),
+    has: (key) => {
+      const entry = entries.get(key);
+      return entry !== undefined && isCurrent(entry.format);
+    },
     add(key) {
-      entries.set(key, Date.now());
+      entries.set(key, { at: Date.now(), format: NOTE_FORMAT });
       return persist();
     },
   };

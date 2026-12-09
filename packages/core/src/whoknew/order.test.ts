@@ -32,8 +32,8 @@ describe('the order of the Who knew list', () => {
 });
 
 describe('the backfill cap', () => {
-  it('defaults to 5000 items and rejects less than one', () => {
-    expect(loadConfig({}).arrival.backfillMaxItems).toBe(5_000);
+  it('defaults to 20000 items and rejects less than one', () => {
+    expect(loadConfig({}).arrival.backfillMaxItems).toBe(20_000);
     expect(() => loadConfig({ WHOKNEW_BACKFILL_MAX_ITEMS: '0' })).toThrow();
   });
 });
