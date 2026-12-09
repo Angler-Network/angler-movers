@@ -1,6 +1,6 @@
 import type { WhoKnewNote } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { whoKnewLine } from './lines.ts';
+import { runLine, whoKnewLine } from './lines.ts';
 
 type Pool = NonNullable<WhoKnewNote['summary']>[number];
 
@@ -56,5 +56,23 @@ describe('whoKnewLine', () => {
     ['a note stored before the summary existed', undefined, 'note written: KMNO, news 7'],
   ])('says what was found: %s', (_name, summary, line) => {
     expect(lineOf(summary)).toBe(line);
+  });
+});
+
+describe('runLine', () => {
+  const run = { grades: [], waiting: 0, deferred: 0, skipped: 0, failed: 0 };
+
+  it('puts every stored note in one count: the earlier grades, the notes with no expectation and the hidden ones too', () => {
+    expect(
+      runLine({ ...run, grades: [{}], earlier: 1, waiting: 2, noExpectation: 1 } as never, 3),
+    ).toBe(
+      'grade: 2 graded (1 new), 2 waiting, 0 deferred, 0 without candles, 0 failed, 1 without an expectation, 3 hidden',
+    );
+  });
+
+  it('does not split graded when every grade is new', () => {
+    expect(runLine({ ...run, grades: [{}], earlier: 0, noExpectation: 1 } as never, 0)).toMatch(
+      /^grade: 1 graded, .*, 1 without an expectation, 0 hidden$/,
+    );
   });
 });
