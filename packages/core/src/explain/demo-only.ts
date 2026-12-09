@@ -14,6 +14,19 @@ export async function recordedSymbols(config: Config): Promise<string[]> {
 }
 
 /**
+ * The moves of the detector that demo mode can explain: the recorded tokens. The detector reads
+ * trending pools too, and a listed move that `explain_token` refuses sends a client into an error.
+ */
+export async function recordedMoves(
+  config: Config,
+  moves: readonly Move[],
+): Promise<{ moves: Move[]; left: number }> {
+  const mints = new Set((await readManifest(fixturesRoot(config))).tokens.map(({ mint }) => mint));
+  const kept = moves.filter((move) => mints.has(move.token.mint));
+  return { moves: kept, left: moves.length - kept.length };
+}
+
+/**
  * In demo mode a token that was not recorded has no fixture, and the missing file is an internal
  * detail: say which tokens were recorded instead. The token of the Who knew event has market
  * fixtures but no recorded move: the same sentence, with the command that does work for it.

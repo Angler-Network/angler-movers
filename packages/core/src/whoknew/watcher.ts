@@ -33,8 +33,8 @@ export interface WatcherOptions {
   demo: boolean;
   /** Analyses that may start in an hour: each costs CoinGecko calls. */
   maxPerHour: number;
-  /** Events it returns false for are not analysed. */
-  accept: (event: NewsEvent) => Promise<boolean>;
+  /** True to analyse the event. A string is the reason it is not analysed: it is logged, so the event does not end in silence. */
+  accept: (event: NewsEvent) => Promise<true | string>;
   onNote: (note: WhoKnewNote) => void | Promise<void>;
   now?: () => number;
 }
@@ -100,7 +100,11 @@ export function createWatcher(options: WatcherOptions): Watcher {
 
   async function analyse(event: NewsEvent, saved?: PendingEntry): Promise<void> {
     if (saved?.refresh) return refreshAfter(event, saved);
-    if (!(await accept(event))) return;
+    const verdict = await accept(event);
+    if (verdict !== true) {
+      log.warn(`whoknew: news ${event.newsId} ${event.symbol}: no note, ${verdict}`);
+      return;
+    }
     if (!cap.take()) {
       log.warn(
         `whoknew: news ${event.newsId} ${event.symbol}: over ${maxPerHour} analyses an hour, no note`,

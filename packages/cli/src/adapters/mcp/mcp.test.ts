@@ -127,7 +127,14 @@ describe('MCP server over an in-memory transport', () => {
         (m) => `${m.token.mint} ${m.window}`,
       );
     expect(reported(first).length).toBeGreaterThan(0);
-    expect(textOf(first)).toContain('Demo mode: explain_token answers for');
+    expect(textOf(first)).toContain('Demo mode: only the recorded tokens are listed');
+    // Every listed move can be explained: a client that follows the list never meets the demo refusal.
+    const recorded = new Set(
+      (await readManifest(fixturesRoot(config))).tokens.map((token) => token.mint),
+    );
+    for (const move of (first.structuredContent as { moves: Move[] }).moves) {
+      expect(recorded.has(move.token.mint)).toBe(true);
+    }
     // A user can pass a listed token to explain_token only with its mint.
     const [listed] = (first.structuredContent as { moves: Move[] }).moves;
     expect(textOf(first)).toContain(listed?.token.mint);

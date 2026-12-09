@@ -1,4 +1,4 @@
-export { DemoNotRecordedError, recordedSymbols } from './demo-only.ts';
+export { DemoNotRecordedError, recordedMoves, recordedSymbols } from './demo-only.ts';
 export {
   createPipeline,
   MoveSkippedError,

@@ -73,7 +73,13 @@ async function watcherAt(
   now: number,
   signal: AbortSignal,
   analyzer: Analyzer,
-  over: { maxPerHour?: number; delaySec?: number; tries?: number; onNote?: () => void } = {},
+  over: {
+    maxPerHour?: number;
+    delaySec?: number;
+    tries?: number;
+    onNote?: () => void;
+    accept?: () => Promise<true | string>;
+  } = {},
 ) {
   const notes: WhoKnewNote[] = [];
   const log: string[] = [];
@@ -89,7 +95,7 @@ async function watcherAt(
     refreshRetrySec: 60,
     demo: false,
     maxPerHour: over.maxPerHour ?? 30,
-    accept: async () => true,
+    accept: over.accept ?? (async () => true),
     onNote: (n) => {
       notes.push(n);
       over.onNote?.();
@@ -100,6 +106,20 @@ async function watcherAt(
 }
 
 describe('watcher', () => {
+  it('says why an event it does not analyse has no note, and reads nothing for it', async () => {
+    const { analyzer, calls } = fakeAnalyzer();
+    const { watcher, notes, log } = await watcherAt(T, new AbortController().signal, analyzer, {
+      accept: async () => 'no recorded trades in demo mode',
+    });
+    watcher.handle(event);
+    await watcher.idle();
+    expect(log).toEqual([
+      `whoknew: news ${event.newsId} ${event.symbol}: no note, no recorded trades in demo mode`,
+    ]);
+    expect(notes).toEqual([]);
+    expect(calls).toEqual({ prepare: 0, finish: 0, refresh: 0 });
+  });
+
   it('does not lose an event when the process stops during the wait: the next run writes its note', async () => {
     const { analyzer, calls } = fakeAnalyzer();
     const stop = new AbortController();
