@@ -93,7 +93,7 @@ export async function recordWhoKnew(
     whoknewLookbackHours * whoknewLookbackSteps,
     config.coingecko.tradesLookbackSec / SEC_PER_HOUR,
   );
-  const log = { info: warn, warn };
+  const log = { info: warn, warn, debug: warn };
   const everything = await newsAbout(
     live,
     new Date(now.getTime() - maxHours * MS_PER_HOUR),
