@@ -102,13 +102,22 @@ export const UNREAD_TITLE = 'News not checked';
 export function unreadSection(evidence: readonly Evidence[]): NoteSection | undefined {
   const item = evidence.find((e) => e.kind === 'news_check' && e.label === LABELS.feedRead);
   if (!item || !feedUnread(evidence)) return undefined;
+  const reason = evidence.find(
+    (e) => e.kind === 'news_check' && e.label === LABELS.feedUnreadReason,
+  );
+  const tail = 'The news for this token is not checked. This note makes no claim about the news.';
   return {
     title: UNREAD_TITLE,
     sentences: [
-      {
-        text: 'The Angler feed could not be read, so the news for this token is not checked. This note makes no claim about the news.',
-        evidence: [item.id],
-      },
+      reason
+        ? {
+            text: `The Angler feed could not be read: {${reason.id}} ${tail}`,
+            evidence: [item.id, reason.id],
+          }
+        : {
+            text: 'The Angler feed could not be read, so the news for this token is not checked. This note makes no claim about the news.',
+            evidence: [item.id],
+          },
     ],
   };
 }

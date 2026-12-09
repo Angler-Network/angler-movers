@@ -45,6 +45,13 @@ describe('runPreview', () => {
     expect(state).toEqual({ status: 'error', message: 'That is not a Solana wallet address.' });
   });
 
+  it('refuses a wallet address with its last character cut off, and says it is not a fault', async () => {
+    const config = await demoConfig();
+    const [wallet] = await demoWallets(config);
+    const state = await runPreview(config, (wallet ?? '').slice(0, -1));
+    expect(state).toEqual({ status: 'error', message: 'That is not a Solana wallet address.' });
+  });
+
   it('says demo mode follows only a recorded wallet', async () => {
     const state = await runPreview(await demoConfig(), '2'.repeat(44));
     expect(state).toEqual({
