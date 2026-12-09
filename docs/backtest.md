@@ -3,9 +3,10 @@
 Tracking issue: #327. This page is the contract between the recorder and dataset (bt-data), the
 model (bt-model) and the product (bt-product). Change it in a pull request that says why.
 
-The goal: a note states a direction only when a model is confident. The confidence threshold is
-chosen on the train split. Precision and coverage are reported on a later, held-out split, and never
-on the train split. This page defines the data. It does not define the model.
+The goal: every graded note carries three calls (size, risk, continuation), each graded on its own
+against its own baseline. A direction is stated only when the continuation call is strong. For every
+call the page shows the held-out hit rate beside its baselines and its held-out sample size, and
+never a train-split rate. This page defines the data and the labels. It does not define the models.
 
 ## What a row is
 
@@ -32,22 +33,47 @@ label that the self-grader would give it.
   the 24 hours before it. This is a different floor. A consumer that wants the live floor must
   say that it uses a different one.
 
-## The label
+## The labels: three calls
 
-The label is what `packages/core/src/grade` says about the hour after the move:
+Every graded note carries three calls, each graded on its own against its own baseline. The table
+holds the continuous outcome of the hour after the move; each call's class is derived from it with
+the edges in config, so a consumer never re-records to change an edge.
+
+The outcome (`label`) is what `packages/core/src/grade` says about the hour after the move:
 
 - `startUsd`: price at `moveAt`. `endUsd`: price at `moveAt` + `GRADE_DELAY_SEC` (3600 s).
   Both are the close of the last 5-minute candle that ended at or before that time, if it ended at
   most `GRADE_MAX_CANDLE_AGE_SEC` (900 s) before it. No gap is filled.
 - `returnPct = (endUsd / startUsd - 1) * 100`, rounded to 4 decimals.
-- `realizedBand`: `flat` below `GRADE_FLAT_PCT` (0.5), `large` from `GRADE_LARGE_PCT` (3), `small`
-  between. `realizedDirection`: `flat`, or `up` / `down` by the sign of `returnPct`.
+- `maxDropPct` and `maxRisePct`: the lowest low and the highest high of the 5-minute candles that
+  opened in that hour, against `startUsd`. Null when no candle opened (no trade in the hour).
 - A move with no usable start or end candle is `ungraded` with the reason (`start_missing`,
   `start_too_old`, `end_missing`, `end_too_old`). These rows stay in the table. The product
   excludes ungraded notes from its hit rate; a consumer that does the same must filter them and say so.
 - A move younger than `GRADE_DELAY_SEC + GRADE_SETTLE_SEC` is not in the table.
 
-The settings used are in `manifest.json`. `returnPct` is stored, so a consumer can band it again.
+The three calls and their classes, from a graded row:
+
+| Call | Class | Rule |
+| --- | --- | --- |
+| Size | `flat`, `small`, `large` | `abs(returnPct)` under `BACKTEST_SIZE_FLAT_PCT`, from `BACKTEST_SIZE_LARGE_PCT`, or between (same rule as `bandOf`) |
+| Risk | `crash`, `no_crash` | `crash` when `maxDropPct` is at or under `-BACKTEST_CRASH_PCT`. A graded row with null `maxDropPct` is `no_crash` |
+| Continuation | `continued`, `reversed`, `flat` | The sign of `returnPct` against `moveDirection`; `flat` when the size class is `flat` |
+
+A direction is stated only when the continuation call is strong: it is a call between `continued`
+and `reversed`, and it is stated only above the confidence threshold chosen on `train`. Below it the
+note says "direction unclear". The size and risk calls always stand.
+
+**Edges are chosen on the train rows.** `BACKTEST_SIZE_FLAT_PCT`, `BACKTEST_SIZE_LARGE_PCT` and
+`BACKTEST_CRASH_PCT` are set from the `train` split of the table (the quantiles of `abs(returnPct)`
+and of `maxDropPct` of the train rows, so that each class has enough rows), then fixed in config.
+The test split is never read to choose them. `manifest.json` records the edges and the number of
+train rows they came from (`edges`). The values in `.env.example` and in the config are the grader's
+edges and a crash size of 10 until the recorder run sets them.
+
+The baselines of a call are on the held-out split: the share of its most frequent class
+(always-majority, with the majority class taken from `train`), and a coin flip (1 over the number of
+classes that the call chooses between). Each call's held-out sample size is its count of graded `test` rows.
 
 ## What the model may use
 
@@ -69,6 +95,12 @@ to train on. A model that uses one must say it in the report, and the held-out r
 shown with and without it. `moveAt` and `id` are not features.
 
 Reserve as of the move does not exist in the data. Volume and active candles stand in for it.
+
+What this means for the risk call: liquidity removed is not recorded (no reserve history), and exact-split
+bot trades exist only in `trades`, which is null for most rows. Holder concentration and the authorities
+are `today` figures. A risk model built on the table can therefore use pool age, volume collapse,
+volatility and the position in the range as of the move; any sign that comes from `today` or `trades`
+must be reported with its leakage or its coverage limit.
 
 ## Trades: missing, not invented
 
@@ -92,9 +124,10 @@ Leave a gap: drop from `train` every row whose label hour ends after the first `
 Moves on one day are correlated (a market-wide dump moves many pools at once), so say that
 the test rows are not independent and give the number of distinct days in `test`.
 
-Coverage is the share of `test` rows (graded) for which the model gives a call. Precision is the
-share of those calls whose direction equals `realizedDirection`. `flat` is a possible outcome:
-a call "up" on a row that ends flat is a miss, as the grader counts it.
+For the size and risk calls, the model always answers: the rate is its hit rate on all graded `test`
+rows. For the direction, coverage is the share of graded `test` rows where the model states a direction
+(the confidence is over the threshold), and precision is the share of those whose class equals the
+stated one. A row that ends `flat` is a miss for a stated direction, as the grader counts it.
 
 ## Bias of the sample (state it where you report)
 

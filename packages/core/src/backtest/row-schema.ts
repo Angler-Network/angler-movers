@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
-import { bandSchema, directionSchema } from '../grade/expectation-schema.ts';
 import { moveSchema } from '../model.ts';
 
 const finite = z.number().finite();
@@ -9,8 +8,8 @@ const optional = finite.nullable();
 const perWindow = z.object({ h1: optional, h6: optional, h24: optional });
 
 /**
- * What the grader would say about the hour after the move: the same price lookup, horizon and band
- * edges as `packages/core/src/grade`. An ungraded row is kept so a consumer sees what the product
+ * The outcome of the hour after the move, from the same price lookup and horizon as `packages/core/src/grade`.
+ * The class of each call (size, risk, continuation) is derived from these figures with the edges in config. An ungraded row is kept so a consumer sees what the product
  * would have left out (a pool with no candle after the move is often a drained one).
  */
 export const backtestLabelSchema = z.discriminatedUnion('status', [
@@ -19,8 +18,13 @@ export const backtestLabelSchema = z.discriminatedUnion('status', [
     startUsd: finite.positive(),
     endUsd: finite.positive(),
     returnPct: finite,
-    realizedBand: bandSchema,
-    realizedDirection: directionSchema,
+    /**
+     * Extremes of the candles of the hour after the move, against `startUsd`: the deepest drop (zero or
+     * less) and the highest rise (zero or more). Null when no candle opened in that hour (no trade).
+     * The risk call reads the drop; the size call may read either.
+     */
+    maxDropPct: finite.max(0).nullable(),
+    maxRisePct: finite.min(0).nullable(),
   }),
   z.object({
     status: z.literal('ungraded'),
@@ -97,6 +101,8 @@ export const backtestRowSchema = z.object({
   mint: base58Address,
   symbol: z.string(),
   window: moveSchema.shape.window,
+  /** The way the move went over its window. The continuation call is graded against it. */
+  moveDirection: z.enum(['up', 'down']),
   /** The time of the scan that found the move. Every `asOf` figure ends here; the label starts here. */
   moveAt: z.iso.datetime(),
   asOf: asOfMoveSchema,
@@ -132,6 +138,14 @@ export const backtestManifestSchema = z.object({
     largePct: finite,
     minVolume24hUsd: finite,
     scanSec: finite,
+  }),
+  /** Size edges and crash size of the three calls, as chosen on the train rows of this table. */
+  edges: z.object({
+    sizeFlatPct: finite,
+    sizeLargePct: finite,
+    crashPct: finite,
+    trainRows: z.number().int().min(0),
+    trainUntil: z.iso.datetime(),
   }),
 });
 export type BacktestManifest = z.infer<typeof backtestManifestSchema>;

@@ -27,6 +27,14 @@ export const backtestEnvShape = {
   BACKTEST_MIN_VOLUME_24H_USD: z.coerce.number().min(0).default(5_000),
   // Share of the rows, oldest first, that form the train split. The rest, by time, is the held-out test.
   BACKTEST_TRAIN_SHARE: z.coerce.number().gt(0).lt(1).default(0.6),
+  // Size call: the next hour is flat below the first edge, large from the second (percent of price).
+  // Crash (risk call): the lowest price of the next hour is this far under the price of the move.
+  // All three are chosen on the train split of the table and then fixed here (docs/backtest.md);
+  // they do not change when the table or the test split changes. The values below are placeholders
+  // (the edges of the grader) until the recorder run sets them.
+  BACKTEST_SIZE_FLAT_PCT: z.coerce.number().positive().default(0.5),
+  BACKTEST_SIZE_LARGE_PCT: z.coerce.number().positive().default(3),
+  BACKTEST_CRASH_PCT: z.coerce.number().positive().default(10),
 };
 
 type BacktestEnv = z.infer<z.ZodObject<typeof backtestEnvShape>>;
@@ -42,6 +50,9 @@ export function buildBacktestConfig(env: BacktestEnv, repoRoot: string) {
     universeMinReserveUsd: env.BACKTEST_UNIVERSE_MIN_RESERVE_USD,
     minVolume24hUsd: env.BACKTEST_MIN_VOLUME_24H_USD,
     trainShare: env.BACKTEST_TRAIN_SHARE,
+    sizeFlatPct: env.BACKTEST_SIZE_FLAT_PCT,
+    sizeLargePct: env.BACKTEST_SIZE_LARGE_PCT,
+    crashPct: env.BACKTEST_CRASH_PCT,
     /** The scan grid of the replay is one candle: a scan never sees a candle that is still open. */
     scanSec: 300,
     /** The table and the manifest are committed here; the raw recordings live under `<dataDir>/backtest` and are not. */
