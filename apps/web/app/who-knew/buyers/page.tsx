@@ -58,7 +58,7 @@ export default async function RepeatEarlyBuyers() {
     <>
       <BackLink href="/who-knew">All Who knew notes</BackLink>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-semibold">Repeat early buyers</h1>
+        <h1 className="text-2xl font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}
       </div>
       <p className="mt-1 text-body text-app-muted">{REPEAT_INTRO}</p>

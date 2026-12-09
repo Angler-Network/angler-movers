@@ -2,6 +2,7 @@ import {
   type Config,
   DemoFixtureError,
   type Grader,
+  HttpError,
   loadConfig,
   type Move,
   MoveSkippedError,
@@ -96,7 +97,7 @@ describe('watch', () => {
 
     await watch(config, pipeline, logged, { once: false, signal: stop.signal });
 
-    expect(warn).toEqual(['watch: pass failed: Error', 'watch: failed BAD: Error']);
+    expect(warn).toEqual(['watch: pass failed: boom', 'watch: BAD not explained: llm down']);
     expect(out).toHaveLength(1);
     expect(committed).toEqual(['GOOD']);
   });
@@ -108,6 +109,23 @@ describe('watch', () => {
       watch(config, pipeline, logs().log, { once: true, signal: new AbortController().signal }),
     ).rejects.toThrow('1 move(s) could not be explained.');
     expect(committed).toEqual([]);
+  });
+
+  it('names a cause that is the same for every move once, in words and without a class name', async () => {
+    const outage = new HttpError(503, 'the model', 'llm', 'OAuth access token has expired');
+    const movers = [move('AAA'), move('BBB'), move('CCC')];
+    const { pipeline } = scripted([movers], async (m) => {
+      if (m === movers[2]) throw new Error('grounding failed');
+      throw outage;
+    });
+    const { warn, log } = logs();
+    await expect(
+      watch(config, pipeline, log, { once: true, signal: new AbortController().signal }),
+    ).rejects.toThrow('3 move(s) could not be explained.');
+    expect(warn).toEqual([
+      'watch: 2 moves not explained: The language model is not answering (HTTP 503): OAuth access token has expired.',
+      'watch: CCC not explained: grounding failed',
+    ]);
   });
 
   it('in once mode does not fail for demo movers with no recorded draft, and names them in one line', async () => {

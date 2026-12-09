@@ -50,7 +50,7 @@ export default async function NoteList({
   return (
     <>
       <section className="mb-6">
-        <h1 className="text-xl font-semibold">Why a Solana token moved</h1>
+        <h1 className="text-2xl font-semibold">Why a Solana token moved</h1>
         <p className="mt-1 text-body text-app-muted">
           Angler Movers reads the price, the liquidity and the news behind a sharp move and writes a
           short note. Every figure in it links to its source.
@@ -66,9 +66,11 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
-      <h2 className="mb-4 text-xl font-semibold">Latest moves</h2>
+      <h2 className="mb-4 text-section font-semibold">Latest moves</h2>
       {notes.length === 0 ? (
-        <p className="text-app-muted">No notes yet.</p>
+        <p className="text-body text-app-muted">
+          No move notes yet. The agent writes one when a token it watches moves sharply.
+        </p>
       ) : (
         <ListCard>
           {notes.map((note) => (

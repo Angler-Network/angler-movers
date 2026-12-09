@@ -14,6 +14,8 @@ import { z } from 'zod';
  * the move notes stamped 5 stay shown.
  * 6 gives the change of a pool younger than its window from its own candles, not from CoinGecko's
  * figure for the window, and states the creation of the pool once.
+ * 7 names where that change starts (the first candle after the creation, and how long after it) and
+ * says the candle that holds the creation is left out, instead of "since its pool opened".
  *
  * `whoknew`, kept by the Who knew notes, the "Early buyers are active" notes built from them and the
  * seen store of the news arrival: 5 names a translated title or summary as Angler's English one. 6 says "No data for the window" for a pool whose trade
@@ -21,7 +23,7 @@ import { z } from 'zod';
  * buffer ends before the publication, and says how long before it the data ends when the window is
  * still not covered.
  */
-export const NOTE_FORMATS = { move: 6, whoknew: 7 } as const;
+export const NOTE_FORMATS = { move: 7, whoknew: 7 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 
