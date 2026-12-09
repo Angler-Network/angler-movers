@@ -37,9 +37,13 @@
         "class": "small",
         "rate": 0.2992922143579373
       },
+      "heldOutMajority": {
+        "class": "large",
+        "rate": 0.46309403437815977
+      },
       "coinFlip": 0.3333333333333333,
-      "gain": 0.24300640377485677,
-      "gainLow": 0.21197240805338163,
+      "gain": 0.11324570273003032,
+      "gainLow": 0.08221170700855518,
       "perClass": [
         {
           "class": "flat",
@@ -75,6 +79,10 @@
         "class": "no_crash",
         "rate": 0.8503538928210314
       },
+      "heldOutMajority": {
+        "class": "no_crash",
+        "rate": 0.8503538928210314
+      },
       "coinFlip": 0.5,
       "gain": 0.03538928210313452,
       "gainLow": 0.014052100307682447,
@@ -100,6 +108,10 @@
       },
       "rate": null,
       "majority": {
+        "class": "reversed",
+        "rate": 0.3862487360970677
+      },
+      "heldOutMajority": {
         "class": "reversed",
         "rate": 0.3862487360970677
       },
@@ -162,9 +174,13 @@
         "class": "small",
         "rate": 0.2992922143579373
       },
+      "heldOutMajority": {
+        "class": "large",
+        "rate": 0.46309403437815977
+      },
       "coinFlip": 0.3333333333333333,
-      "gain": 0.22986181327940686,
-      "gainLow": 0.19876390112234038,
+      "gain": 0.1001011122345804,
+      "gainLow": 0.06900320007751393,
       "perClass": [
         {
           "class": "flat",
@@ -200,6 +216,10 @@
         "class": "no_crash",
         "rate": 0.8503538928210314
       },
+      "heldOutMajority": {
+        "class": "no_crash",
+        "rate": 0.8503538928210314
+      },
       "coinFlip": 0.5,
       "gain": 0.03842264914054605,
       "gainLow": 0.017303213809453544,
@@ -225,6 +245,10 @@
       },
       "rate": null,
       "majority": {
+        "class": "reversed",
+        "rate": 0.3862487360970677
+      },
+      "heldOutMajority": {
         "class": "reversed",
         "rate": 0.3862487360970677
       },

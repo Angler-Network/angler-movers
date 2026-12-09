@@ -225,18 +225,20 @@ the `test` rows. The code is in `packages/core/src/backtest/model/`.
 **Result on the held-out rows** (989 graded moves, 1 December 11:45 UTC to 9 December 08:05 UTC, 9 distinct
 days; 1,722 train rows; edges: flat under 2.87%, large from 10%, crash at 28.79% drop). The interval is 95%
 (Wilson). The gain is the rate minus the highest of the three baselines (train majority, test majority, coin
-flip). `gain low` is the same from the low end of the interval.
+flip). `gain low` is the same from the low end of the interval. `results.json` holds both as shares of rows
+(`gain` 0.113 for size) and the test majority as `heldOutMajority`; the page, this page and the README round them
+once, to whole points of rate.
 
 | Call | Hit rate | Always-majority of train | Always-majority of test | Coin flip | Gain | Gain low | n |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 46.3% (`large`) | 33.3% | +11.3 | +8.2 | 989 |
-| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 85.0% (`no_crash`) | 50.0% | +3.5 | +1.4 | 989 |
+| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 46.3% (`large`) | 33.3% | +11 | +8 | 989 |
+| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 85.0% (`no_crash`) | 50.0% | +4 | +1 | 989 |
 | Direction (continued / reversed) | no strong call | 38.6% (`reversed`) | 38.6% (`reversed`) | 50.0% | none | none | 989 |
 
 - **Headline: the size call.** It has the largest gain over the highest baseline. The class of train that is
   most frequent (`small`, 29.9%) is not the most frequent class of the test rows (`large`, 46.3%), so against
-  the train majority alone the gain would read +24.3. The product uses the stricter baseline: +11.3.
-- **Risk** is better than "no crash" by 3.5 points. It says "crash" 101 times and is right 68 times
+  the train majority alone the gain would read +24. The product uses the stricter baseline: +11.
+- **Risk** is better than "no crash" by 4 points. It says "crash" 101 times and is right 68 times
   (67%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
 - **Direction.** No confidence of the train rows reached 90% precision, so the threshold is null: **no
   direction is stated, coverage is 0%, and every note says "direction unclear"**. The model has no skill
