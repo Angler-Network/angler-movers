@@ -9,10 +9,9 @@ import { TokenAvatar } from '@/components/token-avatar';
 import {
   countOlder,
   EARLIER_NOTE,
-  EARLY_DEMO_EMPTY,
-  EARLY_EMPTY,
   EARLY_INTRO,
   EARLY_LIMITS,
+  earlyEmpty,
   evidenceById,
   formatTime,
   loadConfig,
@@ -39,18 +38,17 @@ export default async function EarlyBuyersActive() {
       <p className="mt-1 text-body text-app-muted">{EARLY_INTRO}</p>
       <p className="mb-4 mt-2 text-body text-app-muted">{EARLY_LIMITS}</p>
       <p className="mb-4 text-body">
-        Watched wallets: {watched}{' '}
+        Watched wallets: {watched}.{' '}
         <Link href="/who-knew/buyers" className="underline">
-          Repeat early buyers
+          See repeat early buyers
         </Link>
+        .
       </p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {notes.length === 0 ? (
           <Card>
-            <p className="text-lead">
-              {config.demoMode && watched === 0 ? EARLY_DEMO_EMPTY : EARLY_EMPTY}
-            </p>
+            <p className="text-lead">{earlyEmpty({ watched, demo: config.demoMode })}</p>
           </Card>
         ) : (
           notes.map((note) => {

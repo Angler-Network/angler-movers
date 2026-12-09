@@ -13,10 +13,14 @@ export function NotFoundPage({ message }: { message: string }) {
   return (
     <>
       <div className="py-16 text-center">
-        <h1 className="text-app-muted">{message}</h1>
-        <nav className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1">
+        <h1 className="text-section font-semibold">{message}</h1>
+        <nav className="mt-2 flex flex-wrap justify-center gap-x-6">
           {LINKS.map(({ href, label }) => (
-            <Link key={href} href={href} className="underline">
+            <Link
+              key={href}
+              href={href}
+              className="inline-flex min-h-11 items-center text-body underline"
+            >
               {label}
             </Link>
           ))}

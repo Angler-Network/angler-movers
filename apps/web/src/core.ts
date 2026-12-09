@@ -12,10 +12,9 @@ const core: typeof import('@angler-movers/core') = await import(
 export const {
   ATTRIBUTION_TEXT,
   amountQualifier,
-  EARLY_DEMO_EMPTY,
-  EARLY_EMPTY,
   EARLY_INTRO,
   EARLY_LIMITS,
+  earlyEmpty,
   PROVIDER_NAMES,
   REPEAT_EMPTY,
   REPEAT_INTRO,
