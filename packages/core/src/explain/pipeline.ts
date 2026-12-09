@@ -2,6 +2,7 @@ import type { Config } from '../config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
+import { expectCalls } from '../grade/index.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { silentSettings } from '../silent/index.ts';
@@ -113,12 +114,21 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     evidence: (query, window) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
+        // The note cites the signs its calls name after the evidence it was written from; the list holds them too.
+        const withCalls = async (shown: Move, items: readonly Evidence[]) => [
+          ...items,
+          ...((await expectCalls(items, shown, config, coingecko))?.evidence ?? []),
+        ];
         if (config.demoMode) {
           const recorded = await loadDemoFixture(config, move);
-          return { move: recorded.move, evidence: [...recorded.evidence] };
+          return {
+            move: recorded.move,
+            evidence: await withCalls(recorded.move, recorded.evidence),
+          };
         }
         const evidence = await collectFor(move);
-        return { move: withNoteChange(move, evidence), evidence };
+        const shown = withNoteChange(move, evidence);
+        return { move: shown, evidence: await withCalls(shown, evidence) };
       }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     explain: (query, window, { force = false } = {}) =>
