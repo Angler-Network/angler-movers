@@ -10,7 +10,7 @@ import {
   UnreachableError,
   WalletTooLargeError,
 } from './core.ts';
-import { previewFailure, runPreview } from './follow.ts';
+import { previewFailure, previewState, runPreview } from './follow.ts';
 
 const temp: string[] = [];
 afterEach(async () => {
@@ -65,6 +65,51 @@ describe('runPreview', () => {
       status: 'error',
       message: 'Demo mode can preview only a recorded wallet.',
     });
+  });
+});
+
+describe('previewState', () => {
+  const base = {
+    wallet: 'w',
+    held: 3150,
+    followed: [],
+    uncovered: [],
+    skipped: 0,
+    rateLimited: 0,
+    unreadable: 0,
+  };
+  const coin = { symbol: 'BONK', name: 'Bonk', mint: 'm', coingeckoId: 'bonk' };
+
+  it.each([
+    [
+      'a whole wallet looked up',
+      { held: 3, followed: [coin] },
+      'Would follow 1 token: BONK.',
+      undefined,
+    ],
+    [
+      'a whole wallet with nothing to follow',
+      { held: 2 },
+      'No CoinGecko coin to follow among the 2 tokens this wallet holds (stablecoins are left out). Nothing to follow.',
+      undefined,
+    ],
+    [
+      'a large wallet that was not looked up in full',
+      { followed: [coin], skipped: 3100, rateLimited: 6, unreadable: 4 },
+      'Looked up 40 of 3150 tokens: 1 CoinGecko coin found so far. movers follow reads the whole wallet.',
+      "Found so far: BONK. 3110 held tokens were not looked up: 3100 beyond the web preview's limit, 6 because CoinGecko limited the calls, 4 with an answer that could not be read.",
+    ],
+    [
+      'a large wallet where no coin was found yet',
+      { skipped: 3110 },
+      'Looked up 40 of 3150 tokens: 0 CoinGecko coins found so far. movers follow reads the whole wallet.',
+      "3110 held tokens were not looked up: 3110 beyond the web preview's limit.",
+    ],
+  ] as const)('words %s', (_name, overrides, headline, notLookedText) => {
+    const state = previewState({ ...base, ...overrides } as Parameters<typeof previewState>[0]);
+    expect(state.headline).toBe(headline);
+    expect(state.notLookedText).toBe(notLookedText);
+    if (notLookedText) expect(state.headline).not.toMatch(/Would follow|Nothing to follow/);
   });
 });
 

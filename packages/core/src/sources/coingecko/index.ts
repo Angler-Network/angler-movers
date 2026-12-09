@@ -5,7 +5,7 @@ import { fixtureTransport, liveTransport } from './transport.ts';
 import type { CoingeckoSource } from './types.ts';
 
 export { fixtureDirs } from './fixture-dirs.ts';
-export { InvalidIdError } from './ids.ts';
+export { InvalidIdError, tokenSymbol } from './ids.ts';
 export { lookupMint } from './lookup.ts';
 export { isMissing } from './missing.ts';
 export {

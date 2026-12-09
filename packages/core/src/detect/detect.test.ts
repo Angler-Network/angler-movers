@@ -413,6 +413,42 @@ describe('detectMoves on the recorded fixtures', () => {
     );
   });
 
+  it('says a token that is only the quote token of its pools is one, and not that no pool holds the reserve', async () => {
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const config = configFor({});
+    const base = withMarkets(config, [], coinPages({}));
+    const source: CoingeckoSource = {
+      ...base,
+      tokenPools: async (asked) => {
+        const real = await base.tokenPools(asked);
+        const data = real.data.data.map((pool) => ({
+          ...pool,
+          relationships: {
+            ...pool.relationships,
+            base_token: { data: { ...pool.relationships.base_token.data, id: 'solana_Other' } },
+          },
+        }));
+        return { ...real, data: { data } };
+      },
+    };
+    const move: Move = {
+      token: { symbol: 'USDC', name: 'USD Coin', mint },
+      trigger: 'followed',
+      changePct: 1,
+      window: '24h',
+      detectedAt: NOW.toISOString(),
+    };
+    const error = await withPoolChange(source, move, config.evidence.poolMinReserveUsd).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(NoLiquidPoolError);
+    expect((error as Error).message).toMatch(
+      /^USDC is the quote token of its pools; no pool has it as the base token\./,
+    );
+    expect((error as Error).message).not.toMatch(/reserve/);
+  });
+
   it('skips a followed token that fails and still reports the others', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');
     const { config, source } = await followedOnly({
