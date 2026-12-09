@@ -1,9 +1,9 @@
 import {
   POOL_CHOICE_LABEL,
-  PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   TRADES_RANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
+import { noteChangeItem } from '../evidence/move-change.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { moveHeadline } from './headline.ts';
 import type { NoteModel } from './provider.ts';
@@ -17,7 +17,7 @@ const labelled = (evidence: readonly Evidence[], label: string) =>
  * and the range of the trades if the evidence has one. For tests whose subject is not the wording.
  */
 export function groundedDraft(move: Move, evidence: readonly Evidence[]): NoteDraft {
-  const change = labelled(evidence, PRICE_CHANGE_LABEL) ?? evidence[0];
+  const change = noteChangeItem(evidence) ?? evidence[0];
   const window = poolCreated(evidence) ? undefined : labelled(evidence, PRICE_WINDOW_LABEL);
   const range = labelled(evidence, TRADES_RANGE_LABEL);
   const pool = labelled(evidence, POOL_CHOICE_LABEL);

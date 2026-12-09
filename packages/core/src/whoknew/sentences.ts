@@ -37,6 +37,10 @@ export function chooseFlow(flows: readonly SeriesFlow[]): SeriesFlow | undefined
 const seriesName = (flow: SeriesFlow, key: Key) =>
   flow.name === 'large' ? `trades above [[${key('series.minUsd')}]] only` : 'all trades';
 
+/** Why a window whose data starts early enough is still not covered, when the data ends before the publication. */
+const endReason = (key: Key, ids: Ids) =>
+  ids.has(key('dataEnd')) ? ` The data ends [[${key('dataEnd')}]].` : '';
+
 function coverageSentence(key: Key, flow: SeriesFlow, demo: boolean, ids: Ids) {
   const options = { cite: [key('windowCovered')], brief: true };
   const covered = flow.analysis.coverage.windowCovered;
@@ -53,7 +57,7 @@ function coverageSentence(key: Key, flow: SeriesFlow, demo: boolean, ids: Ids) {
       ids,
       covered
         ? `The data of trades above [[${key('series.minUsd')}]] covers the whole window. It does not cover smaller trades.`
-        : `These trades above [[${key('series.minUsd')}]] do not cover the whole window, so the figures describe part of it. They do not cover smaller trades.`,
+        : `These trades above [[${key('series.minUsd')}]] do not cover the whole window, so the figures describe part of it.${endReason(key, ids)} They do not cover smaller trades.`,
       options,
     );
   }
@@ -61,7 +65,7 @@ function coverageSentence(key: Key, flow: SeriesFlow, demo: boolean, ids: Ids) {
     ids,
     covered
       ? 'The trade data covers the whole window.'
-      : 'These trades do not cover the whole window, so the figures describe part of it.',
+      : `These trades do not cover the whole window, so the figures describe part of it.${endReason(key, ids)}`,
     options,
   );
 }
@@ -200,7 +204,7 @@ function emptySentence(
   if (!windowCovered) {
     return say(
       ids,
-      `The data holds no trade${flow.name === 'large' ? ` above [[${key('series.minUsd')}]]` : ''} of the pool [[${pool}.address]] in the part of the window [[${key('windowRange')}]] before publication that it covers. It does not cover the whole window${flow.name === 'large' ? ' or smaller trades' : ''}.`,
+      `The data holds no trade${flow.name === 'large' ? ` above [[${key('series.minUsd')}]]` : ''} of the pool [[${pool}.address]] in the part of the window [[${key('windowRange')}]] before publication that it covers. It does not cover the whole window${flow.name === 'large' ? ' or smaller trades' : ''}.${endReason(key, ids)}`,
       options,
     );
   }
@@ -261,6 +265,7 @@ function summaryOf(
   const { windowCovered, from } = flow.analysis.coverage;
   const dataFor = windowCovered ? 'whole' : from > flow.analysis.windowStart ? 'none' : 'part';
   const dataStart = dataFor === 'none' && !demo ? id(key('dataStart')) : undefined;
+  const dataEnd = id(key('dataEnd'));
   return {
     pool: address,
     series: flow.name,
@@ -268,6 +273,7 @@ function summaryOf(
     empty: buyCount + sellCount === 0,
     dataFor,
     ...(dataStart && { dataStart }),
+    ...(dataEnd && { dataEnd }),
     window: id(key('windowRange')),
     covered: id(key('windowCovered')),
     buyUsd: id(key('window.buyUsd')),

@@ -1,8 +1,9 @@
+import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { iso, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
-import { candleSeconds, type MoveWindow, WINDOWS } from './window.ts';
+import { candleSeconds, type MoveWindow, WINDOWS, youngPoolCandles } from './window.ts';
 
 type Response<K extends keyof CoingeckoSource> = Awaited<ReturnType<CoingeckoSource[K]>>;
 export type TokenResponse = Response<'token'>;
@@ -11,9 +12,11 @@ export type OhlcvResponse = Response<'ohlcv'>;
 export type TradesResponse = Response<'trades'>;
 export type TopHoldersResponse = Response<'topHolders'>;
 export type Pool = PoolsResponse['data']['data'][number];
+type Candle = OhlcvResponse['data']['data']['attributes']['ohlcv_list'][number];
 
 /** CoinGecko sends the shares with four decimals; a sum of floats keeps no more than that. */
 const PCT_DECIMALS = 4;
+const PCT = 100;
 
 /** Labels that later steps (the silent section, the expectation rule) look the items up by. */
 export const LIQUIDITY_LABEL = 'Liquidity of the top pool';
@@ -30,6 +33,10 @@ export const TRADES_RANGE_LABEL = 'Time range of the latest trades';
 export const HIGH_LABEL = 'Highest price over the window';
 export const LOW_LABEL = 'Lowest price over the window';
 export const CANDLES_RANGE_LABEL = 'Time range of the candles behind the highest and lowest price';
+export const OPEN_AFTER_CREATION_LABEL = 'Open of the first candle after the pool was created';
+export const CLOSE_LATEST_LABEL = 'Close of the latest candle';
+export const CHANGE_SINCE_OPEN_LABEL =
+  'Price change of the top pool from the open of its first candle after its creation';
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
@@ -146,7 +153,10 @@ export function poolItems(
  * candles it has; empty intervals have no candle, so counting candles would reach back past the window.
  * The range ends at the end of the newest candle, or at `at` when that candle is not over yet.
  * A pool younger than the window opens its first candle at its creation price, often far from every
- * price traded after it: that candle is left out, unless it is the only one.
+ * price traded after it: that candle is left out, unless it is the only one. The change of such a pool
+ * is computed from the open of its first candle after the creation to the close of the newest candle,
+ * because CoinGecko's figure for the window starts at an instant the note cannot show. The low and the
+ * high are of the same candles, so the range and the change agree.
  */
 export function ohlcvItems(
   response: OhlcvResponse,
@@ -156,18 +166,19 @@ export function ohlcvItems(
 ): EvidenceDraft[] {
   const all = response.data.data.attributes.ohlcv_list;
   if (all.length === 0) return [];
-  const { hours, candles: spec } = WINDOWS[window];
+  const { hours, candles } = WINDOWS[window];
+  const spec = poolCreatedAt ? youngPoolCandles(poolCreatedAt, at) : candles;
   const newest = Math.max(...all.map(([time]) => time));
   const inWindow = all.filter(([time]) => time >= newest - hours * SEC_PER_HOUR);
   const created = poolCreatedAt ? Date.parse(poolCreatedAt) / MS_PER_SEC : undefined;
   const afterCreation = inWindow.filter(([time]) => created === undefined || time > created);
-  const candles = afterCreation.length > 0 ? afterCreation : inWindow;
-  const first = Math.min(...candles.map(([time]) => time));
+  const kept = afterCreation.length > 0 ? afterCreation : inWindow;
+  const first = Math.min(...kept.map(([time]) => time));
   const candleEnd = newest + candleSeconds(spec.timeframe, spec.aggregate);
   const rangeEnd = Math.max(newest, Math.min(candleEnd, Date.parse(at) / MS_PER_SEC));
   const source = sourceOf(response, at);
-  const high = Math.max(...candles.map(([, , candleHigh]) => candleHigh));
-  const low = Math.min(...candles.map(([, , , candleLow]) => candleLow));
+  const high = Math.max(...kept.map(([, , candleHigh]) => candleHigh));
+  const low = Math.min(...kept.map(([, , , candleLow]) => candleLow));
   return [
     ...entry('ohlcv', HIGH_LABEL, high, 'usd', source),
     ...entry('ohlcv', LOW_LABEL, low, 'usd', source),
@@ -176,6 +187,29 @@ export function ohlcvItems(
       CANDLES_RANGE_LABEL,
       `${iso(first * MS_PER_SEC)} to ${iso(rangeEnd * MS_PER_SEC)}`,
       'period',
+      source,
+    ),
+    ...(afterCreation.length > 0 && created !== undefined
+      ? sinceOpenItems(afterCreation, source)
+      : []),
+  ];
+}
+
+/** Open of the oldest candle, close of the newest, and the change between them; none when the open is not a price. */
+function sinceOpenItems(candles: readonly Candle[], source: Source): EvidenceDraft[] {
+  const oldest = candles.reduce((a, b) => (b[0] < a[0] ? b : a));
+  const newest = candles.reduce((a, b) => (b[0] > a[0] ? b : a));
+  const open = oldest[1];
+  const close = newest[4];
+  if (open <= 0) return [];
+  return [
+    ...entry('ohlcv', OPEN_AFTER_CREATION_LABEL, open, 'usd', source),
+    ...entry('ohlcv', CLOSE_LATEST_LABEL, close, 'usd', source),
+    ...entry(
+      'price_change',
+      CHANGE_SINCE_OPEN_LABEL,
+      Number((((close - open) / open) * PCT).toFixed(PCT_DECIMALS)),
+      'pct',
       source,
     ),
   ];

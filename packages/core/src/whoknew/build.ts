@@ -8,6 +8,7 @@ import { iso, MS_PER_SEC } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
+  endsBefore,
   hasTrades,
   type NoteInput,
   newsItems,
@@ -29,8 +30,16 @@ export async function prepare(
     pool: pool.attributes.address,
     mint: event.mint,
   }));
-  const missing = refs.filter(({ pool }) => !hasTrades(buffer, pool));
-  const { pools: snapshot } = await pollOnce({ pools: {} }, missing, {
+  // A pool the buffer lacks, or whose buffered trades end before the publication, is read once more.
+  // The buffered trades are the start of that read, so it only adds to them.
+  const publishedAt = Date.parse(event.publishedAt);
+  const stale = refs.filter(
+    ({ pool }) => !hasTrades(buffer, pool) || endsBefore(buffer, pool, publishedAt),
+  );
+  const previous = stale.flatMap(({ pool }) =>
+    buffer.pools[pool] && hasTrades(buffer, pool) ? [[pool, buffer.pools[pool]] as const] : [],
+  );
+  const { pools: snapshot } = await pollOnce({ pools: Object.fromEntries(previous) }, stale, {
     source,
     config,
     warn,

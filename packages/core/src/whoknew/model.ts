@@ -20,6 +20,8 @@ const poolSummarySchema = z.object({
   dataFor: z.enum(['whole', 'part', 'none']).optional(),
   /** The first moment the trade data covers; kept only when `dataFor` is `none` and the data has a real range (not a recording). */
   dataStart: evidenceId.optional(),
+  /** Why a window the data starts before is still not covered: the data ends before the publication. */
+  dataEnd: evidenceId.optional(),
   window: evidenceId.optional(),
   covered: evidenceId.optional(),
   buyUsd: evidenceId.optional(),

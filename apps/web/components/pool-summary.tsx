@@ -144,6 +144,9 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         {figure(summary.pool)}
         <span className="text-app-muted">before the news, {figure(summary.window)}</span>
         <span className="text-app-muted">({series})</span>
+        {!covered && summary.dataEnd && (
+          <span className="text-app-muted">The data ends {figure(summary.dataEnd)}.</span>
+        )}
         <Badge className="ml-auto">
           {covered ? 'Whole window covered' : 'Does not cover the whole window'}
           {large ? ', large trades only' : ''}
