@@ -127,14 +127,17 @@ describe('movers in demo mode', () => {
   it('replays the recorded news as events and says why a tag was skipped', async () => {
     const watched = await movers('whoknew', 'watch');
     expect(watched.code).toBe(0);
-    const eventLine =
-      /^\d{4}-\d\d-\d\dT[\d:]+Z {2}\S+ {2}[1-9A-HJ-NP-Za-km-z]{32,44} {2}news \d+ {2}.+ {2}https:\/\//;
+    const eventLine = /^news arrived: \S+, news \d+, published \d{4}-\d\d-\d\dT[\d:]+Z: .+/;
     const lines = watched.out.split('\n');
     expect(lines.filter((line) => eventLine.test(line)).length).toBeGreaterThan(0);
     // The one other kind of line is the Who knew note of the recorded event.
     const others = lines.filter((line) => !eventLine.test(line));
     expect(others).toHaveLength(1);
-    expect(others[0]).toContain(`news ${recordedEvent.newsId}`);
+    expect(others[0]).toMatch(
+      new RegExp(
+        `^note written: ${recordedEvent.symbol}, news ${recordedEvent.newsId}, .*(buyer|trades|data)`,
+      ),
+    );
     expect(watched.err).toMatch(/^whoknew: skipped \d+ tags \(.+\)/m);
     expect(watched.err).not.toMatch(/news \d+ \S+ skipped:/);
   });
