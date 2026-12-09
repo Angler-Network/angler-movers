@@ -1,50 +1,68 @@
 # Demo script
 
-A script for the demo video. The video is 2 minutes 55 seconds long, under the 3-minute limit. The lead records it.
+A script for the demo video. It is 2 minutes 55 seconds long, under the 3-minute limit. The lead records it.
 
-The script shows a real move in live mode. It names no token. The detector picks the token on the day. Write `<symbol>` for the token that the detector prints.
+The web part runs on the live site, <https://movers.angler.network>. The command line part and the MCP part run in demo mode, on the data recorded in this repository: no key and no `.env` are needed, so no secret can show on screen.
+
+The figures below were read from the live pages at 06:00 UTC on 9 December 2026 (the live build was commit `7b17840`). The live data changes. Read each page again before you record, and change the figures in the voice lines to match what you see. The click path stays the same.
 
 ## Before you record
 
 Do these steps once. Do not show them in the video.
 
-1. Set up `.env` for live mode: `DEMO_MODE=false`, `COINGECKO_API_KEY`, `LLM_API_KEY`, `LLM_MODEL`, `ANGLER_API_KEY`, `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. Never show `.env` on screen. Never show a key.
-2. Lower `MOVE_THRESHOLD_PCT` in `.env` if the market is quiet, so that the detector finds a move.
-3. Build the web view and start it in a second terminal. It reads the `.env` in the repository root, so it runs in live mode too. Note its process ID. Stop it by that ID when you finish.
+1. Check `https://movers.angler.network/api/health`. It must show `"status":"ok"` and the commit of `main`.
+2. Open these tabs, in this order, with the browser zoom at 125 percent:
+   1. <https://movers.angler.network/>
+   2. <https://movers.angler.network/who-knew/1242397-HUMA1821qVDKta3u2ovmfDQeW2fSQouSKE8fkF44wvGw> (the HUMA note; use it if the home page no longer leads with HUMA)
+   3. <https://movers.angler.network/who-knew/buyers>
+   4. <https://movers.angler.network/grades>
+3. Clone the repository, and run `nvm use` and `npm ci`. You need Node.js 26. Open a terminal in the repository, with a font of at least 18 pt. Clear the screen.
+4. Register the MCP server in the client that you record (Claude Code or Claude Desktop), in demo mode. Use the absolute path of the repository. Check that the client lists eight tools.
    ```sh
-   npm run build -w apps/web
-   npm run start -w apps/web
+   claude mcp add angler-movers -e DEMO_MODE=true -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
    ```
-4. Register the MCP server in the client that you record (Claude Code or Claude Desktop). Use the live variables. See "MCP server" in the README. Check that the client lists eight tools.
-5. Open Telegram on the chat that receives the notes. Make the chat empty or show only the new note.
-6. Open `http://localhost:3000` in the browser. Set the browser zoom to 125 percent so that the links are easy to see.
-7. Make the terminal font large (at least 18 pt). Clear the screen.
-
-Rehearse with `explain`, not with `watch`. The `watch` command marks a move as reported. The same move does not come back on the next run. If you used it by mistake, delete `data/detector-seen.json` (in `MOVERS_DATA_DIR`) and the stored notes you do not want in the video.
+5. For the move note step, see "The move note" below. It needs the live language model gateway or the demo build.
+6. Run `rm -rf data` in the repository, so that the stored notes of an earlier run do not show.
 
 ## Shot list
 
-| Time | Length | Screen | Commands | Voice |
+| Time | Length | Screen | Click path or command | Voice |
 | --- | --- | --- | --- | --- |
-| 0:00 to 0:15 | 15 s | Title card: "Angler Movers". Then the web list page. | none | "A Solana token jumps. You ask why. Today you open five tabs. Angler Movers writes one short note. Every number in it links to the data behind it." |
-| 0:15 to 0:50 | 35 s | Terminal. | `npm run movers -- watch --once` | "This is live mode. The agent reads the Solana movers and the trending pools from the CoinGecko API. It finds a token over the threshold. It collects the price action, the liquidity, the onchain facts and the news. Then it writes the note. Here is the move: `<symbol>`." |
-| 0:50 to 1:30 | 40 s | Browser: `http://localhost:3000`, open the new note. Click each link in turn. | none | "The note has one sentence for each fact. Click the price. It opens the CoinGecko page. Click the liquidity. It opens the pool page. Click the news. It opens the article, from the Angler API. Click the mint authority. It opens the Solana token page. The table at the foot lists all the data behind the note." |
-| 1:30 to 1:50 | 20 s | Terminal. | `npx vitest run packages/core/src/note/grounding.test.ts` | "The agent cannot invent a number. The model writes a placeholder, not a figure. A check rejects any note with a number that has no source. This is the test for that check." |
-| 1:50 to 2:10 | 20 s | Telegram: the note that `watch` posted. Click one figure. | none (the `watch` command in the 0:15 shot posted the note) | "The same note arrived in Telegram. Each figure is still a link. The note ends with the line Powered by CoinGecko API." |
-| 2:10 to 2:35 | 25 s | MCP client (Claude Code or Claude Desktop). Show the tool list. Then type the prompt. | In the client: `/mcp`, then the prompt: `Why did <symbol> move?` | "The agent also works as an MCP server. It has eight tools: detect moves, explain a token, the evidence, the notes, and the Who knew tools. Ask a client why `<symbol>` moved. The client calls `explain_token`. It returns the same grounded note." |
-| 2:35 to 2:55 | 20 s | Web view foot: the line "Powered by CoinGecko API". Then the "Follow a wallet" field. Then the README top. | none | "Every place that shows CoinGecko data shows the attribution. You can also paste a Solana wallet. The agent follows the coins in it. Nothing is signed. Angler Movers: every claim, with its source." |
+| 0:00 to 0:15 | 15 s | Tab 1: the home page. | Show the page. Point at the Who knew card: "HUMA", "1 buyer before publication", "Whole window covered". | "A news item about a Solana token comes out. Who bought before it? The agent reads the trades before publication, and says what it found and what it cannot show." |
+| 0:15 to 1:00 | 45 s | Tab 1, then the HUMA note. | Click the HUMA card. On the note: point at "Published 15:10 UTC, 8 Dec 2026" and at the "Whole window covered" label. Point at the pool card: "before the news, 14:55 to 15:10 UTC", "Bought $541.24 in 1 trade", "Sold $675.40 in 5 trades", "Wallets 2". Click the wallet `2J84…oVJQ`: the Solscan page opens. Go back. Click the transaction `42CZ…2NaX`. Go back. Point at "Price after the news": `$0.005327` to `$0.005304`, `-0.43%`. Scroll to the end of "The note, with its sources" and point at the line "It does not show who owns the wallets". | "The news came out at 15:10 UTC on 8 December. The trades cover the whole 15 minutes before it: 541 dollars bought, 675 dollars sold, by 2 wallets. One wallet is a buyer before publication. Each wallet and transaction links to an explorer. After the news the price went from 0.005327 to 0.005304, down 0.43 percent. The note does not say who owns the wallet, or why it bought." |
+| 1:00 to 1:15 | 15 s | Tab 3: repeat early buyers. | Click "Repeat early buyers" on the Who knew page, or open tab 3. Point at "7 notes read; 6 of the 7 listed hold the whole window" and at the line "No wallet is among the largest buyers before the publication of two news items in the notes read." | "The agent keeps a list of repeat early buyers: wallets among the largest buyers before more than one news item. Today the notes hold none, and the page says so." |
+| 1:15 to 1:35 | 20 s | Tab 4: the track record. | Point at "Hit rate 60%", "24 of 40", and "A rule that always said flat would have scored 5% on the same notes". Point at "Period covered: 15:00 UTC, 8 Dec 2026 to 03:58 UTC, 9 Dec 2026". | "The agent grades itself. One hour after a note, the CoinGecko candles say if the call was right. 24 of 40 calls had the right direction, 60 percent. A rule that always says flat scores 5 percent." |
+| 1:35 to 2:00 | 25 s | The move note. | See "The move note" below. | "For a move, the agent reads the price, the liquidity, the trades and the news, and writes a short note. Each figure is a link to the data or the article behind it. A check rejects a figure that has no stored source." |
+| 2:00 to 2:30 | 30 s | Terminal, in the repository. | Run `npm run demo`. Point at the first line (the RAY note) and at the last line "Powered by CoinGecko API". Run `npm run movers -- explain QI`. Point at the headline `-34.69%` and at the line about the news item. Run `npm run movers -- whoknew buyers`. | "The command line runs on recorded data. A Who knew note: 4 buys worth 625 dollars before the news, and the note says the window is not complete. A move note for QI: down 34.69 percent, and the news gives no reason. The recorded set has no repeat early buyer." |
+| 2:30 to 2:50 | 20 s | The MCP client (Claude Code or Claude Desktop). | Type `/mcp` and show the eight tools. Type the prompt `Who knew before the news about RAY?`. The client calls `who_knew`. Point at the answer. | "It is also an MCP server, with eight tools. Ask a client who knew before the news about RAY. It calls `who_knew` and returns the same note, with the same links." |
+| 2:50 to 2:55 | 5 s | Tab 1, the page foot. | Scroll to "Powered by CoinGecko API". | "Every claim, with its source. Powered by CoinGecko API." |
 
 The times add up to 2 minutes 55 seconds. Speak at a calm pace. Each voice line has at most 2 words for each second.
 
+## The move note
+
+The live site has no move note of the current version at the time of writing: its language model gateway is down (the token expired). The home page says "No move notes yet" under "Latest moves". Use one of the two click paths.
+
+**Needs the live gateway; until then use the demo build.**
+
+- **Live path (when the gateway works).** In tab 1, under "Latest moves", click the first card. On the note: click one figure, and the CoinGecko page opens. Click one source chip. Scroll to the table "Data behind the note". Say the voice line. Do not use this path unless a card shows under "Latest moves" and the note has the current wording.
+- **Demo build path (now).** Run these steps before the video, and show only the browser in the video. Stop the server by its process ID after the take.
+  1. `npm run build -w apps/web`
+  2. `npm run movers -- explain QI` (the note is stored in `data/`; `explain PUMP` is the silent move)
+  3. `npm run start -w apps/web`, and note its process ID.
+  4. Open <http://localhost:3000>. The "Demo data" label shows on each card. Click the QI card. Click one figure, then one source chip. Scroll to "Data behind the note".
+  5. In the voice, add "This is recorded demo data."
+
 ## What can go wrong
 
-- **The detector finds no move.** Lower `MOVE_THRESHOLD_PCT`, delete `data/detector-seen.json`, and run `npm run movers -- watch --once` again. If the market is still quiet, choose a token from the CoinGecko Solana gainers page and run `npm run movers -- explain <symbol>`. Then run `npm run movers -- post <note-id> --to telegram` for the Telegram shot. Read the note id from `npm run movers -- notes`.
-- **A note has no news.** The `ANGLER_API_KEY` is missing, or Angler has no story for the token. Choose another move.
-- **The holder figure is missing.** The CoinGecko top holders route needs a paid plan. A note without it is correct. Do not mention holders in the voice.
-- **No key, or no network.** Record in demo mode: set `DEMO_MODE=true`. Say "recorded data" in the voice. List the recorded tokens with `ls packages/core/fixtures/coingecko/search`, and run `npm run movers -- explain <symbol>` for one of them. `watch` does not work well in demo mode, because it skips every move that has no recorded data.
-- **A secret shows on screen.** Stop the recording. Rotate that key. Record again.
+- **The home page does not lead with HUMA.** The lead is the newest note that lists a buyer. Open the HUMA note by its link (tab 2), or choose a card that says "1 buyer before publication", and read its figures again.
+- **The live data changed.** Read the figures on the pages again, and change the figures in the voice lines. Do not say a figure that you do not see on the screen.
+- **A page shows "Partial data" or "No trades in the window".** Say it. A note must state what its window covers. Do not say that the data is complete.
+- **The repeat early buyers page lists a wallet.** Say how many news items it was among the largest buyers before, and click the transaction link. Use the wording "repeat early buyer", never a claim about the owner.
+- **The MCP client lists no tools.** Check the absolute path in the registration, and that `npm ci` ran. The server does not read `.env`.
+- **A secret shows on screen.** Stop the recording. Rotate that key. Record again. The demo mode steps use no key.
 
 ## After you record
 
-- Stop the web view by its process ID.
-- Check the video frame by frame at the places where a terminal, a browser tab or the MCP client shows configuration. No key, no private host name and no `.env` value may show.
+- Stop any server you started, by its process ID. Remove `data/`.
+- Check the video frame by frame at the places where a terminal, a browser tab or the MCP client shows configuration. No key, no private host name and no path outside the repository may show.
