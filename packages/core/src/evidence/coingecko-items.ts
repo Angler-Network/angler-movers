@@ -44,13 +44,33 @@ export const CHANGE_SINCE_OPEN_LABEL =
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';
 
-export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[] {
+/**
+ * CoinGecko gives the onchain token its market cap and its fully diluted value. The market cap is
+ * the value of the coin on every chain, so for a bridged form of a coin it can sit far above the
+ * value of the supply of the Solana mint, and it would sit in a note beside a total supply worth
+ * less. Beyond `maxOverFdv` times the fully diluted value the note states the fully diluted value of
+ * the Solana mint instead, and its label says so. A small gap is rounding and keeps the market cap.
+ */
+function capOf(
+  { market_cap_usd: marketCap, fdv_usd: fdv }: TokenResponse['data']['data']['attributes'],
+  maxOverFdv: number,
+): { label: string; value: number | null } {
+  if (marketCap !== null && fdv !== null && marketCap > fdv * maxOverFdv) {
+    return { label: 'Fully diluted valuation of the Solana mint', value: fdv };
+  }
+  return marketCap !== null
+    ? { label: 'Market cap', value: marketCap }
+    : { label: 'Fully diluted valuation', value: fdv };
+}
+
+export function tokenItems(
+  response: TokenResponse,
+  at: string,
+  maxCapOverFdv: number,
+): EvidenceDraft[] {
   const attributes = response.data.data.attributes;
   const source = sourceOf(response, at);
-  const cap =
-    attributes.market_cap_usd !== null
-      ? { label: 'Market cap', value: attributes.market_cap_usd }
-      : { label: 'Fully diluted valuation', value: attributes.fdv_usd };
+  const cap = capOf(attributes, maxCapOverFdv);
   return [
     ...entry('token', TOKEN_LABEL, attributes.symbol, 'text', source),
     ...entry('price', 'Price', attributes.price_usd, 'usd', source),
