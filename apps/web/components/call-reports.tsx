@@ -1,13 +1,20 @@
 import type { CallReport } from '@angler-movers/core';
-import { plural } from '@/src/core';
-import { CALL_QUESTIONS, CALL_TITLES, directionNeverLine, gainLine } from '@/src/grade-card';
+import {
+  baselineLine,
+  CALL_QUESTIONS,
+  CALL_TITLES,
+  callCount,
+  directionNeverLine,
+  gainLine,
+} from '@/src/grade-card';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /**
  * One block per call: its rate, the three baselines it has to beat and its sample size. A call is
  * worth something only above the highest baseline, so the gain is the line that matters. A rate under
- * `minRated` moves is not shown as a rate.
+ * `minRated` calls is not shown as a rate, and baselines under `minRated` moves are not shown at all:
+ * 0% and 100% from two notes would read as a finding.
  */
 export function CallReports({
   reports,
@@ -31,14 +38,13 @@ export function CallReports({
             <p className="mt-1 text-small text-app-muted">
               {(report.kind === 'direction' && report.called === 0
                 ? directionNeverLine(directionThreshold)
-                : undefined) ??
-                `${report.called} ${plural(report.called, 'call')} stated: too few to rate.`}
+                : undefined) ?? `${callCount(report.kind, report.called)}: too few to rate.`}
             </p>
           ) : (
             <>
               <p className="mt-1 text-2xl font-semibold tabular-nums">{percent(report.rate)}</p>
               <p className="text-small text-app-muted">
-                right in {report.hits} of {report.called} stated {plural(report.called, 'call')}
+                right in {report.hits} of {callCount(report.kind, report.called)}
                 {report.interval &&
                   ` (95% interval ${percent(report.interval.low)} to ${percent(report.interval.high)})`}
                 ; {gainLine(report.gain)}.
@@ -46,10 +52,7 @@ export function CallReports({
             </>
           )}
           <p className="mt-1 text-caption text-app-muted">
-            Baselines: always calling the most common class of the earlier moves,{' '}
-            {percent(report.trainMajority)}; of these moves, {percent(report.heldOutMajority)}; a
-            coin flip, {percent(report.coinFlip)}. The gain is measured against the highest. Moves
-            counted: {report.n}.
+            {baselineLine(report, minRated)}
             {report.kind === 'direction' && report.coverage !== null && report.called > 0 && (
               <> A direction was stated on {percent(report.coverage)} of the moves.</>
             )}
