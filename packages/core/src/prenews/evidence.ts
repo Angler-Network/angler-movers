@@ -2,7 +2,7 @@ import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
-import { iso } from '../time.ts';
+import { iso, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 import {
   type AnalysisOptions,
   analyzeFlow,
@@ -49,6 +49,9 @@ const keyed = (key: string, drafts: EvidenceDraft[]): KeyedDraft[] =>
 
 const holdsTrades = ({ buyCount, sellCount }: FlowFigures) => buyCount + sellCount > 0;
 
+const TIME_START = 11;
+const TIME_END = 19;
+
 const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
 /** The figures are the pool's, from the CoinGecko trades route; `url` is where a reader checks them. */
@@ -56,12 +59,34 @@ function tradesSource(series: Series, url: string): Source {
   return sourceOf({ endpoint: series.endpoint, pageUrl: url }, iso(series.to));
 }
 
+const SHORT_GAP_SEC = 2 * SEC_PER_MIN;
+const LONG_GAP_SEC = 2 * SEC_PER_HOUR;
+
+/** `at 03:00:58 UTC, 24 s before publication`: how far before the publication the data ends, in the unit that reads best. */
+function endText({ to, endGapSec }: Coverage): string {
+  const gap =
+    endGapSec < SHORT_GAP_SEC
+      ? `${endGapSec} s`
+      : endGapSec < LONG_GAP_SEC
+        ? `${Math.round(endGapSec / SEC_PER_MIN)} min`
+        : `${Math.round(endGapSec / SEC_PER_HOUR)} h`;
+  return `at ${iso(to).slice(TIME_START, TIME_END)} UTC, ${gap} before publication`;
+}
+
+/** The data starts before the window and ends before the publication: its range holds the window and still does not cover it. */
+const endsTooEarly = ({ from, endGapSec }: Coverage, windowStart: number) =>
+  endGapSec > 0 && from <= windowStart;
+
 /**
- * The label suffix of one series. A period the data does not cover says so and gives the range the
- * data is complete for, so a partial figure cannot be read as the full flow.
+ * The label suffix of one series. A period the data does not cover says so and gives why, so a
+ * partial figure cannot be read as the full flow: the range the data is complete for, or, when that
+ * range holds the window, how long before the publication the data ends.
  */
-function qualifier(scope: string, covered: boolean, { from, to }: Coverage): string {
-  return covered ? scope : `${scope}; partial: data from ${range(from, to)}`;
+function qualifier(scope: string, covered: boolean, coverage: Coverage, windowStart: number) {
+  if (covered) return scope;
+  return endsTooEarly(coverage, windowStart)
+    ? `${scope}; partial: data ends ${endText(coverage)}`
+    : `${scope}; partial: data from ${range(coverage.from, coverage.to)}`;
 }
 
 function figureItems(
@@ -202,6 +227,14 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): K
       range(coverage.from, coverage.to),
       'period',
     ),
+    ...(endsTooEarly(coverage, windowStart)
+      ? item(
+          'dataEnd',
+          'When the trade data ends, compared with the publication',
+          endText(coverage),
+          'text',
+        )
+      : []),
     ...item('dataStart', 'First moment the trade data covers', iso(coverage.from), 'time'),
     ...item('firstTrade', 'First trade used', time(coverage.firstTradeAt), 'time'),
     ...item('lastTrade', 'Last trade used', time(coverage.lastTradeAt), 'time'),
@@ -225,8 +258,8 @@ function seriesFlow(
   const analysis = analyzeFlow(series, publishedAt, ctx.analysis);
   const { coverage } = analysis;
   const source = tradesSource(series, ctx.poolPageUrl);
-  const inWindow = qualifier(scope, coverage.windowCovered, coverage);
-  const inBaseline = qualifier(scope, coverage.baselineCovered, coverage);
+  const inWindow = qualifier(scope, coverage.windowCovered, coverage, analysis.windowStart);
+  const inBaseline = qualifier(scope, coverage.baselineCovered, coverage, analysis.baselineStart);
   return {
     name,
     analysis,
