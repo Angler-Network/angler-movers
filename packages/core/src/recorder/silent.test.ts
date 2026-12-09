@@ -74,8 +74,9 @@ describe('recordSilentMove', () => {
   it('records nothing when the feed holds an item in the window for every mover', async () => {
     const { config } = await stagedWithoutFirst();
     const recent = new Date(NOW.getTime() - 60_000).toISOString();
+    const anyTagged = { ...config, arrival: { ...config.arrival, subjectFields: [] } };
     await expect(
-      recordSilentMove(config, live(feed([recent])), { now: NOW, model, warn: () => {} }),
+      recordSilentMove(anyTagged, live(feed([recent])), { now: NOW, model, warn: () => {} }),
     ).rejects.toThrow(NothingRecordedError);
   });
 });

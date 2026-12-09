@@ -51,7 +51,7 @@ export function silentSection(
     ? 'The count comes from a recorded Angler API response.'
     : 'The count comes from an Angler API request that needs an Angler key.';
   const opening = sentence(
-    `No news in the Angler feed in {window}: the Angler API returned {count} items for this token in this window. ${origin} The linked page is the public Angler news feed, where the token can be searched. The onchain data below may relate to the move; it does not prove a cause.`,
+    `No news in the Angler feed in {window}: the Angler API returned {count} items that have this token as their subject in this window. ${origin} The linked page is the public Angler news feed, where the token can be searched. The onchain data below may relate to the move; it does not prove a cause.`,
     { window: find('news_check', LABELS.newsWindow), count: find('news_check', LABELS.newsCount) },
   );
   if (opening.length === 0) return undefined;
@@ -120,6 +120,27 @@ export function unreadSection(evidence: readonly Evidence[]): NoteSection | unde
             text: 'The Angler feed could not be read, so the news for this token is not checked. This note makes no claim about the news.',
             evidence: [item.id],
           },
+    ],
+  };
+}
+
+export const LEFT_OUT_TITLE = 'News that only mentions the token';
+
+/**
+ * The count of the items Angler tags with the token that are left out of the news of the move,
+ * because they mention it in passing or are about another asset. The wording is fixed: the count is
+ * the whole claim.
+ */
+export function leftOutSection(evidence: readonly Evidence[]): NoteSection | undefined {
+  const item = evidence.find((e) => e.kind === 'news_check' && e.label === LABELS.newsLeftOut);
+  if (!item) return undefined;
+  return {
+    title: LEFT_OUT_TITLE,
+    sentences: [
+      {
+        text: `{${item.id}} more Angler items tagged with this token in the window of the move mention it in passing or are about another asset. They are not counted as news about it.`,
+        evidence: [item.id],
+      },
     ],
   };
 }

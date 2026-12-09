@@ -67,7 +67,10 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   const store = createNoteStore(config);
 
   const collectFor = (move: Move) =>
-    collectEvidence(move, sources, config.evidence, { silent: silentSettings(config) });
+    collectEvidence(move, sources, config.evidence, {
+      silent: silentSettings(config),
+      subjectFields: config.arrival.subjectFields,
+    });
 
   /** `checked`: a move the detector found must be shown by its evidence; one a user asked for is explained as it is. */
   async function explainWith(move: Move, checked: boolean): Promise<Note | null> {

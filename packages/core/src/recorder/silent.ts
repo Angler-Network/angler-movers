@@ -1,10 +1,12 @@
 import type { Config } from '../config.ts';
 import { detectMoves } from '../detect/index.ts';
+import { feedBySubject } from '../evidence/news-subject.ts';
 import { resolveMove } from '../explain/resolve.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { loadDemoFixture } from '../note/index.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { hasSilentSection, isSilent, itemsInWindow } from '../silent/index.ts';
+import { toNewsFeed } from '../sources/angler/schema.ts';
 import { MS_PER_SEC } from '../time.ts';
 import { NothingRecordedError, readNews, triable } from './run.ts';
 import { writeJson } from './staging.ts';
@@ -22,7 +24,8 @@ const EMPTY_PAGE = { items: [] };
 /**
  * Adds one silent move to the fixture set already in `config.fixturesDir` (a copy of the committed
  * set) and keeps every token in it. The detector runs on live data; of its moves with a CoinGecko
- * coin id, the first (largest first) whose Angler feed holds no item in the silent window is
+ * coin id, the first (largest first) whose Angler feed holds no item about it (one that passes the
+ * subject rule) in the silent window is
  * recorded. A symbol that demo mode could not resolve to the same mint is skipped. Throws when no
  * move qualifies.
  */
@@ -50,7 +53,9 @@ export async function recordSilentMove(
 
   for (const { move, page } of candidates) {
     const { symbol, mint, coingeckoId } = move.token;
-    const published = page?.items.map((item) => item.published_at);
+    const about =
+      page && feedBySubject(toNewsFeed(page), symbol, config.arrival.subjectFields).about;
+    const published = about?.map((item) => item.publishedAt);
     if (!published || !isSilent({ read: true, items: itemsInWindow(published, from, now) })) {
       continue;
     }

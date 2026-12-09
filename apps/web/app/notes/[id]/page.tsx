@@ -20,12 +20,16 @@ export const dynamic = 'force-dynamic';
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const note = await getNote(loadConfig(), (await params).id);
+  const config = loadConfig();
+  const note = await getNote(config, (await params).id);
   if (!note) return {};
   const byId = evidenceById(note.evidence);
   const title = toPlainText(note.draft.headline, byId);
   const [lead] = note.draft.sentences;
-  return { title, ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title) };
+  return {
+    title,
+    ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title, config.noteBaseUrl),
+  };
 }
 
 export default async function NotePage({ params }: Props) {
