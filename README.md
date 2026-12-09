@@ -50,7 +50,7 @@ The track record page on a 390 px phone screen. It opens with the hit rate of th
 
 ## Quick start (demo mode)
 
-Demo mode runs on data recorded in this repository. It needs no key, no account and no `.env` file. Every command prints `.env not found. Continuing without it.` This is normal. Demo mode answers only for the recorded tokens and the recorded news item.
+Demo mode runs on data recorded in this repository. It needs no key, no account and no `.env` file. Every `npm run movers -- <command>` prints `.env not found. Continuing without it.` on stderr; `npm run demo` does not. This is normal. Demo mode answers only for the recorded tokens and the recorded news item.
 
 You need Node.js 26 and npm. The `.nvmrc` file names the version.
 
