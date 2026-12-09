@@ -10,6 +10,7 @@ import {
   type KeyedDraft,
   type PoolRef,
   poolFlow,
+  type SeriesFlow,
 } from '../prenews/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
@@ -40,6 +41,16 @@ export interface Prepared {
 
 export const hasTrades = (buffer: BufferState, pool: string) =>
   Boolean(buffer.pools[pool]?.all ?? buffer.pools[pool]?.large);
+
+/** A series of the pool ends before the publication: the buffer was last read too early to hold the end of the window. */
+export const endsBefore = (buffer: BufferState, pool: string, publishedAt: number): boolean =>
+  [buffer.pools[pool]?.all, buffer.pools[pool]?.large].some(
+    (series) => series !== undefined && series.to < publishedAt,
+  );
+
+/** How much of the window the data covers, in milliseconds. */
+const coveredMs = ({ analysis: { coverage, windowStart, publishedAt } }: SeriesFlow): number =>
+  Math.max(0, Math.min(coverage.to, publishedAt) - Math.max(coverage.from, windowStart));
 
 const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
@@ -155,8 +166,18 @@ export async function poolEvidence(
 ): Promise<{ chosen: Chosen; items: KeyedDraft[] } | undefined> {
   const { prepared, buffer, deps, publishedAt, nowMs, at } = input;
   const page = deps.source.poolPageUrl(ref.pool);
-  const held = hasTrades(buffer, ref.pool) ? buffer.pools[ref.pool] : prepared.snapshot[ref.pool];
-  const flow = held && chooseFlow(poolFlow(held, publishedAt, flowContext(deps.config, page)));
+  // The read taken at arrival covers more when the buffer ended before the publication; the buffer wins a tie.
+  const flows = [
+    hasTrades(buffer, ref.pool) ? buffer.pools[ref.pool] : undefined,
+    prepared.snapshot[ref.pool],
+  ].flatMap((held) => {
+    const flow = held && chooseFlow(poolFlow(held, publishedAt, flowContext(deps.config, page)));
+    return flow ? [flow] : [];
+  });
+  const flow = flows.reduce<SeriesFlow | undefined>(
+    (best, next) => (best === undefined || coveredMs(next) > coveredMs(best) ? next : best),
+    undefined,
+  );
   if (!flow) return undefined;
   const pool = `p${index}`;
   const after = await priceAfter(ref.pool, publishedAt, nowMs, deps);

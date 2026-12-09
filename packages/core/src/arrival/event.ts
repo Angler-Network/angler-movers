@@ -27,4 +27,6 @@ export type NewsEventHandler = (event: NewsEvent) => void | Promise<void>;
 export interface NewsLog {
   info(message: string): void;
   warn(message: string): void;
+  /** One line per decision or per internal event: a pass can make a thousand. Printed only when asked for. */
+  debug(message: string): void;
 }

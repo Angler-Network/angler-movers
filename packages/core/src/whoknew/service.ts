@@ -45,7 +45,7 @@ export interface WhoKnew {
 }
 
 const NOT_FOUND = 404;
-const NO_LOG: NewsLog = { info: () => undefined, warn: () => undefined };
+const NO_LOG: NewsLog = { info: () => undefined, warn: () => undefined, debug: () => undefined };
 
 function matches(query: string, note: WhoKnewNote): boolean {
   const asId = /^\d+$/.test(query) ? Number(query) : undefined;
@@ -133,8 +133,9 @@ export function createWhoKnew(
     // The arrival says why it skips a tag; that is the reason to give, not a guess.
     const skipped: string[] = [];
     const arrivalLog: NewsLog = {
-      info: (message) => skipped.push(message.replace(/^whoknew: news \d+ /, '')),
+      info: () => undefined,
       warn: (message) => skipped.push(message.replace(/^whoknew: /, '')),
+      debug: (message) => skipped.push(message.replace(/^whoknew: news \d+ /, '')),
     };
     const events = news ? await eventsOfNews(config, news, arrivalLog, source) : [];
     if (events.length === 0) {

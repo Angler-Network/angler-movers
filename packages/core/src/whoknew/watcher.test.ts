@@ -87,7 +87,11 @@ async function watcherAt(
     analyzer,
     store: createWhoKnewStore({ dataDir: dir, whoKnew: liveConfig.whoKnew }),
     pending: await openPending(join(dir, 'pending.json')),
-    log: { info: (m) => void log.push(m), warn: (m) => void log.push(m) },
+    log: {
+      info: (m) => void log.push(m),
+      warn: (m) => void log.push(m),
+      debug: (m) => void log.push(m),
+    },
     signal,
     delaySec: over.delaySec ?? 3600,
     refreshLagSec: 30,

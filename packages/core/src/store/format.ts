@@ -17,9 +17,11 @@ import { z } from 'zod';
  *
  * `whoknew`, kept by the Who knew notes, the "Early buyers are active" notes built from them and the
  * seen store of the news arrival: 5 names a translated title or summary as Angler's English one. 6 says "No data for the window" for a pool whose trade
- * data starts after the window, and stores no figure for it.
+ * data starts after the window, and stores no figure for it. 7 reads the trades route again when the
+ * buffer ends before the publication, and says how long before it the data ends when the window is
+ * still not covered.
  */
-export const NOTE_FORMATS = { move: 6, whoknew: 6 } as const;
+export const NOTE_FORMATS = { move: 6, whoknew: 7 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 
