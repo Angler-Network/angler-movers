@@ -11,6 +11,7 @@ import {
   createGrader,
   gradeProgress,
   loadConfig,
+  NOTE_FORMATS,
   plural,
   STALL_RULE_CHANGE,
   summarizeGrades,
@@ -30,8 +31,11 @@ export default async function TrackRecord() {
   const older = await countOlder(config);
   const notes = await listNotes(config);
   const noteIds = new Set(notes.map((note) => note.id));
-  // A grade whose note the web view does not show (it failed the grounding check) is not shown either.
-  const grades = (await createGrader(config).list()).filter((grade) => noteIds.has(grade.noteId));
+  // A grade of the current format whose note the web view does not show (it failed the grounding
+  // check) is not shown either. A grade of an earlier format stays: its note text is hidden, not its grade.
+  const grades = (await createGrader(config).list()).filter(
+    (grade) => grade.format !== NOTE_FORMATS.move || noteIds.has(grade.noteId),
+  );
   const summary = summarizeGrades(grades);
   const progress = gradeProgress(notes, grades, config.grade, new Date());
   const rated = summary.moving.graded >= config.grade.minRated;
@@ -102,12 +106,17 @@ export default async function TrackRecord() {
         ) : (
           <ListCard>
             {grades.map((grade) => (
-              <GradeRow key={grade.noteId} grade={grade} demo={config.demoMode} />
+              <GradeRow
+                key={grade.noteId}
+                grade={grade}
+                demo={config.demoMode}
+                noteShown={noteIds.has(grade.noteId)}
+              />
             ))}
           </ListCard>
         )}
       </div>
-      <OlderNotes count={older.grades} />
+      <OlderNotes count={older.notes} />
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
   );
