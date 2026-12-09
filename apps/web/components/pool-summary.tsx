@@ -5,6 +5,9 @@ import { FigureLink } from '@/components/figure-link';
 import { stacked } from '@/components/stacked-table';
 import { NO_DATA_TEXT, noFlowKind, plural } from '@/src/core';
 
+const SIGNER_NOTE =
+  "Amounts are the signer's: the wallet that signed the transaction. It can differ from the wallet that received the token.";
+
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
 
 const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
@@ -155,7 +158,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
       {summary.empty ? (
         <p className="text-body text-app-muted">{emptyLine(summary, figure)}</p>
       ) : (
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
           <Cell label="Bought">
             {figure(summary.buyUsd)}{' '}
             <span className="text-app-muted">
@@ -169,7 +172,6 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             </span>
           </Cell>
           <Cell label="Wallets">{figure(summary.wallets)}</Cell>
-          <Cell label="Series">{series}</Cell>
         </dl>
       )}
 
@@ -178,12 +180,13 @@ export function PoolSummaryCard({ summary, byId }: Props) {
           <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
             Buyers before publication
           </h3>
+          <p className="mb-1 text-small text-app-muted">{SIGNER_NOTE}</p>
           <table className={stacked.table}>
             <thead className={stacked.head}>
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
-                <th className="py-1 pr-3 font-medium">Signer bought</th>
-                <th className="py-1 pr-3 font-medium">Same signer sold</th>
+                <th className="py-1 pr-3 font-medium">Bought in window</th>
+                <th className="py-1 pr-3 font-medium">Sold in window</th>
                 <th className="py-1 font-medium">Largest transaction</th>
               </tr>
             </thead>
@@ -193,10 +196,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
                   <td data-label="Wallet" className={stacked.cell}>
                     {walletCell(buyer, byId)}
                   </td>
-                  <td data-label="Signer bought" className={stacked.cell}>
+                  <td data-label="Bought in window" className={stacked.cell}>
                     {figure(buyer.usd)}
                   </td>
-                  <td data-label="Same signer sold" className={stacked.cell}>
+                  <td data-label="Sold in window" className={stacked.cell}>
                     {soldCell(buyer, byId)}
                   </td>
                   <td data-label="Largest transaction" className={stacked.cell}>
@@ -222,8 +225,8 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             <thead className={stacked.head}>
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
-                <th className="py-1 pr-3 font-medium">Signer bought</th>
-                <th className="py-1 font-medium">Same signer sold</th>
+                <th className="py-1 pr-3 font-medium">Bought in window</th>
+                <th className="py-1 font-medium">Sold in window</th>
               </tr>
             </thead>
             <tbody className={stacked.body}>
@@ -232,10 +235,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
                   <td data-label="Wallet" className={stacked.cell}>
                     {figure(wallet.wallet)}
                   </td>
-                  <td data-label="Signer bought" className={stacked.cell}>
+                  <td data-label="Bought in window" className={stacked.cell}>
                     {figure(wallet.usd)}
                   </td>
-                  <td data-label="Same signer sold" className={stacked.cell}>
+                  <td data-label="Sold in window" className={stacked.cell}>
                     {soldCell(wallet, byId)}
                   </td>
                 </tr>
