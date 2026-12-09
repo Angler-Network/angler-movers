@@ -10,7 +10,7 @@ import {
   seenOutlivesPoll,
 } from './arrival/env.ts';
 import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
-import { csvList, secureUrl } from './env-schema.ts';
+import { csvList } from './env-schema.ts';
 import { buildGradeConfig, flatBelowLarge, gradeEnvShape } from './grade/config.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
@@ -32,8 +32,6 @@ const flag = z
   .transform((v) => v === 'true' || v === '1');
 
 const optionalSecret = z.string().optional();
-
-const secretUrl = secureUrl('https');
 
 const envSchema = z
   .object({
@@ -86,8 +84,9 @@ const envSchema = z
 
     TELEGRAM_BOT_TOKEN: optionalSecret,
     TELEGRAM_CHAT_ID: z.string().optional(),
-    TELEGRAM_API_BASE_URL: secretUrl.default('https://api.telegram.org'),
-    DISCORD_WEBHOOK_URL: secretUrl.optional(),
+    // Checked where a note is posted (channel-urls.ts): a typo here must not stop a command that posts nothing.
+    TELEGRAM_API_BASE_URL: z.string().default('https://api.telegram.org'),
+    DISCORD_WEBHOOK_URL: z.string().optional(),
 
     // Where the web view of a note lives. A channel with a short limit links to it. Optional.
     // A local web view (http://localhost:3000) is a valid place for a judge who runs it themselves.
