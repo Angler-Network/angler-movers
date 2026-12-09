@@ -6,7 +6,13 @@ import { AttributionLine } from '@/components/attribution-line';
 import { Card } from '@/components/card';
 import { idle, type PreviewState } from '@/src/follow-state';
 
-function Result({ state, attribution }: { state: PreviewState; attribution: Attribution }) {
+function Result({
+  state,
+  attribution,
+}: {
+  state: PreviewState;
+  attribution: Attribution | undefined;
+}) {
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
@@ -26,7 +32,9 @@ function Result({ state, attribution }: { state: PreviewState; attribution: Attr
           Nothing is stored. To follow them, run <code>movers follow &lt;address&gt;</code>.
         </p>
       )}
-      <AttributionLine text={attribution.text} url={attribution.url} className="" />
+      {attribution && (
+        <AttributionLine text={attribution.text} url={attribution.url} className="" />
+      )}
     </div>
   );
 }
@@ -38,7 +46,8 @@ export function FollowWallet({
   attribution,
 }: {
   example: string | undefined;
-  attribution: Attribution;
+  /** Absent when the page foot already carries the CoinGecko line. */
+  attribution: Attribution | undefined;
 }) {
   const [state, action, pending] = useActionState(previewWalletAction, idle);
   return (
