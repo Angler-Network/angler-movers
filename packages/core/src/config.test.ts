@@ -53,6 +53,44 @@ describe('loadConfig', () => {
     }
   });
 
+  it('names the variable and the reason, on one line, for every invalid variable', () => {
+    const message = (env: NodeJS.ProcessEnv) => {
+      try {
+        loadConfig(env);
+      } catch (error) {
+        return (error as Error).message;
+      }
+      return expect.unreachable();
+    };
+    for (const [env, expected] of [
+      [
+        { NOTE_BASE_URL: 'ftp://movers.example.com' },
+        /NOTE_BASE_URL: must be an http or https URL/,
+      ],
+      [{ NOTE_BASE_URL: 'movers' }, /NOTE_BASE_URL: must be an http or https URL/],
+      [{ WEB_PAGE_SIZE: '2' }, /WEB_PAGE_SIZE: Too small/],
+      [
+        { ANGLER_NEWS_LIMIT: 'many', HTTP_TIMEOUT_MS: '0' },
+        /ANGLER_NEWS_LIMIT: .*; HTTP_TIMEOUT_MS: /,
+      ],
+    ] as const) {
+      const text = message(env);
+      expect(text).toMatch(expected);
+      expect(text).not.toContain('\n');
+      expect(text).not.toMatch(/Invalid environment: [A-Z_]+(, |$)/);
+    }
+  });
+
+  it('accepts a note base URL on the local machine, on any port', () => {
+    for (const base of [
+      'http://localhost:3000',
+      'http://127.0.0.1:8080',
+      'https://movers.example.com',
+    ]) {
+      expect(loadConfig({ NOTE_BASE_URL: base }).noteBaseUrl).toBe(base);
+    }
+  });
+
   it('sends channel secrets over https, or over http to the local machine only', () => {
     const plain = { TELEGRAM_API_BASE_URL: 'http://api.telegram.org' };
     expect(() => loadConfig(plain)).toThrow(/TELEGRAM_API_BASE_URL/);

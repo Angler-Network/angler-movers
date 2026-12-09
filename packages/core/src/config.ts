@@ -89,7 +89,13 @@ const envSchema = z
     DISCORD_WEBHOOK_URL: secretUrl.optional(),
 
     // Where the web view of a note lives. A channel with a short limit links to it. Optional.
-    NOTE_BASE_URL: z.httpUrl().optional(),
+    // A local web view (http://localhost:3000) is a valid place for a judge who runs it themselves.
+    NOTE_BASE_URL: z
+      .url({
+        protocol: /^https?$/,
+        error: 'must be an http or https URL, for example https://movers.example.com',
+      })
+      .optional(),
     // Rows of a list in the web view; "Show more" adds this many. A long list is slow and long on a phone.
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
 
@@ -219,6 +225,15 @@ export class ConfigError extends Error {
   override name = 'ConfigError';
 }
 
+/** Each failing variable with the reason, on one line. A message never holds the value that failed. */
+function issueLines(error: z.ZodError): string {
+  return error.issues
+    .map(
+      ({ path, message }) => `${path.join('.') || 'environment'}: ${message.replace(/\s+/g, ' ')}`,
+    )
+    .join('; ');
+}
+
 /** An empty or blank variable counts as unset, so a blanked line in `.env` falls back to the default. */
 function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   const out: Record<string, string> = {};
@@ -233,8 +248,7 @@ function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {
-    const fields = parsed.error.issues.map((i) => i.path.join('.')).join(', ');
-    throw new ConfigError(`Invalid environment: ${fields}`);
+    throw new ConfigError(`Invalid environment: ${issueLines(parsed.error)}`);
   }
   const config = buildConfig(parsed.data);
   if (!config.demoMode) {
