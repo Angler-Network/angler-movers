@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConfigError, loadConfig } from '../../config.ts';
+import { errorName } from '../../error-name.ts';
 import { FixtureError } from '../../fixtures.ts';
 import { SchemaError } from '../../http.ts';
 import { coingeckoSource, createCoingeckoSource, InvalidIdError, liveTransport } from './index.ts';
-import { marketsSchema, tokenInfoSchema, tokenSchema } from './schemas.ts';
+import { marketsSchema, tokenInfoSchema, tokenPoolsSchema, tokenSchema } from './schemas.ts';
 
 const demo = loadConfig({});
 
@@ -59,6 +60,31 @@ describe('token', () => {
     expect(error).toBeInstanceOf(SchemaError);
     expect(error.message).toContain('data.attributes.decimals');
     expect(error.message).not.toContain('\n');
+    expect(errorName(error)).toBe('SchemaError at data.attributes.decimals');
+  });
+});
+
+describe('pools of a token', () => {
+  const pool = (reserve: string | null) => ({
+    id: 'solana_P',
+    attributes: {
+      address: 'P',
+      name: 'WMTx / USDC',
+      pool_created_at: '2026-12-01T00:00:00Z',
+      base_token_price_usd: '100',
+      fdv_usd: null,
+      market_cap_usd: null,
+      reserve_in_usd: reserve,
+      price_change_percentage: { h1: '0', h6: '0', h24: '0' },
+      volume_usd: { h1: '0', h6: '0', h24: '0' },
+      transactions: { h1: { buys: 0, sells: 0 }, h24: { buys: 0, sells: 0 } },
+    },
+    relationships: { base_token: { data: { id: 'solana_M' } } },
+  });
+
+  it('reads the other pools when one has no reserve figure (the WMTx xStock answer)', () => {
+    const parsed = tokenPoolsSchema.safeParse({ data: [pool('1000.5'), pool(null)] });
+    expect(parsed.data?.data.map((p) => p.attributes.reserve_in_usd)).toEqual([1000.5, null]);
   });
 });
 

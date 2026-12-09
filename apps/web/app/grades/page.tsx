@@ -19,7 +19,7 @@ import {
   summarizeGrades,
 } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { bandLine, populationLine } from '@/src/grade-card';
+import { bandLine, hiddenLine, populationLine } from '@/src/grade-card';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 
@@ -47,6 +47,11 @@ export default async function TrackRecord({
   const summary = summarizeGrades(grades);
   const progress = gradeProgress(notes, grades, config.grade, new Date());
   const { rows: shown, remaining } = paged(grades, page, config.gradesPageSize);
+  const hidden = hiddenLine(
+    summary.graded,
+    grades.filter((grade) => grade.outcome.status === 'graded' && !noteIds.has(grade.noteId))
+      .length,
+  );
   const rated = summary.moving.graded >= config.grade.minRated;
   const band = bandLine(summary, config.grade.minRated);
 
@@ -84,6 +89,7 @@ export default async function TrackRecord({
               </p>
             </>
           )}
+          {hidden && <p className="mt-3 text-small font-medium">{hidden}</p>}
           <ul className="mt-3 space-y-1.5 text-small text-app-muted">
             {summary.flat.graded > 0 && (
               <li>

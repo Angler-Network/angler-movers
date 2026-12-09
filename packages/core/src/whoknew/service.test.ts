@@ -73,3 +73,29 @@ describe('whoKnew.find for a news id with no stored note', () => {
     );
   });
 });
+
+describe('whoKnew.list', () => {
+  it('orders by the time the news was published, not by the time the note was written, flow first', async () => {
+    const [recorded] = await createWhoKnew(demo, coingeckoSource(demo)).list();
+    if (!recorded) throw new Error('no recorded note');
+    const whoKnew = createWhoKnew(live(), {} as CoingeckoSource);
+    // Written in the reverse of the order they were published.
+    const rows = [
+      { id: 1, published: '2026-12-09T04:32:00Z', written: '2026-12-09T04:40:00Z', flow: true },
+      { id: 2, published: '2026-12-08T15:10:00Z', written: '2026-12-09T04:49:00Z', flow: true },
+      { id: 3, published: '2026-12-09T01:34:00Z', written: '2026-12-09T04:41:00Z', flow: true },
+      { id: 4, published: '2026-12-09T05:00:00Z', written: '2026-12-09T05:01:00Z', flow: false },
+    ];
+    for (const row of rows) {
+      await whoKnew.store.save({
+        ...recorded,
+        id: `${row.id}-${recorded.token.mint}`,
+        news: { ...recorded.news, id: row.id, publishedAt: row.published },
+        createdAt: row.written,
+        summary: recorded.summary?.map((pool) => ({ ...pool, empty: !row.flow })),
+        demo: false,
+      });
+    }
+    expect((await whoKnew.list()).map((note) => note.news.id)).toEqual([1, 3, 2, 4]);
+  });
+});

@@ -87,9 +87,15 @@ export class NewsNotReadError extends Error {
 
 /** Without a key the source returns no news: live notes never fall back to fixture news. */
 export function createLiveNewsSource(options: LiveOptions): NewsSource {
+  let warned = false;
   return {
     async newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]> {
-      if (!options.apiKey) return [];
+      if (!options.apiKey) {
+        // Said when a note is about to be written without news, not when a command that writes none starts.
+        if (!warned) console.warn('ANGLER_API_KEY is not set: live notes carry no news.');
+        warned = true;
+        return [];
+      }
       return toNewsItems(
         await retryOnce(() => fetchNewsPage(options, symbol, from, to), options.retryDelayMs),
       );
