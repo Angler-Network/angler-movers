@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { Card } from '@/components/card';
+import { Card, FoldCard } from '@/components/card';
 import { Method } from '@/components/grade-method';
 import { GradeProgressList } from '@/components/grade-progress';
 import { GradeRow } from '@/components/grade-row';
@@ -108,9 +108,9 @@ export default async function TrackRecord({
           )}
         </Card>
 
-        <Card title="Method">
+        <FoldCard title="Method" hint="how a note is graded">
           <Method config={config} grades={grades} />
-        </Card>
+        </FoldCard>
 
         {grades.length === 0 ? (
           <p className="text-app-muted">

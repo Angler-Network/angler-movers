@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { MainNav } from '@/components/main-nav';
 import './globals.css';
 
 const sora = Sora({
@@ -24,24 +25,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <div className="app-frame">
           <div className="app-shell min-h-dvh bg-app-panel md:min-h-[calc(100dvh-2rem)]">
             <header className="border-b border-app-hairline-strong">
-              <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-2 px-4 py-3.5">
-                <Link href="/" className="flex items-center gap-2 text-lead font-semibold">
+              <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5">
+                <Link href="/" className="flex min-h-10 items-center gap-2 text-lead font-semibold">
                   <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
                     <Activity className="size-4" aria-hidden />
                   </span>
                   Angler Movers
                 </Link>
-                <nav className="flex w-full items-center gap-4 whitespace-nowrap text-caption text-app-muted sm:ml-auto sm:w-auto">
-                  <Link href="/" className="hover:text-app-ink">
-                    Moves
-                  </Link>
-                  <Link href="/who-knew" className="hover:text-app-ink">
-                    Who knew?
-                  </Link>
-                  <Link href="/grades" className="hover:text-app-ink">
-                    Track record
-                  </Link>
-                </nav>
+                <MainNav />
               </div>
             </header>
             <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
