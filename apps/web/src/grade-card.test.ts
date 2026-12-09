@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   bandLine,
+  baselineLine,
+  callCount,
   directionNeverLine,
   directionRule,
   headlineLine,
@@ -90,5 +92,30 @@ describe('what the page says of the direction', () => {
       'The direction is stated when the model gives continuing or turning a probability of at least 80%.',
     );
     expect(directionNeverLine(0.8)).toBeUndefined();
+  });
+});
+
+describe('the live record of the calls', () => {
+  it.each([
+    ['size', 570, '570 calls'],
+    ['risk', 1, '1 call'],
+    ['direction', 0, '0 stated calls'],
+    ['direction', 3, '3 stated calls'],
+  ] as const)('says "stated" for the direction alone: %s %i', (kind, count, line) => {
+    expect(callCount(kind, count)).toBe(line);
+  });
+
+  it.each([
+    [
+      2,
+      'Baselines are not shown: 2 moves counted is too small a sample for them to mean anything.',
+    ],
+    [
+      989,
+      'Baselines: always calling the most common class of the earlier moves, 30%; of these moves, 46%; a coin flip, 33%. The gain is measured against the highest. Moves counted: 989.',
+    ],
+  ])('shows the baselines only from the moves a rate needs: %i moves', (n, line) => {
+    const shares = { trainMajority: 0.299, heldOutMajority: 0.463, coinFlip: 1 / 3 };
+    expect(baselineLine({ n, ...shares }, 10)).toBe(line);
   });
 });

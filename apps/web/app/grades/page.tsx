@@ -95,6 +95,11 @@ export default async function TrackRecord({
 
         {calls.length > 0 && (
           <Card title="Live record of the calls">
+            {config.demoMode && (
+              <p className="text-small font-medium">
+                Demo data: recorded notes graded on recorded candles.
+              </p>
+            )}
             <p className="text-small text-app-muted">
               Notes of the agent graded after their hour, per call, against the same baselines.
             </p>

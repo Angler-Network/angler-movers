@@ -60,6 +60,27 @@ export const CLASS_TEXT: Record<string, string> = {
   unclear: 'unclear',
 };
 
+/**
+ * "Stated" belongs to the direction alone: size and risk are called on every move, the direction
+ * only when the model is sure of it.
+ */
+export const callCount = (kind: CallReport['kind'], count: number): string =>
+  `${count} ${kind === 'direction' ? 'stated ' : ''}${plural(count, 'call')}`;
+
+/**
+ * The three baselines of a call and the moves counted. Under `minRated` moves they are not shown:
+ * 0% and 100% from two notes would read as a finding.
+ */
+export function baselineLine(
+  report: Pick<CallReport, 'n' | 'trainMajority' | 'heldOutMajority' | 'coinFlip'>,
+  minRated: number,
+): string {
+  if (report.n < minRated) {
+    return `Baselines are not shown: ${report.n} ${plural(report.n, 'move')} counted is too small a sample for them to mean anything.`;
+  }
+  return `Baselines: always calling the most common class of the earlier moves, ${percent(report.trainMajority)}; of these moves, ${percent(report.heldOutMajority)}; a coin flip, ${percent(report.coinFlip)}. The gain is measured against the highest. Moves counted: ${report.n}.`;
+}
+
 const points = (share: number) => Math.round(Math.abs(share) * 100);
 
 /** How far a call stands above (or below) the better of its two baselines, in points of rate. */
