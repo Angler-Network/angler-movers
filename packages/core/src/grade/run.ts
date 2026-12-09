@@ -38,6 +38,10 @@ export type GradeRun = {
   skipped: number;
   /** Notes whose candles could not be read; they are tried again next run. */
   failed: number;
+  /** Notes with a grade stored by an earlier run. With `grades`, every graded note. */
+  earlier: number;
+  /** Notes with no expectation (the latest trades disagreed with the move): never graded. */
+  noExpectation: number;
 };
 
 type Deps = {
@@ -103,14 +107,23 @@ function buildGrade(
 }
 
 /**
- * Grades every note that has an expectation, no grade yet and is old enough, at most
+ * Counts every note it is given once, by state: graded (earlier or now), waiting, deferred, without
+ * candles, failed, or without an expectation. Grades every note that has an expectation, no grade yet and is old enough, at most
  * `GRADE_MAX_PER_RUN` reads per run. A grade is stored once: an ungraded one too, because the
  * candles of a past hour never come later. A pool that CoinGecko no longer has, and a read that
  * failed `GRADE_MAX_ATTEMPTS` runs in a row, end as ungraded, so no note is read forever.
  */
 export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Promise<GradeRun> {
   const { config, coingecko, store, now, readAt, attempts, recorded, signal, warn } = deps;
-  const run: GradeRun = { grades: [], waiting: 0, deferred: 0, skipped: 0, failed: 0 };
+  const run: GradeRun = {
+    grades: [],
+    waiting: 0,
+    deferred: 0,
+    skipped: 0,
+    failed: 0,
+    earlier: 0,
+    noExpectation: 0,
+  };
   let reads = 0;
 
   const keep = async (
@@ -136,7 +149,14 @@ export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Prom
   for (const note of notes) {
     if (signal?.aborted) break;
     const { expectation } = note;
-    if (!expectation || (await store.has(note.id))) continue;
+    if (!expectation) {
+      run.noExpectation++;
+      continue;
+    }
+    if (await store.has(note.id)) {
+      run.earlier++;
+      continue;
+    }
     if (now < readyAt(expectation, config.grade)) {
       run.waiting++;
       continue;
@@ -154,7 +174,10 @@ export async function gradeDue(notes: readonly GradableNote[], deps: Deps): Prom
       );
       const candles: readonly Candle[] = response.data.data.attributes.ohlcv_list;
       const graded = gradeReaction(expectation, candles, now, config.grade);
-      if (graded.status === 'too_young') continue;
+      if (graded.status === 'too_young') {
+        run.waiting++;
+        continue;
+      }
       await keep(note, expectation, sourceOf(response, readAt(mint).toISOString()), graded);
       attempts.delete(note.id);
     } catch (error) {

@@ -125,6 +125,28 @@ describe('gradeDue', () => {
     expect(second.grades).toHaveLength(2);
   });
 
+  it('counts every note once, so the counts add up to the notes given', async () => {
+    const { coingecko } = source(() => around(100, 102));
+    const d = deps(coingecko);
+    await gradeDue([note], d);
+    const notes: GradableNote[] = [
+      note,
+      { ...note, id: 'none', expectation: undefined },
+      { ...note, id: 'new' },
+    ];
+    const run = await gradeDue(notes, d);
+    expect(run).toMatchObject({ earlier: 1, noExpectation: 1, waiting: 0, deferred: 0 });
+    expect(
+      run.grades.length +
+        run.earlier +
+        run.noExpectation +
+        run.waiting +
+        run.deferred +
+        run.skipped +
+        run.failed,
+    ).toBe(notes.length);
+  });
+
   it('skips a note with no recorded candles in demo mode, and fails loudly when they are recorded for another size', async () => {
     const missing = source(() => new FixtureMissingError('none'));
     expect(await gradeDue([note], deps(missing.coingecko))).toMatchObject({ skipped: 1 });
