@@ -18,8 +18,10 @@ export {
 } from './repeat.ts';
 export {
   amountQualifier,
+  EARLIER_NOTE,
   LARGE_TRADES_ONLY,
   newsItems,
+  olderNotRead,
   PARTIAL_WINDOW,
   REPEAT_EMPTY,
   REPEAT_INTRO,
@@ -27,6 +29,7 @@ export {
   REPEAT_TOTAL,
   repeatMarkdown,
   soldText,
+  tokensText,
   WHOKNEW_EMPTY,
   WHOLE_WINDOW,
   windowsNote,

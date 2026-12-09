@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { Evidence } from '../model.ts';
+import { isCurrent } from '../store/format.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 
 /** What one wallet bought before the publication of one news item, in the pools of one token. */
@@ -44,6 +45,8 @@ const repeatEventSchema = z.object({
   covered: z.boolean(),
   /** The note is built from a recording. */
   demo: z.boolean(),
+  /** The note was written by an earlier version: its text is hidden, its stored figures are read. */
+  earlier: z.boolean(),
 });
 export type RepeatEvent = z.infer<typeof repeatEventSchema>;
 
@@ -54,6 +57,8 @@ export const repeatBuyerSchema = z.object({
   totalUsd: z.number(),
   /** The distinct news items of the events: two or more. */
   newsCount: z.number().int().min(2),
+  /** The distinct tokens of the events: a wallet that is a top buyer before many unrelated tokens may be a router or a bot. */
+  tokenCount: z.number().int().min(1),
   /** Newest publication first. */
   events: z.array(repeatEventSchema).min(2),
 });
@@ -67,6 +72,7 @@ const windowReadSchema = z.object({
   publishedAt: z.iso.datetime(),
   window: z.string(),
   covered: z.boolean(),
+  earlier: z.boolean(),
 });
 export type WindowRead = z.infer<typeof windowReadSchema>;
 
@@ -78,6 +84,8 @@ export const repeatReportSchema = z.object({
   windowsOmitted: z.number().int().min(0),
   /** Notes read. */
   notesRead: z.number().int().min(0),
+  /** Of the notes read, those written by an earlier version. */
+  earlierRead: z.number().int().min(0),
   /** Some note is built from a recording. */
   demo: z.boolean(),
 });
@@ -196,6 +204,7 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     window,
     covered: purchases.every((p) => p.covered),
     demo: note.demo,
+    earlier: !isCurrent('whoknew', note.format),
   };
 }
 
@@ -227,6 +236,7 @@ export function repeatEarlyBuyers(
       publishedAt: note.news.publishedAt,
       window,
       covered: pools.every((pool) => isCovered(byId, pool)),
+      earlier: !isCurrent('whoknew', note.format),
     });
 
     const perWallet = new Map<string, Purchase[]>();
@@ -253,6 +263,7 @@ export function repeatEarlyBuyers(
       walletUrl,
       totalUsd: events.reduce((sum, event) => sum + event.usd, 0),
       newsCount: new Set(events.map((event) => event.newsId)).size,
+      tokenCount: new Set(events.map((event) => event.mint)).size,
       events: [...events].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
     }))
     .sort(
@@ -266,6 +277,7 @@ export function repeatEarlyBuyers(
     windows: newestFirst.slice(0, maxWindows),
     windowsOmitted: Math.max(0, newestFirst.length - maxWindows),
     notesRead: newestFirst.length,
+    earlierRead: newestFirst.filter((read) => read.earlier).length,
     demo: notes.some((note) => note.demo && (note.summary?.length ?? 0) > 0),
   };
 }

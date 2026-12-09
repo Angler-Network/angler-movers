@@ -8,6 +8,7 @@ import {
   type Move,
   moveSchema,
   noteSchema,
+  olderNotRead,
   type Pipeline,
   priceAfterUpdated,
   recordedMoves,
@@ -206,7 +207,10 @@ ${markdownNote(note)}`
       const { whoKnew: older } = await countOlder(config);
       return ok(
         { report },
-        withOlder(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }), older),
+        withOlder(
+          repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+          olderNotRead(report, older),
+        ),
       );
     }),
   );

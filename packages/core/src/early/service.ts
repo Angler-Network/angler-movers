@@ -32,7 +32,7 @@ export function createEarlyActive(
     store,
     list: () => store.list(),
     async watched() {
-      return (await watchedWallets(await whoKnew.list(), config.whoKnew.minBuyUsd)).size;
+      return (await watchedWallets(await whoKnew.repeatNotes(), config.whoKnew.minBuyUsd)).size;
     },
     detector() {
       return createDetector({
@@ -40,7 +40,7 @@ export function createEarlyActive(
         coingecko: source ?? coingeckoSource(config),
         news: createNewsSource(config),
         transfers: createTransferSource(config),
-        notes: () => whoKnew.list(),
+        notes: () => whoKnew.repeatNotes(),
         store,
         warn,
       });

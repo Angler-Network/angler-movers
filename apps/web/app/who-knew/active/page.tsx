@@ -8,6 +8,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import {
   countOlder,
+  EARLIER_NOTE,
   EARLY_DEMO_EMPTY,
   EARLY_EMPTY,
   EARLY_INTRO,
@@ -17,17 +18,19 @@ import {
   toPlainText,
 } from '@/src/core';
 import { formatMoment } from '@/src/format';
-import { earlyActiveReport } from '@/src/who-knew';
+import { earlyActiveReport, listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Early buyers are active' };
 
 export default async function EarlyBuyersActive() {
   const config = loadConfig();
-  const [{ notes, watched }, older] = await Promise.all([
+  const [{ notes, watched }, older, whoKnew] = await Promise.all([
     earlyActiveReport(config),
     countOlder(config),
+    listWhoKnew(config),
   ]);
+  const shownIds = new Set(whoKnew.map((note) => note.id));
 
   return (
     <>
@@ -73,9 +76,15 @@ export default async function EarlyBuyersActive() {
                     {note.earlier.map((earlier, index) => (
                       <span key={earlier.noteId}>
                         {index > 0 && ', '}
-                        <Link href={`/who-knew/${earlier.noteId}`} className="underline">
-                          {earlier.symbol}, news {earlier.newsId}
-                        </Link>
+                        {shownIds.has(earlier.noteId) ? (
+                          <Link href={`/who-knew/${earlier.noteId}`} className="underline">
+                            {earlier.symbol}, news {earlier.newsId}
+                          </Link>
+                        ) : (
+                          <span>
+                            {earlier.symbol}, news {earlier.newsId} ({EARLIER_NOTE})
+                          </span>
+                        )}
                       </span>
                     ))}
                   </p>

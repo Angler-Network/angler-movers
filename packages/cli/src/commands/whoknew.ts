@@ -8,6 +8,7 @@ import {
   earlyActiveMarkdown,
   errorName,
   followedList,
+  olderNotRead,
   priceAfterUpdated,
   renderNote,
   repeatMarkdown,
@@ -87,7 +88,10 @@ export async function whoknewBuyers(config: Config, out: Out): Promise<void> {
   const report = await createWhoKnew(config).repeatBuyers();
   const { whoKnew } = await countOlder(config);
   out(
-    withOlder(repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }), whoKnew),
+    withOlder(
+      repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+      olderNotRead(report, whoKnew),
+    ),
   );
 }
 
