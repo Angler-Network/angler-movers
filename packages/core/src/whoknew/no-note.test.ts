@@ -1,0 +1,109 @@
+import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
+import { UnknownTokenError } from '../explain/resolve.ts';
+import { type NewsFeed, type NewsItem, NewsNotReadError } from '../sources/angler/index.ts';
+import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { noNoteAnswer } from './no-note.ts';
+
+const config = loadConfig({});
+const NOW = new Date('2026-12-09T07:00:00Z');
+
+const coingecko = (ranked: boolean): CoingeckoSource =>
+  ({
+    search: async () => ({
+      data: {
+        coins: ranked ? [{ id: 'jup', name: 'Jupiter', symbol: 'JUP', market_cap_rank: 90 }] : [],
+      },
+    }),
+    coin: async () => ({
+      data: {
+        id: 'jup',
+        name: 'Jupiter',
+        symbol: 'jup',
+        asset_platform_id: 'solana',
+        platforms: { solana: 'JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN' },
+        categories: [],
+      },
+    }),
+  }) as unknown as CoingeckoSource;
+
+const item = (id: number, title: string, role: 'primary' | 'mentioned'): NewsItem => ({
+  id,
+  url: `https://news.example.com/${id}`,
+  title,
+  coins: ['JUP'],
+  entities: [{ type: 'coin', name: 'Jupiter', symbol: 'JUP', role }],
+  coinNames: { JUP: 'Jupiter' },
+  importanceScore: 50,
+  publishedAt: '2026-12-09T05:00:00Z',
+});
+const horoscope = item(1251959, 'Virgo horoscope: a new friendship is possible', 'mentioned');
+const real = item(1210680, 'JUP regains Solana aggregator dominance', 'primary');
+
+const answer = (ranked: boolean, feed: NewsFeed | Error, query = 'JUP') =>
+  noNoteAnswer(
+    config,
+    {
+      coingecko: coingecko(ranked),
+      news: {
+        newsForCoin: async () => [],
+        newsFeed: async () => {
+          if (feed instanceof Error) throw feed;
+          return feed;
+        },
+      },
+    },
+    query,
+    NOW,
+  );
+const feedOf = (items: NewsItem[]): NewsFeed => ({
+  items,
+  unlinked: [],
+  published: items.map((i) => i.publishedAt),
+});
+
+describe('noNoteAnswer: why a token has no stored note', () => {
+  it.each([
+    [
+      'a symbol CoinGecko does not rank',
+      false,
+      feedOf([]),
+      /CoinGecko has no ranked coin with the symbol JUP/,
+    ],
+    [
+      'a token with no item in the feed',
+      true,
+      feedOf([]),
+      /holds no item about JUP in the last 24 hours that passes the subject rule\. A note is written/,
+    ],
+    [
+      'a token whose items only mention it',
+      true,
+      feedOf([horoscope]),
+      /holds no item about JUP .* passes the subject rule\. 1 item tags it but only mentions it/,
+    ],
+    [
+      'a token with an item that passes and no note',
+      true,
+      feedOf([horoscope, real]),
+      /holds 1 item about JUP .* none with a stored note: news 1210680 \(published 2026-12-09T05:00:00Z\)/,
+    ],
+    [
+      'a feed that was not read',
+      true,
+      new NewsNotReadError('no key'),
+      /Angler feed could not be read, so the news for JUP is not checked/,
+    ],
+  ] as const)('%s', async (_name, ranked, feed, expected) => {
+    const text = await answer(ranked, feed);
+    expect(text).toMatch(expected);
+    expect(text).toMatch(/^No stored Who knew note for JUP\./);
+    expect(text).not.toMatch(/no news (exists|at all)/i);
+  });
+
+  it('refuses a query that is no symbol, mint or news id', async () => {
+    await expect(answer(true, feedOf([]), 'not a token!')).rejects.toBeInstanceOf(
+      UnknownTokenError,
+    );
+  });
+});

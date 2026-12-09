@@ -5,13 +5,14 @@ import { fixturesRoot } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
 import { groundedOnly } from '../note/index.ts';
-import { fetchNewsItem } from '../sources/angler/index.ts';
+import { createNewsSource, fetchNewsItem, type NewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { isCurrent } from '../store/format.ts';
 import { newestFirst } from '../store/json-dir.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
 import { stillMapped } from './mapping.ts';
 import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
+import { noNoteAnswer } from './no-note.ts';
 import { openPending } from './pending.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
@@ -60,6 +61,7 @@ export function createWhoKnew(
   source: CoingeckoSource = coingeckoSource(config),
   warn: (message: string) => void = console.warn,
   analyzer: Analyzer = createAnalyzer(config, source, warn),
+  news: NewsSource = createNewsSource(config),
 ): WhoKnew {
   const store = createWhoKnewStore(config, warn);
 
@@ -98,9 +100,15 @@ export function createWhoKnew(
     return demo;
   };
 
-  /** Demo mode analyses one recorded event only: it says which, instead of promising any news id. */
+  /**
+   * Live mode tells a token apart by what CoinGecko and the Angler feed hold. Demo mode analyses one
+   * recorded event only: it says which, instead of promising any news id.
+   */
   async function notFoundMessage(query: string): Promise<string> {
     const found = `No stored Who knew note for ${query}.`;
+    if (!config.demoMode && !/^\d+$/.test(query)) {
+      return noNoteAnswer(config, { coingecko: source, news }, query);
+    }
     if (!config.demoMode) {
       return `${found} Notes are written as news arrives (movers whoknew watch); movers whoknew <news-id> analyses one news item now.`;
     }
