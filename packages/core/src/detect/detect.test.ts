@@ -7,6 +7,7 @@ import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.t
 import { HttpError } from '../http.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { withYoungPool } from '../sources/coingecko/testing.ts';
 import { saveWalletFollow } from '../wallet/store.ts';
 import type { Candidate } from './candidates.ts';
 import { detectMoves, scanMoves } from './detect.ts';
@@ -395,6 +396,29 @@ describe('detectMoves on the recorded fixtures', () => {
       expect(warn).not.toHaveBeenCalled();
     },
   );
+
+  it('lists a young pool by the change from the open of its first candle, not the one CoinGecko reports', async () => {
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
+    const created = new Date(NOW.getTime() - 20 * 60_000);
+    const start = created.getTime() / 1000;
+    const source = withYoungPool(
+      withPoolH1(
+        withMarkets(config, [marketRow('coin-a', -30)], coinPages({ 'coin-a': mint })),
+        mint,
+        -21.5,
+      ),
+      mint,
+      created.toISOString(),
+      [
+        [start, 1, 1.1, 0.4, 0.5, 100],
+        [start + 600, 0.5, 0.6, 0.3, 0.4, 100],
+      ],
+    );
+    const [move] = await detectMoves(config, source, { now: NOW, warn });
+    expect(move).toMatchObject({ changePct: -60, sinceOpen: true });
+  });
 
   it('refuses to explain a token whose only pool is drained, naming the floor', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');

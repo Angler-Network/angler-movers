@@ -117,7 +117,8 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
           const recorded = await loadDemoFixture(config, move);
           return { move: recorded.move, evidence: [...recorded.evidence] };
         }
-        return { move, evidence: await collectFor(move) };
+        const evidence = await collectFor(move);
+        return { move: withNoteChange(move, evidence), evidence };
       }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
     explain: (query, window, { force = false } = {}) =>
