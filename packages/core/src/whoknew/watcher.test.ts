@@ -234,4 +234,23 @@ describe('watcher', () => {
     expect(notes).toHaveLength(2);
     expect(log.join()).toContain('over 2 analyses an hour');
   });
+
+  it('posts a new note, and stores without posting a note written again after a format change', async () => {
+    const { analyzer } = fakeAnalyzer();
+    const due = new Date(T - 1000 * SEC).toISOString();
+    const rewritten = { ...event, newsId: 1, publishedAt: due };
+    const fresh = { ...event, newsId: 2, publishedAt: due };
+    const store = createWhoKnewStore({ dataDir: dir, whoKnew: liveConfig.whoKnew });
+    await store.save({ ...noteOf(rewritten), format: NOTE_FORMAT - 1 });
+
+    const { watcher, notes } = await watcherAt(T, new AbortController().signal, analyzer, {
+      delaySec: 0,
+    });
+    watcher.handle(rewritten);
+    watcher.handle(fresh);
+    await watcher.idle();
+
+    expect(notes.map((n) => n.news.id)).toEqual([2]);
+    expect((await store.list()).map((n) => n.news.id).sort()).toEqual([1, 2]);
+  });
 });
