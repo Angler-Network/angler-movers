@@ -1,4 +1,5 @@
 import {
+  buyersLine,
   type Config,
   type EarlyActiveNote,
   evidenceById,
@@ -20,37 +21,40 @@ export function plain(text: string): string {
 
 const signed = (pct: number) => `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
 
+/** One news item that names a token, as it arrives. The note line that follows says what was found. */
 export function eventLine(event: NewsEvent): string {
-  return [
-    event.publishedAt,
-    event.symbol,
-    event.mint,
-    `news ${event.newsId}`,
-    event.title,
-    event.url,
-  ]
-    .map(plain)
-    .join('  ');
+  return plain(
+    `news arrived: ${event.symbol}, news ${event.newsId}, published ${event.publishedAt}: ${event.title}`,
+  );
+}
+
+type Finding = Pick<WhoKnewNote, 'summary' | 'evidence'>;
+
+/** How much of the window before publication the trade data covers, over all pools of the note. */
+function coverageText(summary: NonNullable<Finding['summary']>): string {
+  const covers = summary.map(({ dataFor = 'whole' }) => dataFor);
+  if (covers.every((cover) => cover === 'whole')) return 'whole window covered';
+  if (covers.every((cover) => cover === 'none')) return 'window not covered';
+  return 'part of the window covered';
+}
+
+/** What a note found, in words: the buyers before publication and the window the data covers, or why no trade is shown. */
+function findingText(note: Finding): string | undefined {
+  if (!note.summary) return undefined;
+  const noFlow = noFlowLine(note);
+  if (noFlow) return noFlow;
+  return [buyersLine(note), coverageText(note.summary)].filter(Boolean).join(', ');
 }
 
 export function whoKnewLine(note: WhoKnewNote): string {
-  const noFlow = noFlowLine(note);
-  return [
-    note.id,
-    note.createdAt,
-    note.token.symbol,
-    `news ${note.news.id}`,
-    note.news.title,
-    ...(noFlow ? [noFlow] : []),
-  ]
-    .map(plain)
-    .join('  ');
+  const finding = findingText(note);
+  return plain(
+    `note written: ${note.token.symbol}, news ${note.news.id}${finding ? `, ${finding}` : ''}`,
+  );
 }
 
 export function earlyLine(note: EarlyActiveNote): string {
-  return [note.id, note.createdAt, note.token.symbol, 'early buyers are active']
-    .map(plain)
-    .join('  ');
+  return plain(`early note written: ${note.token.symbol}, early buyers are active`);
 }
 
 export function gradeLine({ token, expected, outcome, noteId }: Grade): string {
