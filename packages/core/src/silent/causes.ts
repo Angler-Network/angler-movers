@@ -1,4 +1,4 @@
-import { type Pool, poolsByLiquidity } from '../evidence/coingecko-items.ts';
+import { holdsReserve, type Pool, poolsByLiquidity } from '../evidence/coingecko-items.ts';
 import type { Series } from '../prenews/series.ts';
 
 /**
@@ -13,9 +13,9 @@ export function newPool(
   maxAgeMs: number,
   minReserveUsd: number,
 ): Pool | undefined {
-  return poolsByLiquidity(pools, mint).find(({ attributes }) => {
-    if (attributes.pool_created_at === null || attributes.reserve_in_usd < minReserveUsd)
-      return false;
+  return poolsByLiquidity(pools, mint).find((pool) => {
+    const { attributes } = pool;
+    if (attributes.pool_created_at === null || !holdsReserve(pool, minReserveUsd)) return false;
     const age = detectedAt - Date.parse(attributes.pool_created_at);
     return age >= 0 && age <= maxAgeMs;
   });

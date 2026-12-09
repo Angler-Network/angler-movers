@@ -34,7 +34,7 @@ export async function resolveScope(
   const { poolsPerToken, maxPools, pollConcurrency } = config.prenews;
   const { network } = config.coingecko;
   const fromFollowed = await mapLimit(followed, pollConcurrency, (mint) =>
-    guarded(`pools of a followed token`, warn, async () =>
+    guarded(`pools of the followed token ${mint}`, warn, async () =>
       topPools((await source.tokenPools(mint)).data.data, mint, poolsPerToken).map((pool) => ({
         pool: pool.attributes.address,
         mint,

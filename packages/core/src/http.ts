@@ -34,6 +34,12 @@ export class UnreachableError extends Error {
 
 export class SchemaError extends Error {
   override name = 'SchemaError';
+  /** The schema paths that failed, never a value: a log line may name them. */
+  readonly fields: readonly string[];
+  constructor(message: string, fields: readonly string[] = []) {
+    super(message);
+    this.fields = fields;
+  }
 }
 
 /** A 200 answer that is not JSON: a maintenance page or a proxy. `failureLine` words it without the route. */
@@ -60,10 +66,12 @@ const SCHEMA_ISSUES_SHOWN = 3;
 
 /** One line that names the failing fields: the Zod message is a multi-line JSON dump that a one-line error cuts at its first character. */
 export function schemaError(endpoint: string, error: z.ZodError): SchemaError {
-  const issues = error.issues
-    .slice(0, SCHEMA_ISSUES_SHOWN)
-    .map(({ path, message }) => `${path.join('.') || '(root)'}: ${message}`);
-  return new SchemaError(`Unexpected response from ${endpoint}: ${issues.join('; ')}`);
+  const shown = error.issues.slice(0, SCHEMA_ISSUES_SHOWN);
+  const issues = shown.map(({ path, message }) => `${path.join('.') || '(root)'}: ${message}`);
+  return new SchemaError(
+    `Unexpected response from ${endpoint}: ${issues.join('; ')}`,
+    shown.map(({ path }) => path.join('.') || '(root)'),
+  );
 }
 
 /** Reads the body in chunks and stops at `maxBytes`: a huge answer costs the cap, not its whole size. */

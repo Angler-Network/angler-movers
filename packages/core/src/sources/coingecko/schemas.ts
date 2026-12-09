@@ -51,7 +51,7 @@ const poolSchema = z.object({
     base_token_price_usd: decimal,
     fdv_usd: decimal.nullable(),
     market_cap_usd: decimal.nullable(),
-    reserve_in_usd: decimal,
+    reserve_in_usd: decimal.nullable(),
     price_change_percentage: windows,
     volume_usd: windows,
     transactions: z.object({ h1: trades, h24: trades }),

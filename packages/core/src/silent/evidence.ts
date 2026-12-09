@@ -55,7 +55,7 @@ export function unreadReason(error: unknown): string {
 
 /** The creation time and the reserve now: a reader sees how large the pool is, not only that it exists. */
 export function newPoolItems(
-  pool: { createdAt: string; reserveUsd: number },
+  pool: { createdAt: string; reserveUsd: number | null },
   response: PoolsResponse,
   poolPage: string,
   at: string,

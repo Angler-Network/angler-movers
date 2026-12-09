@@ -3,8 +3,8 @@ import {
   CHANGE_SINCE_OPEN_LABEL,
   CLOSE_LATEST_LABEL,
   FIRST_CANDLE_GAP_LABEL,
+  FIRST_CANDLE_OPEN_LABEL,
   FIRST_CANDLE_START_LABEL,
-  OPEN_AFTER_CREATION_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
@@ -28,11 +28,11 @@ const sinceOpenChange = (evidence: readonly Evidence[]) =>
   labelled(evidence, 'price_change', CHANGE_SINCE_OPEN_LABEL);
 
 /**
- * The headline of a pool younger than the window. With the change computed from its candles it names
- * where the change starts, the first candle after the creation, and how long after the creation that
- * is; without them only CoinGecko's figure exists, and the headline says so
- * instead of naming a start it cannot show. Undefined when the pool is not young or the evidence
- * lacks the token or a change.
+ * The headline of a pool younger than the window. With the change computed from its candles it is
+ * given since the pool opened; when the pool had no trade in the minute of its creation, it names the
+ * start of the first candle and how long after the creation that is. Without the candles only
+ * CoinGecko's figure exists, and the headline says so instead of naming a start it cannot show.
+ * Undefined when the pool is not young or the evidence lacks the token or a change.
  */
 export function youngPoolHeadline(evidence: readonly Evidence[]): string | undefined {
   const created = poolCreated(evidence);
@@ -42,11 +42,13 @@ export function youngPoolHeadline(evidence: readonly Evidence[]): string | undef
   if (!created || !token) return undefined;
   const start = labelled(evidence, 'window', FIRST_CANDLE_START_LABEL);
   const gap = labelled(evidence, 'window', FIRST_CANDLE_GAP_LABEL);
-  if (computed && start && gap) {
+  if (computed) {
     return headlineText(
       token.id,
       computed,
-      `since {${start.id}}, {${gap.id}} after its pool opened`,
+      start && gap
+        ? `since {${start.id}}, {${gap.id}} after its pool opened`
+        : `since its pool opened at {${created.id}}`,
     );
   }
   return reported
@@ -61,8 +63,8 @@ export function youngPoolHeadline(evidence: readonly Evidence[]): string | undef
 /**
  * The pool age and where the change starts, in a sentence the agent writes: the model's draft is not
  * trusted to state them, and the creation is stated here only. With the candles it names the open and
- * the close the change runs between; without them it says the change is CoinGecko's own and covers
- * less than the window.
+ * the close the change runs between, and whether the first candle holds the creation; without them it
+ * says the change is CoinGecko's own and covers less than the window.
  */
 export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | undefined {
   const created = poolCreated(evidence);
@@ -72,13 +74,24 @@ export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | und
     ? `less than {${window.id}} before the data was read`
     : 'less than the window before the data was read';
   const windowIds = window ? [window.id] : [];
-  const open = labelled(evidence, 'ohlcv', OPEN_AFTER_CREATION_LABEL);
+  const open = labelled(evidence, 'ohlcv', FIRST_CANDLE_OPEN_LABEL);
   const close = labelled(evidence, 'ohlcv', CLOSE_LATEST_LABEL);
   const range = labelled(evidence, 'window', CANDLES_RANGE_LABEL);
   if (sinceOpenChange(evidence) && open && close && range) {
+    const start = labelled(evidence, 'window', FIRST_CANDLE_START_LABEL);
+    const first = start
+      ? `The pool had no trade in the minute of its creation, so its first candle starts at {${start.id}}. The change runs from the open of that candle`
+      : 'The change runs from the open of the first candle of the pool, the one that holds its creation';
     return {
-      text: `The top pool was created at {${created.id}}, ${age}. The candle that holds the creation is left out, because its open is the price of the first trade, which can sit far from the prices traded after it. The change runs from the open of the first candle after that, {${open.id}}, to the close of its latest candle, {${close.id}}, over {${range.id}}.`,
-      evidence: [created.id, ...windowIds, open.id, close.id, range.id],
+      text: `The top pool was created at {${created.id}}, ${age}. ${first}, {${open.id}}, to the close of its latest candle, {${close.id}}, over {${range.id}}.`,
+      evidence: [
+        created.id,
+        ...windowIds,
+        ...(start ? [start.id] : []),
+        open.id,
+        close.id,
+        range.id,
+      ],
     };
   }
   return {
