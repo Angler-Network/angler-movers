@@ -256,7 +256,7 @@ describe('movers in demo mode', () => {
   it('fails with one line for a bad address, and names the recorded wallet in demo mode', async () => {
     const bad = await movers('follow', 'hello');
     expect(bad.code).toBe(1);
-    expect(bad.err).toBe('movers: Not a Solana wallet address');
+    expect(bad.err).toBe('movers: hello is not a Solana wallet address');
     const unknown = await movers('follow', '2'.repeat(44));
     expect(unknown.code).toBe(1);
     expect(unknown.err).toContain(

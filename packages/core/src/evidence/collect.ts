@@ -1,6 +1,11 @@
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
-import { collectSilent, feedUnreadItems, type SilentSettings } from '../silent/index.ts';
+import {
+  collectSilent,
+  feedUnreadItems,
+  type SilentSettings,
+  unreadReason,
+} from '../silent/index.ts';
 import { type NewsFeed, NewsNotReadError, type NewsSource } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
@@ -34,8 +39,8 @@ async function collectChain(move: Move, source: ChainSource, ctx: Context) {
 type NewsPart = {
   drafts: EvidenceDraft[];
   feed: NewsFeed | undefined;
-  /** The feed was asked for with the silent check on and gave nothing: a failed call or no key. */
-  unread: boolean;
+  /** Why the feed was asked for with the silent check on and gave nothing: a failed call or no key. */
+  unreadReason: string | undefined;
 };
 
 /**
@@ -60,12 +65,14 @@ async function collectNews(
     return {
       drafts: news ? newsItems(news, ctx.at, limits) : [],
       feed: undefined,
-      unread: false,
+      unreadReason: undefined,
     };
   }
   const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
+  let reason: string | undefined;
   const feed = await attempt('angler', 'news', ctx, () =>
     source.newsFeed(move.token.symbol, from, to).catch((error: unknown) => {
+      reason = unreadReason(error);
       if (error instanceof NewsNotReadError) return undefined;
       throw error;
     }),
@@ -74,7 +81,7 @@ async function collectNews(
   return {
     drafts: inWindow ? newsItems(inWindow, ctx.at, limits) : [],
     feed,
-    unread: feed === undefined,
+    unreadReason: feed === undefined ? reason : undefined,
   };
 }
 
@@ -107,7 +114,10 @@ export async function collectEvidence(
         ctx,
       })
     : [];
-  const unread = silent && news.unread ? feedUnreadItems(silent.news.newsPageUrl, ctx.at) : [];
+  const unread =
+    silent && news.unreadReason
+      ? feedUnreadItems(silent.news.newsPageUrl, ctx.at, news.unreadReason)
+      : [];
   return numberEvidence(
     [...coingecko.drafts, ...chain, ...news.drafts, ...silentItems, ...unread],
     warn,

@@ -1,4 +1,5 @@
 import { fetchJson } from '../../http.ts';
+import { retryOnce } from './retry.ts';
 import {
   type ApiNewsPage,
   apiNewsPageSchema,
@@ -16,6 +17,8 @@ export type LiveOptions = {
   apiKey: string | undefined;
   newsLimit: number;
   timeoutMs: number;
+  /** Wait before the one retry of a read that failed for a short time. */
+  retryDelayMs: number;
 };
 
 /** Joins the route under the base path, so a base like `https://host/api` keeps its prefix. */
@@ -87,13 +90,17 @@ export function createLiveNewsSource(options: LiveOptions): NewsSource {
   return {
     async newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]> {
       if (!options.apiKey) return [];
-      return toNewsItems(await fetchNewsPage(options, symbol, from, to));
+      return toNewsItems(
+        await retryOnce(() => fetchNewsPage(options, symbol, from, to), options.retryDelayMs),
+      );
     },
     async newsFeed(symbol: string, from: Date, to: Date): Promise<NewsFeed> {
       if (!options.apiKey) {
         throw new NewsNotReadError('ANGLER_API_KEY is empty: the feed was not read');
       }
-      return toNewsFeed(await fetchNewsPage(options, symbol, from, to));
+      return toNewsFeed(
+        await retryOnce(() => fetchNewsPage(options, symbol, from, to), options.retryDelayMs),
+      );
     },
   };
 }

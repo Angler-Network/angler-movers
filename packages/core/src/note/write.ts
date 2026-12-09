@@ -13,6 +13,7 @@ import { moveHeadline } from './headline.ts';
 import type { Feedback } from './prompt.ts';
 import { createNoteModel, type NoteModel } from './provider.ts';
 import { assertGrounded } from './sections.ts';
+import { youngPoolSentence } from './young-pool.ts';
 
 /** The first try plus one retry that shows the model its errors. */
 const MAX_ATTEMPTS = 2;
@@ -29,7 +30,9 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   const grounding = checkGrounding(draft, evidence);
   if (!grounding.ok) return grounding;
   const issues = [...checkFigureKinds(draft, evidence), ...checkConsistency(draft, evidence)];
-  return issues.length === 0 ? { ok: true, draft } : { ok: false, issues };
+  if (issues.length > 0) return { ok: false, issues };
+  const age = youngPoolSentence(evidence);
+  return { ok: true, draft: age ? { ...draft, sentences: [age, ...draft.sentences] } : draft };
 }
 
 /** Returns a grounded draft, or null when the model fails the check on every attempt. */

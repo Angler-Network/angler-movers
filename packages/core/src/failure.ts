@@ -32,8 +32,8 @@ const UNAUTHORIZED = 401;
 const FORBIDDEN = 403;
 const BAD_REQUEST = 400;
 const NOT_FOUND = 404;
-const TOO_MANY_REQUESTS = 429;
-const SERVER_ERROR = 500;
+export const TOO_MANY_REQUESTS = 429;
+export const SERVER_ERROR = 500;
 
 function statusLine({ service, status }: HttpError, fix: boolean): string {
   const { name, key, notFound } = SERVICES[service];

@@ -63,6 +63,8 @@ const envSchema = z
     // The public page of the Angler feed: no page of one coin exists, so a source links this one.
     ANGLER_NEWS_PAGE_URL: z.url().default('https://news.angler.network/news'),
     ANGLER_NEWS_LIMIT: z.coerce.number().int().min(1).max(200).default(20),
+    // The wait before the one retry of a news read that timed out or got HTTP 429 or 5xx.
+    ANGLER_RETRY_DELAY_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
 
     EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
     EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
@@ -166,6 +168,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       baseUrl: env.ANGLER_API_BASE_URL,
       apiKey: env.ANGLER_API_KEY,
       newsLimit: env.ANGLER_NEWS_LIMIT,
+      retryDelayMs: env.ANGLER_RETRY_DELAY_MS,
       newsPageUrl: env.ANGLER_NEWS_PAGE_URL,
     },
     arrival: buildArrivalConfig(env),

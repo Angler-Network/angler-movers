@@ -6,7 +6,8 @@ import {
 } from '../evidence/coingecko-items.ts';
 import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
-import type { NewsRequest } from '../sources/angler/index.ts';
+import { failureLine } from '../failure.ts';
+import { NewsNotReadError, type NewsRequest } from '../sources/angler/index.ts';
 import { iso } from '../time.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
@@ -36,10 +37,20 @@ export function newsCheckItems(
 
 /**
  * The Angler feed could not be read (a failed call, or no key): the one fact the note may state
- * about the news. It links the public feed, like the check does.
+ * about the news, and the reason in one sentence. It links the public feed, like the check does.
  */
-export function feedUnreadItems(pageUrl: string, at: string): EvidenceDraft[] {
-  return entry('news_check', LABELS.feedRead, 'no', 'text', anglerSource(pageUrl, at));
+export function feedUnreadItems(pageUrl: string, at: string, reason: string): EvidenceDraft[] {
+  const source = anglerSource(pageUrl, at);
+  return [
+    ...entry('news_check', LABELS.feedRead, 'no', 'text', source),
+    ...entry('news_check', LABELS.feedUnreadReason, reason, 'text', source),
+  ];
+}
+
+/** The reason as a public page may show it: the service and the status, never a setting or a key. */
+export function unreadReason(error: unknown): string {
+  if (error instanceof NewsNotReadError) return 'No Angler key is set on this instance.';
+  return failureLine(error, { fix: false }) ?? 'Angler answered in a form that could not be read.';
 }
 
 /** The creation time and the reserve now: a reader sees how large the pool is, not only that it exists. */

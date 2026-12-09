@@ -43,8 +43,8 @@ describe('a note written while the Angler feed could not be read', () => {
     });
     expect(note?.sections?.map((section) => section.title)).toEqual(['News not checked']);
     const out = renderNote(note as Note, 'markdown', options);
-    expect(out).toContain(
-      'The Angler feed could not be read, so the news for this token is not checked.',
+    expect(out).toMatch(
+      /The Angler feed could not be read: \[Angler is not answering \(HTTP 500\)\. Run again later\.\]\([^)]+\) The news for this token is not checked\./,
     );
     expect(out).not.toMatch(FORBIDDEN);
     expect(out).not.toContain('Silent move');
