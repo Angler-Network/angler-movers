@@ -8,6 +8,7 @@ import {
   mintTicket,
 } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { stablecoinCategory } from '../stablecoin.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 import { backfill, runPoll } from './poll.ts';
@@ -38,6 +39,7 @@ export function createNewsArrival(
     createProcessor({
       source,
       network: config.coingecko.network,
+      stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
       lookupConcurrency: config.detector.lookupConcurrency,
       subjectFields: arrival.subjectFields,
       seen,
@@ -115,6 +117,7 @@ export async function eventsOfNews(
   const process = createProcessor({
     source,
     network: config.coingecko.network,
+    stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
     lookupConcurrency: config.detector.lookupConcurrency,
     subjectFields: config.arrival.subjectFields,
     seen: await openSeenStore(undefined, config.arrival.seenTtlHours, log),

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SchemaError } from '../../http.ts';
 import { fromApiItem, fromEnrichedMessage } from './arrived.ts';
 import { fetchNewsItem } from './feed.ts';
-import { apiNewsPageSchema } from './schema.ts';
+import { apiNewsItemSchema, apiNewsPageSchema } from './schema.ts';
 import { enrichedChannels, mintTicket } from './ticket.ts';
 
 const message = (item: Record<string, unknown>) => ({
@@ -25,6 +25,32 @@ const message = (item: Record<string, unknown>) => ({
   },
 });
 
+describe('the language of an item', () => {
+  const item = {
+    id: 1242397,
+    url: 'https://t.me/coinnesskr/241030',
+    title: '후마파이낸스, 소각 완료',
+    importance_score: 34,
+    published_at: '2026-12-08T15:10:32Z',
+    coins: ['HUMA'],
+  };
+
+  it.each([
+    [
+      'a translation',
+      { lang: 'ko', translations: { en: { title: 'Huma burns tokens' } } },
+      'Huma burns tokens',
+      'ko',
+      true,
+    ],
+    ['no translation', { lang: 'ko' }, item.title, 'ko', false],
+    ['an English post', { lang: 'en', translations: {} }, item.title, 'en', false],
+  ])('keeps the post title when Angler gives %s', (_name, extra, title, lang, translated) => {
+    const news = fromApiItem(apiNewsItemSchema.parse({ ...item, ...extra }));
+    expect(news).toMatchObject({ title, lang, titleTranslated: translated });
+  });
+});
+
 describe('enriched channel message', () => {
   it('reads the id from the envelope and prefers the English title', () => {
     const news = fromEnrichedMessage(
@@ -33,6 +59,7 @@ describe('enriched channel message', () => {
     expect(news).toEqual({
       id: 1236516,
       title: 'English',
+      titleTranslated: true,
       url: 'https://example.com/a',
       publishedAt: '2026-12-08T11:29:31Z',
       coins: ['QI', 'SOL'],

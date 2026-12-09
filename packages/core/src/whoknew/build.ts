@@ -123,7 +123,12 @@ export async function finish(
 
   const { evidence, ids } = numberKeyed(items, deps.warn);
   const built = buildDraft(
-    { pools: tradedFirst(chosen), demo: deps.config.demoMode, match: event.match },
+    {
+      pools: tradedFirst(chosen),
+      demo: deps.config.demoMode,
+      match: event.match,
+      titleTranslated: event.titleTranslated,
+    },
     ids,
   );
   if (!built) {

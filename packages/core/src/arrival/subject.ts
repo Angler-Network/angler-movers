@@ -1,5 +1,6 @@
 import { ELLIPSIS } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
+import { languageName, summaryTranslated } from './translation.ts';
 
 export type SubjectField = 'title' | 'summary';
 
@@ -13,6 +14,10 @@ export interface SubjectMatch {
   field: SubjectField;
   kind: 'symbol' | 'name';
   quote: string;
+  /** The quoted text is Angler's English title or summary of a post in another language. */
+  translated: boolean;
+  /** The English name of the post's language, when Angler gives it and the quote is a translation. */
+  language?: string | undefined;
 }
 
 /** Angler's summary is Markdown: a backslash before a punctuation mark only escapes it. */
@@ -118,7 +123,7 @@ export function namedAnywhere(
  * Undefined when none holds it.
  */
 export function subjectMatch(
-  news: Pick<ArrivedNews, 'title' | 'summary'>,
+  news: Pick<ArrivedNews, 'title' | 'summary' | 'lang' | 'titleTranslated'>,
   symbol: string,
   name: string | undefined,
   fields: readonly SubjectField[],
@@ -126,11 +131,14 @@ export function subjectMatch(
   for (const field of fields) {
     const text = subjectText(news, field);
     if (!text) continue;
+    const translated = field === 'title' ? news.titleTranslated === true : summaryTranslated(news);
+    const where = { field, translated, language: translated ? languageName(news.lang) : undefined };
     const bySymbol = find(text, symbol, '');
     if (bySymbol)
-      return { field, kind: 'symbol', quote: quoteOf(text, bySymbol.index, bySymbol.length) };
+      return { ...where, kind: 'symbol', quote: quoteOf(text, bySymbol.index, bySymbol.length) };
     const byName = name === undefined ? undefined : find(text, name, 'i');
-    if (byName) return { field, kind: 'name', quote: quoteOf(text, byName.index, byName.length) };
+    if (byName)
+      return { ...where, kind: 'name', quote: quoteOf(text, byName.index, byName.length) };
   }
   return undefined;
 }

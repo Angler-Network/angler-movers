@@ -106,6 +106,46 @@ describe('Who knew note', () => {
     expect(article?.source).toMatchObject({ provider: 'angler', url: event.url });
   });
 
+  it.each([
+    [
+      'a translated title',
+      { titleTranslated: true, language: 'Korean' },
+      { field: 'title', translated: true, language: 'Korean' },
+      ['English title Angler gives the post (the post is in Korean)'],
+      /title of the news/,
+    ],
+    [
+      'a translated summary',
+      {},
+      { field: 'summary', translated: true, language: 'Korean' },
+      ['first sentence of the English summary Angler gives the post (the post is in Korean)'],
+      /summary of the news/,
+    ],
+    [
+      'the title of an English post',
+      {},
+      { field: 'title', translated: false },
+      ['the title of the news'],
+      /English/,
+    ],
+  ] as const)(
+    'quotes %s as what it is, never as the title of the news',
+    async (_name, extra, match, wanted, never) => {
+      const about: NewsEvent = {
+        ...event,
+        ...extra,
+        symbol: 'TKN',
+        match: { kind: 'symbol', quote: 'TKN burns tokens', ...match },
+      };
+      const n = await note(liveConfig, covered, { candles }, about);
+      const shown = text(n);
+      for (const words of wanted) expect(shown).toContain(words);
+      expect(shown).not.toMatch(never);
+      const labels = (n?.evidence ?? []).map((i) => i.label).join('\n');
+      for (const words of wanted) expect(labels).toContain(words);
+    },
+  );
+
   it('names CoinGecko, not Angler, as the source of the limit sentences about the trades', async () => {
     const n = await note(liveConfig, covered);
     const byId = evidenceById(n?.evidence ?? []);

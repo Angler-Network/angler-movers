@@ -1,4 +1,5 @@
 import type { NewsEvent } from '../arrival/event.ts';
+import { matchPlace, titleLabel } from '../arrival/translation.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
@@ -52,7 +53,10 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
     source: source(event.url),
   });
   return [
-    keyed('news.title', item('News headline', event.title, 'text')),
+    keyed(
+      'news.title',
+      item(titleLabel(event.titleTranslated === true, event.language), event.title, 'text'),
+    ),
     keyed('news.published', item('Time the news was published', event.publishedAt)),
     ...(event.ingestedAt
       ? [keyed('news.ingested', item('Time Angler ingested the news', event.ingestedAt))]
@@ -66,7 +70,7 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
           keyed(
             'news.match',
             item(
-              `The ${event.match.kind} of the coin stands in the ${event.match.field === 'summary' ? 'first sentence of the summary' : 'title'} of the news`,
+              `The ${event.match.kind} of the coin stands in ${matchPlace(event.match)}`,
               event.match.quote,
               'text',
             ),

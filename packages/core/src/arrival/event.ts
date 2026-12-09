@@ -4,6 +4,10 @@ import type { SubjectMatch } from './subject.ts';
 export interface NewsEvent {
   newsId: number;
   title: string;
+  /** `title` is Angler's English translation of the post's own title. */
+  titleTranslated?: boolean | undefined;
+  /** The English name of the post's language, when Angler gives it and the title is a translation. */
+  language?: string | undefined;
   url: string;
   /** The time window of the pre-news analysis ends here. */
   publishedAt: string;
