@@ -119,7 +119,7 @@ must be reported with its leakage or its coverage limit.
 
 The trades route returns at most 300 recent trades, from the last 24 hours. For a busy pool that
 is about a minute. The recorder reads it once per pool that has a move in the last 24 hours. A move
-gets `trades` only when at least `GRADE_MIN_TRADES` (10) of those trades are at or before `moveAt`.
+gets `trades` only when at least `BACKTEST_MIN_TRADES` (10) of those trades are at or before `moveAt`.
 The row then holds the flow of the trades from `trades.from` to `moveAt`. This is not the "latest 300
 trades" that the live rule reads: the span can be short. A consumer that uses `trades` states the span.
 All other rows have `trades: null`. Do not treat null as "no trades".
@@ -171,6 +171,15 @@ and counts every call (retries too) in `data/backtest/state.json`; it stops befo
 
 The change over a window is computed from candle closes, not read from the CoinGecko field. They agree to
 within the movement between two reads, and differ when a pool has a one-candle spike in its history.
+
+## Live features
+
+A live note computes the `asOf` and `trades` fields of a move with `liveFeatures`
+(`packages/core/src/backtest/live.ts`): one call of the 5-minute candles of the pool (the last two days) and one of
+its recent trades, at the moment of the note. It and the recorder both call `featuresAt`, so a model trained on the
+table scores live moves with the same figures. A test fixes this: the same candles give the same features through
+both. The `today` fields are not computed live; a model must not use them (see above). The trades are null when
+the route cannot be read, or holds fewer than `BACKTEST_MIN_TRADES` trades before the note, as in the table.
 
 ## Files
 
