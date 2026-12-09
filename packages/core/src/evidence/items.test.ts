@@ -5,14 +5,15 @@ import { buildFacts, type RawMint } from '../sources/solana/index.ts';
 import { chainItems } from './chain-items.ts';
 import {
   BUY_TRADES_LABEL,
+  CANDLES_RANGE_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
   CLOSE_LATEST_LABEL,
   FIRST_CANDLE_GAP_LABEL,
+  FIRST_CANDLE_OPEN_LABEL,
   FIRST_CANDLE_START_LABEL,
   HIGH_LABEL,
   LOW_LABEL,
   type OhlcvResponse,
-  OPEN_AFTER_CREATION_LABEL,
   ohlcvItems,
   PRICE_WINDOW_LABEL,
   poolItems,
@@ -227,49 +228,63 @@ describe('ohlcvItems', () => {
     expect(values(ohlcvItems(older, '6h', AT)).slice(0, 2)).toEqual([50, 40]);
   });
 
-  it('leaves out the launch candle of a pool younger than the window (issue 173)', () => {
-    const start = Date.parse('2026-12-08T01:00:00Z') / 1000;
-    const launch = candle(start, 0.27, 0.00002455);
-    const list = [launch, candle(start + 60, 0.275, 0.273), candle(start + 120, 0.3, 0.27)];
-    const created = '2026-12-08T01:00:30Z';
-    const at = '2026-12-08T01:10:00.000Z';
-    const [high, low] = ohlcvItems(response(list), '24h', at, created);
-    expect([high?.value, low?.value]).toEqual([0.3, 0.27]);
-    expect(values(ohlcvItems(response([launch]), '24h', at, created)).slice(0, 2)).toEqual([
-      0.27, 0.00002455,
-    ]);
-  });
-
-  describe('the change of a pool younger than the window (issue 248)', () => {
-    /** The DUGE pool: created 03:26:15, its first minute is the launch candle, the price then rose more than 2.8 times. */
-    const tuple = (minute: number, open: number, high: number, low: number, close: number) =>
-      [Date.parse('2026-12-09T03:26:00Z') / 1000 + minute * 60, open, high, low, close, 1] as const;
-    const duge = response([
-      tuple(0, 0.0000869, 0.000329, 0.0000869, 0.000291),
-      tuple(1, 0.000291, 0.000314, 0.000145, 0.000207),
-      tuple(2, 0.000207, 0.000351, 0.000152, 0.000321),
-      tuple(40, 0.000722, 0.000855, 0.000713, 0.000833),
-    ] as unknown as ReturnType<typeof candle>[]);
-    const created = '2026-12-09T03:26:15Z';
-    const at = '2026-12-09T04:07:00.000Z';
+  describe('the change of a pool younger than the window (issues 248, 265)', () => {
+    const tuple = (
+      day: string,
+      minute: number,
+      [open, high, low, close]: [number, number, number, number],
+    ) => [Date.parse(day) / 1000 + minute * 60, open, high, low, close, 1] as const;
+    const list = (rows: (readonly number[])[]) => response(rows as ReturnType<typeof candle>[]);
     const byLabel = (items: ReturnType<typeof ohlcvItems>, label: string) =>
       items.find((item) => item.label === label)?.value;
 
-    it('is computed from the open of the first candle after the creation to the latest close, with the same low and high', () => {
-      const items = ohlcvItems(duge, '1h', at, created);
-      expect(byLabel(items, OPEN_AFTER_CREATION_LABEL)).toBe(0.000291);
-      expect(byLabel(items, CLOSE_LATEST_LABEL)).toBe(0.000833);
-      expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(186.2543);
-      expect(byLabel(items, FIRST_CANDLE_START_LABEL)).toBe('2026-12-09T03:27:00.000Z');
-      expect(byLabel(items, FIRST_CANDLE_GAP_LABEL)).toBe('1 min');
-      expect(byLabel(items, LOW_LABEL)).toBe(0.000145);
-      expect(byLabel(items, HIGH_LABEL)).toBe(0.000855);
+    /** DUGE of issue 265: created 04:09:37, its first trade is the open of the 04:09 candle. */
+    const dugeAt = '2026-12-09T05:15:00.000Z';
+    const dugeCreated = '2026-12-09T04:09:37Z';
+    const duge = list([
+      tuple('2026-12-09T04:09:00Z', 0, [0.000008133, 0.00002161, 0.000008133, 0.0000216]),
+      tuple('2026-12-09T04:09:00Z', 1, [0.0000216, 0.00003, 0.00002161, 0.000025]),
+      tuple('2026-12-09T04:09:00Z', 65, [0.00006, 0.000061, 0.000059, 0.00006044]),
+    ]);
+
+    it('starts at the open of the candle that holds the creation, the first trade', () => {
+      const items = ohlcvItems(duge, '6h', dugeAt, dugeCreated);
+      expect(byLabel(items, FIRST_CANDLE_OPEN_LABEL)).toBe(0.000008133);
+      expect(byLabel(items, CLOSE_LATEST_LABEL)).toBe(0.00006044);
+      expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(643.1452);
+      expect(byLabel(items, LOW_LABEL)).toBe(0.000008133);
+      expect(byLabel(items, HIGH_LABEL)).toBe(0.000061);
+      expect(byLabel(items, CANDLES_RANGE_LABEL)).toBe(
+        '2026-12-09T04:09:00.000Z to 2026-12-09T05:15:00.000Z',
+      );
+      expect(byLabel(items, FIRST_CANDLE_START_LABEL)).toBeUndefined();
     });
 
-    it('is not computed for a pool as old as the window, or when only the launch candle exists', () => {
-      expect(byLabel(ohlcvItems(duge, '1h', at), CHANGE_SINCE_OPEN_LABEL)).toBeUndefined();
-      const only = response([duge.data.data.attributes.ohlcv_list[0] as ReturnType<typeof candle>]);
-      expect(byLabel(ohlcvItems(only, '1h', at, created), CHANGE_SINCE_OPEN_LABEL)).toBeUndefined();
+    it('keeps the sign of a pool that fell after its first minute (Retail of issue 265)', () => {
+      const day = '2026-12-09T09:00:00Z';
+      const retail = list([
+        tuple(day, 0, [0.5, 0.7, 0.5, 0.69]),
+        tuple(day, 1, [0.69, 0.7, 0.55, 0.6]),
+        tuple(day, 20, [0.6, 0.6, 0.56, 0.56035]),
+      ]);
+      const items = ohlcvItems(retail, '1h', '2026-12-09T09:21:00.000Z', '2026-12-09T09:00:20Z');
+      expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(12.07);
+    });
+
+    it('names the start of the first candle when the minute of the creation had no trade', () => {
+      const created = '2026-12-09T03:26:15Z';
+      const quiet = list([
+        tuple('2026-12-09T03:26:00Z', 2, [0.0002, 0.0003, 0.0001, 0.0002]),
+        tuple('2026-12-09T03:26:00Z', 40, [0.0002, 0.0004, 0.0002, 0.0003]),
+      ]);
+      const items = ohlcvItems(quiet, '1h', '2026-12-09T04:07:00.000Z', created);
+      expect(byLabel(items, FIRST_CANDLE_START_LABEL)).toBe('2026-12-09T03:28:00.000Z');
+      expect(byLabel(items, FIRST_CANDLE_GAP_LABEL)).toBe('2 min');
+      expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(50);
+    });
+
+    it('is not computed for a pool as old as the window', () => {
+      expect(byLabel(ohlcvItems(duge, '6h', dugeAt), CHANGE_SINCE_OPEN_LABEL)).toBeUndefined();
     });
   });
 
