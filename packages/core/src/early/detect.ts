@@ -1,5 +1,6 @@
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
+import { feedBySubject } from '../evidence/news-subject.ts';
 import { sourceOf } from '../evidence/source.ts';
 import { createHourCap } from '../hour-cap.ts';
 import { groundedOnly } from '../note/index.ts';
@@ -30,7 +31,7 @@ export interface DetectorDeps {
   now?: () => number;
 }
 
-/** What one Angler read of a token gave: its CoinGecko page, the window and the items in it. */
+/** What one Angler read of a token gave: its CoinGecko page, the window and the items about the token in it. */
 interface Checked {
   token: Awaited<ReturnType<CoingeckoSource['token']>>;
   symbol: string;
@@ -97,7 +98,9 @@ export function createDetector(deps: DetectorDeps): Detector {
     const to = new Date(at);
     const from = new Date(at - config.early.newsWindowSec * MS_PER_SEC);
     const feed = await news.newsFeed(symbol, from, to);
-    return { token, symbol, from, to, count: itemsInWindow(feed.published, from, to) };
+    const { about } = feedBySubject(feed, symbol, config.arrival.subjectFields);
+    const published = about.map((item) => item.publishedAt);
+    return { token, symbol, from, to, count: itemsInWindow(published, from, to) };
   }
 
   /** The tokens with purchases of watched wallets that no stored note lists, are not decided and are not cooling. */

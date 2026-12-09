@@ -37,9 +37,13 @@ function sentencesOf(
   const { candidate, earlier } = input;
   const poolKey = (pool: string) => `p${candidate.reads.findIndex((read) => read.pool === pool)}`;
   return present([
-    say(ids, 'The Angler feed returned [[check.count]] items for this token in [[check.window]].', {
-      brief: true,
-    }),
+    say(
+      ids,
+      'The Angler feed returned [[check.count]] items that have this token as their subject in [[check.window]].',
+      {
+        brief: true,
+      },
+    ),
     say(
       ids,
       'Wallets that were among the largest buyers before earlier news items bought this token in a pool the agent buffers.',
