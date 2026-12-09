@@ -31,7 +31,7 @@ The image sets two variables that you must not override:
 
 An `.env` file made from `.env.example` has `MOVERS_DATA_DIR=data`. If you pass that file with `docker run --env-file`, set `-e MOVERS_DATA_DIR=/data` after it. `compose.yaml` does this for you.
 
-Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error.
+Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error, and a key that Angler rejects (HTTP 401 or 403) stops it with the line "Angler rejected the key (HTTP 401). Check ANGLER_API_KEY."
 
 ## Memory
 
