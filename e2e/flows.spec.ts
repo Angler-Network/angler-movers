@@ -116,6 +116,30 @@ test('the home page fits a 320 px screen', async ({ page }) => {
   await expectNoSeriousViolation(page);
 });
 
+for (const width of [390, 320]) {
+  test(`a Who knew card at ${width} px: one-line badges, the time under them at the headline's edge`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/who-knew');
+    const card = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
+    const badges = await card.locator('.rounded-full.border').all();
+    expect(badges.length).toBeGreaterThan(0);
+    for (const badge of badges) {
+      const box = await badge.boundingBox();
+      // A pill of one line of small text is under 28 px high; two lines are over 36.
+      expect(box?.height, `badge "${await badge.textContent()}" wraps`).toBeLessThan(28);
+    }
+    const [time, headline] = [
+      await card.locator('time').boundingBox(),
+      await card.locator('p').boundingBox(),
+    ];
+    const last = await badges[badges.length - 1]?.boundingBox();
+    expect(time?.x).toBe(headline?.x);
+    expect(time?.y, 'the time is under the badges').toBeGreaterThan(last?.y ?? Infinity);
+  });
+}
+
 test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {

@@ -11,25 +11,43 @@ export function ListCard({ children }: { children: ReactNode }) {
 const ROW = 'flex gap-3 px-4 py-(--news-padding)';
 
 /**
- * One row of a list: avatar, a top line (symbol, badges, time), and the lines below it. With an
- * `href` the whole row is a link with a chevron.
+ * One row of a list: avatar, the heading (symbol), the badges, the time and the lines below. On a
+ * wide screen the heading, the badges and the time are one row; on a narrow one the badges are one
+ * wrapping row under the heading and the time is a line of its own, in the column of the headline.
+ * With an `href` the whole row is a link with a chevron.
  */
 export function NoteRow({
   href,
   avatar,
-  top,
+  heading,
+  badges,
+  time,
   children,
 }: {
   href?: string;
   avatar: ReactNode;
-  top: ReactNode;
+  heading: ReactNode;
+  badges?: ReactNode;
+  time?: ReactNode;
   children: ReactNode;
 }) {
   const body = (
     <>
       {avatar}
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">{top}</div>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {heading}
+          {badges && (
+            <div className="flex basis-full flex-wrap items-center gap-1.5 sm:basis-auto">
+              {badges}
+            </div>
+          )}
+          {time && (
+            <div className="basis-full text-caption tabular-nums text-app-muted sm:ml-auto sm:basis-auto sm:shrink-0">
+              {time}
+            </div>
+          )}
+        </div>
         {children}
       </div>
     </>
