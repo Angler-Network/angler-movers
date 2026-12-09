@@ -14,7 +14,7 @@ export function createWhoKnewStore(
     join(config.dataDir, config.whoKnew.storeSubdir),
     whoKnewNoteSchema,
     warn,
-    storedKeys,
+    storedKeys('whoknew'),
     'whoknew',
   );
 }

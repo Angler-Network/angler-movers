@@ -4,7 +4,7 @@ import type { Config } from '../config.ts';
 import { expectReaction } from '../grade/expect.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { silentSection, unreadSection } from '../silent/index.ts';
-import { NOTE_FORMAT } from '../store/format.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
 import { checkFigureKinds } from './figure-kind.ts';
@@ -90,7 +90,7 @@ export async function writeNote(
     ...(section && { sections: [section] }),
     evidence: [...source.evidence],
     ...(expectation && { expectation }),
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.move,
     createdAt: new Date().toISOString(),
     demo: config.demoMode,
   };

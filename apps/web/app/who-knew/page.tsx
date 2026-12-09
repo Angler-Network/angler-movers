@@ -8,7 +8,7 @@ import { ListCard, NoteRow } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { countOlder, hasFlow, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
+import { countOlder, hasFlow, loadConfig, noFlowLine, WHOKNEW_EMPTY } from '@/src/core';
 import { formatMoment } from '@/src/format';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -61,7 +61,7 @@ export default async function WhoKnewList({
                   {hasFlow(note) ? (
                     <CoverageBadge note={note} />
                   ) : (
-                    <Badge tone="muted">No trade in the window</Badge>
+                    <Badge tone="muted">{noFlowLine(note)}</Badge>
                   )}
                   {note.demo && <DemoBadge />}
                   <time

@@ -11,6 +11,7 @@ import {
 } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { whoKnewNoteSchema } from './model.ts';
+import { noFlowLine } from './no-flow.ts';
 import { refreshPriceAfter } from './refresh.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown } from './repeat-text.ts';
@@ -530,6 +531,31 @@ describe('Who knew note', () => {
     expect(text(n)).not.toContain('The data holds no trade');
     expect(n?.summary?.[0]).toMatchObject({ series: 'all', empty: false });
     expect(n?.summary?.[0]?.minTrade).toBeUndefined();
+  });
+
+  it('stores no figure and says no data for a window the trade data starts after', async () => {
+    const n = await note(liveConfig, empty, { candles, trades: recent, large: recent });
+    const figures = n?.evidence.filter((i) =>
+      /^(Buy|Sell) volume|^Number of (buy|sell) trades|^Number of wallets/.test(i.label),
+    );
+    expect(figures).toEqual([]);
+    const [pool] = n?.summary ?? [];
+    expect(pool).toMatchObject({ empty: true, dataFor: 'none' });
+    expect(n?.evidence.some((i) => i.id === pool?.dataStart)).toBe(true);
+    expect(n && noFlowLine(n)).toBe('No data for the window');
+    expect(text(n)).not.toMatch(/no trades? (in|above)/i);
+  });
+
+  it('says no trades only of a window the data covers, and stores that zero', async () => {
+    const all = await note(liveConfig, empty, { candles, trades: [] });
+    expect(all?.summary?.[0]).toMatchObject({ empty: true, dataFor: 'whole' });
+    expect(all?.evidence.find((i) => i.label.startsWith('Buy volume'))?.value).toBe(0);
+    expect(all && noFlowLine(all)).toBe('No trades in the window');
+    const buffer: BufferState = {
+      pools: { [POOL]: { mint: MINT, large: series([], 2 * WINDOW + 60, -60) } },
+    };
+    const large = await note(liveConfig, buffer);
+    expect(large && noFlowLine(large)).toBe('No trades above $1K in the window');
   });
 
   it('says that only trades above the threshold are missing when the large series is empty', async () => {

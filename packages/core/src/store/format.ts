@@ -1,20 +1,30 @@
 import { z } from 'zod';
 
 /**
- * The version of the note text rules. Bump it when a change makes the notes of earlier builds wrong
- * to show (a new wording rule, a new check). Stored notes keep the number of the build that wrote
- * them; views show only the current one. 2 is what `main` wrote from the wording fixes of 8 December 2026
- * (public feed link, price-after window, receiver, dust buyers). 3 adds the one headline style of a
- * move note (token, signed percent, window). 4 adds the age of a pool younger than its window to the
- * headline of a move note and the reason of a failed Angler read to its news line. 5 names a translated
- * title or summary of a Who knew note as Angler's English one.
+ * The version of the note text rules, one number per kind of note, so that a wording change in one
+ * kind does not hide the stored notes of the other. Bump a number when a change makes the notes of
+ * earlier builds of that kind wrong to show (a new wording rule, a new check). Stored notes keep the
+ * number of the build that wrote them; views show only the current one.
+ *
+ * `move`, kept by the move notes and the grades of them: 2 is what `main` wrote from the wording
+ * fixes of 8 December 2026 (public feed link, price-after window, receiver, dust buyers). 3 adds the
+ * one headline style of a move note (token, signed percent, window). 4 adds the age of a pool younger
+ * than its window to the headline of a move note and the reason of a failed Angler read to its news
+ * line. 5 is the shared number at the moment the kinds split; it changed only Who knew wording, and
+ * the move notes stamped 5 stay shown.
+ *
+ * `whoknew`, kept by the Who knew notes, the "Early buyers are active" notes built from them and the
+ * seen store of the news arrival: 5 names a translated title or summary as Angler's English one. 6 says "No data for the window" for a pool whose trade
+ * data starts after the window, and stores no figure for it.
  */
-export const NOTE_FORMAT = 5;
+export const NOTE_FORMATS = { move: 5, whoknew: 6 } as const;
+
+export type NoteKind = keyof typeof NOTE_FORMATS;
 
 /** Absent in a file written before the number existed: that is format 0. */
 export const formatSchema = z.number().int().nonnegative().default(0);
 
-export const isCurrent = (format: number): boolean => format === NOTE_FORMAT;
+export const isCurrent = (kind: NoteKind, format: number): boolean => format === NOTE_FORMATS[kind];
 
 export function olderLine(count: number): string | undefined {
   if (count === 0) return undefined;

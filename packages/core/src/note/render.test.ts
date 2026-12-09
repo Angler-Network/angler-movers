@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Note } from '../model.ts';
-import { NOTE_FORMAT } from '../store/format.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import { UngroundedNoteError } from './placeholders.ts';
 import { renderNote } from './render.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
@@ -14,7 +14,7 @@ function note(headline: string, text: string, cited: string[], evidence = EVIDEN
     move: MOVE,
     draft: { headline, sentences: [{ text, evidence: cited }] },
     evidence: [...evidence],
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.move,
     createdAt: '2026-12-08T10:00:00.000Z',
     demo: true,
   };

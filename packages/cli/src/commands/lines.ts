@@ -5,9 +5,9 @@ import {
   formatTime,
   type Grade,
   type GradeRun,
-  hasFlow,
   type NewsEvent,
   type Note,
+  noFlowLine,
   toPlainText,
   type WhoKnewNote,
 } from '@angler-movers/core';
@@ -34,13 +34,14 @@ export function eventLine(event: NewsEvent): string {
 }
 
 export function whoKnewLine(note: WhoKnewNote): string {
+  const noFlow = noFlowLine(note);
   return [
     note.id,
     note.createdAt,
     note.token.symbol,
     `news ${note.news.id}`,
     note.news.title,
-    ...(hasFlow(note) ? [] : ['no trade in the window']),
+    ...(noFlow ? [noFlow] : []),
   ]
     .map(plain)
     .join('  ');

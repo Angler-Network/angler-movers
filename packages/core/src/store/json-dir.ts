@@ -2,7 +2,7 @@ import { access, mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
-import { isCurrent } from './format.ts';
+import { isCurrent, type NoteKind } from './format.ts';
 
 const EXTENSION = '.json';
 
@@ -25,19 +25,21 @@ export interface JsonDir<T> {
 
 type Stored = { id: string; createdAt: string; format: number };
 
-/** How an item names itself, says when it was made and which format wrote it, for the file name, the order and the view. */
+/** How an item names itself, says when it was made and whether its format is the current one, for the file name, the order and the view. */
 export type ItemKeys<T> = {
   id: (item: T) => string;
   at: (item: T) => string;
-  format: (item: T) => number;
+  current: (item: T) => boolean;
 };
 
-/** The keys of an item that carries its own `id`, `createdAt` and `format`. */
-export const storedKeys: ItemKeys<Stored> = {
-  id: (item) => item.id,
-  at: (item) => item.createdAt,
-  format: (item) => item.format,
-};
+/** The keys of an item that carries its own `id`, `createdAt` and `format`, of the given kind of note. */
+export function storedKeys(kind: NoteKind): ItemKeys<Stored> {
+  return {
+    id: (item) => item.id,
+    at: (item) => item.createdAt,
+    current: (item) => isCurrent(kind, item.format),
+  };
+}
 
 /** Newest first; items of the same moment keep the order of their ids. */
 export function newestBy<T>(items: readonly T[], keys: ItemKeys<T>): T[] {
@@ -47,7 +49,7 @@ export function newestBy<T>(items: readonly T[], keys: ItemKeys<T>): T[] {
 }
 
 export function newestFirst<T extends Stored>(items: readonly T[]): T[] {
-  return newestBy(items, storedKeys);
+  return newestBy(items, storedKeys('move'));
 }
 
 /** One JSON file per item in `dir`, validated with `schema` on every read and write. */
@@ -95,14 +97,11 @@ export function createJsonDir<T>(
     },
 
     async list() {
-      return newestBy(
-        (await readAll(true)).filter((item) => isCurrent(keys.format(item))),
-        keys,
-      );
+      return newestBy((await readAll(true)).filter(keys.current), keys);
     },
 
     async olderCount() {
-      return (await readAll(false)).filter((item) => !isCurrent(keys.format(item))).length;
+      return (await readAll(false)).filter((item) => !keys.current(item)).length;
     },
 
     async exists(id) {
@@ -118,7 +117,7 @@ export function createJsonDir<T>(
     async get(id) {
       if (!idSchema.safeParse(id).success) return undefined;
       const item = await read(fileOf(id));
-      return item && isCurrent(keys.format(item)) ? item : undefined;
+      return item && keys.current(item) ? item : undefined;
     },
   };
 }

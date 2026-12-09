@@ -14,7 +14,7 @@ export function createEarlyActiveStore(
     join(config.dataDir, config.early.storeSubdir),
     earlyActiveNoteSchema,
     warn,
-    storedKeys,
+    storedKeys('whoknew'),
     'early',
   );
 }

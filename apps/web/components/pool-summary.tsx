@@ -3,7 +3,7 @@ import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { FigureLink } from '@/components/figure-link';
 import { stacked } from '@/components/stacked-table';
-import { plural } from '@/src/core';
+import { NO_DATA_TEXT, noFlowKind, plural } from '@/src/core';
 
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
 
@@ -102,6 +102,29 @@ function soldCell(
   );
 }
 
+/** What a pool with no trade in the data says, by what the data holds of the window. */
+function emptyLine(summary: PoolSummary, figure: (id: string | undefined) => React.ReactNode) {
+  switch (noFlowKind(summary)) {
+    case 'no-data':
+      return (
+        <>
+          {NO_DATA_TEXT}
+          {summary.dataStart && <> (the data starts at {figure(summary.dataStart)})</>}.
+        </>
+      );
+    case 'part':
+      return <>No trades in the part of the window the data covers; it does not cover all of it.</>;
+    case 'no-large-trades':
+      return (
+        <>
+          No trades above {figure(summary.minTrade)} in the window; smaller trades are not covered.
+        </>
+      );
+    default:
+      return <>No trades in the window.</>;
+  }
+}
+
 /**
  * One pool at a glance: the flow before the news, the buyers, the price after. Each cell is a stored
  * figure with its link. The sentences below hold the same facts as grounded text.
@@ -127,11 +150,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </Badge>
       </div>
       {summary.empty ? (
-        <p className="text-body text-app-muted">
-          {large ? <>No trades above {figure(summary.minTrade)}</> : 'No trades'} in the window
-          {covered ? '' : ' (the data does not cover all of it)'}
-          {large ? '; smaller trades are not covered' : ''}.
-        </p>
+        <p className="text-body text-app-muted">{emptyLine(summary, figure)}</p>
       ) : (
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
           <Cell label="Bought">
