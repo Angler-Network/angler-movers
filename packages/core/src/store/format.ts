@@ -12,12 +12,16 @@ import { z } from 'zod';
  * than its window to the headline of a move note and the reason of a failed Angler read to its news
  * line. 5 is the shared number at the moment the kinds split; it changed only Who knew wording, and
  * the move notes stamped 5 stay shown.
+ * 6 gives the change of a pool younger than its window from its own candles, not from CoinGecko's
+ * figure for the window, and states the creation of the pool once.
  *
  * `whoknew`, kept by the Who knew notes, the "Early buyers are active" notes built from them and the
  * seen store of the news arrival: 5 names a translated title or summary as Angler's English one. 6 says "No data for the window" for a pool whose trade
- * data starts after the window, and stores no figure for it.
+ * data starts after the window, and stores no figure for it. 7 reads the trades route again when the
+ * buffer ends before the publication, and says how long before it the data ends when the window is
+ * still not covered.
  */
-export const NOTE_FORMATS = { move: 5, whoknew: 6 } as const;
+export const NOTE_FORMATS = { move: 6, whoknew: 7 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 

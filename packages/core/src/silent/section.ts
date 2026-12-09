@@ -1,4 +1,4 @@
-import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
+import { LIQUIDITY_LABEL, POOL_CREATED_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence, NoteSection } from '../model.ts';
 import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
@@ -56,14 +56,16 @@ export function silentSection(
   );
   if (opening.length === 0) return undefined;
 
+  // A top pool younger than the window states its creation in the note's own sentence: once is enough.
+  const created = find('new_pool', LABELS.poolCreated);
+  const stated = created && created.value === find('pool', POOL_CREATED_LABEL)?.value;
   const causes = [
-    ...sentence(
-      'A new pool of this token, which holds {reserve} in reserve now, was created at {created}.',
-      {
-        created: find('new_pool', LABELS.poolCreated),
-        reserve: find('new_pool', LABELS.poolReserve),
-      },
-    ),
+    ...(stated
+      ? []
+      : sentence(
+          'A new pool of this token, which holds {reserve} in reserve now, was created at {created}.',
+          { created, reserve: find('new_pool', LABELS.poolReserve) },
+        )),
     ...sentence(
       'Trades above {threshold} in the window of the move: {count} between {first} and {last}, of which {buys} buys worth {buyUsd} and {sells} sells worth {sellUsd}.',
       {

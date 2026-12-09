@@ -1,4 +1,8 @@
 import {
+  CANDLES_RANGE_LABEL,
+  CHANGE_SINCE_OPEN_LABEL,
+  CLOSE_LATEST_LABEL,
+  OPEN_AFTER_CREATION_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
@@ -17,21 +21,40 @@ const labelled = (evidence: readonly Evidence[], kind: Evidence['kind'], label: 
 export const poolCreated = (evidence: readonly Evidence[]) =>
   labelled(evidence, 'pool', POOL_CREATED_LABEL);
 
+/** The change computed from the candles of the pool, stored only for a pool younger than the window. */
+const sinceOpenChange = (evidence: readonly Evidence[]) =>
+  labelled(evidence, 'price_change', CHANGE_SINCE_OPEN_LABEL);
+
 /**
- * The headline of a pool younger than the window: its change runs from its first trade, so it is
- * given since the pool opened, not over the window. Undefined when the pool is not young or the
- * evidence lacks the token or the change.
+ * The headline of a pool younger than the window. With the change computed from its candles it is
+ * given since the pool opened; without them only CoinGecko's figure exists, and the headline says so
+ * instead of naming a start it cannot show. Undefined when the pool is not young or the evidence
+ * lacks the token or a change.
  */
 export function youngPoolHeadline(evidence: readonly Evidence[]): string | undefined {
   const created = poolCreated(evidence);
   const token = labelled(evidence, 'token', TOKEN_LABEL);
-  const change = labelled(evidence, 'price_change', PRICE_CHANGE_LABEL);
-  return created && token && change
-    ? headlineText(token.id, change, `since its pool opened at {${created.id}}`)
+  const computed = sinceOpenChange(evidence);
+  const reported = labelled(evidence, 'price_change', PRICE_CHANGE_LABEL);
+  if (!created || !token) return undefined;
+  if (computed) {
+    return headlineText(token.id, computed, `since its pool opened at {${created.id}}`);
+  }
+  return reported
+    ? headlineText(
+        token.id,
+        reported,
+        `by CoinGecko's figure for a pool created at {${created.id}}`,
+      )
     : undefined;
 }
 
-/** The pool age, in a sentence the agent writes: the model's draft is not trusted to state it. */
+/**
+ * The pool age and where the change starts, in a sentence the agent writes: the model's draft is not
+ * trusted to state them, and the creation is stated here only. With the candles it names the open and
+ * the close the change runs between; without them it says the change is CoinGecko's own and covers
+ * less than the window.
+ */
 export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | undefined {
   const created = poolCreated(evidence);
   if (!created) return undefined;
@@ -39,9 +62,19 @@ export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | und
   const age = window
     ? `less than {${window.id}} before the data was read`
     : 'less than the window before the data was read';
+  const windowIds = window ? [window.id] : [];
+  const open = labelled(evidence, 'ohlcv', OPEN_AFTER_CREATION_LABEL);
+  const close = labelled(evidence, 'ohlcv', CLOSE_LATEST_LABEL);
+  const range = labelled(evidence, 'window', CANDLES_RANGE_LABEL);
+  if (sinceOpenChange(evidence) && open && close && range) {
+    return {
+      text: `The top pool was created at {${created.id}}, ${age}. The change runs from the open of its first candle after that, {${open.id}}, to the close of its latest candle, {${close.id}}, over {${range.id}}.`,
+      evidence: [created.id, ...windowIds, open.id, close.id, range.id],
+    };
+  }
   return {
-    text: `The top pool was created at {${created.id}}, ${age}, so the change and the price range start at its first trade.`,
-    evidence: [created.id, ...(window ? [window.id] : [])],
+    text: `The top pool was created at {${created.id}}, ${age}, so the change CoinGecko reports for it covers less than the window. No candle after its creation is stored, so the change is not computed from the first trade.`,
+    evidence: [created.id, ...windowIds],
   };
 }
 
@@ -64,7 +97,7 @@ export function youngPoolIssues(
       ? [
           {
             where,
-            problem: `gives the change over the last {${window.id}}, but the pool is younger than the window and its change starts at its first trade. Drop {${window.id}} from the sentence; the agent adds a sentence that states the pool age.`,
+            problem: `gives the change over the last {${window.id}}, but the pool is younger than the window and its change does not cover the window. Drop {${window.id}} from the sentence; the agent adds a sentence that states the pool age.`,
           },
         ]
       : [];

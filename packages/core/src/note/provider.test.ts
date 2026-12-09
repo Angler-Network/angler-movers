@@ -104,6 +104,51 @@ describe('createNoteModel', () => {
     },
   );
 
+  it.each([
+    [
+      'openai',
+      { error: { message: 'OAuth access token has expired. Re-authenticate to continue.' } },
+    ],
+    [
+      'anthropic',
+      {
+        type: 'error',
+        error: {
+          type: 'api_error',
+          message: 'OAuth access token has expired. Re-authenticate to continue.',
+        },
+      },
+    ],
+  ] as const)(
+    'quotes the first sentence of the %s error message, and nothing else of the answer',
+    async (provider, body) => {
+      const fetchMock = vi.fn<typeof fetch>(async () => Response.json(body, { status: 503 }));
+      const line = await createNoteModel(llmConfig(provider, 'https://llm.example.com'), {
+        fetch: fetchMock,
+      })
+        .draft(MOVE, EVIDENCE)
+        .catch(failureLine);
+      expect(line).toBe(
+        'The language model is not answering (HTTP 503): OAuth access token has expired.',
+      );
+    },
+  );
+
+  it.each([
+    'Bad key key-test for the request.',
+    'Cannot reach https://llm.example.com/v1 right now.',
+  ])('drops a provider message that names the key or a URL: %s', async (message) => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      Response.json({ error: { message } }, { status: 503 }),
+    );
+    const line = await createNoteModel(llmConfig('openai', 'https://llm.example.com'), {
+      fetch: fetchMock,
+    })
+      .draft(MOVE, EVIDENCE)
+      .catch(failureLine);
+    expect(line).toBe('The language model is not answering (HTTP 503). Run again later.');
+  });
+
   it('reports a reply cut at the output limit instead of a broken draft', async () => {
     const openai = stubFetch({
       choices: [

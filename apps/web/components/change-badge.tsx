@@ -1,12 +1,12 @@
 import type { Move } from '@angler-movers/core';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
-import { formatValue, isFlatChange } from '@/src/core';
+import { formatValue, isFlatChange, moveSpan } from '@/src/core';
 
 export function ChangeBadge({
   move,
   withWindow = true,
 }: {
-  move: Pick<Move, 'changePct' | 'window'>;
+  move: Pick<Move, 'changePct' | 'window' | 'sinceOpen'>;
   withWindow?: boolean;
 }) {
   const flat = isFlatChange(move.changePct);
@@ -19,7 +19,7 @@ export function ChangeBadge({
     >
       <Icon className="size-3.5" aria-hidden />
       {formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' })}
-      {withWindow && <span className="font-normal text-app-faint">{move.window}</span>}
+      {withWindow && <span className="font-normal text-app-faint">{moveSpan(move)}</span>}
     </span>
   );
 }

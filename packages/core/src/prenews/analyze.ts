@@ -35,6 +35,8 @@ export interface Coverage {
   /** The range the buffer is complete for. */
   from: number;
   to: number;
+  /** Seconds between the end of the data and the publication, rounded up; 0 when the data reaches it. */
+  endGapSec: number;
   /** The buffer is complete from the start of the window to the publication. */
   windowCovered: boolean;
   /** The buffer is complete from the start of the baseline to the publication. */
@@ -145,7 +147,7 @@ export function analyzeFlow(
     (max, t) => (max === null ? t.at : Math.max(max, t.at)),
     null,
   );
-  const reachesPublication = series.to >= publishedAt;
+  const reaches = series.to >= publishedAt;
   return {
     publishedAt,
     windowStart,
@@ -157,8 +159,9 @@ export function analyzeFlow(
       lastTradeAt: last,
       from: series.from,
       to: series.to,
-      windowCovered: reachesPublication && series.from <= windowStart,
-      baselineCovered: reachesPublication && series.from <= baselineStart,
+      endGapSec: reaches ? 0 : Math.ceil((publishedAt - series.to) / MS_PER_SEC),
+      windowCovered: reaches && series.from <= windowStart,
+      baselineCovered: reaches && series.from <= baselineStart,
     },
   };
 }

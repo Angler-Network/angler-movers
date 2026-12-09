@@ -2,9 +2,11 @@ import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
+  CHANGE_SINCE_OPEN_LABEL,
   ohlcvItems,
   type Pool,
   type PoolsResponse,
+  PRICE_CHANGE_LABEL,
   poolItems,
   type TopHoldersResponse,
   tokenItems,
@@ -14,7 +16,7 @@ import {
   youngPoolCreatedAt,
 } from './coingecko-items.ts';
 import type { EvidenceDraft } from './draft.ts';
-import { candleLimit, WINDOWS } from './window.ts';
+import { candleLimit, WINDOWS, youngPoolCandles } from './window.ts';
 
 async function fromToken(
   move: Move,
@@ -59,23 +61,28 @@ async function fromTopPool(
   const pool = pools && topPool(pools.data.data, mint, move.window, minReserveUsd);
   if (!pools || !pool) return { drafts: [], pools, top: undefined };
   const address = pool.attributes.address;
+  const created = youngPoolCreatedAt(pool, move.window, ctx.at);
   const [ohlcv, trades] = await Promise.all([
     attempt('coingecko', 'ohlcv', ctx, () =>
-      source.ohlcv(address, {
-        ...WINDOWS[move.window].candles,
-        limit: candleLimit(move.window),
-      }),
+      source.ohlcv(
+        address,
+        created
+          ? youngPoolCandles(created, ctx.at)
+          : { ...WINDOWS[move.window].candles, limit: candleLimit(move.window) },
+      ),
     ),
     attempt('coingecko', 'trades', ctx, () => source.trades(address)),
   ]);
+  const candles = ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at, created) : [];
+  const computed = candles.some((draft) => draft.label === CHANGE_SINCE_OPEN_LABEL);
+  const poolDrafts = poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at);
   return {
     pools,
     top: pool,
     drafts: [
-      ...poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at),
-      ...(ohlcv
-        ? ohlcvItems(ohlcv, move.window, ctx.at, youngPoolCreatedAt(pool, move.window, ctx.at))
-        : []),
+      // The change computed from the candles stands for the one CoinGecko reports for the window.
+      ...poolDrafts.filter((draft) => !(computed && draft.label === PRICE_CHANGE_LABEL)),
+      ...candles,
       ...(trades ? tradeItems(trades, ctx.at) : []),
     ],
   };

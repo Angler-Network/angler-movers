@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  CANDLES_RANGE_LABEL,
+  CHANGE_SINCE_OPEN_LABEL,
+  CLOSE_LATEST_LABEL,
+  OPEN_AFTER_CREATION_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
@@ -25,12 +29,30 @@ const item = (
   unit: Evidence['unit'],
 ): Evidence => ({ id, kind, label, value, unit, source: SOURCE });
 
-/** The AU79 note of issue 197: a pool opened 31 minutes before the note, a change of 11,765.87% in a 1 hour window. */
-const au79: Evidence[] = [
+/** The AU79 pool of issue 197: opened 31 minutes before the note, a 1 hour window. CoinGecko reports 11,765.87% for it. */
+const young: Evidence[] = [
   item('e1', 'token', TOKEN_LABEL, 'AU79', 'text'),
-  item('e2', 'price_change', PRICE_CHANGE_LABEL, 11765.87, 'pct'),
   item('e3', 'window', PRICE_WINDOW_LABEL, '1 hour', 'text'),
   item('e4', 'pool', POOL_CREATED_LABEL, '2026-12-08T22:26:00Z', 'time'),
+];
+
+/** The change CoinGecko reports for the window, and the same pool with the change computed from its candles (issue 248). */
+const reported: Evidence[] = [
+  ...young,
+  item('e2', 'price_change', PRICE_CHANGE_LABEL, 11765.87, 'pct'),
+];
+const computed: Evidence[] = [
+  ...young,
+  item('e5', 'ohlcv', OPEN_AFTER_CREATION_LABEL, 0.0002911, 'usd'),
+  item('e6', 'ohlcv', CLOSE_LATEST_LABEL, 0.000833, 'usd'),
+  item(
+    'e7',
+    'window',
+    CANDLES_RANGE_LABEL,
+    '2026-12-08T22:27:00.000Z to 2026-12-08T22:57:00.000Z',
+    'period',
+  ),
+  item('e2', 'price_change', CHANGE_SINCE_OPEN_LABEL, 186.2543, 'pct'),
 ];
 
 const move: Move = {
@@ -46,20 +68,38 @@ const draftOf = (text: string, evidence: string[]) => ({
   sentences: [{ text, evidence }],
 });
 
+const plainOf = (evidence: Evidence[]) => (text: string) =>
+  toPlainText(text, evidenceById(evidence));
+
 describe('a note of a pool younger than its window', () => {
-  it('states the pool age in a sentence the agent writes, and the change since the pool opened', async () => {
+  it('gives the change computed from the candles since the pool opened, and states the creation once', async () => {
     const model: NoteModel = {
       draft: vi.fn().mockResolvedValue(draftOf('The price rose {e2}.', ['e2'])),
     };
-    const draft = await writeDraft(move, au79, model);
-    const plain = (text: string) => toPlainText(text, evidenceById(au79));
+    const draft = await writeDraft(move, computed, model);
+    const plain = plainOf(computed);
     expect(plain(draft?.headline ?? '')).toBe(
-      'AU79: +11,765.87% since its pool opened at 22:26 UTC, 8 Dec 2026',
+      'AU79: +186.25% since its pool opened at 22:26 UTC, 8 Dec 2026',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toBe(
-      'The top pool was created at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read, so the change and the price range start at its first trade.',
+      'The top pool was created at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The change runs from the open of its first candle after that, $0.0002911, to the close of its latest candle, $0.0008330, over 22:27 to 22:57 UTC, 8 Dec 2026.',
     );
+    expect(draft?.sentences[0]?.evidence).toEqual(expect.arrayContaining(['e5', 'e6']));
     expect(model.draft).toHaveBeenCalledTimes(1);
+  });
+
+  it("never calls CoinGecko's figure for the window a change since the pool opened", async () => {
+    const model: NoteModel = {
+      draft: async () => draftOf('The price rose {e2}.', ['e2']),
+    };
+    const draft = await writeDraft(move, reported, model);
+    const plain = plainOf(reported);
+    expect(plain(draft?.headline ?? '')).toBe(
+      "AU79: +11,765.87% by CoinGecko's figure for a pool created at 22:26 UTC, 8 Dec 2026",
+    );
+    expect(plain(draft?.sentences[0]?.text ?? '')).toMatch(
+      /covers less than the window\. No candle after its creation is stored/,
+    );
   });
 
   it('rejects a draft that gives the change over the last window, and accepts the fix', async () => {
@@ -68,7 +108,7 @@ describe('a note of a pool younger than its window', () => {
     const model: NoteModel = {
       draft: vi.fn().mockResolvedValueOnce(wrong).mockResolvedValue(right),
     };
-    const draft = await writeDraft(move, au79, model);
+    const draft = await writeDraft(move, computed, model);
     expect(model.draft).toHaveBeenCalledTimes(2);
     expect(vi.mocked(model.draft).mock.calls[1]?.[2]?.issues[0]?.problem).toMatch(
       /pool is younger than the window/,
@@ -77,14 +117,12 @@ describe('a note of a pool younger than its window', () => {
   });
 
   it('keeps the usual headline and window for a pool as old as the window', async () => {
-    const old = au79.filter((entry) => entry.id !== 'e4');
+    const old = reported.filter((entry) => entry.id !== 'e4');
     const model: NoteModel = {
       draft: async () => draftOf('The price rose {e2} over the last {e3}.', ['e2', 'e3']),
     };
     const draft = await writeDraft(move, old, model);
-    expect(toPlainText(draft?.headline ?? '', evidenceById(old))).toBe(
-      'AU79: +11,765.87% over the last 1 hour',
-    );
+    expect(plainOf(old)(draft?.headline ?? '')).toBe('AU79: +11,765.87% over the last 1 hour');
     expect(draft?.sentences).toHaveLength(1);
   });
 });
