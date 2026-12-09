@@ -1,4 +1,5 @@
 export * from './arrival/index.ts';
+export { assertChannelUrls } from './channel-urls.ts';
 export { type Config, ConfigError, loadConfig } from './config.ts';
 export * from './detect/index.ts';
 export * from './early/index.ts';

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { assertChannelUrls } from './channel-urls.ts';
 import { ConfigError, loadConfig } from './config.ts';
 
 describe('loadConfig', () => {
@@ -69,8 +70,7 @@ describe('loadConfig', () => {
       ],
       [{ NOTE_BASE_URL: 'movers' }, /NOTE_BASE_URL: must be an http or https URL/],
       [{ WEB_PAGE_SIZE: '2' }, /WEB_PAGE_SIZE: Too small/],
-      [{ DISCORD_WEBHOOK_URL: 'notaurl' }, /DISCORD_WEBHOOK_URL: Invalid URL/],
-      [{ TELEGRAM_API_BASE_URL: 'notaurl' }, /TELEGRAM_API_BASE_URL: Invalid URL/],
+      [{ ANGLER_WS_URL: 'notaurl' }, /ANGLER_WS_URL: Invalid URL/],
       [
         { ANGLER_NEWS_LIMIT: 'many', HTTP_TIMEOUT_MS: '0' },
         /ANGLER_NEWS_LIMIT: .*; HTTP_TIMEOUT_MS: /,
@@ -94,17 +94,32 @@ describe('loadConfig', () => {
     }
   });
 
+  it('checks the URL of a channel that is set up, naming the variable and not the value', () => {
+    const check = (env: NodeJS.ProcessEnv) => assertChannelUrls(loadConfig(env));
+    const telegram = { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '-1' };
+    expect(() => check({ DISCORD_WEBHOOK_URL: 'notaurl' })).toThrow(
+      new ConfigError('Invalid environment: DISCORD_WEBHOOK_URL: Invalid URL'),
+    );
+    expect(() =>
+      check({ ...telegram, TELEGRAM_API_BASE_URL: 'notaurl', DISCORD_WEBHOOK_URL: 'x' }),
+    ).toThrow(/^Invalid environment: TELEGRAM_API_BASE_URL: Invalid URL; DISCORD_WEBHOOK_URL: /);
+    expect(() => check({ TELEGRAM_API_BASE_URL: 'notaurl' })).not.toThrow();
+  });
+
   it('sends channel secrets over https, or over http to the local machine only', () => {
-    const plain = { TELEGRAM_API_BASE_URL: 'http://api.telegram.org' };
-    expect(() => loadConfig(plain)).toThrow(/TELEGRAM_API_BASE_URL/);
+    const check = (env: NodeJS.ProcessEnv) =>
+      assertChannelUrls(loadConfig({ TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '-1', ...env }));
+    expect(() => check({ TELEGRAM_API_BASE_URL: 'http://api.telegram.org' })).toThrow(
+      /TELEGRAM_API_BASE_URL: must use https/,
+    );
+    expect(() => check({ DISCORD_WEBHOOK_URL: 'http://discord.com/api/webhooks/1/x' })).toThrow(
+      /DISCORD_WEBHOOK_URL/,
+    );
     expect(() =>
-      loadConfig({ DISCORD_WEBHOOK_URL: 'http://discord.com/api/webhooks/1/x' }),
-    ).toThrow(/DISCORD_WEBHOOK_URL/);
-    expect(() =>
-      loadConfig({ DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/x' }),
+      check({ DISCORD_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/x' }),
     ).not.toThrow();
-    expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://127.0.0.1:8080' })).not.toThrow();
-    expect(() => loadConfig({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
+    expect(() => check({ TELEGRAM_API_BASE_URL: 'http://127.0.0.1:8080' })).not.toThrow();
+    expect(() => check({ TELEGRAM_API_BASE_URL: 'http://localhost:8080' })).not.toThrow();
   });
 
   it('sends the Angler ticket over wss, or over ws to the local machine only', () => {
