@@ -14,10 +14,10 @@ import {
   EARLY_INTRO,
   EARLY_LIMITS,
   evidenceById,
+  formatTime,
   loadConfig,
   toPlainText,
 } from '@/src/core';
-import { formatMoment } from '@/src/format';
 import { earlyActiveReport, listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -64,7 +64,7 @@ export default async function EarlyBuyersActive() {
                       {toPlainText(note.draft.headline, byId)}
                     </p>
                     <p className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
-                      <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
+                      <time dateTime={note.createdAt}>Written {formatTime(note.createdAt)}</time>
                       {note.demo && <DemoBadge />}
                     </p>
                   </div>

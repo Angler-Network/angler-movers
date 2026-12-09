@@ -6,8 +6,7 @@ import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
-import { formatUsd, formatValue } from '@/src/core';
-import { formatMoment } from '@/src/format';
+import { formatTime, formatUsd, formatValue } from '@/src/core';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
   start_missing: 'No candle ended before the note.',
@@ -47,7 +46,7 @@ export function GradeRow({
         </>
       }
       badges={demo ? <DemoBadge /> : undefined}
-      time={<time dateTime={grade.notedAt}>{formatMoment(grade.notedAt)}</time>}
+      time={<time dateTime={grade.notedAt}>{formatTime(grade.notedAt)}</time>}
     >
       <p className="mt-1 text-small text-app-muted">
         Expected <strong className="text-app-ink">{expected.direction}</strong>, size band{' '}
