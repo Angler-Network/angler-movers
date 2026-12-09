@@ -13,8 +13,7 @@ import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
-import { formatMoment } from '@/src/format';
+import { evidenceById, formatTime, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
 import { getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +58,7 @@ export default async function WhoKnewPage({ params }: Props) {
             <span className="text-lead font-semibold text-app-ink">{token.symbol}</span>
           )}
           <CoverageBadge note={note} />
-          <time dateTime={note.createdAt}>Written {formatMoment(note.createdAt)}</time>
+          <time dateTime={note.createdAt}>Written {formatTime(note.createdAt)}</time>
           {note.priceAfter?.refreshedAt && <span>{priceAfterUpdated(note)}</span>}
           {note.demo && <DemoBadge />}
         </div>

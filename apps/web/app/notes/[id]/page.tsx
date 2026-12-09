@@ -11,8 +11,7 @@ import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
-import { evidenceById, loadConfig, toPlainText } from '@/src/core';
-import { formatMoment } from '@/src/format';
+import { evidenceById, formatTime, loadConfig, toPlainText } from '@/src/core';
 import { getNote } from '@/src/notes';
 
 export const dynamic = 'force-dynamic';
@@ -48,7 +47,7 @@ export default async function NotePage({ params }: Props) {
           <MintLine mint={move.token.mint} />
           <div className="flex items-center gap-2 text-caption text-app-muted">
             <ChangeBadge move={move} />
-            <time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>
+            <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
           </div>
         </div>

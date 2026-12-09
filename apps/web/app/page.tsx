@@ -15,13 +15,14 @@ import {
   countOlder,
   demoWallets,
   evidenceById,
+  formatTime,
   leadNote,
   loadConfig,
   moveSpan,
   showsCoingecko,
   toPlainText,
 } from '@/src/core';
-import { formatMoment, shortMint } from '@/src/format';
+import { shortMint } from '@/src/format';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -94,7 +95,7 @@ export default async function NoteList({
                   {note.demo && <DemoBadge />}
                 </>
               }
-              time={<time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>}
+              time={<time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>}
             >
               <p className="mt-0.5 text-lead font-semibold leading-snug">
                 {toPlainText(note.draft.headline, evidenceById(note.evidence))}
