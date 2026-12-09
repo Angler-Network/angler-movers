@@ -7,6 +7,7 @@ import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { NOTE_FORMAT } from '../store/format.ts';
 import type { NewsEvent } from './event.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
 import { createProcessor, type SkipKind } from './process.ts';
@@ -286,6 +287,25 @@ describe('news processor', () => {
     expect(second.info).toHaveLength(0);
   });
 
+  it('decides again an item decided under an older note format, and not one decided under the current', async () => {
+    const at = new Date().toISOString();
+    const seen = [
+      { key: '1:ONE', at, format: NOTE_FORMAT - 1 },
+      { key: '2:ONE', at, format: NOTE_FORMAT },
+      { key: '3:ONE', at },
+    ];
+    await writeFile(join(dir, 'seen.json'), JSON.stringify({ seen }));
+    const first = harness();
+    const process = await first.build();
+    for (const id of [1, 2, 3]) await process(news(id, ['ONE']));
+    expect(first.events.map((e) => e.newsId)).toEqual([1, 3]);
+
+    const second = harness();
+    const again = await second.build();
+    for (const id of [1, 2, 3]) await again(news(id, ['ONE']));
+    expect(second.events).toEqual([]);
+  });
+
   it('keeps an item undecided when CoinGecko fails, so the next poll tries again', async () => {
     const h = harness();
     const broken: Transport = async () => {
@@ -499,8 +519,8 @@ describe('seen store', () => {
   it('forgets a decision older than the ttl and keeps a newer one', async () => {
     const path = join(dir, 'seen.json');
     const seen = [
-      { key: '1:OLD', at: hoursAgo(30) },
-      { key: '2:NEW', at: hoursAgo(2) },
+      { key: '1:OLD', at: hoursAgo(30), format: NOTE_FORMAT },
+      { key: '2:NEW', at: hoursAgo(2), format: NOTE_FORMAT },
     ];
     await writeFile(path, JSON.stringify({ seen }));
     const store = await openSeenStore(path, 24, log);

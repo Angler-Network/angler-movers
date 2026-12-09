@@ -9,6 +9,7 @@ import {
 import type { Evidence, NoteDraft } from '../model.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
 import { rangeIssues } from './range-check.ts';
+import { poolCreated, youngPoolIssues } from './young-pool.ts';
 
 type Where = GroundingIssue['where'];
 type Text = { where: Where; text: string };
@@ -40,10 +41,10 @@ const textsOf = (draft: NoteDraft): Text[] => [
 const labelled = (evidence: readonly Evidence[], kind: Evidence['kind'], label: string) =>
   evidence.find((item) => item.kind === kind && item.label === label);
 
-/** The note names the window of its price change in the headline and in the text. */
+/** The note names the window of its price change in the headline and in the text; a young pool says its age instead. */
 function windowIssues(texts: readonly Text[], evidence: readonly Evidence[]): GroundingIssue[] {
   const window = labelled(evidence, 'window', PRICE_WINDOW_LABEL);
-  if (!window) return [];
+  if (!window || poolCreated(evidence)) return [];
   const cites = (text: string) => placeholderIds(text).includes(window.id);
   const [headline, ...sentences] = texts;
   const issues: GroundingIssue[] = [];
@@ -220,6 +221,7 @@ export function checkConsistency(
   const texts = textsOf(draft);
   return [
     ...windowIssues(texts, evidence),
+    ...youngPoolIssues(texts, evidence),
     ...poolIssues(texts, evidence),
     ...tradesIssues(texts, evidence),
     ...directionIssues(texts, evidence),

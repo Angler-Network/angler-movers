@@ -52,6 +52,7 @@ function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note
       list: async () => [],
       olderCount: async () => 0,
       get: async () => undefined,
+      exists: async () => false,
     },
     explain: async () => {
       throw new Error('not used');

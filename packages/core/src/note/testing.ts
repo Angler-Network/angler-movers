@@ -7,6 +7,7 @@ import {
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { moveHeadline } from './headline.ts';
 import type { NoteModel } from './provider.ts';
+import { poolCreated } from './young-pool.ts';
 
 const labelled = (evidence: readonly Evidence[], label: string) =>
   evidence.find((item) => item.label === label);
@@ -17,7 +18,7 @@ const labelled = (evidence: readonly Evidence[], label: string) =>
  */
 export function groundedDraft(move: Move, evidence: readonly Evidence[]): NoteDraft {
   const change = labelled(evidence, PRICE_CHANGE_LABEL) ?? evidence[0];
-  const window = labelled(evidence, PRICE_WINDOW_LABEL);
+  const window = poolCreated(evidence) ? undefined : labelled(evidence, PRICE_WINDOW_LABEL);
   const range = labelled(evidence, TRADES_RANGE_LABEL);
   const pool = labelled(evidence, POOL_CHOICE_LABEL);
   const id = change?.id ?? 'e1';
