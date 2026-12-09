@@ -5,7 +5,7 @@ import {
   loadConfig,
   type Move,
   MoveSkippedError,
-  NOTE_FORMAT,
+  NOTE_FORMATS,
   type Note,
   type Pipeline,
 } from '@angler-movers/core';
@@ -37,7 +37,7 @@ function noteOf(m: Move): Note {
     move: m,
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     evidence: [{ id: 'e1', kind: 'price_change', label: 'c', value: 20, unit: 'pct', source }],
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.move,
     createdAt: m.detectedAt,
     demo: true,
   };

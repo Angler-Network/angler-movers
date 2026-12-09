@@ -82,8 +82,10 @@ export function renderNote(
 /**
  * The headline with a link to the full note, for a channel whose limit the full text exceeds. The
  * headline keeps its figure links. `keep` names the sentences (by index) that stay, as they must in
- * a post that stands alone: the coverage and the limits of a Who knew note. They show figures
- * without a link each, and one link per source page. The rest stays in the full note.
+ * a post that stands alone: the finding of a Who knew note (the news, the flow before it, the
+ * buyers, the price after) with its coverage and limits. With `compact` they show figures without
+ * a link each, and one link per source page; without it each figure keeps its link. The rest stays
+ * in the full note.
  */
 export function renderBrief(
   note: Pick<Note, 'draft' | 'sections' | 'evidence'>,
@@ -93,6 +95,7 @@ export function renderBrief(
     noteUrl?: string | undefined;
     keep?: readonly number[];
     headline?: boolean;
+    compact?: boolean;
   },
 ): string {
   assertGrounded(note);
@@ -108,7 +111,7 @@ export function renderBrief(
       kept
         .map(
           (sentence) =>
-            fillPlaceholders(sentence.text, byId, dialect, false) +
+            fillPlaceholders(sentence.text, byId, dialect, !options.compact) +
             sourceLinks(sentence.evidence, byId, dialect),
         )
         .join('\n'),

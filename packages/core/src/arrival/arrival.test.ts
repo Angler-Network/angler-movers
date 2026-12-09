@@ -9,7 +9,7 @@ import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
 import { stablecoinCategory } from '../stablecoin.ts';
-import { NOTE_FORMAT } from '../store/format.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import type { NewsEvent } from './event.ts';
 import { createNewsArrival } from './index.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
@@ -303,8 +303,8 @@ describe('news processor', () => {
   it('decides again an item decided under an older note format, and not one decided under the current', async () => {
     const at = new Date().toISOString();
     const seen = [
-      { key: '1:ONE', at, format: NOTE_FORMAT - 1 },
-      { key: '2:ONE', at, format: NOTE_FORMAT },
+      { key: '1:ONE', at, format: NOTE_FORMATS.whoknew - 1 },
+      { key: '2:ONE', at, format: NOTE_FORMATS.whoknew },
       { key: '3:ONE', at },
     ];
     await writeFile(join(dir, 'seen.json'), JSON.stringify({ seen }));
@@ -579,8 +579,8 @@ describe('seen store', () => {
   it('forgets a decision older than the ttl and keeps a newer one', async () => {
     const path = join(dir, 'seen.json');
     const seen = [
-      { key: '1:OLD', at: hoursAgo(30), format: NOTE_FORMAT },
-      { key: '2:NEW', at: hoursAgo(2), format: NOTE_FORMAT },
+      { key: '1:OLD', at: hoursAgo(30), format: NOTE_FORMATS.whoknew },
+      { key: '2:NEW', at: hoursAgo(2), format: NOTE_FORMATS.whoknew },
     ];
     await writeFile(path, JSON.stringify({ seen }));
     const store = await openSeenStore(path, 24, log);

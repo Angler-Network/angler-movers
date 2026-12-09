@@ -5,7 +5,7 @@ import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { Move, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { NOTE_FORMAT } from '../store/format.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { Candle } from './grade.ts';
@@ -98,7 +98,7 @@ function buildGrade(
     candleSec: grade.candleSec,
     source,
     outcome,
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.move,
   };
 }
 

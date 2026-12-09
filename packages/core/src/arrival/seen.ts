@@ -2,7 +2,7 @@ import { readFile, rename } from 'node:fs/promises';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import { isMissingFile } from '../fs-error.ts';
-import { formatSchema, isCurrent, NOTE_FORMAT } from '../store/format.ts';
+import { formatSchema, isCurrent, NOTE_FORMATS } from '../store/format.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import type { NewsLog } from './event.ts';
 
@@ -19,7 +19,7 @@ const BAD_SUFFIX = '.bad';
 
 /**
  * Which (news, coin) pairs were decided already, so a restart does not process them again. A pair
- * decided under an older NOTE_FORMAT counts as not decided: its note is hidden from the views, so the
+ * decided under an older Who knew format counts as not decided: its note is hidden from the views, so the
  * pair is decided again and written anew.
  */
 export interface SeenStore {
@@ -108,10 +108,10 @@ export async function openSeenStore(
   return {
     has: (key) => {
       const entry = entries.get(key);
-      return entry !== undefined && isCurrent(entry.format);
+      return entry !== undefined && isCurrent('whoknew', entry.format);
     },
     add(key) {
-      entries.set(key, { at: Date.now(), format: NOTE_FORMAT });
+      entries.set(key, { at: Date.now(), format: NOTE_FORMATS.whoknew });
       return persist();
     },
   };

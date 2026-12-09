@@ -59,15 +59,15 @@ The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes 
 
 ### Notes from an earlier version
 
-Every stored note (move, Who knew, "Early buyers are active") and every grade holds a `format` number. The number is the version of the note text rules, and the code keeps it in `NOTE_FORMAT` (`packages/core/src/store/format.ts`). Raise it in the change that alters what a note says or checks: a new wording rule, a new check, a changed link or figure. A fix that only changes layout or a bug that never reached the note text does not need a bump. A file with no `format` counts as format 0.
+Every stored note (move, Who knew, "Early buyers are active") and every grade holds a `format` number. The number is the version of the note text rules, and the code keeps it in `NOTE_FORMATS` (`packages/core/src/store/format.ts`), one number per kind: `move` (move notes and their grades) and `whoknew` (Who knew notes, "Early buyers are active" notes and the seen store of the news arrival). Raise the number of the kind whose text changes, and only that one, in the change that alters what a note says or checks: a new wording rule, a new check, a changed link or figure. A fix that only changes layout or a bug that never reached the note text does not need a bump. A file with no `format` counts as format 0.
 
 The web view, the CLI lists, the MCP lists, the repeat early buyers list and the list of watched wallets show only notes of the current format. Each list says how many it left out: "N older notes written by an earlier version are not shown." The files stay in the volume and nothing deletes them.
 
-After a deploy that raises `NOTE_FORMAT`, the stored notes of the earlier build vanish from the views. To fill them again:
+After a deploy that raises a number of `NOTE_FORMATS`, the stored notes of that kind written by the earlier build vanish from the views; the other kind stays. To fill them again:
 
 - Move notes: the watcher writes new ones. `movers explain <symbol>` writes one now.
 - Who knew notes: `movers whoknew <news id>` writes the note again over the file of the same id.
-- A note you have read and still trust: add `"format": <current number>` to its file.
+- A note you have read and still trust: add `"format": <current number of its kind>` to its file.
 
 ## Run it
 

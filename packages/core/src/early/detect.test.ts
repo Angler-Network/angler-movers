@@ -7,7 +7,7 @@ import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { SEC, T } from '../prenews/testing.ts';
 import { RpcUnavailableError, type TransferSource } from '../sources/solana/index.ts';
-import { NOTE_FORMAT } from '../store/format.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { createDetector, watchedWallets } from './detect.ts';
 import { createEarlyActiveStore } from './store.ts';
@@ -86,7 +86,7 @@ function earlierNote(
       },
     ],
     evidence,
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.whoknew,
     createdAt: '2026-12-01T00:10:00.000Z',
     demo: false,
   };

@@ -14,5 +14,11 @@ export function createNoteStore(
   config: Pick<Config, 'dataDir'>,
   warn: (message: string) => void = console.warn,
 ): NoteStore {
-  return createJsonDir(join(config.dataDir, NOTES_SUBDIR), noteSchema, warn, storedKeys, 'notes');
+  return createJsonDir(
+    join(config.dataDir, NOTES_SUBDIR),
+    noteSchema,
+    warn,
+    storedKeys('move'),
+    'notes',
+  );
 }
