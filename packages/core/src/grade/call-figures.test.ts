@@ -45,6 +45,17 @@ describe('figureOf', () => {
     expect(figureOf('activeShare24h', row(), 300)?.items[0]?.label).toContain('288 of the last');
   });
 
+  it('says what the volatility is computed from, with the candle size of the config', () => {
+    for (const [candleSec, size] of [
+      [300, '5-minute'],
+      [900, '15-minute'],
+    ] as const) {
+      const label = figureOf('logVolatility6h', row(), candleSec)?.items[0]?.label;
+      expect(label).toContain(`${size} close returns`);
+      expect(label).toContain('no trade counted as no change');
+    }
+  });
+
   it('names no flag, constant or feature of the trades', () => {
     for (const feature of [
       'moveUp',

@@ -97,6 +97,9 @@ the highest of the three, which the product shows. Each call's held-out sample s
 `asOf` holds only figures computed from candles that ended at or before `moveAt`: price, the change over each
 window, the change of the last 5, 15 and 30 minutes, volume over 1, 6 and 24 hours and the 24 hours
 before, active candles, volatility, the position in the range of the window, the pool age at the move.
+The volatility is the standard deviation of the returns between consecutive 5-minute closes, and a slot with no
+candle carries the last price, so it counts as a return of zero. A note's label for the figure says so; it is not
+the deviation of the returns between the candles that exist.
 
 | Field | When it was true | Use for old moves |
 | --- | --- | --- |

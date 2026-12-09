@@ -1,7 +1,7 @@
 import type { FeatureRow } from '../backtest/model/features.ts';
 import { WINDOWS } from '../evidence/window.ts';
 import type { Evidence } from '../model.ts';
-import { MIN_PER_HOUR, SEC_PER_DAY, SEC_PER_HOUR } from '../time.ts';
+import { MIN_PER_HOUR, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 
 /** One stored figure a driver cites. */
 export type FigureItem = {
@@ -74,18 +74,16 @@ const volumePriorDay = (row: FeatureRow) =>
     'Volume of the pool over the 24 hours before the last 24 hours',
     'usd',
   );
-const volatilityHour = (row: FeatureRow) =>
+/**
+ * The volatility the model was trained on carries the last price over a slot with no candle, which is
+ * a return of zero. The label says so, so a reader who computes it from the candles of the page knows
+ * why the figure differs.
+ */
+const volatility = (row: FeatureRow, candleSec: number, hours: 1 | 6) =>
   item(
-    row.asOf.volatilityPct.h1,
+    hours === 1 ? row.asOf.volatilityPct.h1 : row.asOf.volatilityPct.h6,
     'ohlcv',
-    'Volatility of the candle returns over the last hour',
-    'pct',
-  );
-const volatilitySixHours = (row: FeatureRow) =>
-  item(
-    row.asOf.volatilityPct.h6,
-    'ohlcv',
-    'Volatility of the candle returns over the last 6 hours',
+    `Volatility of the ${candleSec / SEC_PER_MIN}-minute close returns over the last ${hours === 1 ? 'hour' : '6 hours'}, a slot with no trade counted as no change`,
     'pct',
   );
 
@@ -116,9 +114,9 @@ const READERS: Record<string, Reader> = {
     figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
   logPace: (row) =>
     figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
-  changeOverVolatility: (row) =>
+  changeOverVolatility: (row, candleSec) =>
     figure(
-      [windowChange(row), volatilitySixHours(row)],
+      [windowChange(row), volatility(row, candleSec, 6)],
       ([change, volatility]) =>
         `a price change of {${change}} over the window against a volatility of {${volatility}} over the last six hours`,
     ),
@@ -139,10 +137,13 @@ const READERS: Record<string, Reader> = {
     ),
   activeShare1h: activeCandles('h1', SEC_PER_HOUR, 'hour'),
   activeShare24h: activeCandles('h24', SEC_PER_DAY, '24 hours'),
-  logVolatility1h: (row) =>
-    figure([volatilityHour(row)], ([id]) => `a volatility of {${id}} over the last hour`),
-  logVolatility6h: (row) =>
-    figure([volatilitySixHours(row)], ([id]) => `a volatility of {${id}} over the last six hours`),
+  logVolatility1h: (row, candleSec) =>
+    figure([volatility(row, candleSec, 1)], ([id]) => `a volatility of {${id}} over the last hour`),
+  logVolatility6h: (row, candleSec) =>
+    figure(
+      [volatility(row, candleSec, 6)],
+      ([id]) => `a volatility of {${id}} over the last six hours`,
+    ),
   logGivenBack: (row) => {
     const up = row.moveDirection === 'up';
     return figure(
