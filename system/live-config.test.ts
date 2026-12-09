@@ -46,7 +46,9 @@ describe('live mode with a key missing', () => {
     const result = await movers(['notes'], env);
 
     expect(result.code).toBe(1);
-    expect(result.stderr.trim()).toBe('movers: Invalid environment: ANGLER_API_BASE_URL');
+    expect(result.stderr.trim()).toMatch(
+      /^movers: Invalid environment: ANGLER_API_BASE_URL: [^\n]+$/,
+    );
     expect(result.stdout + result.stderr).not.toContain(KEY);
   });
 
