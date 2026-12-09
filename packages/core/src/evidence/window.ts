@@ -1,6 +1,6 @@
 import type { Move } from '../model.ts';
 import type { OhlcvTimeframe } from '../sources/coingecko/index.ts';
-import { SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
+import { MS_PER_SEC, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 
 export type MoveWindow = Move['window'];
 
@@ -41,4 +41,21 @@ export function candleLimit(window: MoveWindow): number {
   return (
     Math.ceil((hours * SEC_PER_HOUR) / candleSeconds(candles.timeframe, candles.aggregate)) + 1
   );
+}
+
+/** The most candles CoinGecko returns for one call. */
+const MAX_CANDLES = 1000;
+const FINE_AGGREGATE = 1;
+const COARSE_AGGREGATE = 5;
+
+/**
+ * The candles to read for a pool younger than its window: minute candles, the finest that reach back
+ * to its creation in one call, so the first candle after the creation starts close to its first trade.
+ * A pool is younger than 24 hours at most, so the 5 minute candles always reach it.
+ */
+export function youngPoolCandles(createdAt: string, at: string): Candles & { limit: number } {
+  const ageSec = Math.max(0, (Date.parse(at) - Date.parse(createdAt)) / MS_PER_SEC);
+  const count = (aggregate: number) => Math.ceil(ageSec / candleSeconds('minute', aggregate)) + 1;
+  const aggregate = count(FINE_AGGREGATE) <= MAX_CANDLES ? FINE_AGGREGATE : COARSE_AGGREGATE;
+  return { timeframe: 'minute', aggregate, limit: count(aggregate) };
 }

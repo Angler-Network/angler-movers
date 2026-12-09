@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Move } from '../model.ts';
-import { PRICE_CHANGE_LABEL } from './coingecko-items.ts';
+import { CHANGE_SINCE_OPEN_LABEL, PRICE_CHANGE_LABEL } from './coingecko-items.ts';
 import { noteMove } from './move-change.ts';
 
 const THRESHOLD = 10;
@@ -13,10 +13,10 @@ const move: Move = {
   detectedAt: AT,
 };
 
-const change = (value: number | string): Evidence => ({
+const change = (value: number | string, label = PRICE_CHANGE_LABEL): Evidence => ({
   id: 'e1',
   kind: 'price_change',
-  label: PRICE_CHANGE_LABEL,
+  label,
   value,
   unit: 'pct',
   source: {
@@ -41,6 +41,12 @@ describe('noteMove', () => {
   it('notes the move with the change the note cites', () => {
     expect(noteMove(move, [change(15.5)], THRESHOLD)).toEqual({
       move: { ...move, changePct: 15.5 },
+    });
+  });
+
+  it('notes a young pool by the change computed from its candles, and marks the move as since open', () => {
+    expect(noteMove(move, [change(186.25, CHANGE_SINCE_OPEN_LABEL)], THRESHOLD)).toEqual({
+      move: { ...move, changePct: 186.25, sinceOpen: true },
     });
   });
 });

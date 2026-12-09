@@ -16,6 +16,7 @@ import {
   demoWallets,
   evidenceById,
   loadConfig,
+  moveSpan,
   showsCoingecko,
   toPlainText,
 } from '@/src/core';
@@ -88,7 +89,7 @@ export default async function NoteList({
               }
               badges={
                 <>
-                  <Badge>{note.move.window}</Badge>
+                  <Badge>{moveSpan(note.move)}</Badge>
                   {note.demo && <DemoBadge />}
                 </>
               }

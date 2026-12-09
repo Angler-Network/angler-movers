@@ -47,6 +47,7 @@ export const {
   formatUsd,
   formatValue,
   isFlatChange,
+  moveSpan,
   InvalidWalletError,
   PreviewBusyError,
   llmFixturesDir,

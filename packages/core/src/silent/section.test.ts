@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { POOL_CREATED_LABEL } from '../evidence/coingecko-items.ts';
+import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/grounding.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import { LABELS } from './labels.ts';
@@ -43,6 +45,26 @@ describe('silentSection causes', () => {
     expect(opening(false)).toContain('needs an Angler key');
     expect(opening(true)).toContain('recorded Angler API response');
     expect(opening(true)).not.toContain('Angler key');
+  });
+
+  it('does not state the creation of a pool again when the note already states it for its top pool', () => {
+    const evidence = silentEvidence({});
+    const created = evidence.find((item) => item.label === LABELS.poolCreated);
+    const withTop = [
+      ...evidence,
+      {
+        ...(created as Evidence),
+        id: `e${evidence.length + 1}`,
+        kind: 'pool' as const,
+        label: POOL_CREATED_LABEL,
+      },
+    ];
+    const text = (items: Evidence[]) =>
+      (silentSection(items)?.sentences ?? [])
+        .map((sentence) => toPlainText(sentence.text, evidenceById(items)))
+        .join('\n');
+    expect(text(evidence)).toMatch(/new pool of this token/);
+    expect(text(withTop)).not.toMatch(/new pool of this token|was created at/);
   });
 
   it('lists a cause only when its evidence exists', () => {

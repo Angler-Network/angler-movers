@@ -73,9 +73,15 @@ export const moveSchema = z.object({
   trigger: z.enum(['gainers_losers', 'trending_pool', 'followed']),
   changePct: z.number(),
   window: z.enum(['1h', '6h', '24h']),
+  /** The change is the one from the first candle of a pool younger than the window, not one over the window. */
+  sinceOpen: z.literal(true).optional(),
   detectedAt: z.iso.datetime(),
 });
 export type Move = z.infer<typeof moveSchema>;
+
+/** The span a move's change covers, as a list shows it next to the figure. */
+export const moveSpan = ({ window, sinceOpen }: Pick<Move, 'window' | 'sinceOpen'>): string =>
+  sinceOpen ? 'since pool opened' : window;
 
 /**
  * What the LLM returns. Figures appear only as `{eN}` placeholders that point to evidence;
