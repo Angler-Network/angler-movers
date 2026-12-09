@@ -7,6 +7,8 @@ import { poolBufferSchema } from '../prenews/index.ts';
 const newsEventSchema = z.object({
   newsId: z.number().int(),
   title: z.string(),
+  titleTranslated: z.boolean().optional(),
+  language: z.string().optional(),
   url: z.string(),
   publishedAt: z.string(),
   ingestedAt: z.string().optional(),
@@ -18,6 +20,8 @@ const newsEventSchema = z.object({
       field: z.enum(['title', 'summary']),
       kind: z.enum(['symbol', 'name']),
       quote: z.string(),
+      translated: z.boolean().default(false),
+      language: z.string().optional(),
     })
     .optional(),
 }) satisfies z.ZodType<NewsEvent>;
