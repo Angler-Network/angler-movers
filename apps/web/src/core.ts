@@ -46,6 +46,7 @@ export const {
   noFlowLine,
   formatAddress,
   formatPeriod,
+  formatTime,
   formatUsd,
   formatValue,
   isFlatChange,
