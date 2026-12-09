@@ -16,13 +16,16 @@ describe('the model and results files', () => {
     expect(grade.results.test.rows).toBeGreaterThan(0);
   });
 
-  it('keep no train-split figure: the results schema drops it, so it never reaches the config', () => {
+  it('keep no train-split rate: the results schema keeps where the fitted moves start and drops the rest', () => {
     const { grade } = loadConfig({});
-    const withTrain = { ...grade.results, train: { rate: 0.9 }, withToday: { rate: 0.9 } };
+    const withTrain = {
+      ...grade.results,
+      train: { ...grade.results.train, rows: 1722, rate: 0.9 },
+      withToday: { rate: 0.9 },
+    };
     const parsed = resultsSchema.parse(withTrain);
-    expect(parsed).not.toHaveProperty('train');
+    expect(Object.keys(parsed.train)).toEqual(['from']);
     expect(parsed).not.toHaveProperty('withToday');
-    expect(JSON.stringify(grade.results)).not.toMatch(/train|withToday/);
   });
 
   it('are read when a note or the page needs them, so training runs with the file missing', () => {

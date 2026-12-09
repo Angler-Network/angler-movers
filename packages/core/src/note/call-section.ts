@@ -26,9 +26,13 @@ const RISK = { crash: 'a sharp drop', no_crash: 'no sharp drop' } as const;
  * The calls of the note, built by the agent from the expectation: size and risk with the signs that
  * drove them, and the direction or that it is unclear. Every figure is a placeholder of the evidence
  * item it comes from. The sizes of a band or a crash are not written as digits: they are the edges
- * the track record page states.
+ * the track record page states. The section ends with `record`: how often the calls were right on
+ * the moves held out from the fitting, and the limits of the model.
  */
-export function callSection(calls: ThreeCalls | undefined): NoteSection | undefined {
+export function callSection(
+  calls: ThreeCalls | undefined,
+  record: readonly Sentence[] = [],
+): NoteSection | undefined {
   if (!calls) return undefined;
   const { size, risk, direction, moveDirection, evidence } = calls;
   const sentences: Sentence[] = [];
@@ -55,5 +59,5 @@ export function callSection(calls: ThreeCalls | undefined): NoteSection | undefi
         : `Direction: the model expects the ${way} to ${direction.call === 'continued' ? 'go on' : 'turn'}.${why.text}`;
     sentences.push({ text, evidence: why.evidence });
   }
-  return { title: CALL_SECTION_TITLE, sentences };
+  return { title: CALL_SECTION_TITLE, sentences: [...sentences, ...record] };
 }

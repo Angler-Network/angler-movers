@@ -19,6 +19,10 @@ export const gradeEnvShape = {
   // held-out results of that training. Both are relative to the repo root.
   GRADE_MODEL_FILE: z.string().min(1).default('backtest/model.json'),
   GRADE_RESULTS_FILE: z.string().min(1).default('backtest/results.json'),
+  // Where a reader opens the held-out results a note quotes, when NOTE_BASE_URL gives no track record page.
+  GRADE_RESULTS_URL: z
+    .url()
+    .default('https://github.com/Angler-Network/angler-movers/blob/main/backtest/results.json'),
   // A call names this many of the signs that drove it.
   GRADE_CALL_DRIVERS: z.coerce.number().int().min(1).max(5).default(2),
   // The hit rate is shown as a rate only from this many graded notes; below it the page says the sample is too small.
@@ -38,6 +42,8 @@ export function buildGradeConfig(env: GradeEnv) {
     candleSec: env.GRADE_CANDLE_MINUTES * SEC_PER_MIN,
     candleMinutes: env.GRADE_CANDLE_MINUTES,
     maxCandleAgeSec: env.GRADE_MAX_CANDLE_AGE_SEC,
+    resultsFile: env.GRADE_RESULTS_FILE,
+    resultsUrl: env.GRADE_RESULTS_URL,
     callDrivers: env.GRADE_CALL_DRIVERS,
     minRated: env.GRADE_MIN_RATED,
     maxPerRun: env.GRADE_MAX_PER_RUN,

@@ -37,6 +37,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   holder_concentration: [],
   window: [],
   pool: [],
+  track_record: [],
   token: [],
 };
 

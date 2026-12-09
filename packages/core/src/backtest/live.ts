@@ -8,7 +8,7 @@ import { buildSeries } from './series.ts';
 /** Candles read beyond the two days the features look back over, so the partly closed newest one never cuts the span. */
 const MARGIN_SLOTS = 3;
 /** The prior-day volume reaches two days back. */
-const LOOKBACK_SEC = 2 * SEC_PER_DAY;
+export const LOOKBACK_SEC = 2 * SEC_PER_DAY;
 
 /** Candles one read holds: the two days the features look back over, and the margin. */
 export function featureCandleLimit({

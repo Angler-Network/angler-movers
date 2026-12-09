@@ -1,20 +1,36 @@
-import { liveFeatures } from '../backtest/live.ts';
+import { LOOKBACK_SEC, liveFeatures } from '../backtest/live.ts';
 import { asOfFeatures, type FeatureRow } from '../backtest/model/features.ts';
 import { type Pipeline, scoreFeatures, stated } from '../backtest/model/pipeline.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { PRICE_CHANGE_LABEL } from '../evidence/coingecko-items.ts';
 import { sourceOf } from '../evidence/source.ts';
-import type { Evidence, Move } from '../model.ts';
+import type { Evidence, Move, NoteSection, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { iso, MS_PER_SEC } from '../time.ts';
 import { type FigureItem, figureOf } from './call-figures.ts';
+import { recordSentences } from './call-record.ts';
 import { type Driver, type ThreeCalls, threeCallsSchema } from './expectation-schema.ts';
 import { poolOf } from './pool.ts';
 
-/** The three calls of a note and the evidence items they name as their drivers, to be added to the note's evidence. */
-export type Calls = { expectation: ThreeCalls; evidence: Evidence[] };
+/**
+ * The three calls of a note, the evidence items they name as their drivers and the held-out record
+ * they are measured by, to be added to the note's evidence; `record` is the sentences that state it.
+ */
+export type Calls = {
+  expectation: ThreeCalls;
+  evidence: Evidence[];
+  record: NoteSection['sentences'];
+};
+
+/** The track record page of the web view when the note base URL is set, else the results file. */
+function recordUrl({ noteBaseUrl, grade }: Pick<Config, 'noteBaseUrl' | 'grade'>): string {
+  return noteBaseUrl ? `${noteBaseUrl.replace(/\/+$/, '')}/${GRADES_PATH}` : grade.resultsUrl;
+}
 
 type Features = Record<string, number | null>;
+
+const GRADES_PATH = 'grades';
 
 /** The signs that pushed the predicted class up the most: weight times the standardized value, positive only. */
 function contributions({ model }: Pipeline, predicted: string, features: Features) {
@@ -83,15 +99,18 @@ export async function expectCalls(
     },
     at,
   );
-  /** One stored item for each figure a driver names, however many calls or features use it. */
-  function store({ kind, label, unit, value }: FigureItem): string {
-    const known = idOf.get(label);
-    if (known) return known;
-    const id = `e${firstId + items.length}`;
-    items.push({ id, kind, label, value, unit, source });
-    idOf.set(label, id);
-    return id;
-  }
+  /** One stored item for each figure a driver or the record names, however many calls or features use it. */
+  const storeFrom =
+    (from: Source) =>
+    ({ kind, label, unit, value }: FigureItem): string => {
+      const known = idOf.get(label);
+      if (known) return known;
+      const id = `e${firstId + items.length}`;
+      items.push({ id, kind, label, value, unit, source: from });
+      idOf.set(label, id);
+      return id;
+    };
+  const store = storeFrom(source);
 
   function drivers(pipeline: Pipeline, predicted: string): Driver[] {
     const named = new Map<string, Driver>();
@@ -148,5 +167,19 @@ export async function expectCalls(
     warn(`calls: the model gave a call the note cannot hold for ${move.token.symbol}`);
     return undefined;
   }
-  return { expectation: parsed.data, evidence: items };
+  const atMs = Date.parse(at);
+  const record = recordSentences(
+    config.grade.results,
+    `${iso(atMs - LOOKBACK_SEC * MS_PER_SEC)} to ${at}`,
+    {
+      record: storeFrom({
+        provider: 'backtest',
+        url: recordUrl(config),
+        endpoint: grade.resultsFile,
+        fetchedAt: at,
+      }),
+      candles: store,
+    },
+  );
+  return { expectation: parsed.data, evidence: items, record };
 }
