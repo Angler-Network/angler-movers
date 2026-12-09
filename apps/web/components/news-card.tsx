@@ -1,6 +1,7 @@
 import { ExternalLink, Newspaper } from 'lucide-react';
 import { ExternalAnchor } from '@/components/external-link';
-import { formatMoment, hostOf } from '@/src/format';
+import { formatTime } from '@/src/core';
+import { hostOf } from '@/src/format';
 
 type News = { url: string; title: string; publishedAt?: string | undefined };
 
@@ -13,7 +14,7 @@ export function NewsCard({ url, title, publishedAt }: News) {
         <span className="min-w-0 truncate font-medium text-app-ink">{hostOf(url)}</span>
         {publishedAt && (
           <time dateTime={publishedAt} className="ml-auto shrink-0 tabular-nums">
-            Published {formatMoment(publishedAt)}
+            Published {formatTime(publishedAt)}
           </time>
         )}
       </div>

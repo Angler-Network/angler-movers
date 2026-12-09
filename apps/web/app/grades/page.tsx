@@ -10,6 +10,7 @@ import { ShowMore } from '@/components/show-more';
 import {
   countOlder,
   createGrader,
+  formatTime,
   gradeProgress,
   loadConfig,
   NOTE_FORMATS,
@@ -18,7 +19,6 @@ import {
   summarizeGrades,
 } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { formatMoment } from '@/src/format';
 import { bandLine, populationLine } from '@/src/grade-card';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
@@ -103,8 +103,7 @@ export default async function TrackRecord({
           <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
           {summary.period && (
             <p className="mt-1 text-small text-app-muted">
-              Period covered: {formatMoment(summary.period.from)} to{' '}
-              {formatMoment(summary.period.to)}.
+              Period covered: {formatTime(summary.period.from)} to {formatTime(summary.period.to)}.
             </p>
           )}
         </Card>
