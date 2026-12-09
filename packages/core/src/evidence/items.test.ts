@@ -5,7 +5,12 @@ import { buildFacts, type RawMint } from '../sources/solana/index.ts';
 import { chainItems } from './chain-items.ts';
 import {
   BUY_TRADES_LABEL,
+  CHANGE_SINCE_OPEN_LABEL,
+  CLOSE_LATEST_LABEL,
+  HIGH_LABEL,
+  LOW_LABEL,
   type OhlcvResponse,
+  OPEN_AFTER_CREATION_LABEL,
   ohlcvItems,
   PRICE_WINDOW_LABEL,
   poolItems,
@@ -21,7 +26,7 @@ import {
 import { numberEvidence } from './draft.ts';
 import { newsItems } from './news-items.ts';
 import { AT, fixtureMoves, limits, sources } from './testing.ts';
-import { WINDOWS } from './window.ts';
+import { WINDOWS, youngPoolCandles } from './window.ts';
 
 const mint = '1'.repeat(32);
 const explorer = { url: 'https://explorer.example.com', tokenPath: '/token/' };
@@ -223,15 +228,52 @@ describe('ohlcvItems', () => {
   it('leaves out the launch candle of a pool younger than the window (issue 173)', () => {
     const start = Date.parse('2026-12-08T01:00:00Z') / 1000;
     const launch = candle(start, 0.27, 0.00002455);
-    const list = [launch, candle(start + hour, 0.275, 0.273), candle(start + 2 * hour, 0.3, 0.27)];
-    const created = '2026-12-08T01:08:29Z';
-    const at = '2026-12-08T03:30:00.000Z';
-    const [high, low, range] = ohlcvItems(response(list), '24h', at, created);
+    const list = [launch, candle(start + 60, 0.275, 0.273), candle(start + 120, 0.3, 0.27)];
+    const created = '2026-12-08T01:00:30Z';
+    const at = '2026-12-08T01:10:00.000Z';
+    const [high, low] = ohlcvItems(response(list), '24h', at, created);
     expect([high?.value, low?.value]).toEqual([0.3, 0.27]);
-    expect(range?.value).toBe('2026-12-08T02:00:00.000Z to 2026-12-08T03:30:00.000Z');
     expect(values(ohlcvItems(response([launch]), '24h', at, created)).slice(0, 2)).toEqual([
       0.27, 0.00002455,
     ]);
+  });
+
+  describe('the change of a pool younger than the window (issue 248)', () => {
+    /** The DUGE pool: created 03:26:15, its first minute is the launch candle, the price then rose more than 2.8 times. */
+    const tuple = (minute: number, open: number, high: number, low: number, close: number) =>
+      [Date.parse('2026-12-09T03:26:00Z') / 1000 + minute * 60, open, high, low, close, 1] as const;
+    const duge = response([
+      tuple(0, 0.0000869, 0.000329, 0.0000869, 0.000291),
+      tuple(1, 0.000291, 0.000314, 0.000145, 0.000207),
+      tuple(2, 0.000207, 0.000351, 0.000152, 0.000321),
+      tuple(40, 0.000722, 0.000855, 0.000713, 0.000833),
+    ] as unknown as ReturnType<typeof candle>[]);
+    const created = '2026-12-09T03:26:15Z';
+    const at = '2026-12-09T04:07:00.000Z';
+    const byLabel = (items: ReturnType<typeof ohlcvItems>, label: string) =>
+      items.find((item) => item.label === label)?.value;
+
+    it('is computed from the open of the first candle after the creation to the latest close, with the same low and high', () => {
+      const items = ohlcvItems(duge, '1h', at, created);
+      expect(byLabel(items, OPEN_AFTER_CREATION_LABEL)).toBe(0.000291);
+      expect(byLabel(items, CLOSE_LATEST_LABEL)).toBe(0.000833);
+      expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(186.2543);
+      expect(byLabel(items, LOW_LABEL)).toBe(0.000145);
+      expect(byLabel(items, HIGH_LABEL)).toBe(0.000855);
+    });
+
+    it('is not computed for a pool as old as the window, or when only the launch candle exists', () => {
+      expect(byLabel(ohlcvItems(duge, '1h', at), CHANGE_SINCE_OPEN_LABEL)).toBeUndefined();
+      const only = response([duge.data.data.attributes.ohlcv_list[0] as ReturnType<typeof candle>]);
+      expect(byLabel(ohlcvItems(only, '1h', at, created), CHANGE_SINCE_OPEN_LABEL)).toBeUndefined();
+    });
+  });
+
+  it('reads the finest minute candles that reach the creation of a young pool in one call', () => {
+    const at = '2026-12-09T04:00:00.000Z';
+    const read = (created: string) => youngPoolCandles(created, at);
+    expect(read('2026-12-09T03:26:15Z')).toEqual({ timeframe: 'minute', aggregate: 1, limit: 35 });
+    expect(read('2026-12-08T10:00:00Z')).toMatchObject({ aggregate: 5, limit: 217 });
   });
 
   it('states the range of its candles: first start to the end of the newest, or the fetch time', () => {
