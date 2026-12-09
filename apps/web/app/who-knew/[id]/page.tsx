@@ -15,6 +15,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhyToken } from '@/components/why-token';
 import { evidenceById, formatTime, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
+import { shareMetadata } from '@/src/share';
 import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -23,7 +24,11 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await getWhoKnew(loadConfig(), (await params).id);
-  return note ? { title: `${note.token.symbol}: trades before the news` } : {};
+  if (!note) return {};
+  const byId = evidenceById(note.evidence);
+  const title = toPlainText(note.draft.headline, byId);
+  const [lead] = note.draft.sentences;
+  return { title, ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title) };
 }
 
 export default async function WhoKnewPage({ params }: Props) {
