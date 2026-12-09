@@ -28,7 +28,7 @@ export default async function WhoKnewList({
 
   return (
     <>
-      <h1 className="text-xl font-semibold">Who knew?</h1>
+      <h1 className="text-2xl font-semibold">Who knew?</h1>
       <p className="mb-2 mt-1 text-body text-app-muted">
         What traded in a token's top pools before a news item about it was published. Each note
         states the time window its trade data covers and what that data cannot show.

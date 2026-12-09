@@ -11,10 +11,14 @@ export function secretsOf(config: Config): string[] {
   ].filter((value): value is string => Boolean(value));
 }
 
-/** One line, no stack, no secret: what the user sees when a command fails. */
-export function errorLine(error: unknown, secrets: readonly string[]): string {
+/** The cause of a failure in words: one line, no stack, no secret, no error class. */
+export function errorText(error: unknown, secrets: readonly string[]): string {
   const message =
     failureLine(error) ?? (error instanceof Error ? error.message : 'Unexpected error.');
-  const firstLine = message.split('\n')[0] ?? '';
-  return `movers: ${redact(firstLine, secrets)}`;
+  return redact(message.split('\n')[0] ?? '', secrets);
+}
+
+/** What the user sees when a command fails. */
+export function errorLine(error: unknown, secrets: readonly string[]): string {
+  return `movers: ${errorText(error, secrets)}`;
 }
