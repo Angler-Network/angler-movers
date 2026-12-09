@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandLine, populationLine } from './grade-card.ts';
+import { bandLine, hiddenLine, populationLine } from './grade-card.ts';
 
 describe('the first card of the track record', () => {
   it.each([
@@ -22,6 +22,30 @@ describe('the first card of the track record', () => {
     ['no note of this version (a clean demo store)', 5, 0, 0, '5 graded notes.'],
   ])('counts %s', (_, all, ofVersion, notes, line) => {
     expect(populationLine({ graded: all }, { graded: ofVersion, notes })).toBe(line);
+  });
+
+  it.each([
+    [
+      'every graded note',
+      64,
+      64,
+      'All 64 graded notes come from an earlier version of the agent. Their text is hidden and their grades still count in the hit rate. A note of the current version counts once it is graded.',
+    ],
+    [
+      'some graded notes',
+      20,
+      12,
+      '12 of the 20 graded notes come from an earlier version of the agent. Their text is hidden and their grades still count in the hit rate.',
+    ],
+    [
+      'one of several',
+      5,
+      1,
+      '1 of the 5 graded notes comes from an earlier version of the agent. Their text is hidden and their grades still count in the hit rate.',
+    ],
+    ['none', 15, 0, undefined],
+  ])('says up front how many graded notes are hidden: %s', (_, graded, hidden, line) => {
+    expect(hiddenLine(graded, hidden)).toBe(line);
   });
 
   it('shows the size band only from the number of graded notes that the hit rate needs', () => {

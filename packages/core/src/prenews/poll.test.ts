@@ -258,5 +258,6 @@ describe('resolveScope', () => {
     );
     expect(await resolveScope(source, demo, [MINT], (m) => warnings.push(m))).toEqual([]);
     expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain(`followed token ${MINT}`);
   });
 });

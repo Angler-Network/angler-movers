@@ -12,6 +12,18 @@ describe('providerDetail', () => {
       'OAuth access token has expired',
     ],
     [
+      'the live gateway body: tagged JSON followed by its own note',
+      `[claude/claude-haiku-5-5] [401]: ${JSON.stringify({
+        type: 'error',
+        error: {
+          type: 'authentication_error',
+          message: 'OAuth access token has expired. Re-authenticate to continue.',
+        },
+        request_id: 'req_011',
+      })} (reset after 1m 50s)`,
+      'OAuth access token has expired',
+    ],
+    [
       'a JSON text without a tag',
       upstream('OAuth access token has expired.'),
       'OAuth access token has expired',
