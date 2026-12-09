@@ -477,6 +477,11 @@ describe('Who knew note', () => {
     const plain = kept.map((t) => toPlainText(t, evidenceById(n?.evidence ?? [])));
     expect(plain.join(' ')).toContain('does not show who owns the wallets or why they traded');
     expect(plain.join(' ')).toContain('The trade data covers the whole window.');
+    // #221: the finding stays in a short post; the baseline and the horizon go first.
+    expect(plain.join(' ')).toMatch(/buy trades? worth/);
+    expect(plain.join(' ')).toMatch(/(Buyer|Signer of buys) before publication/);
+    expect(plain.join(' ')).not.toContain('In the baseline window');
+    expect(plain.join(' ')).not.toContain('The horizon of the price after');
   });
 
   it('describes the large trades alone when only they hold the window', async () => {

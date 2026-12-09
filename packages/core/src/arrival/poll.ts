@@ -1,4 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
+import { isKeyRejected } from '../failure.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type ConnectOptions, fetchRecentNews } from '../sources/angler/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
@@ -125,13 +126,14 @@ export async function backfill(
   );
 }
 
-/** Polls until `signal` aborts. A failed pass is logged and the loop goes on. */
+/** Polls until `signal` aborts. A failed pass is logged and the loop goes on, except a rejected key. */
 export async function runPoll(options: PollOptions, signal: AbortSignal): Promise<void> {
   while (!signal.aborted) {
     try {
       await pollOnce(options, new Date(), signal);
     } catch (error) {
       if (signal.aborted) return;
+      if (isKeyRejected(error)) throw error;
       options.log.warn(`whoknew: poll failed: ${reason(error)}`);
     }
     await sleep(options.intervalMs, undefined, { signal }).catch(() => undefined);

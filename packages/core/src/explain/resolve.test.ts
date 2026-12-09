@@ -69,12 +69,32 @@ describe('resolveMove by symbol', () => {
     expect(message).not.toContain('\n');
   });
 
-  it('says there is no token when no ranked coin has a Solana mint', async () => {
-    const source = sourceOf([
-      { id: 'dup-eth', name: 'Dup Eth', rank: 10 },
-      { id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A },
-    ]);
-    await expect(resolveMove(config, source, 'DUP')).rejects.toThrow(UnknownTokenError);
+  it.each([
+    [
+      'a ranked coin has no Solana mint of its own',
+      [
+        { id: 'dup-eth', name: 'Dup Eth', rank: 10 },
+        { id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A },
+      ],
+      'DUP',
+      /^CoinGecko ranks DUP, but not as a token with a Solana mint of its own .* wrapped form/,
+    ],
+    [
+      'no coin is ranked',
+      [{ id: 'dup-unranked', name: 'Dup Unranked', rank: null, mint: MINT_A }],
+      'DUP',
+      /^CoinGecko has no ranked Solana token with symbol DUP\. Pass its mint address \(base58, 32 to 44 characters\)\.$/,
+    ],
+    [
+      'the input is neither a symbol nor a mint',
+      [],
+      'not-a-mint-0OIl',
+      /^"not-a-mint-0OIl" is not a token symbol \(letters and digits\) or a Solana mint \(base58, 32 to 44 characters\)\.$/,
+    ],
+  ] as const)('says what is accepted when %s', async (_name, coins, query, message) => {
+    const error = await resolveMove(config, sourceOf([...coins]), query).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UnknownTokenError);
+    expect((error as Error).message).toMatch(message);
   });
 });
 

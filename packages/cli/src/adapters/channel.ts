@@ -67,11 +67,41 @@ export function noteUrlOf(config: Config, note: Postable): string | undefined {
     : undefined;
 }
 
+/** One way to write a note, from the fullest to the shortest. `short` marks a render that leaves sentences out. */
+export type Render = { text: () => string; short: boolean };
+
 /**
- * The longest render that fits `limit`, as `measure` counts it. The full note has a link on every
- * figure. The second try keeps one link per source page of a sentence, and the third is the
- * headline with a link to the full note, which `short` marks. A note that fits in none of them is
- * refused.
+ * The renders of a note, fullest first. The full note has a link on every figure. The second keeps
+ * one link per source page of a sentence. A note that names the sentences of its finding (`brief`)
+ * then tries those with a link per figure, and then with one link per source: the baseline, the
+ * horizon and the pool with no data go before a link does. The last is the headline with those
+ * sentences, or alone, and a link to the full note.
+ */
+export function renders(
+  config: Config,
+  note: Postable,
+  format: NoteFormat,
+  options: { headline?: boolean } = {},
+): Render[] {
+  const base = { coingeckoUrl: config.attribution.coingeckoUrl, ...options };
+  const brief = (compact: boolean) => () =>
+    renderBrief(note, format, {
+      ...base,
+      ...(note.brief && { keep: note.brief }),
+      noteUrl: noteUrlOf(config, note),
+      compact,
+    });
+  return [
+    { text: () => renderNote(note, format, base), short: false },
+    { text: () => renderNote(note, format, { ...base, compact: true }), short: false },
+    ...(keptSentences(note) > 0 ? [{ text: brief(false), short: true }] : []),
+    { text: brief(true), short: true },
+  ];
+}
+
+/**
+ * The longest render that fits `limit`, as `measure` counts it. A note that fits in none of the
+ * renders is refused.
  */
 export function fitting(
   config: Config,
@@ -81,28 +111,18 @@ export function fitting(
   limit: number,
   measure: (render: string) => string = (render) => render,
 ): { text: string; short?: ShortPost } {
-  const options = { coingeckoUrl: config.attribution.coingeckoUrl };
-  const renders = [
-    () => renderNote(note, format, options),
-    () => renderNote(note, format, { ...options, compact: true }),
-    () =>
-      renderBrief(note, format, {
-        ...options,
-        ...(note.brief && { keep: note.brief }),
-        noteUrl: noteUrlOf(config, note),
-      }),
-  ];
+  const { coingeckoUrl } = config.attribution;
   let last = '';
-  for (const render of renders) {
-    last = render();
+  for (const render of renders(config, note, format)) {
+    last = render.text();
     if (measure(last).length <= limit) {
-      return render === renders.at(-1)
-        ? { text: last, short: shortPost(last, options.coingeckoUrl, note) }
+      return render.short
+        ? { text: last, short: shortPost(last, coingeckoUrl, note) }
         : { text: last };
     }
   }
   assertFits(measure(last), limit, channel);
-  return { text: last, short: shortPost(last, options.coingeckoUrl, note) };
+  return { text: last, short: shortPost(last, coingeckoUrl, note) };
 }
 
 const REDACTED = '[redacted]';

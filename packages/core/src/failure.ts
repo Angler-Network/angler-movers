@@ -35,10 +35,18 @@ const NOT_FOUND = 404;
 export const TOO_MANY_REQUESTS = 429;
 export const SERVER_ERROR = 500;
 
-function statusLine({ service, status }: HttpError, fix: boolean): string {
+/** A 401 or 403: a retry with the same key cannot succeed. */
+export function isKeyRejected(error: unknown): error is HttpError {
+  return (
+    error instanceof HttpError && (error.status === UNAUTHORIZED || error.status === FORBIDDEN)
+  );
+}
+
+function statusLine(error: HttpError, fix: boolean): string {
+  const { service, status } = error;
   const { name, key, notFound } = SERVICES[service];
   const check = (setting: string) => (fix ? ` ${setting}` : '');
-  if (status === UNAUTHORIZED || status === FORBIDDEN) {
+  if (isKeyRejected(error)) {
     return `${name} rejected the key (HTTP ${status}).${check(`Check ${key}.`)}`;
   }
   // CoinGecko answers 400 for a Pro key on the demo host, and the reverse.
