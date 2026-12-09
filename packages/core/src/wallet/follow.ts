@@ -45,6 +45,13 @@ export interface WalletPreview {
   rateLimited: number;
   /** Mints whose CoinGecko answer could not be read: not looked up either. */
   unreadable: number;
+  /** The mints behind `rateLimited` and `unreadable`. */
+  unchecked: string[];
+}
+
+/** What a follow stored: the preview, and the stored tokens of the wallet that this run could not check and kept. */
+export interface FollowResult extends WalletPreview {
+  kept: FollowedToken[];
 }
 
 /** Why a wallet gives nothing to follow: it holds no token, or none of its tokens is a coin to follow. */
@@ -103,7 +110,7 @@ export async function previewWallet(
       ? orderByValue(holdings, new Map())
       : [...holdings.keys()];
   const looked = mints.slice(0, plan.count);
-  const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
+  const { followed, uncovered, rateLimited, unreadable, unchecked } = await resolveMints(
     coingecko,
     config.coingecko.stablecoinCategorySuffix,
     looked,
@@ -117,25 +124,30 @@ export async function previewWallet(
     skipped: mints.length - looked.length,
     rateLimited,
     unreadable,
+    unchecked,
   };
 }
 
 /**
  * Follows the CoinGecko coins a wallet holds: the preview, then the store, so the detector watches
- * them. Following a wallet again replaces what was stored for it. The store is written only after
- * every step worked. Only the CLI calls this; the web view shows the preview.
+ * them. Following a wallet again replaces what was stored for it, except the stored tokens whose
+ * lookup was rate limited or unreadable in this run: they stay (`kept`), so a partial run never
+ * shortens the list. The store is written only after every step worked. Only the CLI calls this;
+ * the web view shows the preview.
  */
 export async function followWallet(
   config: Config,
   address: string,
   deps: FollowDeps = {},
-): Promise<WalletPreview> {
+): Promise<FollowResult> {
   const preview = await previewWallet(config, address, deps);
-  await saveWalletFollow(
+  const store = await saveWalletFollow(
     `${config.dataDir}/${config.wallet.followedFile}`,
     preview.wallet,
     preview.followed,
     deps.now ?? new Date(),
+    preview.unchecked,
   );
-  return preview;
+  const stored = store.wallets[preview.wallet]?.tokens ?? [];
+  return { ...preview, kept: stored.slice(preview.followed.length) };
 }

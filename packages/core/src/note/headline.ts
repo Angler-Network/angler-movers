@@ -4,6 +4,7 @@ import {
   TOKEN_LABEL,
 } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
+import { headlineText } from './headline-text.ts';
 import { youngPoolHeadline } from './young-pool.ts';
 
 /**
@@ -22,6 +23,6 @@ export function moveHeadline(evidence: readonly Evidence[]): string | undefined 
   const change = find('price_change', PRICE_CHANGE_LABEL);
   const window = find('window', PRICE_WINDOW_LABEL);
   return token && change && window
-    ? `{${token.id}}: {${change.id}} over the last {${window.id}}`
+    ? headlineText(token.id, change, `over the last {${window.id}}`)
     : undefined;
 }

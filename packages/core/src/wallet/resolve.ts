@@ -13,6 +13,8 @@ export interface Resolution {
   rateLimited: number;
   /** Mints whose answer did not match the schema: skipped and counted, the rest of the wallet is still resolved. */
   unreadable: number;
+  /** The mints behind `rateLimited` and `unreadable`: nothing is known about them from this run. */
+  unchecked: string[];
 }
 
 const TOO_MANY_REQUESTS = 429;
@@ -60,12 +62,21 @@ export async function resolveMints(
 ): Promise<Resolution> {
   const matcher = stablecoinCategory(stablecoinCategorySuffix);
   const looked = await mapLimit(mints, concurrency, (mint) => lookup(source, matcher, mint));
-  const resolution: Resolution = { followed: [], uncovered: [], rateLimited: 0, unreadable: 0 };
+  const resolution: Resolution = {
+    followed: [],
+    uncovered: [],
+    rateLimited: 0,
+    unreadable: 0,
+    unchecked: [],
+  };
   looked.forEach((result, i) => {
     if (result.kind === 'coin') resolution.followed.push(result.token);
     else if (result.kind === 'uncovered') resolution.uncovered.push(mints[i] as string);
     else if (result.kind === 'rateLimited') resolution.rateLimited += 1;
     else if (result.kind === 'unreadable') resolution.unreadable += 1;
+    if (result.kind === 'rateLimited' || result.kind === 'unreadable') {
+      resolution.unchecked.push(mints[i] as string);
+    }
   });
   return resolution;
 }

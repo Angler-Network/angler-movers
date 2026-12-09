@@ -1,6 +1,7 @@
 export { balancesByMint, recordWalletAccounts } from './accounts.ts';
 export {
   type FollowDeps,
+  type FollowResult,
   followWallet,
   InvalidWalletError,
   nothingToFollowLine,

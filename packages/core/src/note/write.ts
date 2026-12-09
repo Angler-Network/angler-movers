@@ -5,6 +5,7 @@ import { expectReaction } from '../grade/expect.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { silentSection, unreadSection } from '../silent/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
+import { candleCoverageSentence } from './candle-coverage.ts';
 import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
 import { checkFigureKinds } from './figure-kind.ts';
@@ -31,8 +32,10 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   if (!grounding.ok) return grounding;
   const issues = [...checkFigureKinds(draft, evidence), ...checkConsistency(draft, evidence)];
   if (issues.length > 0) return { ok: false, issues };
-  const age = youngPoolSentence(evidence);
-  return { ok: true, draft: age ? { ...draft, sentences: [age, ...draft.sentences] } : draft };
+  const added = [youngPoolSentence(evidence), candleCoverageSentence(evidence)].flatMap(
+    (sentence) => (sentence ? [sentence] : []),
+  );
+  return { ok: true, draft: { ...draft, sentences: [...added, ...draft.sentences] } };
 }
 
 /** Returns a grounded draft, or null when the model fails the check on every attempt. */

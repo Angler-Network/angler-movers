@@ -7,8 +7,10 @@ import { readManifest } from '../manifest.ts';
 import { groundedOnly } from '../note/index.ts';
 import { fetchNewsItem } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { isCurrent } from '../store/format.ts';
 import { newestFirst } from '../store/json-dir.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
+import { stillMapped } from './mapping.ts';
 import { flowFirst, type WhoKnewNote } from './model.ts';
 import { openPending } from './pending.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
@@ -30,7 +32,13 @@ export interface WhoKnew {
    * which costs calls; without it nothing is read or written. Throws when nothing matches.
    */
   find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
-  /** The wallets among the largest buyers before more than one news item, from the grounded notes `list` returns. */
+  /**
+   * The notes the repeat early buyers list and the watched wallets read: `list`, plus the notes of
+   * earlier formats that would still be written for their news item (`stillMapped`). The figures they
+   * read are stored items that a change of the note text does not alter.
+   */
+  repeatNotes(): Promise<WhoKnewNote[]>;
+  /** The wallets among the largest buyers before more than one news item, from the grounded notes `repeatNotes` returns. */
   repeatBuyers(): Promise<RepeatReport>;
   /** The handler that `createNewsArrival` calls for each event. Resumes the events a stop left pending. */
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
@@ -145,11 +153,20 @@ export function createWhoKnew(
     return notes;
   }
 
+  async function repeatNotes(): Promise<WhoKnewNote[]> {
+    const earlier = (await store.listAllFormats()).filter(
+      (note) =>
+        !isCurrent('whoknew', note.format) && stillMapped(note, config.arrival.subjectFields),
+    );
+    return newestFirst([...(await list()), ...earlier]);
+  }
+
   return {
     store,
     list,
+    repeatNotes,
     async repeatBuyers() {
-      const grounded = groundedOnly(await list(), (note) =>
+      const grounded = groundedOnly(await repeatNotes(), (note) =>
         warn(`Note ${note.id} is left out of the repeat early buyers.`),
       );
       return repeatEarlyBuyers(grounded, {

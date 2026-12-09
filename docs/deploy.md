@@ -31,7 +31,7 @@ The image sets two variables that you must not override:
 
 An `.env` file made from `.env.example` has `MOVERS_DATA_DIR=data`. If you pass that file with `docker run --env-file`, set `-e MOVERS_DATA_DIR=/data` after it. `compose.yaml` does this for you.
 
-Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error, and a key that Angler rejects (HTTP 401 or 403) stops it with the line "Angler rejected the key (HTTP 401). Check ANGLER_API_KEY."
+Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error, and a key that Angler rejects (HTTP 401 or 403) stops it with the line "Angler rejected the key (HTTP 401). Check ANGLER_API_KEY." and exit code 1
 
 ## Memory
 
@@ -61,7 +61,9 @@ The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes 
 
 Every stored note (move, Who knew, "Early buyers are active") and every grade holds a `format` number. The number is the version of the note text rules, and the code keeps it in `NOTE_FORMATS` (`packages/core/src/store/format.ts`), one number per kind: `move` (move notes and their grades) and `whoknew` (Who knew notes, "Early buyers are active" notes and the seen store of the news arrival). Raise the number of the kind whose text changes, and only that one, in the change that alters what a note says or checks: a new wording rule, a new check, a changed link or figure. A fix that only changes layout or a bug that never reached the note text does not need a bump. A file with no `format` counts as format 0.
 
-The web view, the CLI lists, the MCP lists, the repeat early buyers list and the list of watched wallets show only notes of the current format. Each list says how many it left out: "N older notes written by an earlier version are not shown." The files stay in the volume and nothing deletes them.
+The web view, the CLI lists and the MCP lists show only notes of the current format. Each list says how many it left out: "N older notes written by an earlier version are not shown." The files stay in the volume and nothing deletes them.
+
+The grades and the repeat early buyers list (and the list of watched wallets built from it) are the exception. They read figures that a change of the note text does not alter: the wallet, the USD bought and sold, the window and its coverage. A grade of every format stays. The repeat early buyers list also reads a Who knew note of an earlier format, with the text hidden ("the note text is from an earlier version and is hidden"), if two checks pass: the note was written at `MAPPING_RULES_FORMAT` or later (a note keeps no Angler entities, so a note written before the entity rules cannot be checked against them), and the subject rule, run again on the stored title and the stored quote, still links the news to the token. Raise `MAPPING_RULES_FORMAT` in the change that alters the rules which link a news item to a token. The list says how many older notes it did not read.
 
 After a deploy that raises a number of `NOTE_FORMATS`, the stored notes of that kind written by the earlier build vanish from the views; the other kind stays. To fill them again:
 

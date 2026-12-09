@@ -13,7 +13,7 @@ export const REPEAT_INTRO =
   'Wallets that were among the largest buyers before the publication of more than one news item. A wallet that sold as much as it bought, or more, in a window is not a buyer in it. This is what the trade data holds: it does not show who owns a wallet or why it bought.';
 
 export const REPEAT_LIMITS =
-  'A wallet is the one that received the token in its largest transaction where the note read it; else it is the signer of the transaction, which the list marks. Only pools that the agent buffered or took a snapshot of are read, and the trades route returns only recent trades, so a window may be only partly covered. Each event says whether its window is covered.';
+  'A wallet is the one that received the token in its largest transaction where the note read it; else it is the signer of the transaction, which the list marks. Only pools that the agent buffered or took a snapshot of are read, and the trades route returns only recent trades, so a window may be only partly covered. Each event says whether its window is covered. A wallet that is among the largest buyers before many unrelated tokens may be a router or a bot wallet, not one trader: each wallet shows how many distinct tokens it bought before news.';
 
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
@@ -37,6 +37,18 @@ export const PARTIAL_WINDOW = 'the trade data does not hold the whole window';
 export const windowText = (covered: boolean) => (covered ? WHOLE_WINDOW : PARTIAL_WINDOW);
 
 export const newsItems = (count: number) => `${count} news items`;
+
+export const tokensText = (count: number) => `${count} ${plural(count, 'token')}`;
+
+/** Where a link to the Who knew note would stand, for an event whose note an earlier version wrote. */
+export const EARLIER_NOTE = 'the note text is from an earlier version and is hidden';
+
+/**
+ * The older notes the list did not read: those of an earlier version that would not be written
+ * again or whose text is hidden and cannot be checked. `olderTotal` is every older stored note.
+ */
+export const olderNotRead = (report: Pick<RepeatReport, 'earlierRead'>, olderTotal: number) =>
+  Math.max(0, olderTotal - report.earlierRead);
 
 /** The words after the amount of an event, so no view shows a lower bound as an exact figure. */
 export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly' | 'signerOnly'>) =>
@@ -64,7 +76,7 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     REPEAT_LIMITS,
     ...(report.demo ? ['This is recorded demo data, not live data.'] : []),
     '',
-    `Notes read: ${report.notesRead}. Listed below: ${windows.length}, of which ${covered} hold the whole window of their publication. ${windowsNote(report)}`.trim(),
+    `Notes read: ${report.notesRead}${report.earlierRead > 0 ? `, of which ${report.earlierRead} written by an earlier version (their figures are stored items; their text is hidden)` : ''}. Listed below: ${windows.length}, of which ${covered} hold the whole window of their publication. ${windowsNote(report)}`.trim(),
     ...windows.map(
       (read) =>
         `- ${read.symbol}, news ${read.newsId}, published ${formatTime(read.publishedAt)}, window ${formatPeriod(read.window)}: ${windowText(read.covered)}`,
@@ -75,12 +87,12 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
   else lines.push(REPEAT_TOTAL, '');
   for (const buyer of buyers) {
     lines.push(
-      `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${formatUsd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}`,
+      `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${formatUsd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}, ${tokensText(buyer.tokenCount)}`,
     );
     for (const event of buyer.events) {
       const [source] = event.usdSources;
       lines.push(
-        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); ${soldText(event)}; window ${formatPeriod(event.window)}, ${windowText(event.covered)}; note ${event.noteId}`,
+        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); ${soldText(event)}; window ${formatPeriod(event.window)}, ${windowText(event.covered)}; ${event.earlier ? EARLIER_NOTE : `note ${event.noteId}`}`,
       );
     }
   }
