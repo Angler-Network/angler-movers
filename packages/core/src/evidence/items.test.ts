@@ -237,18 +237,53 @@ describe('tradeItems', () => {
   });
 });
 
+const CAP_MAX_OVER_FDV = 1.5;
+
 describe('tokenItems', () => {
   it('falls back to the fully diluted valuation when the market cap is null', async () => {
     const [move] = await fixtureMoves();
     if (!move) throw new Error('no fixture token');
     const response = structuredClone(await sources.coingecko.token(move.token.mint));
     response.data.data.attributes.market_cap_usd = null;
-    const cap = tokenItems(response, AT).find((item) => item.kind === 'market_cap');
+    const cap = tokenItems(response, AT, CAP_MAX_OVER_FDV).find(
+      (item) => item.kind === 'market_cap',
+    );
     expect(cap).toMatchObject({
       label: 'Fully diluted valuation',
       value: response.data.data.attributes.fdv_usd,
     });
   });
+
+  it.each([
+    [
+      'a market cap above the value of the mint',
+      336_318_270,
+      1_904_886,
+      'Fully diluted valuation of the Solana mint',
+      1_904_886,
+    ],
+    [
+      'a market cap a little above it, as rounding gives',
+      20_094_478,
+      20_094_244,
+      'Market cap',
+      20_094_478,
+    ],
+    ['a market cap under it', 900_000, 1_000_000, 'Market cap', 900_000],
+  ] as const)(
+    'shows the figure of the Solana mint for %s',
+    async (_name, cap, fdv, label, value) => {
+      const [move] = await fixtureMoves();
+      if (!move) throw new Error('no fixture token');
+      const response = structuredClone(await sources.coingecko.token(move.token.mint));
+      response.data.data.attributes.market_cap_usd = cap;
+      response.data.data.attributes.fdv_usd = fdv;
+      const item = tokenItems(response, AT, CAP_MAX_OVER_FDV).find(
+        (entry) => entry.kind === 'market_cap',
+      );
+      expect(item).toMatchObject({ label, value });
+    },
+  );
 });
 
 describe('ohlcvItems', () => {
