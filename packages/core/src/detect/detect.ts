@@ -96,7 +96,7 @@ async function followedCandidates(
   warn: (message: string) => void,
 ): Promise<Candidate[]> {
   const perToken = await mapLimit(mints, detector.lookupConcurrency, (mint) =>
-    isolated('followed token', warn, async () => {
+    isolated(`followed token ${mint}`, warn, async () => {
       const [token, pools] = await Promise.all([source.token(mint), source.tokenPools(mint)]);
       const pool = pools.data.data.find(
         (p) => p.relationships.base_token.data.id === `${network}_${mint}`,
