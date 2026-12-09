@@ -1,12 +1,13 @@
 import type { WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
+import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
 import { formatMoment } from '@/src/format';
 
-/** The headline feature on the first screen: the latest Who knew note, and the way to the rest. */
+/** The headline feature on the first screen: one Who knew note, and the way to the rest. */
 export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number }) {
   return (
     <section aria-labelledby="whoknew-lead" className="mb-8">
@@ -23,6 +24,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
           heading={<span className="text-small font-semibold">{note.token.symbol}</span>}
           badges={
             <>
+              <BuyersBadge note={note} />
               <CoverageBadge note={note} />
               {note.demo && <DemoBadge />}
             </>

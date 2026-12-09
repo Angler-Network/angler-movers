@@ -135,7 +135,14 @@ describe('movers in demo mode', () => {
     const others = lines.filter((line) => !eventLine.test(line));
     expect(others).toHaveLength(1);
     expect(others[0]).toContain(`news ${recordedEvent.newsId}`);
-    expect(watched.err).toMatch(/skipped/);
+    expect(watched.err).toMatch(/^whoknew: skipped \d+ tags \(.+\)/m);
+    expect(watched.err).not.toMatch(/news \d+ \S+ skipped:/);
+  });
+
+  it('lists each skipped tag with its reason when MOVERS_VERBOSE is true', async () => {
+    vi.stubEnv('MOVERS_VERBOSE', 'true');
+    const watched = await movers('whoknew', 'watch');
+    expect(watched.err).toMatch(/news \d+ \S+ skipped: /);
   });
 
   it('watch --once explains each new move once, stores the notes, and a second pass finds nothing', async () => {

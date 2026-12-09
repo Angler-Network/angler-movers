@@ -1,4 +1,5 @@
 import { Centrifuge } from 'centrifuge';
+import { isKeyRejected } from '../failure.ts';
 import {
   type ArrivedNews,
   enrichedChannels,
@@ -27,13 +28,17 @@ export function listenRealtime(options: RealtimeOptions): () => void {
   let grants: string[] = [];
   let subscribed = false;
   let stopping = false;
+  let keyRejected = false;
 
   hideNodeLocalStorage();
   const client = new Centrifuge(url, {
     minReconnectDelay: options.reconnectMinMs,
     maxReconnectDelay: options.reconnectMaxMs,
     getData: async () => {
-      const ticket = await mintTicket();
+      const ticket = await mintTicket().catch((error: unknown) => {
+        keyRejected ||= isKeyRejected(error);
+        throw error;
+      });
       grants = ticket.grants;
       return { ticket: ticket.value };
     },
@@ -48,12 +53,16 @@ export function listenRealtime(options: RealtimeOptions): () => void {
       log.warn('whoknew: the ticket grants no enriched channel: poll only');
     for (const channel of channels) subscribe(client, channel, onNews, log);
   });
-  client.on('disconnected', (ctx) =>
-    log.warn(
-      stopping ? 'whoknew: realtime stopped' : `whoknew: realtime disconnected (${ctx.reason})`,
-    ),
-  );
-  client.on('error', (ctx) => log.warn(`whoknew: realtime error: ${ctx.error.message}`));
+  client.on('disconnected', (ctx) => {
+    if (stopping) log.debug('whoknew: realtime stopped');
+    else log.warn(`whoknew: realtime disconnected (${ctx.reason})`);
+  });
+  // A rejected key ends the run with one line that names ANGLER_API_KEY; the error class is for debugging.
+  client.on('error', (ctx) => {
+    const line = `whoknew: realtime error: ${ctx.error.message}`;
+    if (keyRejected) log.debug(line);
+    else log.warn(line);
+  });
   client.connect();
   return () => {
     stopping = true;

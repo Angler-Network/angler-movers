@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { Badge } from '@/components/badge';
+import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
@@ -59,7 +60,10 @@ export default async function WhoKnewList({
               badges={
                 <>
                   {hasFlow(note) ? (
-                    <CoverageBadge note={note} />
+                    <>
+                      <BuyersBadge note={note} />
+                      <CoverageBadge note={note} />
+                    </>
                   ) : (
                     <Badge tone="muted">{noFlowLine(note)}</Badge>
                   )}

@@ -42,6 +42,31 @@ describe('failureLine', () => {
     },
   );
 
+  it.each([
+    [
+      429,
+      'Rate limit hit',
+      'The language model limited the calls (HTTP 429): Rate limit hit. Run again later.',
+    ],
+    [
+      503,
+      'OAuth token expired',
+      'The language model is not answering (HTTP 503): OAuth token expired.',
+    ],
+    [400, 'Bad field', 'The language model answered HTTP 400: Bad field.'],
+  ] as [number, string, string][])(
+    'quotes the provider sentence for HTTP %i, and says "later" only where waiting helps',
+    (status, detail, line) => {
+      expect(failureLine(new HttpError(status, 'the model', 'llm', detail))).toBe(line);
+    },
+  );
+
+  it('leaves the provider sentence out of a public line', () => {
+    expect(
+      failureLine(new HttpError(503, 'the model', 'llm', 'OAuth token expired'), { fix: false }),
+    ).toBe('The language model is not answering (HTTP 503). Run again later.');
+  });
+
   it('says which setting to check when a service cannot be reached', () => {
     expect(failureLine(new UnreachableError('llm'))).toBe(
       'The language model could not be reached. Check LLM_BASE_URL.',

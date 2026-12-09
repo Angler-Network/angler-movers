@@ -45,6 +45,9 @@ export async function whoknewWatch(
   const newsLog = {
     info: (text: string) => log.warn(plain(text)),
     warn: (text: string) => log.warn(plain(text)),
+    debug: (text: string) => {
+      if (config.verbose) log.warn(plain(text));
+    },
   };
   const watcher = await whoKnew.watcher({
     log: newsLog,

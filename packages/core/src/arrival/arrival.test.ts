@@ -105,6 +105,7 @@ function harness(
   const events: NewsEvent[] = [];
   const info: string[] = [];
   const warn: string[] = [];
+  const debug: string[] = [];
   const build = async () =>
     createProcessor({
       source: createCoingeckoSource(config, transport),
@@ -114,10 +115,14 @@ function harness(
       subjectFields,
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void events.push(event),
-      log: { info: (m) => void info.push(m), warn: (m) => void warn.push(m) },
+      log: {
+        info: (m) => void info.push(m),
+        warn: (m) => void warn.push(m),
+        debug: (m) => void debug.push(m),
+      },
       detail,
     });
-  return { events, info, warn, build };
+  return { events, info, warn, debug, build };
 }
 
 describe('news processor: the subject rule', () => {
@@ -162,7 +167,7 @@ describe('news processor: the subject rule', () => {
     const process = await h.build();
     await process(news(1, ['ONE'], { title: 'Plain', ...extra }));
     expect(h.events).toHaveLength(emitted ? 1 : 0);
-    if (!emitted) expect(h.info.join()).toMatch(/not the subject|mentioned in passing/);
+    if (!emitted) expect(h.debug.join()).toMatch(/not the subject|mentioned in passing/);
   });
 });
 
@@ -181,7 +186,7 @@ describe('news processor: Angler entities (#170)', () => {
     await process(item);
     await process(item);
     expect(h.events).toEqual([]);
-    expect(h.info).toEqual(['whoknew: news 1 ONE skipped: ONE is One Corp here']);
+    expect(h.debug).toEqual(['whoknew: news 1 ONE skipped: ONE is One Corp here']);
   });
 
   it('emits the tag when the coin is a primary entity and nothing else is', async () => {
@@ -214,8 +219,8 @@ describe('news processor', () => {
         symbol: 'ONE',
       },
     ]);
-    expect(h.info.join('\n')).toMatch(/DUP skipped: DUP matches several Solana tokens/);
-    expect(h.info.filter((m) => m.includes('skipped'))).toHaveLength(4);
+    expect(h.debug.join('\n')).toMatch(/DUP skipped: DUP matches several Solana tokens/);
+    expect(h.debug.filter((m) => m.includes('skipped'))).toHaveLength(4);
   });
 
   it('maps a tag only to the coin of the name Angler gives, and skips a tag with no name', async () => {
@@ -224,7 +229,7 @@ describe('news processor', () => {
     await process(news(1, ['ONE', 'OFF'], { coinNames: { ONE: 'Bitcoin', OFF: 'Off' } }));
     await process(news(2, ['DUP', 'ONE'], { coinNames: { DUP: 'dup-b' } }));
     expect(h.events.map((e) => [e.newsId, e.symbol, e.mint])).toEqual([[2, 'DUP', 'MintB']]);
-    expect(h.info).toEqual([
+    expect(h.debug).toEqual([
       'whoknew: news 1 ONE skipped: no ranked CoinGecko coin named Bitcoin',
       'whoknew: news 1 OFF skipped: the coin named Off has no Solana mint',
       'whoknew: news 2 ONE skipped: Angler names no coin for the tag',
@@ -236,7 +241,7 @@ describe('news processor', () => {
     const process = await h.build();
     await process(news(1, ['SAME'], { coinNames: { SAME: 'Same' } }));
     expect(h.events).toEqual([]);
-    expect(h.info).toEqual([
+    expect(h.debug).toEqual([
       'whoknew: news 1 SAME skipped: the coin named Same has no Solana mint',
     ]);
   });
@@ -249,7 +254,7 @@ describe('news processor', () => {
     const process = await h.build();
     await process(news(1, [symbol], { coinNames: { [symbol]: symbol.toLowerCase() } }));
     expect(h.events).toEqual([]);
-    expect(h.info).toEqual([`whoknew: news 1 ${symbol} skipped: ${reason}`]);
+    expect(h.debug).toEqual([`whoknew: news 1 ${symbol} skipped: ${reason}`]);
   });
 
   it('saves the decision before the handler runs and reads the detail once for each item', async () => {
@@ -266,7 +271,7 @@ describe('news processor', () => {
       emit: async () => {
         saved = (await readFile(path, 'utf8')).includes('1:ONE');
       },
-      log: { info: () => undefined, warn: () => undefined },
+      log: { info: () => undefined, warn: () => undefined, debug: () => undefined },
       detail: async () => {
         lookups++;
         return undefined;
@@ -286,7 +291,7 @@ describe('news processor', () => {
     await process(news(2, ['ONE']));
     await process(news(3, ['ONE'], { late: true }));
     expect(h.events.map((e) => [e.newsId, e.ingestedAt])).toEqual([[1, '2026-12-08T10:00:40Z']]);
-    expect(h.info.filter((m) => m.includes('flagged late'))).toHaveLength(2);
+    expect(h.debug.filter((m) => m.includes('flagged late'))).toHaveLength(2);
   });
 
   it('does not process a decided item again, also after a restart', async () => {
@@ -297,7 +302,7 @@ describe('news processor', () => {
     await process(news(1, ['ONE', 'DUP']));
     expect(first.events).toHaveLength(1);
     expect(second.events).toHaveLength(0);
-    expect(second.info).toHaveLength(0);
+    expect(second.debug).toHaveLength(0);
   });
 
   it('decides again an item decided under an older note format, and not one decided under the current', async () => {
@@ -332,7 +337,7 @@ describe('news processor', () => {
       subjectFields: [],
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void h.events.push(event),
-      log: { info: () => undefined, warn: () => undefined },
+      log: { info: () => undefined, warn: () => undefined, debug: () => undefined },
     });
     await expect(process(news(1, ['ONE']))).rejects.toThrow('HTTP 503');
     await (await h.build())(news(1, ['ONE']));
@@ -349,7 +354,7 @@ describe('news processor', () => {
       subjectFields: [],
       seen: await openSeenStore(undefined, 24, NO_LOG),
       emit: () => Promise.reject(new Error('analysis down')),
-      log: { info: () => undefined, warn: (m) => void warn.push(m) },
+      log: { info: () => undefined, warn: (m) => void warn.push(m), debug: () => undefined },
     });
     await process(news(1, ['ONE']));
     await process(news(1, ['ONE']));
@@ -408,7 +413,11 @@ describe('poll against a fake Angler server', () => {
       lookbackMs: 600_000,
       limit: 50,
       process,
-      log: { info: (m: string) => void h.info.push(m), warn: (m: string) => void h.warn.push(m) },
+      log: {
+        info: (m: string) => void h.info.push(m),
+        warn: (m: string) => void h.warn.push(m),
+        debug: (m: string) => void h.debug.push(m),
+      },
     };
     const now = new Date('2026-12-08T10:05:00Z');
     await pollOnce(options, now);
@@ -453,9 +462,11 @@ describe('watch with a key that Angler rejects (#222)', () => {
         MOVERS_DATA_DIR: dir,
       });
       const lines: string[] = [];
+      const debugged: string[] = [];
       const log = {
         info: (m: string) => void lines.push(m),
         warn: (m: string) => void lines.push(m),
+        debug: (m: string) => void debugged.push(m),
       };
       const arrival = createNewsArrival(
         rejecting,
@@ -471,6 +482,8 @@ describe('watch with a key that Angler rejects (#222)', () => {
         `Angler rejected the key (HTTP ${status}). Check ANGLER_API_KEY.`,
       );
       expect(lines.filter((m) => m.includes('poll failed'))).toEqual([]);
+      expect(lines.filter((m) => m.includes('realtime'))).toEqual([]);
+      expect(debugged).toEqual(['whoknew: realtime stopped']);
     },
   );
 });
@@ -516,7 +529,11 @@ describe('backfill against a fake Angler server', () => {
         limit: 2,
         backfillMaxItems: 100,
         process,
-        log: { info: (m: string) => void h.info.push(m), warn: (m: string) => void h.warn.push(m) },
+        log: {
+          info: (m: string) => void h.info.push(m),
+          warn: (m: string) => void h.warn.push(m),
+          debug: (m: string) => void h.debug.push(m),
+        },
       };
       const now = new Date('2026-12-08T10:00:00Z');
       await backfill(options, now);
