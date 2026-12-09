@@ -73,10 +73,10 @@ describe('movers watch --once', () => {
 });
 
 describe('movers grade', () => {
-  it('grades the recorded notes against the recorded candles and says how many', async () => {
+  it('says how many notes it graded: none, while no model states a call', async () => {
     const result = await movers(['grade'], cleanEnv({ MOVERS_DATA_DIR: await dataDir() }));
     expect(result.code, result.stderr).toBe(0);
-    expect(result.stdout).toMatch(/^grade: [1-9]\d* graded, /m);
+    expect(result.stdout).toMatch(/^grade: 0 graded, /m);
   });
 });
 

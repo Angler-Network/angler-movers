@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { NOTE_FORMATS } from '../store/format.ts';
-import type { Grade } from './grade-schema.ts';
+import type { MomentumGrade } from './grade-schema.ts';
 import { summarize } from './summary.ts';
 import { NOTED_AT, POOL } from './testing.ts';
 
@@ -32,7 +32,12 @@ const price = { candleTime: NOTED_AT, usd: 1 };
 type Direction = 'up' | 'down' | 'flat';
 
 /** A graded note that expected `expected` and saw `realized`; the hits follow from the two. */
-const graded = (id: string, expected: Direction, realized: Direction, bandHit = false): Grade => ({
+const graded = (
+  id: string,
+  expected: Direction,
+  realized: Direction,
+  bandHit = false,
+): MomentumGrade => ({
   ...base,
   noteId: id,
   expected: { ...base.expected, direction: expected },
@@ -50,7 +55,7 @@ const graded = (id: string, expected: Direction, realized: Direction, bandHit = 
 
 describe('summarize', () => {
   it('counts hits over graded notes only and leaves ungraded ones out of the rate', () => {
-    const ungraded: Grade = {
+    const ungraded: MomentumGrade = {
       ...base,
       noteId: 'u',
       outcome: { status: 'ungraded', reason: 'end_missing' },

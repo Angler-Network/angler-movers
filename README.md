@@ -44,7 +44,7 @@ A move note for PUMP, a silent move (no news in the Angler feed). This picture i
 
 ![A move note in demo mode: every figure links to its source](docs/screenshots/move-note.png)
 
-The track record page on a 390 px phone screen. It opens with the hit rate of the graded up and down calls (60%, 24 of 40) and the rate of a rule that always says flat on the same notes (5%). The method and one line for each graded note follow.
+The track record page on a 390 px phone screen, as it was before the three calls (see Self-grading): the hit rate of the graded up and down calls of the earlier rule (60%, 24 of 40) and the rate of a rule that always says flat on the same notes (5%). The picture is retaken when the models are trained.
 
 ![The track record page on a phone: hit rate, the flat rule for comparison, the method](docs/screenshots/track-record-phone.png)
 
@@ -186,11 +186,19 @@ Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the 
 
 ### Self-grading
 
-A note that has the data for it states what the agent expects the price to do next: a direction (up, down, flat) and a size band. A rule in code derives it from the evidence of the note. The note stores the inputs of the rule. No model takes part.
+A note states three calls about the next hour, each from a small model fitted on past moves (`docs/backtest.md`; the models read figures of the pool, never words):
 
-One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the 5-minute candles (`GRADE_CANDLE_MINUTES`) of the same pool from CoinGecko and compares the price at the note with the price at the end of the hour. `movers watch` runs the same step after every pass. The page `/grades` opens with one line on what it proves, then leads with the hit rate of the up and down calls. It shows the flat calls apart, the rate of a rule that always says flat on the same notes, and one line for each group of graded notes ("15 notes of this version graded, 62 including earlier versions"). When graded notes come from an earlier version, a line says how many: their text is hidden and their grades still count in the rate. The size band rate shows from `GRADE_MIN_RATED` graded notes. Then come the period and, for each note, the link to the note and to the price source. Demo mode shows only its own numbers.
+- Size: will the hour be flat, small or large.
+- Risk: will the lowest price of the hour be a sharp drop under the price of the note. The note names the signs that drove the call, each a stored item.
+- Direction: does the move go on or turn. It is stated only when the model is strong on it; otherwise the note says "direction unclear", and the size and risk calls still stand.
 
-Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles of an earlier hour, and says so. The page shows a hit rate from `GRADE_MIN_RATED` (10) graded up or down calls; below that it says the sample is too small. When the latest trades disagree with a move, the note has no expectation and is not graded (until 8 December 2026 the rule expected a flat hour there and was right in 0 of 17 graded notes).
+The size edges and the crash size are `BACKTEST_SIZE_FLAT_PCT`, `BACKTEST_SIZE_LARGE_PCT` and `BACKTEST_CRASH_PCT`; they were chosen on the earlier moves of the backtest, never on graded notes. The models and their held-out record are in `GRADE_MODEL_FILE`. While it says `{"status":"none"}`, no model is trained: notes state no calls and nothing is graded.
+
+One hour later (`GRADE_DELAY_SEC`) `movers grade` reads the 5-minute candles (`GRADE_CANDLE_MINUTES`) of the same pool from CoinGecko, compares the price at the note with the price at the end of the hour, and grades each call on its own class. `movers watch` runs the same step after every pass.
+
+The page `/grades` shows, for each call, its rate against two baselines: always calling the most common class of the moves the model was fitted on, and a coin flip between the classes the call chooses between. It leads with the call that gains most over its baseline, not the one with the highest rate; when no call beats its baselines it says so. The first card is the held-out test: moves later than every move the model was fitted on, measured once, with the sample size and, for the direction, the share of moves where it was stated (coverage). A rate on the fitted moves is never shown. The live record of graded notes follows, then the record of the earlier rule (one direction and a size band, until 9 December 2026: 24 of 40 right), apart from the new calls.
+
+Limits: a pool has no candle in a minute with no trades. The agent never fills such a gap: a note with no usable candle is ungraded and is not counted. One pool per note, a small sample. The hit rate says how often the rule was right, not that it makes money. In demo mode `grade` grades the recorded notes against recorded candles of an earlier hour, and says so. A live rate shows from `GRADE_MIN_RATED` (10) graded calls; below that the page says the sample is too small. The held-out moves are many pools on few days, so they are not independent, and the sample is the pools CoinGecko lists today, so pools that died are under-represented. Until 8 December 2026 the earlier rule expected a flat hour when the latest trades disagreed with a move, and was right in 0 of 17 graded notes.
 
 ### Wallet follow
 

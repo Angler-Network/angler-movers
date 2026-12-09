@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { callsExpectation, evidenceItem } from '../grade/testing.ts';
+import { callSection } from './call-section.ts';
+import { checkGrounding } from './grounding.ts';
+
+const evidence = [
+  evidenceItem('e4', 'price_change', 'Price change of the top pool over the window', 12, 'pct'),
+  evidenceItem('e8', 'trades', 'Buy trades among the latest trades', 15, 'count'),
+  evidenceItem('e9', 'trades', 'Sell trades among the latest trades', 5, 'count'),
+];
+
+describe('callSection', () => {
+  it('states the three calls with the signs that drove them, figures only as placeholders', () => {
+    const section = callSection(callsExpectation());
+    expect(section?.sentences.map(({ text }) => text)).toEqual([
+      'Size: the model expects a large move in the next hour. It rests on {e8} buys against {e9} sells.',
+      'Risk: the model expects no sharp drop in the next hour.',
+      'Direction: the model expects the rise to go on. It rests on {e8} buys against {e9} sells.',
+    ]);
+    expect(
+      checkGrounding(
+        { headline: section?.title ?? '', sentences: section?.sentences ?? [] },
+        evidence,
+      ),
+    ).toEqual({ ok: true });
+  });
+
+  it('says the direction is unclear and still states size and risk', () => {
+    const section = callSection(
+      callsExpectation({ direction: { call: 'unclear', confidence: 0.55, drivers: [] } }),
+    );
+    expect(section?.sentences).toHaveLength(3);
+    expect(section?.sentences[2]?.text).toMatch(/^Direction: unclear\./);
+  });
+
+  it('has no section for a note with no call', () => {
+    expect(callSection(undefined)).toBeUndefined();
+  });
+});

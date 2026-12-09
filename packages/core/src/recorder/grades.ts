@@ -1,7 +1,7 @@
 import type { Config } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readyAt } from '../grade/grade.ts';
-import { candleRequest, expectReaction } from '../grade/index.ts';
+import { candleRequest, expectCalls } from '../grade/index.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
@@ -28,9 +28,9 @@ export async function recordGrades(
   let added = 0;
   for (const token of manifest.tokens) {
     const note = notes.find(({ move }) => move.token.mint === token.mint);
-    const expectation = note && expectReaction(note.evidence, note.move.window, config.grade);
+    const expectation = note && expectCalls(note.evidence, note.move.window, config);
     if (token.gradesRecordedAt || !expectation) {
-      if (!expectation) warn(`skipped ${token.symbol}: its evidence supports no expectation`);
+      if (!expectation) warn(`skipped ${token.symbol}: the model makes no call on its evidence`);
       tokens.push(token);
       continue;
     }

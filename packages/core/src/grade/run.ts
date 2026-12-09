@@ -87,22 +87,40 @@ function buildGrade(
   outcome: Outcome,
 ): Grade {
   const { symbol, name, mint } = note.move.token;
-  return {
+  const base = {
     noteId: note.id,
     token: { symbol, name, mint },
     pool: expectation.pool,
     notedAt: expectation.at,
     gradedHour: new Date(Date.parse(expectation.at) + grade.delaySec * MS_PER_SEC).toISOString(),
     gradedAt: now.toISOString(),
-    expected: {
-      ...expectation.thresholds,
-      direction: expectation.direction,
-      band: expectation.band,
-    },
     candleSec: grade.candleSec,
     source,
     outcome,
     format: NOTE_FORMATS.move,
+  };
+  if (expectation.rule === 'momentum_flow') {
+    return {
+      ...base,
+      expected: {
+        ...expectation.thresholds,
+        direction: expectation.direction,
+        band: expectation.band,
+      },
+    };
+  }
+  const { size, risk, direction } = expectation;
+  return {
+    ...base,
+    expected: {
+      rule: expectation.rule,
+      model: expectation.model,
+      moveDirection: expectation.moveDirection,
+      edges: expectation.edges,
+      ...(size && { size: size.predicted }),
+      ...(risk && { risk: risk.predicted }),
+      ...(direction && { direction: direction.call }),
+    },
   };
 }
 
