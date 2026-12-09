@@ -139,6 +139,13 @@ describe('movers in demo mode', () => {
     expect(watched.err).not.toMatch(/news \d+ \S+ skipped:/);
   });
 
+  it('demo prints the Who knew note of the recorded event', async () => {
+    const shown = await movers('demo');
+    expect(shown.code).toBe(0);
+    expect(shown.out).toContain(`**[${recordedEvent.symbol}]`);
+    expect(shown.out).toContain('Powered by CoinGecko API');
+  });
+
   it('lists each skipped tag with its reason when MOVERS_VERBOSE is true', async () => {
     vi.stubEnv('MOVERS_VERBOSE', 'true');
     const watched = await movers('whoknew', 'watch');
