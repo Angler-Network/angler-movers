@@ -5,7 +5,7 @@ import type {
   RepeatReport,
   WhoKnewNote,
 } from '@angler-movers/core';
-import { createEarlyActive, createWhoKnew } from './core.ts';
+import { createEarlyActive, createWhoKnew, isCurrent } from './core.ts';
 import { shown } from './shown.ts';
 
 /** Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the grounding check is not shown. */
@@ -13,10 +13,27 @@ export async function listWhoKnew(config: Config): Promise<WhoKnewNote[]> {
   return shown(await createWhoKnew(config).list());
 }
 
-/** The id of the note a news id (digits) points to, as shown in the address: the first of the news item's notes. */
+/** The notes an earlier build wrote: stored, with their text hidden. */
+async function earlierWhoKnew(config: Config): Promise<WhoKnewNote[]> {
+  const all = await createWhoKnew(config).store.listAllFormats();
+  return all.filter((note) => !isCurrent('whoknew', note.format));
+}
+
+/** The id of the note a news id (digits) points to, as shown in the address: the first of the news item's notes, of the current version, else of an earlier one. */
 export async function noteIdOfNews(config: Config, newsId: string): Promise<string | undefined> {
-  const notes = await listWhoKnew(config);
-  return notes.find((note) => String(note.news.id) === newsId)?.id;
+  const matches = (note: WhoKnewNote) => String(note.news.id) === newsId;
+  return (
+    (await listWhoKnew(config)).find(matches)?.id ??
+    (await earlierWhoKnew(config)).find(matches)?.id
+  );
+}
+
+/** A stored note of an earlier version, for the page that says it exists and is hidden. */
+export async function getEarlierWhoKnew(
+  config: Config,
+  id: string,
+): Promise<WhoKnewNote | undefined> {
+  return (await earlierWhoKnew(config)).find((note) => note.id === id);
 }
 
 export async function getWhoKnew(config: Config, id: string): Promise<WhoKnewNote | undefined> {

@@ -1,0 +1,50 @@
+import type { WhoKnewNote } from '@angler-movers/core';
+import { CoingeckoAttribution } from '@/components/attribution';
+import { BackLink } from '@/components/back-link';
+import { Card } from '@/components/card';
+import { NewsCard } from '@/components/news-card';
+import { TokenAvatar } from '@/components/token-avatar';
+import { buyersLine, loadConfig, windowText } from '@/src/core';
+import { shown } from '@/src/shown';
+import { windowCoverage } from '@/src/who-knew';
+
+/** Said for a stored note whose version is not the current one; the lists say the same. */
+const HIDDEN = 'This note was written by an earlier version and is not shown.';
+
+/**
+ * The page of a note an earlier version wrote. Its text is hidden, because the wording rules changed
+ * since; the page says so and gives the news and, when the stored note passes today's grounding
+ * check, the summary line of its figures.
+ */
+export function EarlierNote({ note }: { note: WhoKnewNote }) {
+  const config = loadConfig();
+  const grounded = shown([note]).length > 0;
+  const buyers = grounded ? buyersLine(note) : undefined;
+  return (
+    <>
+      <BackLink href="/who-knew/buyers">Repeat early buyers</BackLink>
+      <div className="mb-4 flex items-center gap-3">
+        <TokenAvatar symbol={note.token.symbol} size="detail" />
+        <span className="text-lead font-semibold">{note.token.symbol}</span>
+      </div>
+      <h1 className="mb-4 text-2xl font-semibold leading-tight">{HIDDEN}</h1>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        <Card title="The news">
+          <NewsCard
+            url={note.news.url}
+            title={note.news.title}
+            publishedAt={note.news.publishedAt}
+          />
+        </Card>
+        {buyers && (
+          <Card title="What the stored note held">
+            <p className="text-body">
+              {buyers}; {windowText(windowCoverage(note.evidence) === 'complete')}.
+            </p>
+          </Card>
+        )}
+      </div>
+      {buyers && <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />}
+    </>
+  );
+}

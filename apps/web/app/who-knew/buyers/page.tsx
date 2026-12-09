@@ -90,16 +90,12 @@ export default async function RepeatEarlyBuyers() {
                       </div>
                       <p className="mt-0.5 text-app-muted">
                         Published {formatTime(event.publishedAt)}. Bought{' '}
-                        {event.earlier ? (
-                          <span className="font-semibold">{formatUsd(event.usd)}</span>
-                        ) : (
-                          <Link
-                            href={`/who-knew/${event.noteId}`}
-                            className="font-semibold underline"
-                          >
-                            {formatUsd(event.usd)}
-                          </Link>
-                        )}
+                        <Link
+                          href={`/who-knew/${event.noteId}`}
+                          className="font-semibold underline"
+                        >
+                          {formatUsd(event.usd)}
+                        </Link>
                         {amountQualifier(event)}, from the pools' figures{' '}
                         {event.usdSources.map((url, index) => (
                           <span key={url}>
@@ -113,13 +109,12 @@ export default async function RepeatEarlyBuyers() {
                       </p>
                       <p className="text-app-muted">
                         Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-                        {event.earlier ? (
-                          <span className="first-letter:uppercase">{EARLIER_NOTE}.</span>
-                        ) : (
-                          <Link href={`/who-knew/${event.noteId}`} className="underline">
-                            Who knew note
-                          </Link>
+                        {event.earlier && (
+                          <span className="first-letter:uppercase">{EARLIER_NOTE}. </span>
                         )}
+                        <Link href={`/who-knew/${event.noteId}`} className="underline">
+                          {event.earlier ? 'Page of the note' : 'Who knew note'}
+                        </Link>
                       </p>
                     </li>
                   ))}
@@ -138,13 +133,9 @@ export default async function RepeatEarlyBuyers() {
           <ul className="divide-y divide-app-hairline text-small">
             {windows.map((read) => (
               <li key={read.noteId} className="py-2 [overflow-wrap:anywhere]">
-                {read.earlier ? (
-                  <span className="font-semibold">{read.symbol}</span>
-                ) : (
-                  <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">
-                    {read.symbol}
-                  </Link>
-                )}{' '}
+                <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">
+                  {read.symbol}
+                </Link>{' '}
                 <span className="text-app-muted">
                   published {formatTime(read.publishedAt)}, window {formatPeriod(read.window)}:{' '}
                   {windowText(read.covered)}
