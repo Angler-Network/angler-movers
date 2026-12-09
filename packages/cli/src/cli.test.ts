@@ -274,6 +274,23 @@ describe('movers in demo mode', () => {
     expect(result.err).toContain('telegram is not set up');
   });
 
+  it('a malformed channel URL stops a command that posts, naming the variable, and no other', async () => {
+    vi.stubEnv('DISCORD_WEBHOOK_URL', 'notaurl');
+    expect((await movers('notes')).code).toBe(0);
+    const { out } = await movers('explain', recorded.mint);
+    const id = (out.match(/note ([0-9a-f-]{36})/) ?? [])[1] ?? '';
+    for (const args of [
+      ['post', id, '--to', 'discord'],
+      ['watch', '--once'],
+    ]) {
+      const result = await movers(...args);
+      expect(result).toMatchObject({
+        code: 1,
+        err: 'movers: Invalid environment: DISCORD_WEBHOOK_URL: Invalid URL',
+      });
+    }
+  });
+
   it('follows the recorded wallet and keeps its coins in the data dir', async () => {
     const wallet = manifest.wallet ?? '';
     const result = await movers('follow', wallet);

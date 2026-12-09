@@ -19,6 +19,7 @@ import {
   leadNote,
   loadConfig,
   moveSpan,
+  noCurrentNotesLine,
   showsCoingecko,
   toPlainText,
 } from '@/src/core';
@@ -68,7 +69,8 @@ export default async function NoteList({
       <h2 className="mb-4 text-section font-semibold">Latest moves</h2>
       {notes.length === 0 ? (
         <p className="text-body text-app-muted">
-          No move notes yet. The agent writes one when a token it watches moves sharply.
+          {noCurrentNotesLine(older.notes) ?? 'No move notes yet.'} The agent writes one when a
+          token it watches moves sharply.
         </p>
       ) : (
         <ListCard>
@@ -110,7 +112,7 @@ export default async function NoteList({
         </ListCard>
       )}
       <ShowMore href={`/?page=${page + 1}`} remaining={remaining} size={config.webPageSize} />
-      <OlderNotes count={older.notes} />
+      {notes.length > 0 && <OlderNotes count={older.notes} />}
       <details className="mt-8">
         <summary className="cursor-pointer text-body font-medium">Follow a wallet: preview</summary>
         <div className="mt-3">
