@@ -16,6 +16,7 @@ import {
   demoWallets,
   evidenceById,
   loadConfig,
+  showsCoingecko,
   toPlainText,
 } from '@/src/core';
 import { formatMoment, shortMint } from '@/src/format';
@@ -40,6 +41,7 @@ export default async function NoteList({
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
   const [latestWhoKnew] = whoKnew;
   const [example] = config.demoMode ? await demoWallets(config) : [];
+  const footAttributes = notes.some(showsCoingecko);
 
   return (
     <>
@@ -111,7 +113,11 @@ export default async function NoteList({
         <div className="mt-3">
           <FollowWallet
             example={example}
-            attribution={{ text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }}
+            attribution={
+              footAttributes
+                ? undefined
+                : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
+            }
           />
         </div>
       </details>
