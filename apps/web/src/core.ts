@@ -61,6 +61,7 @@ export const {
   noteSchema,
   nothingToFollowLine,
   isCurrent,
+  noCurrentNotesLine,
   olderLine,
   plural,
   priceAfterUpdated,

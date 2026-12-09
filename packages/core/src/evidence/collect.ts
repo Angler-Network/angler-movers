@@ -1,12 +1,19 @@
+import type { SubjectField } from '../arrival/subject.ts';
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
 import {
   collectSilent,
   feedUnreadItems,
+  leftOutItems,
   type SilentSettings,
   unreadReason,
 } from '../silent/index.ts';
-import { type NewsFeed, NewsNotReadError, type NewsSource } from '../sources/angler/index.ts';
+import {
+  NewsNotReadError,
+  type NewsSource,
+  type NewsText,
+  newsRequest,
+} from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
@@ -15,6 +22,7 @@ import { chainItems } from './chain-items.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
 import { collectCoingecko } from './fetch-coingecko.ts';
 import { newsItems } from './news-items.ts';
+import { bySubject, feedBySubject } from './news-subject.ts';
 import { WINDOWS } from './window.ts';
 
 export type EvidenceSources = {
@@ -24,8 +32,13 @@ export type EvidenceSources = {
 };
 
 export type CollectOptions = {
+  /** Where a coin must stand in a news item for the item to be news about it (`WHOKNEW_SUBJECT_FIELDS`). */
+  subjectFields: readonly SubjectField[];
   now?: () => Date;
-  /** Adds the silent-mover items to a move with no news in the Angler feed. Without it, none. */
+  /**
+   * Adds the silent-mover items to a move with no news in the Angler feed, and the count of the items
+   * the subject rule leaves out. Without it, none of them.
+   */
   silent?: SilentSettings;
   /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
@@ -38,49 +51,61 @@ async function collectChain(move: Move, source: ChainSource, ctx: Context) {
 
 type NewsPart = {
   drafts: EvidenceDraft[];
-  feed: NewsFeed | undefined;
+  /** The items of the feed that have the token as their subject; none when the feed was not read. */
+  about: readonly NewsText[] | undefined;
   /** Why the feed was asked for with the silent check on and gave nothing: a failed call or no key. */
   unreadReason: string | undefined;
 };
 
 /**
- * One read of the Angler feed. With the silent check on it covers the longer of the move window and
- * the silent window, and the news items are cut back to the move window. A feed that cannot be read
- * for lack of a key gives no news and no warning; with a failed call, the log names the setting. Either
- * way the note says the news is not checked.
+ * One read of the Angler feed. Only the items the token is the subject of count as its news, by the
+ * rule of a Who knew item; the others are left out and, with the silent check on, counted. With the
+ * silent check on the read covers the longer of the move window and the silent window, and the news
+ * items are cut back to the move window. A feed that cannot be read for lack of a key gives no news
+ * and no warning; with a failed call, the log names the setting. Either way the note says the news
+ * is not checked.
  */
 async function collectNews(
   move: Move,
   source: NewsSource,
   limits: Config['evidence'],
-  silent: SilentSettings | undefined,
+  options: Pick<CollectOptions, 'silent' | 'subjectFields'>,
   ctx: Context,
 ): Promise<NewsPart> {
+  const { silent, subjectFields } = options;
+  const { symbol } = move.token;
   const to = new Date(move.detectedAt);
   const moveFrom = new Date(to.getTime() - WINDOWS[move.window].hours * MS_PER_HOUR);
   if (!silent) {
     const news = await attempt('angler', 'news', ctx, () =>
-      source.newsForCoin(move.token.symbol, moveFrom, to),
+      source.newsForCoin(symbol, moveFrom, to),
     );
     return {
-      drafts: news ? newsItems(news, ctx.at, limits) : [],
-      feed: undefined,
+      drafts: news ? newsItems(bySubject(news, symbol, subjectFields).about, ctx.at, limits) : [],
+      about: undefined,
       unreadReason: undefined,
     };
   }
   const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
   let reason: string | undefined;
   const feed = await attempt('angler', 'news', ctx, () =>
-    source.newsFeed(move.token.symbol, from, to).catch((error: unknown) => {
+    source.newsFeed(symbol, from, to).catch((error: unknown) => {
       reason = unreadReason(error);
       if (error instanceof NewsNotReadError) return undefined;
       throw error;
     }),
   );
-  const inWindow = feed?.items.filter((item) => Date.parse(item.publishedAt) >= moveFrom.getTime());
+  const split = feed && feedBySubject(feed, symbol, subjectFields);
+  const inWindow = (item: NewsText) => Date.parse(item.publishedAt) >= moveFrom.getTime();
+  const leftOut = split?.leftOut.filter(inWindow).length ?? 0;
   return {
-    drafts: inWindow ? newsItems(inWindow, ctx.at, limits) : [],
-    feed,
+    drafts: [
+      ...(split ? newsItems(split.linked.filter(inWindow), ctx.at, limits) : []),
+      ...(leftOut > 0
+        ? leftOutItems(leftOut, newsRequest(silent.news, symbol, moveFrom, to), ctx.at)
+        : []),
+    ],
+    about: split?.about,
     unreadReason: feed === undefined ? reason : undefined,
   };
 }
@@ -93,20 +118,20 @@ export async function collectEvidence(
   move: Move,
   sources: EvidenceSources,
   limits: Config['evidence'],
-  options: CollectOptions = {},
+  options: CollectOptions,
 ): Promise<Evidence[]> {
   const { now = () => new Date(), warn = console.warn, silent } = options;
   const ctx: Context = { at: now().toISOString(), warn };
   const [coingecko, chain, news] = await Promise.all([
     collectCoingecko(move, sources.coingecko, ctx, limits.poolMinReserveUsd),
     collectChain(move, sources.chain, ctx),
-    collectNews(move, sources.news, limits, silent, ctx),
+    collectNews(move, sources.news, limits, options, ctx),
   ]);
   const silentItems = silent
     ? await collectSilent({
         move,
         settings: silent,
-        feed: news.feed,
+        about: news.about,
         coingecko: sources.coingecko,
         pools: coingecko.pools,
         top: coingecko.top,

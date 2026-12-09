@@ -93,7 +93,12 @@ export async function recordMove(
         news: createNewsSource(config),
       },
       config.evidence,
-      { now: () => now, warn, ...(silent && { silent: silentSettings(config) }) },
+      {
+        now: () => now,
+        warn,
+        subjectFields: config.arrival.subjectFields,
+        ...(silent && { silent: silentSettings(config) }),
+      },
     );
     if (model) {
       const fixture = await recordNoteFixture(

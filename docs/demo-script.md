@@ -41,7 +41,7 @@ The times add up to 2 minutes 55 seconds. Speak at a calm pace. Each voice line 
 
 ## The move note
 
-The live site has no move note of the current version at the time of writing: its language model gateway is down (the token expired). The home page says "No move notes yet" under "Latest moves". Use one of the two click paths.
+The live site has no move note of the current version at the time of writing: its language model gateway is down (the token expired). The home page says "No move note of the current version yet" and how many older notes are not shown, under "Latest moves". Use one of the two click paths.
 
 **Needs the live gateway; until then use the demo build.**
 

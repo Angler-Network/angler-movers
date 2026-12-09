@@ -41,6 +41,7 @@ function recollect(
     {
       now: () => new Date(fetchedAt ?? move.detectedAt),
       warn,
+      subjectFields: config.arrival.subjectFields,
       ...(silent && { silent: silentSettings(config) }),
     },
   );

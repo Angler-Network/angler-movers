@@ -72,7 +72,7 @@ describe('a note of a silent move', () => {
       /No news in the Angler feed in \[10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026\]\(https:\/\/api.example.com\/v1\/news/,
     );
     expect(out).toMatch(
-      /returned \[0\]\(https:\/\/api.example.com[^)]*\) items for this token in this window/,
+      /returned \[0\]\(https:\/\/api.example.com[^)]*\) items that have this token as their subject in this window/,
     );
     expect(out).not.toMatch(/\\[()]/);
     expect(out).toMatch(/\[\$250K\]\(https:\/\/www.geckoterminal.com\/solana\/pools\/pool1\)/);

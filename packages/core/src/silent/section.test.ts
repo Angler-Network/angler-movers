@@ -4,7 +4,7 @@ import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/grounding.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import { LABELS } from './labels.ts';
-import { SECTION_TITLE, silentSection } from './section.ts';
+import { LEFT_OUT_TITLE, leftOutSection, SECTION_TITLE, silentSection } from './section.ts';
 import { type Parts, silentEvidence } from './testing.ts';
 
 /** What the section must never say: it claims an empty feed in a window, not an empty world. */
@@ -28,7 +28,9 @@ describe('silentSection causes', () => {
       /^No news in the Angler feed in 10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026:/,
     );
     expect(opening).not.toMatch(/\d:\d\d:\d\d|\.\d{3}Z/);
-    expect(opening).toContain('the Angler API returned 0 items for this token in this window');
+    expect(opening).toContain(
+      'the Angler API returned 0 items that have this token as their subject in this window',
+    );
     expect(opening).toContain(
       'The count comes from an Angler API request that needs an Angler key',
     );
@@ -129,5 +131,41 @@ describe('silentSection wording and grounding', () => {
       evidence,
     );
     expect(result).toEqual({ ok: true });
+  });
+});
+
+describe('leftOutSection', () => {
+  const left = (count: number): Evidence[] => [
+    {
+      id: 'e1',
+      kind: 'news_check',
+      label: LABELS.newsLeftOut,
+      value: count,
+      unit: 'count',
+      source: {
+        provider: 'angler',
+        url: 'https://news.example.com/news',
+        endpoint: '/v1/news?coin=EXA',
+        fetchedAt: '2026-12-08T10:00:00.000Z',
+      },
+    },
+  ];
+
+  it('says how many items are not counted, from the evidence, and is grounded', () => {
+    const evidence = left(2);
+    const section = leftOutSection(evidence);
+    expect(section?.title).toBe(LEFT_OUT_TITLE);
+    const [sentence] = section?.sentences ?? [];
+    expect(toPlainText(sentence?.text ?? '', evidenceById(evidence))).toMatch(
+      /^2 more Angler items tagged with this token .* mention it in passing/,
+    );
+    expect(
+      checkGrounding({ headline: LEFT_OUT_TITLE, sentences: section?.sentences ?? [] }, evidence)
+        .ok,
+    ).toBe(true);
+  });
+
+  it('has no section when the evidence holds no count', () => {
+    expect(leftOutSection([])).toBeUndefined();
   });
 });

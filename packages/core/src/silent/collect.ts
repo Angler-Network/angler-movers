@@ -5,7 +5,7 @@ import { WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import { observe, type Series } from '../prenews/series.ts';
 import { toTrades } from '../prenews/trade.ts';
-import { type NewsFeed, newsRequest } from '../sources/angler/index.ts';
+import { type NewsText, newsRequest } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import { largeFlow, newPool } from './causes.ts';
@@ -21,8 +21,8 @@ import type { SilentSettings } from './settings.ts';
 export interface SilentInput {
   move: Move;
   settings: SilentSettings;
-  /** The one read of the Angler feed; none when it failed or was not read. */
-  feed: NewsFeed | undefined;
+  /** The items of the one read of the Angler feed that have the token as their subject; none when the feed failed or was not read. */
+  about: readonly NewsText[] | undefined;
   coingecko: CoingeckoSource;
   /** The pools the collector already read for the move; none when that read failed. */
   pools: PoolsResponse | undefined;
@@ -82,17 +82,21 @@ async function largeTradesOf(input: SilentInput, pool: string): Promise<Evidence
 }
 
 /**
- * The silent-mover items of one move: nothing unless the Angler feed was read and holds no item for
- * the token in the window; then the check itself and the onchain candidates the data shows (a new
+ * The silent-mover items of one move: nothing unless the Angler feed was read and holds no item
+ * about the token in the window (one that names it as its subject); then the check itself and the onchain candidates the data shows (a new
  * pool, large trades, concentrated holders). The current liquidity is an item the CoinGecko
  * collector already made; the section picks it up.
  */
 export async function collectSilent(input: SilentInput): Promise<EvidenceDraft[]> {
-  const { move, settings, feed, coingecko, pools, top, holders, ctx } = input;
-  if (!feed) return [];
+  const { move, settings, about, coingecko, pools, top, holders, ctx } = input;
+  if (!about) return [];
   const to = new Date(move.detectedAt);
   const from = new Date(to.getTime() - settings.newsWindowMs);
-  const count = itemsInWindow(feed.published, from, to);
+  const count = itemsInWindow(
+    about.map((item) => item.publishedAt),
+    from,
+    to,
+  );
   if (!isSilent({ read: true, items: count })) return [];
 
   const request = newsRequest(settings.news, move.token.symbol, from, to);

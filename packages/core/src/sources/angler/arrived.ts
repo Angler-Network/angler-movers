@@ -3,6 +3,7 @@ import {
   type apiNewsItemSchema as ApiItemSchema,
   apiNewsItemSchema,
   citableUrl,
+  coinNamesOf,
   entitySchema,
   type NewsEntity,
 } from './schema.ts';
@@ -38,15 +39,6 @@ export type ArrivedNews = {
 function titleOf(title: string, english: string | null | undefined) {
   const translated = english != null && english !== title;
   return { title: translated ? english : title, titleTranslated: translated };
-}
-
-function coinNamesOf(entities: readonly NewsEntity[] | null | undefined) {
-  const names: Record<string, string> = {};
-  for (const { type, name, symbol } of entities ?? []) {
-    const key = symbol?.toUpperCase();
-    if (type === 'coin' && key && !(key in names)) names[key] = name;
-  }
-  return names;
 }
 
 /** A publisher offset is possible (the realtime stage is raw), so a time is normalised to UTC. */
