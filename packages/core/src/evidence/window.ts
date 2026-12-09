@@ -50,7 +50,7 @@ const COARSE_AGGREGATE = 5;
 
 /**
  * The candles to read for a pool younger than its window: minute candles, the finest that reach back
- * to its creation in one call, so the first candle after the creation starts close to its first trade.
+ * to its creation in one call, so the candle that holds the creation opens at its first trade.
  * A pool is younger than 24 hours at most, so the 5 minute candles always reach it.
  */
 export function youngPoolCandles(createdAt: string, at: string): Candles & { limit: number } {
