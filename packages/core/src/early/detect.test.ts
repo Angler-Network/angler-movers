@@ -132,11 +132,22 @@ interface Options {
   /** Who received the token in each transaction; by default no receiver is found. */
   transfers?: TransferSource;
   receiverMaxCalls?: number;
+  /** The items of the feed tag the token but are not about it: a title that does not name it. */
+  notAbout?: boolean;
 }
 
 function setup(
   published: string[],
-  { notes, store, failing, clock, maxPerHour = 2, transfers, receiverMaxCalls = 10 }: Options = {},
+  {
+    notes,
+    store,
+    failing,
+    clock,
+    maxPerHour = 2,
+    transfers,
+    receiverMaxCalls = 10,
+    notAbout = false,
+  }: Options = {},
 ) {
   const config = loadConfig({
     MOVERS_DATA_DIR: dir,
@@ -161,7 +172,15 @@ function setup(
       newsFeed: async (symbol) => {
         feeds.push(symbol);
         if (failing?.has(symbol)) throw new Error('down');
-        return { items: [], unlinked: [], published };
+        const items = published.map((publishedAt, id) => ({
+          id,
+          url: `https://news.example.com/${id}`,
+          title: notAbout ? 'Virgo horoscope for the day' : `${symbol} lists on an exchange`,
+          coins: [symbol],
+          importanceScore: 50,
+          publishedAt,
+        }));
+        return { items, unlinked: [], published };
       },
     },
     transfers: transfers ?? { transfer: async () => ({ fetchedAt: '', mint: MINT, received: [] }) },
@@ -201,7 +220,9 @@ describe('the early buyers pass', () => {
     const text = note?.draft.sentences.map((s) => s.text).join('\n') ?? '';
     const byId = new Map(note?.evidence.map((item) => [item.id, item]));
     const plain = text.replace(/\{(e\d+)\}/g, (_, id: string) => String(byId.get(id)?.value));
-    expect(plain).toContain('The Angler feed returned 0 items for this token in ');
+    expect(plain).toContain(
+      'The Angler feed returned 0 items that have this token as their subject in ',
+    );
     expect(plain).toContain('It does not cover the whole look-back window');
     expect(plain).toContain('2 buys of at least 100 each');
     expect(plain).toContain('CoinGecko has no wallet stream');
@@ -232,6 +253,11 @@ describe('the early buyers pass', () => {
     const { detector, store } = setup(published);
     expect(await detector.pass(buffered())).toEqual([]);
     expect(await store.list()).toEqual([]);
+  });
+
+  it('writes a note when the only item in the window only mentions the token', async () => {
+    const { detector } = setup([new Date(T - 3_600 * SEC).toISOString()], { notAbout: true });
+    expect(await detector.pass(buffered())).toHaveLength(1);
   });
 
   it('writes a note when the only item of the feed is older than the window', async () => {
