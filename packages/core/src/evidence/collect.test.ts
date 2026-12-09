@@ -65,8 +65,7 @@ describe('collectEvidence on fixtures', () => {
   it('links every pool figure to the page of the pool it comes from', async () => {
     for (const move of await fixtureMoves()) {
       const { data } = await sources.coingecko.tokenPools(move.token.mint);
-      const address = topPool(data.data, move.token.mint, move.window, limits.poolMinReserveUsd)
-        ?.attributes.address;
+      const address = topPool(data.data, move.token.mint, move.window, limits)?.attributes.address;
       if (!address) throw new Error(`no top pool for ${move.token.symbol}`);
       const items = await collect(move);
       const poolKinds = new Set(['price_change', 'liquidity', 'ohlcv', 'trades']);

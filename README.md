@@ -122,7 +122,7 @@ Set `DEMO_MODE=false` and these variables:
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to Telegram. |
 | `DISCORD_WEBHOOK_URL` | No | Post notes to Discord. |
-| `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `MOVE_MIN_RESERVE_USD`, `WATCH_INTERVAL_SEC` | No | The move detector. A pool below `MOVE_MIN_RESERVE_USD` of reserve (default 10000 USD) is not read: a token with no larger pool gets no note. |
+| `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `MOVE_MIN_RESERVE_USD`, `MOVE_MIN_VOLUME_SHARE`, `WATCH_INTERVAL_SEC` | No | The move detector. A pool below `MOVE_MIN_RESERVE_USD` of reserve (default 10000 USD) is not read: a token with no larger pool gets no note. Of the pools that traded in the window, one with less than `MOVE_MIN_VOLUME_SHARE` (default 0.01, 1 percent) of the volume of the busiest pool is not the top pool. |
 
 If a required variable is missing, the command stops and names the variable. It never prints the value of a key. `npm run movers` and the web view read `.env` in the repository root. The MCP server does not read `.env`. It reads only the environment that the MCP client gives it (see [MCP server](#mcp-server)).
 
@@ -306,7 +306,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens | A second trigger for the detector. The pools in scope for the trade buffer. |
 | `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, market cap (or fully diluted value) | Figures in a note. Followed wallets and tokens. |
 | `/onchain/simple/networks/solana/token_price/{addresses}` (`COINGECKO_PRICE_BATCH` mints per call) | USD price of many mints | Wallet follow only, when a wallet holds more mints than `WALLET_MAX_MINTS`: it ranks the holdings by value. No figure in a note comes from it. |
-| `/onchain/networks/solana/tokens/{address}/pools` | The pools of a token: liquidity, and `pool_created_at` | The liquidity figure. The "new pool" line of a silent move. The pool choice for the routes below: the most liquid pool of the token that traded in the window of the move (volume over zero), because a pool with reserve and no trades reports a price change of 0. When no pool traded, the most liquid one. A move note names that pool and says why. |
+| `/onchain/networks/solana/tokens/{address}/pools` | The pools of a token: liquidity, and `pool_created_at` | The liquidity figure. The "new pool" line of a silent move. The pool choice for the routes below: the most liquid pool of the token that traded in the window of the move (volume over zero) and holds at least `MOVE_MIN_VOLUME_SHARE` of the volume of the busiest pool, because a pool with reserve and no trades reports a price change of 0, and a pool with the most reserve and a few dollars of trades says nothing about the move. When no pool traded, the most liquid one. A move note names that pool and says why. |
 | `/onchain/networks/solana/tokens/{address}/top_holders` | Share of the supply of the top holders (`COINGECKO_TOP_HOLDERS`; paid plan) | A holder figure. Without it, the note has none. |
 | `/onchain/networks/solana/tokens/{address}/info` | Token info | The fixture recorder only. No figure in a note comes from it. |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Hour candles | The high and the low over the 6 and 24 hour windows of a move |

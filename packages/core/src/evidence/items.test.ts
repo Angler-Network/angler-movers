@@ -57,6 +57,9 @@ function rawMint(authorities: [string | null, string | null] = [null, null]) {
   return raw;
 }
 
+/** The reserve floor alone: the pool with the most reserve that traded, whatever its share of the volume. */
+const reserveOnly = (poolMinReserveUsd: number) => ({ poolMinReserveUsd, poolMinVolumeShare: 0 });
+
 describe('chainItems', () => {
   it('shows an authority that is still set as its address', () => {
     const facts = buildFacts(mint, rawMint(['AuthorityAddress', null]), explorer);
@@ -82,10 +85,10 @@ describe('topPool', () => {
     quote.attributes.reserve_in_usd = (base.attributes.reserve_in_usd ?? 0) * 10;
     quote.relationships.base_token.data.id = 'solana_SomeOtherToken';
 
-    expect(topPool([quote, base], move.token.mint, '24h', 0)?.attributes.address).toBe(
+    expect(topPool([quote, base], move.token.mint, '24h', reserveOnly(0))?.attributes.address).toBe(
       base.attributes.address,
     );
-    expect(topPool([quote], move.token.mint, '24h', 0)).toBeUndefined();
+    expect(topPool([quote], move.token.mint, '24h', reserveOnly(0))).toBeUndefined();
   });
 
   /** The pool of the first fixture token, copied with its own address, reserve and volume. */
@@ -107,15 +110,53 @@ describe('topPool', () => {
   ] as const)('does not choose %s (window %s)', async (_, window, volume, winner) => {
     const dead = await poolWith('Dead', 1_000_000, window === '1h' ? { h24: 9 } : {});
     const traded = await poolWith(winner, 10, volume);
-    expect(topPool([dead.pool, traded.pool], dead.mint, window, 0)?.attributes.address).toBe(
-      winner,
-    );
+    expect(
+      topPool([dead.pool, traded.pool], dead.mint, window, reserveOnly(0))?.attributes.address,
+    ).toBe(winner);
+  });
+
+  it('skips a pool with the most reserve and dust of volume for the pool that carries the market (the JUP shape)', async () => {
+    const dust = await poolWith('Dust', 1_380_000, { h1: 0.158, h24: 90 });
+    const busy = await poolWith('Busy', 418_000, { h1: 33_200, h24: 800_000 });
+    const small = await poolWith('Small', 20_000, { h1: 8_300, h24: 50_000 });
+    const pools = [dust.pool, busy.pool, small.pool];
+    for (const window of ['1h', '24h'] as const) {
+      expect(topPool(pools, dust.mint, window, limits)?.attributes.address).toBe('Busy');
+    }
+    expect(topPool(pools, dust.mint, '1h', reserveOnly(0))?.attributes.address).toBe('Dust');
+  });
+
+  it('keeps the most liquid pool among those with a real share of the volume', async () => {
+    const big = await poolWith('Big', 500_000, { h1: 400 });
+    const busiest = await poolWith('Busiest', 50_000, { h1: 10_000 });
+    const near = await poolWith('Near', 100_000, { h1: 150 });
+    expect(
+      topPool([near.pool, busiest.pool, big.pool], big.mint, '1h', limits)?.attributes.address,
+    ).toBe('Big');
+    expect(
+      topPool([near.pool, busiest.pool], big.mint, '1h', { ...limits, poolMinVolumeShare: 0.5 })
+        ?.attributes.address,
+    ).toBe('Busiest');
+  });
+
+  it('says in the item that more liquid pools with far less volume were skipped', async () => {
+    const dust = await poolWith('Dust', 1_380_000, { h24: 0.1 });
+    const busy = await poolWith('Busy', 418_000, { h24: 33_000 });
+    const response = { data: { data: [dust.pool, busy.pool] } } as never;
+    const choice = (pool: typeof busy.pool) =>
+      poolItems(pool, response, 'https://www.coingecko.com/pool', '24h', AT).find(
+        (item) => item.kind === 'pool',
+      )?.value;
+    expect(choice(busy.pool)).toMatch(/more liquid pools with far less volume were skipped\)$/);
+    expect(choice(dust.pool)).toMatch(/the most liquid pool that traded$/);
   });
 
   it('falls back to the most liquid pool when no pool traded in the window', async () => {
     const big = await poolWith('Big', 1_000_000, {});
     const small = await poolWith('Small', 10, {});
-    expect(topPool([small.pool, big.pool], big.mint, '24h', 0)?.attributes.address).toBe('Big');
+    expect(
+      topPool([small.pool, big.pool], big.mint, '24h', reserveOnly(0))?.attributes.address,
+    ).toBe('Big');
   });
 
   it('skips a drained pool that traded, and every pool when all are under the reserve floor', async () => {
@@ -123,8 +164,8 @@ describe('topPool', () => {
     const sound = await poolWith('Sound', 50_000, { h1: 5, h24: 5 });
     const floor = 10_000;
     const both = [drained.pool, sound.pool];
-    expect(topPool(both, sound.mint, '1h', floor)?.attributes.address).toBe('Sound');
-    expect(topPool([drained.pool], drained.mint, '1h', floor)).toBeUndefined();
+    expect(topPool(both, sound.mint, '1h', reserveOnly(floor))?.attributes.address).toBe('Sound');
+    expect(topPool([drained.pool], drained.mint, '1h', reserveOnly(floor))).toBeUndefined();
   });
 
   it.each([0, 10_000])(
@@ -133,9 +174,10 @@ describe('topPool', () => {
       const unpriced = await poolWith('Unpriced', null, { h1: 9, h24: 9 });
       const sound = await poolWith('Sound', 50_000, { h1: 1, h24: 1 });
       expect(
-        topPool([unpriced.pool, sound.pool], sound.mint, '1h', floor)?.attributes.address,
+        topPool([unpriced.pool, sound.pool], sound.mint, '1h', reserveOnly(floor))?.attributes
+          .address,
       ).toBe('Sound');
-      expect(topPool([unpriced.pool], unpriced.mint, '1h', floor)).toBeUndefined();
+      expect(topPool([unpriced.pool], unpriced.mint, '1h', reserveOnly(floor))).toBeUndefined();
     },
   );
 
@@ -160,7 +202,7 @@ async function topPoolOf(window: Move['window'] = '24h') {
   const [move] = await fixtureMoves(window);
   if (!move) throw new Error('no fixture token');
   const pools = await sources.coingecko.tokenPools(move.token.mint);
-  const pool = topPool(pools.data.data, move.token.mint, window, 0);
+  const pool = topPool(pools.data.data, move.token.mint, window, limits);
   if (!pool) throw new Error('no pool');
   return { pools, pool };
 }

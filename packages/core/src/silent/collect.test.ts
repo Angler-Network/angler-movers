@@ -95,7 +95,10 @@ function input(overrides: Partial<SilentInput>, warnings: string[] = []): Silent
     holders: undefined,
     coingecko: { ...sources.coingecko, largeTrades: largeTrades(recentLarge) },
     pools: young,
-    top: topPool(young.data.data, move.token.mint, move.window, 0),
+    top: topPool(young.data.data, move.token.mint, move.window, {
+      ...demo.evidence,
+      poolMinReserveUsd: 0,
+    }),
     ctx: { at: AT, warn: (message) => warnings.push(message) },
     ...overrides,
   };

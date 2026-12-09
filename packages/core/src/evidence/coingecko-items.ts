@@ -1,3 +1,4 @@
+import type { Config } from '../config.ts';
 import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { iso, MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
@@ -82,8 +83,13 @@ export const holdsReserve = (pool: Pool, minReserveUsd: number): boolean => {
 };
 
 /** A pool with reserve and no trade has a price that does not move: its change says nothing about the token. */
-export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
-  pool.attributes.volume_usd[WINDOWS[window].poolKey] > 0;
+export const tradedIn = (pool: Pool, window: MoveWindow): boolean => windowVolume(pool, window) > 0;
+
+const windowVolume = (pool: Pool, window: MoveWindow): number =>
+  pool.attributes.volume_usd[WINDOWS[window].poolKey];
+
+/** The limits that make a pool the one a move is about. */
+export type PoolFloors = Pick<Config['evidence'], 'poolMinReserveUsd' | 'poolMinVolumeShare'>;
 
 /**
  * The most liquid pools that traded in the window. When no pool traded, the most liquid pools, as
@@ -102,13 +108,23 @@ export function topPools(
   return (traded.length > 0 ? traded : own).slice(0, limit);
 }
 
+/**
+ * The pool a move is about: the most liquid pool above the reserve floor that traded in the window
+ * and holds at least `poolMinVolumeShare` of the volume of the busiest one. The most liquid pool can
+ * hold a few dollars of trades while another pool carries the market; its change, high and low then
+ * come from a handful of trades. When no pool traded, the most liquid one.
+ */
 export function topPool(
   pools: readonly Pool[],
   mint: string,
   window: MoveWindow,
-  minReserveUsd: number,
+  floors: PoolFloors,
 ): Pool | undefined {
-  return topPools(pools, mint, 1, window, minReserveUsd)[0];
+  const candidates = topPools(pools, mint, Infinity, window, floors.poolMinReserveUsd);
+  const busiest = Math.max(...candidates.map((pool) => windowVolume(pool, window)));
+  return candidates.find(
+    (pool) => windowVolume(pool, window) >= busiest * floors.poolMinVolumeShare,
+  );
 }
 
 /** The creation time of a pool that is younger than the window: its data starts there, not at the window start. */
@@ -134,6 +150,15 @@ export function poolWithCandles(
   ];
 }
 
+/** A more liquid pool of the same token traded in the window, and was left out for its small share of the volume. */
+const passedOver = (pool: Pool, response: PoolsResponse, window: MoveWindow): boolean =>
+  response.data.data.some(
+    (other) =>
+      other.relationships.base_token.data.id === pool.relationships.base_token.data.id &&
+      (other.attributes.reserve_in_usd ?? 0) > (pool.attributes.reserve_in_usd ?? 0) &&
+      tradedIn(other, window),
+  );
+
 /** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */
 export function poolItems(
   pool: Pool,
@@ -146,7 +171,7 @@ export function poolItems(
   const source = sourceOf(response, at, poolPage);
   const createdAt = youngPoolCreatedAt(pool, window, at);
   const choice = tradedIn(pool, window)
-    ? `${name}, the most liquid pool that traded`
+    ? `${name}, the most liquid pool that traded${passedOver(pool, response, window) ? ' (more liquid pools with far less volume were skipped)' : ''}`
     : `${name}, the most liquid pool (no pool of the token traded in the window)`;
   const change = entry(
     'price_change',

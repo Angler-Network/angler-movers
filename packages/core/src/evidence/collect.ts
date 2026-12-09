@@ -123,7 +123,7 @@ export async function collectEvidence(
   const { now = () => new Date(), warn = console.warn, silent } = options;
   const ctx: Context = { at: now().toISOString(), warn };
   const [coingecko, chain, news] = await Promise.all([
-    collectCoingecko(move, sources.coingecko, ctx, limits.poolMinReserveUsd),
+    collectCoingecko(move, sources.coingecko, ctx, limits),
     collectChain(move, sources.chain, ctx),
     collectNews(move, sources.news, limits, options, ctx),
   ]);

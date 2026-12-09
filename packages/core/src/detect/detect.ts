@@ -161,7 +161,7 @@ export async function scanMoves(
   const selected = selectMoves(candidates, select);
   const { moves, skipped } = await noteMoves(source, selected, {
     thresholdPct: detector.thresholdPct,
-    minReserveUsd: config.evidence.poolMinReserveUsd,
+    floors: config.evidence,
     concurrency: detector.lookupConcurrency,
     warn,
   });

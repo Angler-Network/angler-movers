@@ -151,8 +151,8 @@ export async function resolveMove(
     ? await tokenFromMint(source, query)
     : await tokenFromSymbol(source, query, network, config.detector.lookupConcurrency);
   const reported = window ? undefined : await detectorMove(config, source, token, now);
-  const floor = config.evidence.poolMinReserveUsd;
-  if (reported) return withPoolChange(source, reported, floor);
+  const floors = config.evidence;
+  if (reported) return withPoolChange(source, reported, floors);
   const changes = (await changesOf(source, token, markets, network)).filter(
     (change) => !window || change.window === window,
   );
@@ -170,6 +170,6 @@ export async function resolveMove(
       window: largest.window,
       detectedAt: now.toISOString(),
     },
-    floor,
+    floors,
   );
 }

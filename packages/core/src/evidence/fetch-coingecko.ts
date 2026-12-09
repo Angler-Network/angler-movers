@@ -4,6 +4,7 @@ import { attempt, type Context } from './attempt.ts';
 import {
   ohlcvItems,
   type Pool,
+  type PoolFloors,
   type PoolsResponse,
   poolItems,
   poolWithCandles,
@@ -53,11 +54,11 @@ async function fromTopPool(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
-  minReserveUsd: number,
+  floors: PoolFloors,
 ): Promise<PoolPart> {
   const { mint } = move.token;
   const pools = await attempt('coingecko', 'pools', ctx, () => source.tokenPools(mint));
-  const pool = pools && topPool(pools.data.data, mint, move.window, minReserveUsd);
+  const pool = pools && topPool(pools.data.data, mint, move.window, floors);
   if (!pools || !pool) return { drafts: [], pools, top: undefined };
   const address = pool.attributes.address;
   const created = youngPoolCreatedAt(pool, move.window, ctx.at);
@@ -91,11 +92,11 @@ export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
-  minReserveUsd: number,
+  floors: PoolFloors,
 ): Promise<CoingeckoPart> {
   const [token, poolPart, holders] = await Promise.all([
     fromToken(move, source, ctx),
-    fromTopPool(move, source, ctx, minReserveUsd),
+    fromTopPool(move, source, ctx, floors),
     fromTopHolders(move, source, ctx),
   ]);
   return {
