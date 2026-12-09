@@ -24,9 +24,22 @@ import { earlyLine, eventLine, plain, whoKnewLine } from './lines.ts';
  * Prints one line per news event, writes a Who knew note for it once the delay after the publication
  * has passed, prints the note's line and posts it to the enabled channels. Live mode also keeps the
  * trade buffer, so the note can reach back before the publication. Demo mode replays the recorded
- * events and returns. Runs until `signal` aborts.
+ * events and returns. Runs until `signal` aborts, or until the news arrival or the trade poller fails
+ * (a key Angler rejects): the failure stops the other parts through the same signal, so no timer
+ * keeps the process alive after the error line.
  */
-export async function whoknewWatch(config: Config, log: Log, signal: AbortSignal): Promise<void> {
+export async function whoknewWatch(
+  config: Config,
+  log: Log,
+  outerSignal: AbortSignal,
+): Promise<void> {
+  const failed = new AbortController();
+  const signal = AbortSignal.any([outerSignal, failed.signal]);
+  const stopOnFailure = (work: Promise<void>) =>
+    work.catch((error: unknown) => {
+      failed.abort();
+      throw error;
+    });
   const source = coingeckoSource(config);
   const whoKnew = createWhoKnew(config, source, log.warn);
   const newsLog = {
@@ -68,7 +81,7 @@ export async function whoknewWatch(config: Config, log: Log, signal: AbortSignal
           }
         },
       );
-  await Promise.all([arrival.run(signal), poller]);
+  await Promise.all([stopOnFailure(arrival.run(signal)), stopOnFailure(poller)]);
   await watcher.idle();
 }
 
