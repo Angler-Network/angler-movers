@@ -98,7 +98,7 @@ describe('createNoteModel', () => {
         ),
       );
       expect(lines).toEqual([
-        'The language model rejected the key (HTTP 401). Check LLM_API_KEY and LLM_MODEL.',
+        'The language model rejected the key (HTTP 401). Check LLM_API_KEY, LLM_MODEL and LLM_BASE_URL (most servers need the path /v1).',
         'The language model could not be reached. Check LLM_BASE_URL.',
       ]);
     },

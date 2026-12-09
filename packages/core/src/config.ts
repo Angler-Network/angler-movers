@@ -98,6 +98,8 @@ const envSchema = z
       .optional(),
     // Rows of a list in the web view; "Show more" adds this many. A long list is slow and long on a phone.
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
+    // Graded notes the track record page lists; the hit rate counts every graded note.
+    GRADES_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(50),
 
     HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
@@ -195,6 +197,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
+    gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,
