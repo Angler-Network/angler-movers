@@ -10,6 +10,26 @@ describe('formatValue', () => {
     expect(formatValue({ kind, value, unit: 'pct' })).toBe(shown);
   });
 
+  it.each([
+    ['a price before and after a change of -0.24%', 1.193, 1.1901, '$1.193', '$1.190'],
+    ['the two ends of a range of a small price', 0.000923, 0.0005632, '$0.0009230', '$0.0005632'],
+    ['a price from ten up keeps its cents', 12.3, 11.9, '$12.30', '$11.90'],
+    [
+      'a price of a thousand or more is not compacted',
+      95123.456,
+      94001.2,
+      '$95,123.46',
+      '$94,001.20',
+    ],
+  ] as const)('shows two prices with the same precision: %s', (_name, first, second, a, b) => {
+    expect(formatValue({ kind: 'ohlcv', value: first, unit: 'usd' })).toBe(a);
+    expect(formatValue({ kind: 'price', value: second, unit: 'usd' })).toBe(b);
+  });
+
+  it('keeps the compact figure for a volume', () => {
+    expect(formatValue({ kind: 'volume', value: 818_990, unit: 'usd' })).toBe('$818.99K');
+  });
+
   it('shortens an address to its edges and leaves a short one whole', () => {
     const long = 'HTUGbZKTFGvtroyq1p74fAmPsYo57MB5qTDHyho86ut3';
     expect(formatValue({ kind: 'trades', value: long, unit: 'address' })).toBe('HTUG…6ut3');

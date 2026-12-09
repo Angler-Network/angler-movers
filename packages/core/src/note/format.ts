@@ -2,7 +2,10 @@ import type { Evidence } from '../model.ts';
 
 const LOCALE = 'en-US';
 const COMPACT_FROM = 1000;
-const SMALL_PRICE_DIGITS = 4;
+/** A price keeps this many significant digits, trailing zeros too, so two prices show a small change. */
+const PRICE_DIGITS = 4;
+const DECIMALS_FROM_TEN = 2;
+const DECIMALS_UNDER_TEN = 3;
 /** An address shows its first and last characters; the link behind it holds the whole. */
 const ADDRESS_EDGE = 4;
 export const ELLIPSIS = '…';
@@ -25,14 +28,42 @@ const usdNormal = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: '
 const usdSmall = new Intl.NumberFormat(LOCALE, {
   style: 'currency',
   currency: 'USD',
-  maximumSignificantDigits: SMALL_PRICE_DIGITS,
+  maximumSignificantDigits: PRICE_DIGITS,
 });
+const priceSmall = new Intl.NumberFormat(LOCALE, {
+  style: 'currency',
+  currency: 'USD',
+  minimumSignificantDigits: PRICE_DIGITS,
+  maximumSignificantDigits: PRICE_DIGITS,
+});
+const priceDecimals = (decimals: number) =>
+  new Intl.NumberFormat(LOCALE, {
+    style: 'currency',
+    currency: 'USD',
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+const priceUnderTen = priceDecimals(DECIMALS_UNDER_TEN);
+const priceFromTen = priceDecimals(DECIMALS_FROM_TEN);
+const UNDER_TEN = 10;
 
 export function formatUsd(value: number): string {
   const size = Math.abs(value);
   if (size >= COMPACT_FROM) return usdLarge.format(value);
   if (size >= 1 || size === 0) return usdNormal.format(value);
   return usdSmall.format(value);
+}
+
+/**
+ * A price is never shortened to a compact figure and always has at least four significant digits, so
+ * the two ends of a range, or a price before and after a change, differ whenever the change shows at
+ * that precision: "$1.193 to $1.190", not "$1.19 to $1.19".
+ */
+export function formatPrice(value: number): string {
+  const size = Math.abs(value);
+  if (size === 0) return priceFromTen.format(value);
+  if (size < 1) return priceSmall.format(value);
+  return (size < UNDER_TEN ? priceUnderTen : priceFromTen).format(value);
 }
 
 const clock = new Intl.DateTimeFormat('en-GB', {
@@ -86,7 +117,7 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
   }
   switch (unit) {
     case 'usd':
-      return formatUsd(value);
+      return kind === 'price' || kind === 'ohlcv' ? formatPrice(value) : formatUsd(value);
     case 'pct':
       return `${(kind === 'price_change' ? change : share).format(value)}%`;
     case 'count':
