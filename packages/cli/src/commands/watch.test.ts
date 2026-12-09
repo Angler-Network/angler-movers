@@ -50,6 +50,7 @@ function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note
     store: {
       save: async () => undefined,
       list: async () => [],
+      listAllFormats: async () => [],
       olderCount: async () => 0,
       get: async () => undefined,
       exists: async () => false,
