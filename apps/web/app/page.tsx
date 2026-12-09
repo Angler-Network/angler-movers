@@ -5,7 +5,6 @@ import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
 import { ListCard, NoteRow } from '@/components/list-card';
-import { MintLine } from '@/components/mint-line';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -15,6 +14,7 @@ import {
   countOlder,
   demoWallets,
   evidenceById,
+  formatAddress,
   formatTime,
   leadNote,
   loadConfig,
@@ -22,7 +22,6 @@ import {
   showsCoingecko,
   toPlainText,
 } from '@/src/core';
-import { shortMint } from '@/src/format';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -82,7 +81,7 @@ export default async function NoteList({
                     title={note.move.token.mint}
                     className="font-mono text-caption text-app-muted"
                   >
-                    {shortMint(note.move.token.mint)}
+                    {formatAddress(note.move.token.mint)}
                   </span>
                   <span className="truncate text-caption text-app-muted">
                     {note.move.token.name}
@@ -103,7 +102,6 @@ export default async function NoteList({
               <div className="mt-1">
                 <ChangeBadge move={note.move} withWindow={false} />
               </div>
-              <MintLine mint={note.move.token.mint} className="mt-1" />
             </NoteRow>
           ))}
         </ListCard>
