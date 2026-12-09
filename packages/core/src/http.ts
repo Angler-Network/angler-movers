@@ -8,11 +8,14 @@ export class HttpError extends Error {
   readonly status: number;
   readonly endpoint: string;
   readonly service: Service;
-  constructor(status: number, endpoint: string, service: Service) {
+  /** One sentence of the provider's own explanation, when its answer had one and it is safe to show. */
+  readonly detail?: string;
+  constructor(status: number, endpoint: string, service: Service, detail?: string) {
     super(`HTTP ${status} from ${endpoint}`);
     this.status = status;
     this.endpoint = endpoint;
     this.service = service;
+    if (detail) this.detail = detail;
   }
 }
 
