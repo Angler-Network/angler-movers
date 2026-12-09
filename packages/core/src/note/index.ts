@@ -20,6 +20,7 @@ export {
   formatTime,
   formatUsd,
   formatValue,
+  isFlatChange,
   plural,
 } from './format.ts';
 export {
