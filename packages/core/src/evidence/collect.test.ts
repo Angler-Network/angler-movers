@@ -13,7 +13,7 @@ import { WINDOWS } from './window.ts';
 // A recording made without a paid plan has no top-holders response; one made with a key has it.
 const holderMints = new Set(await listFixtureIds(`${fixturesRoot(demo)}/coingecko`, 'top_holders'));
 
-const options = { now: () => new Date(AT) };
+const options = { now: () => new Date(AT), subjectFields: demo.arrival.subjectFields };
 const secretUrl = 'https://rpc.example.com/?api-key=SECRET';
 const collect = (move: Move, from: EvidenceSources = sources, warn?: (message: string) => void) =>
   collectEvidence(move, from, limits, warn ? { ...options, warn } : options);

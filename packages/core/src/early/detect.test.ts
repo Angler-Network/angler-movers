@@ -161,7 +161,7 @@ function setup(
       newsFeed: async (symbol) => {
         feeds.push(symbol);
         if (failing?.has(symbol)) throw new Error('down');
-        return { items: [], published };
+        return { items: [], unlinked: [], published };
       },
     },
     transfers: transfers ?? { transfer: async () => ({ fetchedAt: '', mint: MINT, received: [] }) },

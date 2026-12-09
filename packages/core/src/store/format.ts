@@ -18,6 +18,8 @@ import { z } from 'zod';
  * says the candle that holds the creation is left out, instead of "since its pool opened".
  * 8 starts that change at the open of the candle that holds the creation (the first trade) and says
  * "since its pool opened" again, because leaving the candle out could flip the sign of the change.
+ * 9 keeps out of the news of a move the items that only mention the token (the subject rule of a Who
+ * knew item), counts them in their own section, and calls a move silent when no item passes the rule.
  *
  * `whoknew`, kept by the Who knew notes, the "Early buyers are active" notes built from them and the
  * seen store of the news arrival: 5 names a translated title or summary as Angler's English one. 6 says "No data for the window" for a pool whose trade
@@ -25,7 +27,7 @@ import { z } from 'zod';
  * buffer ends before the publication, and says how long before it the data ends when the window is
  * still not covered.
  */
-export const NOTE_FORMATS = { move: 8, whoknew: 7 } as const;
+export const NOTE_FORMATS = { move: 9, whoknew: 7 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 

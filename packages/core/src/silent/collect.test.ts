@@ -4,10 +4,9 @@ import {
   type TopHoldersResponse,
   topPool,
 } from '../evidence/coingecko-items.ts';
-import { AT, demo, fixtureMoves, sources } from '../evidence/testing.ts';
+import { AT, aboutItem, demo, fixtureMoves, sources } from '../evidence/testing.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import type { Move } from '../model.ts';
-import type { NewsFeed } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
 import { collectSilent, type SilentInput } from './collect.ts';
@@ -25,9 +24,9 @@ const detectedAt = Date.parse(move.detectedAt);
 const settings = silentSettings(demo);
 const pools = await sources.coingecko.tokenPools(move.token.mint);
 
-/** The one read of the feed: the times of its items, or no read at all. */
-const feed = (published: string[] | undefined): NewsFeed | undefined =>
-  published && { items: [], published };
+/** The items of the one read that have the token as their subject, by time, or no read at all. */
+const feed = (published: string[] | undefined) =>
+  published?.map((publishedAt, id) => aboutItem(move.token.symbol, publishedAt, id));
 
 const holdersResponse = async (sharePct: number): Promise<TopHoldersResponse> => {
   const real = await sources.coingecko.topHolders(move.token.mint).catch(() => undefined);
@@ -92,7 +91,7 @@ function input(overrides: Partial<SilentInput>, warnings: string[] = []): Silent
   return {
     move,
     settings,
-    feed: feed([]),
+    about: feed([]),
     holders: undefined,
     coingecko: { ...sources.coingecko, largeTrades: largeTrades(recentLarge) },
     pools: young,
@@ -115,17 +114,17 @@ describe('collectSilent: the decision', () => {
 
   it('is not silent when the feed holds an item inside the window', async () => {
     const inside = new Date(detectedAt - HOUR).toISOString();
-    expect(await collectSilent(input({ feed: feed([inside]) }))).toEqual([]);
+    expect(await collectSilent(input({ about: feed([inside]) }))).toEqual([]);
   });
 
   it('is silent when the only item is older than the window', async () => {
     const old = new Date(detectedAt - settings.newsWindowMs - 1).toISOString();
-    const items = await collectSilent(input({ feed: feed([old]) }));
+    const items = await collectSilent(input({ about: feed([old]) }));
     expect(items.some((item) => item.kind === 'news_check')).toBe(true);
   });
 
   it('is not silent when the feed gave no read: a failed or unread feed says nothing', async () => {
-    expect(await collectSilent(input({ feed: feed(undefined) }))).toEqual([]);
+    expect(await collectSilent(input({ about: feed(undefined) }))).toEqual([]);
   });
 
   it('links the public Angler page and keeps the request, without a key, as the endpoint', async () => {

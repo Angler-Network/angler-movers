@@ -2,6 +2,7 @@
 export const LABELS = {
   newsWindow: 'Window checked in the Angler feed',
   newsCount: 'Angler items for the token in that window',
+  newsLeftOut: 'Angler items tagged with the token that only mention it, in the window of the move',
   feedRead: 'Angler feed was read for this move',
   feedUnreadReason: 'Why the Angler feed was not read for this move',
   poolCreated: 'Time a new pool of the token was created',

@@ -1,7 +1,12 @@
 import { loadConfig } from '../config.ts';
 import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
 import type { Move } from '../model.ts';
-import { createNewsSource } from '../sources/angler/index.ts';
+import {
+  createNewsSource,
+  type NewsFeed,
+  type NewsItem,
+  type NewsText,
+} from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import type { EvidenceSources } from './collect.ts';
@@ -32,4 +37,25 @@ export async function fixtureMoves(window: Move['window'] = '24h'): Promise<Move
       };
     }),
   );
+}
+
+/** An item whose title names the coin, so the subject rule keeps it. */
+export function aboutItem(symbol: string, publishedAt: string, id = 1): NewsItem {
+  return {
+    id,
+    url: `https://news.example.com/${id}`,
+    title: `${symbol} lists on a new exchange`,
+    coins: [symbol],
+    importanceScore: 50,
+    publishedAt,
+  };
+}
+
+/** A feed with these items and no more. */
+export function feedOf(items: NewsItem[], unlinked: NewsText[] = []): NewsFeed {
+  return {
+    items,
+    unlinked,
+    published: [...items, ...unlinked].map((item) => item.publishedAt),
+  };
 }

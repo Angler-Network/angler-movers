@@ -35,6 +35,12 @@ export function newsCheckItems(
   ];
 }
 
+/** How many items Angler tags with the token but that the subject rule leaves out of the news of the move. */
+export function leftOutItems(count: number, request: NewsRequest, at: string): EvidenceDraft[] {
+  const source = anglerSource(request.pageUrl, at, { endpoint: request.endpoint });
+  return entry('news_check', LABELS.newsLeftOut, count, 'count', source);
+}
+
 /**
  * The Angler feed could not be read (a failed call, or no key): the one fact the note may state
  * about the news, and the reason in one sentence. It links the public feed, like the check does.
