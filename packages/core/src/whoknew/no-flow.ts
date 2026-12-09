@@ -18,13 +18,16 @@ export function noFlowKind(
   return pool.series === 'large' ? 'no-large-trades' : 'no-trades';
 }
 
-/** The text for a note with no flow in any pool, for a list; undefined when some pool holds a trade. */
+/**
+ * The text for a note with no flow in any pool, for a list; undefined when some pool holds a trade.
+ * One pool read with large trades only limits the claim of the whole note to those trades.
+ */
 export function noFlowLine(note: Pick<WhoKnewNote, 'summary' | 'evidence'>): string | undefined {
   if (hasFlow(note) || !note.summary) return undefined;
   const kinds = note.summary.map(noFlowKind);
   if (kinds.every((kind) => kind === 'no-data')) return NO_DATA_TEXT;
   if (!kinds.every((kind) => kind === 'no-trades' || kind === 'no-large-trades')) return PART_TEXT;
-  if (kinds.includes('no-trades')) return NO_TRADES_TEXT;
+  if (!kinds.includes('no-large-trades')) return NO_TRADES_TEXT;
   const min = note.summary.find((pool) => pool.minTrade)?.minTrade;
   const evidence = note.evidence.find((item) => item.id === min);
   return evidence

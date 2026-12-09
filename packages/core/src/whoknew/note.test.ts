@@ -561,6 +561,13 @@ describe('Who knew note', () => {
     };
     const large = await note(liveConfig, buffer);
     expect(large && noFlowLine(large)).toBe('No trades above $1K in the window');
+    if (all?.summary && large?.summary) {
+      const mixed = {
+        summary: [...all.summary, ...large.summary],
+        evidence: [...large.evidence, ...all.evidence],
+      };
+      expect(noFlowLine(mixed)).toBe('No trades above $1K in the window');
+    }
   });
 
   it('says that only trades above the threshold are missing when the large series is empty', async () => {
