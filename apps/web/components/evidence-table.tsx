@@ -10,22 +10,26 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
       {evidence.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-2">
           <span className="w-8 shrink-0 text-micro uppercase text-app-faint">{item.id}</span>
-          <span
-            title={item.label}
-            className="min-w-0 flex-1 text-app-muted [overflow-wrap:anywhere]"
-          >
-            {withoutSeries(item.label)}
-          </span>
-          <ExternalAnchor
-            href={item.source.url}
-            title={String(item.value)}
-            className="min-w-0 max-w-[55%] text-right font-semibold tabular-nums [overflow-wrap:anywhere] hover:underline"
-          >
-            {formatValue(item)}
-          </ExternalAnchor>
-          <span className="w-20 shrink-0 text-right text-micro text-app-faint">
-            {PROVIDER_NAMES[item.source.provider]}
-          </span>
+          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
+            <span
+              title={item.label}
+              className="block text-app-muted [overflow-wrap:anywhere] sm:min-w-0 sm:flex-1"
+            >
+              {withoutSeries(item.label)}
+            </span>
+            <div className="mt-0.5 flex items-baseline justify-between gap-3 sm:mt-0 sm:contents">
+              <ExternalAnchor
+                href={item.source.url}
+                title={String(item.value)}
+                className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere] hover:underline sm:max-w-[55%] sm:text-right"
+              >
+                {formatValue(item)}
+              </ExternalAnchor>
+              <span className="shrink-0 text-right text-micro text-app-faint sm:w-20">
+                {PROVIDER_NAMES[item.source.provider]}
+              </span>
+            </div>
+          </div>
         </li>
       ))}
     </ul>
