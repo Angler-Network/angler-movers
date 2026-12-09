@@ -6,6 +6,7 @@ import { GradeProgressList } from '@/components/grade-progress';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
+import { ShowMore } from '@/components/show-more';
 import {
   countOlder,
   createGrader,
@@ -19,6 +20,7 @@ import {
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
 import { listNotes } from '@/src/notes';
+import { paged, pageOf } from '@/src/paging';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Track record' };
@@ -26,7 +28,12 @@ export const metadata: Metadata = { title: 'Track record' };
 const percent = (share: number | null) =>
   share === null ? 'none yet' : `${Math.round(share * 100)}%`;
 
-export default async function TrackRecord() {
+export default async function TrackRecord({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
+  const page = pageOf((await searchParams).page);
   const config = loadConfig();
   const older = await countOlder(config);
   const notes = await listNotes(config);
@@ -38,6 +45,7 @@ export default async function TrackRecord() {
   );
   const summary = summarizeGrades(grades);
   const progress = gradeProgress(notes, grades, config.grade, new Date());
+  const { rows: shown, remaining } = paged(grades, page, config.gradesPageSize);
   const rated = summary.moving.graded >= config.grade.minRated;
 
   return (
@@ -105,7 +113,7 @@ export default async function TrackRecord() {
           </p>
         ) : (
           <ListCard>
-            {grades.map((grade) => (
+            {shown.map((grade) => (
               <GradeRow
                 key={grade.noteId}
                 grade={grade}
@@ -116,6 +124,11 @@ export default async function TrackRecord() {
           </ListCard>
         )}
       </div>
+      <ShowMore
+        href={`/grades?page=${page + 1}`}
+        remaining={remaining}
+        size={config.gradesPageSize}
+      />
       <OlderNotes count={older.notes} />
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
