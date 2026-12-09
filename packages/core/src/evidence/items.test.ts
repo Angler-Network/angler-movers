@@ -79,7 +79,7 @@ describe('topPool', () => {
     if (!base) throw new Error('no pool');
     const quote = structuredClone(base);
     quote.attributes.address = 'QuotePool';
-    quote.attributes.reserve_in_usd = base.attributes.reserve_in_usd * 10;
+    quote.attributes.reserve_in_usd = (base.attributes.reserve_in_usd ?? 0) * 10;
     quote.relationships.base_token.data.id = 'solana_SomeOtherToken';
 
     expect(topPool([quote, base], move.token.mint, '24h', 0)?.attributes.address).toBe(
@@ -89,7 +89,7 @@ describe('topPool', () => {
   });
 
   /** The pool of the first fixture token, copied with its own address, reserve and volume. */
-  async function poolWith(address: string, reserve: number, volume: Record<string, number>) {
+  async function poolWith(address: string, reserve: number | null, volume: Record<string, number>) {
     const [move] = await fixtureMoves();
     if (!move) throw new Error('no fixture token');
     const [base] = (await sources.coingecko.tokenPools(move.token.mint)).data.data;
@@ -126,6 +126,18 @@ describe('topPool', () => {
     expect(topPool(both, sound.mint, '1h', floor)?.attributes.address).toBe('Sound');
     expect(topPool([drained.pool], drained.mint, '1h', floor)).toBeUndefined();
   });
+
+  it.each([0, 10_000])(
+    'never chooses a pool with no reserve figure, and still chooses another pool (floor %s)',
+    async (floor) => {
+      const unpriced = await poolWith('Unpriced', null, { h1: 9, h24: 9 });
+      const sound = await poolWith('Sound', 50_000, { h1: 1, h24: 1 });
+      expect(
+        topPool([unpriced.pool, sound.pool], sound.mint, '1h', floor)?.attributes.address,
+      ).toBe('Sound');
+      expect(topPool([unpriced.pool], unpriced.mint, '1h', floor)).toBeUndefined();
+    },
+  );
 
   it('says in the item which pool the note is about and that it traded', async () => {
     const live = await poolWith('Live', 10, { h24: 5 });

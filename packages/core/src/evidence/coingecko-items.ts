@@ -72,8 +72,14 @@ export function tokenItems(response: TokenResponse, at: string): EvidenceDraft[]
 export function poolsByLiquidity(pools: readonly Pool[], mint: string): Pool[] {
   return pools
     .filter((pool) => pool.relationships.base_token.data.id.endsWith(`_${mint}`))
-    .sort((a, b) => b.attributes.reserve_in_usd - a.attributes.reserve_in_usd);
+    .sort((a, b) => (b.attributes.reserve_in_usd ?? 0) - (a.attributes.reserve_in_usd ?? 0));
 }
+
+/** A pool CoinGecko gives no reserve figure for holds no reserve: it is below every floor, zero included. */
+export const holdsReserve = (pool: Pool, minReserveUsd: number): boolean => {
+  const reserve = pool.attributes.reserve_in_usd;
+  return reserve !== null && reserve >= minReserveUsd;
+};
 
 /** A pool with reserve and no trade has a price that does not move: its change says nothing about the token. */
 export const tradedIn = (pool: Pool, window: MoveWindow): boolean =>
@@ -91,9 +97,7 @@ export function topPools(
   window: MoveWindow = '24h',
   minReserveUsd = 0,
 ): Pool[] {
-  const own = poolsByLiquidity(pools, mint).filter(
-    (pool) => pool.attributes.reserve_in_usd >= minReserveUsd,
-  );
+  const own = poolsByLiquidity(pools, mint).filter((pool) => holdsReserve(pool, minReserveUsd));
   const traded = own.filter((pool) => tradedIn(pool, window));
   return (traded.length > 0 ? traded : own).slice(0, limit);
 }
