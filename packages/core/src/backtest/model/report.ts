@@ -29,9 +29,11 @@ export type CallReport = {
   rate: Rate | null;
   /** Always the class most frequent in the train split: its hit rate on the held-out rows. */
   majority: { class: string; rate: number };
+  /** Always the class most frequent among the held-out rows: the stricter of the two majorities when the mix shifts. */
+  heldOutMajority: { class: string; rate: number };
   /** One over the number of classes the call chooses between. */
   coinFlip: number;
-  /** `rate` over the better baseline, in points of rate. Negative: worse than the baseline. */
+  /** `rate` over the highest of the three baselines, as a share of rows. Negative: worse than the baseline. */
   gain: number | null;
   /** The same from the low end of the interval: positive only when the gain is not luck. */
   gainLow: number | null;
@@ -63,8 +65,10 @@ function report(
 ): CallReport {
   const labels = [...new Set(all.map((s) => s.label))];
   const majorityRate = all.filter((s) => s.label === trainMajority).length / all.length;
+  const heldOutMajority = majorityClass(all.map((s) => s.label));
+  const heldOutRate = all.filter((s) => s.label === heldOutMajority).length / all.length;
   const measured = made.length > 0 ? rate(made.filter(hit).length, made.length, z) : null;
-  const best = Math.max(majorityRate, coinFlip);
+  const best = Math.max(majorityRate, heldOutRate, coinFlip);
   return {
     rows: all.length,
     classShare: Object.fromEntries(
@@ -72,6 +76,7 @@ function report(
     ),
     rate: measured,
     majority: { class: trainMajority, rate: majorityRate },
+    heldOutMajority: { class: heldOutMajority, rate: heldOutRate },
     coinFlip,
     gain: measured ? measured.rate - best : null,
     gainLow: measured ? measured.low - best : null,
