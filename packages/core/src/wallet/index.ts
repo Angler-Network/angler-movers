@@ -6,7 +6,9 @@ export {
   nothingToFollowLine,
   previewWallet,
   type WalletPreview,
+  WalletTooLargeError,
 } from './follow.ts';
+export { PreviewBusyError } from './gate.ts';
 export { createWalletPreview } from './preview.ts';
 export { createWalletReader, demoWallets } from './reader.ts';
 export type { FollowedToken, WalletAccounts, WalletReader } from './schema.ts';

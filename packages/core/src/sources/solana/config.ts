@@ -13,7 +13,9 @@ export const solanaEnvShape = {
     'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA,TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb',
   ).pipe(z.array(base58Address).min(1)),
   WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
-  WALLET_PREVIEW_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(40),
+  WEB_WALLET_MAX_ACCOUNTS: z.coerce.number().int().min(1).max(100_000).default(10_000),
+  WEB_WALLET_MAX_LOOKUPS: z.coerce.number().int().min(2).max(1000).default(80),
+  WEB_WALLET_COOLDOWN_SEC: z.coerce.number().int().min(0).max(3600).default(20),
 };
 
 type SolanaEnv = z.infer<z.ZodObject<typeof solanaEnvShape>>;
@@ -30,8 +32,12 @@ export function buildSolanaConfig(env: SolanaEnv) {
     },
     wallet: {
       maxMints: env.WALLET_MAX_MINTS,
-      previewMaxMints: env.WALLET_PREVIEW_MAX_MINTS,
       followedFile: 'followed-wallets.json',
+      web: {
+        maxAccounts: env.WEB_WALLET_MAX_ACCOUNTS,
+        maxLookups: env.WEB_WALLET_MAX_LOOKUPS,
+        cooldownSec: env.WEB_WALLET_COOLDOWN_SEC,
+      },
     },
   } as const;
 }

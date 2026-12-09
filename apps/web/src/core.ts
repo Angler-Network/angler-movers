@@ -44,6 +44,7 @@ export const {
   formatUsd,
   formatValue,
   InvalidWalletError,
+  PreviewBusyError,
   llmFixturesDir,
   loadConfig,
   loadNoteFixtures,
@@ -57,6 +58,7 @@ export const {
   priceAfterUpdated,
   readManifest,
   showsCoingecko,
+  WalletTooLargeError,
   STALL_RULE_CHANGE,
   silentSection,
   soldText,
@@ -67,4 +69,5 @@ export const {
   summarizeGrades,
   thresholdsOf,
   toPlainText,
+  UnreachableError,
 } = core;

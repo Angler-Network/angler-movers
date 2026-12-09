@@ -22,7 +22,7 @@ Core modules (one job each):
 | `sources/coingecko` | CoinGecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
 | `sources/angler` | Angler news client: news by coin and time window. |
 | `sources/solana` | Solana RPC reader: supply, mint and freeze authority, and the token accounts of a wallet. |
-| `wallet` | Wallet follow: reads the token accounts of a wallet, resolves mints to CoinGecko coins, leaves out stablecoins, stores the followed tokens (`followed-wallets.json`). The web preview uses the same code with a lower limit. |
+| `wallet` | Wallet follow: reads the token accounts of a wallet, resolves mints to CoinGecko coins, leaves out stablecoins, stores the followed tokens (`followed-wallets.json`). The web preview uses the same code with its own limits (token accounts read, CoinGecko calls, one preview at a time). |
 | `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
 | `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
 import { failureLine } from '../../failure.ts';
-import { UnreachableError } from '../../http.ts';
+import { ResponseTooLargeError, UnreachableError } from '../../http.ts';
 import { buildFacts, explorerPageUrl, formatUnits } from './facts.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createChainSource } from './index.ts';
@@ -178,6 +178,27 @@ describe('solana live mode', () => {
       expect(error).toBeInstanceOf(RpcUnavailableError);
       expect(error.message).toContain('keyed SOLANA_RPC_URL');
       expect(error.message).not.toContain('key-in-url');
+    });
+
+    it('stops reading an answer larger than the limit, long before its end', async () => {
+      const chunk = new TextEncoder().encode('x'.repeat(1_000));
+      let pulled = 0;
+      const body = new ReadableStream<Uint8Array>({
+        pull(controller) {
+          pulled += 1;
+          controller.enqueue(chunk);
+        },
+      });
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response(body)),
+      );
+      const limited = createRpc(RPC_URL, 5_000, 10_000);
+      const error = await limited('getAccountInfo', [MINT], mintAccountResultSchema).catch(
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(ResponseTooLargeError);
+      expect(pulled).toBeLessThan(20);
     });
 
     it('on HTTP 429', async () => {

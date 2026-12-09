@@ -1,9 +1,11 @@
 import { walletAddress } from '../address.ts';
 import type { Config } from '../config.ts';
+import { ResponseTooLargeError } from '../http.ts';
 import { formatAddress, plural } from '../note/format.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { balancesByMint } from './accounts.ts';
-import { rankByValue } from './rank.ts';
+import { planLookups } from './budget.ts';
+import { orderByValue, rankByValue } from './rank.ts';
 import { createWalletReader } from './reader.ts';
 import { resolveMints } from './resolve.ts';
 import type { FollowedToken, WalletReader } from './schema.ts';
@@ -11,6 +13,24 @@ import { saveWalletFollow } from './store.ts';
 
 export class InvalidWalletError extends Error {
   override name = 'InvalidWalletError';
+}
+
+/** The wallet has more token accounts than the caller reads. The read stops, nothing is looked up. */
+export class WalletTooLargeError extends Error {
+  override name = 'WalletTooLargeError';
+  readonly limit: number;
+  constructor(limit: number) {
+    super(`this wallet has more than ${limit} token accounts`);
+    this.limit = limit;
+  }
+}
+
+export function parseWallet(address: string): string {
+  const wallet = walletAddress.safeParse(address.trim());
+  if (!wallet.success) {
+    throw new InvalidWalletError(`${formatAddress(address.trim())} is not a Solana wallet address`);
+  }
+  return wallet.data;
 }
 
 export interface WalletPreview {
@@ -40,6 +60,10 @@ export interface FollowDeps {
   now?: Date;
   /** Most mints looked up. Default `WALLET_MAX_MINTS`. */
   maxMints?: number;
+  /** Most CoinGecko calls, pricing and lookups together. Absent: no limit but `maxMints`. */
+  maxLookups?: number;
+  /** Most token accounts read. Absent: no limit. */
+  maxAccounts?: number;
 }
 
 /**
@@ -54,33 +78,39 @@ export async function previewWallet(
     reader = createWalletReader(config),
     coingecko = coingeckoSource(config),
     maxMints = config.wallet.maxMints,
+    maxLookups,
+    maxAccounts,
   }: FollowDeps = {},
 ): Promise<WalletPreview> {
-  const wallet = walletAddress.safeParse(address.trim());
-  if (!wallet.success) {
-    throw new InvalidWalletError(`${formatAddress(address.trim())} is not a Solana wallet address`);
-  }
+  const wallet = parseWallet(address);
 
-  const { accounts } = await reader.tokenAccounts(wallet.data);
+  const { accounts } = await reader.tokenAccounts(wallet).catch((error: unknown) => {
+    if (error instanceof ResponseTooLargeError && maxAccounts !== undefined) {
+      throw new WalletTooLargeError(maxAccounts);
+    }
+    throw error;
+  });
+  if (maxAccounts !== undefined && accounts.length > maxAccounts) {
+    throw new WalletTooLargeError(maxAccounts);
+  }
   const holdings = balancesByMint(accounts);
-  const mints =
-    holdings.size <= maxMints
-      ? [...holdings.keys()]
-      : await rankByValue(
-          coingecko,
-          holdings,
-          config.coingecko.priceBatch,
-          config.detector.lookupConcurrency,
-        );
-  const looked = mints.slice(0, maxMints);
+  const { priceBatch } = config.coingecko;
+  const { lookupConcurrency } = config.detector;
+  const plan = planLookups(holdings.size, { maxMints, priceBatch, maxLookups });
+  const mints = plan.price
+    ? await rankByValue(coingecko, holdings, priceBatch, lookupConcurrency)
+    : plan.count < holdings.size
+      ? orderByValue(holdings, new Map())
+      : [...holdings.keys()];
+  const looked = mints.slice(0, plan.count);
   const { followed, uncovered, rateLimited, unreadable } = await resolveMints(
     coingecko,
     config.coingecko.stablecoinCategorySuffix,
     looked,
-    config.detector.lookupConcurrency,
+    lookupConcurrency,
   );
   return {
-    wallet: wallet.data,
+    wallet,
     held: holdings.size,
     followed,
     uncovered,

@@ -43,6 +43,16 @@ export class NotJsonError extends SchemaError {
   }
 }
 
+/** The answer is larger than the caller allows. The read stops there, so the body is never held whole. */
+export class ResponseTooLargeError extends Error {
+  override name = 'ResponseTooLargeError';
+  readonly service: Service;
+  constructor(service: Service) {
+    super(`${service} answer is too large`);
+    this.service = service;
+  }
+}
+
 const SCHEMA_ISSUES_SHOWN = 3;
 
 /** One line that names the failing fields: the Zod message is a multi-line JSON dump that a one-line error cuts at its first character. */
@@ -53,7 +63,29 @@ export function schemaError(endpoint: string, error: z.ZodError): SchemaError {
   return new SchemaError(`Unexpected response from ${endpoint}: ${issues.join('; ')}`);
 }
 
-/** Fetches JSON and validates it at the boundary. `endpoint` is a key-free label for errors. */
+/** Reads the body in chunks and stops at `maxBytes`: a huge answer costs the cap, not its whole size. */
+async function readCapped(response: Response, maxBytes: number, service: Service): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > maxBytes) {
+      await reader.cancel();
+      throw new ResponseTooLargeError(service);
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+/**
+ * Fetches JSON and validates it at the boundary. `endpoint` is a key-free label for errors.
+ * `maxBytes` stops the read of a body larger than that and throws `ResponseTooLargeError`.
+ */
 export async function fetchJson<T extends z.ZodType>(
   url: string,
   schema: T,
@@ -61,6 +93,7 @@ export async function fetchJson<T extends z.ZodType>(
   service: Service,
   timeoutMs: number,
   init: RequestInit = {},
+  maxBytes?: number,
 ): Promise<z.infer<T>> {
   const timeout = AbortSignal.timeout(timeoutMs);
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
@@ -71,7 +104,11 @@ export async function fetchJson<T extends z.ZodType>(
   const response = await fetch(url, { ...init, signal }).catch(unreachable);
   if (!response.ok) throw new HttpError(response.status, endpoint, service);
   // The time limit also covers the body: a node that sends its headers and then stalls ends here.
-  const body: unknown = await response.json().catch((error: unknown) => {
+  const body: unknown = await (maxBytes === undefined
+    ? response.json()
+    : readCapped(response, maxBytes, service).then((text) => JSON.parse(text) as unknown)
+  ).catch((error: unknown) => {
+    if (error instanceof ResponseTooLargeError) throw error;
     if (signal.aborted) return unreachable(error);
     throw new NotJsonError(endpoint, service);
   });

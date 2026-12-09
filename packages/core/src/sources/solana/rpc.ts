@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { errorName } from '../../error-name.ts';
-import { fetchJson, HttpError, SchemaError, schemaError, UnreachableError } from '../../http.ts';
+import {
+  fetchJson,
+  HttpError,
+  ResponseTooLargeError,
+  SchemaError,
+  schemaError,
+  UnreachableError,
+} from '../../http.ts';
 
 export class RpcError extends Error {
   override name = 'RpcError';
@@ -40,19 +47,34 @@ function unavailable(method: string): RpcUnavailableError {
 /**
  * JSON-RPC over `fetch`. The URL may hold a provider key, so errors name the method only and
  * a failed request is reported by its error name, never by the message a runtime may build from the URL.
+ * `maxBytes` caps the size of an answer that is read (`ResponseTooLargeError`).
  */
-export function createRpc(url: string, timeoutMs: number): Rpc {
+export function createRpc(url: string, timeoutMs: number, maxBytes?: number): Rpc {
   return async (method, params, resultSchema) => {
     const endpoint = `solana:${method}`;
     let response: z.infer<typeof envelopeSchema>;
     try {
-      response = await fetchJson(url, envelopeSchema, endpoint, 'solana', timeoutMs, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      });
+      response = await fetchJson(
+        url,
+        envelopeSchema,
+        endpoint,
+        'solana',
+        timeoutMs,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+        },
+        maxBytes,
+      );
     } catch (error) {
-      if (error instanceof SchemaError || error instanceof UnreachableError) throw error;
+      if (
+        error instanceof SchemaError ||
+        error instanceof UnreachableError ||
+        error instanceof ResponseTooLargeError
+      ) {
+        throw error;
+      }
       if (error instanceof HttpError) {
         if (error.status === HTTP_TOO_MANY_REQUESTS) throw unavailable(method);
         throw new RpcError(`${method}: HTTP ${error.status}`);

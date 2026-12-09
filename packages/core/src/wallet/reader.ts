@@ -5,8 +5,18 @@ import { createRpc } from '../sources/solana/index.ts';
 import { recordWalletAccounts } from './accounts.ts';
 import { type WalletReader, walletAccountsSchema } from './schema.ts';
 
-/** Demo mode replays `solana/wallets/<owner>.json`, so only a recorded wallet can be followed there. */
-export function createWalletReader(config: Config): WalletReader {
+/**
+ * Bytes one token account takes in the `jsonParsed` answer: 526 to 586 measured on a mainnet node,
+ * with room for a Token-2022 account that carries extensions.
+ */
+const ACCOUNT_BYTES = 1000;
+
+/**
+ * Demo mode replays `solana/wallets/<owner>.json`, so only a recorded wallet can be followed there.
+ * With `maxAccounts` the live read stops at the size of that many accounts (`ResponseTooLargeError`),
+ * so a wallet with far more accounts is never held in memory.
+ */
+export function createWalletReader(config: Config, maxAccounts?: number): WalletReader {
   const { rpcUrl, tokenProgramIds } = config.solana;
   if (config.demoMode) {
     const root = fixturesRoot(config);
@@ -17,7 +27,11 @@ export function createWalletReader(config: Config): WalletReader {
       },
     };
   }
-  const rpc = createRpc(rpcUrl, config.httpTimeoutMs);
+  const rpc = createRpc(
+    rpcUrl,
+    config.httpTimeoutMs,
+    maxAccounts === undefined ? undefined : maxAccounts * ACCOUNT_BYTES,
+  );
   return { tokenAccounts: (owner) => recordWalletAccounts(rpc, owner, tokenProgramIds) };
 }
 
