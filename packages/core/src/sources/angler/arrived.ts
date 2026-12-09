@@ -26,9 +26,19 @@ export type ArrivedNews = {
   coinNames?: Record<string, string> | undefined;
   /** Every entity Angler found, with its role. Absent where Angler gave none (a fixture recorded before they were kept). */
   entities?: readonly NewsEntity[] | undefined;
-  /** The short summary Angler gives, when it gives one. */
+  /** The short summary Angler gives, when it gives one. English, whatever the language of the post. */
   summary?: string | undefined;
+  /** The language code of the post (`ko`), when Angler gives it. */
+  lang?: string | undefined;
+  /** `title` is Angler's English translation: the post's own title differs. */
+  titleTranslated?: boolean | undefined;
 };
+
+/** The English title Angler gives a post in another language, or the post's own title. */
+function titleOf(title: string, english: string | null | undefined) {
+  const translated = english != null && english !== title;
+  return { title: translated ? english : title, titleTranslated: translated };
+}
 
 function coinNamesOf(entities: readonly NewsEntity[] | null | undefined) {
   const names: Record<string, string> = {};
@@ -67,6 +77,7 @@ const enrichedMessageSchema = z.object({
   item: z.object({
     url: z.string().optional(),
     title: z.string(),
+    lang: z.string().nullish(),
     title_en: z.string().nullish(),
     translations: z.record(z.string(), z.object({ title: z.string().nullish() })).nullish(),
     // The realtime message tags coins as `{symbol, relevance}`, the REST routes as plain symbols.
@@ -83,7 +94,8 @@ export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | 
   if (url === undefined) return undefined;
   return {
     id: item.id,
-    title: item.translations?.en?.title ?? item.title,
+    ...titleOf(item.title, item.translations?.en?.title),
+    lang: item.lang,
     url,
     publishedAt: item.published_at,
     coins: item.coins,
@@ -115,7 +127,8 @@ export function fromEnrichedMessage(data: unknown): ArrivedNews | undefined {
   if (url === undefined) return undefined;
   return {
     id,
-    title: item.translations?.en?.title ?? item.title_en ?? item.title,
+    ...titleOf(item.title, item.translations?.en?.title ?? item.title_en),
+    lang: item.lang ?? undefined,
     url,
     publishedAt: item.published_at,
     coins: (item.coins ?? []).map((coin) => coin.symbol.toUpperCase()),

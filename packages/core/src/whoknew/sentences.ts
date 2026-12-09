@@ -1,4 +1,5 @@
 import type { SubjectMatch } from '../arrival/subject.ts';
+import { matchPlace } from '../arrival/translation.ts';
 import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
@@ -297,10 +298,7 @@ export function afterSummary(pool: string, ids: Ids): Pick<PoolSummary, 'after'>
 /** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
 function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids) {
   if (!match) return undefined;
-  const where =
-    match.field === 'summary'
-      ? 'the first sentence of the summary of the news'
-      : 'the title of the news';
+  const where = matchPlace(match);
   const name = match.kind === 'symbol' ? 'its symbol' : 'its name';
   return say(
     ids,
@@ -321,6 +319,8 @@ export interface DraftParts {
   demo: boolean;
   /** What made the news about the coin; absent when the subject rule was off. */
   match?: SubjectMatch | undefined;
+  /** The headline is Angler's English title of a post in another language. */
+  titleTranslated?: boolean | undefined;
 }
 
 export type AfterPart = NonNullable<NonNullable<WhoKnewNote['priceAfter']>['pools']>[number];
@@ -383,7 +383,13 @@ function signerSentence(pools: readonly Chosen[]): string {
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
   const tagged = present([
-    say(ids, 'The news [[news.title]] came out at [[news.published]].', { brief: true }),
+    say(
+      ids,
+      parts.titleTranslated
+        ? 'The post, which Angler titles in English as [[news.title]], came out at [[news.published]].'
+        : 'The news [[news.title]] came out at [[news.published]].',
+      { brief: true },
+    ),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
     ...parts.pools.flatMap((chosen) => poolSentences(chosen, parts.demo, ids)),
