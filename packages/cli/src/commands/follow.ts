@@ -23,13 +23,19 @@ export async function follow(config: Config, address: string, out: Out): Promise
     if (config.demoMode && error instanceof FixtureError) throw new Error(await demoHint(config));
     throw error;
   }
-  const { held, followed, uncovered, skipped, rateLimited, unreadable } = result;
+  const { held, followed, kept, uncovered, skipped, rateLimited, unreadable, unchecked } = result;
+  const following = [...followed, ...kept];
   out(
-    followed.length === 0
+    following.length === 0
       ? nothingToFollowLine(held)
-      : `Following ${followed.length} ${plural(followed.length, 'token')} of this wallet:`,
+      : `Following ${following.length} ${plural(following.length, 'token')} of this wallet:`,
   );
-  for (const token of followed) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
+  for (const token of following) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
+  if (kept.length > 0) {
+    out(
+      `Kept ${kept.length} of them from the earlier run: this run could not look up ${unchecked.length} held ${plural(unchecked.length, 'mint')}, so it did not drop them. Run again later.`,
+    );
+  }
   if (uncovered.length > 0) {
     out(`Not followed: ${uncovered.length} held mints that are not a CoinGecko coin.`);
   }

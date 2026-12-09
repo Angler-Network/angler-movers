@@ -44,19 +44,28 @@ export async function readFollowStore(path: string): Promise<FollowStore> {
 /** Follows in this process run one after the other, so two of them never read the same old file. */
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Replaces the tokens of one wallet. The file is written through a temp file with a unique name. */
+/**
+ * Replaces the tokens of one wallet. A stored token whose mint is in `unchecked` (the run could not
+ * look it up) stays: a run that could not read everything never shortens the list. The file is
+ * written through a temp file with a unique name.
+ */
 export function saveWalletFollow(
   path: string,
   wallet: string,
   tokens: readonly FollowedToken[],
   now: Date,
+  unchecked: readonly string[] = [],
 ): Promise<FollowStore> {
   const write = async (): Promise<FollowStore> => {
     const store = await readFollowStore(path);
+    const found = new Set(tokens.map((token) => token.mint));
+    const kept = (store.wallets[wallet]?.tokens ?? []).filter(
+      (token) => unchecked.includes(token.mint) && !found.has(token.mint),
+    );
     const next: FollowStore = {
       wallets: {
         ...store.wallets,
-        [wallet]: { followedAt: now.toISOString(), tokens: [...tokens] },
+        [wallet]: { followedAt: now.toISOString(), tokens: [...tokens, ...kept] },
       },
     };
     await writeFileAtomic(path, `${JSON.stringify(next, null, 2)}\n`);

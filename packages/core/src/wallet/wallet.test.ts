@@ -261,6 +261,35 @@ describe('followWallet', () => {
     expect(followedMints(await readFollowStore(storePath()))).toEqual([MINT_B]);
   });
 
+  it('keeps a stored token that a rate-limited run could not look up, and drops one it checked', async () => {
+    const held = (...mints: string[]): WalletReader => ({
+      tokenAccounts: async () => ({
+        fetchedAt: NOW.toISOString(),
+        accounts: mints.map((mint) => ({ mint, amount: '1', decimals: 6 })),
+      }),
+    });
+    const pages = {
+      [MINT_A]: { id: 'coin-a', symbol: 'AAA' },
+      [MINT_B]: { id: 'coin-b', symbol: 'BBB' },
+      [MINT_C]: { id: 'coin-c', symbol: 'CCC' },
+    };
+    await followWallet(config(), WALLET, {
+      coingecko: sourceOf(pages),
+      now: NOW,
+      reader: held(MINT_A, MINT_B, MINT_C),
+    });
+    // MINT_A is rate limited, MINT_B is no longer held, MINT_C is checked and found.
+    const limited = sourceOf({ ...pages, [MINT_A]: new HttpError(429, 'tokens', 'coingecko') });
+    const result = await followWallet(config(), WALLET, {
+      coingecko: limited,
+      now: NOW,
+      reader: held(MINT_A, MINT_C),
+    });
+    expect(result.followed.map((token) => token.mint)).toEqual([MINT_C]);
+    expect(result.kept.map((token) => token.mint)).toEqual([MINT_A]);
+    expect(followedMints(await readFollowStore(storePath())).sort()).toEqual([MINT_A, MINT_C]);
+  });
+
   describe('when the limit cuts the list', () => {
     const MINT_E = 'E'.repeat(44);
     // Raw base units say A, then D. Whole tokens say A, E, D. Value says B, C, A, then E, D.
