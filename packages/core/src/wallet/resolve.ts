@@ -2,6 +2,7 @@ import { mapLimit } from '../detect/concurrency.ts';
 import { HttpError, SchemaError } from '../http.ts';
 import { type CoingeckoSource, InvalidIdError } from '../sources/coingecko/index.ts';
 import { isMissing } from '../sources/coingecko/missing.ts';
+import { isStablecoin, stablecoinCategory } from '../stablecoin.ts';
 import type { FollowedToken } from './schema.ts';
 
 export interface Resolution {
@@ -29,18 +30,13 @@ type Lookup =
  * skips that mint and is counted; any other
  * failure throws, so a failed read never looks like an empty wallet.
  */
-async function lookup(
-  source: CoingeckoSource,
-  stablecoinCategory: RegExp,
-  mint: string,
-): Promise<Lookup> {
+async function lookup(source: CoingeckoSource, matcher: RegExp, mint: string): Promise<Lookup> {
   try {
     const { attributes } = (await source.token(mint)).data.data;
     const coingeckoId = attributes.coingecko_coin_id;
     if (!coingeckoId) return { kind: 'uncovered' };
     const coin = (await source.coin(coingeckoId)).data;
-    if (coin.categories.some((name) => stablecoinCategory.test(name)))
-      return { kind: 'stablecoin' };
+    if (isStablecoin(coin.categories, matcher)) return { kind: 'stablecoin' };
     return {
       kind: 'coin',
       token: { mint, coingeckoId, symbol: attributes.symbol, name: attributes.name },
@@ -62,10 +58,8 @@ export async function resolveMints(
   mints: readonly string[],
   concurrency: number,
 ): Promise<Resolution> {
-  const stablecoinCategory = new RegExp(`${stablecoinCategorySuffix}s?$`, 'i');
-  const looked = await mapLimit(mints, concurrency, (mint) =>
-    lookup(source, stablecoinCategory, mint),
-  );
+  const matcher = stablecoinCategory(stablecoinCategorySuffix);
+  const looked = await mapLimit(mints, concurrency, (mint) => lookup(source, matcher, mint));
   const resolution: Resolution = { followed: [], uncovered: [], rateLimited: 0, unreadable: 0 };
   looked.forEach((result, i) => {
     if (result.kind === 'coin') resolution.followed.push(result.token);
