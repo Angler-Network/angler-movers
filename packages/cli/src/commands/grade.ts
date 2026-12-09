@@ -1,4 +1,4 @@
-import { type Config, errorName, type Grader } from '@angler-movers/core';
+import { type Config, countOlder, errorName, type Grader } from '@angler-movers/core';
 import type { Log } from '../log.ts';
 import { gradeLine, legendLines, runLine } from './lines.ts';
 
@@ -12,12 +12,12 @@ async function gradeAndPrint(grader: Grader, log: Log, signal: AbortSignal) {
 /** One grading run: a line per new grade and a summary line. */
 export async function grade(
   grader: Grader,
-  config: Pick<Config, 'demoMode' | 'grade'>,
+  config: Config,
   log: Log,
   signal: AbortSignal,
 ): Promise<void> {
   const run = await gradeAndPrint(grader, log, signal);
-  log.out(runLine(run));
+  log.out(runLine(run, (await countOlder(config)).notes));
   if (run.grades.length > 0) {
     for (const line of legendLines(config.grade.thresholds, config.demoMode)) log.out(line);
   }

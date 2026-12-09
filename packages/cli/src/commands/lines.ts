@@ -81,8 +81,17 @@ export function legendLines(
   ];
 }
 
-export function runLine({ grades, waiting, deferred, skipped, failed }: GradeRun): string {
-  return `grade: ${grades.length} graded, ${waiting} waiting, ${deferred} deferred, ${skipped} without candles, ${failed} failed`;
+/**
+ * Every stored note falls in one count, so the counts add up to the notes stored: graded (those of
+ * earlier runs too, with the new ones named when they differ), waiting, deferred, without candles,
+ * failed, without an expectation, and hidden (written by an earlier version, so never read).
+ */
+export function runLine(
+  { grades, earlier, waiting, deferred, skipped, failed, noExpectation }: GradeRun,
+  hidden: number,
+): string {
+  const fresh = earlier > 0 ? ` (${grades.length} new)` : '';
+  return `grade: ${grades.length + earlier} graded${fresh}, ${waiting} waiting, ${deferred} deferred, ${skipped} without candles, ${failed} failed, ${noExpectation} without an expectation, ${hidden} hidden`;
 }
 
 export function noteLine(note: Note): string {

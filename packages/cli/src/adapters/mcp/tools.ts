@@ -17,6 +17,7 @@ import {
   repeatMarkdown,
   repeatReportSchema,
   type WhoKnew,
+  WhoKnewNotFoundError,
   whoKnewNoteSchema,
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -170,7 +171,7 @@ ${markdownNote(note)}`
     {
       title: 'Who knew? Trades before a news item',
       description:
-        'The notes about what was bought and sold in the top pools of a Solana token before a news item about it was published: buy and sell volume, wallets and the largest buyers (each linked to an explorer), the price after, and the time window the trade data covers. It shows what the data holds, not why anyone traded. Give a news id (digits) or a token symbol or mint. A news id with no stored note is read from Angler, analysed now and stored, as `movers whoknew <news-id>` does.',
+        'The notes about what was bought and sold in the top pools of a Solana token before a news item about it was published: buy and sell volume, wallets and the largest buyers (each linked to an explorer), the price after, and the time window the trade data covers. It shows what the data holds, not why anyone traded. Give a news id (digits) or a token symbol or mint. A news id with no stored note is read from Angler, analysed now and stored, as `movers whoknew <news-id>` does. A token with no note gets an answer, not an error: CoinGecko knows no such token, or the Angler feed holds no item about it that passes the subject rule, or it holds some and they are named.',
       inputSchema: {
         query: z.string().min(1).describe('A news id (digits), or a token symbol or Solana mint'),
       },
@@ -183,7 +184,11 @@ ${markdownNote(note)}`
       },
     },
     guard(secrets, async ({ query }: { query: string }) => {
-      const notes = await whoKnew.find(query);
+      const notes = await whoKnew.find(query).catch((error: unknown) => {
+        if (!(error instanceof WhoKnewNotFoundError)) throw error;
+        return error.message;
+      });
+      if (typeof notes === 'string') return ok({ notes: [] }, notes);
       return ok(
         { notes },
         notes

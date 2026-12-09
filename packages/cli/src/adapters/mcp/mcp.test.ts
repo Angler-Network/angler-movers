@@ -63,7 +63,7 @@ describe('MCP server over an in-memory transport', () => {
     return { client, config, mint: await recordedMint(config) };
   }
 
-  it('answers who_knew with the stored notes of the recorded event, valid against the output schema, and an error for an unknown id', async () => {
+  it('answers who_knew with the stored notes of the recorded event, valid against the output schema, and a normal answer, not an error, for an id with no note', async () => {
     const { client, config } = await connect();
     const recorded = (await readManifest(fixturesRoot(config))).whoknew;
     const result = await client.callTool({
@@ -75,7 +75,9 @@ describe('MCP server over an in-memory transport', () => {
     expect(notes.map((note) => whoKnewNoteSchema.parse(note).token.mint)).toEqual([recorded?.mint]);
 
     const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
-    expect(missing.isError).toBe(true);
+    expect(missing.isError).toBeFalsy();
+    expect(missing.structuredContent).toEqual({ notes: [] });
+    expect(textOf(missing)).toContain('No stored Who knew note for 1.');
   });
 
   it('refuses a token longer than any symbol or mint', async () => {
@@ -180,7 +182,7 @@ describe('MCP server over an in-memory transport', () => {
     const client = new Client({ name: 'test', version: '0.0.0' });
     await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
     const result = await client.callTool({ name: 'who_knew', arguments: { query: '1243000' } });
-    expect(result.isError).toBe(true);
+    expect(result.isError).toBeFalsy();
     expect(textOf(result)).toContain('is tagged with no coin');
   });
 
