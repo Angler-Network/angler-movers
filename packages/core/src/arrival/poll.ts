@@ -1,5 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isKeyRejected } from '../failure.ts';
+import { formatTime } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type ConnectOptions, fetchRecentNews } from '../sources/angler/index.ts';
 import { MS_PER_HOUR } from '../time.ts';
@@ -91,7 +92,7 @@ export function backfillSummary(
   const { total, reasons } = skipCounts(decisions);
   const capped =
     read >= maxItems ? `; stopped at the cap of ${maxItems} items, older ones not read` : '';
-  const reach = oldest ? `, the oldest published ${oldest}` : '';
+  const reach = oldest ? `, the oldest published ${formatTime(oldest)}` : '';
   return `whoknew: backfill read ${read} news items of the last ${hours} hours${reach}: ${events} events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), ${known} items already decided, ${total} tags skipped${reasons ? ` (${reasons})` : ''}${capped}`;
 }
 

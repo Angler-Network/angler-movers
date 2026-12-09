@@ -551,9 +551,9 @@ describe('backfill against a fake Angler server', () => {
       ]);
       // #177: one summary line per start, with what was read and what became of it; the cap stops the read.
       expect(h.info.filter((m) => m.includes('backfill read'))).toEqual([
-        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 2026-12-07T23:00:00Z: 3 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 0 tags skipped',
-        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 2026-12-07T23:00:00Z: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 3 items already decided, 0 tags skipped',
-        'whoknew: backfill read 3 news items of the last 24 hours, the oldest published 2026-12-08T07:00:00Z: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 2 items already decided, 0 tags skipped; stopped at the cap of 3 items, older ones not read',
+        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 23:00 UTC, 7 Dec 2026: 3 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 0 tags skipped',
+        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 23:00 UTC, 7 Dec 2026: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 3 items already decided, 0 tags skipped',
+        'whoknew: backfill read 3 news items of the last 24 hours, the oldest published 07:00 UTC, 8 Dec 2026: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 2 items already decided, 0 tags skipped; stopped at the cap of 3 items, older ones not read',
       ]);
     } finally {
       await new Promise<void>((done) => server.close(() => done()));
@@ -578,7 +578,7 @@ describe('backfill summary', () => {
         oldest: '2026-12-08T04:10:00Z',
       }),
     ).toBe(
-      'whoknew: backfill read 12 news items of the last 24 hours, the oldest published 2026-12-08T04:10:00Z: 1 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 4 tags skipped (not the subject 2, another asset is primary 1, no Solana mint 1)',
+      'whoknew: backfill read 12 news items of the last 24 hours, the oldest published 04:10 UTC, 8 Dec 2026: 1 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 4 tags skipped (not the subject 2, another asset is primary 1, no Solana mint 1)',
     );
   });
 });
