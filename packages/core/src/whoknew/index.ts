@@ -1,4 +1,5 @@
 export { type Analyzer, createAnalyzer } from './analyzer.ts';
+export { buyersLine, leadNote, listedBuyers } from './buyers.ts';
 export {
   hasFlow,
   type PoolSummary,

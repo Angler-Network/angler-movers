@@ -44,6 +44,9 @@ export interface SeriesFlow {
   items: KeyedDraft[];
 }
 
+/** The start of the label of the item that holds the smallest total bought for a wallet to be listed: a view finds the item by it. */
+export const MIN_BUY_LABEL = 'Smallest total bought for a wallet to be listed';
+
 const keyed = (key: string, drafts: EvidenceDraft[]): KeyedDraft[] =>
   drafts.map((draft) => ({ key, draft }));
 
@@ -242,13 +245,7 @@ function seriesFlow(
         : []),
       ...keyed(
         'buyers.minUsd',
-        entry(
-          'trades',
-          `Smallest total bought for a wallet to be listed (${scope})`,
-          ctx.analysis.minBuyUsd,
-          'usd',
-          source,
-        ),
+        entry('trades', `${MIN_BUY_LABEL} (${scope})`, ctx.analysis.minBuyUsd, 'usd', source),
       ),
       ...buyerItems(analysis.window, inWindow, series, source, ctx),
       ...bothWaysItems(analysis.window, inWindow, series, source, ctx),

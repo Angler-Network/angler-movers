@@ -85,7 +85,7 @@ npm run start -w apps/web
 | Page | What it shows |
 | --- | --- |
 | `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
-| `/who-knew` | The Who knew notes. `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
+| `/who-knew` | The Who knew notes. Each card says how many buyers before publication the note lists ("3 buyers before publication"), or the smallest total a wallet needed to be listed ("No buyer above $100.00"). The home page leads with the newest note that lists a buyer. `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
 | `/who-knew/buyers` | The repeat early buyers |
 | `/who-knew/active` | Early buyers that are active |
 | `/grades` | The track record |
