@@ -185,6 +185,16 @@ table scores live moves with the same figures. A test fixes this: the same candl
 both. The `today` fields are not computed live; a model must not use them (see above). The trades are null when
 the route cannot be read, or holds fewer than `BACKTEST_MIN_TRADES` trades before the note, as in the table.
 
+## What a note says of the result
+
+The calls section of a note ends with two lines built from `results.json` (`packages/core/src/grade/call-record.ts`).
+The first gives the held-out hit rate of the size and risk calls, each beside the better of its baselines (the
+stricter majority and the coin flip), and the number of held-out moves. A direction call that has a rate is given
+the same way; one that was never stated says how many held-out moves it was stated on (none now). The second names
+the period of past moves the model was fitted on, that it knows one market regime, the period of pool candles the
+call reads, and that it is not advice. Every figure is a stored item (kind `track_record`, source "Track record"),
+so the grounding check holds for them like any other figure.
+
 ## Files
 
 | Path | In git | Content |

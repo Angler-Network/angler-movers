@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { callSection } from '../note/call-section.ts';
+import { formatValue } from '../note/format.ts';
 import { checkGrounding } from '../note/grounding.ts';
 import { expectCalls } from './call.ts';
 import { config, MOVE, moveEvidence, POOL, walkingSource } from './testing.ts';
@@ -22,13 +23,13 @@ describe('expectCalls', () => {
 
     // Every driver cites a stored item of the pool's candles, numbered after the evidence of the note.
     const items = calls?.evidence ?? [];
-    expect(items.length).toBeGreaterThan(0);
-    for (const item of items) {
-      expect(Number(item.id.slice(1))).toBeGreaterThan(evidence.length);
-      expect(item.source.url).toContain(POOL);
-    }
-    const section = callSection(calls?.expectation);
-    expect(section?.sentences).toHaveLength(3);
+    const candles = items.filter((item) => item.source.provider === 'coingecko');
+    expect(candles.length).toBeGreaterThan(0);
+    for (const item of items) expect(Number(item.id.slice(1))).toBeGreaterThan(evidence.length);
+    for (const item of candles) expect(item.source.url).toContain(POOL);
+
+    const section = callSection(calls?.expectation, calls?.record);
+    expect(section?.sentences).toHaveLength(5);
     // The section holds no figure that is not a placeholder of an item the note stores.
     expect(
       checkGrounding({ headline: section?.title ?? '', sentences: section?.sentences ?? [] }, [
@@ -36,6 +37,24 @@ describe('expectCalls', () => {
         ...items,
       ]),
     ).toEqual({ ok: true });
+  });
+
+  it('closes the calls with the held-out rate of each call beside its better baseline, as stored items', async () => {
+    const calls = await expectCalls(moveEvidence(), MOVE, config, walkingSource(), () => undefined);
+    const shown = (label: string) => {
+      const found = calls?.evidence.find((item) => item.label === label);
+      return found && formatValue(found);
+    };
+    expect(shown('Held-out hit rate of the size call')).toBe('57.6%');
+    expect(shown('Best baseline of the size call on the held-out moves')).toBe('46.3%');
+    expect(shown('Held-out hit rate of the risk call')).toBe('88.6%');
+    expect(shown('Best baseline of the risk call on the held-out moves')).toBe('85%');
+    // The direction was never stated on the held-out moves: the note says so, and has no rate for it.
+    expect(shown('Held-out moves with a stated direction')).toBe('0');
+    expect(shown('Held-out hit rate of the direction call')).toBeUndefined();
+    const record = calls?.evidence.filter((item) => item.kind === 'track_record') ?? [];
+    expect(new Set(record.map((item) => item.source.provider))).toEqual(new Set(['backtest']));
+    expect(record[0]?.source.url).toBe(config.grade.resultsUrl);
   });
 
   it('names a sign once however many features read the same figure, and no more than the limit', async () => {

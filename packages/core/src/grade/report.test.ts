@@ -21,6 +21,7 @@ const result = (
 /** The held-out test of 9 December 2026 (989 moves): the class that was most common in train is not the one in test. */
 const results = {
   edges: { sizeFlatPct: 2.87, sizeLargePct: 10, crashPct: 28.79 },
+  train: { from: '2026-10-25T09:15:00.000Z' },
   test: {
     rows: 989,
     from: '2026-12-01T11:45:00.000Z',

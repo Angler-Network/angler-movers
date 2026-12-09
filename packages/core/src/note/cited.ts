@@ -6,6 +6,7 @@ export const PROVIDER_NAMES = {
   coingecko: 'CoinGecko',
   angler: 'Angler',
   solana: 'Solana',
+  backtest: 'Track record',
 } as const;
 /** The attribution guide's line for CoinGecko and GeckoTerminal (onchain) data alike. */
 export const ATTRIBUTION_TEXT = 'Powered by CoinGecko API';
