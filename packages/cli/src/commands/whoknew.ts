@@ -14,7 +14,6 @@ import {
   repeatMarkdown,
   resolveScope,
   runTradePoller,
-  WhoKnewNotFoundError,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
@@ -89,15 +88,9 @@ export async function whoknewWatch(
   await watcher.idle();
 }
 
-/** The Who knew notes of a news id or a token, as Markdown. Having none is an answer: it says why. */
+/** The Who knew notes of a news id or a token, as Markdown. */
 export async function whoknewShow(config: Config, query: string, out: Out): Promise<void> {
-  const notes = await createWhoKnew(config)
-    .find(query)
-    .catch((error: unknown) => {
-      if (!(error instanceof WhoKnewNotFoundError)) throw error;
-      out(error.message);
-      return [];
-    });
+  const notes = await createWhoKnew(config).find(query);
   for (const note of notes) {
     out(renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl }));
     out(
