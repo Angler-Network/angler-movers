@@ -631,6 +631,44 @@ describe('Who knew note', () => {
 });
 
 // #171: a wallet that sold as much as it bought is not shown as a buyer before publication.
+describe('Who knew note: a buffer that ends before the publication (issue 247)', () => {
+  /** The URANUS shape: the last poll ended 24 seconds before the publication, the window starts long before it. */
+  const endsEarly: BufferState = {
+    pools: { [POOL]: { mint: MINT, all: series(trades, 2 * WINDOW + 60, 24) } },
+  };
+
+  it('reads the route again at arrival and covers the window the buffer stopped short of', async () => {
+    const n = await note(liveConfig, endsEarly, { candles, trades });
+    expect(text(n)).toContain('The trade data covers the whole window.');
+    expect(text(n)).not.toContain('The data ends');
+    expect(n?.summary?.[0]?.dataEnd).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'the fresh read ends before the publication too',
+      { candles, trades },
+      T + 10 * SEC,
+      '11:59:40 UTC, 20 s',
+    ],
+    ['the route cannot be read again', { candles, noTrades: true }, NOW, '11:59:36 UTC, 24 s'],
+  ])(
+    'says when the data ends and how long before the publication, when %s',
+    async (_name, data, now, ends) => {
+      const n = await note(liveConfig, endsEarly, data, event, undefined, creditsSigner, now);
+      expect(text(n)).toContain(
+        `do not cover the whole window, so the figures describe part of it. The data ends at ${ends} before publication.`,
+      );
+      const end = n?.evidence.find((i) => i.id === n.summary?.[0]?.dataEnd);
+      expect(end?.value).toBe(`at ${ends} before publication`);
+      expect(n?.evidence.some((i) => i.label.includes(`partial: data ends at ${ends}`))).toBe(true);
+      expect(
+        checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? []),
+      ).toEqual({ ok: true });
+    },
+  );
+});
+
 describe('Who knew note: a wallet that bought and sold in the window', () => {
   const both: BufferState = {
     pools: {
