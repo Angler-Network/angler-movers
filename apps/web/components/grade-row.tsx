@@ -40,19 +40,14 @@ export function GradeRow({
   return (
     <NoteRow
       avatar={<TokenAvatar symbol={token.symbol} />}
-      top={
+      heading={
         <>
           <span className="text-small font-semibold">{token.symbol}</span>
           <span className="truncate text-caption text-app-muted">{token.name}</span>
-          {demo && <DemoBadge />}
-          <time
-            dateTime={grade.notedAt}
-            className="ml-auto shrink-0 text-caption tabular-nums text-app-muted"
-          >
-            {formatMoment(grade.notedAt)}
-          </time>
         </>
       }
+      badges={demo ? <DemoBadge /> : undefined}
+      time={<time dateTime={grade.notedAt}>{formatMoment(grade.notedAt)}</time>}
     >
       <p className="mt-1 text-small text-app-muted">
         Expected <strong className="text-app-ink">{expected.direction}</strong>, size band{' '}

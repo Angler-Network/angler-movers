@@ -20,18 +20,17 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
         <NoteRow
           href={`/who-knew/${note.id}`}
           avatar={<TokenAvatar symbol={note.token.symbol} />}
-          top={
+          heading={<span className="text-small font-semibold">{note.token.symbol}</span>}
+          badges={
             <>
-              <span className="text-small font-semibold">{note.token.symbol}</span>
               <CoverageBadge note={note} />
               {note.demo && <DemoBadge />}
-              <time
-                dateTime={note.news.publishedAt}
-                className="ml-auto shrink-0 text-caption tabular-nums text-app-muted"
-              >
-                Published {formatMoment(note.news.publishedAt)}
-              </time>
             </>
+          }
+          time={
+            <time dateTime={note.news.publishedAt}>
+              Published {formatMoment(note.news.publishedAt)}
+            </time>
           }
         >
           <p className="mt-0.5 text-lead font-semibold leading-snug">{note.news.title}</p>

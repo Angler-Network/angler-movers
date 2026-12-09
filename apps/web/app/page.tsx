@@ -72,7 +72,7 @@ export default async function NoteList({
               key={note.id}
               href={`/notes/${note.id}`}
               avatar={<TokenAvatar symbol={note.move.token.symbol} />}
-              top={
+              heading={
                 <>
                   <span className="text-small font-semibold">{note.move.token.symbol}</span>
                   <span
@@ -81,19 +81,18 @@ export default async function NoteList({
                   >
                     {shortMint(note.move.token.mint)}
                   </span>
-                  <Badge>{note.move.window}</Badge>
                   <span className="truncate text-caption text-app-muted">
                     {note.move.token.name}
                   </span>
-                  {note.demo && <DemoBadge />}
-                  <time
-                    dateTime={note.createdAt}
-                    className="ml-auto shrink-0 text-caption tabular-nums text-app-muted"
-                  >
-                    {formatMoment(note.createdAt)}
-                  </time>
                 </>
               }
+              badges={
+                <>
+                  <Badge>{note.move.window}</Badge>
+                  {note.demo && <DemoBadge />}
+                </>
+              }
+              time={<time dateTime={note.createdAt}>{formatMoment(note.createdAt)}</time>}
             >
               <p className="mt-0.5 text-lead font-semibold leading-snug">
                 {toPlainText(note.draft.headline, evidenceById(note.evidence))}
