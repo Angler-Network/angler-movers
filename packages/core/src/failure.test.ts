@@ -27,12 +27,12 @@ describe('failureLine', () => {
     [
       'llm',
       401,
-      'The language model rejected the key (HTTP 401). Check LLM_API_KEY and LLM_MODEL.',
+      'The language model rejected the key (HTTP 401). Check LLM_API_KEY, LLM_MODEL and LLM_BASE_URL (most servers need the path /v1).',
     ],
     [
       'llm',
       404,
-      'The language model answered HTTP 404: the model or the route does not exist. Check LLM_MODEL and LLM_BASE_URL.',
+      'The language model answered HTTP 404: the model or the route does not exist. Check LLM_BASE_URL (most servers need the path /v1) and LLM_MODEL.',
     ],
     ['solana', 503, 'Solana RPC is not answering (HTTP 503). Run again later.'],
   ] as [Service, number, string][])(
