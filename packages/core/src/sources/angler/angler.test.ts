@@ -9,6 +9,7 @@ const SYMBOL = 'ABC';
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('angler fixtures (demo mode)', () => {
@@ -28,12 +29,16 @@ describe('angler live mode', () => {
     LLM_MODEL: 'test-model',
   };
 
-  it('returns no news and makes no request without a key', async () => {
+  it('returns no news and makes no request without a key, and says so once, when a note reads news', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const source = createNewsSource(loadConfig(liveEnv));
+    expect(warn).not.toHaveBeenCalled();
+    expect(await source.newsForCoin(SYMBOL, FROM, TO)).toEqual([]);
     expect(await source.newsForCoin(SYMBOL, FROM, TO)).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 
   it('sends the key as a bearer token and maps the response', async () => {
