@@ -119,6 +119,21 @@ export function youngPoolCreatedAt(pool: Pool, window: MoveWindow, at: string): 
   return Date.parse(created) > windowStart ? created : undefined;
 }
 
+/**
+ * The pool items and the candle items of one pool. The change computed from the candles of a young
+ * pool stands for the one CoinGecko reports for the window, so the evidence holds one change.
+ */
+export function poolWithCandles(
+  poolDrafts: readonly EvidenceDraft[],
+  candleDrafts: readonly EvidenceDraft[],
+): EvidenceDraft[] {
+  const computed = candleDrafts.some((draft) => draft.label === CHANGE_SINCE_OPEN_LABEL);
+  return [
+    ...poolDrafts.filter((draft) => !(computed && draft.label === PRICE_CHANGE_LABEL)),
+    ...candleDrafts,
+  ];
+}
+
 /** `poolPage` is the page of this pool: the figures are the pool's, not the token's. */
 export function poolItems(
   pool: Pool,
