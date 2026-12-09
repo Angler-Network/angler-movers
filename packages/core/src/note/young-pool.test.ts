@@ -3,6 +3,8 @@ import {
   CANDLES_RANGE_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
   CLOSE_LATEST_LABEL,
+  FIRST_CANDLE_GAP_LABEL,
+  FIRST_CANDLE_START_LABEL,
   OPEN_AFTER_CREATION_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
@@ -53,6 +55,8 @@ const computed: Evidence[] = [
     'period',
   ),
   item('e2', 'price_change', CHANGE_SINCE_OPEN_LABEL, 186.2543, 'pct'),
+  item('e8', 'window', FIRST_CANDLE_START_LABEL, '2026-12-08T22:27:00.000Z', 'time'),
+  item('e9', 'window', FIRST_CANDLE_GAP_LABEL, '1 min', 'text'),
 ];
 
 const move: Move = {
@@ -72,17 +76,17 @@ const plainOf = (evidence: Evidence[]) => (text: string) =>
   toPlainText(text, evidenceById(evidence));
 
 describe('a note of a pool younger than its window', () => {
-  it('gives the change computed from the candles since the pool opened, and states the creation once', async () => {
+  it('names the first candle the change starts from, says the creation candle is left out, and states the creation once', async () => {
     const model: NoteModel = {
       draft: vi.fn().mockResolvedValue(draftOf('The price rose {e2}.', ['e2'])),
     };
     const draft = await writeDraft(move, computed, model);
     const plain = plainOf(computed);
     expect(plain(draft?.headline ?? '')).toBe(
-      'AU79: +186.25% since its pool opened at 22:26 UTC, 8 Dec 2026',
+      'AU79: +186.25% since 22:27 UTC, 8 Dec 2026, 1 min after its pool opened',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toBe(
-      'The top pool was created at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The change runs from the open of its first candle after that, $0.0002911, to the close of its latest candle, $0.0008330, over 22:27 to 22:57 UTC, 8 Dec 2026.',
+      'The top pool was created at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The candle that holds the creation is left out, because its open is the price of the first trade, which can sit far from the prices traded after it. The change runs from the open of the first candle after that, $0.0002911, to the close of its latest candle, $0.0008330, over 22:27 to 22:57 UTC, 8 Dec 2026.',
     );
     expect(draft?.sentences[0]?.evidence).toEqual(expect.arrayContaining(['e5', 'e6']));
     expect(model.draft).toHaveBeenCalledTimes(1);
