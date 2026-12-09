@@ -1,4 +1,5 @@
 import type { Evidence } from '../model.ts';
+import { HOURS_PER_DAY, MIN_PER_HOUR } from '../time.ts';
 
 const LOCALE = 'en-US';
 const COMPACT_FROM = 1000;
@@ -116,6 +117,31 @@ export function formatAddress(address: string): string {
 export const plural = (count: number, singular: string, pluralForm = `${singular}s`) =>
   count === 1 ? singular : pluralForm;
 
+/** Up to this many hours a length of time keeps its minutes: "2 hours 22 minutes". */
+const MINUTES_KEPT_UNDER_HOURS = 6;
+/** From this many hours a length of time is shown in days: "60 days". */
+const DAYS_FROM_HOURS = 72;
+
+/**
+ * A length of time in the plain unit that fits it, rounded to whole units: minutes, hours with the
+ * minutes left over under six hours, whole hours under three days, days beyond. The same figure reads
+ * the same on every read of a note, so a time since an instant never shows a fraction of a minute.
+ */
+export function formatDuration(minutes: number): string {
+  const total = Math.round(Math.max(0, minutes));
+  if (total < MIN_PER_HOUR) return `${total} ${plural(total, 'minute')}`;
+  const hours = Math.floor(total / MIN_PER_HOUR);
+  const left = total % MIN_PER_HOUR;
+  if (hours < MINUTES_KEPT_UNDER_HOURS) {
+    const base = `${hours} ${plural(hours, 'hour')}`;
+    return left === 0 ? base : `${base} ${left} ${plural(left, 'minute')}`;
+  }
+  const rounded = Math.round(total / MIN_PER_HOUR);
+  if (rounded < DAYS_FROM_HOURS) return `${rounded} ${plural(rounded, 'hour')}`;
+  const days = Math.round(rounded / HOURS_PER_DAY);
+  return `${plain.format(days)} ${plural(days, 'day')}`;
+}
+
 /** Display text of an evidence value. A string value is shown as stored. */
 export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>): string {
   const { kind, value, unit } = evidence;
@@ -133,6 +159,8 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
     case 'count':
     case 'tokens':
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);
+    case 'minutes':
+      return formatDuration(value);
     case 'text':
       return String(value);
     case 'address':
