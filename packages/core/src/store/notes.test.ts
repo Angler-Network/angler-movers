@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Note } from '../model.ts';
 import { tempDir } from '../testing.ts';
-import { NOTE_FORMATS, olderLine } from './format.ts';
+import { NOTE_FORMATS, noCurrentNotesLine, olderLine } from './format.ts';
 import { createNoteStore } from './notes.ts';
 
 async function tempStore(warn: (message: string) => void = () => undefined) {
@@ -94,5 +94,9 @@ describe('note store', () => {
     expect(olderLine(0)).toBeUndefined();
     expect(olderLine(1)).toBe('1 older note written by an earlier version is not shown.');
     expect(olderLine(26)).toBe('26 older notes written by an earlier version are not shown.');
+    expect(noCurrentNotesLine(0)).toBeUndefined();
+    expect(noCurrentNotesLine(232)).toBe(
+      'No move note of the current version yet: 232 older notes written by an earlier version are not shown.',
+    );
   });
 });
