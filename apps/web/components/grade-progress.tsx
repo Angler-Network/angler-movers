@@ -14,14 +14,14 @@ export function GradeProgressList({
   if (notes === 0) return null;
   const noCall = withoutExpectation === notes && firstHourPassed;
   return (
-    <div className="mt-2 text-small text-app-muted">
+    <div className="mt-1.5 space-y-1.5 text-small text-app-muted">
       <p>
         {notes} {plural(notes, 'note')} written by this version: {withoutExpectation} without an
         expectation, {waiting} waiting for {plural(waiting, 'its', 'their')} hour, {due} ready and
         not graded yet, {graded} graded, {ungraded} could not be graded.
       </p>
       {noCall && (
-        <p className="mt-1">
+        <p>
           At least {formatDuration(delaySec)} have passed since the first note, and none of the
           notes has an expectation, so there is nothing to grade. The rule makes a call only when
           the latest trades agree with the move.
