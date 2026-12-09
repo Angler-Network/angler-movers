@@ -2,19 +2,31 @@
 
 An AI agent that tells you why a Solana token moved, and shows its sources.
 
-- **Who knew?** When news about a Solana token comes out, the agent shows what traded in the token's top pools before the article was published, and which wallets bought.
-- **Every figure has a source.** The model never writes a number. A check rejects a note with a figure that has no stored data point behind it.
-- **Where to see it.** Web view, command line, Telegram, Discord and an MCP server. Live instance: <https://movers.angler.network>.
+- **It spots the move.** It watches Solana tokens on CoinGecko data: the top movers, the trending pools and the tokens you follow.
+- **It explains the move.** For each move it reads the price, the liquidity, the trades and the news, and writes a short note. Every figure links to the data or the article behind it.
+- **It never invents a number.** The model writes placeholders, not figures. A check rejects a note that has a figure with no stored source.
 
-Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
+You can read the notes in a web view, on the command line, in Telegram and Discord, and through an MCP server. Live instance: <https://movers.angler.network>.
 
 ## Who knew?
 
-A Who knew note says when a news item came out and links the article. It gives the buy and sell volume before that time, the number of trades and wallets, and the largest buyers. Each wallet and each transaction links to an explorer. The note compares the flow with the earlier flow of the same pool, and shows what the pool price did after the news.
+This is the headline feature. When news about a Solana token comes out, the agent reads the trades of the token's top pools before the article was published. It gives the buy and sell volume, the number of trades and wallets, and the largest buyers. It compares them with the earlier flow of the same pool. Each wallet and each transaction links to an explorer. The note also shows what the pool price did after the news.
 
 The wording is fixed. The note names "buyers before publication" and "repeat early buyers". It never says that anyone traded on inside information. It does not show who owns a wallet or why it traded.
 
 Limit: the CoinGecko trades route returns only recent trades, at most 300 per call. On a busy pool that is about one minute. So the agent keeps a rolling buffer of the trades of the pools it follows (followed tokens, then trending pools). For a pool that is not in the buffer, a note uses one snapshot of what the route returns. Every note states the time window that its trades cover and says if the data holds the whole window.
+
+## Run the demo
+
+Demo mode runs on data recorded in this repository. It needs no key and no account. You need Node.js 26 and npm (the `.nvmrc` file names the version). This command installs the packages and prints the Who knew note of the recorded news item:
+
+```sh
+git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && nvm use && npm ci && npm run movers -- whoknew "$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')).whoknew.newsId")"
+```
+
+The command prints `.env not found. Continuing without it.` This is normal. [Quick start](#quick-start-demo-mode) has the other commands and the web view.
+
+Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
 ## What it looks like
 
