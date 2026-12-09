@@ -7,11 +7,20 @@ export const EARLY_INTRO =
 export const EARLY_LIMITS =
   'Only pools that the agent buffers are read: CoinGecko has no wallet stream, and the trades route returns only recent trades. The data does not show who owns a wallet or why it traded.';
 
-export const EARLY_EMPTY =
+const EARLY_EMPTY =
   'No watched wallet bought, in a pool the agent buffers, a token with no item in the Angler feed.';
 
-export const EARLY_DEMO_EMPTY =
+const EARLY_DEMO_EMPTY =
   'Demo mode reads recorded data and keeps no trade buffer, and the recorded news has no wallet that was among the largest buyers before more than one item, so no wallet is watched.';
+
+const EARLY_NONE_WATCHED =
+  'No wallet is watched yet. A wallet is watched after it is among the largest buyers before the publication of two news items, and the notes read hold none.';
+
+/** What the page and the markdown say while no note exists, and why: nothing watched, or nothing bought. */
+export function earlyEmpty({ watched, demo }: { watched: number; demo: boolean }): string {
+  if (watched > 0) return EARLY_EMPTY;
+  return demo ? EARLY_DEMO_EMPTY : EARLY_NONE_WATCHED;
+}
 
 /** The notes as Markdown for the terminal and for an MCP client: every figure is a link. */
 export function earlyActiveMarkdown(
@@ -27,8 +36,7 @@ export function earlyActiveMarkdown(
     `Watched wallets: ${options.watched}.`,
     '',
   ];
-  if (notes.length === 0)
-    lines.push(options.demo && options.watched === 0 ? EARLY_DEMO_EMPTY : EARLY_EMPTY);
+  if (notes.length === 0) lines.push(earlyEmpty(options));
   for (const note of notes) {
     lines.push(
       renderNote(note, 'markdown', { coingeckoUrl: options.coingeckoUrl }),
