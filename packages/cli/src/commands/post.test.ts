@@ -16,7 +16,7 @@ it.each([
   [
     { link: true, attribution: true, sentences: 5 },
     true,
-    'the headline, 5 sentences of the note (the news line, the price after, the coverage and the limits), a link to the full note and the CoinGecko attribution',
+    'the headline, 5 sentences of the note (the news line, the flow before publication, the buyers, the price after, the coverage and the limits), a link to the full note and the CoinGecko attribution',
   ],
   [
     { link: true, attribution: true, sentences: 1 },
