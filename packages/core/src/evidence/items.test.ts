@@ -7,6 +7,8 @@ import {
   BUY_TRADES_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
   CLOSE_LATEST_LABEL,
+  FIRST_CANDLE_GAP_LABEL,
+  FIRST_CANDLE_START_LABEL,
   HIGH_LABEL,
   LOW_LABEL,
   type OhlcvResponse,
@@ -258,6 +260,8 @@ describe('ohlcvItems', () => {
       expect(byLabel(items, OPEN_AFTER_CREATION_LABEL)).toBe(0.000291);
       expect(byLabel(items, CLOSE_LATEST_LABEL)).toBe(0.000833);
       expect(byLabel(items, CHANGE_SINCE_OPEN_LABEL)).toBe(186.2543);
+      expect(byLabel(items, FIRST_CANDLE_START_LABEL)).toBe('2026-12-09T03:27:00.000Z');
+      expect(byLabel(items, FIRST_CANDLE_GAP_LABEL)).toBe('1 min');
       expect(byLabel(items, LOW_LABEL)).toBe(0.000145);
       expect(byLabel(items, HIGH_LABEL)).toBe(0.000855);
     });

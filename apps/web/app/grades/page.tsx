@@ -84,7 +84,7 @@ export default async function TrackRecord({
               </p>
             </>
           )}
-          <ul className="mt-2 text-small text-app-muted">
+          <ul className="mt-3 space-y-1.5 text-small text-app-muted">
             {summary.flat.graded > 0 && (
               <li>
                 Flat expected, counted apart: {summary.flat.hits} of {summary.flat.graded} right.
@@ -102,7 +102,7 @@ export default async function TrackRecord({
           </ul>
           <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
           {summary.period && (
-            <p className="mt-1 text-small text-app-muted">
+            <p className="mt-3 text-small text-app-muted">
               Period covered: {formatTime(summary.period.from)} to {formatTime(summary.period.to)}.
             </p>
           )}
