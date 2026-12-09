@@ -1,7 +1,7 @@
 import type { FeatureRow } from '../backtest/model/features.ts';
 import { WINDOWS } from '../evidence/window.ts';
 import type { Evidence } from '../model.ts';
-import { SEC_PER_DAY, SEC_PER_HOUR } from '../time.ts';
+import { MIN_PER_HOUR, SEC_PER_DAY, SEC_PER_HOUR } from '../time.ts';
 
 /** One stored figure a driver cites. */
 export type FigureItem = {
@@ -169,20 +169,25 @@ const READERS: Record<string, Reader> = {
         item(
           up ? row.asOf.minutesSinceWindowHigh : row.asOf.minutesSinceWindowLow,
           'ohlcv',
-          up ? 'Minutes since the high of the window' : 'Minutes since the low of the window',
-          'count',
+          up ? 'Time since the high of the window' : 'Time since the low of the window',
+          'minutes',
         ),
       ],
       ([id]) =>
-        up
-          ? `{${id}} minutes since the high of the window`
-          : `{${id}} minutes since the low of the window`,
+        up ? `{${id}} since the high of the window` : `{${id}} since the low of the window`,
     );
   },
   logPoolAgeHours: (row) =>
     figure(
-      [item(row.asOf.poolAgeHours, 'pool', 'Age of the pool in hours', 'count')],
-      ([id]) => `a pool aged {${id}} hours`,
+      [
+        item(
+          row.asOf.poolAgeHours === null ? null : row.asOf.poolAgeHours * MIN_PER_HOUR,
+          'pool',
+          'Age of the pool',
+          'minutes',
+        ),
+      ],
+      ([id]) => `a pool aged {${id}}`,
     ),
 };
 
