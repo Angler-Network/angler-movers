@@ -25,6 +25,8 @@ export const backtestEnvShape = {
   // A pool with less reserve today is not read. Kept low on purpose: a pool that was drained after its
   // move holds almost nothing today, and the model has to see those moves to learn to filter them.
   BACKTEST_UNIVERSE_MIN_RESERVE_USD: z.coerce.number().min(0).default(1_000),
+  // Trades before a move that the flow features need at least: fewer is a sample too small to state.
+  BACKTEST_MIN_TRADES: z.coerce.number().int().min(1).max(300).default(10),
   // A move is kept only when its pool traded at least this much (USD) in the 24 hours before it.
   BACKTEST_MIN_VOLUME_24H_USD: z.coerce.number().min(0).default(5_000),
   // A pool with more moves than this keeps this many, evenly spaced in time. A few volatile pools would
@@ -63,6 +65,7 @@ export function buildBacktestConfig(env: BacktestEnv, repoRoot: string) {
     ageBandsHours: env.BACKTEST_AGE_BANDS_HOURS,
     universeMinReserveUsd: env.BACKTEST_UNIVERSE_MIN_RESERVE_USD,
     minVolume24hUsd: env.BACKTEST_MIN_VOLUME_24H_USD,
+    minTrades: env.BACKTEST_MIN_TRADES,
     maxMovesPerPool: env.BACKTEST_MAX_MOVES_PER_POOL,
     maxMovesPerDay: env.BACKTEST_MAX_MOVES_PER_DAY,
     trainShare: env.BACKTEST_TRAIN_SHARE,

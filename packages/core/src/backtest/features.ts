@@ -2,6 +2,7 @@ import { SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 import { round } from './round.ts';
 import type { BacktestRow } from './row-schema.ts';
 import { endedSlot, lastPrice, type PricePoint, reaches, type Series, sumOver } from './series.ts';
+import { tradesAsOf } from './trades-features.ts';
 
 type AsOf = BacktestRow['asOf'];
 
@@ -128,4 +129,29 @@ export function asOfMove(
       ? round(Math.max(0, (atSec - Date.parse(createdAt) / 1000) / SEC_PER_HOUR), PCT_DECIMALS)
       : null,
   };
+}
+
+export interface FeatureInput {
+  series: Series;
+  atSec: number;
+  windowSec: number;
+  createdAt: string | null;
+  minTrades: number;
+  trades?: Parameters<typeof tradesAsOf>[0];
+}
+
+/**
+ * The features of a move that are known at `atSec`: the single function that the recorder (a past move)
+ * and the live note (a move now) both call, so the two can never compute them differently.
+ */
+export function featuresAt({
+  series,
+  atSec,
+  windowSec,
+  createdAt,
+  minTrades,
+  trades,
+}: FeatureInput): { asOf: AsOf; trades: BacktestRow['trades'] } | undefined {
+  const asOf = asOfMove(series, atSec, windowSec, createdAt);
+  return asOf && { asOf, trades: tradesAsOf(trades, atSec, minTrades) };
 }
