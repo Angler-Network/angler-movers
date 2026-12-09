@@ -7,7 +7,7 @@ import { withPoolChange } from '../detect/pool-change.ts';
 import { selectMoves } from '../detect/select.ts';
 import { HttpError } from '../http.ts';
 import type { Move, TokenRef } from '../model.ts';
-import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
+import { type CoingeckoSource, lookupMint, tokenSymbol } from '../sources/coingecko/index.ts';
 
 const NOT_FOUND = 404;
 
@@ -30,7 +30,7 @@ async function tokenFromSymbol(
   symbol: string,
   network: string,
   concurrency: number,
-): Promise<TokenRef | undefined> {
+): Promise<TokenRef> {
   const wanted = symbol.toLowerCase();
   const { coins } = (await source.search(symbol)).data;
   const ranked = coins.filter(
@@ -48,7 +48,13 @@ async function tokenFromSymbol(
     );
   }
   const [only] = found;
-  if (!only) return undefined;
+  if (!only) {
+    throw new UnknownTokenError(
+      ranked.length > 0
+        ? `CoinGecko ranks ${symbol}, but not as a token with a Solana mint of its own (a native coin of another chain has none). Pass the mint of its wrapped form on Solana, if it has one.`
+        : `CoinGecko has no ranked Solana token with symbol ${symbol}. Pass its mint address (base58, 32 to 44 characters).`,
+    );
+  }
   const { coin, mint } = only;
   return { symbol: coin.symbol.toUpperCase(), name: coin.name, mint, coingeckoId: coin.id };
 }
@@ -131,15 +137,15 @@ export async function resolveMove(
   window?: Move['window'],
 ): Promise<Move> {
   const { network } = config.coingecko;
+  if (!base58Address.safeParse(query).success && !tokenSymbol.safeParse(query).success) {
+    throw new UnknownTokenError(
+      `"${query}" is not a token symbol (letters and digits) or a Solana mint (base58, 32 to 44 characters).`,
+    );
+  }
   const { data: markets } = await source.categoryMarkets();
   const token = base58Address.safeParse(query).success
     ? await tokenFromMint(source, query)
     : await tokenFromSymbol(source, query, network, config.detector.lookupConcurrency);
-  if (!token) {
-    throw new UnknownTokenError(
-      `CoinGecko has no ranked Solana token with symbol ${query}. Pass its mint address.`,
-    );
-  }
   const reported = window ? undefined : await detectorMove(config, source, token, now);
   const floor = config.evidence.poolMinReserveUsd;
   if (reported) return withPoolChange(source, reported, floor);
