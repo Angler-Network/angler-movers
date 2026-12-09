@@ -69,6 +69,8 @@ describe('loadConfig', () => {
       ],
       [{ NOTE_BASE_URL: 'movers' }, /NOTE_BASE_URL: must be an http or https URL/],
       [{ WEB_PAGE_SIZE: '2' }, /WEB_PAGE_SIZE: Too small/],
+      [{ DISCORD_WEBHOOK_URL: 'notaurl' }, /DISCORD_WEBHOOK_URL: Invalid URL/],
+      [{ TELEGRAM_API_BASE_URL: 'notaurl' }, /TELEGRAM_API_BASE_URL: Invalid URL/],
       [
         { ANGLER_NEWS_LIMIT: 'many', HTTP_TIMEOUT_MS: '0' },
         /ANGLER_NEWS_LIMIT: .*; HTTP_TIMEOUT_MS: /,
@@ -77,6 +79,7 @@ describe('loadConfig', () => {
       const text = message(env);
       expect(text).toMatch(expected);
       expect(text).not.toContain('\n');
+      expect(text).not.toContain('notaurl');
       expect(text).not.toMatch(/Invalid environment: [A-Z_]+(, |$)/);
     }
   });

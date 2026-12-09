@@ -15,9 +15,13 @@ export const csvList = (fallback: string) =>
 
 const PLAIN_PROTOCOL = { https: /^https?$/, wss: /^wss?$/ } as const;
 
-/** A secret travels in this URL: the secure scheme only, and the plain one only to the local machine (tests). */
+/**
+ * A secret travels in this URL: the secure scheme only, and the plain one only to the local machine (tests).
+ * The scheme check runs after the URL check, so a value that is not a URL is left to the first one.
+ */
 export const secureUrl = (scheme: keyof typeof PLAIN_PROTOCOL) =>
   z.url({ protocol: PLAIN_PROTOCOL[scheme] }).refine((value) => {
+    if (!URL.canParse(value)) return true;
     const url = new URL(value);
     return url.protocol === `${scheme}:` || LOOPBACK_HOSTS.has(url.hostname);
   }, `must use ${scheme}`);
