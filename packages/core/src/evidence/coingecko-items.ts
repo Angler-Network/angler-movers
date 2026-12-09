@@ -1,6 +1,6 @@
 import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { iso, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
+import { iso, MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
 import { candleSeconds, type MoveWindow, WINDOWS, youngPoolCandles } from './window.ts';
@@ -34,6 +34,9 @@ export const HIGH_LABEL = 'Highest price over the window';
 export const LOW_LABEL = 'Lowest price over the window';
 export const CANDLES_RANGE_LABEL = 'Time range of the candles behind the highest and lowest price';
 export const OPEN_AFTER_CREATION_LABEL = 'Open of the first candle after the pool was created';
+export const FIRST_CANDLE_START_LABEL = 'Start of the first candle after the pool was created';
+export const FIRST_CANDLE_GAP_LABEL =
+  'Time from the creation of the pool to the start of its first candle after it';
 export const CLOSE_LATEST_LABEL = 'Close of the latest candle';
 export const CHANGE_SINCE_OPEN_LABEL =
   'Price change of the top pool from the open of its first candle after its creation';
@@ -190,13 +193,20 @@ export function ohlcvItems(
       source,
     ),
     ...(afterCreation.length > 0 && created !== undefined
-      ? sinceOpenItems(afterCreation, source)
+      ? sinceOpenItems(afterCreation, created, source)
       : []),
   ];
 }
 
-/** Open of the oldest candle, close of the newest, and the change between them; none when the open is not a price. */
-function sinceOpenItems(candles: readonly Candle[], source: Source): EvidenceDraft[] {
+/**
+ * Open of the oldest candle, its start and how long after the creation it starts, close of the
+ * newest, and the change between them; none when the open is not a price.
+ */
+function sinceOpenItems(
+  candles: readonly Candle[],
+  createdSec: number,
+  source: Source,
+): EvidenceDraft[] {
   const oldest = candles.reduce((a, b) => (b[0] < a[0] ? b : a));
   const newest = candles.reduce((a, b) => (b[0] > a[0] ? b : a));
   const open = oldest[1];
@@ -204,6 +214,8 @@ function sinceOpenItems(candles: readonly Candle[], source: Source): EvidenceDra
   if (open <= 0) return [];
   return [
     ...entry('ohlcv', OPEN_AFTER_CREATION_LABEL, open, 'usd', source),
+    ...entry('window', FIRST_CANDLE_START_LABEL, iso(oldest[0] * MS_PER_SEC), 'time', source),
+    ...entry('window', FIRST_CANDLE_GAP_LABEL, gapText(oldest[0] - createdSec), 'text', source),
     ...entry('ohlcv', CLOSE_LATEST_LABEL, close, 'usd', source),
     ...entry(
       'price_change',
@@ -214,6 +226,11 @@ function sinceOpenItems(candles: readonly Candle[], source: Source): EvidenceDra
     ),
   ];
 }
+
+const gapText = (seconds: number): string => {
+  const minutes = Math.round(seconds / SEC_PER_MIN);
+  return minutes < 1 ? 'less than 1 min' : `${minutes} min`;
+};
 
 /**
  * The buy and sell counts of the trades the route returned, the number of trades and the range they
