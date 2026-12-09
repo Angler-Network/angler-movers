@@ -78,7 +78,7 @@ export default async function WhoKnewPage({ params }: Props) {
           <PoolSummaryCard key={summary.pool} summary={summary} byId={byId} />
         ))}
 
-        <Card title="The grounded text">
+        <Card title="The note, with its sources">
           <SentenceList sentences={draft.sentences} byId={byId} />
         </Card>
 
