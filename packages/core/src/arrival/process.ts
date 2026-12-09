@@ -9,6 +9,8 @@ import { namedAnywhere, type SubjectField, subjectMatch } from './subject.ts';
 export interface ProcessorDeps {
   source: CoingeckoSource;
   network: string;
+  /** The category names of a stablecoin: a skipped coin of one says so. */
+  stablecoin: RegExp;
   lookupConcurrency: number;
   /** Where the coin's name or symbol must stand for the coin to be the subject. Empty: any tagged coin. */
   subjectFields: readonly SubjectField[];
@@ -38,7 +40,8 @@ export type NewsProcessor = (news: ArrivedNews) => Promise<Decision[]>;
  * repeat it. A failure that is not a decision (a timeout) stores nothing, and the next poll retries.
  */
 export function createProcessor(deps: ProcessorDeps): NewsProcessor {
-  const { source, network, lookupConcurrency, subjectFields, seen, emit, log, detail } = deps;
+  const { source, network, stablecoin, lookupConcurrency, subjectFields, seen, emit, log, detail } =
+    deps;
   const inFlight = new Set<number>();
 
   async function run(news: ArrivedNews): Promise<Decision[]> {
@@ -87,7 +90,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         }
         continue;
       }
-      const mapping = await mapSymbol(source, symbol, network, lookupConcurrency, name);
+      const mapping = await mapSymbol(source, symbol, network, stablecoin, lookupConcurrency, name);
       if ('skip' in mapping) {
         await skip(symbol, mapping.kind, mapping.skip);
         continue;

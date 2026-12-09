@@ -7,6 +7,7 @@ import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { stablecoinCategory } from '../stablecoin.ts';
 import { NOTE_FORMAT } from '../store/format.ts';
 import type { NewsEvent } from './event.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
@@ -32,9 +33,11 @@ const page = (
   home: string,
   platforms: Record<string, string>,
   name = id,
+  categories: string[] = [],
 ) => ({
   ...coin(id, symbol, rank, name),
   ...COIN_BASE,
+  categories,
   asset_platform_id: home,
   platforms,
 });
@@ -42,7 +45,7 @@ const page = (
 /**
  * DUP: two ranked native Solana coins share the symbol. MISS: only an unranked one. OFF: not on
  * Solana. SAME: the real coin (Ethereum, rank 5) and a Solana copycat of the same name and symbol.
- * BRG: a coin native to Ethereum with a bridged Solana mint.
+ * BRG: a coin native to Ethereum with a Solana mint. USD: the same, in a stablecoin category.
  */
 const PAGES: Record<string, unknown> = {
   '/search?query=ONE': { coins: [coin('one', 'ONE', 10)] },
@@ -55,6 +58,7 @@ const PAGES: Record<string, unknown> = {
   '/search?query=TWO': { coins: [coin('two', 'TWO', 11)] },
   '/coins/two': page('two', 'TWO', 11, 'solana', { solana: 'MintTwo' }),
   '/search?query=BRG': { coins: [coin('brg', 'BRG', 7)] },
+  '/search?query=USD': { coins: [coin('usd', 'USD', 6)] },
   '/coins/one': page('one', 'ONE', 10, 'solana', { solana: 'MintOne' }),
   '/coins/dup-a': page('dup-a', 'DUP', 20, 'solana', { solana: 'MintA' }),
   '/coins/dup-b': page('dup-b', 'DUP', 30, 'solana', { solana: 'MintB' }),
@@ -62,6 +66,10 @@ const PAGES: Record<string, unknown> = {
   '/coins/same-real': page('same-real', 'SAME', 5, 'ethereum', { ethereum: '0xdef' }, 'Same'),
   '/coins/same-copy': page('same-copy', 'SAME', 900, 'solana', { solana: 'MintCopy' }, 'Same'),
   '/coins/brg': page('brg', 'BRG', 7, 'ethereum', { ethereum: '0x1', solana: 'MintBrg' }),
+  '/coins/usd': page('usd', 'USD', 6, 'ethereum', { ethereum: '0x2', solana: 'MintUsd' }, 'usd', [
+    'Stablecoins',
+    'Solana Ecosystem',
+  ]),
 };
 
 const transport: Transport = async (request) => {
@@ -99,6 +107,7 @@ function harness(
     createProcessor({
       source: createCoingeckoSource(config, transport),
       network: 'solana',
+      stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields,
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
@@ -230,14 +239,15 @@ describe('news processor', () => {
     ]);
   });
 
-  it('skips a bridged coin: the news is about its home chain, not its Solana wrapper', async () => {
+  it.each([
+    ['BRG', 'CoinGecko lists the home chain of the coin named brg as ethereum, not solana'],
+    ['USD', 'the coin named usd is a stablecoin'],
+  ])('skips %s with a reason that says only what CoinGecko lists', async (symbol, reason) => {
     const h = harness();
     const process = await h.build();
-    await process(news(1, ['BRG'], { coinNames: { BRG: 'brg' } }));
+    await process(news(1, [symbol], { coinNames: { [symbol]: symbol.toLowerCase() } }));
     expect(h.events).toEqual([]);
-    expect(h.info).toEqual([
-      'whoknew: news 1 BRG skipped: bridged: the coin named brg is native to another chain',
-    ]);
+    expect(h.info).toEqual([`whoknew: news 1 ${symbol} skipped: ${reason}`]);
   });
 
   it('saves the decision before the handler runs and reads the detail once for each item', async () => {
@@ -247,6 +257,7 @@ describe('news processor', () => {
     const process = createProcessor({
       source: createCoingeckoSource(config, transport),
       network: 'solana',
+      stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
       seen: await openSeenStore(path, 24, NO_LOG),
@@ -314,6 +325,7 @@ describe('news processor', () => {
     const process = createProcessor({
       source: createCoingeckoSource(config, broken),
       network: 'solana',
+      stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
@@ -330,6 +342,7 @@ describe('news processor', () => {
     const process = createProcessor({
       source: createCoingeckoSource(config, transport),
       network: 'solana',
+      stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
       seen: await openSeenStore(undefined, 24, NO_LOG),

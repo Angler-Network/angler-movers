@@ -1,12 +1,14 @@
 import { mapLimit } from '../detect/concurrency.ts';
 import type { TokenRef } from '../model.ts';
 import { type CoingeckoSource, InvalidIdError, isMissing } from '../sources/coingecko/index.ts';
+import { isStablecoin } from '../stablecoin.ts';
 
 /** The kinds of skip the mapping gives: a summary groups by them, the log line keeps the detail. */
 export type MapSkip =
   | 'no ranked CoinGecko coin'
   | 'several Solana tokens'
-  | 'bridged coin'
+  | 'stablecoin'
+  | 'home chain is not Solana'
   | 'no Solana mint'
   | 'no CoinGecko data';
 
@@ -53,7 +55,9 @@ function native(coin: Coin | undefined, network: string): string | undefined {
  * The Solana token that a news tag names, by CoinGecko search and coin page. A tag is not an
  * identity (BTC is also a Solana copycat), so with `name`, the coin Angler names, only the best
  * ranked coin of that name and symbol counts. Only a coin native to Solana maps: the news is about
- * the market of a bridged coin's home chain, not about its Solana wrapper pool. Without a name
+ * the market of the coin's home chain, not about its Solana pool. CoinGecko does not say whether a
+ * Solana mint is bridged or issued natively (USDC is Circle's own), so a skip names what it does
+ * say: a stablecoin category, or the home chain. Without a name
  * (recorded fixtures keep none) any single ranked native Solana coin of the symbol maps.
  * Anything else is skipped with the reason: the arrival never guesses. A failure that is not a
  * decision (a timeout, a 5xx) throws, so the item is tried again.
@@ -62,6 +66,7 @@ export async function mapSymbol(
   source: CoingeckoSource,
   symbol: string,
   network: string,
+  stablecoin: RegExp,
   concurrency: number,
   name?: string,
 ): Promise<TokenMapping> {
@@ -94,11 +99,13 @@ export async function mapSymbol(
       };
       return { token: ref };
     }
-    const bridged = pages.some((p) => p?.platforms[network]);
-    return bridged
+    const onNetwork = pages.find((p) => p?.platforms[network]);
+    if (onNetwork && isStablecoin(onNetwork.categories, stablecoin))
+      return { skip: `the coin${label} is a stablecoin`, kind: 'stablecoin' };
+    return onNetwork
       ? {
-          skip: `bridged: the coin${label} is native to another chain`,
-          kind: 'bridged coin',
+          skip: `CoinGecko lists the home chain of the coin${label} as ${onNetwork.asset_platform_id ?? 'no chain'}, not ${network}`,
+          kind: 'home chain is not Solana',
         }
       : { skip: `the coin${label} has no Solana mint`, kind: 'no Solana mint' };
   } catch (error) {
