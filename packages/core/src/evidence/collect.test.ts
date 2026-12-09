@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FixtureError, FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
+import { HttpError, UnreachableError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
+import { LABELS } from '../silent/labels.ts';
+import { silentSettings } from '../silent/settings.ts';
+import { NewsNotReadError } from '../sources/angler/index.ts';
 import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
@@ -180,6 +183,36 @@ describe('a failing source', () => {
 });
 
 const [holdersMint] = holderMints;
+
+describe('a note whose Angler feed could not be read', () => {
+  const failing = (error: unknown): EvidenceSources => ({
+    ...sources,
+    news: { newsForCoin: () => Promise.reject(error), newsFeed: () => Promise.reject(error) },
+  });
+
+  it.each([
+    [
+      new HttpError(500, '/v1/news', 'angler'),
+      'Angler is not answering (HTTP 500). Run again later.',
+    ],
+    [
+      new HttpError(429, '/v1/news', 'angler'),
+      'Angler limited the calls (HTTP 429). Run again later.',
+    ],
+    [new UnreachableError('angler', true), 'Angler did not answer in time.'],
+    [new HttpError(401, '/v1/news', 'angler'), 'Angler rejected the key (HTTP 401).'],
+    [new NewsNotReadError('ANGLER_API_KEY is empty'), 'No Angler key is set on this instance.'],
+  ])('names why: %s', async (error, reason) => {
+    const [move] = await fixtureMoves();
+    if (!move) throw new Error('no fixture token');
+    const items = await collectEvidence(move, failing(error), limits, {
+      ...options,
+      warn: () => {},
+      silent: silentSettings(demo),
+    });
+    expect(items.find((item) => item.label === LABELS.feedUnreadReason)?.value).toBe(reason);
+  });
+});
 
 describe('the top-holders share', () => {
   const holderItems = (items: Evidence[]) => items.filter((item) => item.kind === 'holders');

@@ -21,7 +21,17 @@ const NEWS: Row[] = [
   ],
   ['news_check', LABELS.newsCount, 0, 'count', 'angler', QUERY],
 ];
-const UNREAD: Row[] = [['news_check', LABELS.feedRead, 'no', 'text', 'angler', QUERY]];
+const UNREAD: Row[] = [
+  ['news_check', LABELS.feedRead, 'no', 'text', 'angler', QUERY],
+  [
+    'news_check',
+    LABELS.feedUnreadReason,
+    'Angler is not answering (HTTP 500). Run again later.',
+    'text',
+    'angler',
+    QUERY,
+  ],
+];
 const POOL: Row[] = [
   ['new_pool', LABELS.poolCreated, '2026-12-08T04:00:00.000Z', 'time', 'coingecko', POOL_PAGE],
   ['new_pool', LABELS.poolReserve, 42_400, 'usd', 'coingecko', POOL_PAGE],
