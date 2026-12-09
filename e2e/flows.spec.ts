@@ -140,6 +140,25 @@ for (const width of [390, 320]) {
   });
 }
 
+for (const width of [390, 320]) {
+  test(`the news card of a Who knew event at ${width} px shows the whole source name`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/who-knew/${whoKnew.id}`);
+    const source = page.locator('article').first().locator('span.truncate');
+    const host = (await source.textContent()) ?? '';
+    expect(host).not.toBe('');
+    const { scroll, client } = await source.evaluate((el) => ({
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+    }));
+    expect(client, `"${host}" is cut`).toBeGreaterThanOrEqual(scroll);
+    await expectNoSidewaysScroll(page);
+    await expectNoSeriousViolation(page);
+  });
+}
+
 test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {
