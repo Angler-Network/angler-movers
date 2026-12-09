@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-09T09:14:41.856Z",
+  "firstMoveAt": "2026-10-25T09:15:00.000Z",
+  "lastMoveAt": "2026-12-09T08:05:00.000Z",
+  "rows": 3208,
+  "movesFound": 63658,
+  "graded": 2715,
+  "pools": 998,
+  "tokens": 998,
+  "daysCovered": 46,
+  "rowsByWindow": {
+    "24h": 563,
+    "6h": 867,
+    "1h": 1778
+  },
+  "rowsWithTrades": 168,
+  "coingeckoCalls": 8411,
+  "settings": {
+    "thresholdPct": 15,
+    "windowsSec": {
+      "1h": 3600,
+      "6h": 21600,
+      "24h": 86400
+    },
+    "horizonSec": 3600,
+    "candleSec": 300,
+    "maxCandleAgeSec": 900,
+    "flatPct": 0.5,
+    "largePct": 3,
+    "minVolume24hUsd": 5000,
+    "maxMovesPerPool": 8,
+    "maxMovesPerDay": 150,
+    "scanSec": 300
+  },
+  "edges": {
+    "sizeFlatPct": 2.87,
+    "sizeLargePct": 10,
+    "crashPct": 28.79,
+    "trainRows": 1920,
+    "trainUntil": "2026-12-01T10:45:00.000Z"
+  }
+}

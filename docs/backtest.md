@@ -27,6 +27,16 @@ label that the self-grader would give it.
   as `detector-seen.json` does (`reportedEntries` and `isSeen` are the live functions).
 - **Young pool.** When the pool is younger than the window, the change is the one since its first
   candle (`asOf.sinceOpen = true`), as a note states it.
+- **Cap for each pool.** A pool keeps at most `BACKTEST_MAX_MOVES_PER_POOL` (8) of its moves, evenly
+  spaced in time (`spreadMoves`, always the first and the last). Without it a few volatile pools make most
+  of the table: the first full run found 30,198 moves in 709 pools, 43 for each pool. The manifest holds
+  `movesFound` (before the cap) and `rows` (after). The raw recordings hold every candle, so another cap is a
+  rebuild with no call.
+- **Cap for each day.** A UTC day keeps at most `BACKTEST_MAX_MOVES_PER_DAY` (150) rows, evenly spaced. The pool
+  lists are read on the day of the recording and are mostly young pools, so the last days hold most of the moves
+  (the first build held 38% of its rows on the last two days, which would make the held-out split three days).
+  The cap makes the quiet and the busy days weigh nearly the same. It is a sampling choice: the table is not the
+  live rate of moves, and a consumer must not read the number of rows of a day as the activity of that day.
 - **Liquidity floor.** The live detector skips a pool with less than `MOVE_MIN_RESERVE_USD` in
   reserve. CoinGecko has no reserve history, so the recorder cannot apply that floor as of the
   move. It keeps a move only when the pool traded at least `BACKTEST_MIN_VOLUME_24H_USD` (USD) in
@@ -68,8 +78,11 @@ note says "direction unclear". The size and risk calls always stand.
 `BACKTEST_CRASH_PCT` are set from the `train` split of the table (the quantiles of `abs(returnPct)`
 and of `maxDropPct` of the train rows, so that each class has enough rows), then fixed in config.
 The test split is never read to choose them. `manifest.json` records the edges and the number of
-train rows they came from (`edges`). The values in `.env.example` and in the config are the grader's
-edges and a crash size of 10 until the recorder run sets them.
+train rows they came from (`edges`). The values now in config come from the table recorded on 9 December 2026
+(1,920 train rows, 1,722 of them graded, train until 1 December 10:45 UTC): flat below 2.87 %, large from 10 %, crash at a drop of
+28.79 % or more (the 33rd and 67th percentile of the size of the next hour, and the drop that 10 % of the train rows
+exceed). They are far wider than the grader's 0.5 % and 3 %: the pools of this table are young and volatile. They
+are not the edges the live notes use today, and a product that shows the size call must say which edges it uses.
 
 The baselines of a call are on the held-out split: the share of its most frequent class
 (always-majority, with the majority class taken from `train`), and a coin flip (1 over the number of
@@ -119,7 +132,8 @@ never in the middle of one instant, are `train`. The rest are `test`. Never spli
 and its confidence threshold is chosen, on `train` only. Precision and coverage are measured once on `test`.
 The page shows the `test` figures and never a train rate.
 
-Leave a gap: drop from `train` every row whose label hour ends after the first `moveAt` of `test`
+The split is the function `splitByTime` in `packages/core/src/backtest/split.ts`. Use it, do not write a second one.
+It leaves a gap: it drops from `train` every row whose label hour ends after the first `moveAt` of `test`
 (`moveAt` + `GRADE_DELAY_SEC` later than `testStart`), so no train label looks at prices of the test period.
 Moves on one day are correlated (a market-wide dump moves many pools at once), so say that
 the test rows are not independent and give the number of distinct days in `test`.
@@ -139,6 +153,24 @@ stated one. A row that ends `flat` is a miss for a stated direction, as the grad
   of the table.
 - The detector sees the markets and trending lists first. The backtest sees every pool in its
   universe. The moves are therefore more than the live agent would have noted.
+
+## How the recorder works
+
+`npm run backtest -- record` reads CoinGecko (Pro key in `COINGECKO_API_KEY`), `-- build` turns the
+recordings into the table with no call, `-- edges` prints the size edges and the crash size that the train
+rows suggest. The recorder is resumable (each file on disk is skipped), paced under `BACKTEST_REQUESTS_PER_MIN`
+and counts every call (retries too) in `data/backtest/state.json`; it stops before `BACKTEST_MAX_CALLS`.
+
+1. The universe: trending pools, top pools by 24 hour volume, new pools, and one megafilter list for each
+   age band of `BACKTEST_AGE_BANDS_HOURS`, many pages each, one pool for each token, the lists taking turns.
+2. The 5-minute candles of each pool, newest first with `before_timestamp`, back to
+   `BACKTEST_HISTORY_DAYS` plus one day, or to the first trade of the pool.
+3. A replay of the scans over those candles (`replay.ts`): every 5 minutes, the live `selectMoves` and seen-state.
+4. The token info (holders, top-10 share, authorities) of each token with a move, and the trades of each pool
+   with a move in the last 24 hours.
+
+The change over a window is computed from candle closes, not read from the CoinGecko field. They agree to
+within the movement between two reads, and differ when a pool has a one-candle spike in its history.
 
 ## Files
 
