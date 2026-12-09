@@ -9,7 +9,13 @@ import { readManifest } from '../manifest.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
-import { followWallet, InvalidWalletError, nothingToFollowLine, previewWallet } from './follow.ts';
+import {
+  couldNotLookUpLine,
+  followWallet,
+  InvalidWalletError,
+  nothingToFollowLine,
+  previewWallet,
+} from './follow.ts';
 import { createWalletPreview } from './preview.ts';
 import { createWalletReader, demoWallets } from './reader.ts';
 import { resolveMints } from './resolve.ts';
@@ -442,5 +448,28 @@ describe('createWalletPreview', () => {
     fail = false;
     await preview(WALLET);
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe('couldNotLookUpLine', () => {
+  it.each([
+    [
+      'every mint rate limited',
+      { held: 6, rateLimited: 6, unreadable: 0 },
+      'Could not look up the 6 tokens this wallet holds: CoinGecko limited the calls. Nothing was followed. Run again later.',
+    ],
+    [
+      'some mints rate limited',
+      { held: 6, rateLimited: 4, unreadable: 0 },
+      'Could not look up 4 of the 6 tokens this wallet holds: CoinGecko limited the calls. Nothing was followed. Run again later.',
+    ],
+    [
+      'both causes',
+      { held: 3, rateLimited: 2, unreadable: 1 },
+      'Could not look up the 3 tokens this wallet holds: 2 because CoinGecko limited the calls, 1 because CoinGecko sent an answer the agent could not read. Nothing was followed. Run again later.',
+    ],
+    ['every lookup answered', { held: 6, rateLimited: 0, unreadable: 0 }, undefined],
+  ])('says what was not looked up: %s', (_name, result, line) => {
+    expect(couldNotLookUpLine(result)).toBe(line);
   });
 });

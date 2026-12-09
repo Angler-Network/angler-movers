@@ -1,6 +1,7 @@
 import {
   ATTRIBUTION_TEXT,
   type Config,
+  couldNotLookUpLine,
   demoWallets,
   FixtureError,
   followWallet,
@@ -25,10 +26,12 @@ export async function follow(config: Config, address: string, out: Out): Promise
   }
   const { held, followed, kept, uncovered, skipped, rateLimited, unreadable, unchecked } = result;
   const following = [...followed, ...kept];
+  const unread = following.length === 0 ? couldNotLookUpLine(result) : undefined;
   out(
-    following.length === 0
-      ? nothingToFollowLine(held)
-      : `Following ${following.length} ${plural(following.length, 'token')} of this wallet:`,
+    unread ??
+      (following.length === 0
+        ? nothingToFollowLine(held)
+        : `Following ${following.length} ${plural(following.length, 'token')} of this wallet:`),
   );
   for (const token of following) out(`  ${token.symbol}  ${token.name}  ${token.mint}`);
   if (kept.length > 0) {
@@ -44,12 +47,12 @@ export async function follow(config: Config, address: string, out: Out): Promise
       `Not looked up: ${skipped} held mints of lower value. Only the ${config.wallet.maxMints} most valuable are looked up (WALLET_MAX_MINTS): token amount times the CoinGecko price, or the token amount where CoinGecko has no price.`,
     );
   }
-  if (rateLimited > 0) {
+  if (rateLimited > 0 && !unread) {
     out(
       `Not looked up: ${rateLimited} held mints, because CoinGecko limited the calls (rate limited). Run again later.`,
     );
   }
-  if (unreadable > 0) {
+  if (unreadable > 0 && !unread) {
     out(
       `Not looked up: ${unreadable} held mints, because CoinGecko sent an answer the agent could not read.`,
     );
@@ -57,4 +60,5 @@ export async function follow(config: Config, address: string, out: Out): Promise
   out('Stablecoins and empty accounts are left out.');
   out(`${ATTRIBUTION_TEXT}: ${config.attribution.coingeckoUrl}`);
   if (config.demoMode) out('Demo mode: recorded wallet data.');
+  if (unread) throw new Error('Nothing was followed: the lookups failed.');
 }
