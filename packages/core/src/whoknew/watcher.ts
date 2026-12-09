@@ -132,12 +132,17 @@ export function createWatcher(options: WatcherOptions): Watcher {
         prepared,
         refresh: true,
       });
+    const written = await store.exists(note.id);
     await store.save(note);
-    await Promise.resolve()
-      .then(() => onNote(note))
-      .catch((error: unknown) => {
-        log.warn(`whoknew: news ${event.newsId} ${event.symbol}: post failed: ${errorName(error)}`);
-      });
+    if (!written) {
+      await Promise.resolve()
+        .then(() => onNote(note))
+        .catch((error: unknown) => {
+          log.warn(
+            `whoknew: news ${event.newsId} ${event.symbol}: post failed: ${errorName(error)}`,
+          );
+        });
+    }
     if (horizonEndsAt !== undefined) {
       await refreshAfter(event, {
         event,
