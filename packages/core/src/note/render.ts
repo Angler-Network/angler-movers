@@ -10,7 +10,11 @@ export type RenderOptions = {
   compact?: boolean;
   /** False when the channel shows the headline itself (an embed title): the render starts at the first sentence. */
   headline?: boolean;
+  /** The note was written from recorded fixtures: the post says so, as the web view does. */
+  demo?: boolean;
 };
+
+export const DEMO_POST_TEXT = 'Demo data: recorded fixtures, not live data.';
 
 const FULL_NOTE_TEXT = 'Full note';
 export const SHORT_POST_TEXT =
@@ -68,6 +72,7 @@ export function renderNote(
     ...(options.headline === false
       ? []
       : [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))]),
+    ...(options.demo ? [dialect.text(DEMO_POST_TEXT)] : []),
     lines(note.draft.sentences),
     ...(note.sections ?? []).map(
       (section) => `${dialect.bold(dialect.text(section.title))}\n${lines(section.sentences)}`,
@@ -96,6 +101,7 @@ export function renderBrief(
     keep?: readonly number[];
     headline?: boolean;
     compact?: boolean;
+    demo?: boolean;
   },
 ): string {
   assertGrounded(note);
@@ -106,6 +112,7 @@ export function renderBrief(
     options.headline === false
       ? []
       : [dialect.bold(fillPlaceholders(note.draft.headline, byId, dialect))];
+  if (options.demo) blocks.push(dialect.text(DEMO_POST_TEXT));
   if (kept.length > 0) {
     blocks.push(
       kept
