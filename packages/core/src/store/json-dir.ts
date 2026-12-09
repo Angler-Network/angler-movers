@@ -16,6 +16,8 @@ export interface JsonDir<T> {
    * name; an item of an earlier format stays on disk and is counted by `olderCount`.
    */
   list(): Promise<T[]>;
+  /** Newest first, of every format. For a reader whose figures a later format does not change. */
+  listAllFormats(): Promise<T[]>;
   /** How many stored items an earlier build wrote and `list` and `get` leave out. */
   olderCount(): Promise<number>;
   get(id: string): Promise<T | undefined>;
@@ -98,6 +100,10 @@ export function createJsonDir<T>(
 
     async list() {
       return newestBy((await readAll(true)).filter(keys.current), keys);
+    },
+
+    async listAllFormats() {
+      return newestBy(await readAll(false), keys);
     },
 
     async olderCount() {

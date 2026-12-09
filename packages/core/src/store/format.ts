@@ -21,6 +21,17 @@ export const NOTE_FORMATS = { move: 5, whoknew: 6 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 
+/**
+ * The first `whoknew` format written after the rules that link a news item to a token reached their
+ * current form: Angler's entities, the first primary coin of the title (both in `main` from 9 December
+ * 2026, 01:00 to 02:20 UTC+3) and the subject rule. A Who knew note keeps no entities, so the repeat
+ * early buyers list, which reads notes of earlier formats, cannot run those rules again on a stored
+ * note: it reads one only from this format on. A note of an earlier format may be about another
+ * asset ("Manifest says Jupiter stopped routing orders to it" was linked to JUP). Raise it when a
+ * change of the linking rules makes the notes written before it wrong.
+ */
+export const MAPPING_RULES_FORMAT = 4;
+
 /** Absent in a file written before the number existed: that is format 0. */
 export const formatSchema = z.number().int().nonnegative().default(0);
 

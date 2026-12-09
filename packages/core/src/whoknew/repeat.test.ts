@@ -1,9 +1,15 @@
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
 import type { Evidence } from '../model.ts';
-import { NOTE_FORMATS } from '../store/format.ts';
+import { MAPPING_RULES_FORMAT, NOTE_FORMATS } from '../store/format.ts';
+import { stillMapped } from './mapping.ts';
 import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown } from './repeat-text.ts';
+import { createWhoKnew } from './service.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
 const ACCUSATION =
@@ -25,10 +31,26 @@ interface Spec {
   /** Pools of the token: each with its buyers and whether its data holds the window. */
   pools: { buyers: Buy[]; covered: boolean; series?: 'all' | 'large' }[];
   publishedAt?: string;
+  /** The note format it was stored under; defaults to the current one. */
+  format?: number;
+  /** The headline of the news; the note keeps the coin tag, its name and the quote that linked them. */
+  title?: string;
+  coinName?: string;
+  /** The words around the match when it stood in the summary; defaults to the title. */
+  quote?: string;
 }
 
 /** A Who knew note with the evidence its summary points to. */
-function noteOf({ newsId, symbol, pools, publishedAt = '2026-12-08T12:00:00.000Z' }: Spec) {
+function noteOf({
+  newsId,
+  symbol,
+  pools,
+  publishedAt = '2026-12-08T12:00:00.000Z',
+  format = NOTE_FORMATS.whoknew,
+  title = `News ${newsId}`,
+  coinName,
+  quote = title,
+}: Spec) {
   const evidence: Evidence[] = [];
   const add = (
     kind: Evidence['kind'],
@@ -79,14 +101,22 @@ function noteOf({ newsId, symbol, pools, publishedAt = '2026-12-08T12:00:00.000Z
       }),
     })),
   }));
+  const why = coinName
+    ? {
+        tag: add('news', symbol, 'text', 'https://news.test/a'),
+        coin: add('news', coinName, 'text', 'https://news.test/a'),
+        match: add('news', quote, 'text', 'https://news.test/a'),
+      }
+    : undefined;
   const note: WhoKnewNote = {
     id: `${newsId}-${symbol}`,
-    news: { id: newsId, title: `News ${newsId}`, url: 'https://news.test/a', publishedAt },
+    news: { id: newsId, title, url: 'https://news.test/a', publishedAt },
     token: { symbol, mint: `Mint${symbol}` },
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     summary,
+    ...(why && { why }),
     evidence,
-    format: NOTE_FORMATS.whoknew,
+    format,
     createdAt: publishedAt,
     demo: false,
   };
@@ -355,4 +385,92 @@ describe('repeatMarkdown', () => {
       }
     },
   );
+});
+
+describe('repeat early buyers across note formats', () => {
+  const buy = { wallet: 'W', usd: 500 };
+  const earlier = (title: string, quote = title, format = NOTE_FORMATS.whoknew - 1) =>
+    noteOf({
+      newsId: 1,
+      symbol: 'RAY',
+      title,
+      quote,
+      coinName: 'Raydium',
+      format,
+      pools: [covered(buy)],
+    });
+  const withoutCoinName = (note: WhoKnewNote): WhoKnewNote => {
+    const { coin: _coin, ...why } = note.why ?? { tag: '', match: '' };
+    return { ...note, why };
+  };
+  const current = noteOf({
+    newsId: 2,
+    symbol: 'KMNO',
+    publishedAt: later,
+    pools: [covered(buy)],
+  });
+  const subjectFields = ['title', 'summary'] as const;
+
+  it('counts the distinct tokens of a wallet and marks the events of an earlier version', () => {
+    const { buyers, earlierRead } = read([earlier('RAY jumps after listing'), current]);
+    expect(buyers).toHaveLength(1);
+    expect(buyers[0]?.tokenCount).toBe(2);
+    expect(buyers[0]?.events.map((event) => [event.symbol, event.earlier])).toEqual([
+      ['KMNO', false],
+      ['RAY', true],
+    ]);
+    expect(earlierRead).toBe(1);
+  });
+
+  it.each([
+    ['a title that names the coin', earlier('Raydium raises fees'), true],
+    [
+      'a title with a typo, the summary quote names the coin',
+      earlier('Radium supports distribution', 'Raydium said it can distribute 0.3% of volume'),
+      true,
+    ],
+    [
+      'a note written before the entity rules: it may be about another asset',
+      earlier('Raydium raises fees', 'Raydium raises fees', MAPPING_RULES_FORMAT - 1),
+      false,
+    ],
+    ['neither the title nor the quote names the coin', earlier('Fees rise', 'Fees rise'), false],
+    ['a note with no stored link to the coin', { ...earlier('Raydium'), why: undefined }, false],
+    ['a note whose coin name Angler did not give', withoutCoinName(earlier('Raydium')), false],
+  ])('stillMapped: %s', (_name, note, expected) => {
+    expect(stillMapped(note, subjectFields)).toBe(expected);
+  });
+
+  it('reads the earlier-format notes that still map, and no others, from the store', async () => {
+    const dataDir = await mkdtemp(join(tmpdir(), 'repeat-formats-'));
+    const config = loadConfig({
+      DEMO_MODE: 'false',
+      COINGECKO_API_KEY: 'x',
+      LLM_API_KEY: 'x',
+      LLM_MODEL: 'x',
+      MOVERS_DATA_DIR: dataDir,
+    });
+    const whoKnew = createWhoKnew(config);
+    const hidden = noteOf({
+      newsId: 3,
+      symbol: 'BBB',
+      publishedAt: '2026-12-08T11:00:00.000Z',
+      title: 'No mention',
+      coinName: 'Bee',
+      format: NOTE_FORMATS.whoknew - 2,
+      pools: [covered(buy)],
+    });
+    for (const note of [earlier('RAY jumps after listing'), hidden, current]) {
+      await whoKnew.store.save(note);
+    }
+
+    expect((await whoKnew.list()).map((note) => note.id)).toEqual(['2-KMNO']);
+    expect((await whoKnew.repeatNotes()).map((note) => note.id).sort()).toEqual([
+      '1-RAY',
+      '2-KMNO',
+    ]);
+    const report = await whoKnew.repeatBuyers();
+    expect(report.buyers.map((b) => b.wallet)).toEqual(['W']);
+    expect(report.earlierRead).toBe(1);
+  });
 });

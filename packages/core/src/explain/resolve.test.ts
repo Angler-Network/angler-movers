@@ -11,17 +11,18 @@ import {
 } from '../sources/coingecko/index.ts';
 import { tempDir } from '../testing.ts';
 import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
+import { wrappedForm } from './wrapped-form.ts';
 
 const config = loadConfig({});
 const MINT_A = 'A'.repeat(32);
 const MINT_B = 'B'.repeat(32);
 
-type Coin = { id: string; name: string; rank: number | null; mint?: string };
+type Coin = { id: string; name: string; rank: number | null; mint?: string; symbol?: string };
 
-function coinPage({ id, name, rank, mint }: Coin) {
+function coinPage({ id, name, rank, mint, symbol = 'dup' }: Coin) {
   return {
     id,
-    symbol: 'dup',
+    symbol: symbol.toLowerCase(),
     name,
     market_cap_rank: rank,
     asset_platform_id: mint ? 'solana' : 'ethereum',
@@ -40,7 +41,7 @@ function sourceOf(coins: Coin[]) {
         ? {
             coins: coins.map((c) => ({
               id: c.id,
-              symbol: 'DUP',
+              symbol: c.symbol ?? 'DUP',
               name: c.name,
               market_cap_rank: c.rank,
             })),
@@ -96,6 +97,31 @@ describe('resolveMove by symbol', () => {
     expect(error).toBeInstanceOf(UnknownTokenError);
     expect((error as Error).message).toMatch(message);
   });
+});
+
+describe('the wrapped form of a native coin', () => {
+  const wsol = { id: 'wrapped-sol', name: 'Wrapped SOL', symbol: 'WSOL', rank: null, mint: MINT_A };
+  const form = (coins: Coin[]) => wrappedForm(sourceOf(coins), 'SOL', 'solana', 1);
+
+  it('is the coin that wraps it on Solana, with the mint of its coin page', async () => {
+    expect(await form([wsol])).toEqual({
+      symbol: 'WSOL',
+      name: 'Wrapped SOL',
+      mint: MINT_A,
+      coingeckoId: 'wrapped-sol',
+    });
+  });
+
+  it.each([
+    ['a bridged copy that is not named wrapped', [{ ...wsol, name: 'Wormhole Bridged WSOL' }]],
+    ['a wrapped coin with no Solana mint', [{ ...wsol, mint: undefined }]],
+    ['two wrapped coins on Solana', [wsol, { ...wsol, id: 'wrapped-sol-2', mint: MINT_B }]],
+  ] as [string, Coin[]][])(
+    'is none for %s: the coin is not replaced by a guess',
+    async (_name, coins) => {
+      expect(await form(coins)).toBeUndefined();
+    },
+  );
 });
 
 describe('resolveMove by mint', () => {

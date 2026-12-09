@@ -8,6 +8,7 @@ import { selectMoves } from '../detect/select.ts';
 import { HttpError } from '../http.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint, tokenSymbol } from '../sources/coingecko/index.ts';
+import { wrappedForm } from './wrapped-form.ts';
 
 const NOT_FOUND = 404;
 
@@ -49,9 +50,12 @@ async function tokenFromSymbol(
   }
   const [only] = found;
   if (!only) {
+    const wrapped =
+      ranked.length > 0 ? await wrappedForm(source, symbol, network, concurrency) : undefined;
+    if (wrapped) return wrapped;
     throw new UnknownTokenError(
       ranked.length > 0
-        ? `CoinGecko ranks ${symbol}, but not as a token with a Solana mint of its own (a native coin of another chain has none). Pass the mint of its wrapped form on Solana, if it has one.`
+        ? `CoinGecko ranks ${symbol}, but not as a token with a Solana mint of its own (a native coin has none). Pass the mint of its wrapped form on Solana, if it has one.`
         : `CoinGecko has no ranked Solana token with symbol ${symbol}. Pass its mint address (base58, 32 to 44 characters).`,
     );
   }

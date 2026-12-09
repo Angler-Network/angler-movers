@@ -48,8 +48,9 @@ describe('the headline of a move note', () => {
   it.each([
     ['401k', 648.25, '401k: +648.25% over the last 1 hour'],
     ['ETCHY', -23.13, 'ETCHY: -23.13% over the last 1 hour'],
+    ['BONK', 0.001, 'BONK: flat over the last 1 hour (+0.001%)'],
   ])(
-    'is %s, the signed change and the window, whatever the model wrote',
+    'is %s, the signed change and the window, whatever the model wrote; a change that rounds to zero is flat',
     async (symbol, change, expected) => {
       const evidence = evidenceOf(symbol, change);
       const model: NoteModel = {

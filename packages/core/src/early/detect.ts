@@ -23,7 +23,7 @@ export interface DetectorDeps {
   coingecko: Pick<CoingeckoSource, 'token' | 'poolPageUrl'>;
   transfers: TransferSource;
   news: Pick<NewsSource, 'newsFeed'>;
-  /** The stored Who knew notes, newest first. */
+  /** The Who knew notes the repeat list reads, newest first. */
   notes: () => Promise<WhoKnewNote[]>;
   store: EarlyActiveStore;
   warn: (message: string) => void;
