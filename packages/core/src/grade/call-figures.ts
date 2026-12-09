@@ -1,0 +1,194 @@
+import type { FeatureRow } from '../backtest/model/features.ts';
+import { WINDOWS } from '../evidence/window.ts';
+import type { Evidence } from '../model.ts';
+import { SEC_PER_DAY, SEC_PER_HOUR } from '../time.ts';
+
+/** One stored figure a driver cites. */
+export type FigureItem = {
+  kind: Evidence['kind'];
+  label: string;
+  unit: Evidence['unit'];
+  value: number;
+};
+
+/**
+ * The figures a feature of the model stands on, and a phrase for a note. A feature that is a ratio or
+ * a trend stands on all of its figures, so a note never names it with a figure that does not carry its
+ * direction.
+ */
+export type Figure = {
+  items: FigureItem[];
+  /** The placeholders of the items, in order. The phrase holds no other figure and no digit. */
+  phrase: (ids: readonly string[]) => string;
+};
+
+type Reader = (row: FeatureRow, candleSec: number) => Figure | undefined;
+
+const item = (
+  value: number | null,
+  kind: FigureItem['kind'],
+  label: string,
+  unit: FigureItem['unit'],
+): FigureItem | undefined => (value === null ? undefined : { value, kind, label, unit });
+
+/** Undefined when any item is missing: a feature is named only with all the figures it is computed from. */
+function figure(
+  items: readonly (FigureItem | undefined)[],
+  phrase: Figure['phrase'],
+): Figure | undefined {
+  const present = items.filter((i) => i !== undefined);
+  return present.length === items.length ? { items: present, phrase } : undefined;
+}
+
+const windowChange = (row: FeatureRow) =>
+  item(
+    row.asOf.changePct[WINDOWS[row.window].poolKey],
+    'price_change',
+    'Price change of the pool over the window, from its candles',
+    'pct',
+  );
+
+const recentChange =
+  (key: 'm5' | 'm15' | 'm30', text: string): Reader =>
+  (row) =>
+    figure(
+      [
+        item(
+          row.asOf.recentChangePct[key],
+          'price_change',
+          `Price change of the pool over the last ${text}`,
+          'pct',
+        ),
+      ],
+      ([id]) => `the price change of {${id}} over the last ${text}`,
+    );
+
+const volumeHour = (row: FeatureRow) =>
+  item(row.asOf.volumeUsd.h1, 'volume', 'Volume of the pool over the last hour', 'usd');
+const volumeDay = (row: FeatureRow) =>
+  item(row.asOf.volumeUsd.h24, 'volume', 'Volume of the pool over the last 24 hours', 'usd');
+const volumePriorDay = (row: FeatureRow) =>
+  item(
+    row.asOf.volumeUsdPrior24h,
+    'volume',
+    'Volume of the pool over the 24 hours before the last 24 hours',
+    'usd',
+  );
+const volatilityHour = (row: FeatureRow) =>
+  item(
+    row.asOf.volatilityPct.h1,
+    'ohlcv',
+    'Volatility of the candle returns over the last hour',
+    'pct',
+  );
+const volatilitySixHours = (row: FeatureRow) =>
+  item(
+    row.asOf.volatilityPct.h6,
+    'ohlcv',
+    'Volatility of the candle returns over the last 6 hours',
+    'pct',
+  );
+
+const activeCandles =
+  (key: 'h1' | 'h24', span: number, text: string): Reader =>
+  (row, candleSec) =>
+    figure(
+      [
+        item(
+          row.asOf.activeCandles[key],
+          'ohlcv',
+          `Candles with a trade among the ${span / candleSec} of the last ${text}`,
+          'count',
+        ),
+      ],
+      ([id]) => `{${id}} candles with a trade in the last ${text === 'hour' ? 'hour' : 'day'}`,
+    );
+
+/**
+ * For each feature of the model that a note can name: the figures it is computed from. A feature with
+ * no entry (a flag, a constant, a figure of the trades) is never named as a driver, so the note only
+ * names what a reader can look up. Several features can share one figure.
+ */
+const READERS: Record<string, Reader> = {
+  change: (row) =>
+    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
+  logAbsChange: (row) =>
+    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
+  logPace: (row) =>
+    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
+  changeOverVolatility: (row) =>
+    figure(
+      [windowChange(row), volatilitySixHours(row)],
+      ([change, volatility]) =>
+        `a price change of {${change}} over the window against a volatility of {${volatility}} over the last six hours`,
+    ),
+  change5m: recentChange('m5', 'five minutes'),
+  change15m: recentChange('m15', 'quarter hour'),
+  change30m: recentChange('m30', 'half hour'),
+  logVolume1h: (row) => figure([volumeHour(row)], ([id]) => `a volume of {${id}} in the last hour`),
+  volumeShare1h: (row) =>
+    figure(
+      [volumeHour(row), volumeDay(row)],
+      ([hour, day]) => `a volume of {${hour}} in the last hour against {${day}} in the last day`,
+    ),
+  logVolume24h: (row) => figure([volumeDay(row)], ([id]) => `a volume of {${id}} in the last day`),
+  logVolumeTrend: (row) =>
+    figure(
+      [volumeDay(row), volumePriorDay(row)],
+      ([day, prior]) => `a volume of {${day}} in the last day against {${prior}} on the day before`,
+    ),
+  activeShare1h: activeCandles('h1', SEC_PER_HOUR, 'hour'),
+  activeShare24h: activeCandles('h24', SEC_PER_DAY, '24 hours'),
+  logVolatility1h: (row) =>
+    figure([volatilityHour(row)], ([id]) => `a volatility of {${id}} over the last hour`),
+  logVolatility6h: (row) =>
+    figure([volatilitySixHours(row)], ([id]) => `a volatility of {${id}} over the last six hours`),
+  logGivenBack: (row) => {
+    const up = row.moveDirection === 'up';
+    return figure(
+      [
+        item(
+          up ? row.asOf.fromWindowHighPct : row.asOf.fromWindowLowPct,
+          'ohlcv',
+          up
+            ? 'Distance of the price from the high of the window'
+            : 'Distance of the price from the low of the window',
+          'pct',
+        ),
+      ],
+      ([id]) =>
+        up
+          ? `the price standing {${id}} from the high of the window`
+          : `the price standing {${id}} from the low of the window`,
+    );
+  },
+  logMinutesSinceExtreme: (row) => {
+    const up = row.moveDirection === 'up';
+    return figure(
+      [
+        item(
+          up ? row.asOf.minutesSinceWindowHigh : row.asOf.minutesSinceWindowLow,
+          'ohlcv',
+          up ? 'Minutes since the high of the window' : 'Minutes since the low of the window',
+          'count',
+        ),
+      ],
+      ([id]) =>
+        up
+          ? `{${id}} minutes since the high of the window`
+          : `{${id}} minutes since the low of the window`,
+    );
+  },
+  logPoolAgeHours: (row) =>
+    figure(
+      [item(row.asOf.poolAgeHours, 'pool', 'Age of the pool in hours', 'count')],
+      ([id]) => `a pool aged {${id}} hours`,
+    ),
+};
+
+export const figureOf = (
+  feature: string,
+  row: FeatureRow,
+  candleSec: number,
+): Figure | undefined =>
+  Object.hasOwn(READERS, feature) ? READERS[feature]?.(row, candleSec) : undefined;

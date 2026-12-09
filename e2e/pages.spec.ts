@@ -40,8 +40,8 @@ const visits: Visit[] = [
     status: 200,
     shows: [
       'Track record',
-      'Hit rate',
-      'too few to rate',
+      'Held-out test',
+      'Never stated',
       'written by this version',
       'Demo mode: the candles are recorded',
     ],

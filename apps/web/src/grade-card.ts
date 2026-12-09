@@ -1,4 +1,4 @@
-import type { GradeProgress, GradeSummary } from '@angler-movers/core';
+import type { CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
 import { plural } from './core.ts';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -38,3 +38,62 @@ export function hiddenLine(graded: number, hidden: number): string | undefined {
   const rest = hidden === graded ? ' A note of the current version counts once it is graded.' : '';
   return `${who} from an earlier version of the agent. Their text is hidden and their grades still count in the hit rate.${rest}`;
 }
+
+/** The calls a note states, in the order a note shows them. */
+export const CALL_TITLES = { size: 'Size', risk: 'Risk', direction: 'Direction' } as const;
+
+export const CALL_QUESTIONS = {
+  size: 'Will the next hour be flat, small or large?',
+  risk: 'Will the next hour drop sharply?',
+  direction: 'Does the move go on or turn?',
+} as const;
+
+/** What a class of a call means, in the words of a note. */
+export const CLASS_TEXT: Record<string, string> = {
+  flat: 'flat',
+  small: 'small move',
+  large: 'large move',
+  no_crash: 'no sharp drop',
+  crash: 'sharp drop',
+  continued: 'goes on',
+  reversed: 'turns',
+  unclear: 'unclear',
+};
+
+const points = (share: number) => Math.round(Math.abs(share) * 100);
+
+/** How far a call stands above (or below) the better of its two baselines, in points of rate. */
+export function gainLine(gain: number | null): string {
+  if (gain === null) return 'no call stated yet';
+  const size = points(gain);
+  if (size === 0) return 'level with the better baseline';
+  return `${size} ${size === 1 ? 'point' : 'points'} ${gain > 0 ? 'above' : 'below'} the better baseline`;
+}
+
+/** The one line that leads the held-out card: the call with the largest gain, said plainly when the gain is none. */
+export function headlineLine(
+  report: Pick<CallReport, 'kind' | 'rate' | 'gain'> | undefined,
+): string {
+  if (!report || report.rate === null || report.gain === null) {
+    return 'No call has been tested on held-out moves yet.';
+  }
+  const call = CALL_TITLES[report.kind].toLowerCase();
+  if (report.gain <= 0) {
+    return `No call beats its baselines. The best is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
+  }
+  return `The call that gains most over its baseline is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
+}
+
+/**
+ * What the page says of the direction, from the threshold of the model file: the confidence a direction
+ * is stated at, or null when no confidence chosen on the earlier moves made it beat its baselines.
+ */
+export function directionRule(threshold: number | null): string {
+  return threshold === null
+    ? 'No confidence chosen on the earlier moves made the direction beat its baselines, so no direction is stated and every note says it is unclear.'
+    : `The direction is stated when the model gives continuing or turning a probability of at least ${percent(threshold)}.`;
+}
+
+/** The line of a direction that no graded call has stated; undefined when the model states directions. */
+export const directionNeverLine = (threshold: number | null): string | undefined =>
+  threshold === null ? `Never stated. ${directionRule(threshold)}` : undefined;

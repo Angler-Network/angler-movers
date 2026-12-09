@@ -82,11 +82,15 @@ train rows they came from (`edges`). The values now in config come from the tabl
 (1,920 train rows, 1,722 of them graded, train until 1 December 10:45 UTC): flat below 2.87 %, large from 10 %, crash at a drop of
 28.79 % or more (the 33rd and 67th percentile of the size of the next hour, and the drop that 10 % of the train rows
 exceed). They are far wider than the grader's 0.5 % and 3 %: the pools of this table are young and volatile. They
-are not the edges the live notes use today, and a product that shows the size call must say which edges it uses.
+are the edges the live notes use now: the product reads the same `BACKTEST_*` variables, stores them with each
+call and grade, refuses to score when they differ from the `edges` of `results.json`, and says on the page which
+edges it uses.
 
-The baselines of a call are on the held-out split: the share of its most frequent class
-(always-majority, with the majority class taken from `train`), and a coin flip (1 over the number of
-classes that the call chooses between). Each call's held-out sample size is its count of graded `test` rows.
+The baselines of a call are on the held-out split, and there are three: the share of the class most frequent
+in `train` (always-majority of train), the share of the class most frequent in `test` (always-majority of
+test), and a coin flip (1 over the number of classes that the call chooses between). The gain is the rate minus
+the highest of the three, which the product shows. Each call's held-out sample size is its count of graded
+`test` rows.
 
 ## What the model may use
 
@@ -220,18 +224,18 @@ the `test` rows. The code is in `packages/core/src/backtest/model/`.
 
 **Result on the held-out rows** (989 graded moves, 1 December 11:45 UTC to 9 December 08:05 UTC, 9 distinct
 days; 1,722 train rows; edges: flat under 2.87%, large from 10%, crash at 28.79% drop). The interval is 95%
-(Wilson). The gain is the rate minus the better of the two baselines. `gain low` is the same from the
-low end of the interval.
+(Wilson). The gain is the rate minus the highest of the three baselines (train majority, test majority, coin
+flip). `gain low` is the same from the low end of the interval.
 
-| Call | Hit rate | Always-majority (class of train) | Coin flip | Gain | Gain low | n |
-| --- | --- | --- | --- | --- | --- | --- |
-| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 33.3% | +24.3 | +21.2 | 989 |
-| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 50.0% | +3.5 | +1.4 | 989 |
-| Direction (continued / reversed) | no strong call | 38.6% (`reversed`) | 50.0% | none | none | 989 |
+| Call | Hit rate | Always-majority of train | Always-majority of test | Coin flip | Gain | Gain low | n |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 46.3% (`large`) | 33.3% | +11.3 | +8.2 | 989 |
+| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 85.0% (`no_crash`) | 50.0% | +3.5 | +1.4 | 989 |
+| Direction (continued / reversed) | no strong call | 38.6% (`reversed`) | 38.6% (`reversed`) | 50.0% | none | none | 989 |
 
-- **Headline: the size call.** It has the largest gain over its baseline. The class of train that is most
-  frequent (`small`) is not the most frequent class of the test rows (`large`, 46.3%); against always
-  saying `large` the size call is still 11.3 points ahead.
+- **Headline: the size call.** It has the largest gain over the highest baseline. The class of train that is
+  most frequent (`small`, 29.9%) is not the most frequent class of the test rows (`large`, 46.3%), so against
+  the train majority alone the gain would read +24.3. The product uses the stricter baseline: +11.3.
 - **Risk** is better than "no crash" by 3.5 points. It says "crash" 101 times and is right 68 times
   (67%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
 - **Direction.** No confidence of the train rows reached 90% precision, so the threshold is null: **no

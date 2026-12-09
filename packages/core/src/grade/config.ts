@@ -15,13 +15,12 @@ export const gradeEnvShape = {
     .default(5),
   // A price is the close of the last candle that ended at or before its time, if it ended at most this long before.
   GRADE_MAX_CANDLE_AGE_SEC: z.coerce.number().int().min(60).max(3_600).default(900),
-  // A price move below this size (percent) is "flat"; from the large threshold up it is "large".
-  GRADE_FLAT_PCT: z.coerce.number().positive().default(0.5),
-  GRADE_LARGE_PCT: z.coerce.number().positive().default(3),
-  // Share of the latest trades that must agree with the direction of the move for the move to be expected to go on.
-  GRADE_FLOW_CONFIRM_SHARE: z.coerce.number().gt(0.5).lt(1).default(0.6),
-  // Fewer trades than this is too little flow to base an expectation on.
-  GRADE_MIN_TRADES: z.coerce.number().int().min(1).max(300).default(10),
+  // The coefficients of the three calls, as trained on the train rows of the backtest table, and the
+  // held-out results of that training. Both are relative to the repo root.
+  GRADE_MODEL_FILE: z.string().min(1).default('backtest/model.json'),
+  GRADE_RESULTS_FILE: z.string().min(1).default('backtest/results.json'),
+  // A call names this many of the signs that drove it.
+  GRADE_CALL_DRIVERS: z.coerce.number().int().min(1).max(5).default(2),
   // The hit rate is shown as a rate only from this many graded notes; below it the page says the sample is too small.
   GRADE_MIN_RATED: z.coerce.number().int().min(1).max(1_000).default(10),
   // Candle reads per grading run. Notes beyond it wait for the next run.
@@ -32,8 +31,6 @@ export const gradeEnvShape = {
 
 type GradeEnv = z.infer<z.ZodObject<typeof gradeEnvShape>>;
 
-export const flatBelowLarge = (env: GradeEnv) => env.GRADE_FLAT_PCT < env.GRADE_LARGE_PCT;
-
 export function buildGradeConfig(env: GradeEnv) {
   return {
     delaySec: env.GRADE_DELAY_SEC,
@@ -41,12 +38,7 @@ export function buildGradeConfig(env: GradeEnv) {
     candleSec: env.GRADE_CANDLE_MINUTES * SEC_PER_MIN,
     candleMinutes: env.GRADE_CANDLE_MINUTES,
     maxCandleAgeSec: env.GRADE_MAX_CANDLE_AGE_SEC,
-    thresholds: {
-      flatPct: env.GRADE_FLAT_PCT,
-      largePct: env.GRADE_LARGE_PCT,
-      confirmShare: env.GRADE_FLOW_CONFIRM_SHARE,
-      minTrades: env.GRADE_MIN_TRADES,
-    },
+    callDrivers: env.GRADE_CALL_DRIVERS,
     minRated: env.GRADE_MIN_RATED,
     maxPerRun: env.GRADE_MAX_PER_RUN,
     maxAttempts: env.GRADE_MAX_ATTEMPTS,

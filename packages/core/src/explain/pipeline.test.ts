@@ -145,7 +145,13 @@ describe('explain in live mode', () => {
     expect(note.demo).toBe(false);
     expect(seen).toHaveLength(1);
     expect(seen[0]?.evidence.length).toBeGreaterThan(0);
-    expect(note.evidence).toEqual(seen[0]?.evidence);
+    // The evidence the model wrote from comes first and keeps its numbers; the signs the calls name follow it.
+    const collected = seen[0]?.evidence ?? [];
+    expect(note.evidence.slice(0, collected.length)).toEqual(collected);
+    for (const item of note.evidence.slice(collected.length)) {
+      expect(Number(item.id.slice(1))).toBeGreaterThan(collected.length);
+    }
+    expect(note.expectation).toMatchObject({ rule: 'three_calls' });
     expect(note.move).toEqual(seen[0]?.move);
     expect(Number.isFinite(note.move.changePct)).toBe(true);
     // One number for one move: the list shows the change the note states.

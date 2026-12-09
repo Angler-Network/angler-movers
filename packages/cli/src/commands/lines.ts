@@ -57,22 +57,35 @@ export function earlyLine(note: EarlyActiveNote): string {
   return plain(`early note written: ${note.token.symbol}, early buyers are active`);
 }
 
-export function gradeLine({ token, expected, outcome, noteId }: Grade): string {
-  const expectation = `expected ${expected.direction}/${expected.band}`;
+const hitWord = (hit: boolean | undefined) =>
+  hit === undefined ? 'not stated' : hit ? 'hit' : 'miss';
+
+/** One line per grade: what the note expected and what the hour did. A note with the three calls shows each call. */
+export function gradeLine(grade: Grade): string {
+  const { token, outcome, noteId } = grade;
   const result =
-    outcome.status === 'graded'
-      ? `realized ${signed(outcome.returnPct)} ${outcome.realizedDirection}/${outcome.realizedBand}, direction ${outcome.directionHit ? 'hit' : 'miss'}, band ${outcome.bandHit ? 'hit' : 'miss'}`
-      : `ungraded: ${outcome.reason}`;
+    outcome.status === 'ungraded'
+      ? `ungraded: ${outcome.reason}`
+      : 'calls' in outcome
+        ? `realized ${signed(outcome.returnPct)}, ${Object.entries(outcome.calls)
+            .map(([kind, call]) => `${kind} ${call?.realized} ${hitWord(call?.hit)}`)
+            .join(', ')}`
+        : `realized ${signed(outcome.returnPct)} ${outcome.realizedDirection}/${outcome.realizedBand}, direction ${outcome.directionHit ? 'hit' : 'miss'}, band ${outcome.bandHit ? 'hit' : 'miss'}`;
+  const { expected } = grade;
+  const expectation =
+    'rule' in expected
+      ? `expected size ${expected.size ?? '-'}, risk ${expected.risk ?? '-'}, direction ${expected.direction ?? '-'}`
+      : `expected ${expected.direction}/${expected.band}`;
   return `${token.symbol}  ${expectation}  ${result}  ${noteId}`;
 }
 
 /** What a grade line means, in the thresholds the notes were graded with. In demo mode the candles are recorded. */
 export function legendLines(
-  { flatPct, largePct }: Config['grade']['thresholds'],
+  { sizeFlatPct, sizeLargePct, crashPct }: Config['backtest'],
   demo: boolean,
 ): string[] {
   return [
-    `Each line: the expected direction/size band, then the realized change over the hour after the note. A change under ${flatPct}% is flat, from ${largePct}% it is large, between is small.`,
+    `Each line: what the note expected (the three calls: size, risk, direction), then the realized change over the hour after the note. An hour that moves under ${sizeFlatPct}% is flat, from ${sizeLargePct}% it is large, between is small; a sharp drop is a lowest price ${crashPct}% or more under the price of the note.`,
     ...(demo
       ? [
           'Demo mode: the candles are recorded and cover an earlier hour than the notes, so these grades show how grading works, not how the notes did.',

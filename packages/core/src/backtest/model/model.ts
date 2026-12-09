@@ -27,7 +27,10 @@ function moments(rows: readonly ModelRow[], feature: string) {
 }
 
 /** A missing value takes the mean of the train split, which is 0 once standardized: it pushes neither way. */
-function vector(model: Pick<CallModel, 'features' | 'means' | 'stds'>, row: ModelRow) {
+function vector(
+  model: Pick<CallModel, 'features' | 'means' | 'stds'>,
+  row: Pick<ModelRow, 'features'>,
+) {
   return model.features.map((feature, j) => {
     const value = row.features[feature];
     return typeof value === 'number' ? (value - (model.means[j] ?? 0)) / (model.stds[j] ?? 1) : 0;
@@ -61,7 +64,7 @@ export function trainModel(
   return { ...base, heads };
 }
 
-export function scoreRow(model: CallModel, row: ModelRow): Scores {
+export function scoreRow(model: CallModel, row: Pick<ModelRow, 'features'>): Scores {
   const x = vector(model, row);
   return Object.fromEntries(
     Object.entries(model.heads).map(([cls, head]) => [cls, probability(head, x)]),

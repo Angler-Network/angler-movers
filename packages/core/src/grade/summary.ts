@@ -1,5 +1,6 @@
-import type { Thresholds } from './expectation-schema.ts';
-import type { Grade, GradedOutcome } from './grade-schema.ts';
+import type { LegacyThresholds } from './expectation-schema.ts';
+import type { CallsGrade, Grade, GradedOutcome, MomentumGrade } from './grade-schema.ts';
+import { isCallsGrade } from './grade-schema.ts';
 
 type Tally = { graded: number; hits: number };
 
@@ -22,16 +23,23 @@ export type GradeSummary = {
 
 const rate = (part: number, whole: number) => (whole > 0 ? part / whole : null);
 
-function tally(graded: readonly { grade: Grade; outcome: GradedOutcome }[]): Tally {
+function tally(graded: readonly { grade: MomentumGrade; outcome: GradedOutcome }[]): Tally {
   return {
     graded: graded.length,
     hits: graded.filter(({ outcome }) => outcome.directionHit).length,
   };
 }
 
-export function summarize(grades: readonly Grade[]): GradeSummary {
+/** The grades of the first rule, the one that stated a direction and a size band until 9 December 2026. */
+export const momentumGrades = (grades: readonly Grade[]): MomentumGrade[] =>
+  grades.filter((grade): grade is MomentumGrade => !isCallsGrade(grade));
+
+/** The grades of notes that stated the three calls. */
+export const callsGrades = (grades: readonly Grade[]): CallsGrade[] => grades.filter(isCallsGrade);
+
+export function summarize(grades: readonly MomentumGrade[]): GradeSummary {
   const graded = grades.flatMap((grade) =>
-    grade.outcome.status === 'graded' ? [{ grade, outcome: grade.outcome }] : [],
+    'directionHit' in grade.outcome ? [{ grade, outcome: grade.outcome }] : [],
   );
   const bandHits = graded.filter(({ outcome }) => outcome.bandHit).length;
   const movingCalls = graded.filter(({ grade }) => grade.expected.direction !== 'flat');
@@ -56,8 +64,8 @@ export function summarize(grades: readonly Grade[]): GradeSummary {
 }
 
 /** The distinct thresholds the grades were judged with, as stored with each grade. */
-export function thresholdsOf(grades: readonly Grade[]): Thresholds[] {
-  const seen = new Map<string, Thresholds>();
+export function thresholdsOf(grades: readonly MomentumGrade[]): LegacyThresholds[] {
+  const seen = new Map<string, LegacyThresholds>();
   for (const { expected } of grades) {
     const { flatPct, largePct, confirmShare, minTrades } = expected;
     seen.set(JSON.stringify([flatPct, largePct, confirmShare, minTrades]), {

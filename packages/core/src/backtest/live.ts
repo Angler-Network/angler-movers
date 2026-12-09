@@ -10,6 +10,14 @@ const MARGIN_SLOTS = 3;
 /** The prior-day volume reaches two days back. */
 const LOOKBACK_SEC = 2 * SEC_PER_DAY;
 
+/** Candles one read holds: the two days the features look back over, and the margin. */
+export function featureCandleLimit({
+  backtest,
+  grade,
+}: Pick<Config, 'backtest' | 'grade'>): number {
+  return Math.min(backtest.candlesPerCall, LOOKBACK_SEC / grade.candleSec + MARGIN_SLOTS);
+}
+
 export interface LiveMove {
   pool: string;
   window: Move['window'];
@@ -31,7 +39,7 @@ export async function liveFeatures(
   { pool, window, at, createdAt }: LiveMove,
 ) {
   const { candleSec, candleMinutes } = config.grade;
-  const limit = Math.min(config.backtest.candlesPerCall, LOOKBACK_SEC / candleSec + MARGIN_SLOTS);
+  const limit = featureCandleLimit(config);
   const atSec = Math.floor(at.getTime() / MS_PER_SEC);
   const candles = (
     await source.ohlcv(pool, {

@@ -10,11 +10,20 @@ import { NOTE_FORMATS } from '../store/format.ts';
 import { createGrader } from './grader.ts';
 import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
 import { createGradeStore, createMemoryGradeStore } from './store.ts';
-import { around, config, expectation, NOTED_SEC, POOL, settings } from './testing.ts';
+import {
+  around,
+  callsExpectation,
+  config,
+  expectation,
+  NOTED_SEC,
+  POOL,
+  settings,
+} from './testing.ts';
 
 const note: GradableNote = {
   id: 'note1',
   move: { token: { symbol: 'AAA', name: 'Aaa', mint: POOL } },
+  format: NOTE_FORMATS.move,
   expectation: expectation(),
 };
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
@@ -69,6 +78,33 @@ describe('gradeDue', () => {
       beforeTimestamp: NOTED_SEC + settings.delaySec + 1,
     });
     expect(second.grades).toHaveLength(0);
+  });
+
+  it('stores the calls a note stated with the edges and each realized class, and no band', async () => {
+    const { coingecko } = source(() => around(100, 105));
+    const stated: GradableNote = { ...note, id: 'calls1', expectation: callsExpectation() };
+    const { grades } = await gradeDue([stated], deps(coingecko));
+
+    expect(grades[0]).toMatchObject({
+      noteId: 'calls1',
+      expected: {
+        rule: 'three_calls',
+        model: 'test-model',
+        edges: { flatPct: 0.5, largePct: 3, crashPct: 10 },
+        size: 'large',
+        risk: 'no_crash',
+        direction: 'continued',
+      },
+      outcome: { status: 'graded', calls: { size: { hit: true }, direction: { hit: true } } },
+    });
+    expect(grades[0]?.expected).not.toHaveProperty('band');
+  });
+
+  it('stamps a grade with the format of its own note, so a note of an earlier version is graded as one', async () => {
+    const { coingecko } = source(() => around(100, 102));
+    const earlier: GradableNote = { ...note, id: 'old', format: NOTE_FORMATS.move - 1 };
+    const { grades } = await gradeDue([earlier], deps(coingecko));
+    expect(grades[0]?.format).toBe(NOTE_FORMATS.move - 1);
   });
 
   it('keeps a note that is too young for later, without calling the API', async () => {
@@ -169,12 +205,13 @@ describe('grade store', () => {
 });
 
 describe('grader in demo mode', () => {
-  it('grades the recorded notes from the recorded candles, and leaves a note whose hour is not recorded out', async () => {
+  it('grades the recorded notes from the recorded candles: the calls come from the same file as the hour', async () => {
     const demo = loadConfig({ MOVERS_DATA_DIR: await mkdtemp(join(tmpdir(), 'grader-')) });
     const grades = await createGrader(demo).list();
     expect(grades.length).toBeGreaterThan(0);
     for (const grade of grades) {
       expect(grade.outcome.status).toBe('graded');
+      expect(grade.expected).toMatchObject({ rule: 'three_calls', direction: 'unclear' });
       expect(grade.source.url).toMatch(/^https:\/\/www\.geckoterminal\.com\/solana\/pools\//);
     }
   });

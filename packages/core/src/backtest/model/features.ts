@@ -6,12 +6,15 @@ import type { ModelRow } from './row.ts';
 import type { CallSpecs } from './train.ts';
 
 type Value = number | null;
-type Feature = readonly [name: string, read: (row: BacktestRow, sign: 1 | -1) => Value];
+/** The part of a row a feature of the move reads: all of it exists for a live move too. */
+export type FeatureRow = Pick<BacktestRow, 'window' | 'moveDirection' | 'asOf' | 'trades'>;
+
+type Feature<R = FeatureRow> = readonly [name: string, read: (row: R, sign: 1 | -1) => Value];
 
 const log1p = (v: Value): Value => (v === null ? null : Math.log1p(Math.max(0, v)));
 const ratio = (a: Value, b: Value): Value => (a === null || b === null || b <= 0 ? null : a / b);
 const signed = (v: Value, sign: number): Value => (v === null ? null : v * sign);
-const move = (row: BacktestRow) => row.asOf.changePct[WINDOWS[row.window].poolKey];
+const move = (row: FeatureRow) => row.asOf.changePct[WINDOWS[row.window].poolKey];
 const flag = (v: boolean | null): Value => (v === null ? null : v ? 1 : 0);
 
 /**
@@ -66,7 +69,7 @@ const AS_OF: readonly Feature[] = [
  * Figures of the day of the recording. They are not what was true at an old move, so the model reads
  * them only in the run that measures the leakage, and the report says so.
  */
-const TODAY: readonly Feature[] = [
+const TODAY: readonly Feature<BacktestRow>[] = [
   ['todayLogReserve', (r) => log1p(r.today.reserveUsd)],
   ['todayLogFdv', (r) => log1p(r.today.fdvUsd)],
   ['todayLogHolders', (r) => log1p(r.today.holderCount)],
@@ -85,13 +88,22 @@ export const FILTER_SPECS: readonly FilterSpec[] = [
 
 export type FeatureSet = { names: string[]; rows: ModelRow[]; ungraded: number };
 
+/**
+ * The features of one move, as the model reads them, for a move that has no outcome yet: the same
+ * figures `modelRows` computes for the table. The sign makes a figure "with the move".
+ */
+export function asOfFeatures(row: FeatureRow): Record<string, Value> {
+  const sign = row.moveDirection === 'up' ? 1 : -1;
+  return Object.fromEntries(AS_OF.map(([name, read]) => [name, read(row, sign)]));
+}
+
 /** The graded rows of the table as model rows. An ungraded row has no outcome and is left out, as the product leaves it out. */
 export function modelRows(
   table: readonly BacktestRow[],
   edges: Edges,
   { includeToday }: { includeToday: boolean },
 ): FeatureSet {
-  const features = includeToday ? [...AS_OF, ...TODAY] : AS_OF;
+  const features: readonly Feature<BacktestRow>[] = includeToday ? [...AS_OF, ...TODAY] : AS_OF;
   const rows: ModelRow[] = [];
   for (const row of table) {
     if (row.label.status !== 'graded') continue;

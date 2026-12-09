@@ -18,7 +18,7 @@ export type FilterSettings = {
 const trips = (rule: FilterRule, value: number | null | undefined): boolean =>
   typeof value === 'number' && (rule.side === 'above' ? value > rule.cut : value < rule.cut);
 
-export const rugSigns = (rules: readonly FilterRule[], row: ModelRow): boolean =>
+export const rugSigns = (rules: readonly FilterRule[], row: Pick<ModelRow, 'features'>): boolean =>
   rules.some((rule) => trips(rule, row.features[rule.feature]));
 
 function quantile(sorted: readonly number[], q: number): number {

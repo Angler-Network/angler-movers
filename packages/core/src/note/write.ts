@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Config } from '../config.ts';
-import { expectReaction } from '../grade/expect.ts';
+import { type Calls, expectCalls } from '../grade/index.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
+import { callSection } from './call-section.ts';
 import { candleCoverageSentence } from './candle-coverage.ts';
 import { checkConsistency } from './consistency.ts';
 import { loadDemoFixture } from './demo.ts';
@@ -69,12 +70,14 @@ async function demoSource(config: Config, move: Move): Promise<Source> {
 /**
  * A note, or null when no grounded draft exists: an ungrounded note is never returned.
  * In demo mode the move and evidence arguments give way to the recorded ones (the move only picks the token).
+ * `coingecko` reads the candles the three calls are computed from; without it the note states no call.
  */
 export async function writeNote(
   config: Config,
   move: Move,
   evidence: readonly Evidence[],
   model?: NoteModel,
+  coingecko?: Parameters<typeof expectCalls>[3],
 ): Promise<Note | null> {
   const source: Source = model
     ? { move, evidence, model }
@@ -83,18 +86,20 @@ export async function writeNote(
       : { move, evidence, model: createNoteModel(config.llm) };
   const draft = await writeDraft(source.move, source.evidence, source.model);
   if (!draft) return null;
+  const calls: Calls | undefined =
+    coingecko && (await expectCalls(source.evidence, source.move, config, coingecko));
   const sections = [
     silentSection(source.evidence, { demo: config.demoMode }) ?? unreadSection(source.evidence),
     leftOutSection(source.evidence),
+    callSection(calls?.expectation),
   ].filter((section) => section !== undefined);
-  const expectation = expectReaction(source.evidence, source.move.window, config.grade);
   const note: Note = {
     id: randomUUID(),
     move: source.move,
     draft,
     ...(sections.length > 0 && { sections }),
-    evidence: [...source.evidence],
-    ...(expectation && { expectation }),
+    evidence: [...source.evidence, ...(calls?.evidence ?? [])],
+    ...(calls && { expectation: calls.expectation }),
     format: NOTE_FORMATS.move,
     createdAt: new Date().toISOString(),
     demo: config.demoMode,

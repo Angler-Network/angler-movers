@@ -16,15 +16,15 @@ export function GradeProgressList({
   return (
     <div className="mt-1.5 space-y-1.5 text-small text-app-muted">
       <p>
-        {notes} {plural(notes, 'note')} written by this version: {withoutExpectation} without an
-        expectation, {waiting} waiting for {plural(waiting, 'its', 'their')} hour, {due} ready and
-        not graded yet, {graded} graded, {ungraded} could not be graded.
+        {notes} {plural(notes, 'note')} written by this version: {withoutExpectation} without a
+        call, {waiting} waiting for {plural(waiting, 'its', 'their')} hour, {due} ready and not
+        graded yet, {graded} graded, {ungraded} could not be graded.
       </p>
       {noCall && (
         <p>
           At least {formatDuration(delaySec)} have passed since the first note, and none of the
-          notes has an expectation, so there is nothing to grade. The rule makes a call only when
-          the latest trades agree with the move.
+          notes states a call, so there is nothing to grade. A note states calls only when the
+          candles of its pool can be read.
         </p>
       )}
     </div>

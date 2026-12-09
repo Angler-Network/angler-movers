@@ -7,6 +7,7 @@ import { ExternalAnchor } from '@/components/external-link';
 import { NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
 import { formatTime, formatUsd, formatValue } from '@/src/core';
+import { CALL_TITLES, CLASS_TEXT } from '@/src/grade-card';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
   start_missing: 'No candle ended before the note.',
@@ -17,13 +18,18 @@ const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'
   read_failed: 'The candles could not be read.',
 };
 
-function Result({ hit, label }: { hit: boolean; label: string }) {
+function Result({ hit, label }: { hit: boolean | undefined; label: string }) {
+  if (hit === undefined) {
+    return <Badge className="font-medium">{label} not stated</Badge>;
+  }
   return (
     <Badge tone={hit ? 'up' : 'down'} className="font-medium">
       {label} {hit ? 'hit' : 'miss'}
     </Badge>
   );
 }
+
+const CALL_ORDER = ['size', 'risk', 'direction'] as const;
 
 /** `noteShown` is false for a note of an earlier version: its grade stays, its text is hidden. */
 export function GradeRow({
@@ -49,21 +55,49 @@ export function GradeRow({
       time={<time dateTime={grade.notedAt}>{formatTime(grade.notedAt)}</time>}
     >
       <p className="mt-1 text-small text-app-muted">
-        Expected <strong className="text-app-ink">{expected.direction}</strong>, size band{' '}
-        <strong className="text-app-ink">{expected.band}</strong>
+        {'rule' in expected ? (
+          CALL_ORDER.flatMap((kind) =>
+            expected[kind] === undefined
+              ? []
+              : [
+                  <span key={kind} className="mr-3">
+                    {CALL_TITLES[kind]}{' '}
+                    <strong className="text-app-ink">{CLASS_TEXT[expected[kind]]}</strong>
+                  </span>,
+                ],
+          )
+        ) : (
+          <>
+            Expected <strong className="text-app-ink">{expected.direction}</strong>, size band{' '}
+            <strong className="text-app-ink">{expected.band}</strong>
+          </>
+        )}
       </p>
       {outcome.status === 'graded' ? (
         <>
           <p className="mt-1 text-lead font-semibold tabular-nums">
             {formatValue({ kind: 'price_change', value: outcome.returnPct, unit: 'pct' })}
             <span className="ml-2 text-small font-normal text-app-muted">
-              {formatUsd(outcome.start.usd)} to {formatUsd(outcome.end.usd)},{' '}
-              {outcome.realizedDirection}, {outcome.realizedBand}
+              {formatUsd(outcome.start.usd)} to {formatUsd(outcome.end.usd)}
+              {'calls' in outcome
+                ? outcome.maxDropPct === null
+                  ? ''
+                  : `, lowest ${formatValue({ kind: 'price_change', value: outcome.maxDropPct, unit: 'pct' })}`
+                : `, ${outcome.realizedDirection}, ${outcome.realizedBand}`}
             </span>
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <Result hit={outcome.directionHit} label="Direction" />
-            <Result hit={outcome.bandHit} label="Size band" />
+            {'calls' in outcome ? (
+              CALL_ORDER.flatMap((kind) => {
+                const call = outcome.calls[kind];
+                return call ? [<Result key={kind} hit={call.hit} label={CALL_TITLES[kind]} />] : [];
+              })
+            ) : (
+              <>
+                <Result hit={outcome.directionHit} label="Direction" />
+                <Result hit={outcome.bandHit} label="Size band" />
+              </>
+            )}
           </div>
         </>
       ) : (
