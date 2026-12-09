@@ -15,9 +15,9 @@ export const arrivalEnvSchema = z.object({
   // On start, `movers whoknew watch` reads the news of this many past hours once, so a fresh data
   // folder shows notes at once. 0 turns it off. Each 200 items cost about 700 KB.
   WHOKNEW_BACKFILL_HOURS: z.coerce.number().int().min(0).max(168).default(24),
-  // The most items one start reads, newest first: 5,000 items are about 17 MB. The 24 hours of a
-  // busy feed hold about 18,000.
-  WHOKNEW_BACKFILL_MAX_ITEMS: z.coerce.number().int().min(1).max(200_000).default(5_000),
+  // The most items one start reads, newest first: 20,000 items are about 70 MB. The 24 hours of a
+  // busy feed hold about 18,000; a lower cap reads only the newest few hours.
+  WHOKNEW_BACKFILL_MAX_ITEMS: z.coerce.number().int().min(1).max(200_000).default(20_000),
   WHOKNEW_RECONNECT_MIN_MS: z.coerce.number().int().min(100).default(1_000),
   WHOKNEW_RECONNECT_MAX_MS: z.coerce.number().int().min(100).default(30_000),
   WHOKNEW_SEEN_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),

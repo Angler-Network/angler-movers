@@ -7,6 +7,7 @@ import { loadConfig } from '../config.ts';
 import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
+import { NOTE_FORMAT } from '../store/format.ts';
 import type { NewsEvent } from './event.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
 import { createProcessor, type SkipKind } from './process.ts';
@@ -286,6 +287,25 @@ describe('news processor', () => {
     expect(second.info).toHaveLength(0);
   });
 
+  it('decides again an item decided under an older note format, and not one decided under the current', async () => {
+    const at = new Date().toISOString();
+    const seen = [
+      { key: '1:ONE', at, format: NOTE_FORMAT - 1 },
+      { key: '2:ONE', at, format: NOTE_FORMAT },
+      { key: '3:ONE', at },
+    ];
+    await writeFile(join(dir, 'seen.json'), JSON.stringify({ seen }));
+    const first = harness();
+    const process = await first.build();
+    for (const id of [1, 2, 3]) await process(news(id, ['ONE']));
+    expect(first.events.map((e) => e.newsId)).toEqual([1, 3]);
+
+    const second = harness();
+    const again = await second.build();
+    for (const id of [1, 2, 3]) await again(news(id, ['ONE']));
+    expect(second.events).toEqual([]);
+  });
+
   it('keeps an item undecided when CoinGecko fails, so the next poll tries again', async () => {
     const h = harness();
     const broken: Transport = async () => {
@@ -454,9 +474,9 @@ describe('backfill against a fake Angler server', () => {
       ]);
       // #177: one summary line per start, with what was read and what became of it; the cap stops the read.
       expect(h.info.filter((m) => m.includes('backfill read'))).toEqual([
-        'whoknew: backfill read 4 news items of the last 24 hours: 3 events sent to analysis (a note follows each), 0 items already decided, 0 tags skipped',
-        'whoknew: backfill read 4 news items of the last 24 hours: 0 events sent to analysis (a note follows each), 3 items already decided, 0 tags skipped',
-        'whoknew: backfill read 3 news items of the last 24 hours: 0 events sent to analysis (a note follows each), 2 items already decided, 0 tags skipped; stopped at the cap of 3 items, older ones not read',
+        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 2026-12-07T23:00:00Z: 3 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 0 tags skipped',
+        'whoknew: backfill read 4 news items of the last 24 hours, the oldest published 2026-12-07T23:00:00Z: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 3 items already decided, 0 tags skipped',
+        'whoknew: backfill read 3 news items of the last 24 hours, the oldest published 2026-12-08T07:00:00Z: 0 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 2 items already decided, 0 tags skipped; stopped at the cap of 3 items, older ones not read',
       ]);
     } finally {
       await new Promise<void>((done) => server.close(() => done()));
@@ -474,8 +494,14 @@ describe('backfill summary', () => {
       skip('another asset is primary'),
       { kind: 'event' } as const,
     ];
-    expect(backfillSummary(decisions, 12, { hours: 24, maxItems: 5_000 })).toBe(
-      'whoknew: backfill read 12 news items of the last 24 hours: 1 events sent to analysis (a note follows each), 0 items already decided, 4 tags skipped (not the subject 2, another asset is primary 1, no Solana mint 1)',
+    expect(
+      backfillSummary(decisions, 12, {
+        hours: 24,
+        maxItems: 20_000,
+        oldest: '2026-12-08T04:10:00Z',
+      }),
+    ).toBe(
+      'whoknew: backfill read 12 news items of the last 24 hours, the oldest published 2026-12-08T04:10:00Z: 1 events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), 0 items already decided, 4 tags skipped (not the subject 2, another asset is primary 1, no Solana mint 1)',
     );
   });
 });
@@ -493,8 +519,8 @@ describe('seen store', () => {
   it('forgets a decision older than the ttl and keeps a newer one', async () => {
     const path = join(dir, 'seen.json');
     const seen = [
-      { key: '1:OLD', at: hoursAgo(30) },
-      { key: '2:NEW', at: hoursAgo(2) },
+      { key: '1:OLD', at: hoursAgo(30), format: NOTE_FORMAT },
+      { key: '2:NEW', at: hoursAgo(2), format: NOTE_FORMAT },
     ];
     await writeFile(path, JSON.stringify({ seen }));
     const store = await openSeenStore(path, 24, log);

@@ -55,11 +55,11 @@ async function processAll(
   return decisions;
 }
 
-/** The one line a start prints: what was read, what became of it, and whether the cap stopped it. */
+/** The one line a start prints: what was read and how far back, what became of it, and whether the cap stopped it. */
 export function backfillSummary(
   decisions: readonly Decision[],
   read: number,
-  { hours, maxItems }: { hours: number; maxItems: number },
+  { hours, maxItems, oldest }: { hours: number; maxItems: number; oldest?: string | undefined },
 ): string {
   const skipped = new Map<string, number>();
   let events = 0;
@@ -76,7 +76,8 @@ export function backfillSummary(
     .join(', ');
   const capped =
     read >= maxItems ? `; stopped at the cap of ${maxItems} items, older ones not read` : '';
-  return `whoknew: backfill read ${read} news items of the last ${hours} hours: ${events} events sent to analysis (a note follows each), ${known} items already decided, ${total} tags skipped${reasons ? ` (${reasons})` : ''}${capped}`;
+  const reach = oldest ? `, the oldest published ${oldest}` : '';
+  return `whoknew: backfill read ${read} news items of the last ${hours} hours${reach}: ${events} events sent to analysis (each is analysed after WHOKNEW_ANALYSIS_DELAY_SEC), ${known} items already decided, ${total} tags skipped${reasons ? ` (${reasons})` : ''}${capped}`;
 }
 
 /**
@@ -94,6 +95,7 @@ export async function backfill(
   const from = new Date(now.getTime() - lookbackMs);
   let to: Date | undefined;
   let read = 0;
+  let oldestRead: string | undefined;
   const decisions: Decision[] = [];
   for (;;) {
     const page = await fetchRecentNews(angler, from, limit, signal, to);
@@ -101,6 +103,7 @@ export async function backfill(
     const items = page.items.slice(0, backfillMaxItems - read);
     decisions.push(...(await processAll(items, process, log, signal)));
     read += items.length;
+    oldestRead = items.at(-1)?.publishedAt ?? oldestRead;
     const oldest = page.items.at(-1);
     const before = oldest && new Date(oldest.publishedAt);
     if (
@@ -117,6 +120,7 @@ export async function backfill(
     backfillSummary(decisions, read, {
       hours: lookbackMs / MS_PER_HOUR,
       maxItems: backfillMaxItems,
+      oldest: oldestRead,
     }),
   );
 }

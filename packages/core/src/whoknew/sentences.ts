@@ -304,7 +304,7 @@ function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids
   const name = match.kind === 'symbol' ? 'its symbol' : 'its name';
   return say(
     ids,
-    `Angler tagged the news with [[news.tag]]${hasCoin ? ' and names the coin [[news.coin]]' : ''}. The news is linked to this token because ${name} stands as a whole word in ${where}: [[news.match]].`,
+    `Angler tagged the news with [[news.tag]]${hasCoin ? ' and names the coin [[news.coin]]' : ''}. The news is linked to this token because ${name} stands as a whole word in ${where}: “[[news.match]]”.`,
   );
 }
 

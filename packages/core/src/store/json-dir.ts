@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
@@ -19,6 +19,8 @@ export interface JsonDir<T> {
   /** How many stored items an earlier build wrote and `list` and `get` leave out. */
   olderCount(): Promise<number>;
   get(id: string): Promise<T | undefined>;
+  /** Whether a file for the id is stored, of any format. */
+  exists(id: string): Promise<boolean>;
 }
 
 type Stored = { id: string; createdAt: string; format: number };
@@ -101,6 +103,16 @@ export function createJsonDir<T>(
 
     async olderCount() {
       return (await readAll(false)).filter((item) => !isCurrent(keys.format(item))).length;
+    },
+
+    async exists(id) {
+      return (
+        idSchema.safeParse(id).success &&
+        (await access(fileOf(id)).then(
+          () => true,
+          () => false,
+        ))
+      );
     },
 
     async get(id) {
