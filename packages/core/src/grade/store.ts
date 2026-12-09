@@ -1,21 +1,20 @@
 import { join } from 'node:path';
 import type { Config } from '../config.ts';
-import { createJsonDir, isCurrent, newestBy } from '../store/index.ts';
+import { createJsonDir, newestBy } from '../store/index.ts';
 import { type Grade, gradeSchema } from './grade-schema.ts';
 
 export interface GradeStore {
   has(noteId: string): Promise<boolean>;
   save(grade: Grade): Promise<void>;
-  /** Newest note first, current format only. A file that is not a valid grade is skipped and reported by name. */
+  /** Newest note first, of every note format. A file that is not a valid grade is skipped and reported by name. */
   list(): Promise<Grade[]>;
-  /** How many stored grades an earlier build wrote and `list` leaves out. */
-  olderCount(): Promise<number>;
 }
 
 const gradeKeys = {
   id: (grade: Grade) => grade.noteId,
   at: (grade: Grade) => grade.notedAt,
-  current: (grade: Grade) => isCurrent('move', grade.format),
+  // A grade is a measured fact about the rule, whatever the text of its note: a format bump never hides one.
+  current: () => true,
 };
 
 /** One JSON file per graded note in `<dataDir>/grades`, validated with `gradeSchema` on every read. */
@@ -34,7 +33,6 @@ export function createGradeStore(
     has: async (noteId) => (await dir.get(noteId)) !== undefined,
     save: dir.save,
     list: dir.list,
-    olderCount: dir.olderCount,
   };
 }
 
@@ -45,6 +43,5 @@ export function createMemoryGradeStore(): GradeStore {
     has: async (noteId) => grades.has(noteId),
     save: async (grade) => void grades.set(grade.noteId, grade),
     list: async () => newestBy([...grades.values()], gradeKeys),
-    olderCount: async () => 0,
   };
 }

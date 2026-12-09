@@ -6,9 +6,10 @@ import { loadConfig } from '../config.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import { createGrader } from './grader.ts';
 import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
-import { createMemoryGradeStore } from './store.ts';
+import { createGradeStore, createMemoryGradeStore } from './store.ts';
 import { around, config, expectation, NOTED_SEC, POOL, settings } from './testing.ts';
 
 const note: GradableNote = {
@@ -130,6 +131,18 @@ describe('gradeDue', () => {
     await expect(
       gradeDue([note], { ...deps(missing.coingecko), recorded: () => true }),
     ).rejects.toThrow(GradeConfigError);
+  });
+});
+
+describe('grade store', () => {
+  it('lists the grade written under an earlier note format, so a format bump never empties the track record', async () => {
+    const { coingecko } = source(() => around(100, 102));
+    const [grade] = (await gradeDue([note], deps(coingecko))).grades;
+    const dataDir = await mkdtemp(join(tmpdir(), 'grade-store-'));
+    const store = createGradeStore({ dataDir, grade: config.grade });
+    await store.save({ ...(grade as NonNullable<typeof grade>), format: NOTE_FORMATS.move - 1 });
+
+    expect((await store.list()).map((g) => g.noteId)).toEqual(['note1']);
   });
 });
 

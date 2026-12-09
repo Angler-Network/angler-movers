@@ -33,8 +33,10 @@ export function Method({ config, grades }: { config: Config; grades: readonly Gr
         expected a flat hour. That call was right in {STALL_RULE_CHANGE.right} of{' '}
         {STALL_RULE_CHANGE.graded} graded notes on the live instance, so the rule now makes no call
         there. Grades made before the change are kept and shown, and the flat calls among them are
-        counted apart from the up and down calls. A move whose pace is under the flat edge still
-        expects a flat hour. The thresholds were not tuned to this sample.
+        counted apart from the up and down calls. The same holds after a change of the note text:
+        the notes of earlier versions are hidden, but their grades are measured facts about the rule
+        and stay in the count. A move whose pace is under the flat edge still expects a flat hour.
+        The thresholds were not tuned to this sample.
       </p>
       <p>
         After {formatDuration(delaySec)} the agent reads the {candleMinutes}-minute candles of the

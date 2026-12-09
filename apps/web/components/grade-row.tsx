@@ -26,7 +26,16 @@ function Result({ hit, label }: { hit: boolean; label: string }) {
   );
 }
 
-export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
+/** `noteShown` is false for a note of an earlier version: its grade stays, its text is hidden. */
+export function GradeRow({
+  grade,
+  demo,
+  noteShown,
+}: {
+  grade: Grade;
+  demo: boolean;
+  noteShown: boolean;
+}) {
   const { token, expected, outcome } = grade;
   return (
     <NoteRow
@@ -67,9 +76,15 @@ export function GradeRow({ grade, demo }: { grade: Grade; demo: boolean }) {
         <p className="mt-1 text-small text-app-muted">Ungraded. {REASONS[outcome.reason]}</p>
       )}
       <p className="mt-2 flex flex-wrap items-center gap-3 text-caption">
-        <Link href={`/notes/${grade.noteId}`} className="underline">
-          The note
-        </Link>
+        {noteShown ? (
+          <Link href={`/notes/${grade.noteId}`} className="underline">
+            The note
+          </Link>
+        ) : (
+          <span className="text-app-muted">
+            The note text is from an earlier version and is hidden.
+          </span>
+        )}
         <ExternalAnchor
           href={grade.source.url}
           className="inline-flex items-center gap-1 underline"
