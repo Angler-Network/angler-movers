@@ -54,6 +54,14 @@ export async function rankByValue(
   concurrency: number,
 ): Promise<string[]> {
   const prices = await priceMints(source, [...holdings.keys()], batchSize, concurrency);
+  return orderByValue(holdings, prices);
+}
+
+/** The order of `rankByValue` for known prices. With no prices it is the order of the token amount. */
+export function orderByValue(
+  holdings: ReadonlyMap<string, Holding>,
+  prices: ReadonlyMap<string, number>,
+): string[] {
   const key = (mint: string): [number, number] => {
     const ui = uiAmount(holdings.get(mint) as Holding);
     const price = prices.get(mint);

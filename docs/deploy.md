@@ -43,7 +43,7 @@ Measured on 8 December 2026 with Docker 29.7.2, in demo mode, on the image in th
 | Watcher | n/a | 134 MB | 67 MiB |
 | Who knew watcher | not measured | not measured | not measured |
 
-Live mode adds the size of the API answers and the model reply. We did not measure live mode. Use these limits as a start and watch the real use:
+Live mode adds the size of the API answers and the model reply. We did not measure live mode, except for the wallet preview: reading the token accounts of a wallet takes about 12 KB of memory for each account, so the web preview stops at `WEB_WALLET_MAX_ACCOUNTS` (default 10,000, about 120 MB on top of the web view) and never holds a larger answer. Measured on 9 December 2026 with `/usr/bin/time -v` on the public node: a wallet with 8,935 token accounts peaks at 178 MB for the whole Node process, and a wallet with far more accounts is refused at 147 MB after 3 s. Before the limit, the same address passed 735 MB in 15 s, above the 512 MB limit of the web view. Use these limits as a start and watch the real use:
 
 - Web view: 512 MB.
 - Watcher: 256 MB.

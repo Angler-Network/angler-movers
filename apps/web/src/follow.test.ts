@@ -2,8 +2,15 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { demoWallets, fixturesRoot, loadConfig } from './core.ts';
-import { runPreview } from './follow.ts';
+import {
+  demoWallets,
+  fixturesRoot,
+  loadConfig,
+  PreviewBusyError,
+  UnreachableError,
+  WalletTooLargeError,
+} from './core.ts';
+import { previewFailure, runPreview } from './follow.ts';
 
 const temp: string[] = [];
 afterEach(async () => {
@@ -58,5 +65,28 @@ describe('runPreview', () => {
       status: 'error',
       message: 'Demo mode can preview only a recorded wallet.',
     });
+  });
+});
+
+describe('previewFailure', () => {
+  it.each([
+    [
+      'a node that does not answer in time',
+      new UnreachableError('solana', true),
+      'Solana RPC did not answer in time.',
+    ],
+    ['a preview that is busy', new PreviewBusyError(12), 'The preview is busy. Try again in 12 s.'],
+    [
+      'a wallet with too many token accounts',
+      new WalletTooLargeError(10_000),
+      'This wallet has more than 10000 token accounts, more than the web preview reads. Run movers follow <address> to read it.',
+    ],
+    [
+      'an error the page does not know',
+      new Error('boom at https://rpc.example/key'),
+      'The wallet could not be read. Try again later.',
+    ],
+  ])('gives one line in the form for %s, never the raw error', (_name, error, message) => {
+    expect(previewFailure(error, 10_000)).toEqual({ status: 'error', message });
   });
 });
