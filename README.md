@@ -30,23 +30,23 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## What it looks like
 
-All pictures are the production build in demo mode, from the recorded data.
+Three pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. The move note is the production build in demo mode, from the recorded data: the live site has no move note at the time of writing, because its language model gateway is down.
 
-A Who knew note: the article, then what the trades before it show. The recorded event is thin: it holds one large buy from one wallet. The recording does not cover a complete window, and the note says so.
+The home page on a 1280 px screen. It leads with a Who knew note about HUMA: the news item, "1 buyer before publication" and "Whole window covered". Under it, "Latest moves" is empty on the live instance: it has no move note yet, and it says that 232 older notes written by an earlier version are not shown.
 
-![A Who knew note: the news, the buyers before publication, the price after, the grounded text](docs/screenshots/whoknew-event.png)
+![The home page: a Who knew card with its buyer count and window, then an empty list of moves](docs/screenshots/home.png)
 
-A move note with a silent move. Each figure and each source is a link.
+A Who knew note about HUMA. It gives the news and the time of publication, then one card for each pool: what was bought and sold in the 15 minutes before publication, the number of wallets, the buyers before publication with a link to the explorer for each wallet and transaction, and the pool price after the news.
 
-![A note in the web view: every figure links to its source](docs/screenshots/note.png)
+![A Who knew note: the news, the pool card with the buyer before publication and the price after](docs/screenshots/whoknew-note.png)
 
-The track record page. It grades the recorded notes against the recorded candles.
+A move note for PUMP, a silent move (no news in the Angler feed). This picture is demo data, from the production build in demo mode: the "Demo data" label shows it. Each figure and each source is a link.
 
-![The track record page: hit rate, method, and each graded note with its price source](docs/screenshots/track-record.png)
+![A move note in demo mode: every figure links to its source](docs/screenshots/move-note.png)
 
-The repeat early buyers page. The recorded set holds one news event, with one large buy from one wallet. So no wallet repeats, and the page says so.
+The track record page on a 390 px phone screen. It opens with the hit rate of the graded up and down calls (60%, 24 of 40) and the rate of a rule that always says flat on the same notes (5%). The method and one line for each graded note follow.
 
-![Repeat early buyers in the web view](docs/screenshots/repeat-buyers.png)
+![The track record page on a phone: hit rate, the flat rule for comparison, the method](docs/screenshots/track-record-phone.png)
 
 ## Quick start (demo mode)
 
