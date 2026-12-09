@@ -19,6 +19,7 @@ import {
 } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { formatMoment } from '@/src/format';
+import { bandLine, populationLine } from '@/src/grade-card';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 
@@ -47,10 +48,16 @@ export default async function TrackRecord({
   const progress = gradeProgress(notes, grades, config.grade, new Date());
   const { rows: shown, remaining } = paged(grades, page, config.gradesPageSize);
   const rated = summary.moving.graded >= config.grade.minRated;
+  const band = bandLine(summary, config.grade.minRated);
 
   return (
     <>
-      <h1 className="mb-4 text-xl font-semibold">Track record</h1>
+      <h1 className="text-xl font-semibold">Track record</h1>
+      <p className="mb-4 mt-1 text-body text-app-muted">
+        Each note states what the price is expected to do. After{' '}
+        {formatDuration(config.grade.delaySec)} the agent grades that call against the CoinGecko
+        candles, and this page counts the hits and the misses.
+      </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Hit rate">
           {rated ? (
@@ -71,21 +78,21 @@ export default async function TrackRecord({
               </p>
               <p className="mt-1 text-small text-app-muted">
                 The hit rate shows from {config.grade.minRated} graded up or down calls; a rate of
-                one or a few calls says little. So far {summary.moving.hits} of{' '}
-                {summary.moving.graded} {plural(summary.moving.graded, 'call had', 'calls had')} the
-                right direction.
+                one or a few calls says little.
+                {summary.moving.graded > 0 &&
+                  ` So far ${summary.moving.hits} of ${summary.moving.graded} ${plural(summary.moving.graded, 'call had', 'calls had')} the right direction.`}
               </p>
             </>
           )}
           <ul className="mt-2 text-small text-app-muted">
-            <li>
-              Flat expected, counted apart: {summary.flat.hits} of {summary.flat.graded} right. The
-              rule changed on {STALL_RULE_CHANGE.date}; see the method.
-            </li>
-            <li>
-              {summary.graded} graded {plural(summary.graded, 'note')} in all.
-            </li>
-            <li>The size band was right in {percent(summary.bandRate)}.</li>
+            {summary.flat.graded > 0 && (
+              <li>
+                Flat expected, counted apart: {summary.flat.hits} of {summary.flat.graded} right.
+                The rule changed on {STALL_RULE_CHANGE.date}; see the method.
+              </li>
+            )}
+            <li>{populationLine(summary, progress)}</li>
+            {band && <li>{band}</li>}
             {summary.ungraded > 0 && (
               <li>
                 {summary.ungraded} {plural(summary.ungraded, 'note')} could not be graded and
