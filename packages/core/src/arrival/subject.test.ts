@@ -12,7 +12,7 @@ describe('subjectMatch', () => {
     const match = subjectMatch(news, 'FARTCOIN', 'Fartcoin', ['title', 'summary']);
     expect(match).toMatchObject({ field: 'summary', kind: 'symbol' });
     expect(match?.quote).toContain('contracts, FARTCOIN included');
-    expect(match?.quote.startsWith('...')).toBe(true);
+    expect(match?.quote.startsWith('…')).toBe(true);
   });
 
   it('does not take a symbol that is part of a longer word, and falls back to the name in any case', () => {
@@ -41,6 +41,26 @@ describe('subjectMatch', () => {
     expect(subjectMatch(markdown, 'FARTCOIN', undefined, ['summary'])?.quote).toBe(
       'See the notice for FARTCOIN and EIGEN tick sizes',
     );
+  });
+
+  it('cuts the quote at a word edge, never in the middle of a word', () => {
+    const raydium = {
+      title: 'Raydium update',
+      summary:
+        'Raydium said it can distribute 0.3% or 1% of trading volume of newly launched coins to holders.',
+    };
+    const quote = subjectMatch(raydium, 'Raydium', undefined, ['summary'])?.quote ?? '';
+    expect(quote).toBe('Raydium said it can distribute 0.3% or 1% of trading…');
+    const mid = {
+      title: 'x',
+      summary: `${'word '.repeat(12)}FARTCOIN ${'extraordinary '.repeat(8)}end`,
+    };
+    const around = subjectMatch(mid, 'FARTCOIN', undefined, ['summary'])?.quote ?? '';
+    for (const part of around.replaceAll('…', '').split(' ')) {
+      expect(['word', 'FARTCOIN', 'extraordinary', 'end', '']).toContain(part);
+    }
+    expect(around.startsWith('…')).toBe(true);
+    expect(around.endsWith('…')).toBe(true);
   });
 
   it('reads only the fields it is given', () => {
