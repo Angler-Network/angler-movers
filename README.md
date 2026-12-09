@@ -189,7 +189,7 @@ Limits: a pool has no candle in a minute with no trades. The agent never fills s
 - If CoinGecko rate limits one mint, the command counts that mint and goes on.
 - It stores the result in `followed-wallets.json` in `MOVERS_DATA_DIR`. `watch` and `whoknew watch` read it on every pass.
 
-The "Follow a wallet" field in the web view is a preview. It shows what `movers follow` would follow, stores nothing and has its own limits, because any visitor can start it: it reads at most `WEB_WALLET_MAX_ACCOUNTS` token accounts, spends at most `WEB_WALLET_MAX_LOOKUPS` CoinGecko calls, runs one preview at a time and waits `WEB_WALLET_COOLDOWN_SEC` seconds between two. A visitor who asks too soon sees "busy" with the seconds to wait, and a wallet with more accounts is refused with the line to run `movers follow` instead.
+The "Follow a wallet" field in the web view is a preview. It shows what `movers follow` would follow when it can look up every held token, stores nothing and has its own limits, because any visitor can start it: it reads at most `WEB_WALLET_MAX_ACCOUNTS` token accounts, spends at most `WEB_WALLET_MAX_LOOKUPS` CoinGecko calls, runs one preview at a time and waits `WEB_WALLET_COOLDOWN_SEC` seconds between two. When the limits stop it before every held token is looked up, it says "Looked up N of M tokens: K CoinGecko coins found so far" and never "Would follow": the coins it found are the first ones it read, not the list `movers follow` makes. A visitor who asks too soon sees "busy" with the seconds to wait, and a wallet with more accounts is refused with the line to run `movers follow` instead.
 
 In demo mode only the recorded wallet works (`wallet` in the manifest):
 

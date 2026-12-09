@@ -1,4 +1,4 @@
-import type { Config } from '@angler-movers/core';
+import type { Config, WalletPreview } from '@angler-movers/core';
 import {
   createWalletPreview,
   errorName,
@@ -39,6 +39,45 @@ export function previewFailure(error: unknown, accountLimit: number): PreviewSta
   return { status: 'error', message: failureLine(error, { fix: false }) ?? MESSAGES.failed };
 }
 
+/**
+ * The words of a finished preview. A preview that did not look up every held mint never says
+ * 'Would follow N': the coins it found are the first ones it read, not the list `movers follow` makes.
+ */
+export function previewState(result: WalletPreview): Extract<PreviewState, { status: 'done' }> {
+  const tokens = result.followed.map(({ symbol, name }) => ({ symbol, name }));
+  const uncovered = result.uncovered.length;
+  const notLooked = result.skipped + result.rateLimited + result.unreadable;
+  const found = tokens.length;
+  const complete = notLooked === 0;
+  const symbols = tokens.map((t) => t.symbol).join(', ');
+  const reasons = [
+    [result.skipped, "beyond the web preview's limit"],
+    [result.rateLimited, 'because CoinGecko limited the calls'],
+    [result.unreadable, 'with an answer that could not be read'],
+  ]
+    .filter(([count]) => count !== 0)
+    .map(([count, why]) => `${count} ${why}`);
+  const headline = !complete
+    ? `Looked up ${result.held - notLooked} of ${result.held} ${plural(result.held, 'token')}: ${found} CoinGecko ${plural(found, 'coin')} found so far. movers follow reads the whole wallet.`
+    : found === 0
+      ? nothingToFollowLine(result.held)
+      : `Would follow ${found} ${plural(found, 'token')}: ${symbols}.`;
+  return {
+    status: 'done',
+    tokens,
+    uncovered,
+    notLooked,
+    headline,
+    uncoveredText:
+      uncovered > 0
+        ? `${uncovered} held ${plural(uncovered, 'token is', 'tokens are')} not a CoinGecko coin and ${plural(uncovered, 'is', 'are')} not followed. Stablecoins are left out.`
+        : undefined,
+    notLookedText: complete
+      ? undefined
+      : `${found > 0 ? `Found so far: ${symbols}. ` : ''}${notLooked} held ${plural(notLooked, 'token was', 'tokens were')} not looked up: ${reasons.join(', ')}.`,
+  };
+}
+
 let preview: ReturnType<typeof createWalletPreview> | undefined;
 
 /**
@@ -49,28 +88,7 @@ export async function runPreview(config: Config, address: string): Promise<Previ
   if (address.trim() === '') return { status: 'error', message: MESSAGES.empty };
   try {
     preview ??= createWalletPreview(config);
-    const result = await preview(address);
-    const tokens = result.followed.map(({ symbol, name }) => ({ symbol, name }));
-    const uncovered = result.uncovered.length;
-    const notLooked = result.skipped + result.rateLimited + result.unreadable;
-    return {
-      status: 'done',
-      tokens,
-      uncovered,
-      notLooked,
-      headline:
-        tokens.length === 0
-          ? nothingToFollowLine(result.held)
-          : `Would follow ${tokens.length} ${plural(tokens.length, 'token')}: ${tokens.map((t) => t.symbol).join(', ')}.`,
-      uncoveredText:
-        uncovered > 0
-          ? `${uncovered} held ${plural(uncovered, 'token is', 'tokens are')} not a CoinGecko coin and ${plural(uncovered, 'is', 'are')} not followed. Stablecoins are left out.`
-          : undefined,
-      notLookedText:
-        notLooked > 0
-          ? `${notLooked} more held ${plural(notLooked, 'token was', 'tokens were')} not looked up (the web preview looks up only the first tokens of a large wallet, or CoinGecko limited the calls, or its answer was unreadable). movers follow looks up more.`
-          : undefined,
-    };
+    return previewState(await preview(address));
   } catch (error) {
     return previewFailure(error, config.wallet.web.maxAccounts);
   }
