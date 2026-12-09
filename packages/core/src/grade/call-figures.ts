@@ -8,7 +8,7 @@ export type FigureItem = {
   kind: Evidence['kind'];
   label: string;
   unit: Evidence['unit'];
-  value: number;
+  value: number | string;
 };
 
 /**

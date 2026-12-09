@@ -1,3 +1,4 @@
+import type { Config } from '../config.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
@@ -22,9 +23,10 @@ async function fromToken(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
+  maxCapOverFdv: number,
 ): Promise<EvidenceDraft[]> {
   const response = await attempt('coingecko', 'token', ctx, () => source.token(move.token.mint));
-  return response ? tokenItems(response, ctx.at) : [];
+  return response ? tokenItems(response, ctx.at, maxCapOverFdv) : [];
 }
 
 /** A token without recorded holders (demo mode) or without a holders page (404) has no holder item, and no warning. */
@@ -92,11 +94,11 @@ export async function collectCoingecko(
   move: Move,
   source: CoingeckoSource,
   ctx: Context,
-  floors: PoolFloors,
+  limits: PoolFloors & Pick<Config['evidence'], 'capMaxOverFdv'>,
 ): Promise<CoingeckoPart> {
   const [token, poolPart, holders] = await Promise.all([
-    fromToken(move, source, ctx),
-    fromTopPool(move, source, ctx, floors),
+    fromToken(move, source, ctx, limits.capMaxOverFdv),
+    fromTopPool(move, source, ctx, limits),
     fromTopHolders(move, source, ctx),
   ]);
   return {

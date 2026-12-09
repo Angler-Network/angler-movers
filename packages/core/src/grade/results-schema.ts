@@ -31,6 +31,8 @@ export const resultsSchema = z.object({
     sizeLargePct: z.number(),
     crashPct: z.number(),
   }),
+  /** Only where the fitted moves start: the page shows no rate of the train split. */
+  train: z.object({ from: z.iso.datetime() }),
   test: z.object({
     rows: z.number().int().positive(),
     from: z.iso.datetime(),

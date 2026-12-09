@@ -3,7 +3,7 @@ import { expectationSchema } from './grade/expectation-schema.ts';
 import { formatSchema } from './store/format.ts';
 
 export const sourceSchema = z.object({
-  provider: z.enum(['coingecko', 'angler', 'solana']),
+  provider: z.enum(['coingecko', 'angler', 'solana', 'backtest']),
   /** Page a reader can open to check the value: a CoinGecko page, an article, an explorer link. */
   url: z.httpUrl(),
   /** API route that returned the value, without the key. */
@@ -54,6 +54,7 @@ export const evidenceSchema = z.object({
     'holder_concentration',
     'window',
     'pool',
+    'track_record',
   ]),
   label: z.string(),
   value: z.union([z.number(), z.string()]),
