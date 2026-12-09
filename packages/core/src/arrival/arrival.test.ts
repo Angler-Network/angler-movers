@@ -4,12 +4,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
+import { failureLine } from '../failure.ts';
 import { HttpError } from '../http.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createCoingeckoSource, type Transport } from '../sources/coingecko/index.ts';
 import { stablecoinCategory } from '../stablecoin.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import type { NewsEvent } from './event.ts';
+import { createNewsArrival } from './index.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
 import { createProcessor, type SkipKind } from './process.ts';
 import { openSeenStore } from './seen.ts';
@@ -426,6 +428,51 @@ describe('poll against a fake Angler server', () => {
     expect(requests.every((r) => r.auth === `Bearer ${KEY}`)).toBe(true);
     expect(h.warn.filter((m) => m.includes('more than 50 items'))).toHaveLength(2);
   });
+});
+
+describe('watch with a key that Angler rejects (#222)', () => {
+  it.each([401, 403])(
+    'stops with the HTTP %i of the first read, once, and names the key',
+    async (status) => {
+      const requests: string[] = [];
+      const server = createServer((request, response) => {
+        requests.push(request.url ?? '');
+        response.statusCode = status;
+        response.end('{}');
+      });
+      await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      const rejecting = loadConfig({
+        DEMO_MODE: 'false',
+        COINGECKO_API_KEY: 'cg-test-key',
+        LLM_API_KEY: 'llm-test-key',
+        LLM_MODEL: 'test-model',
+        ANGLER_API_KEY: KEY,
+        ANGLER_API_BASE_URL: `http://127.0.0.1:${port}`,
+        MOVERS_DATA_DIR: dir,
+      });
+      const lines: string[] = [];
+      const log = {
+        info: (m: string) => void lines.push(m),
+        warn: (m: string) => void lines.push(m),
+      };
+      const arrival = createNewsArrival(
+        rejecting,
+        () => undefined,
+        log,
+        createCoingeckoSource(config, transport),
+      );
+
+      const error = await arrival.run(new AbortController().signal).catch((e: unknown) => e);
+      await new Promise<void>((done) => server.close(() => done()));
+
+      expect(failureLine(error)).toBe(
+        `Angler rejected the key (HTTP ${status}). Check ANGLER_API_KEY.`,
+      );
+      expect(lines.filter((m) => m.includes('poll failed'))).toEqual([]);
+    },
+  );
 });
 
 describe('backfill against a fake Angler server', () => {

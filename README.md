@@ -106,7 +106,7 @@ Set `DEMO_MODE=false` and these variables:
 | --- | --- | --- |
 | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | Yes | All prices, pools, candles and trades come live from CoinGecko. The tier is `pro` (paid plan) or `demo` (free key). The top holders route needs a paid plan. |
 | `LLM_API_KEY`, `LLM_MODEL` | Yes | A language model writes the move notes. See [Language model](#language-model). `LLM_PROVIDER` and `LLM_BASE_URL` choose the provider. |
-| `ANGLER_API_KEY` | For news | News comes from the Angler API. Without the key, live move notes carry no news (they never mix live prices with recorded news), and `movers whoknew watch` stops with a configuration error. |
+| `ANGLER_API_KEY` | For news | News comes from the Angler API. Without the key, live move notes carry no news (they never mix live prices with recorded news), and `movers whoknew watch` stops with a configuration error. A key that Angler rejects (HTTP 401 or 403) stops it with one line that names `ANGLER_API_KEY`. |
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to Telegram. |
 | `DISCORD_WEBHOOK_URL` | No | Post notes to Discord. |
