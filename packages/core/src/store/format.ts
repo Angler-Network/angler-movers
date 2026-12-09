@@ -53,3 +53,9 @@ export function olderLine(count: number): string | undefined {
     ? '1 older note written by an earlier version is not shown.'
     : `${count} older notes written by an earlier version are not shown.`;
 }
+
+/** The empty list of a page when every stored note is of an earlier format: one thought, not two. */
+export function noCurrentNotesLine(count: number): string | undefined {
+  const older = olderLine(count);
+  return older && `No move note of the current version yet: ${older}`;
+}
