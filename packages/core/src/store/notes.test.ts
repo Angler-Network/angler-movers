@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Note } from '../model.ts';
 import { tempDir } from '../testing.ts';
-import { NOTE_FORMAT, olderLine } from './format.ts';
+import { NOTE_FORMATS, olderLine } from './format.ts';
 import { createNoteStore } from './notes.ts';
 
 async function tempStore(warn: (message: string) => void = () => undefined) {
@@ -29,7 +29,7 @@ function note(id: string, createdAt: string): Note {
     },
     draft: { headline: 'Alpha {e1}', sentences: [{ text: 'It moved {e1}.', evidence: ['e1'] }] },
     evidence: [{ id: 'e1', kind: 'price_change', label: 'Change', value: 12, unit: 'pct', source }],
-    format: NOTE_FORMAT,
+    format: NOTE_FORMATS.move,
     createdAt,
     demo: true,
   };
@@ -77,7 +77,10 @@ describe('note store', () => {
     await store.save(note('current', '2026-12-08T10:00:00.000Z'));
     const { format: _, ...unversioned } = note('unversioned', '2026-12-08T09:00:00.000Z');
     await writeFile(join(dataDir, 'notes', 'unversioned.json'), JSON.stringify(unversioned));
-    await store.save({ ...note('zero', '2026-12-08T08:00:00.000Z'), format: NOTE_FORMAT - 1 });
+    await store.save({
+      ...note('zero', '2026-12-08T08:00:00.000Z'),
+      format: NOTE_FORMATS.move - 1,
+    });
     expect((await store.list()).map((n) => n.id)).toEqual(['current']);
     expect(await store.get('unversioned')).toBeUndefined();
     expect(await store.get('zero')).toBeUndefined();

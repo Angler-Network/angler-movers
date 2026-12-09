@@ -170,27 +170,35 @@ export function afterSentences(
 /**
  * A pool with no trade in the window gets one line, not a page of zeros. "Holds no trade" is said
  * only of a window the data covers; where the data starts after the window starts, the line says
- * that trades before it were not read. A recording has no range, so it keeps the plain line.
+ * there is no data for the window and, outside demo mode, when the data starts. A recording has no
+ * real range, so it gives no start.
  */
 function emptySentence(pool: string, flow: SeriesFlow, key: Key, demo: boolean, ids: Ids) {
   const { windowCovered, from } = flow.analysis.coverage;
   const options = { cite: [key('windowCovered')], brief: true };
-  if (!demo && !windowCovered && from > flow.analysis.windowStart) {
-    const scope =
-      flow.name === 'large' ? ` above [[${key('series.minUsd')}]] and nothing smaller` : '';
+  const scope =
+    flow.name === 'large' ? ` above [[${key('series.minUsd')}]] and nothing smaller` : '';
+  if (!windowCovered && from > flow.analysis.windowStart) {
     return say(
       ids,
-      `The trade data of the pool [[${pool}.address]]${scope} starts at [[${key('dataStart')}]]; trades before it were not read. The window [[${key('windowRange')}]] before publication begins earlier, so the note shows no figure for it.`,
+      demo
+        ? `The recorded trades of the pool [[${pool}.address]]${scope} do not reach back to the window [[${key('windowRange')}]] before publication, so the note has no data for it and shows no figure for it.`
+        : `The trade data of the pool [[${pool}.address]]${scope} starts at [[${key('dataStart')}]]; trades before it were not read. The window [[${key('windowRange')}]] before publication begins earlier, so the note has no data for it and shows no figure for it.`,
       options,
     );
   }
-  const found =
-    flow.name === 'large'
-      ? `The data holds no trade above [[${key('series.minUsd')}]] of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication. It does not cover smaller trades.`
-      : `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`;
+  if (!windowCovered) {
+    return say(
+      ids,
+      `The data holds no trade${flow.name === 'large' ? ` above [[${key('series.minUsd')}]]` : ''} of the pool [[${pool}.address]] in the part of the window [[${key('windowRange')}]] before publication that it covers. It does not cover the whole window${flow.name === 'large' ? ' or smaller trades' : ''}.`,
+      options,
+    );
+  }
   return say(
     ids,
-    windowCovered ? found : `${found} These trades do not cover the whole window.`,
+    flow.name === 'large'
+      ? `The data holds no trade above [[${key('series.minUsd')}]] of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication. It does not cover smaller trades.`
+      : `The data holds no trade of the pool [[${pool}.address]] in the window [[${key('windowRange')}]] before publication.`,
     options,
   );
 }
@@ -226,17 +234,27 @@ function poolSentences(
 }
 
 /** The ids of the evidence a view shows in a table: nothing here is computed, every cell is an item. */
-function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | undefined {
+function summaryOf(
+  pool: string,
+  flow: SeriesFlow,
+  demo: boolean,
+  ids: Ids,
+): PoolSummary | undefined {
   const key = (name: string) => `${pool}.${flow.name}.${name}`;
   const id = (name: string) => ids.get(name);
   const address = id(`${pool}.address`);
   if (!address) return undefined;
   const { buyCount, sellCount, largestBuyers, boughtAndSold } = flow.analysis.window;
+  const { windowCovered, from } = flow.analysis.coverage;
+  const dataFor = windowCovered ? 'whole' : from > flow.analysis.windowStart ? 'none' : 'part';
+  const dataStart = dataFor === 'none' && !demo ? id(key('dataStart')) : undefined;
   return {
     pool: address,
     series: flow.name,
     minTrade: id(key('series.minUsd')),
     empty: buyCount + sellCount === 0,
+    dataFor,
+    ...(dataStart && { dataStart }),
     window: id(key('windowRange')),
     covered: id(key('windowCovered')),
     buyUsd: id(key('window.buyUsd')),
@@ -403,7 +421,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
   if (!headline || tagged.length === 0) return undefined;
   return {
     draft: { headline: headline.sentence.text, sentences: tagged.map((t) => t.sentence) },
-    summary: parts.pools.flatMap(({ pool, flow }) => summaryOf(pool, flow, ids) ?? []),
+    summary: parts.pools.flatMap(({ pool, flow }) => summaryOf(pool, flow, parts.demo, ids) ?? []),
     ...(ids.has('news.tag') && ids.has('news.match') && { why: whyIds(ids) }),
     afterParts: afterPartsOf(tagged, parts.pools, ids),
     brief: tagged.flatMap((t, index) => (t.brief ? [index] : [])),

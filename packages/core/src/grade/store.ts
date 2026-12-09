@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Config } from '../config.ts';
-import { createJsonDir, newestBy } from '../store/index.ts';
+import { createJsonDir, isCurrent, newestBy } from '../store/index.ts';
 import { type Grade, gradeSchema } from './grade-schema.ts';
 
 export interface GradeStore {
@@ -15,7 +15,7 @@ export interface GradeStore {
 const gradeKeys = {
   id: (grade: Grade) => grade.noteId,
   at: (grade: Grade) => grade.notedAt,
-  format: (grade: Grade) => grade.format,
+  current: (grade: Grade) => isCurrent('move', grade.format),
 };
 
 /** One JSON file per graded note in `<dataDir>/grades`, validated with `gradeSchema` on every read. */

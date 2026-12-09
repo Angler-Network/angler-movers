@@ -11,8 +11,15 @@ const poolSummarySchema = z.object({
   series: z.enum(['all', 'large']),
   /** The smallest trade of the large-trades series; absent for all trades and in notes stored before it was kept. */
   minTrade: evidenceId.optional(),
-  /** No trade in the window: a view shows one line. */
+  /** No trade in the data of the window: a view shows one line. It says "no trades" only where `dataFor` is `whole`. */
   empty: z.boolean(),
+  /**
+   * What the trade data holds of the window: all of it, part of it, or none because it starts after
+   * the window starts. Absent in notes stored before it was kept: taken as `whole`.
+   */
+  dataFor: z.enum(['whole', 'part', 'none']).optional(),
+  /** The first moment the trade data covers; kept only when `dataFor` is `none` and the data has a real range (not a recording). */
+  dataStart: evidenceId.optional(),
   window: evidenceId.optional(),
   covered: evidenceId.optional(),
   buyUsd: evidenceId.optional(),

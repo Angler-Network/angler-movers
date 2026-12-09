@@ -47,6 +47,8 @@ export interface SeriesFlow {
 const keyed = (key: string, drafts: EvidenceDraft[]): KeyedDraft[] =>
   drafts.map((draft) => ({ key, draft }));
 
+const holdsTrades = ({ buyCount, sellCount }: FlowFigures) => buyCount + sellCount > 0;
+
 const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
 /** The figures are the pool's, from the CoinGecko trades route; `url` is where a reader checks them. */
@@ -231,8 +233,13 @@ function seriesFlow(
     windowScope: inWindow,
     items: [
       ...coverageItems(analysis, scope, source),
-      ...figureItems(analysis.window, 'window', inWindow, source),
-      ...figureItems(analysis.baseline, 'baseline', inBaseline, source),
+      // A period the data does not cover and that holds no trade has no figure: a zero would say "no trades" of a time never read.
+      ...(coverage.windowCovered || holdsTrades(analysis.window)
+        ? figureItems(analysis.window, 'window', inWindow, source)
+        : []),
+      ...(coverage.baselineCovered || holdsTrades(analysis.baseline)
+        ? figureItems(analysis.baseline, 'baseline', inBaseline, source)
+        : []),
       ...keyed(
         'buyers.minUsd',
         entry(

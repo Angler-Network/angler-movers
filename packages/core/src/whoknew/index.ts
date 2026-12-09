@@ -6,6 +6,7 @@ export {
   whoKnewNoteId,
   whoKnewNoteSchema,
 } from './model.ts';
+export { NO_DATA_TEXT, type NoFlow, noFlowKind, noFlowLine } from './no-flow.ts';
 export {
   type RepeatBuyer,
   type RepeatEvent,
