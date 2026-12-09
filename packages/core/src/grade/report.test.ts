@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { loadConfig } from '../config.ts';
 import { baselines, gainOver } from './calls.ts';
 import type { CallsGrade } from './grade-schema.ts';
 import { callReport, headlineCall, heldOutReports, liveTallies } from './report.ts';
@@ -52,6 +54,18 @@ describe('the held-out reports', () => {
   it('leads with the call of the largest gain, and has no rate for a direction that was never stated', () => {
     expect(headlineCall([size, risk, direction].flatMap((r) => (r ? [r] : [])))?.kind).toBe('size');
     expect(direction).toMatchObject({ rate: null, gain: null, coverage: 0, coinFlip: 0.5 });
+  });
+});
+
+describe('the committed results file', () => {
+  it('stores the gain the page shows, against the highest of the three baselines', () => {
+    const { grade } = loadConfig({});
+    const stored = JSON.parse(
+      readFileSync(new URL('../../../../backtest/results.json', import.meta.url), 'utf8'),
+    ).asOf;
+    const [size, risk] = heldOutReports(grade.results);
+    expect(stored.size.gain).toBeCloseTo(size?.gain ?? Number.NaN, 6);
+    expect(stored.risk.gain).toBeCloseTo(risk?.gain ?? Number.NaN, 6);
   });
 });
 
