@@ -46,6 +46,8 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     ohlcvAggregate: 1,
     /** The most candles one OHLCV call returns. */
     ohlcvMaxCandles: 1_000,
+    /** The flow chart of a note starts this long before the publication. It ends at the price-after horizon. */
+    chartLeadSec: 1_800,
     refreshTries: env.WHOKNEW_REFRESH_TRIES,
     refreshRetrySec: env.WHOKNEW_REFRESH_RETRY_SEC,
     maxPerHour: env.WHOKNEW_MAX_PER_HOUR,

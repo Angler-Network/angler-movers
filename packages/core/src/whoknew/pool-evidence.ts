@@ -15,6 +15,7 @@ import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
 import { type After, afterItems } from './after.ts';
+import { buildFlowChart } from './flow-chart.ts';
 import { resolveReceivers } from './receivers.ts';
 import type { Chosen } from './sentences.ts';
 
@@ -93,10 +94,11 @@ export async function priceAfter(
   at: number,
   { config, source, warn }: BuildDeps,
 ): Promise<After> {
-  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterHorizonSec } = config.whoKnew;
+  const { ohlcvTimeframe, ohlcvAggregate, ohlcvMaxCandles, afterHorizonSec, chartLeadSec } =
+    config.whoKnew;
   const candleSec = candleSeconds(ohlcvTimeframe, ohlcvAggregate);
   const elapsedSec = Math.max(0, (at - publishedAt) / MS_PER_SEC);
-  const limit = Math.min(ohlcvMaxCandles, Math.ceil(elapsedSec / candleSec) + 1);
+  const limit = Math.min(ohlcvMaxCandles, Math.ceil((elapsedSec + chartLeadSec) / candleSec) + 1);
   try {
     const response = await source.ohlcv(pool, {
       timeframe: ohlcvTimeframe,
@@ -111,7 +113,7 @@ export async function priceAfter(
     });
   } catch (error) {
     if (!isMissing(error)) warn(`whoknew: candles of a pool not read (${errorName(error)})`);
-    return { items: [], candles: 0, complete: false, read: false };
+    return { items: [], candles: 0, complete: false, read: false, prices: [] };
   }
 }
 
@@ -177,6 +179,15 @@ export async function poolEvidence(
   const flow = poolFlow(series, publishedAt, flowContext(deps.config, page, at));
   const pool = `p${index}`;
   const after = await priceAfter(ref.pool, publishedAt, nowMs, deps);
+  const chart = buildFlowChart({
+    trades: series.trades,
+    covered: { from: series.from, to: series.to },
+    prices: after.prices,
+    publishedAt,
+    windowStart: flow.analysis.windowStart,
+    leadSec: deps.config.whoKnew.chartLeadSec,
+    afterSec: deps.config.whoKnew.afterHorizonSec,
+  });
   const { explorerUrl, explorerAccountPath } = deps.config.solana;
   const receivers = await resolveReceivers(flow, {
     transfers: deps.transfers,
@@ -192,6 +203,7 @@ export async function poolEvidence(
       flow,
       receivers: receivers.byBuyer,
       after: { candles: after.candles, complete: after.complete, read: after.read },
+      chart,
     },
     items: [
       keyed(`${pool}.address`, {

@@ -38,6 +38,7 @@ function assembleNote(
   { event, deps, at }: NoteInput,
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
+  chart: WhoKnewNote['chart'],
 ): WhoKnewNote {
   const { draft, summary, brief, why, afterParts } = built;
   const horizonEnd =
@@ -54,6 +55,7 @@ function assembleNote(
     token: { symbol: event.symbol, mint: event.mint },
     draft,
     summary,
+    ...(chart && { chart }),
     ...(why && { why }),
     brief,
     evidence,
@@ -107,9 +109,10 @@ export async function finish(
   }
 
   const { evidence, ids } = numberKeyed(items, deps.warn);
+  const ordered = tradedFirst(chosen);
   const built = buildDraft(
     {
-      pools: tradedFirst(chosen),
+      pools: ordered,
       match: event.match,
       titleTranslated: event.titleTranslated,
     },
@@ -125,5 +128,7 @@ export async function finish(
       `Who knew note is not grounded:\n${describeIssues(grounding.issues)}`,
     );
   }
-  return assembleNote(input, built, evidence);
+  const lead = ordered[0];
+  const pool = lead && ids.get(`${lead.pool}.address`);
+  return assembleNote(input, built, evidence, lead && pool ? { pool, ...lead.chart } : undefined);
 }

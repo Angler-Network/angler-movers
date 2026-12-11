@@ -6,6 +6,7 @@ import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { NetFlowBar } from '@/components/net-flow-bar';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -90,6 +91,7 @@ export default async function WhoKnewList({
               >
                 <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
                 {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
+                <NetFlowBar note={note} />
               </NoteRow>
             );
           })}

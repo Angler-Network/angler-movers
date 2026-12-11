@@ -9,6 +9,7 @@ import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { ExternalAnchor } from '@/components/external-link';
+import { FlowChartCard } from '@/components/flow-chart-card';
 import { NewsCard } from '@/components/news-card';
 import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
@@ -91,6 +92,8 @@ export default async function WhoKnewPage({ params }: Props) {
           <NewsCard url={news.url} title={news.title} publishedAt={news.publishedAt} />
           {note.why && <WhyToken why={note.why} byId={byId} />}
         </Card>
+
+        <FlowChartCard note={note} />
 
         {(note.summary ?? []).map((summary) => (
           <PoolSummaryCard key={summary.pool} summary={summary} byId={byId} />
