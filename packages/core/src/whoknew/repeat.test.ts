@@ -35,6 +35,7 @@ interface Spec {
   format?: number;
   /** The headline of the news; the note keeps the coin tag, its name and the quote that linked them. */
   title?: string;
+  url?: string;
   coinName?: string;
   /** The words around the match when it stood in the summary; defaults to the title. */
   quote?: string;
@@ -48,6 +49,7 @@ function noteOf({
   publishedAt = '2026-12-08T12:00:00.000Z',
   format = NOTE_FORMATS.whoknew,
   title = `News ${newsId}`,
+  url = `https://news.test/${newsId}`,
   coinName,
   quote = title,
 }: Spec) {
@@ -110,7 +112,7 @@ function noteOf({
     : undefined;
   const note: WhoKnewNote = {
     id: `${newsId}-${symbol}`,
-    news: { id: newsId, title, url: 'https://news.test/a', publishedAt },
+    news: { id: newsId, title, url, publishedAt },
     token: { symbol, mint: `Mint${symbol}` },
     draft: { headline: '{e1}', sentences: [{ text: '{e1}', evidence: ['e1'] }] },
     summary,
@@ -187,6 +189,42 @@ describe('repeatEarlyBuyers: signer and receiver', () => {
     ];
     expect(read(dust).buyers).toHaveLength(1);
     expect(read(dust, 20, 100).buyers).toEqual([]);
+  });
+});
+
+describe('repeatEarlyBuyers: one story is one event', () => {
+  it('counts a wallet once for two items of one story about one token, by link or by title', () => {
+    const first = noteOf({
+      newsId: 1,
+      symbol: 'AAA',
+      title: 'What is AAA?',
+      url: 'https://a.test/post',
+      pools: [covered({ wallet: 'W', usd: 5 })],
+    });
+    const sameLink = noteOf({
+      newsId: 2,
+      symbol: 'AAA',
+      title: 'TURTLE: What is AAA?',
+      url: 'https://a.test/post?utm=x',
+      publishedAt: later,
+      pools: [covered({ wallet: 'W', usd: 5 })],
+    });
+    const sameTitle = noteOf({
+      newsId: 3,
+      symbol: 'AAA',
+      title: 'WHAT is AAA',
+      url: 'https://b.test/other',
+      publishedAt: later,
+      pools: [covered({ wallet: 'W', usd: 5 })],
+    });
+    expect(read([first, sameLink, sameTitle]).buyers).toEqual([]);
+    const other = noteOf({
+      newsId: 4,
+      symbol: 'AAA',
+      publishedAt: later,
+      pools: [covered({ wallet: 'W', usd: 5 })],
+    });
+    expect(read([first, other]).buyers.map((b) => b.wallet)).toEqual(['W']);
   });
 });
 

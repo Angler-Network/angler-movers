@@ -15,6 +15,7 @@ import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
 import { noNoteAnswer } from './no-note.ts';
 import { openPending } from './pending.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
+import { createRetitle } from './retitle.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 import { createWatcher, type Watcher, type WatcherOptions } from './watcher.ts';
 
@@ -213,6 +214,7 @@ export function createWhoKnew(
         maxPerHour: config.whoKnew.maxPerHour,
         accept: async (event) =>
           !config.demoMode || (await recordedEvent(event)) || 'no recorded trades in demo mode',
+        retitle: createRetitle(config),
       });
       watcher.resume();
       return watcher;

@@ -31,6 +31,8 @@ export type ArrivedNews = {
   summary?: string | undefined;
   /** The language code of the post (`ko`), when Angler gives it. */
   lang?: string | undefined;
+  /** Angler says another item is the same story. Absent from the realtime message and from older fixtures. */
+  unique?: boolean | undefined;
   /** `title` is Angler's English translation: the post's own title differs. */
   titleTranslated?: boolean | undefined;
 };
@@ -94,6 +96,7 @@ export function fromApiItem(item: z.infer<typeof ApiItemSchema>): ArrivedNews | 
     coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
     entities: item.entities ?? undefined,
     summary: item.summary_short,
+    unique: item.is_unique,
   };
 }
 

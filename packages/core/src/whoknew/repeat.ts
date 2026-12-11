@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { storyKeys } from '../arrival/kind.ts';
 import type { Evidence } from '../model.ts';
 import { isCurrent } from '../store/format.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
@@ -223,9 +224,15 @@ export function repeatEarlyBuyers(
   const windows: WindowRead[] = [];
   const byWallet = new Map<string, { walletUrl: string; events: RepeatEvent[] }>();
 
+  // Two items of one story about one token are one event: its wallets count once.
+  const stories = new Set<string>();
   for (const note of notes) {
     const pools = note.summary ?? [];
     if (pools.length === 0) continue;
+    const { title, url } = storyKeys(note.token.mint, note.news);
+    if (stories.has(title) || stories.has(url)) continue;
+    stories.add(title);
+    stories.add(url);
     const byId = new Map(note.evidence.map((item) => [item.id, item]));
     const window = windowOf(byId, pools);
     if (!window) continue;

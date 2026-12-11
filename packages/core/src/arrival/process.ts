@@ -1,6 +1,8 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { MS_PER_SEC } from '../time.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
+import { storyKeys, type TitleKind, type TitleRule, titleKind } from './kind.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
 import type { SubjectField } from './subject.ts';
@@ -16,13 +18,22 @@ export interface ProcessorDeps {
   /** Where the coin's name or symbol must stand for the coin to be the subject. Empty: any tagged coin. */
   subjectFields: readonly SubjectField[];
   seen: SeenStore;
+  /** Title patterns of the items that are not events. */
+  titleRules: readonly TitleRule[];
+  /** Seconds within which a second item of one story is merged into the first. */
+  duplicateWindowSec: number;
   emit: NewsEventHandler;
   log: NewsLog;
   /** Reads the ingest time and the `late` flag that a realtime message lacks. Absent in demo mode. */
   detail?: ((id: number) => Promise<ArrivedNews | undefined>) | undefined;
 }
 
-export type SkipKind = MapSkip | SubjectSkipKind | 'flagged late';
+export type SkipKind =
+  | MapSkip
+  | SubjectSkipKind
+  | TitleKind
+  | 'flagged late'
+  | 'duplicate of an earlier item';
 
 /** What became of one tag of a news item (or of the whole item, when it was decided before). */
 export type Decision = { kind: 'event' } | { kind: 'known' } | { kind: 'skip'; reason: SkipKind };
@@ -35,8 +46,20 @@ export type NewsProcessor = (news: ArrivedNews) => Promise<Decision[]>;
  * repeat it. A failure that is not a decision (a timeout) stores nothing, and the next poll retries.
  */
 export function createProcessor(deps: ProcessorDeps): NewsProcessor {
-  const { source, network, stablecoin, lookupConcurrency, subjectFields, seen, emit, log, detail } =
-    deps;
+  const {
+    source,
+    network,
+    stablecoin,
+    lookupConcurrency,
+    subjectFields,
+    seen,
+    titleRules,
+    duplicateWindowSec,
+    emit,
+    log,
+    detail,
+  } = deps;
+  const windowMs = duplicateWindowSec * MS_PER_SEC;
   const inFlight = new Set<number>();
 
   async function run(news: ArrivedNews): Promise<Decision[]> {
@@ -59,6 +82,17 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
     };
 
     if (news.late) return skipLate();
+    const kind = titleKind(news.title, titleRules);
+    if (kind) {
+      for (const symbol of pending) await skip(symbol, kind, `the title reads as a ${kind}`);
+      return decisions;
+    }
+    if (news.unique === false) {
+      for (const symbol of pending) {
+        await skip(symbol, 'duplicate of an earlier item', 'Angler says the item repeats another');
+      }
+      return decisions;
+    }
     let detailed = false;
     let known = news;
     for (const symbol of pending) {
@@ -78,6 +112,26 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         known = (await detail(news.id)) ?? known;
       }
       if (known.late) return skipLate();
+      if (known.unique === false) {
+        await skip(symbol, 'duplicate of an earlier item', 'Angler says the item repeats another');
+        continue;
+      }
+      const story = storyKeys(mapping.token.mint, news);
+      const publishedMs = Date.parse(news.publishedAt);
+      const first = [story.title, story.url].find((key) => {
+        const at = seen.addedAt(key);
+        return at !== undefined && Math.abs(publishedMs - at) <= windowMs;
+      });
+      if (first) {
+        await skip(
+          symbol,
+          'duplicate of an earlier item',
+          'the same story as an item read earlier',
+        );
+        continue;
+      }
+      await seen.add(story.title, publishedMs);
+      await seen.add(story.url, publishedMs);
       // Saved before the handler runs: a crash in a slow handler must not emit the event twice.
       await decide(symbol);
       decisions.push({ kind: 'event' });
@@ -87,6 +141,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
           title: news.title,
           titleTranslated: news.titleTranslated,
           language: news.titleTranslated ? languageName(news.lang) : undefined,
+          lang: news.lang,
           url: news.url,
           publishedAt: news.publishedAt,
           ingestedAt: known.ingestedAt,

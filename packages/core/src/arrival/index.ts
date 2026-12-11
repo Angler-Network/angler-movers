@@ -25,6 +25,18 @@ import { openSeenStore, type SeenStore } from './seen.ts';
 
 export { soleSubject } from './entities.ts';
 export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
+export { titleKind } from './kind.ts';
+
+/** What decides whether a news item is an event, the same for the watcher and for an item asked for by hand. */
+const rulesOf = (config: Config, source: CoingeckoSource) => ({
+  source,
+  network: config.coingecko.network,
+  stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
+  lookupConcurrency: config.detector.lookupConcurrency,
+  subjectFields: config.arrival.subjectFields,
+  titleRules: config.arrival.titleRules,
+  duplicateWindowSec: config.arrival.duplicateWindowSec,
+});
 
 export interface NewsArrival {
   /** Demo mode replays the recorded news and returns. Live mode runs until `signal` aborts. */
@@ -43,17 +55,7 @@ export function createNewsArrival(
 ): NewsArrival {
   const { arrival } = config;
   const processor = (seen: SeenStore, detail?: ProcessorDeps['detail']): NewsProcessor =>
-    createProcessor({
-      source,
-      network: config.coingecko.network,
-      stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
-      lookupConcurrency: config.detector.lookupConcurrency,
-      subjectFields: arrival.subjectFields,
-      seen,
-      emit,
-      log,
-      detail,
-    });
+    createProcessor({ ...rulesOf(config, source), seen, emit, log, detail });
 
   async function replay(): Promise<void> {
     const process = processor(await openSeenStore(undefined, arrival.seenTtlHours, log));
@@ -141,11 +143,7 @@ export async function eventsOfNews(
 ): Promise<NewsEvent[]> {
   const events: NewsEvent[] = [];
   const process = createProcessor({
-    source,
-    network: config.coingecko.network,
-    stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
-    lookupConcurrency: config.detector.lookupConcurrency,
-    subjectFields: config.arrival.subjectFields,
+    ...rulesOf(config, source),
     seen: await openSeenStore(undefined, config.arrival.seenTtlHours, log),
     emit: (event) => void events.push(event),
     log,
