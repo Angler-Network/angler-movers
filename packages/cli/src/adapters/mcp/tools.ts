@@ -16,7 +16,9 @@ import {
   renderNote,
   repeatMarkdown,
   repeatReportSchema,
+  terminalNote,
   type WhoKnew,
+  type WhoKnewNote,
   WhoKnewNotFoundError,
   whoKnewNoteSchema,
 } from '@angler-movers/core';
@@ -59,6 +61,13 @@ const window = moveSchema.shape.window
 /** Each tool calls one pipeline function and renders its result; the logic stays in core. */
 export function registerTools(server: McpServer, ctx: ToolContext): void {
   const { config, pipeline, whoKnew, secrets, warn } = ctx;
+  /** The verdict, a table, the buyers and the numbered sources: short for a model's context. The structured result holds every figure. */
+  const whoKnewText = (note: WhoKnewNote) =>
+    terminalNote(
+      note,
+      { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
+      { coingeckoUrl: config.attribution.coingeckoUrl },
+    );
   const markdownNote = (note: Parameters<typeof renderNote>[0]) =>
     renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl });
 
@@ -192,7 +201,7 @@ ${markdownNote(note)}`
       return ok(
         { notes },
         notes
-          .map((note) => `${markdownNote(note)}\n\n${priceAfterUpdated(note)}`.trimEnd())
+          .map((note) => `${whoKnewText(note)}\n\n${priceAfterUpdated(note)}`.trimEnd())
           .join('\n\n---\n\n'),
       );
     }),

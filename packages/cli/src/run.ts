@@ -32,7 +32,7 @@ function execute(
 ): Promise<void> {
   switch (command.name) {
     case 'demo':
-      return demo(config, io.out);
+      return demo(config, io.out, io.tty === true && !command.markdown);
     case 'explain':
       return explain(
         config,
@@ -57,7 +57,7 @@ function execute(
     case 'whoknew-active':
       return whoknewActive(config, io.out);
     case 'whoknew':
-      return whoknewShow(config, command.query, io.out);
+      return whoknewShow(config, command.query, io.out, io.tty === true && !command.markdown);
     case 'mcp':
       return mcp(config, pipeline, io.err, signal);
     case 'watch': {

@@ -12,7 +12,7 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
 ```
 
-The command needs Node.js 26 and no key. It prints the Who knew note of a recorded news item, with a link on every figure.
+The command needs Node.js 26 and no key. It prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. With `--markdown`, or when the output is piped, it prints the full Markdown note with a link on every figure.
 
 ## What to check
 

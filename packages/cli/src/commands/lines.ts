@@ -57,26 +57,39 @@ export function earlyLine(note: EarlyActiveNote): string {
   return plain(`early note written: ${note.token.symbol}, early buyers are active`);
 }
 
-const hitWord = (hit: boolean | undefined) =>
-  hit === undefined ? 'not stated' : hit ? 'hit' : 'miss';
+/** What a class of a call means, in the words of a note. */
+const CLASS_TEXT: Record<string, string> = {
+  flat: 'flat',
+  small: 'small move',
+  large: 'large move',
+  no_crash: 'no sharp drop',
+  crash: 'sharp drop',
+  continued: 'goes on',
+  reversed: 'turns',
+  unclear: 'not stated',
+};
+const classText = (name: string | undefined) =>
+  name === undefined ? '-' : (CLASS_TEXT[name] ?? name);
 
-/** One line per grade: what the note expected and what the hour did. A note with the three calls shows each call. */
+const hitWord = (hit: boolean | undefined) =>
+  hit === undefined ? 'no call to grade' : hit ? 'right' : 'wrong';
+
+/** One line per grade, in plain words: what the note expected and what the hour did, call by call. */
 export function gradeLine(grade: Grade): string {
-  const { token, outcome, noteId } = grade;
+  const { token, outcome, noteId, expected } = grade;
   const result =
     outcome.status === 'ungraded'
-      ? `ungraded: ${outcome.reason}`
+      ? `not graded: ${outcome.reason}`
       : 'calls' in outcome
-        ? `realized ${signed(outcome.returnPct)}, ${Object.entries(outcome.calls)
-            .map(([kind, call]) => `${kind} ${call?.realized} ${hitWord(call?.hit)}`)
-            .join(', ')}`
-        : `realized ${signed(outcome.returnPct)} ${outcome.realizedDirection}/${outcome.realizedBand}, direction ${outcome.directionHit ? 'hit' : 'miss'}, band ${outcome.bandHit ? 'hit' : 'miss'}`;
-  const { expected } = grade;
+        ? `the hour moved ${signed(outcome.returnPct)}; ${Object.entries(outcome.calls)
+            .map(([kind, call]) => `${kind}: ${classText(call?.realized)}, ${hitWord(call?.hit)}`)
+            .join('; ')}`
+        : `the hour moved ${signed(outcome.returnPct)} (${outcome.realizedDirection}, ${outcome.realizedBand}); direction ${hitWord(outcome.directionHit)}, band ${hitWord(outcome.bandHit)}`;
   const expectation =
     'rule' in expected
-      ? `expected size ${expected.size ?? '-'}, risk ${expected.risk ?? '-'}, direction ${expected.direction ?? '-'}`
-      : `expected ${expected.direction}/${expected.band}`;
-  return `${token.symbol}  ${expectation}  ${result}  ${noteId}`;
+      ? `size: ${classText(expected.size)}; risk: ${classText(expected.risk)}; direction: ${classText(expected.direction)}`
+      : `${expected.direction}/${expected.band}`;
+  return `${token.symbol}  expected ${expectation}  ${result}  (note ${noteId})`;
 }
 
 /** What a grade line means, in the thresholds the notes were graded with. In demo mode the candles are recorded. */
@@ -110,4 +123,26 @@ export function runLine(
 export function noteLine(note: Note): string {
   const headline = toPlainText(note.draft.headline, evidenceById(note.evidence));
   return `${note.id}  ${formatTime(note.createdAt)}  ${moveLabel(note.move)}  ${note.move.token.mint}  ${headline}`;
+}
+
+const NOTE_COLUMNS = ['Token', 'When', 'Mint', 'Headline', 'Id'] as const;
+
+/** The stored notes as a table with a header row: the token and its change first, the id last, for `post`. */
+export function notesTable(notes: readonly Note[]): string {
+  const rows = notes.map((note) => [
+    moveLabel(note.move),
+    formatTime(note.createdAt),
+    note.move.token.mint,
+    plain(toPlainText(note.draft.headline, evidenceById(note.evidence))),
+    note.id,
+  ]);
+  const widths = NOTE_COLUMNS.map((title, at) =>
+    Math.max(title.length, ...rows.map((row) => row[at]?.length ?? 0)),
+  );
+  const line = (cells: readonly string[]) =>
+    cells
+      .map((cell, at) => cell.padEnd(widths[at] ?? 0))
+      .join('  ')
+      .trimEnd();
+  return [line(NOTE_COLUMNS), ...rows.map(line)].join('\n');
 }

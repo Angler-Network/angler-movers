@@ -74,6 +74,11 @@ describe('MCP server over an in-memory transport', () => {
     const { notes } = result.structuredContent as { notes: unknown[] };
     expect(notes.map((note) => whoKnewNoteSchema.parse(note).token.mint)).toEqual([recorded?.mint]);
 
+    // The text is short: the verdict, a table and the numbered sources; the structured result holds every figure.
+    expect(textOf(result)).not.toContain('](https://');
+    expect(textOf(result)).toMatch(/\nSources\n {2}\[1\] /);
+    expect(textOf(result).length).toBeLessThan(3_000);
+
     const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
     expect(missing.isError).toBeFalsy();
     expect(missing.structuredContent).toEqual({ notes: [] });

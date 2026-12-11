@@ -88,8 +88,9 @@ describe('movers mcp, over stdio', () => {
       arguments: { query: String(whoKnew.newsId) },
     });
     expect(knew.isError).toBeFalsy();
-    expect(textOf(knew)).toContain('Buyer before publication');
-    expect(withoutLinks(textOf(knew)), 'who_knew text').not.toMatch(/\p{N}/u);
+    expect(textOf(knew)).toContain('Buyers before publication');
+    // The text names each source once, by number; the structured result holds every figure with its source.
+    expect(textOf(knew)).toMatch(/\nSources\n {2}\[1\] /);
 
     const repeat = await mcp.callTool({ name: 'repeat_early_buyers', arguments: {} });
     expect(repeat.isError).toBeFalsy();

@@ -15,6 +15,7 @@ import {
   resolveScope,
   runTradePoller,
   type StatusRecorder,
+  terminalNote,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
@@ -93,10 +94,21 @@ export async function whoknewWatch(
 }
 
 /** The Who knew notes of a news id or a token, as Markdown. */
-export async function whoknewShow(config: Config, query: string, out: Out): Promise<void> {
+export async function whoknewShow(
+  config: Config,
+  query: string,
+  out: Out,
+  terminal: boolean,
+): Promise<void> {
   const notes = await createWhoKnew(config).find(query);
+  const coingeckoUrl = config.attribution.coingeckoUrl;
+  const rules = { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd };
   for (const note of notes) {
-    out(renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl }));
+    out(
+      terminal
+        ? terminalNote(note, rules, { coingeckoUrl })
+        : renderNote(note, 'markdown', { coingeckoUrl }),
+    );
     out(
       `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data, not a complete window)' : ''}. ${priceAfterUpdated(note)}`.trimEnd(),
     );
