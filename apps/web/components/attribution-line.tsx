@@ -12,7 +12,7 @@ export function AttributionLine({
   className: string;
 }) {
   return (
-    <p className={`${className} text-caption text-app-muted`}>
+    <p className={`${className} text-label text-app-muted`}>
       <ExternalAnchor href={url} className="underline">
         {text}
       </ExternalAnchor>

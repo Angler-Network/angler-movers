@@ -70,7 +70,7 @@ export default async function TrackRecord({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Track record</h1>
+      <h1 className="text-section font-semibold">Track record</h1>
       <p className="mb-4 mt-1 text-body text-app-muted">
         Each note states three calls about the next hour: the size of the move, the risk of a sharp
         drop, and whether the move goes on or turns. After {formatDuration(config.grade.delaySec)}{' '}
@@ -79,8 +79,8 @@ export default async function TrackRecord({
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Held-out test">
-          <p className="text-lead font-semibold">{headlineLine(headlineCall(held))}</p>
-          <p className="mt-1 text-small text-app-muted">
+          <p className="text-title font-semibold">{headlineLine(headlineCall(held))}</p>
+          <p className="mt-1 text-body text-app-muted">
             Measured on {results.test.rows} moves over {results.test.distinctDays} days, from{' '}
             {formatTime(results.test.from)} to {formatTime(results.test.to)}, all later than the
             moves the models were fitted on. A rate on the fitted moves is never shown. The moves of
@@ -96,11 +96,11 @@ export default async function TrackRecord({
         {calls.length > 0 && (
           <Card title="Live record of the calls">
             {config.demoMode && (
-              <p className="text-small font-medium">
+              <p className="text-body font-medium">
                 Demo data: recorded notes graded on recorded candles.
               </p>
             )}
-            <p className="text-small text-app-muted">
+            <p className="text-body text-app-muted">
               Notes of the agent graded after their hour, per call, against the same baselines.
             </p>
             <CallReports
@@ -121,8 +121,10 @@ export default async function TrackRecord({
           <Card title="Earlier rule: one direction and a size band">
             {rated ? (
               <>
-                <p className="text-3xl font-semibold tabular-nums">{percent(summary.movingRate)}</p>
-                <p className="mt-1 text-small text-app-muted">
+                <p className="text-hero font-semibold tabular-nums">
+                  {percent(summary.movingRate)}
+                </p>
+                <p className="mt-1 text-body text-app-muted">
                   of {summary.moving.graded} graded up or down{' '}
                   {plural(summary.moving.graded, 'call')} had the right direction (
                   {summary.moving.hits} of {summary.moving.graded}). A rule that always said flat
@@ -131,13 +133,13 @@ export default async function TrackRecord({
                 </p>
               </>
             ) : (
-              <p className="text-small text-app-muted">
+              <p className="text-body text-app-muted">
                 {summary.moving.graded} graded up or down {plural(summary.moving.graded, 'call')}:
                 too few to rate. So far {summary.moving.hits} had the right direction.
               </p>
             )}
-            {hidden && <p className="mt-3 text-small font-medium">{hidden}</p>}
-            <ul className="mt-3 space-y-1.5 text-small text-app-muted">
+            {hidden && <p className="mt-3 text-body font-medium">{hidden}</p>}
+            <ul className="mt-3 space-y-1.5 text-body text-app-muted">
               {summary.flat.graded > 0 && (
                 <li>
                   Flat expected, counted apart: {summary.flat.hits} of {summary.flat.graded} right.
@@ -154,7 +156,7 @@ export default async function TrackRecord({
               )}
             </ul>
             {summary.period && (
-              <p className="mt-3 text-small text-app-muted">
+              <p className="mt-3 text-body text-app-muted">
                 Period covered: {formatTime(summary.period.from)} to {formatTime(summary.period.to)}
                 .
               </p>

@@ -11,7 +11,7 @@ export function NoteText({ text, byId }: { text: string; byId: ReadonlyMap<strin
       <ExternalAnchor
         key={segment.at}
         href={segment.evidence.source.url}
-        className="rounded-sm bg-app-chip px-1 font-semibold tabular-nums underline decoration-app-hairline-strong decoration-2 underline-offset-2 hover:decoration-app-focus"
+        className="font-semibold hover:underline focus-visible:underline"
       >
         {segment.shown}
       </ExternalAnchor>

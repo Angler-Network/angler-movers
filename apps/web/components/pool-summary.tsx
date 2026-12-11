@@ -16,7 +16,7 @@ const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-micro uppercase tracking-wide text-app-faint">{label}</dt>
+      <dt className="text-label uppercase tracking-wide text-app-faint">{label}</dt>
       <dd className="mt-0.5 text-body">{children}</dd>
     </div>
   );
@@ -140,8 +140,8 @@ export function PoolSummaryCard({ summary, byId }: Props) {
   const trades = (id: string | undefined) => plural(Number(byId.get(id ?? '')?.value), 'trade');
   return (
     <Card>
-      <div className="mb-2 flex flex-wrap items-center gap-2 text-small">
-        <span className="text-caption font-semibold uppercase tracking-wide text-app-faint">
+      <div className="mb-2 flex flex-wrap items-center gap-2 text-body">
+        <span className="text-label font-semibold uppercase tracking-wide text-app-faint">
           Pool
         </span>
         {figure(summary.pool)}
@@ -177,10 +177,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
 
       {summary.buyers.length > 0 && (
         <div className="mt-4">
-          <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
+          <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
             Buyers before publication
           </h3>
-          <p className="mb-1 text-small text-app-muted">{SIGNER_NOTE}</p>
+          <p className="mb-1 text-body text-app-muted">{SIGNER_NOTE}</p>
           <table className={stacked.table}>
             <thead className={stacked.head}>
               <tr>
@@ -214,10 +214,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
 
       {summary.boughtAndSold && summary.boughtAndSold.length > 0 && (
         <div className="mt-4">
-          <h3 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
+          <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
             Bought and sold in the window
           </h3>
-          <p className="mb-1 text-small text-app-muted">
+          <p className="mb-1 text-body text-app-muted">
             These wallets sold as much as they bought, or more. They are not listed as buyers before
             publication.
           </p>

@@ -16,7 +16,7 @@ export function FigureLink({
     <ExternalAnchor
       href={item.source.url}
       title={item.label}
-      className="font-semibold tabular-nums underline decoration-app-hairline-strong decoration-2 underline-offset-2 hover:decoration-app-focus"
+      className="font-semibold hover:underline focus-visible:underline"
     >
       {formatValue(item)}
     </ExternalAnchor>

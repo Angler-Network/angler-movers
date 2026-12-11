@@ -6,10 +6,10 @@ import { withoutSeries } from '@/src/format';
 /** Every stored fact behind the note, each linked to the page it came from. */
 export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
   return (
-    <ul className="divide-y divide-app-hairline text-small">
+    <ul className="divide-y divide-app-hairline text-body">
       {evidence.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-2">
-          <span className="w-8 shrink-0 text-micro uppercase text-app-faint">{item.id}</span>
+          <span className="w-8 shrink-0 text-label uppercase text-app-faint">{item.id}</span>
           <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
             <span
               title={item.label}
@@ -25,7 +25,7 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
               >
                 {formatValue(item)}
               </ExternalAnchor>
-              <span className="shrink-0 text-right text-micro text-app-faint sm:w-20">
+              <span className="shrink-0 text-right text-label text-app-faint sm:w-20">
                 {PROVIDER_NAMES[item.source.provider]}
               </span>
             </div>

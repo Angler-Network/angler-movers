@@ -47,14 +47,14 @@ export function GradeRow({
       avatar={<TokenAvatar symbol={token.symbol} />}
       heading={
         <>
-          <span className="text-small font-semibold">{token.symbol}</span>
-          <span className="truncate text-caption text-app-muted">{token.name}</span>
+          <span className="text-body font-semibold">{token.symbol}</span>
+          <span className="truncate text-label text-app-muted">{token.name}</span>
         </>
       }
       badges={demo ? <DemoBadge /> : undefined}
       time={<time dateTime={grade.notedAt}>{formatTime(grade.notedAt)}</time>}
     >
-      <p className="mt-1 text-small text-app-muted">
+      <p className="mt-1 text-body text-app-muted">
         {'rule' in expected ? (
           CALL_ORDER.flatMap((kind) =>
             expected[kind] === undefined
@@ -75,9 +75,9 @@ export function GradeRow({
       </p>
       {outcome.status === 'graded' ? (
         <>
-          <p className="mt-1 text-lead font-semibold tabular-nums">
+          <p className="mt-1 text-title font-semibold tabular-nums">
             {formatValue({ kind: 'price_change', value: outcome.returnPct, unit: 'pct' })}
-            <span className="ml-2 text-small font-normal text-app-muted">
+            <span className="ml-2 text-body font-normal text-app-muted">
               {formatUsd(outcome.start.usd)} to {formatUsd(outcome.end.usd)}
               {'calls' in outcome
                 ? outcome.maxDropPct === null
@@ -101,9 +101,9 @@ export function GradeRow({
           </div>
         </>
       ) : (
-        <p className="mt-1 text-small text-app-muted">Ungraded. {REASONS[outcome.reason]}</p>
+        <p className="mt-1 text-body text-app-muted">Ungraded. {REASONS[outcome.reason]}</p>
       )}
-      <p className="mt-2 flex flex-wrap items-center gap-3 text-caption">
+      <p className="mt-2 flex flex-wrap items-center gap-3 text-label">
         {noteShown ? (
           <Link href={`/notes/${grade.noteId}`} className="underline">
             The note

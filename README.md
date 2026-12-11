@@ -417,7 +417,7 @@ The code in this repository was written from 8 December 2026 for the hackathon. 
 
 - **News data.** It comes from the Angler API, our existing crypto and finance news product. This repository uses it as an external data source. It does not contain the news product.
 - **Visual design.** The colors, the type and the components are adapted from our Angler News web app. Only what the web view uses remains.
-  - `apps/web/app/globals.css`: the light theme tokens of Angler News (`--app-*` colors, the Sora type, the framed shell).
+  - `apps/web/app/globals.css`: the midnight (dark, default) and light theme tokens of Angler News (`--app-*` colors, the Sora type, the five-step type scale).
   - `apps/web/components/news-card.tsx`: the news card layout of Angler News (source line, time, headline link). It has none of the auth, backend or market parts.
   - `apps/web/components/change-badge.tsx` and `apps/web/components/token-avatar.tsx`: the up and down colors of Angler News, and its round ticker avatar.
 - **Wallet logic.** `packages/core/src/wallet` reuses the rules of the wallet coin filter of Angler News. The rules are these:

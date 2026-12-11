@@ -58,7 +58,7 @@ export default async function RepeatEarlyBuyers() {
     <>
       <BackLink href="/who-knew">All Who knew notes</BackLink>
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-semibold">Repeat early buyers</h1>
+        <h1 className="text-section font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}
       </div>
       <p className="mt-1 text-body text-app-muted">{REPEAT_INTRO}</p>
@@ -67,11 +67,11 @@ export default async function RepeatEarlyBuyers() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {buyers.length === 0 ? (
           <Card>
-            <p className="text-lead">{REPEAT_EMPTY}</p>
+            <p className="text-title">{REPEAT_EMPTY}</p>
           </Card>
         ) : (
           <>
-            <p className="text-small text-app-muted">{REPEAT_TOTAL}</p>
+            <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
             {buyers.map((buyer) => (
               <Card key={buyer.wallet}>
                 <div className="flex flex-wrap items-baseline gap-x-3 text-body">
@@ -130,7 +130,7 @@ export default async function RepeatEarlyBuyers() {
             {windows.length} listed hold the whole window of their publication.{' '}
             {windowsNote(report)}
           </p>
-          <ul className="divide-y divide-app-hairline text-small">
+          <ul className="divide-y divide-app-hairline text-body">
             {windows.map((read) => (
               <li key={read.noteId} className="py-2 [overflow-wrap:anywhere]">
                 <Link href={`/who-knew/${read.noteId}`} className="font-semibold underline">

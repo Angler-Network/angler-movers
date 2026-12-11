@@ -16,14 +16,14 @@ function Result({
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
-      <p role="alert" className="mt-3 text-small text-app-down">
+      <p role="alert" className="mt-3 text-body text-app-down">
         {state.message}
       </p>
     );
   }
   const { tokens, headline, uncoveredText, notLookedText } = state;
   return (
-    <div role="status" className="mt-3 space-y-1 text-small">
+    <div role="status" className="mt-3 space-y-1 text-body">
       <p>{headline}</p>
       {uncoveredText && <p className="text-app-muted">{uncoveredText}</p>}
       {notLookedText && <p className="text-app-muted">{notLookedText}</p>}
@@ -52,7 +52,7 @@ export function FollowWallet({
   const [state, action, pending] = useActionState(previewWalletAction, idle);
   return (
     <Card>
-      <p className="mb-3 text-small text-app-muted">
+      <p className="mb-3 text-body text-app-muted">
         Paste a Solana wallet address to see the coins the detector would watch for it. Only the
         address is needed: public holdings are read, nothing is signed and nothing is stored.
       </p>
@@ -66,12 +66,12 @@ export function FollowWallet({
           autoComplete="off"
           spellCheck={false}
           placeholder={example ?? 'Wallet address'}
-          className="min-w-0 flex-1 rounded-lg border border-app-hairline-strong bg-app-card px-3 py-2 font-mono text-small focus:border-app-focus focus:outline-none"
+          className="min-w-0 flex-1 rounded-lg border border-app-hairline-strong bg-app-card px-3 py-2 font-mono text-body focus:border-app-focus focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 rounded-lg bg-app-accent px-4 py-2 text-small font-medium text-app-on-accent disabled:opacity-60"
+          className="shrink-0 rounded-lg bg-app-accent px-4 py-2 text-body font-medium text-app-on-accent disabled:opacity-60"
         >
           {pending ? 'Reading…' : 'Preview'}
         </button>

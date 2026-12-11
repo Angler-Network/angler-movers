@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
 import { loadConfig } from '@/src/core';
 import { SITE_DESCRIPTION, SITE_NAME, shareMetadata } from '@/src/share';
@@ -29,22 +30,19 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={sora.variable}>
       <body className="font-sans text-app-ink antialiased">
-        <div className="app-frame">
-          <div className="app-shell min-h-dvh bg-app-panel md:min-h-[calc(100dvh-2rem)]">
-            <header className="border-b border-app-hairline-strong">
-              <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5">
-                <Link href="/" className="flex min-h-10 items-center gap-2 text-lead font-semibold">
-                  <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
-                    <Activity className="size-4" aria-hidden />
-                  </span>
-                  Angler Movers
-                </Link>
-                <MainNav />
-              </div>
-            </header>
-            <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+        <header className="border-b border-app-hairline-strong">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 px-4 py-1.5">
+            <Link href="/" className="flex min-h-11 items-center gap-2 text-title font-semibold">
+              <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
+                <Activity className="size-4" aria-hidden />
+              </span>
+              Angler Movers
+            </Link>
+            <LiveDot demo={loadConfig().demoMode} />
+            <MainNav />
           </div>
-        </div>
+        </header>
+        <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
       </body>
     </html>
   );

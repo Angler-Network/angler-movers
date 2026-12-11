@@ -49,11 +49,11 @@ export default async function NotePage({ params }: Props) {
         <TokenAvatar symbol={move.token.symbol} size="detail" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-lead font-semibold">{move.token.symbol}</span>
-            <span className="text-small text-app-muted">{move.token.name}</span>
+            <span className="text-title font-semibold">{move.token.symbol}</span>
+            <span className="text-body text-app-muted">{move.token.name}</span>
           </div>
           <MintLine mint={move.token.mint} />
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-app-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-app-muted">
             <ChangeBadge move={move} />
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
@@ -61,7 +61,7 @@ export default async function NotePage({ params }: Props) {
         </div>
       </div>
 
-      <h1 className="mb-4 text-2xl font-semibold leading-tight">
+      <h1 className="mb-4 text-section font-semibold leading-tight">
         <NoteText text={draft.headline} byId={byId} />
       </h1>
 

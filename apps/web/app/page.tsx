@@ -50,7 +50,7 @@ export default async function NoteList({
   return (
     <>
       <section className="mb-6">
-        <h1 className="text-2xl font-semibold">Why a Solana token moved</h1>
+        <h1 className="text-section font-semibold">Why a Solana token moved</h1>
         <p className="mt-1 text-body text-app-muted">
           Angler Movers reads the price, the liquidity and the news behind a sharp move and writes a
           short note. Every figure in it links to its source.
@@ -81,16 +81,14 @@ export default async function NoteList({
               avatar={<TokenAvatar symbol={note.move.token.symbol} />}
               heading={
                 <>
-                  <span className="text-small font-semibold">{note.move.token.symbol}</span>
+                  <span className="text-body font-semibold">{note.move.token.symbol}</span>
                   <span
                     title={note.move.token.mint}
-                    className="font-mono text-caption text-app-muted"
+                    className="font-mono text-label text-app-muted"
                   >
                     {formatAddress(note.move.token.mint)}
                   </span>
-                  <span className="truncate text-caption text-app-muted">
-                    {note.move.token.name}
-                  </span>
+                  <span className="truncate text-label text-app-muted">{note.move.token.name}</span>
                 </>
               }
               badges={
@@ -101,7 +99,7 @@ export default async function NoteList({
               }
               time={<time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>}
             >
-              <p className="mt-0.5 text-lead font-semibold leading-snug">
+              <p className="mt-0.5 text-title font-semibold leading-snug">
                 {toPlainText(note.draft.headline, evidenceById(note.evidence))}
               </p>
               <div className="mt-1">

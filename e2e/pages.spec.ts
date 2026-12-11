@@ -100,7 +100,7 @@ const visits: Visit[] = [
     name: 'unknown address (a typo of /who-knew)',
     path: '/whoknew',
     status: 404,
-    shows: ['This page does not exist.', 'Who knew?', 'Track record', 'Powered by CoinGecko API'],
+    shows: ['This page does not exist.', 'Who knew', 'Track record', 'Powered by CoinGecko API'],
   },
 ];
 

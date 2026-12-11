@@ -15,7 +15,7 @@ export function SentenceList({
       {sentences.map((sentence) => (
         <li
           key={`${sentence.evidence.join()}:${sentence.text}`}
-          className="py-3 text-lead leading-relaxed [overflow-wrap:anywhere] first:pt-1"
+          className="py-3 text-title leading-relaxed [overflow-wrap:anywhere] first:pt-1"
         >
           <NoteText text={sentence.text} byId={byId} />
           <SourceLinks ids={sentence.evidence} byId={byId} />

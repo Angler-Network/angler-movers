@@ -31,19 +31,19 @@ export function CallReports({
       {reports.map((report) => (
         <li key={report.kind} className="rounded-card border border-app-hairline px-3 py-2">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span className="text-small font-semibold">{CALL_TITLES[report.kind]}</span>
-            <span className="text-caption text-app-muted">{CALL_QUESTIONS[report.kind]}</span>
+            <span className="text-body font-semibold">{CALL_TITLES[report.kind]}</span>
+            <span className="text-label text-app-muted">{CALL_QUESTIONS[report.kind]}</span>
           </p>
           {report.rate === null || report.called < minRated ? (
-            <p className="mt-1 text-small text-app-muted">
+            <p className="mt-1 text-body text-app-muted">
               {(report.kind === 'direction' && report.called === 0
                 ? directionNeverLine(directionThreshold)
                 : undefined) ?? `${callCount(report.kind, report.called)}: too few to rate.`}
             </p>
           ) : (
             <>
-              <p className="mt-1 text-2xl font-semibold tabular-nums">{percent(report.rate)}</p>
-              <p className="text-small text-app-muted">
+              <p className="mt-1 text-section font-semibold tabular-nums">{percent(report.rate)}</p>
+              <p className="text-body text-app-muted">
                 right in {report.hits} of {callCount(report.kind, report.called)}
                 {report.interval &&
                   ` (95% interval ${percent(report.interval.low)} to ${percent(report.interval.high)})`}
@@ -51,7 +51,7 @@ export function CallReports({
               </p>
             </>
           )}
-          <p className="mt-1 text-caption text-app-muted">
+          <p className="mt-1 text-label text-app-muted">
             {baselineLine(report, minRated)}
             {report.kind === 'direction' && report.coverage !== null && report.called > 0 && (
               <> A direction was stated on {percent(report.coverage)} of the moves.</>

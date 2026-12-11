@@ -8,7 +8,7 @@ export function ListCard({ children }: { children: ReactNode }) {
   return <ul className={`overflow-hidden ${SURFACE}`}>{children}</ul>;
 }
 
-const ROW = 'flex gap-3 px-4 py-(--news-padding)';
+const ROW = 'flex gap-2 px-3 py-(--news-padding) sm:gap-3 sm:px-4';
 
 /**
  * One row of a list: avatar, the heading (symbol), the badges, the time and the lines below. On a
@@ -43,7 +43,7 @@ export function NoteRow({
             </div>
           )}
           {time && (
-            <div className="basis-full text-caption tabular-nums text-app-muted sm:ml-auto sm:basis-auto sm:shrink-0">
+            <div className="basis-full text-label tabular-nums text-app-muted sm:ml-auto sm:basis-auto sm:shrink-0">
               {time}
             </div>
           )}
