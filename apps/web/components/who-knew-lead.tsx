@@ -1,14 +1,25 @@
-import type { WhoKnewNote } from '@angler-movers/core';
+import type { Config, WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
 import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
-import { formatTime } from '@/src/core';
+import { VerdictLine, VerdictPill } from '@/components/verdict';
+import { evidenceById, formatTime } from '@/src/core';
+import { noteVerdict } from '@/src/verdict';
 
 /** The headline feature on the first screen: one Who knew note, and the way to the rest. */
-export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number }) {
+export function WhoKnewLead({
+  note,
+  total,
+  config,
+}: {
+  note: WhoKnewNote;
+  total: number;
+  config: Config;
+}) {
+  const verdict = noteVerdict(note, config);
   return (
     <section aria-labelledby="whoknew-lead" className="mb-8">
       <h2 id="whoknew-lead" className="text-section font-semibold">
@@ -24,6 +35,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
           heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
           badges={
             <>
+              {verdict && <VerdictPill verdict={verdict} />}
               <BuyersBadge note={note} />
               <CoverageBadge note={note} />
               {note.demo && <DemoBadge />}
@@ -36,6 +48,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
           }
         >
           <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
+          {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
         </NoteRow>
       </ListCard>
       <Link href="/who-knew" className="mt-2 inline-block text-body font-medium underline">

@@ -9,8 +9,18 @@ import { ListCard, NoteRow } from '@/components/list-card';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
-import { countOlder, formatTime, hasFlow, loadConfig, noFlowLine, WHOKNEW_EMPTY } from '@/src/core';
+import { VerdictLine, VerdictPill } from '@/components/verdict';
+import {
+  countOlder,
+  evidenceById,
+  formatTime,
+  hasFlow,
+  loadConfig,
+  noFlowLine,
+  WHOKNEW_EMPTY,
+} from '@/src/core';
 import { paged, pageOf } from '@/src/paging';
+import { noteVerdict } from '@/src/verdict';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -50,34 +60,39 @@ export default async function WhoKnewList({
         </p>
       ) : (
         <ListCard>
-          {notes.map((note) => (
-            <NoteRow
-              key={note.id}
-              href={`/who-knew/${note.id}`}
-              avatar={<TokenAvatar symbol={note.token.symbol} />}
-              heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
-              badges={
-                <>
-                  {hasFlow(note) ? (
-                    <>
-                      <BuyersBadge note={note} />
-                      <CoverageBadge note={note} />
-                    </>
-                  ) : (
-                    <Badge tone="muted">{noFlowLine(note)}</Badge>
-                  )}
-                  {note.demo && <DemoBadge />}
-                </>
-              }
-              time={
-                <time dateTime={note.news.publishedAt}>
-                  Published {formatTime(note.news.publishedAt)}
-                </time>
-              }
-            >
-              <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
-            </NoteRow>
-          ))}
+          {notes.map((note) => {
+            const verdict = noteVerdict(note, config);
+            return (
+              <NoteRow
+                key={note.id}
+                href={`/who-knew/${note.id}`}
+                avatar={<TokenAvatar symbol={note.token.symbol} />}
+                heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
+                badges={
+                  <>
+                    {hasFlow(note) ? (
+                      <>
+                        {verdict && <VerdictPill verdict={verdict} />}
+                        <BuyersBadge note={note} />
+                        <CoverageBadge note={note} />
+                      </>
+                    ) : (
+                      <Badge tone="muted">{noFlowLine(note)}</Badge>
+                    )}
+                    {note.demo && <DemoBadge />}
+                  </>
+                }
+                time={
+                  <time dateTime={note.news.publishedAt}>
+                    Published {formatTime(note.news.publishedAt)}
+                  </time>
+                }
+              >
+                <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
+                {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
+              </NoteRow>
+            );
+          })}
         </ListCard>
       )}
       <ShowMore

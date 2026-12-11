@@ -87,4 +87,6 @@ export const {
   thresholdsOf,
   toPlainText,
   UnreachableError,
+  VERDICT_TEXT,
+  verdictOf,
 } = core;

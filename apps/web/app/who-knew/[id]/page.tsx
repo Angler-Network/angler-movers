@@ -13,9 +13,11 @@ import { NewsCard } from '@/components/news-card';
 import { PoolSummaryCard } from '@/components/pool-summary';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
+import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
 import { evidenceById, formatTime, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
 import { shareMetadata } from '@/src/share';
+import { noteVerdict } from '@/src/verdict';
 import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -52,6 +54,7 @@ export default async function WhoKnewPage({ params }: Props) {
 
   const { token, news, draft, evidence } = note;
   const byId = evidenceById(evidence);
+  const verdict = noteVerdict(note, config);
   const tokenPage = evidence.find((item) => item.label === 'Token')?.source.url;
 
   return (
@@ -83,6 +86,7 @@ export default async function WhoKnewPage({ params }: Props) {
       </h1>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        {verdict && <VerdictBlock verdict={verdict} byId={byId} />}
         <Card title="The news">
           <NewsCard url={news.url} title={news.title} publishedAt={news.publishedAt} />
           {note.why && <WhyToken why={note.why} byId={byId} />}
