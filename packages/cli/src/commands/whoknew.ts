@@ -14,6 +14,7 @@ import {
   repeatMarkdown,
   resolveScope,
   runTradePoller,
+  type StatusRecorder,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
@@ -33,6 +34,7 @@ export async function whoknewWatch(
   config: Config,
   log: Log,
   outerSignal: AbortSignal,
+  status?: StatusRecorder,
 ): Promise<void> {
   const failed = new AbortController();
   const signal = AbortSignal.any([outerSignal, failed.signal]);
@@ -75,6 +77,7 @@ export async function whoknewWatch(
         async () => resolveScope(source, config, await followedList(config, log.warn), log.warn),
         signal,
         async (buffer) => {
+          await status?.pass();
           for (const note of await detector.pass(buffer)) {
             log.out(earlyLine(note));
             await deliver(config, { ...note, path: `who-knew/active#${note.id}` }, (text) =>

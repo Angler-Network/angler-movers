@@ -66,7 +66,11 @@ function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note
     async detect() {
       const next = passes.shift() ?? [];
       if (next instanceof Error) throw next;
-      return { moves: next, commit: async (m) => void committed.push(m.token.symbol) };
+      return {
+        moves: next,
+        scannedTokens: next.length,
+        commit: async (m) => void committed.push(m.token.symbol),
+      };
     },
   };
   return { pipeline, committed };

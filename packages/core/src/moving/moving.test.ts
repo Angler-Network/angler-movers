@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+import type { Evidence, Move, Note } from '../model.ts';
+import { moveCardOf } from './card.ts';
+import { movingNow } from './view.ts';
+
+const NOW = Date.parse('2026-12-11T12:00:00.000Z');
+const WINDOWS = { '1h': 3_600, '6h': 21_600, '24h': 86_400 };
+const move: Move = {
+  token: { symbol: 'JUP', name: 'Jupiter', mint: 'MINT1' },
+  trigger: 'gainers_losers',
+  changePct: 21,
+  window: '1h',
+  detectedAt: '2026-12-11T11:30:00.000Z',
+};
+
+const item = (id: string, kind: Evidence['kind'], label: string, value: number | string) =>
+  ({
+    id,
+    kind,
+    label,
+    value,
+    unit: kind === 'price_change' ? 'pct' : 'usd',
+    source: {},
+  }) as Evidence;
+
+const figures = [
+  item('e1', 'price_change', 'Price change of the top pool over the window', 21),
+  item('e2', 'volume', 'Trading volume of the top pool over the window', 125_000),
+  item('e3', 'liquidity', 'Liquidity of the top pool', 900_000),
+];
+const withNews = [...figures, item('e4', 'news', 'News headline', 'JUP ships')];
+
+const card = (evidence: Evidence[], createdAt = '2026-12-11T11:31:00.000Z') =>
+  moveCardOf(move, evidence, { at: createdAt, demo: false });
+const note = (createdAt: string) =>
+  ({
+    id: 'n1',
+    move,
+    draft: {
+      headline: 'JUP: up {e1}',
+      sentences: [{ text: 'JUP rose {e1} on volume of {e2}.', evidence: ['e1', 'e2'] }],
+    },
+    evidence: withNews,
+    createdAt,
+    demo: false,
+  }) as unknown as Note;
+
+const input = (notes: Note[], cards = [card(figures)]) => ({
+  notes,
+  cards,
+  windowsSec: WINDOWS,
+  now: NOW,
+});
+
+describe('Moving now', () => {
+  it('shows the move with its figures and "Summary pending" data when the model wrote no note', () => {
+    const [only, ...rest] = movingNow(input([]));
+    expect(rest).toEqual([]);
+    expect(only?.note).toBeUndefined();
+    expect([only?.change?.value, only?.volume?.value, only?.liquidity?.value]).toEqual([
+      21, 125_000, 900_000,
+    ]);
+    expect(only?.news).toBe('no');
+  });
+
+  it('replaces the card by the note of the same token and window, with the model paragraph in plain text', () => {
+    const [only, ...rest] = movingNow(input([note('2026-12-11T11:40:00.000Z')]));
+    expect(rest).toEqual([]);
+    expect(only?.note?.paragraph).toBe('JUP rose 21% on volume of $125K.');
+    expect(only?.news).toBe('yes');
+  });
+
+  it('drops a move whose own window has passed', () => {
+    const old = card(figures, '2026-12-11T09:00:00.000Z');
+    expect(movingNow(input([], [old]))).toEqual([]);
+  });
+});

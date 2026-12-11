@@ -89,4 +89,8 @@ export const {
   UnreachableError,
   VERDICT_TEXT,
   verdictOf,
+  movingNow,
+  createMoveCardStore,
+  readStatus,
+  pausedParts,
 } = core;

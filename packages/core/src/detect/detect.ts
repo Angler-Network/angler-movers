@@ -129,6 +129,8 @@ export async function collectCandidates(
 /** The moves of one scan. A move stays unreported until `commit` records it. */
 export interface Detection {
   moves: Move[];
+  /** How many distinct tokens the scan looked at, before the threshold. */
+  scannedTokens: number;
   /** Records the move as reported, so the next scan skips it. Call it once the move has a stored note. */
   commit(move: Move): Promise<void>;
 }
@@ -170,6 +172,7 @@ export async function scanMoves(
   let writing: Promise<void> = Promise.resolve();
   const detection: Detection = {
     moves,
+    scannedTokens: new Set(candidates.map(({ token }) => token.mint)).size,
     commit(move) {
       committed.push(move);
       writing = writing.then(() =>

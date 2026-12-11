@@ -5,6 +5,7 @@ import {
   createPipeline,
   loadConfig,
   type Pipeline,
+  recordStatus,
 } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
 import { demo } from './commands/demo.ts';
@@ -50,7 +51,7 @@ function execute(
     case 'post':
       return post(config, pipeline, command.noteId, command.to, io.out);
     case 'whoknew-watch':
-      return whoknewWatch(config, logOf(io), signal);
+      return whoknewWatch(config, logOf(io), signal, recordStatus(config, 'whoknew'));
     case 'whoknew-buyers':
       return whoknewBuyers(config, io.out);
     case 'whoknew-active':
@@ -66,6 +67,7 @@ function execute(
         once: command.once,
         signal,
         grade: (stop) => gradingPass(grader, log, stop),
+        status: recordStatus(config, 'watch'),
       });
     }
   }

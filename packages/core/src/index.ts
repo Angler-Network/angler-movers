@@ -13,6 +13,7 @@ export * from './grade/index.ts';
 export { fetchJson, HttpError, SchemaError, UnreachableError } from './http.ts';
 export { type Manifest, readManifest } from './manifest.ts';
 export * from './model.ts';
+export * from './moving/index.ts';
 export * from './note/index.ts';
 export { countOlder, type OlderCounts } from './older.ts';
 export * from './prenews/index.ts';
@@ -26,6 +27,7 @@ export {
   recordMint,
   type TokenFacts,
 } from './sources/solana/index.ts';
+export * from './status/index.ts';
 export * from './store/index.ts';
 export { MS_PER_SEC } from './time.ts';
 export * from './wallet/index.ts';

@@ -22,7 +22,10 @@ get() {
 }
 
 get "$base/api/health"
-grep -q '"status":"ok"' "$page" || fail "/api/health: status is not ok"
+if ! grep -q '"status":"ok"' "$page"; then
+  failing="$(grep -oE '"[a-z]+":\{"state":"failing"' "$page" | cut -d'"' -f2 | paste -sd, - || true)"
+  fail "/api/health: degraded, failing dependency: ${failing:-none named (the watchers stopped)}"
+fi
 commit="$(grep -oE '"commit":"[^"]*"' "$page" | cut -d'"' -f4 || true)"
 
 get "$base/"

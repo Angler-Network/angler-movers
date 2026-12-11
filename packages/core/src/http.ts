@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { reportService } from './status/observe.ts';
 
 /** The outside services the agent calls. `failureLine` names each one in an error. */
 export type Service = 'coingecko' | 'angler' | 'solana' | 'llm';
@@ -93,17 +94,33 @@ async function readCapped(response: Response, maxBytes: number, service: Service
   return Buffer.concat(chunks).toString('utf8');
 }
 
-/**
- * Fetches JSON and validates it at the boundary. `endpoint` is a key-free label for errors.
- * `maxBytes` stops the read of a body larger than that and throws `ResponseTooLargeError`.
- */
-export async function fetchJson<T extends z.ZodType>(
+const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429]);
+const SERVER_ERROR = 500;
+
+/** An HTTP status that says the service cannot be used now: a server error, a refused key or a limit. A 404 or 400 is an answer. */
+export const showsFailure = (status: number): boolean =>
+  status >= SERVER_ERROR || REFUSED_STATUSES.has(status);
+
+/** A call that shows the service is not working for us: no answer, a server error, a refused key, a limit, or a body that is not what it promised. */
+const noUsableAnswer = (error: unknown): boolean =>
+  error instanceof UnreachableError ||
+  error instanceof SchemaError ||
+  (error instanceof HttpError && showsFailure(error.status));
+
+/** The service state a watcher keeps: a call that fails for another reason (a caller that stopped it) says nothing about it. */
+function noteCall(service: Service, error?: unknown): void {
+  if (error === undefined || noUsableAnswer(error)) reportService(service, error === undefined);
+  else if (error instanceof HttpError) reportService(service, true);
+}
+
+/** Reads and validates one answer; see `fetchJson`, which also tells the status recorder how the call went. */
+async function fetchValidated<T extends z.ZodType>(
   url: string,
   schema: T,
   endpoint: string,
   service: Service,
   timeoutMs: number,
-  init: RequestInit = {},
+  init: RequestInit,
   maxBytes?: number,
 ): Promise<z.infer<T>> {
   const timeout = AbortSignal.timeout(timeoutMs);
@@ -126,4 +143,27 @@ export async function fetchJson<T extends z.ZodType>(
   const parsed = schema.safeParse(body);
   if (!parsed.success) throw schemaError(endpoint, parsed.error);
   return parsed.data;
+}
+
+/**
+ * Fetches JSON and validates it at the boundary. `endpoint` is a key-free label for errors.
+ * `maxBytes` stops the read of a body larger than that and throws `ResponseTooLargeError`.
+ */
+export async function fetchJson<T extends z.ZodType>(
+  url: string,
+  schema: T,
+  endpoint: string,
+  service: Service,
+  timeoutMs: number,
+  init: RequestInit = {},
+  maxBytes?: number,
+): Promise<z.infer<T>> {
+  try {
+    const parsed = await fetchValidated(url, schema, endpoint, service, timeoutMs, init, maxBytes);
+    noteCall(service);
+    return parsed;
+  } catch (error) {
+    noteCall(service, error);
+    throw error;
+  }
 }

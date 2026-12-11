@@ -4,6 +4,7 @@ import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
 import { expectCalls } from '../grade/index.ts';
 import type { Evidence, Move, Note } from '../model.ts';
+import { createMoveCardStore, moveCardOf } from '../moving/index.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { silentSettings } from '../silent/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
@@ -66,6 +67,7 @@ function defaultDeps(config: Config): PipelineDeps {
 export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(config)): Pipeline {
   const { coingecko, sources, model } = deps;
   const store = createNoteStore(config);
+  const cards = createMoveCardStore(config);
 
   const collectFor = (move: Move) =>
     collectEvidence(move, sources, config.evidence, {
@@ -82,6 +84,12 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         ? noteMove(move, evidence, config.detector.thresholdPct)
         : { move: withNoteChange(move, evidence) };
     if ('skip' in noted) throw new MoveSkippedError(noted.skip);
+    // Kept before the model is asked, so a page shows the move while the model is down.
+    if (!config.demoMode) {
+      await cards.save(
+        moveCardOf(noted.move, evidence, { at: new Date().toISOString(), demo: false }),
+      );
+    }
     const note = await writeNote(config, noted.move, evidence, model, coingecko);
     if (note) await store.save(note);
     return note;
