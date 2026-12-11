@@ -37,7 +37,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   '/who-knew/buyers': () => [
     'Repeat early buyers',
     'does not show who owns a wallet or why it bought',
-    'returns only recent trades',
+    'trades range route',
     'Notes read',
     'No wallet is among the largest buyers before the publication of two news items',
     event.symbol,

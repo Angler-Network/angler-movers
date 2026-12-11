@@ -89,7 +89,7 @@ describe('movers whoknew buyers', () => {
     );
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).toContain('does not show who owns a wallet or why it bought');
-    expect(result.stdout).toContain('returns only recent trades');
+    expect(result.stdout).toContain('trades range route');
     expect(result.stdout).toContain(`${event.symbol}, news ${event.newsId}`);
     expect(result.stdout).toContain('No wallet is among the largest buyers');
     expect(result.stdout).toContain('Powered by CoinGecko API');
@@ -136,7 +136,7 @@ describe('movers whoknew', () => {
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).toContain('Buyer before publication');
     expect(result.stdout).toContain('](https://solscan.io/account/');
-    expect(result.stdout).toContain('do not cover the whole window');
+    expect(result.stdout).toContain('covers the whole window');
     expect(result.stdout).toContain('does not show who owns the wallets or why they traded');
     expect(result.stdout).toContain('Powered by CoinGecko API');
 
