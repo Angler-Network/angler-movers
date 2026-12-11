@@ -54,9 +54,9 @@ The home page on a 1280 px screen, demo data (each card has the "Demo data" labe
 
 ![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
 
-A Who knew note about HUMA. It gives the news and the time of publication, then one card for each pool: what was bought and sold in the 15 minutes before publication, the number of wallets, the buyers before publication with a link to the explorer for each wallet and transaction, and the pool price after the news.
+A Who knew note in demo mode (about RAY). It gives the article and how long ago it came out, then the finding with the figures it rests on, the flow chart, and the buyers before publication: one row for each receiving wallet, with a copy control and a link to the explorer. The reason the news is linked to the token, the other pools, the audit trail (every sentence and its source) and the stored data are closed sections under it. On a screen of 1100 px or more a side column shows the key facts.
 
-![A Who knew note: the news, the pool card with the buyer before publication and the price after](docs/screenshots/whoknew-note.png)
+![A Who knew note in demo mode: the article, the finding, the flow chart and the buyers before publication](docs/screenshots/whoknew-note.png)
 
 A move note for PUMP, a silent move (no news in the Angler feed). This picture is demo data, from the production build in demo mode: the "Demo data" label shows it. Each figure and each source is a link.
 
