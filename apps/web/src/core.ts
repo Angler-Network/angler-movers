@@ -88,6 +88,7 @@ export const {
   toPlainText,
   UnreachableError,
   VERDICT_TEXT,
+  leadPool,
   verdictOf,
   movingNow,
   createMoveCardStore,

@@ -15,6 +15,7 @@ import {
   tokenItem,
 } from './pool-evidence.ts';
 import { type BuiltDraft, buildDraft, type Chosen } from './sentences.ts';
+import { leadPool } from './verdict.ts';
 
 export type { BuildDeps, Prepared } from './pool-evidence.ts';
 
@@ -128,7 +129,12 @@ export async function finish(
       `Who knew note is not grounded:\n${describeIssues(grounding.issues)}`,
     );
   }
-  const lead = ordered[0];
-  const pool = lead && ids.get(`${lead.pool}.address`);
-  return assembleNote(input, built, evidence, lead && pool ? { pool, ...lead.chart } : undefined);
+  const leadId = leadPool(built.summary, new Map(evidence.map((item) => [item.id, item])))?.pool;
+  const lead = ordered.find((pool) => ids.get(`${pool.pool}.address`) === leadId);
+  return assembleNote(
+    input,
+    built,
+    evidence,
+    lead && leadId ? { pool: leadId, ...lead.chart } : undefined,
+  );
 }

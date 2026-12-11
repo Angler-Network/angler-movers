@@ -14,7 +14,7 @@ const pool = (over: Partial<NonNullable<WhoKnewNote['summary']>[number]>) => ({
 });
 
 describe('netFlow', () => {
-  it('takes the larger side of the first pool with a trade, and its price after', () => {
+  it('takes the larger side of the pool with the most USD traded, and its price after', () => {
     const note = {
       evidence: evidence({ e1: 100, e2: 300, e3: 0, e4: 0, e5: -2.5 }),
       summary: [

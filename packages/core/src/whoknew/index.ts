@@ -41,6 +41,7 @@ export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts'
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export { priceAfterUpdated } from './updated.ts';
 export {
+  leadPool,
   VERDICT_TEXT,
   type Verdict,
   type VerdictLabel,

@@ -1,4 +1,5 @@
 import type { WhoKnewNote } from '@angler-movers/core';
+import { leadPool } from './core.ts';
 
 export interface NetFlow {
   side: 'buy' | 'sell';
@@ -14,26 +15,25 @@ type Listed = Pick<WhoKnewNote, 'summary'> & {
   evidence: readonly Pick<WhoKnewNote['evidence'][number], 'id' | 'value'>[];
 };
 
-/** What a list row draws: the larger side of the first pool that holds a trade, and the price after of that pool. Undefined when no pool holds one. */
+/** What a list row draws: the larger side of the lead pool, and the price after of that pool. Undefined when no pool holds one. */
 export function netFlow({ summary, evidence }: Listed): NetFlow | undefined {
-  const byId = new Map(evidence.map((item) => [item.id, item.value]));
+  const byId = new Map(evidence.map((item) => [item.id, item]));
   const number = (id: string | undefined) => {
-    const value = id ? byId.get(id) : undefined;
+    const value = id ? byId.get(id)?.value : undefined;
     return typeof value === 'number' ? value : undefined;
   };
-  for (const pool of summary ?? []) {
-    const buyUsd = number(pool.buyUsd);
-    const sellUsd = number(pool.sellUsd);
-    if (pool.empty || buyUsd === undefined || sellUsd === undefined || buyUsd + sellUsd <= 0)
-      continue;
-    const after = number(pool.after?.change);
-    return {
-      side: buyUsd >= sellUsd ? 'buy' : 'sell',
-      share: Math.abs(buyUsd - sellUsd) / (buyUsd + sellUsd),
-      buyUsd,
-      sellUsd,
-      ...(after !== undefined && { after }),
-    };
+  const pool = leadPool(summary ?? [], byId);
+  const buyUsd = number(pool?.buyUsd);
+  const sellUsd = number(pool?.sellUsd);
+  if (!pool || buyUsd === undefined || sellUsd === undefined || buyUsd + sellUsd <= 0) {
+    return undefined;
   }
-  return undefined;
+  const after = number(pool.after?.change);
+  return {
+    side: buyUsd >= sellUsd ? 'buy' : 'sell',
+    share: Math.abs(buyUsd - sellUsd) / (buyUsd + sellUsd),
+    buyUsd,
+    sellUsd,
+    ...(after !== undefined && { after }),
+  };
 }
