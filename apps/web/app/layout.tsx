@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
 import { loadConfig } from '@/src/core';
-import { SITE_DESCRIPTION, SITE_NAME, shareMetadata } from '@/src/share';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/share';
 import './globals.css';
 
 const sora = Sora({
@@ -21,8 +21,8 @@ export function generateMetadata(): Metadata {
   const { noteBaseUrl } = loadConfig();
   return {
     ...(noteBaseUrl && { metadataBase: new URL(noteBaseUrl) }),
-    title: { template: `%s · ${SITE_NAME}`, default: SITE_NAME },
-    ...shareMetadata(SITE_NAME, SITE_DESCRIPTION, noteBaseUrl),
+    title: { template: `%s · ${SITE_NAME}`, default: SITE_TITLE },
+    ...shareMetadata(SITE_TITLE, SITE_DESCRIPTION, noteBaseUrl),
   };
 }
 

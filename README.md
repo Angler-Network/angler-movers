@@ -1,12 +1,30 @@
 # Angler Movers
 
-An AI agent that tells you why a Solana token moved, and shows its sources.
+**Who knew? The trades before the news, for every Solana token.**
 
-- **It spots the move.** It watches Solana tokens on CoinGecko data: the top movers, the trending pools and the tokens you follow.
-- **It explains the move.** For each move it reads the price, the liquidity, the trades and the news, and writes a short note. Every figure links to the data or the article behind it.
-- **It never invents a number.** The model writes placeholders, not figures. A check rejects a note that has a figure with no stored source.
+When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
-You can read the notes in a web view, on the command line, in Telegram and Discord, and through an MCP server. Live instance: <https://movers.angler.network>.
+[Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [Demo script](docs/demo-script.md)
+
+![A Who knew note: the verdict, the figures, the buyers before publication and the price after](docs/screenshots/whoknew-note.png)
+
+```sh
+git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
+```
+
+The command needs Node.js 26 and no key. It prints the Who knew note of a recorded news item, with a link on every figure.
+
+## What to check
+
+| Requirement | What the agent does | Where to check it |
+| --- | --- | --- |
+| An original question | Reads the trades of a token's pools before each news item, and states what was bought, by which wallets, and what the price did after | `npm run demo`; the [Who knew](#who-knew) section |
+| CoinGecko data | Pools, trades (including the trades range route), OHLCV, token info, top holders, gainers and losers, trending pools | [How CoinGecko API is used](#how-coingecko-api-is-used) |
+| Solana | Reads the receiving wallet of each listed buyer from the transaction, and the mint and freeze authority | [How Solana is used](#how-solana-is-used) |
+| Grounded figures | The model writes placeholders, never a digit; a check rejects a figure with no stored source | `packages/core/src/note/grounding.test.ts` |
+| Honest results | Grades every call against candles. The direction call is not stated because it did not beat chance | The `/grades` page of the web view |
+| Runs with no key | Demo mode replays recorded data in this repository | [Run the demo](#run-the-demo) |
+| Survives a failing service | The home page names the paused part and keeps the data cards; `/api/health` reports each service | `/api/health` |
 
 ## Who knew?
 
