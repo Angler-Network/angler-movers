@@ -387,6 +387,10 @@ function signerSentence(pools: readonly Chosen[]): string {
     : `${lead} The agent found the receiving wallet in some of the listed transactions only; the other wallets are signers.`;
 }
 
+/** What every note says it cannot show; the terminal text prints the same line. */
+export const LIMITS_SENTENCE =
+  'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.';
+
 /** The note: the news, each pool, and what the data cannot show. Every figure is a placeholder. */
 export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined {
   const headline = say(ids, '[[token.symbol]]: trades before the news came out');
@@ -404,11 +408,7 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
     ...parts.pools.flatMap((chosen) => poolSentences(chosen, { anyFlow }, ids)),
-    say(
-      ids,
-      'This note shows trades in the covered range only. It does not show who owns the wallets or why they traded.',
-      { cite: tradesRanges(parts.pools), brief: true },
-    ),
+    say(ids, LIMITS_SENTENCE, { cite: tradesRanges(parts.pools), brief: true }),
     say(ids, signerSentence(parts.pools), { cite: tradesRanges(parts.pools), brief: true }),
   ]);
   if (!headline || tagged.length === 0) return undefined;

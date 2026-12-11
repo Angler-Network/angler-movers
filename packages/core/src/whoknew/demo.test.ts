@@ -7,6 +7,7 @@ import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import { checkGrounding } from '../note/index.ts';
 import { createWhoKnew } from './service.ts';
+import { terminalNote } from './terminal.ts';
 import { leadPool } from './verdict.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-whoknew-'));
@@ -44,5 +45,25 @@ describe('the committed Who knew demo event', () => {
       .reduce((sum, usd) => sum + usd, 0);
     expect(drawn).toBeGreaterThan(0);
     expect(drawn).toBeCloseTo(stated, 0);
+  });
+
+  it('prints as plain text for a terminal: the verdict first, a table, the buyers, numbered sources and no URL in the text', async () => {
+    const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
+    const text = note
+      ? terminalNote(
+          note,
+          { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
+          { coingeckoUrl: config.attribution.coingeckoUrl },
+        )
+      : '';
+    const lines = text.split('\n');
+    expect(lines[0]).toMatch(new RegExp(`^${note?.token.symbol}  `));
+    expect(text).toMatch(/\n {2}Bought +Sold +Wallets/);
+    expect(text).toContain('Buyers before publication');
+    expect(text).toMatch(/\nSources\n {2}\[1\] /);
+    expect(text).toContain('Powered by CoinGecko API');
+    const sourcesAt = lines.indexOf('Sources');
+    expect(lines.slice(0, sourcesAt).join('\n')).not.toMatch(/https?:\/\//);
+    expect(text.length).toBeLessThan(2_500);
   });
 });

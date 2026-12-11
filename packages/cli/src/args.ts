@@ -15,6 +15,7 @@ export const USAGE = `Usage: movers <command>
   grade                            grade the notes whose hour is over against the pool price
   demo                             the Who knew note of the recorded news item (demo mode, no key)
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
+                                   (demo and whoknew print Markdown with --markdown, and when piped)
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
   whoknew watch                    as news arrives, write a Who knew note for each Solana token it names
@@ -30,9 +31,9 @@ export type Command =
   | { name: 'whoknew-watch' }
   | { name: 'whoknew-buyers' }
   | { name: 'whoknew-active' }
-  | { name: 'whoknew'; query: string }
+  | { name: 'whoknew'; query: string; markdown: boolean }
   | { name: 'grade' }
-  | { name: 'demo' }
+  | { name: 'demo'; markdown: boolean }
   | { name: 'follow'; wallet: string }
   | { name: 'notes' }
   | { name: 'post'; noteId: string; to: ChannelName }
@@ -80,9 +81,12 @@ export function parseCommand(argv: string[]): Command {
       const query = only(args, 'news id or token');
       if (query === 'watch') return { name: 'whoknew-watch' };
       if (query === 'buyers') return { name: 'whoknew-buyers' };
-      return query === 'active' ? { name: 'whoknew-active' } : { name, query };
+      return query === 'active'
+        ? { name: 'whoknew-active' }
+        : { name, query, markdown: values.markdown === true };
     }
     case 'demo':
+      return { name, markdown: values.markdown === true };
     case 'grade':
     case 'notes':
     case 'mcp':
@@ -106,6 +110,7 @@ function parse(argv: string[]) {
       window: { type: 'string' },
       once: { type: 'boolean' },
       force: { type: 'boolean' },
+      markdown: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },
     },
   });

@@ -73,6 +73,7 @@ function phrase(sec: number): string | undefined {
 
 /** "buys were $8.85K and sells $684.00"; a side with nothing is said as "there were no sells", never as a zero. */
 function sides(buy: number, buyId: string, sell: number, sellId: string): string {
+  if (buy === 0 && sell === 0) return 'there were no trades';
   const buys = buy === 0 ? 'there were no buys' : `buys were {${buyId}}`;
   const sells =
     sell === 0 ? 'there were no sells' : `${buy === 0 ? 'sells were' : 'sells'} {${sellId}}`;
