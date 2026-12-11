@@ -14,14 +14,14 @@ export function VerdictBlock({ verdict, byId }: { verdict: Verdict; byId: ById }
   return (
     <Card>
       <Badge tone={VERDICT_TONE[verdict.label]}>{VERDICT_TEXT[verdict.label]}</Badge>
-      <p className="mt-2 text-lead leading-relaxed [overflow-wrap:anywhere]">
+      <p className="mt-2 text-section leading-snug [overflow-wrap:anywhere]">
         <NoteText text={verdict.text} byId={byId} />
         <SourceLinks ids={verdict.evidence} byId={byId} />
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         {verdict.tiles.map((tile) => (
           <div key={tile.label}>
-            <dt className="text-micro uppercase tracking-wide text-app-faint">{tile.label}</dt>
+            <dt className="text-label uppercase tracking-wide text-app-faint">{tile.label}</dt>
             <dd className="mt-0.5 text-body">
               {tile.none ? 'None' : <FigureLink id={tile.id} byId={byId} />}
             </dd>
@@ -38,5 +38,5 @@ export function VerdictPill({ verdict }: { verdict: Verdict }) {
 }
 
 export function VerdictLine({ verdict, byId }: { verdict: Verdict; byId: ById }) {
-  return <p className="mt-0.5 text-small text-app-muted">{toPlainText(verdict.short, byId)}</p>;
+  return <p className="mt-0.5 text-body text-app-muted">{toPlainText(verdict.short, byId)}</p>;
 }
