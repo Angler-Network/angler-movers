@@ -51,26 +51,39 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
   const { largestBuyers, boughtAndSold, buyCount } = flow.analysis.window;
   const listed = largestBuyers.map((buyer, index) => {
     const name = (field: string) => key(`buyer.${index}.${field}`);
-    const sold = `The same signer sold [[${name('soldUsd')}]] in [[${name('soldCount')}]] sell ${plural(buyer.soldCount, 'trade')} in the window.`;
+    const none = buyer.soldCount === 0;
+    const sold = none
+      ? 'The same signer made no sell in the window.'
+      : `The same signer sold [[${name('soldUsd')}]] in [[${name('soldCount')}]] sell ${plural(buyer.soldCount, 'trade')} in the window.`;
+    const several =
+      (buyer.signers ?? 1) > 1 ? ` [[${name('signers')}]] signers credited this wallet.` : '';
+    const automated =
+      buyer.signs && buyer.signs.length > 0
+        ? ` The trades of the signer show: [[${name('signs')}]], in [[${name('trades')}]] trades in the window. The note lists it after the others.`
+        : '';
+    const options = {
+      brief: true,
+      cite: [name('soldUsd'), name('soldCount')],
+    };
     const receiver = receivers[index];
     if (receiver?.status === 'other') {
       return say(
         ids,
-        `Buyer before publication: wallet [[${name('receiver')}]] received the token in transaction [[${name('tx')}]], which wallet [[${name('wallet')}]] signed. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
-        { brief: true },
+        `Buyer before publication: wallet [[${name('receiver')}]] received the token in transaction [[${name('tx')}]], which wallet [[${name('wallet')}]] signed. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}${several}${automated}`,
+        options,
       );
     }
     if (receiver?.status === 'same') {
       return say(
         ids,
-        `Buyer before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]] and received the token in it. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}`,
-        { cite: [name('receiver')], brief: true },
+        `Buyer before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]] and received the token in it. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold}${several}${automated}`,
+        { ...options, cite: [...options.cite, name('receiver')] },
       );
     }
     return say(
       ids,
-      `Signer of buys before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]]. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold} The data does not show which wallet received the token.`,
-      { brief: true },
+      `Signer of buys before publication: wallet [[${name('wallet')}]] signed transaction [[${name('tx')}]]. The signer bought [[${name('usd')}]] in the window, and its largest purchase was [[${name('txUsd')}]]. ${sold} The data does not show which wallet received the token.${several}${automated}`,
+      options,
     );
   });
   const both = boughtAndSold.map((buyer, index) => {
@@ -232,6 +245,9 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
       const receiver = id(key(`buyer.${index}.receiver`));
       const soldUsd = id(key(`buyer.${index}.soldUsd`));
       const soldCount = id(key(`buyer.${index}.soldCount`));
+      const signers = id(key(`buyer.${index}.signers`));
+      const trades = id(key(`buyer.${index}.trades`));
+      const signs = id(key(`buyer.${index}.signs`));
       return wallet && usd && tx && txUsd
         ? [
             {
@@ -242,6 +258,9 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
               ...(receiver && { receiver }),
               ...(soldUsd && { soldUsd }),
               ...(soldCount && { soldCount }),
+              ...(signers && { signers }),
+              ...(trades && { trades }),
+              ...(signs && { signs }),
             },
           ]
         : [];

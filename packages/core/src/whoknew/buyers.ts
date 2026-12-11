@@ -4,12 +4,14 @@ import { hasFlow, type WhoKnewNote } from './model.ts';
 
 type Listed = Pick<WhoKnewNote, 'summary' | 'evidence'>;
 
-/** The wallets listed as buyers before publication, each counted once: the same wallet can lead the pools of two series. */
+/** The wallets listed as buyers before publication, each counted once: the same wallet can lead the pools of two series, and two signers can credit one receiver. */
 export function listedBuyers(note: Listed): number {
   const wallets = new Set<string>();
   for (const pool of note.summary ?? []) {
-    for (const { wallet } of pool.buyers) {
-      const address = note.evidence.find((item) => item.id === wallet)?.value;
+    for (const { wallet, receiver } of pool.buyers) {
+      // The wallet that received the token is the buyer; the signer only where it was not read.
+      const holder = receiver ?? wallet;
+      const address = note.evidence.find((item) => item.id === holder)?.value;
       if (address !== undefined) wallets.add(String(address));
     }
   }

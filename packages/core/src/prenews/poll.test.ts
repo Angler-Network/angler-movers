@@ -15,7 +15,7 @@ import { type BufferState, emptyBuffer } from './buffer-file.ts';
 import { pollOnce } from './poll.ts';
 import { resolveScope } from './scope.ts';
 import type { Series } from './series.ts';
-import { SEC, T, trade } from './testing.ts';
+import { NO_BOT_RULES, SEC, T, trade } from './testing.ts';
 import { toTrades } from './trade.ts';
 
 const demo = loadConfig({ PRENEWS_LARGE_TRADE_USD: '2500' });
@@ -198,6 +198,7 @@ describe('pollOnce', () => {
         windowSec: 600,
         topBuyers: 1,
         minBuyUsd: 0,
+        ...NO_BOT_RULES,
       }),
     ];
     expect(analysis.coverage.windowCovered).toBe(false);

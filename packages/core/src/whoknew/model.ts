@@ -55,6 +55,11 @@ const poolSummarySchema = z.object({
       /** What the signer sold in the same window: USD and number of sells. Absent in notes stored before they were kept. */
       soldUsd: evidenceId.optional(),
       soldCount: evidenceId.optional(),
+      /** How many signers credited this wallet, when more than one: they are one buyer. */
+      signers: evidenceId.optional(),
+      /** Trades of the signer in the window, and what they show of automation (present only when they show something). A buyer with `signs` is listed last and is left out of the repeat early buyers. */
+      trades: evidenceId.optional(),
+      signs: evidenceId.optional(),
     }),
   ),
   /**

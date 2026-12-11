@@ -10,6 +10,7 @@ import {
   type TransferSource,
 } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
+import { listedBuyers } from './buyers.ts';
 import { whoKnewNoteSchema } from './model.ts';
 import { noFlowLine } from './no-flow.ts';
 import { refreshPriceAfter } from './refresh.ts';
@@ -24,7 +25,7 @@ const ACCUSATION = /insider|front.?run|illegal|fraud|cheat|scam|leak|tipped|mani
 
 const trades = [
   trade(300, { wallet: 'BigBuyerWallet', usd: 9000, txHash: 'BigBuyerTx' }),
-  trade(200, { wallet: 'SmallBuyerWallet', usd: 150, txHash: 'SmallBuyerTx' }),
+  trade(200, { wallet: 'SmallBuyerWallet', usd: 400, txHash: 'SmallBuyerTx' }),
   trade(100, { kind: 'sell', wallet: 'SellerWallet', usd: 700 }),
   trade(900, { wallet: 'EarlierWallet', usd: 300 }),
 ];
@@ -572,5 +573,72 @@ describe('Who knew note: a wallet that bought and sold in the window', () => {
     const words = repeatMarkdown(report, { coingeckoUrl: 'https://cg.test' });
     expect(words).toContain('sold $1K in 1 sell trade');
     expect(words).not.toContain('BotWallet');
+  });
+});
+
+describe('Who knew note: who the buyers are (#351)', () => {
+  const second = {
+    ...event,
+    newsId: 4244,
+    title: 'Another story about the token',
+    url: 'https://news.example.com/another',
+  };
+
+  it('counts two signers that credit one receiver as one buyer, with the sum they credited', async () => {
+    const data: Data = {
+      candles,
+      trades: [
+        trade(300, { wallet: 'SignerOne', usd: 3000, txHash: 'TxOne' }),
+        trade(200, { wallet: 'SignerTwo', usd: 2000, txHash: 'TxTwo' }),
+      ],
+    };
+    const sameOwner: TransferSource = {
+      transfer: async (tx) => ({
+        fetchedAt: new Date(NOW).toISOString(),
+        mint: MINT,
+        received: tx.startsWith('Tx') ? credit('SharedOwner') : [],
+      }),
+    };
+    const n = await note(liveConfig, data, event, undefined, sameOwner);
+    const [pool] = n?.summary ?? [];
+    expect(pool?.buyers).toHaveLength(1);
+    const value = (id: string | undefined) => n?.evidence.find((i) => i.id === id)?.value;
+    const [buyer] = pool?.buyers ?? [];
+    expect([value(buyer?.receiver), value(buyer?.usd), value(buyer?.signers)]).toEqual([
+      'SharedOwner',
+      5000,
+      2,
+    ]);
+    expect(text(n)).toContain('2 signers credited this wallet');
+    expect(n && listedBuyers(n)).toBe(1);
+    expect(checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? [])).toEqual({
+      ok: true,
+    });
+  });
+
+  it('lists a wallet whose trades read as automated last, says what they show, and leaves it out of the repeat buyers', async () => {
+    const data: Data = {
+      candles,
+      trades: [
+        ...Array.from({ length: 40 }, (_, i) =>
+          trade(500 - i * 10, { wallet: 'BotWallet', usd: 30, txHash: `BotTx${i}` }),
+        ),
+        trade(100, { wallet: 'RealWallet', usd: 400, txHash: 'RealTx' }),
+      ],
+    };
+    const first = await note(liveConfig, data);
+    const next = await note(liveConfig, data, second);
+    const [pool] = first?.summary ?? [];
+    const value = (id: string | undefined) => first?.evidence.find((i) => i.id === id)?.value;
+    expect(pool?.buyers.map((b) => value(b.wallet))).toEqual(['RealWallet', 'BotWallet']);
+    expect(value(pool?.buyers[1]?.signs)).toBe('equal amounts');
+    expect(pool?.buyers[0]?.signs).toBeUndefined();
+    expect(text(first)).toContain(
+      'The trades of the signer show: equal amounts, in 40 trades in the window',
+    );
+    expect(text(first)).toContain('made no sell in the window');
+    const notes = [first, next].flatMap((n) => (n ? [n] : []));
+    const report = repeatEarlyBuyers(notes, { maxWindows: 5, minBuyUsd: 100 });
+    expect(report.buyers.map((b) => b.wallet)).toEqual(['RealWallet']);
   });
 });
