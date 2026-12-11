@@ -8,6 +8,8 @@ export interface NewsEvent {
   titleTranslated?: boolean | undefined;
   /** The English name of the post's language, when Angler gives it and the title is a translation. */
   language?: string | undefined;
+  /** The language code of the post (`zh`), when Angler gives it. */
+  lang?: string | undefined;
   url: string;
   /** The time window of the pre-news analysis ends here. */
   publishedAt: string;

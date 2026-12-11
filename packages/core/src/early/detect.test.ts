@@ -57,7 +57,7 @@ function earlierNote(
     news: {
       id: newsId,
       title: `Old news ${newsId}`,
-      url: 'https://news.test/a',
+      url: `https://news.test/${newsId}`,
       publishedAt: '2026-12-01T00:00:00.000Z',
     },
     token: { symbol: 'OLD', mint: 'OldMint' },

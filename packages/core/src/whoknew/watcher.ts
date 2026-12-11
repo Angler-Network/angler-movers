@@ -35,6 +35,12 @@ export interface WatcherOptions {
   maxPerHour: number;
   /** True to analyse the event. A string is the reason it is not analysed: it is logged, so the event does not end in silence. */
   accept: (event: NewsEvent) => Promise<true | string>;
+  /**
+   * Reads the item again when the note is due: Angler adds the English title of a post in another
+   * language some minutes after it arrives. Returns the event with that title, or the reason the
+   * title now rules the item out.
+   */
+  retitle?: (event: NewsEvent) => Promise<NewsEvent | string>;
   onNote: (note: WhoKnewNote) => void | Promise<void>;
   now?: () => number;
 }
@@ -118,7 +124,13 @@ export function createWatcher(options: WatcherOptions): Watcher {
     if (!saved?.prepared) await pending.put({ event, dueAt, prepared });
     await waitUntil(dueAt);
     if (signal.aborted) return;
-    const note = await analyzer.finish(event, prepared);
+    const titled = options.retitle ? await options.retitle(event).catch(() => event) : event;
+    if (typeof titled === 'string') {
+      await pending.remove(event);
+      log.warn(`whoknew: news ${event.newsId} ${event.symbol}: no note, ${titled}`);
+      return;
+    }
+    const note = await analyzer.finish(titled, prepared);
     if (!note) {
       await pending.remove(event);
       log.warn(`whoknew: news ${event.newsId} ${event.symbol}: no trade data, no note written`);
