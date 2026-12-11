@@ -40,9 +40,6 @@ export default async function WhoKnewList({
         <Link href="/who-knew/buyers" className="font-medium underline">
           Repeat early buyers
         </Link>
-        <Link href="/who-knew/active" className="font-medium underline">
-          Early buyers are active
-        </Link>
       </nav>
       {notes.length === 0 ? (
         <p className="text-app-muted">
