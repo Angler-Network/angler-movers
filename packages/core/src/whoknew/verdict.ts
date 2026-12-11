@@ -44,7 +44,7 @@ export interface Verdict {
 
 type Input = Pick<WhoKnewNote, 'summary' | 'evidence' | 'token'>;
 
-const numberOf = (byId: ReadonlyMap<string, Evidence>, id: string | undefined) => {
+const numberOf = (byId: ReadonlyMap<string, Pick<Evidence, 'value'>>, id: string | undefined) => {
   const value = id === undefined ? undefined : byId.get(id)?.value;
   return typeof value === 'number' ? value : undefined;
 };
@@ -79,8 +79,11 @@ function sides(buy: number, buyId: string, sell: number, sellId: string): string
   return `${buys} and ${sells}`;
 }
 
-/** The pool the verdict speaks of: the one with the most USD traded before the news. */
-function leadPool(summary: readonly PoolSummary[], byId: ReadonlyMap<string, Evidence>) {
+/** The pool the verdict speaks of, and the note leads with: the one with the most USD traded before the news. */
+export function leadPool(
+  summary: readonly PoolSummary[],
+  byId: ReadonlyMap<string, Pick<Evidence, 'value'>>,
+) {
   const traded = (pool: PoolSummary) =>
     (numberOf(byId, pool.buyUsd) ?? 0) + (numberOf(byId, pool.sellUsd) ?? 0);
   return summary

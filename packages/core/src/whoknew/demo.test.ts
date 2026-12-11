@@ -7,6 +7,7 @@ import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import { checkGrounding } from '../note/index.ts';
 import { createWhoKnew } from './service.ts';
+import { leadPool } from './verdict.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-whoknew-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));
@@ -28,5 +29,20 @@ describe('the committed Who knew demo event', () => {
     const flags = note?.evidence.filter((i) => i.label.startsWith('Data covers the whole window'));
     expect(flags?.length).toBeGreaterThan(0);
     for (const flag of flags ?? []) expect(flag.value).toBe('yes');
+  });
+
+  it('draws the flow chart of the pool the note leads with, the one its figures and buyers are about', async () => {
+    const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
+    const byId = new Map(note?.evidence.map((item) => [item.id, item]));
+    expect(note?.chart?.pool).toBe(leadPool(note?.summary ?? [], byId)?.pool);
+    // The same trades, counted the same way: the chart holds the buys of the window the note states.
+    const window = note?.chart && (note.chart.windowStart - note.chart.from) / 60_000;
+    const lead = leadPool(note?.summary ?? [], byId);
+    const stated = Number(byId.get(lead?.buyUsd ?? '')?.value);
+    const drawn = note?.chart?.buy
+      .slice(Math.floor(window ?? 0), Math.floor(window ?? 0) + 16)
+      .reduce((sum, usd) => sum + usd, 0);
+    expect(drawn).toBeGreaterThan(0);
+    expect(drawn).toBeCloseTo(stated, 0);
   });
 });
