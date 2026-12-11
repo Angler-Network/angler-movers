@@ -127,6 +127,7 @@ const envSchema = z
     MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
     MOVE_MIN_RESERVE_USD: z.coerce.number().min(0).default(10_000),
     MOVE_MIN_VOLUME_SHARE: z.coerce.number().min(0).max(1).default(0.01),
+    MOVE_MARKET_SHARE: z.coerce.number().min(0).max(1).default(0.5),
 
     ...recorderEnvShape,
     ...prenewsEnvShape,
@@ -214,6 +215,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       capMaxOverFdv: env.EVIDENCE_CAP_MAX_OVER_FDV,
       poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,
       poolMinVolumeShare: env.MOVE_MIN_VOLUME_SHARE,
+      marketShare: env.MOVE_MARKET_SHARE,
     },
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
     llm: {

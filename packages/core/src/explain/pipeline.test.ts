@@ -2,6 +2,7 @@ import { cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
+import { MARKET_CHANGE_LABEL } from '../evidence/fetch-coingecko.ts';
 import { FixtureMissingError, fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
@@ -185,7 +186,9 @@ describe('explain in live mode', () => {
       ]),
     );
     const { move, evidence } = await pipeline.evidence(recorded.mint, '1h');
-    const changes = evidence.filter((item) => item.kind === 'price_change');
+    const changes = evidence.filter(
+      (item) => item.kind === 'price_change' && item.label !== MARKET_CHANGE_LABEL,
+    );
     expect(changes.map((item) => item.value)).toEqual([400]);
     expect(move).toMatchObject({ changePct: 400, sinceOpen: true });
   });
