@@ -3,6 +3,7 @@ import {
   bandLine,
   baselineLine,
   callCount,
+  directionLine,
   directionNeverLine,
   directionRule,
   headlineLine,
@@ -117,5 +118,24 @@ describe('the live record of the calls', () => {
   ])('shows the baselines only from the moves a rate needs: %i moves', (n, line) => {
     const shares = { trainMajority: 0.299, heldOutMajority: 0.463, coinFlip: 1 / 3 };
     expect(baselineLine({ n, ...shares }, 10)).toBe(line);
+  });
+});
+
+describe('the direction line of the track record', () => {
+  it.each([
+    [
+      'no threshold beat the baselines',
+      { rate: null, gain: null },
+      null,
+      'Direction: not stated. It did not beat chance.',
+    ],
+    [
+      'a stated direction that beats its baseline',
+      { rate: 0.62, gain: 0.07 },
+      0.7,
+      'Direction: right in 62% of the calls it stated, 7 points above the better baseline.',
+    ],
+  ])('says it for %s', (_, report, threshold, line) => {
+    expect(directionLine(report, threshold)).toBe(line);
   });
 });

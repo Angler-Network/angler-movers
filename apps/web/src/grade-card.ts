@@ -118,3 +118,17 @@ export function directionRule(threshold: number | null): string {
 /** The line of a direction that no graded call has stated; undefined when the model states directions. */
 export const directionNeverLine = (threshold: number | null): string | undefined =>
   threshold === null ? `Never stated. ${directionRule(threshold)}` : undefined;
+
+/**
+ * The direction in one line for the track record page: not stated when no threshold made it beat the
+ * baselines, else its held-out rate against the best baseline.
+ */
+export function directionLine(
+  report: Pick<CallReport, 'rate' | 'gain'>,
+  threshold: number | null,
+): string {
+  if (threshold === null || report.rate === null || report.gain === null) {
+    return 'Direction: not stated. It did not beat chance.';
+  }
+  return `Direction: right in ${percent(report.rate)} of the calls it stated, ${gainLine(report.gain)}.`;
+}
