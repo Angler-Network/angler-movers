@@ -1,28 +1,19 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { Badge } from '@/components/badge';
-import { ChangeBadge } from '@/components/change-badge';
-import { DemoBadge } from '@/components/demo-badge';
 import { FollowWallet } from '@/components/follow-wallet';
-import { ListCard, NoteRow } from '@/components/list-card';
-import { OlderNotes } from '@/components/older-notes';
+import { MovingCard } from '@/components/moving-card';
 import { ShowMore } from '@/components/show-more';
-import { TokenAvatar } from '@/components/token-avatar';
+import { StatusStrip } from '@/components/status-strip';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import {
   ATTRIBUTION_TEXT,
-  countOlder,
   demoWallets,
-  evidenceById,
-  formatAddress,
-  formatTime,
   leadNote,
   loadConfig,
-  moveSpan,
-  noCurrentNotesLine,
+  readStatus,
   showsCoingecko,
-  toPlainText,
 } from '@/src/core';
+import { listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -36,19 +27,18 @@ export default async function NoteList({
 }) {
   const config = loadConfig();
   const page = pageOf((await searchParams).page);
-  const [all, older, whoKnew] = await Promise.all([
-    listNotes(config),
-    countOlder(config),
-    listWhoKnew(config),
-  ]);
-  const { rows: notes, remaining } = paged(all, page, config.webPageSize);
+  const [all, whoKnew] = await Promise.all([listNotes(config), listWhoKnew(config)]);
+  const moving = await listMoving(config, all);
+  const movingPage = paged(moving, page, config.webPageSize);
+  const status = await readStatus(config);
   const leadWhoKnew = leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
-  const shown = leadWhoKnew ? [leadWhoKnew, ...notes] : notes;
+  const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
   const footAttributes = shown.some(showsCoingecko);
 
   return (
     <>
+      <StatusStrip status={status} demo={config.demoMode} />
       <section className="mb-6">
         <h1 className="text-section font-semibold">Why a Solana token moved</h1>
         <p className="mt-1 text-body text-app-muted">
@@ -66,51 +56,23 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
-      <h2 className="mb-4 text-section font-semibold">Latest moves</h2>
-      {notes.length === 0 ? (
+      <h2 className="mb-4 text-section font-semibold">Moving now</h2>
+      {moving.length === 0 ? (
         <p className="text-body text-app-muted">
-          {noCurrentNotesLine(older.notes) ?? 'No move notes yet.'} The agent writes one when a
-          token it watches moves sharply.
+          No token has moved {config.detector.thresholdPct}% or more since the last check.
         </p>
       ) : (
-        <ListCard>
-          {notes.map((note) => (
-            <NoteRow
-              key={note.id}
-              href={`/notes/${note.id}`}
-              avatar={<TokenAvatar symbol={note.move.token.symbol} />}
-              heading={
-                <>
-                  <span className="text-body font-semibold">{note.move.token.symbol}</span>
-                  <span
-                    title={note.move.token.mint}
-                    className="font-mono text-label text-app-muted"
-                  >
-                    {formatAddress(note.move.token.mint)}
-                  </span>
-                  <span className="truncate text-label text-app-muted">{note.move.token.name}</span>
-                </>
-              }
-              badges={
-                <>
-                  <Badge>{moveSpan(note.move)}</Badge>
-                  {note.demo && <DemoBadge />}
-                </>
-              }
-              time={<time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>}
-            >
-              <p className="mt-0.5 text-title font-semibold leading-snug">
-                {toPlainText(note.draft.headline, evidenceById(note.evidence))}
-              </p>
-              <div className="mt-1">
-                <ChangeBadge move={note.move} withWindow={false} />
-              </div>
-            </NoteRow>
+        <ul className="grid gap-3">
+          {movingPage.rows.map((item) => (
+            <MovingCard key={item.id} item={item} />
           ))}
-        </ListCard>
+        </ul>
       )}
-      <ShowMore href={`/?page=${page + 1}`} remaining={remaining} size={config.webPageSize} />
-      {notes.length > 0 && <OlderNotes count={older.notes} />}
+      <ShowMore
+        href={`/?page=${page + 1}`}
+        remaining={movingPage.remaining}
+        size={config.webPageSize}
+      />
       <details className="mt-8">
         <summary className="cursor-pointer text-body font-medium">Follow a wallet: preview</summary>
         <div className="mt-3">

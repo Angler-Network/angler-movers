@@ -32,7 +32,11 @@ const visits: Visit[] = [
     name: 'moves list',
     path: '/',
     status: 200,
-    shows: ['Latest moves', ...manifest.tokens.map((token) => token.symbol)],
+    shows: [
+      'Moving now',
+      'Demo mode: recorded data',
+      ...manifest.tokens.map((token) => token.symbol),
+    ],
   },
   {
     name: 'track record',

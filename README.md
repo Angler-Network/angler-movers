@@ -32,7 +32,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 Two pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. Two pictures are demo data: the production build in demo mode, from the recorded data. The live site has no move note at the time of writing, because its language model gateway is down, so the home page and the move note come from the demo build.
 
-The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item and "1 buyer before publication". Under it, "Latest moves" lists the move notes (PQC, ANSEM, QI, PUMP).
+The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item and "1 buyer before publication". Under it, "Moving now" lists the move cards (PQC, ANSEM, QI, PUMP).
 
 ![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
 

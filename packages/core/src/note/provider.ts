@@ -1,8 +1,9 @@
 import { APIConnectionError as AnthropicConnectionError } from '@anthropic-ai/sdk';
 import { APIConnectionError as OpenAiConnectionError } from 'openai';
 import type { Config } from '../config.ts';
-import { HttpError, UnreachableError } from '../http.ts';
+import { HttpError, showsFailure, UnreachableError } from '../http.ts';
 import type { Evidence, Move } from '../model.ts';
+import { reportService } from '../status/observe.ts';
 import { createAnthropicModel } from './anthropic.ts';
 import { providerDetail } from './llm-error.ts';
 import { createOpenAiModel } from './openai.ts';
@@ -38,13 +39,18 @@ function namingTheService(model: NoteModel, secrets: readonly (string | undefine
   return {
     async draft(...args) {
       try {
-        return await model.draft(...args);
+        const draft = await model.draft(...args);
+        reportService('llm', true);
+        return draft;
       } catch (error) {
         const status = (error as { status?: unknown } | null)?.status;
         if (typeof status === 'number') {
-          throw new HttpError(status, 'the model', 'llm', providerDetail(error, secrets));
+          const failure = new HttpError(status, 'the model', 'llm', providerDetail(error, secrets));
+          reportService('llm', !showsFailure(failure.status));
+          throw failure;
         }
         if (error instanceof OpenAiConnectionError || error instanceof AnthropicConnectionError) {
+          reportService('llm', false);
           throw new UnreachableError('llm');
         }
         throw error;

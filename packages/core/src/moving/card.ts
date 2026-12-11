@@ -1,0 +1,89 @@
+import { join } from 'node:path';
+import { z } from 'zod';
+import type { Config } from '../config.ts';
+import {
+  LIQUIDITY_LABEL,
+  POOL_VOLUME_LABEL,
+  PRICE_CHANGE_LABEL,
+} from '../evidence/coingecko-items.ts';
+import { noteChangeItem } from '../evidence/move-change.ts';
+import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
+import { feedUnread } from '../silent/hint.ts';
+import { createJsonDir, type JsonDir } from '../store/index.ts';
+
+export type NewsState = 'yes' | 'no' | 'not-checked';
+
+/** The news of a move, from the evidence it was collected with. */
+export function newsState(evidence: readonly Evidence[]): NewsState {
+  if (evidence.some((item) => item.kind === 'news')) return 'yes';
+  return feedUnread(evidence) ? 'not-checked' : 'no';
+}
+
+/** The figures a "Moving now" card shows, each as the stored item with its source. */
+export function cardFigures(evidence: readonly Evidence[]) {
+  const labelled = (kind: Evidence['kind'], label: string) =>
+    evidence.find((item) => item.kind === kind && item.label === label);
+  return {
+    change: noteChangeItem(evidence) ?? labelled('price_change', PRICE_CHANGE_LABEL),
+    volume: labelled('volume', POOL_VOLUME_LABEL),
+    liquidity: labelled('liquidity', LIQUIDITY_LABEL),
+  };
+}
+
+/**
+ * A move the detector found and the agent collected the evidence for, kept before the model writes
+ * its note. It holds only the items the card shows, so a page can show the move when the model is
+ * down. It is replaced once a note of the token and the window is stored.
+ */
+const moveCardSchema = z.object({
+  id: z.string(),
+  move: moveSchema,
+  evidence: z.array(evidenceSchema),
+  news: z.enum(['yes', 'no', 'not-checked']),
+  createdAt: z.iso.datetime(),
+  format: z.number().int().default(0),
+  demo: z.boolean(),
+});
+export type MoveCard = z.infer<typeof moveCardSchema>;
+
+export const moveCardId = (move: Pick<Move, 'token' | 'window'>) =>
+  `${move.token.mint}-${move.window}`;
+
+export function moveCardOf(
+  move: Move,
+  evidence: readonly Evidence[],
+  { at, demo }: { at: string; demo: boolean },
+): MoveCard {
+  const { change, volume, liquidity } = cardFigures(evidence);
+  return {
+    id: moveCardId(move),
+    move,
+    evidence: [change, volume, liquidity].filter((item) => item !== undefined),
+    news: newsState(evidence),
+    createdAt: at,
+    format: 0,
+    demo,
+  };
+}
+
+export type MoveCardStore = JsonDir<MoveCard>;
+
+const SUBDIR = 'moving';
+
+/** One JSON file per token and window in `<dataDir>/moving`. A newer card replaces an older one of the same move. */
+export function createMoveCardStore(
+  config: Pick<Config, 'dataDir'>,
+  warn: (message: string) => void = console.warn,
+): MoveCardStore {
+  return createJsonDir(
+    join(config.dataDir, SUBDIR),
+    moveCardSchema,
+    warn,
+    {
+      id: (card) => card.id,
+      at: (card) => card.createdAt,
+      current: () => true,
+    },
+    'moving cards',
+  );
+}

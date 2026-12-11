@@ -1,0 +1,76 @@
+import type { Evidence, Move, Note } from '../model.ts';
+import { toPlainText } from '../note/index.ts';
+import { evidenceById } from '../note/placeholders.ts';
+import { MS_PER_SEC } from '../time.ts';
+import { cardFigures, type MoveCard, type NewsState, newsState } from './card.ts';
+
+/** One card of "Moving now": built from the detector's evidence, with the model's words when a note exists. */
+export interface MovingNow {
+  id: string;
+  move: Move;
+  /** The stored items the card shows; look them up in `evidence`. */
+  change?: Evidence | undefined;
+  volume?: Evidence | undefined;
+  liquidity?: Evidence | undefined;
+  news: NewsState;
+  at: string;
+  demo: boolean;
+  /** The note the model wrote for the move; absent while the summary is pending. */
+  note?: { id: string; headline: string; paragraph?: string };
+}
+
+export interface MovingInput {
+  notes: readonly Note[];
+  cards: readonly MoveCard[];
+  windowsSec: Record<Move['window'], number>;
+  now: number;
+}
+
+const sameMove = (a: Move, b: Move) => a.token.mint === b.token.mint && a.window === b.window;
+
+/** A move is "now" while its own window has not passed. Recorded demo data has no clock, so it stays. */
+const isNow = (at: string, demo: boolean, move: Move, input: MovingInput) =>
+  demo || input.now - Date.parse(at) < input.windowsSec[move.window] * MS_PER_SEC;
+
+/**
+ * The moves of the last windows, newest first: a note where the model wrote one, else the card the
+ * detector kept. One entry for each token and window. No model is needed for any figure.
+ */
+export function movingNow(input: MovingInput): MovingNow[] {
+  const fromNotes = input.notes
+    .filter((note) => isNow(note.createdAt, note.demo, note.move, input))
+    .map((note): MovingNow => {
+      const byId = evidenceById(note.evidence);
+      const [first] = note.draft.sentences;
+      return {
+        id: note.id,
+        move: note.move,
+        ...cardFigures(note.evidence),
+        news: newsState(note.evidence),
+        at: note.createdAt,
+        demo: note.demo,
+        note: {
+          id: note.id,
+          headline: toPlainText(note.draft.headline, byId),
+          ...(first && { paragraph: toPlainText(first.text, byId) }),
+        },
+      };
+    });
+  const pending = input.cards
+    .filter((card) => isNow(card.createdAt, card.demo, card.move, input))
+    .filter(
+      (card) =>
+        !fromNotes.some((item) => sameMove(item.move, card.move) && item.at >= card.createdAt),
+    )
+    .map(
+      (card): MovingNow => ({
+        id: card.id,
+        move: card.move,
+        ...cardFigures(card.evidence),
+        news: card.news,
+        at: card.createdAt,
+        demo: card.demo,
+      }),
+    );
+  return [...fromNotes, ...pending].sort((a, b) => b.at.localeCompare(a.at));
+}

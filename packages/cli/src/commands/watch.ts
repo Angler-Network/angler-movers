@@ -6,6 +6,7 @@ import {
   MoveSkippedError,
   MS_PER_SEC,
   type Pipeline,
+  type StatusRecorder,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import { errorText, secretsOf } from '../errors.ts';
@@ -56,7 +57,12 @@ async function explainOne(
 }
 
 /** A move is committed only when it is done, so a failed one comes back on the next pass. */
-async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<number> {
+/** The number of moves that failed and the number of tokens the scan looked at. */
+async function pass(
+  config: Config,
+  pipeline: Pipeline,
+  log: Log,
+): Promise<{ failed: number; scanned: number }> {
   const detection = await pipeline.detect(log.warn);
   let failed = 0;
   const unrecorded: string[] = [];
@@ -79,7 +85,7 @@ async function pass(config: Config, pipeline: Pipeline, log: Log): Promise<numbe
       `watch: skipped ${unrecorded.length} ${unrecorded.length === 1 ? 'mover' : 'movers'} with nothing recorded in demo mode: ${unrecorded.join(', ')}`,
     );
   }
-  return failed;
+  return { failed, scanned: detection.scannedTokens };
 }
 
 /**
@@ -95,13 +101,22 @@ export async function watch(
     once,
     signal,
     grade,
-  }: { once: boolean; signal: AbortSignal; grade?: (signal: AbortSignal) => Promise<void> },
+    status,
+  }: {
+    once: boolean;
+    signal: AbortSignal;
+    grade?: (signal: AbortSignal) => Promise<void>;
+    /** Told at the end of each pass, so the web view can say when the agent last checked. */
+    status?: StatusRecorder;
+  },
 ): Promise<void> {
   const delayMs = config.detector.intervalSec * MS_PER_SEC;
   do {
     let failed = 0;
     try {
-      failed = await pass(config, pipeline, log);
+      const done = await pass(config, pipeline, log);
+      failed = done.failed;
+      await status?.pass(done.scanned);
     } catch (error) {
       if (once) throw error;
       log.warn(`watch: pass failed: ${errorText(error, secretsOf(config))}`);

@@ -41,11 +41,11 @@ The times add up to 2 minutes 55 seconds. Speak at a calm pace. Each voice line 
 
 ## The move note
 
-The live site has no move note of the current version at the time of writing: its language model gateway is down (the token expired). The home page says "No move note of the current version yet" and how many older notes are not shown, under "Latest moves". Use one of the two click paths.
+The live site has no move note of the current version at the time of writing: its language model gateway is down (the token expired). The home page shows the "Moving now" cards with the figures from CoinGecko, "Summary pending" in place of the paragraph, and a status line that names the paused part. Use one of the two click paths.
 
 **Needs the live gateway; until then use the demo build.**
 
-- **Live path (when the gateway works).** In tab 1, under "Latest moves", click the first card. On the note: click one figure, and the CoinGecko page opens. Click one source chip. Scroll to the table "Data behind the note". Say the voice line. Do not use this path unless a card shows under "Latest moves" and the note has the current wording.
+- **Live path (when the gateway works).** In tab 1, under "Moving now", click the first card. On the note: click one figure, and the CoinGecko page opens. Click one source chip. Scroll to the table "Data behind the note". Say the voice line. Do not use this path unless a card shows under "Moving now" and the note has the current wording.
 - **Demo build path (now).** Run these steps before the video, and show only the browser in the video. Stop the server by its process ID after the take.
   1. `npm run build -w apps/web`
   2. `npm run movers -- explain QI` (the note is stored in `data/`; `explain PUMP` is the silent move)

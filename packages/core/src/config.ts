@@ -21,6 +21,7 @@ import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
 import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
+import { buildStatusConfig, statusEnvShape } from './status/config.ts';
 import { SEC_PER_MIN } from './time.ts';
 import {
   buildWhoKnewConfig,
@@ -136,6 +137,7 @@ const envSchema = z
     ...backtestEnvShape,
     ...backtestModelEnvShape,
     ...solanaEnvShape,
+    ...statusEnvShape,
   })
   .refine(seenOutlivesPoll, {
     path: ['WHOKNEW_SEEN_TTL_HOURS'],
@@ -258,6 +260,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     backtest,
     backtestModel: buildBacktestModelConfig(env),
     ...buildSolanaConfig(env),
+    status: buildStatusConfig(env),
     recorder: buildRecorderConfig(env),
   } as const;
 }
