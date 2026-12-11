@@ -24,6 +24,7 @@ export {
   type ChainSource,
   createChainSource,
   createRpc,
+  explorerPageUrl,
   recordMint,
   type TokenFacts,
 } from './sources/solana/index.ts';

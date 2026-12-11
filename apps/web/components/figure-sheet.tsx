@@ -1,0 +1,172 @@
+'use client';
+
+import { ExternalLink, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import type { FigureDetails } from '@/src/figure-details';
+
+const TIME_START = 11;
+const TIME_END = 19;
+const USD_FRACTION = 2;
+const ADDRESS_EDGE = 4;
+const SHORT_MIN = 12;
+
+const usd = (value: number) =>
+  `$${value.toLocaleString('en-US', { minimumFractionDigits: USD_FRACTION, maximumFractionDigits: USD_FRACTION })}`;
+const shorten = (text: string) =>
+  text.length > SHORT_MIN ? `${text.slice(0, ADDRESS_EDGE)}…${text.slice(-ADDRESS_EDGE)}` : text;
+const clock = (at: number) => new Date(at).toISOString().slice(TIME_START, TIME_END);
+const noun = (count: number, word: string) => `${count} ${count === 1 ? word : `${word}s`}`;
+
+/**
+ * One sheet for every figure of a page. A click on a figure that carries `data-figure` opens it: the
+ * value, the transactions that add up to it, their sum, and the API call that returned the data,
+ * without the key. A figure the page has no detail for keeps its link to the source.
+ */
+export function FigureSheet({ details }: { details: FigureDetails }) {
+  const [open, setOpen] = useState<string | undefined>();
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const link = event.target instanceof Element ? event.target.closest('a[data-figure]') : null;
+      const id = link instanceof HTMLElement ? link.dataset.figure : undefined;
+      if (!id || !details.figures[id]) return;
+      event.preventDefault();
+      setOpen(id);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [details]);
+
+  useEffect(() => {
+    if (open && !dialog.current?.open) dialog.current?.showModal();
+  }, [open]);
+
+  const figure = open ? details.figures[open] : undefined;
+  const trades = figure?.set ? (details.sets[figure.set] ?? []) : [];
+  const sum = trades.reduce((total, trade) => total + trade.usd, 0);
+  const wallets = new Set(trades.flatMap((trade) => (trade.wallet ? [trade.wallet] : []))).size;
+  const total =
+    figure?.measure === 'usd'
+      ? `Sum of ${noun(trades.length, 'transaction')}: ${usd(sum)}`
+      : figure?.measure === 'wallets'
+        ? `${noun(wallets, 'distinct wallet')} in ${noun(trades.length, 'transaction')}`
+        : noun(trades.length, 'transaction');
+
+  return (
+    <dialog
+      ref={dialog}
+      onClose={() => setOpen(undefined)}
+      aria-labelledby="figure-sheet-title"
+      className="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-app-hairline-strong bg-app-card p-0 text-app-ink backdrop:bg-black/60 sm:m-auto sm:max-w-xl sm:rounded-2xl"
+    >
+      {figure && (
+        <div className="flex max-h-[85dvh] flex-col">
+          <div className="flex items-start justify-between gap-4 border-b border-app-hairline px-5 py-4">
+            <div className="min-w-0">
+              <h2
+                id="figure-sheet-title"
+                className="text-label uppercase tracking-wide text-app-faint"
+              >
+                {figure.label}
+              </h2>
+              <p className="mt-1 text-section font-semibold [overflow-wrap:anywhere]">
+                {figure.value}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => dialog.current?.close()}
+              aria-label="Close"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-app-muted hover:text-app-ink"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </div>
+          <div className="overflow-y-auto px-5 py-4">
+            {trades.length > 0 ? (
+              <>
+                <p className="mb-2 text-body font-semibold">{total}</p>
+                <table className="w-full text-left text-label">
+                  <thead className="sr-only">
+                    <tr>
+                      <th>Time</th>
+                      <th>Side</th>
+                      <th>Wallet</th>
+                      <th>USD</th>
+                      <th>Transaction</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-app-hairline">
+                    {trades.map((trade) => (
+                      <tr key={`${trade.tx}:${trade.at}:${trade.kind}:${trade.usd}`}>
+                        <td className="py-1.5 pr-2 tabular-nums text-app-muted">
+                          {clock(trade.at)}
+                        </td>
+                        <td
+                          className={`py-1.5 pr-2 ${trade.kind === 'buy' ? 'text-app-up' : 'text-app-down'}`}
+                        >
+                          {trade.kind}
+                        </td>
+                        <td className="py-1.5 pr-2 font-mono">
+                          {trade.wallet ? (
+                            <a
+                              href={`${details.explorer.account}${trade.wallet}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="hover:underline"
+                              title={trade.wallet}
+                            >
+                              {shorten(trade.wallet)}
+                            </a>
+                          ) : (
+                            '-'
+                          )}
+                        </td>
+                        <td className="py-1.5 pr-2 text-right font-semibold tabular-nums">
+                          {usd(trade.usd)}
+                        </td>
+                        <td className="py-1.5">
+                          <a
+                            href={`${details.explorer.tx}${trade.tx}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open transaction ${shorten(trade.tx)} in the explorer, new tab`}
+                            className="inline-flex size-8 items-center justify-center text-app-muted hover:text-app-ink"
+                          >
+                            <ExternalLink className="size-4" aria-hidden />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </>
+            ) : (
+              <p className="text-body text-app-muted">
+                This figure is not a sum of stored transactions. It comes from the call below.
+              </p>
+            )}
+            <h3 className="mt-5 text-label uppercase tracking-wide text-app-faint">API call</h3>
+            <p className="mt-1 font-mono text-label text-app-muted [overflow-wrap:anywhere]">
+              GET {figure.endpoint}
+            </p>
+            <p className="mt-1 text-label text-app-faint">
+              Read {figure.fetchedAt}. The key is not shown.
+            </p>
+            <a
+              href={figure.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-body underline"
+            >
+              Open the source page
+              <ExternalLink className="size-4" aria-hidden />
+            </a>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}

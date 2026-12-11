@@ -40,6 +40,7 @@ function assembleNote(
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
   chart: WhoKnewNote['chart'],
+  trades: NonNullable<WhoKnewNote['trades']>,
 ): WhoKnewNote {
   const { draft, summary, brief, why, afterParts } = built;
   const horizonEnd =
@@ -57,6 +58,7 @@ function assembleNote(
     draft,
     summary,
     ...(chart && { chart }),
+    trades,
     ...(why && { why }),
     brief,
     evidence,
@@ -136,5 +138,9 @@ export async function finish(
     built,
     evidence,
     lead && leadId ? { pool: leadId, ...lead.chart } : undefined,
+    ordered.flatMap(({ pool, trades }) => {
+      const id = ids.get(`${pool}.address`);
+      return id ? [{ pool: id, trades }] : [];
+    }),
   );
 }

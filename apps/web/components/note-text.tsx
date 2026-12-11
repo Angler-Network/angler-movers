@@ -1,5 +1,6 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalAnchor } from '@/components/external-link';
+import { FIGURE_CLASS } from '@/components/figure-link';
 import { splitPlaceholders } from '@/src/core';
 
 /** Text with each figure as a link to the source of its evidence. */
@@ -11,7 +12,8 @@ export function NoteText({ text, byId }: { text: string; byId: ReadonlyMap<strin
       <ExternalAnchor
         key={segment.at}
         href={segment.evidence.source.url}
-        className="font-semibold hover:underline focus-visible:underline"
+        data-figure={segment.evidence.id}
+        className={FIGURE_CLASS}
       >
         {segment.shown}
       </ExternalAnchor>

@@ -58,7 +58,7 @@ A Who knew note in demo mode (about ETCHY). It gives the article and how long ag
 
 ![A Who knew note in demo mode: the article, the finding, the flow chart and the buyers before publication](docs/screenshots/whoknew-note.png)
 
-A move note for PUMP, a silent move (no news in the Angler feed). This picture is demo data, from the production build in demo mode: the "Demo data" label shows it. Each figure and each source is a link.
+A move note for PUMP, a silent move (no news in the Angler feed). This picture is demo data, from the production build in demo mode: the "Demo data" label shows it. Each figure and each source is a link. On a Who knew note, a click on a figure opens a sheet with its value, the transactions of the window that add up to it (time, wallet, USD, explorer link), their sum, and the API call that returned the data, without the key; the note stores those transactions.
 
 ![A move note in demo mode: every figure links to its source](docs/screenshots/move-note.png)
 
