@@ -37,7 +37,8 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     ...tokens.map((token) => token.symbol),
     ATTRIBUTION,
   ],
-  '/grades': () => ['Track record', 'Held-out test', 'Method'],
+  '/grades': () => ['Track record', 'We grade every call', 'Direction: not stated'],
+  '/grades/method': () => ['Method', 'Held-out test'],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
   '/who-knew/buyers': () => [
     'Repeat early buyers',
