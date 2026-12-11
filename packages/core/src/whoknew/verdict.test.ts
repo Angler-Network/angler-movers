@@ -124,6 +124,12 @@ describe('the verdict of a Who knew note', () => {
     );
   });
 
+  it('marks a side with nothing as none, in the tiles as in the text', () => {
+    const verdict = verdictOf(note({ buy: 625.93, sell: 0, baseBuy: 0, baseSell: 0 }), RULES);
+    const none = Object.fromEntries(verdict?.tiles.map((tile) => [tile.label, tile.none]) ?? []);
+    expect(none).toMatchObject({ Bought: false, Sold: true, 'Bought before that': true });
+  });
+
   it('says the price covers only part of the hour while it has not passed', () => {
     const input = note({ buy: 1, sell: 1, after: { change: 1.5, complete: false } });
     expect(verdictOf(input, RULES)?.text).toContain(

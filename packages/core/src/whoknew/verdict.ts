@@ -166,7 +166,13 @@ export function verdictOf(note: Input, rules: VerdictRules): Verdict | undefined
     { label: 'Sold', id: pool.sellUsd, none: sell === 0 },
     { label: 'Wallets', id: pool.wallets },
     ...(baseline?.buyUsd && baselineWhole
-      ? [{ label: 'Bought before that', id: baseline.buyUsd }]
+      ? [
+          {
+            label: 'Bought before that',
+            id: baseline.buyUsd,
+            none: numberOf(byId, baseline.buyUsd) === 0,
+          },
+        ]
       : []),
     ...(after?.change ? [{ label: 'Price after', id: after.change }] : []),
   ];

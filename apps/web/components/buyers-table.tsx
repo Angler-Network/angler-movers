@@ -101,7 +101,7 @@ function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: bool
         <FigureLink id={buyer.usd} byId={byId} />
       </td>
       <td className={SECOND} data-label="Sold">
-        <FigureLink id={buyer.soldUsd} byId={byId} />
+        {value(byId, buyer.soldUsd) === 0 ? 'none' : <FigureLink id={buyer.soldUsd} byId={byId} />}
       </td>
       <td className={SECOND} data-label="Diff">
         <Difference buyer={buyer} byId={byId} />
