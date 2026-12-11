@@ -91,6 +91,8 @@ export const {
   leadPool,
   verdictOf,
   movingNow,
+  CAUSE_TEXT,
+  causeOf,
   createMoveCardStore,
   readStatus,
   pausedParts,

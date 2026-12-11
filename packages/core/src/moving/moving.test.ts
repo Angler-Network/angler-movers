@@ -31,7 +31,7 @@ const figures = [
 const withNews = [...figures, item('e4', 'news', 'News headline', 'JUP ships')];
 
 const card = (evidence: Evidence[], createdAt = '2026-12-11T11:31:00.000Z') =>
-  moveCardOf(move, evidence, { at: createdAt, demo: false });
+  moveCardOf(move, evidence, { at: createdAt, demo: false, marketShare: 0.5 });
 const note = (createdAt: string) =>
   ({
     id: 'n1',
@@ -49,6 +49,7 @@ const input = (notes: Note[], cards = [card(figures)]) => ({
   notes,
   cards,
   windowsSec: WINDOWS,
+  marketShare: 0.5,
   now: NOW,
 });
 

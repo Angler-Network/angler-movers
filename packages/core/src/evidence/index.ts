@@ -1,3 +1,4 @@
+export { CAUSE_TEXT, type Cause, causeOf } from './cause.ts';
 export {
   type CollectOptions,
   collectEvidence,

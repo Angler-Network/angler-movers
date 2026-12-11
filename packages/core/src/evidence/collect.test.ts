@@ -7,6 +7,7 @@ import { silentSettings } from '../silent/settings.ts';
 import { NewsNotReadError } from '../sources/angler/index.ts';
 import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
+import { MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
 import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS } from './window.ts';
 
@@ -69,7 +70,10 @@ describe('collectEvidence on fixtures', () => {
       if (!address) throw new Error(`no top pool for ${move.token.symbol}`);
       const items = await collect(move);
       const poolKinds = new Set(['price_change', 'liquidity', 'ohlcv', 'trades']);
-      const poolItems = items.filter((item) => poolKinds.has(item.kind));
+      // SOL's change is a figure of the markets list, not of the pool.
+      const poolItems = items.filter(
+        (item) => poolKinds.has(item.kind) && item.label !== MARKET_CHANGE_LABEL,
+      );
       expect(poolItems.length).toBeGreaterThan(0);
       for (const item of poolItems)
         expect(item.source.url).toMatch(new RegExp(`/pools/${address}$`));
@@ -134,7 +138,12 @@ describe('a failing source', () => {
       const broken: EvidenceSources = {
         coingecko: {
           ...sources.coingecko,
-          ...(failed === 'coingecko' && { token: fail, tokenPools: fail, topHolders: fail }),
+          ...(failed === 'coingecko' && {
+            token: fail,
+            tokenPools: fail,
+            topHolders: fail,
+            categoryMarkets: fail,
+          }),
         },
         chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
         news: failed === 'angler' ? { newsForCoin: fail, newsFeed: fail } : sources.news,

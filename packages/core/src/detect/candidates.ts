@@ -28,7 +28,7 @@ export interface MarketChange {
 const POOL_FIELD = { '1h': 'h1', '6h': 'h6', '24h': 'h24' } as const;
 
 /** `/coins/markets` reports only these windows. */
-const MARKET_FIELD = {
+export const MARKET_FIELD = {
   '1h': 'price_change_percentage_1h_in_currency',
   '24h': 'price_change_percentage_24h_in_currency',
 } as const;
