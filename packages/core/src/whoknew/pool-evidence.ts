@@ -5,6 +5,7 @@ import { errorName } from '../error-name.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
 import { candleSeconds } from '../evidence/window.ts';
 import {
+  analyzeFlow,
   type FlowEvidenceContext,
   type KeyedDraft,
   type PoolRef,
@@ -16,7 +17,7 @@ import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
 import { type After, afterItems } from './after.ts';
 import { buildFlowChart } from './flow-chart.ts';
-import { resolveReceivers } from './receivers.ts';
+import { groupByReceiver, readReceivers, receiverItems } from './receivers.ts';
 import type { Chosen } from './sentences.ts';
 
 type ReadSource = Pick<CoingeckoSource, 'tokenPools' | 'tradesRange' | 'ohlcv' | 'poolPageUrl'>;
@@ -83,6 +84,8 @@ function flowContext(config: Config, poolPageUrl: string, fetchedAt: string): Fl
       windowSec: config.prenews.windowSec,
       topBuyers: config.prenews.topBuyers,
       minBuyUsd: config.whoKnew.minBuyUsd,
+      minBuyShare: config.whoKnew.minBuyShare,
+      bot: config.whoKnew.bot,
     },
     fetchedAt,
   };
@@ -176,7 +179,8 @@ export async function poolEvidence(
   const page = deps.source.poolPageUrl(ref.pool);
   const series = await readTrades(ref, input, page);
   if (!series) return undefined;
-  const flow = poolFlow(series, publishedAt, flowContext(deps.config, page, at));
+  const context = flowContext(deps.config, page, at);
+  const base = analyzeFlow(series, publishedAt, context.analysis);
   const pool = `p${index}`;
   const after = await priceAfter(ref.pool, publishedAt, nowMs, deps);
   const chart = buildFlowChart({
@@ -184,19 +188,28 @@ export async function poolEvidence(
     covered: { from: series.from, to: series.to },
     prices: after.prices,
     publishedAt,
-    windowStart: flow.analysis.windowStart,
+    windowStart: base.windowStart,
     leadSec: deps.config.whoKnew.chartLeadSec,
     afterSec: deps.config.whoKnew.afterHorizonSec,
   });
   const { explorerUrl, explorerAccountPath } = deps.config.solana;
-  const receivers = await resolveReceivers(flow, {
+  const explorer = { url: explorerUrl, accountPath: explorerAccountPath };
+  // Who received the token decides who the buyers are: signers that credited one receiver are one buyer.
+  const read = await readReceivers(base.window.largestBuyers, {
     transfers: deps.transfers,
     mint: input.event.mint,
-    explorer: { url: explorerUrl, accountPath: explorerAccountPath },
-    at,
     warn: deps.warn,
     budget: input.receiverBudget,
   });
+  const grouped = groupByReceiver(base.window.largestBuyers, read);
+  const flow = poolFlow(series, publishedAt, context, {
+    ...base,
+    window: { ...base.window, largestBuyers: grouped.buyers },
+  });
+  const receivers = {
+    byBuyer: grouped.receivers,
+    items: receiverItems(flow, grouped.receivers, { explorer, at }),
+  };
   return {
     chosen: {
       pool,

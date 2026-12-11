@@ -169,6 +169,42 @@ function buyerItems(
           explorerSource(tx, 'tx', fetchedAt),
         ),
       ),
+      ...(buyer.trades === undefined
+        ? []
+        : keyed(
+            `buyer.${index}.trades`,
+            entry(
+              'trades',
+              `${rank}: trades of its signer in the window`,
+              buyer.trades,
+              'count',
+              source,
+            ),
+          )),
+      ...(buyer.signs && buyer.signs.length > 0
+        ? keyed(
+            `buyer.${index}.signs`,
+            entry(
+              'trades',
+              `${rank}: what the trades of its signer show`,
+              buyer.signs.join('; '),
+              'text',
+              source,
+            ),
+          )
+        : []),
+      ...((buyer.signers ?? 1) > 1
+        ? keyed(
+            `buyer.${index}.signers`,
+            entry(
+              'trades',
+              `${rank}: signers that credited it`,
+              buyer.signers ?? 1,
+              'count',
+              source,
+            ),
+          )
+        : []),
     ];
   });
 }
@@ -248,9 +284,14 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): K
 
 const SCOPE = 'all trades of the pool';
 
-function seriesFlow(series: Series, publishedAt: number, ctx: FlowEvidenceContext): SeriesFlow {
+function seriesFlow(
+  series: Series,
+  publishedAt: number,
+  ctx: FlowEvidenceContext,
+  prepared?: FlowAnalysis,
+): SeriesFlow {
   const scope = SCOPE;
-  const analysis = analyzeFlow(series, publishedAt, ctx.analysis);
+  const analysis = prepared ?? analyzeFlow(series, publishedAt, ctx.analysis);
   const { coverage } = analysis;
   const source = tradesSource(series, ctx);
   const inWindow = qualifier(scope, coverage.windowCovered, coverage, analysis.windowStart);
@@ -269,7 +310,7 @@ function seriesFlow(series: Series, publishedAt: number, ctx: FlowEvidenceContex
         : []),
       ...keyed(
         'buyers.minUsd',
-        entry('trades', `${MIN_BUY_LABEL} (${scope})`, ctx.analysis.minBuyUsd, 'usd', source),
+        entry('trades', `${MIN_BUY_LABEL} (${scope})`, analysis.window.minBuyUsd, 'usd', source),
       ),
       ...buyerItems(analysis.window, inWindow, source, ctx),
       ...bothWaysItems(analysis.window, inWindow, source, ctx),
@@ -285,8 +326,9 @@ export function poolFlow(
   series: Series,
   publishedAt: number,
   ctx: FlowEvidenceContext,
+  prepared?: FlowAnalysis,
 ): SeriesFlow {
-  return seriesFlow(series, publishedAt, ctx);
+  return seriesFlow(series, publishedAt, ctx, prepared);
 }
 
 /** The items of `poolFlow` without their roles. */

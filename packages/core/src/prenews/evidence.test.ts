@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { numberEvidence } from '../evidence/draft.ts';
 import { poolFlowItems } from './evidence.ts';
-import { series, T, trade, WINDOW_SEC } from './testing.ts';
+import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from './testing.ts';
 
 const config = loadConfig({});
 const ctx = {
@@ -12,7 +12,7 @@ const ctx = {
     accountPath: config.solana.explorerAccountPath,
     txPath: config.solana.explorerTxPath,
   },
-  analysis: { windowSec: WINDOW_SEC, topBuyers: 1, minBuyUsd: 0 },
+  analysis: { windowSec: WINDOW_SEC, topBuyers: 1, minBuyUsd: 0, ...NO_BOT_RULES },
   fetchedAt: new Date(T + 60_000).toISOString(),
 };
 const strict = (message: string) => {
