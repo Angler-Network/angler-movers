@@ -14,7 +14,7 @@ This is the headline feature. When news about a Solana token comes out, the agen
 
 The wording is fixed. The note names "buyers before publication" and "repeat early buyers". It never says that anyone traded on inside information. It does not show who owns a wallet or why it traded.
 
-Limit: the CoinGecko trades route returns only recent trades, at most 300 per call. On a busy pool that is about one minute. So the agent keeps a rolling buffer of the trades of the pools it follows (followed tokens, then trending pools). For a pool that is not in the buffer, a note uses one snapshot of what the route returns. Every note states the time window that its trades cover and says if the data holds the whole window.
+Coverage: the agent reads the window and the 15 minutes before it with the CoinGecko trades range route (`/onchain/networks/solana/pools/{pool}/trades/range`, absolute `from` and `to`, cursor paging). The route needs a paid plan (the Analyst plan or higher; the hackathon key is one). It works for news that is days old. Every note states the time window that its trades cover. A read that a busy pool cuts at `COINGECKO_TRADES_RANGE_MAX_PAGES` pages of 300 trades says so, and the note shows its figures as partial.
 
 ## Run the demo
 
@@ -32,7 +32,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 Two pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. Two pictures are demo data: the production build in demo mode, from the recorded data. The live site has no move note at the time of writing, because its language model gateway is down, so the home page and the move note come from the demo build.
 
-The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item, "1 buyer before publication" and "Partial data". Under it, "Latest moves" lists the move notes (PQC, ANSEM, QI, PUMP).
+The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item and "1 buyer before publication". Under it, "Latest moves" lists the move notes (PQC, ANSEM, QI, PUMP).
 
 ![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
 
@@ -171,12 +171,12 @@ Limits: CoinGecko has no wallet stream, so only buffered pools are read, and onl
 
 `movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
 
-1. It listens to the Angler realtime channel and polls the news list as a fallback. On start it first reads the news of the last `WHOKNEW_BACKFILL_HOURS` hours (24; 0 turns it off) once, newest first, through the same rules, `WHOKNEW_MAX_PER_HOUR` and the decided ids, so a new data folder holds notes at once. A note for older news reaches only as far back as the trades route returns, and says where its data starts. One start reads at most `WHOKNEW_BACKFILL_MAX_ITEMS` items (20,000, newest first), about 70 MB: a page of 200 items costs about 700 KB, and the 24 hours of a busy feed hold about 18,000 items. When the start ends it logs one line: the items read, the time of the oldest one, the events sent to analysis, the items already decided and the tags skipped, by reason.
+1. It listens to the Angler realtime channel and polls the news list as a fallback. On start it first reads the news of the last `WHOKNEW_BACKFILL_HOURS` hours (24; 0 turns it off) once, newest first, through the same rules, `WHOKNEW_MAX_PER_HOUR` and the decided ids, so a new data folder holds notes at once. A note for older news reads its window with the trades range route, so its coverage does not depend on how long ago the news came out. One start reads at most `WHOKNEW_BACKFILL_MAX_ITEMS` items (20,000, newest first), about 70 MB: a page of 200 items costs about 700 KB, and the 24 hours of a busy feed hold about 18,000 items. When the start ends it logs one line: the items read, the time of the oldest one, the events sent to analysis, the items already decided and the tags skipped, by reason.
 2. It maps each news tag to a Solana mint through CoinGecko. A tag is not an identity. A tag maps only when four rules hold. The coin is the best ranked coin of the name that Angler gives. The coin is native to Solana. The coin is the subject of the news: its name or symbol is a whole word in the title or in the first sentence of the summary. A coin named further down is mentioned in passing, and the item is skipped. The coin is also the primary subject in Angler's `entities`, and no entity of another type or another coin with the same symbol or name is primary: the headline "META launches a model" is about Meta Platforms, not about the META token, and the item is skipped as `META is Meta Platforms here`. An item with no entities, or with entities that carry no role (a recording made before roles were kept), is judged by the title and the first sentence alone. Each pass (the start, every poll, the demo replay) prints one line for the tags it skipped, by reason ("whoknew: skipped 41 tags (no Solana mint 30, not the subject 8, ...)"). `MOVERS_VERBOSE=true` also prints one line per skipped tag with its reason, and the internal errors of the realtime channel.
 3. It reads the token's pools, waits `WHOKNEW_ANALYSIS_DELAY_SEC`, then stores the note, prints one line and posts the note. Each news item prints `news arrived: KMNO, news 1256824, published <time>: <title>`. The note prints `note written: KMNO, news 1256824, 1 buyer before publication, whole window covered`: the buyers listed and how much of the window the trade data covers, or why no trade is shown.
 4. The price after the news is measured over a fixed horizon from the publication (`WHOKNEW_AFTER_HORIZON_SEC`, 60 minutes): from the first minute candle that starts at or after it to the last candle that ended within the horizon. A pool with no trade has no candle for that minute, so the first candle can start well after the news; the note gives the range and the number of candles. A note written before the horizon ends says so, and the watcher reads the candles of each pool again once, after the horizon (one more OHLCV call per pool), and replaces only the price-after part of the stored note (the buyers and the coverage stay as they were posted), without posting it again. If the read fails, the note is kept and the read is tried again (`WHOKNEW_REFRESH_TRIES`, `WHOKNEW_REFRESH_RETRY_SEC`). The page, `movers whoknew` and the MCP tool say when the price after was read again.
 
-A token with no stored note gets an answer that says why (the CLI prints it as its one error line and exits 1; the MCP tool returns it as a normal result, with no error flag): CoinGecko ranks no such token, or the Angler feed holds no item about it in the last `SILENT_NEWS_WINDOW_SEC` that passes the subject rule (with the count of items that only mention it), or it holds some and their news ids are named. In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. A note made later reaches less far back, and says so. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
+A token with no stored note gets an answer that says why (the CLI prints it as its one error line and exits 1; the MCP tool returns it as a normal result, with no error flag): CoinGecko ranks no such token, or the Angler feed holds no item about it in the last `SILENT_NEWS_WINDOW_SEC` that passes the subject rule (with the count of items that only mention it), or it holds some and their news ids are named. In live mode, `movers whoknew <news-id>` for a news id with no note reads the item from Angler and analyses the pools now. In demo mode, `whoknew` answers for the recorded news item and `whoknew watch` replays the recorded news.
 
 The event page leads with the news and why it is linked to the token (the Angler tag and the coin it names, and the quoted words where the symbol or name stands in the title or summary), then one card per pool, then the grounded text. The stored figures sit in a closed group, per pool, with times in UTC.
 
@@ -184,7 +184,7 @@ Each note and each card opens with a verdict: one sentence and a label, built by
 
 A wallet is listed as a buyer only if it bought at least `WHOKNEW_MIN_BUY_USD` (100) in the window and bought more than it sold there; otherwise the note says that no wallet did. For each listed buyer the note shows what the same signer sold in the same window (USD and number of sells). A wallet that sold as much as it bought, or more, is listed apart as "bought and sold in the window" with both figures, and is left out of the repeat early buyers. The repeat early buyers list uses the same minimum and keys on the wallet that received the token, or on the signer, marked as such, where the transaction could not be read.
 
-Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. The first minutes after a start have an empty buffer. The demo recording never counts as a complete window.
+Limits: the window before the news is `PRENEWS_WINDOW_SEC` (15 minutes) and the baseline is the window before it. A note compares with the baseline only when the data holds both windows. A news item that is only seconds old is read up to `PRENEWS_INDEX_LAG_SEC` before now, because the route can trail the chain, and the note says when its data ends. The demo recording holds the range route's answer for the window, so the demo note covers it.
 
 ### Self-grading
 
@@ -315,7 +315,7 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | Route | What it gives | Used for |
 | --- | --- | --- |
 | `/coins/markets` (the category in `COINGECKO_MARKETS_CATEGORY`, and the `stablecoins` category; 1h and 24h change) | Solana coins by market cap, with price change | The move detector: the category without stablecoins, largest change first |
-| `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens | A second trigger for the detector. The pools in scope for the trade buffer. |
+| `/onchain/networks/solana/trending_pools` | Trending pools and their base tokens | A second trigger for the detector. The pools in scope for the trade buffer of the "Early buyers are active" notes. |
 | `/onchain/networks/solana/tokens/{address}` | Price, 24-hour volume, market cap (or fully diluted value) | Figures in a note. Followed wallets and tokens. |
 | `/onchain/simple/networks/solana/token_price/{addresses}` (`COINGECKO_PRICE_BATCH` mints per call) | USD price of many mints | Wallet follow only, when a wallet holds more mints than `WALLET_MAX_MINTS`: it ranks the holdings by value. No figure in a note comes from it. |
 | `/onchain/networks/solana/tokens/{address}/pools` | The pools of a token: liquidity, and `pool_created_at` | The liquidity figure. The "new pool" line of a silent move. The pool choice for the routes below: the most liquid pool of the token that traded in the window of the move (volume over zero) and holds at least `MOVE_MIN_VOLUME_SHARE` of the volume of the busiest pool, because a pool with reserve and no trades reports a price change of 0, and a pool with the most reserve and a few dollars of trades says nothing about the move. When no pool traded, the most liquid one. A move note names that pool and says why. |
@@ -323,8 +323,9 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/networks/solana/tokens/{address}/info` | Token info | The fixture recorder only. No figure in a note comes from it. |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Hour candles | The high and the low over the 6 and 24 hour windows of a move |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/minute` | Minute candles (`aggregate`, `before_timestamp`) | The high and the low over the 1 hour window of a move (5-minute candles). The price after the news in a Who knew note. The two prices of a grade. |
-| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades (at most 300): side, USD value, wallet (`tx_from_address`), transaction, time | Buy and sell counts of a move note. The rolling buffer, the buyers and the flow of Who knew notes. |
-| `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades. The same cap of 300 then reaches further back. | The large trades of a silent move. The buffer's second call. A pool described by its large trades. |
+| `/onchain/networks/solana/pools/{pool}/trades/range` (`from`, `to` as UNIX seconds, `per_page` 300, `cursor`) | The trades of a pool between two times, newest first: side, USD value, wallet (`tx_from_address`), transaction, time. No limit on how long ago; a request spans 30 days at most. | The flow, the buyers and the baseline of Who knew notes. |
+| `/onchain/networks/solana/pools/{pool}/trades` | The latest trades (at most 300): side, USD value, wallet (`tx_from_address`), transaction, time | Buy and sell counts of a move note. The rolling buffer of the "Early buyers are active" notes. |
+| `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades. The same cap of 300 then reaches further back. | The large trades of a silent move. The buffer's second call. |
 | `/coins/{id}` | The coin page: contract addresses, categories | Maps a coin to its Solana mint (news tags, markets). Leaves out stablecoins when a wallet is followed. |
 | `/search` | Symbol to coin id | `movers explain <symbol>`, and the mapping of news tags |
 
@@ -334,7 +335,7 @@ Each result keeps the route that gave it and a public page (CoinGecko or GeckoTe
 
 ### Cache
 
-Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120, at most 300). The trade poller skips the cache, because it states how far its data reaches. With `DEMO_MODE=true`, the same client reads the responses recorded in `packages/core/fixtures/coingecko`.
+Live responses stay in memory for `COINGECKO_CACHE_TTL_SEC` seconds (default 120, at most 300). The trade poller and the range reads skip the cache, because they state how far their data reaches. With `DEMO_MODE=true`, the same client reads the responses recorded in `packages/core/fixtures/coingecko`.
 
 ### Call budget
 
@@ -342,14 +343,14 @@ The live instance has the hackathon key. `GET /key` on 8 December 2026 showed 50
 
 | Source of calls | Calls an hour at the defaults |
 | --- | --- |
-| Trade buffer (`whoknew watch`): each poll reads the trending pools, the pools of each followed token, and two calls (trades, large trades) for each of at most `PRENEWS_MAX_POOLS` (10) pools, every `PRENEWS_POLL_INTERVAL_SEC` (300) seconds | about 250, plus 12 for each followed token |
-| One Who knew analysis (token pools, candles, trades of the pools not in the buffer) | 4 to 10, at most `WHOKNEW_MAX_PER_HOUR` (30) analyses: at most 300 |
+| Trade buffer of the "Early buyers are active" notes (`whoknew watch`): each poll reads the trending pools, the pools of each followed token, and two calls (trades, large trades) for each of at most `PRENEWS_MAX_POOLS` (10) pools, every `PRENEWS_POLL_INTERVAL_SEC` (300) seconds | about 250, plus 12 for each followed token |
+| One Who knew analysis: the token's pools (1 call), then for each of at most `PRENEWS_POOLS_PER_TOKEN` (2) pools one candle call and one range call for each 300 trades of the 30 minutes (one on a usual pool, at most `COINGECKO_TRADES_RANGE_MAX_PAGES`, 10) | 5 on a usual news item, at most 23 (1 + 2 x (1 + 10)), at `WHOKNEW_MAX_PER_HOUR` (30) analyses: about 150 usually, at most 690 |
 | Tag mapping of each news item (`/search` and `/coins/{id}`) | 1 search, and 1 coin page for each ranked candidate of the symbol |
 | Move detector (`watch`): markets (2 calls), trending pools, a token and pools call for each followed token, a coin call for each market mover over the threshold, every `WATCH_INTERVAL_SEC` (300) seconds | at least 36 |
 | Evidence of one new move: token, pools, top holders, hour candles, trades; plus large trades for a silent move | 5 or 6 for each move |
 | Grading: one 5-minute-candle call for each due note, at most `GRADE_MAX_PER_RUN` (20) a run | one for each note an hour after it |
 
-With no followed token and few moves, the total is about 300 calls an hour, and about 600 on a busy news hour at the cap. The rate limit of 500 a minute is far away. The monthly credit is the limit to watch. Lower the pool count (`PRENEWS_MAX_POOLS`), raise `PRENEWS_POLL_INTERVAL_SEC`, or lower `WHOKNEW_MAX_PER_HOUR` to spend less.
+With no followed token and few moves, the total is about 300 calls an hour, and about 450 on a busy news hour at the cap with usual pools. The rate limit of 500 a minute is far away. The monthly credit is the limit to watch. Lower the pool count (`PRENEWS_MAX_POOLS`), raise `PRENEWS_POLL_INTERVAL_SEC`, or lower `WHOKNEW_MAX_PER_HOUR` to spend less.
 
 ### Attribution
 

@@ -14,7 +14,6 @@ export const liveConfig = loadConfig({
   LLM_API_KEY: 'x',
   LLM_MODEL: 'x',
   PRENEWS_WINDOW_SEC: '600',
-  PRENEWS_BUFFER_SPAN_SEC: '7200',
 });
 
 export const event: NewsEvent = {
@@ -74,7 +73,6 @@ export const candle = (minutesAfter: number, open: number, close: number) =>
 
 export interface FakeData {
   trades?: ReturnType<typeof trade>[];
-  large?: ReturnType<typeof trade>[];
   candles?: (readonly number[])[];
   /** Makes the candles route fail. */
   noCandles?: boolean;
@@ -86,10 +84,19 @@ export interface FakeData {
 export function fakeCoingecko(config: Config, data: FakeData) {
   const respond = (request: Request<z.ZodType>): unknown => {
     if (request.path.endsWith('/pools')) return { data: [pool] };
-    if (request.path.endsWith('/trades')) {
+    if (request.path.endsWith('/trades/range')) {
       if (data.noTrades) throw new Error('no trades');
-      const list = 'trade_volume_in_usd_greater_than' in request.query ? data.large : data.trades;
-      return { data: (list ?? []).map(rawTrade) };
+      const from = Number(request.query.from) * SEC;
+      const to = Number(request.query.to) * SEC;
+      const inRange = (data.trades ?? [])
+        .filter((t) => t.at >= from && t.at <= to)
+        .sort((a, b) => b.at - a.at);
+      const offset = Number(request.query.cursor ?? 0);
+      const perPage = Number(request.query.per_page);
+      return {
+        data: inRange.slice(offset, offset + perPage).map(rawTrade),
+        meta: { next_cursor: offset + perPage < inRange.length ? String(offset + perPage) : null },
+      };
     }
     if (request.path.includes('/ohlcv/')) {
       if (data.noCandles) throw new Error('no candles');

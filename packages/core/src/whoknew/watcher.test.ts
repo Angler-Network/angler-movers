@@ -53,7 +53,6 @@ function fakeAnalyzer() {
       return {
         refs: [],
         tokenPage: { url: 'https://example.com/t', endpoint: '/t' },
-        snapshot: {},
       };
     },
     async finish(e) {

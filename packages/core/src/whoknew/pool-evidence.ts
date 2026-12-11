@@ -5,24 +5,20 @@ import { errorName } from '../error-name.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
 import { candleSeconds } from '../evidence/window.ts';
 import {
-  type BufferState,
   type FlowEvidenceContext,
   type KeyedDraft,
   type PoolRef,
   poolFlow,
-  type SeriesFlow,
+  rangeSeries,
 } from '../prenews/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
 import { type After, afterItems } from './after.ts';
 import { resolveReceivers } from './receivers.ts';
-import { type Chosen, chooseFlow } from './sentences.ts';
+import type { Chosen } from './sentences.ts';
 
-type ReadSource = Pick<
-  CoingeckoSource,
-  'tokenPools' | 'trades' | 'largeTrades' | 'ohlcv' | 'poolPageUrl'
->;
+type ReadSource = Pick<CoingeckoSource, 'tokenPools' | 'tradesRange' | 'ohlcv' | 'poolPageUrl'>;
 
 export interface BuildDeps {
   config: Config;
@@ -32,25 +28,11 @@ export interface BuildDeps {
   now: () => number;
 }
 
-/** What the arrival reads at once, because it cannot be read later: the pools and, for a pool the buffer lacks, one snapshot of its trades. */
+/** What the arrival reads at once: the token's pools as they are then. */
 export interface Prepared {
   refs: PoolRef[];
   tokenPage: { url: string; endpoint: string };
-  snapshot: BufferState['pools'];
 }
-
-export const hasTrades = (buffer: BufferState, pool: string) =>
-  Boolean(buffer.pools[pool]?.all ?? buffer.pools[pool]?.large);
-
-/** A series of the pool ends before the publication: the buffer was last read too early to hold the end of the window. */
-export const endsBefore = (buffer: BufferState, pool: string, publishedAt: number): boolean =>
-  [buffer.pools[pool]?.all, buffer.pools[pool]?.large].some(
-    (series) => series !== undefined && series.to < publishedAt,
-  );
-
-/** How much of the window the data covers, in milliseconds. */
-const coveredMs = ({ analysis: { coverage, windowStart, publishedAt } }: SeriesFlow): number =>
-  Math.max(0, Math.min(coverage.to, publishedAt) - Math.max(coverage.from, windowStart));
 
 const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });
 
@@ -91,7 +73,7 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
   ];
 }
 
-function flowContext(config: Config, poolPageUrl: string): FlowEvidenceContext {
+function flowContext(config: Config, poolPageUrl: string, fetchedAt: string): FlowEvidenceContext {
   const { explorerUrl, explorerAccountPath, explorerTxPath } = config.solana;
   return {
     poolPageUrl,
@@ -101,7 +83,7 @@ function flowContext(config: Config, poolPageUrl: string): FlowEvidenceContext {
       topBuyers: config.prenews.topBuyers,
       minBuyUsd: config.whoKnew.minBuyUsd,
     },
-    largeTradeUsd: config.prenews.largeTradeUsd,
+    fetchedAt,
   };
 }
 
@@ -137,7 +119,6 @@ export async function priceAfter(
 export interface NoteInput {
   event: NewsEvent;
   prepared: Prepared;
-  buffer: BufferState;
   deps: BuildDeps;
   publishedAt: number;
   nowMs: number;
@@ -158,27 +139,42 @@ export const tokenItem = ({ event, prepared, at }: NoteInput): KeyedDraft =>
     ),
   });
 
-/** The evidence of one pool, or undefined when neither the buffer nor the snapshot holds its trades. */
+/**
+ * The window and the baseline before the publication, read in one call of the range route. A pool
+ * whose trades cannot be read gives no evidence. A rate-limited or missing route is a skip, never a
+ * guess.
+ */
+async function readTrades(ref: PoolRef, { publishedAt, nowMs, deps }: NoteInput, page: string) {
+  const { config, source, warn } = deps;
+  const windowMs = config.prenews.windowSec * MS_PER_SEC;
+  const fromMs = publishedAt - 2 * windowMs;
+  try {
+    const response = await source.tradesRange(ref.pool, {
+      fromSec: Math.floor(fromMs / MS_PER_SEC),
+      toSec: Math.ceil(publishedAt / MS_PER_SEC),
+    });
+    return rangeSeries(response, {
+      fromMs,
+      toMs: publishedAt,
+      indexedUntilMs: nowMs - config.prenews.indexLagSec * MS_PER_SEC,
+    });
+  } catch (error) {
+    if (!isMissing(error)) warn(`whoknew: trades of ${page} not read (${errorName(error)})`);
+    return undefined;
+  }
+}
+
+/** The evidence of one pool, or undefined when its trades could not be read. */
 export async function poolEvidence(
   input: NoteInput,
   ref: PoolRef,
   index: number,
 ): Promise<{ chosen: Chosen; items: KeyedDraft[] } | undefined> {
-  const { prepared, buffer, deps, publishedAt, nowMs, at } = input;
+  const { prepared, deps, publishedAt, nowMs, at } = input;
   const page = deps.source.poolPageUrl(ref.pool);
-  // The read taken at arrival covers more when the buffer ended before the publication; the buffer wins a tie.
-  const flows = [
-    hasTrades(buffer, ref.pool) ? buffer.pools[ref.pool] : undefined,
-    prepared.snapshot[ref.pool],
-  ].flatMap((held) => {
-    const flow = held && chooseFlow(poolFlow(held, publishedAt, flowContext(deps.config, page)));
-    return flow ? [flow] : [];
-  });
-  const flow = flows.reduce<SeriesFlow | undefined>(
-    (best, next) => (best === undefined || coveredMs(next) > coveredMs(best) ? next : best),
-    undefined,
-  );
-  if (!flow) return undefined;
+  const series = await readTrades(ref, input, page);
+  if (!series) return undefined;
+  const flow = poolFlow(series, publishedAt, flowContext(deps.config, page, at));
   const pool = `p${index}`;
   const after = await priceAfter(ref.pool, publishedAt, nowMs, deps);
   const { explorerUrl, explorerAccountPath } = deps.config.solana;
@@ -206,7 +202,7 @@ export async function poolEvidence(
         source: sourceOf({ endpoint: prepared.tokenPage.endpoint, pageUrl: page }, at),
       }),
       ...[...flow.items, ...receivers.items].map(({ key, draft }) =>
-        keyed(`${pool}.${flow.name}.${key}`, draft),
+        keyed(`${pool}.${key}`, draft),
       ),
       ...after.items.map(({ key, draft }) => keyed(`${pool}.${key}`, draft)),
     ],

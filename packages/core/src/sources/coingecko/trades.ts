@@ -1,4 +1,4 @@
-import { tradesSchema } from './schemas.ts';
+import { tradesRangeSchema, tradesSchema } from './schemas.ts';
 import type { Request } from './transport.ts';
 
 export interface TradesOptions {
@@ -21,5 +21,32 @@ export function tradesRequest(
     schema: tradesSchema,
     fixture: `trades/${pool}${large ? '.large' : ''}.json`,
     ...(fresh && { fresh }),
+  };
+}
+
+export interface TradesRangeOptions {
+  /** Seconds since the epoch. The route takes a UNIX time in seconds, or a date and minute with no seconds. */
+  fromSec: number;
+  toSec: number;
+  /** Trades per page, at most what the route allows. */
+  perPage: number;
+  /** The `meta.next_cursor` of the previous page; absent for the first. */
+  cursor?: string;
+  /** Zero for the first page. Later pages need a file name of their own only on a live read: a recording keeps every page in the first file. */
+  page: number;
+}
+
+/** The trades of one pool between two times, newest first, 300 a page at most and no limit on how long ago. */
+export function tradesRangeRequest(
+  onchain: string,
+  pool: string,
+  { fromSec, toSec, perPage, cursor, page }: TradesRangeOptions,
+): Request<typeof tradesRangeSchema> {
+  return {
+    path: `${onchain}/pools/${pool}/trades/range`,
+    query: { from: fromSec, to: toSec, per_page: perPage, ...(cursor && { cursor }) },
+    schema: tradesRangeSchema,
+    fixture: `trades_range/${pool}.${fromSec}-${toSec}${page > 0 ? `.${page}` : ''}.json`,
+    fresh: true,
   };
 }

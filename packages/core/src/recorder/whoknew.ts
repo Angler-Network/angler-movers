@@ -3,13 +3,12 @@ import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { readFixture } from '../fixtures.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
-import { emptyBuffer } from '../prenews/index.ts';
 import { newsFixtureFile } from '../sources/angler/fixture-name.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { fromApiItem } from '../sources/angler/index.ts';
 import { type ApiNewsPage, apiNewsPageSchema } from '../sources/angler/schema.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_HOUR, MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import { finish, prepare } from '../whoknew/build.ts';
 import { createWhoKnew } from '../whoknew/index.ts';
 import { recordReads, recordTransfers } from './reads.ts';
@@ -65,8 +64,8 @@ async function newsAbout(
 /**
  * Adds the "Who knew?" event to the set in `config.fixturesDir` (a copy of the committed set) and
  * keeps every token in it. News about the coins of the Solana category is read for the last
- * `whoknewLookbackHours` hours, then for twice that, and so on up to `whoknewLookbackSteps` times
- * (never past the 24 hours the trades route reaches). For an item that maps to a Solana token the
+ * `whoknewLookbackHours` hours, then for twice that, and so on up to `whoknewLookbackSteps` times.
+ * For an item that maps to a Solana token the
  * arrival's rules apply (the Angler coin name, the subject rule). The trades and candles of its
  * pools are read live and written as they were read. Events are ranked by the USD bought before
  * the publication in all pools, then by buyer wallets, after the events whose news has no other
@@ -81,18 +80,11 @@ export async function recordWhoKnew(
 ): Promise<Manifest> {
   const staging = demoConfig.fixturesDir;
   if (!staging) throw new Error('The recorder writes to a staging directory: fixturesDir is unset');
-  // The trades are read with the recorder's large-trades threshold; the manifest keeps it.
-  const config: Config = {
-    ...demoConfig,
-    prenews: { ...demoConfig.prenews, largeTradeUsd: demoConfig.recorder.whoknewLargeTradeUsd },
-  };
+  const config = demoConfig;
   const manifest = await readManifest(staging);
   const { whoknewLookbackHours, whoknewLookbackSteps, whoknewMinBuyUsd, whoknewMaxNews } =
     config.recorder;
-  const maxHours = Math.min(
-    whoknewLookbackHours * whoknewLookbackSteps,
-    config.coingecko.tradesLookbackSec / SEC_PER_HOUR,
-  );
+  const maxHours = whoknewLookbackHours * whoknewLookbackSteps;
   const log = { info: warn, warn, debug: warn };
   const everything = await newsAbout(
     live,
@@ -171,8 +163,7 @@ async function scoreOf(
     now: () => now.getTime(),
   };
   try {
-    const prepared = await prepare(event, emptyBuffer(), deps);
-    const note = await finish(event, prepared, emptyBuffer(), deps);
+    const note = await finish(event, await prepare(event, deps), deps);
     if (!note) return undefined;
     const usd = note.evidence
       .filter((item) => item.label.startsWith('Buy volume before publication'))
@@ -230,7 +221,6 @@ async function record(
       symbol: event.symbol,
       mint: event.mint,
       recordedAt: now.toISOString(),
-      largeTradeUsd: config.prenews.largeTradeUsd,
     },
   };
   await writeJson(staging, MANIFEST_FILE, next);

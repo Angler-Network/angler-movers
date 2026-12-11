@@ -215,3 +215,88 @@ describe('live transport', () => {
     expect(() => liveTransport(keyless)).toThrow(ConfigError);
   });
 });
+
+describe('tradesRange', () => {
+  const raw = (at: number) => ({
+    block_timestamp: new Date(at * 1000).toISOString(),
+    tx_hash: `tx${at}`,
+    kind: 'buy',
+    from_token_address: 'a',
+    to_token_address: 'b',
+    from_token_amount: '1',
+    to_token_amount: '2',
+    volume_in_usd: '5',
+  });
+  const live = (maxPages: string) =>
+    loadConfig({
+      DEMO_MODE: 'false',
+      COINGECKO_API_KEY: 'key-that-must-not-leak',
+      LLM_API_KEY: 'x',
+      LLM_MODEL: 'x',
+      COINGECKO_TRADES_RANGE_MAX_PAGES: maxPages,
+    });
+  const pool = '5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9';
+
+  /** Three pages, newest first, the way the route answers; each page names the cursor of the next. */
+  function stubPages() {
+    const urls: URL[] = [];
+    vi.stubGlobal('fetch', async (input: string) => {
+      const url = new URL(input);
+      urls.push(url);
+      const cursor = url.searchParams.get('cursor');
+      const pages: Record<string, [number[], string | null]> = {
+        first: [[30, 29], 'c2'],
+        c2: [[28, 27], 'c3'],
+        c3: [[26], null],
+      };
+      const [times, next] = pages[cursor ?? 'first'] ?? [[], null];
+      return Response.json({
+        data: times.map((t) => ({ attributes: raw(t) })),
+        meta: { next_cursor: next },
+      });
+    });
+    return urls;
+  }
+
+  it('follows the cursor to the last page and keeps the trades of every page', async () => {
+    const urls = stubPages();
+    const config = live('10');
+    const source = createCoingeckoSource(config, liveTransport(config));
+    const read = await source.tradesRange(pool, { fromSec: 20, toSec: 40 });
+    expect(read.data.data.map((t) => t.attributes.tx_hash)).toEqual([
+      'tx30',
+      'tx29',
+      'tx28',
+      'tx27',
+      'tx26',
+    ]);
+    expect(read.data.meta.next_cursor).toBeNull();
+    expect(urls.map((u) => u.searchParams.get('cursor'))).toEqual([null, 'c2', 'c3']);
+    expect(urls[0]?.pathname).toContain(`/pools/${pool}/trades/range`);
+    expect(urls[0]?.searchParams.get('from')).toBe('20');
+    expect(urls[0]?.searchParams.get('to')).toBe('40');
+    expect(read.endpoint).not.toContain('key');
+  });
+
+  it('stops at the page limit and says more follow', async () => {
+    const urls = stubPages();
+    const config = live('2');
+    const source = createCoingeckoSource(config, liveTransport(config));
+    const read = await source.tradesRange(pool, { fromSec: 20, toSec: 40 });
+    expect(urls).toHaveLength(2);
+    expect(read.data.data).toHaveLength(4);
+    expect(read.data.meta.next_cursor).toBe('c3');
+  });
+
+  it('reads a recorded page once, whatever cursor it names: the recording holds every page it followed', async () => {
+    let calls = 0;
+    const config = loadConfig({});
+    const source = createCoingeckoSource(config, async (request) => {
+      calls++;
+      return request.schema.parse({ data: [], meta: { next_cursor: 'cut' } });
+    });
+    const read = await source.tradesRange(pool, { fromSec: 20, toSec: 40 });
+    expect(calls).toBe(1);
+    expect(read.data.meta.next_cursor).toBe('cut');
+  });
+});

@@ -296,7 +296,7 @@ describe('discord channel', () => {
       expect(description).not.toContain('The horizon of the price after');
       expect(description).not.toContain('flow is not compared');
       expect(description).toContain('does not show who owns the wallets or why they traded');
-      expect(description).toContain('do not cover the whole window');
+      expect(description).toContain('covers the whole window');
     });
 
     it('posts the headline alone when no web address is set', async () => {

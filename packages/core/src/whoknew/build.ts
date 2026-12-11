@@ -2,14 +2,12 @@ import type { NewsEvent } from '../arrival/event.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
-import { type BufferState, type KeyedDraft, pollOnce } from '../prenews/index.ts';
+import type { KeyedDraft } from '../prenews/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
-  endsBefore,
-  hasTrades,
   type NoteInput,
   newsItems,
   type Prepared,
@@ -20,33 +18,13 @@ import { type BuiltDraft, buildDraft, type Chosen } from './sentences.ts';
 
 export type { BuildDeps, Prepared } from './pool-evidence.ts';
 
-export async function prepare(
-  event: NewsEvent,
-  buffer: BufferState,
-  { config, source, warn, now }: BuildDeps,
-): Promise<Prepared> {
+export async function prepare(event: NewsEvent, { config, source }: BuildDeps): Promise<Prepared> {
   const pools = await source.tokenPools(event.mint);
   const refs = topPools(pools.data.data, event.mint, config.prenews.poolsPerToken).map((pool) => ({
     pool: pool.attributes.address,
     mint: event.mint,
   }));
-  // A pool the buffer lacks, or whose buffered trades end before the publication, is read once more.
-  // The buffered trades are the start of that read, so it only adds to them.
-  const publishedAt = Date.parse(event.publishedAt);
-  const stale = refs.filter(
-    ({ pool }) => !hasTrades(buffer, pool) || endsBefore(buffer, pool, publishedAt),
-  );
-  const previous = stale.flatMap(({ pool }) =>
-    buffer.pools[pool] && hasTrades(buffer, pool) ? [[pool, buffer.pools[pool]] as const] : [],
-  );
-  const { pools: snapshot } = await pollOnce({ pools: Object.fromEntries(previous) }, stale, {
-    source,
-    config,
-    warn,
-    now,
-    keepAll: true,
-  });
-  return { refs, tokenPage: { url: pools.pageUrl, endpoint: pools.endpoint }, snapshot };
+  return { refs, tokenPage: { url: pools.pageUrl, endpoint: pools.endpoint } };
 }
 
 /** Pools with trades come first: an empty pool is one line and belongs below them. */
@@ -91,14 +69,13 @@ function assembleNote(
 }
 
 /**
- * The note for one news event, from the buffer where it holds the pool and from the arrival's
- * snapshot where it does not. Null when no pool has trade data: a note with nothing to show is not
- * written, and `onSkip` is told why. Throws if the draft fails the grounding check, which is a bug and never a note.
+ * The note for one news event, from the trades of its pools in the range before the publication.
+ * Null when no pool has trade data: a note with nothing to show is not written, and `onSkip` is
+ * told why. Throws if the draft fails the grounding check, which is a bug and never a note.
  */
 export async function finish(
   event: NewsEvent,
   prepared: Prepared,
-  buffer: BufferState,
   deps: BuildDeps,
   onSkip: (reason: string) => void = () => undefined,
 ): Promise<WhoKnewNote | null> {
@@ -106,7 +83,6 @@ export async function finish(
   const input: NoteInput = {
     event,
     prepared,
-    buffer,
     deps,
     publishedAt: Date.parse(event.publishedAt),
     nowMs,
@@ -134,7 +110,6 @@ export async function finish(
   const built = buildDraft(
     {
       pools: tradedFirst(chosen),
-      demo: deps.config.demoMode,
       match: event.match,
       titleTranslated: event.titleTranslated,
     },

@@ -13,10 +13,11 @@ import {
   tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
+  type tradesRangeSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
 } from './schemas.ts';
-import { tradesRequest } from './trades.ts';
+import { tradesRangeRequest, tradesRequest } from './trades.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
 import type { CoingeckoSource, Sourced } from './types.ts';
 
@@ -189,6 +190,37 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
     async trades(rawPool, options) {
       const pool = segment.pool(rawPool);
       return load(tradesRequest(onchain, pool, options), poolPage(pool));
+    },
+    async tradesRange(rawPool, { fromSec, toSec }) {
+      const pool = segment.pool(rawPool);
+      const { tradesRangePerPage: perPage, tradesRangeMaxPages: maxPages } = config.coingecko;
+      const first = tradesRangeRequest(onchain, pool, { fromSec, toSec, perPage, page: 0 });
+      const trades: z.infer<typeof tradesRangeSchema>['data'] = [];
+      let cursor: string | null = null;
+      for (let page = 0; page < maxPages; page++) {
+        const request: Request<typeof tradesRangeSchema> =
+          page === 0
+            ? first
+            : tradesRangeRequest(onchain, pool, {
+                fromSec,
+                toSec,
+                perPage,
+                page,
+                ...(cursor && { cursor }),
+              });
+        const response = await transport(request);
+        trades.push(...response.data);
+        cursor = response.meta.next_cursor;
+        // A recording holds the pages it followed in its first file, and its cursor only tells that a page limit cut the read.
+        if (cursor === null || config.demoMode) break;
+      }
+      // The merged pages are what a recording keeps under the name of the first request.
+      return {
+        data: { data: trades, meta: { next_cursor: cursor } },
+        endpoint: endpointOf(first),
+        pageUrl: poolPage(pool),
+        fixture: first.fixture,
+      };
     },
     async largeTrades(rawPool, minUsd, options) {
       const pool = segment.pool(rawPool);

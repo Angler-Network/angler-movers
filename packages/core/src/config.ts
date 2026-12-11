@@ -67,6 +67,8 @@ const envSchema = z
     COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
     // The simple token price route takes 30 addresses on the demo plan and 100 on a paid one.
     COINGECKO_PRICE_BATCH: z.coerce.number().int().min(1).max(100).default(30),
+    // Pages of 300 trades that one range read follows at most: a busy pool beyond it is read partly, and says so.
+    COINGECKO_TRADES_RANGE_MAX_PAGES: z.coerce.number().int().min(1).max(100).default(10),
     // CoinGecko terms forbid long storage: 300 s is the ceiling.
     COINGECKO_CACHE_TTL_SEC: z.coerce.number().int().min(0).max(300).default(120),
 
@@ -192,6 +194,9 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       /** The trades route returns 300 trades at most, from the last 24 hours. */
       tradesPageMax: 300,
       tradesLookbackSec: 86_400,
+      /** The range route takes an absolute `from` and `to` and pages with a cursor, 300 trades a page at most. */
+      tradesRangePerPage: 300,
+      tradesRangeMaxPages: env.COINGECKO_TRADES_RANGE_MAX_PAGES,
     },
     angler: {
       baseUrl: env.ANGLER_API_BASE_URL,

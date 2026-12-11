@@ -22,10 +22,10 @@ export {
   poolFlow,
   poolFlowItems,
   type SeriesFlow,
-  type SeriesName,
 } from './evidence.ts';
 export { type PollDeps, pollOnce } from './poll.ts';
 export { runTradePoller } from './poller.ts';
+export { type RangeRead, rangeSeries } from './range.ts';
 export { type PoolRef, resolveScope } from './scope.ts';
 export type { Series } from './series.ts';
 export type { Trade } from './trade.ts';

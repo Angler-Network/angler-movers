@@ -65,8 +65,8 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
   await expect(page).toHaveURL('/who-knew');
   await page.locator(`a[href="/who-knew/${whoKnew.id}"]`).click();
   await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
-  // The data of the recorded event does not span the window, and the page must say so.
-  await expect(page.locator('main')).toContainText('never counted as a complete window');
+  // The recorded range holds the whole window, and the page says so.
+  await expect(page.locator('main')).toContainText('Whole window covered');
 
   // The page says why the news is linked to the token, and keeps the stored figures behind a closed group.
   await expect(page.locator('main')).toContainText(

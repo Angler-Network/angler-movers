@@ -51,7 +51,7 @@ const visits: Visit[] = [
     name: 'Who knew list',
     path: '/who-knew',
     status: 200,
-    shows: ['Who knew?', whoKnew.symbol, 'Published', 'Partial data'],
+    shows: ['Who knew?', whoKnew.symbol, 'Published', 'Whole window covered'],
   },
   {
     name: 'repeat early buyers (the recorded set has no repeat wallet)',
@@ -66,16 +66,10 @@ const visits: Visit[] = [
     ],
   },
   {
-    name: `Who knew note of ${whoKnew.symbol} (partial coverage)`,
+    name: `Who knew note of ${whoKnew.symbol} (whole window)`,
     path: `/who-knew/${whoKnew.id}`,
     status: 200,
-    shows: [
-      whoKnew.symbol,
-      'Partial data',
-      'Does not cover the whole window',
-      'never counted as a complete window',
-      'Data behind the note',
-    ],
+    shows: [whoKnew.symbol, 'Whole window covered', 'Data behind the note'],
     sections: { 'The news': true, 'Buyers before publication': 1 },
   },
   {
