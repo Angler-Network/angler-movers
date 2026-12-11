@@ -1,8 +1,19 @@
+import type { AnalysisOptions } from './analyze.ts';
 import type { Series } from './series.ts';
 import type { Trade } from './trade.ts';
 
 export const T = Date.parse('2026-12-08T12:00:00Z');
 export const WINDOW_SEC = 600;
+
+/** Rules that flag nothing: a test that wants a floor share or an automated wallet sets them. */
+export const NO_BOT_RULES: Pick<AnalysisOptions, 'minBuyShare' | 'bot'> = {
+  minBuyShare: 0,
+  bot: {
+    perMinute: Number.POSITIVE_INFINITY,
+    sideTrades: Number.POSITIVE_INFINITY,
+    equalAmounts: Number.POSITIVE_INFINITY,
+  },
+};
 export const SEC = 1000;
 
 let counter = 0;

@@ -19,6 +19,13 @@ export const whoKnewEnvShape = {
   // sells) are at least this many times the other side and are at least the second value in USD.
   WHOKNEW_UNUSUAL_RATIO: z.coerce.number().min(1).default(3),
   WHOKNEW_UNUSUAL_MIN_USD: z.coerce.number().positive().default(1_000),
+  // The floor of a listed buyer also grows with the pool: at least this share of the buys of the period.
+  WHOKNEW_MIN_BUY_SHARE: z.coerce.number().min(0).max(1).default(0.02),
+  // A signer reads as an automated wallet, and is listed last, when its own trades in the window show
+  // this many trades a minute, or this many buys and this many sells, or this many buys of one amount.
+  WHOKNEW_BOT_TRADES_PER_MIN: z.coerce.number().positive().default(10),
+  WHOKNEW_BOT_SIDE_TRADES: z.coerce.number().int().min(1).default(3),
+  WHOKNEW_BOT_EQUAL_AMOUNTS: z.coerce.number().int().min(2).default(5),
   // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
   WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
   // The repeat early buyers views list the windows of this many notes, newest first.
@@ -52,6 +59,12 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     refreshRetrySec: env.WHOKNEW_REFRESH_RETRY_SEC,
     maxPerHour: env.WHOKNEW_MAX_PER_HOUR,
     minBuyUsd: env.WHOKNEW_MIN_BUY_USD,
+    minBuyShare: env.WHOKNEW_MIN_BUY_SHARE,
+    bot: {
+      perMinute: env.WHOKNEW_BOT_TRADES_PER_MIN,
+      sideTrades: env.WHOKNEW_BOT_SIDE_TRADES,
+      equalAmounts: env.WHOKNEW_BOT_EQUAL_AMOUNTS,
+    },
     unusualRatio: env.WHOKNEW_UNUSUAL_RATIO,
     unusualMinUsd: env.WHOKNEW_UNUSUAL_MIN_USD,
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,

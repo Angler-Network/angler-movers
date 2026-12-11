@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeFlow } from './analyze.ts';
-import { series, T, trade, WINDOW_SEC } from './testing.ts';
+import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from './testing.ts';
 
-const options = { windowSec: WINDOW_SEC, topBuyers: 2, minBuyUsd: 0 };
+const options = { windowSec: WINDOW_SEC, topBuyers: 2, minBuyUsd: 0, ...NO_BOT_RULES };
 const run = (
   trades: ReturnType<typeof trade>[],
   reachSec: number,
@@ -70,7 +70,7 @@ describe('analyzeFlow', () => {
       sellCount: 2,
       wallets: 4,
     });
-    expect(result.window.largestBuyers).toEqual([
+    expect(result.window.largestBuyers).toMatchObject([
       { wallet: 'A', usd: 110, txHash: 'a-big', txUsd: 80, soldUsd: 40, soldCount: 1 },
       { wallet: 'B', usd: 60, txHash: 'b', txUsd: 60, soldUsd: 0, soldCount: 0 },
     ]);
@@ -177,4 +177,61 @@ describe('analyzeFlow', () => {
       expect([none.firstTradeAt, none.lastTradeAt]).toEqual([null, null]);
     });
   });
+});
+
+describe('analyzeFlow: the floor and the automated wallets (#351)', () => {
+  const rules = (over: Partial<typeof options> = {}) => ({ ...options, ...over });
+
+  it('raises the floor with the buys of the pool, and states the floor it used', () => {
+    const trades = [
+      trade(100, { wallet: 'Whale', usd: 9000 }),
+      trade(90, { wallet: 'Small', usd: 150 }),
+    ];
+    const result = analyzeFlow(
+      series(trades, 3 * WINDOW_SEC),
+      T,
+      rules({ minBuyUsd: 100, minBuyShare: 0.02 }),
+    );
+    expect(result.window.minBuyUsd).toBeCloseTo(183, 5);
+    expect(result.window.largestBuyers.map((b) => b.wallet)).toEqual(['Whale']);
+    const flat = analyzeFlow(series(trades, 3 * WINDOW_SEC), T, rules({ minBuyUsd: 100 }));
+    expect(flat.window.largestBuyers.map((b) => b.wallet)).toEqual(['Whale', 'Small']);
+  });
+
+  it.each([
+    [
+      'trades a minute',
+      Array.from({ length: 60 }, (_, i) => trade(500 - i * 5, { wallet: 'Bot', usd: 7 + i })),
+      'many trades a minute',
+    ],
+    [
+      'buys and sells in the window',
+      [
+        ...Array.from({ length: 3 }, (_, i) => trade(500 - i * 40, { wallet: 'Bot', usd: 20 + i })),
+        ...Array.from({ length: 3 }, (_, i) =>
+          trade(300 - i * 40, { wallet: 'Bot', kind: 'sell' as const, usd: 15 + i }),
+        ),
+      ],
+      'buys and sells in the window',
+    ],
+    [
+      'equal amounts',
+      Array.from({ length: 5 }, (_, i) => trade(500 - i * 40, { wallet: 'Bot', usd: 25 })),
+      'equal amounts',
+    ],
+  ])(
+    'tags a signer whose own trades show %s, and lists it after a wallet whose trades show nothing',
+    (_name, botTrades, sign) => {
+      const quiet = trade(50, { wallet: 'Quiet', usd: 1 });
+      const result = analyzeFlow(
+        series([...botTrades, quiet], 3 * WINDOW_SEC),
+        T,
+        rules({ bot: { perMinute: 5, sideTrades: 3, equalAmounts: 5 } }),
+      );
+      const [first, second] = result.window.largestBuyers;
+      expect([first?.wallet, first?.signs]).toEqual(['Quiet', []]);
+      expect(second?.wallet).toBe('Bot');
+      expect(second?.signs).toContain(sign);
+    },
+  );
 });

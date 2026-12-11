@@ -134,6 +134,7 @@ interface Purchase {
  */
 function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase[] {
   return pool.buyers.flatMap((buyer) => {
+    if (buyer.signs) return [];
     const signer = byId.get(buyer.wallet);
     const received = buyer.receiver === undefined ? undefined : byId.get(buyer.receiver);
     const wallet = received ?? signer;
