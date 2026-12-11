@@ -4,6 +4,7 @@ import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { NetFlowBar } from '@/components/net-flow-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 import { VerdictLine, VerdictPill } from '@/components/verdict';
 import { evidenceById, formatTime } from '@/src/core';
@@ -49,6 +50,7 @@ export function WhoKnewLead({
         >
           <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
           {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
+          <NetFlowBar note={note} />
         </NoteRow>
       </ListCard>
       <Link href="/who-knew" className="mt-2 inline-block text-body font-medium underline">

@@ -270,7 +270,7 @@ Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHO
 
 ### Web view
 
-`apps/web` is a Next.js app that reads the stored notes on the server, through `@angler-movers/core`. Each figure and each source is a link. The "Data behind the note" table lists every stored data point. The page foot shows the CoinGecko attribution. In demo mode, while the store is empty, it shows the notes built from the recorded data. The web view has no login and draws no chart.
+`apps/web` is a Next.js app that reads the stored notes on the server, through `@angler-movers/core`. Each figure and each source is a link. The "Data behind the note" table lists every stored data point. The page foot shows the CoinGecko attribution. In demo mode, while the store is empty, it shows the notes built from the recorded data. The web view has no login. A Who knew note draws one chart: the USD bought and sold in each minute from 30 minutes before the news to 60 minutes after, with the pool price and the time of publication.
 
 ## Commands
 
@@ -431,7 +431,7 @@ The code in this repository was written from 8 December 2026 for the hackathon. 
 
   The code is new. Angler's coin registry and Jupiter are not used.
 
-`@angler-network/charts` is not used: the web view draws no chart.
+- **Chart library.** `@angler-network/charts` 0.1.0, from npm (exact version), draws the flow chart of a Who knew note (`apps/web/components/flow-chart.tsx`). It is proprietary: all rights reserved by Angler Network, not MIT. It is a dependency, not part of this repository's license.
 
 Everything else is new work: the move detector, the evidence collector, the note writer and its grounding check, the Who knew pipeline, the repeat early buyers and their watch, the self-grading, the CoinGecko, Angler and Solana clients, the recorded demo data, the CLI, the Telegram and Discord adapters, the MCP server and the web logic.
 

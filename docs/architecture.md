@@ -161,7 +161,7 @@ Versions checked on 8 December 2026 (npm registry, nodejs.org).
 | Biome | 2.6.10 | Lint and format in one tool; `noExplicitAny` is an error. |
 | Vitest | 5.1.2 | Tests. |
 | gitleaks | 8.30.1 | Secret scan in the pre-commit hook and in CI. |
-| Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card ports directly. The web view draws no chart. |
+| Next.js, React, Tailwind | 16.5, 19.3, 4.3 | Web view, same stack and look as Angler News, so its news card ports directly. One chart, on the Who knew note, comes from `@angler-network/charts` 0.1.0. |
 | `@modelcontextprotocol/sdk` | 1.32 | MCP server adapter. |
 | Telegram | Bot API over `fetch` | One `sendMessage` call needs no library; grammY (1.48) would add a dependency and a polling framework this adapter never uses. |
 | Discord | webhook over `fetch` | Posting a note needs no gateway client. |

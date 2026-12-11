@@ -2,6 +2,7 @@ import { numberKeyed } from '../evidence/draft.ts';
 import type { Evidence } from '../model.ts';
 import { iso } from '../time.ts';
 import type { After } from './after.ts';
+import { withPrices } from './flow-chart.ts';
 import type { WhoKnewNote } from './model.ts';
 import { type BuildDeps, priceAfter } from './pool-evidence.ts';
 import { afterSentences, afterSummary } from './sentences.ts';
@@ -83,8 +84,10 @@ export async function refreshPriceAfter(
   });
 
   const complete = reads.every((after) => after.complete);
+  const chartRead = note.chart && reads[parts.findIndex((part) => part.pool === note.chart?.pool)];
   return {
     ...note,
+    ...(note.chart && chartRead && { chart: withPrices(note.chart, chartRead.prices) }),
     draft: { ...note.draft, sentences: out },
     evidence: [...kept, ...added],
     ...(summary && { summary }),

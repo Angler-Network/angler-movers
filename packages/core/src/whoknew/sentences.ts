@@ -5,6 +5,7 @@ import { plural } from '../note/index.ts';
 import type { SeriesFlow } from '../prenews/index.ts';
 import type { Receiver } from '../sources/solana/index.ts';
 import type { After } from './after.ts';
+import type { ChartSeries } from './flow-chart.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
 
@@ -301,6 +302,7 @@ export interface Chosen {
   flow: SeriesFlow;
   receivers: Receivers;
   after: Pick<After, 'candles' | 'complete' | 'read'>;
+  chart: ChartSeries;
 }
 
 export interface DraftParts {

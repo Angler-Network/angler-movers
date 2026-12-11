@@ -1,0 +1,18 @@
+import type { WhoKnewNote } from '@angler-movers/core';
+import { Card } from '@/components/card';
+import { FlowChart } from '@/components/flow-chart';
+import { flowChartData } from '@/src/flow-chart-data';
+
+/** The text of the chart for a reader who does not see it: what it draws, with no figure that is not in the note. */
+const CHART_LABEL =
+  'Chart of the USD bought and sold in each minute and the pool price, from before the publication of the news to after it. The figures of the note give the same data.';
+
+export function FlowChartCard({ note }: { note: Pick<WhoKnewNote, 'chart' | 'news'> }) {
+  const data = note.chart && flowChartData(note.chart, Date.parse(note.news.publishedAt));
+  if (!data) return null;
+  return (
+    <Card title="Flow around the news">
+      <FlowChart data={data} label={CHART_LABEL} />
+    </Card>
+  );
+}

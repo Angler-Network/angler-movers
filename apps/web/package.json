@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@angler-movers/core": "0.0.0",
+    "@angler-network/charts": "0.1.0",
     "lucide-react": "1.89.0",
     "next": "16.5.1",
     "react": "19.3.1",
