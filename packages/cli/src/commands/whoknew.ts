@@ -23,7 +23,8 @@ import { earlyLine, eventLine, plain, whoKnewLine } from './lines.ts';
 /**
  * Prints one line per news event, writes a Who knew note for it once the delay after the publication
  * has passed, prints the note's line and posts it to the enabled channels. Live mode also keeps the
- * trade buffer, so the note can reach back before the publication. Demo mode replays the recorded
+ * trade buffer that the "Early buyers are active" notes read; a Who knew note reads its window
+ * from the trades range route. Demo mode replays the recorded
  * events and returns. Runs until `signal` aborts, or until the news arrival or the trade poller fails
  * (a key Angler rejects): the failure stops the other parts through the same signal, so no timer
  * keeps the process alive after the error line.

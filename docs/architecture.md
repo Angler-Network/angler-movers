@@ -29,9 +29,9 @@ Core modules (one job each):
 | `arrival` | News arrival ("Who knew?"): Angler realtime channel plus a short poll, tag to Solana mint through CoinGecko, one `NewsEvent` per mapped coin to a single handler, decided ids kept in the data dir. `movers whoknew watch` prints the events. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. A move is listed with the change its note states: for a top pool younger than the window, the change from the open of its first candle (the detector reads those candles), else the pool's change for the window. The evidence header and the list show the same figure as the note. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. The "top pool" of a move is the most liquid base-token pool that traded in the window of the move (volume over zero) with at least `MOVE_MIN_VOLUME_SHARE` of the volume of the busiest pool; the most liquid one when none traded. The note says so, and says when more liquid pools were skipped for their volume (evidence kind `pool`). A pool with reserve and no trades reports 0% and is not chosen. Who knew uses the same choice for its pools (the 24 hour volume). |
-| `prenews` | "Who knew?": polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), measures the flow before a publication time against the flow before it, and turns it into evidence with explorer links. |
+| `prenews` | "Who knew?": measures the flow before a publication time against the flow before it, from the trades that one read of the range route returns, and turns it into evidence with explorer links. It also polls the trades of the pools in scope into a rolling buffer (`MOVERS_DATA_DIR/prenews-trades.json`), which only the `early` notes read. |
 | `silent` | "Silent mover": decides that a move has no item about the token in the Angler feed in a window (an item counts only if the token is its subject, by the rule of a Who knew item) (a feed that failed or was not read is never silent), collects the candidate onchain causes the data shows (new pool, large trades; holders and liquidity come from the CoinGecko items), and builds the "Silent move" section from the evidence with fixed wording. The model never sees these items and never writes the section. |
-| `whoknew` | "Who knew?" note: reads the token's pools when an event arrives (buffer, or one snapshot for a pool the buffer lacks), builds the flow evidence and the price after (pool candles), and writes the note from templates, not from the model. Stored in `MOVERS_DATA_DIR/whoknew`. `WhoKnew` is the one service the CLI, the MCP tool and the web view call. |
+| `whoknew` | "Who knew?" note: reads the token's pools when an event arrives, reads the trades of the window and the baseline for each pool with the range route, builds the flow evidence and the price after (pool candles), and writes the note from templates, not from the model. Stored in `MOVERS_DATA_DIR/whoknew`. `WhoKnew` is the one service the CLI, the MCP tool and the web view call. |
 | `grade` | Self-grading: `call` derives the three calls (size, risk, direction) of a note from `backtest/model.json` (`GRADE_MODEL_FILE`); the note stores the calls, their drivers and the edges of the labels. `grade` is a pure function that compares the price at the note with the price one delay later, read from the pool's minute candles. `run` grades the due notes and stores each grade (`MOVERS_DATA_DIR/grades`); `summary` computes the record of the earlier rule and `report` the rate, baselines and gain of each call. |
 | `early` | "Early buyers are active": after each trade poll of `whoknew watch`, finds buys by a repeat early buyer in a buffered pool, checks that the Angler feed holds no item for the token, and builds a note from templates. Stored in `MOVERS_DATA_DIR/early-active`. |
 | `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
@@ -74,10 +74,10 @@ Angler `news.enriched` channel ─┐
 ## Who knew note
 
 ```
-NewsEvent ─► prepare (pools; snapshot of a pool the buffer lacks)
+NewsEvent ─► prepare (the token's pools)
                  │  wait WHOKNEW_ANALYSIS_DELAY_SEC after the publication
                  ▼
-buffer file ─► finish: analyzeFlow per pool ─► keyed evidence ─► templates with {eN} ─► grounding check ─► store
+trades/range ─► finish: analyzeFlow per pool ─► keyed evidence ─► templates with {eN} ─► grounding check ─► store
 ```
 
 - The agent writes the note with fixed sentence templates; the model is not called. Each figure is a placeholder of a stored evidence item, so the grounding check applies as for any note, and the wording rule ("buyers before publication", no accusation, the window and its limits) is in the templates, under test.

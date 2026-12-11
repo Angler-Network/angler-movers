@@ -8,5 +8,5 @@ useDefault = true
 [[allowlists]]
 description = "Transaction signatures in recorded trades"
 condition = "AND"
-paths = ['''packages/core/fixtures/coingecko/trades/.*\.json''']
+paths = ['''packages/core/fixtures/coingecko/trades(_range)?/.*\.json''']
 rules = ["generic-api-key"]

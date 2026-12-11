@@ -14,7 +14,7 @@ const config = loadConfig({ DEMO_MODE: 'true', MOVERS_DATA_DIR: dataDir });
 const recorded = (await readManifest(fixturesRoot(config))).whoknew;
 
 describe('the committed Who knew demo event', () => {
-  it('is recorded, and demo mode writes a grounded note from it alone, with buyers and the price after, and never a complete window', async () => {
+  it('is recorded, and demo mode writes a grounded note from it alone, with buyers and the price after, over the whole window', async () => {
     expect(recorded).toBeDefined();
     const notes = await createWhoKnew(config).find(String(recorded?.newsId));
     expect(notes).toHaveLength(1);
@@ -24,9 +24,9 @@ describe('the committed Who knew demo event', () => {
     const labels = note?.evidence.map((item) => item.label) ?? [];
     expect(labels.some((label) => label.includes('Largest buyer before publication'))).toBe(true);
     expect(labels).toContain('Pool price change after publication');
-    // A recording is never a complete window.
+    // The recorded range holds the window and the baseline.
     const flags = note?.evidence.filter((i) => i.label.startsWith('Data covers the whole window'));
     expect(flags?.length).toBeGreaterThan(0);
-    for (const flag of flags ?? []) expect(flag.value).toBe('no');
+    for (const flag of flags ?? []) expect(flag.value).toBe('yes');
   });
 });

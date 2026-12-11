@@ -40,6 +40,7 @@ export function recordReads(source: CoingeckoSource): {
       topHolders: keep(source.topHolders),
       ohlcv: keep(source.ohlcv),
       trades: keep(source.trades),
+      tradesRange: keep(source.tradesRange),
       largeTrades: keep(source.largeTrades),
       coin: keep(source.coin),
       search: keep(source.search),

@@ -10,7 +10,6 @@ import {
   type FlowAnalysis,
   type FlowFigures,
 } from './analyze.ts';
-import type { PoolBuffer } from './buffer-file.ts';
 import type { Series } from './series.ts';
 
 export interface ExplorerPaths {
@@ -24,7 +23,8 @@ export interface FlowEvidenceContext {
   poolPageUrl: string;
   explorer: ExplorerPaths;
   analysis: AnalysisOptions;
-  largeTradeUsd: number;
+  /** When the trades were read, ISO: the fetch time of every figure. */
+  fetchedAt: string;
 }
 
 /** One item and the role it plays, so a reader of the items never matches on a label. */
@@ -33,13 +33,10 @@ export interface KeyedDraft {
   draft: EvidenceDraft;
 }
 
-export type SeriesName = 'all' | 'large';
-
-/** The flow of one series: the analysis and its items. */
+/** The flow of one pool: the analysis and its items. */
 export interface SeriesFlow {
-  name: SeriesName;
   analysis: FlowAnalysis;
-  /** What the labels of the window's figures say about the series and its coverage. */
+  /** What the labels of the window's figures say about their coverage. */
   windowScope: string;
   items: KeyedDraft[];
 }
@@ -57,9 +54,9 @@ const TIME_END = 19;
 
 const range = (from: number, to: number) => `${iso(from)} to ${iso(to)}`;
 
-/** The figures are the pool's, from the CoinGecko trades route; `url` is where a reader checks them. */
-function tradesSource(series: Series, url: string): Source {
-  return sourceOf({ endpoint: series.endpoint, pageUrl: url }, iso(series.to));
+/** The figures are the pool's, from the CoinGecko trades range route; `url` is where a reader checks them. */
+function tradesSource(series: Series, ctx: FlowEvidenceContext): Source {
+  return sourceOf({ endpoint: series.endpoint, pageUrl: ctx.poolPageUrl }, ctx.fetchedAt);
 }
 
 const SHORT_GAP_SEC = 2 * SEC_PER_MIN;
@@ -122,9 +119,8 @@ export const bothWaysRank = (index: number, windowScope: string) =>
 function buyerItems(
   figures: FlowFigures,
   qualified: string,
-  series: Series,
   source: Source,
-  { explorer }: FlowEvidenceContext,
+  { explorer, fetchedAt }: FlowEvidenceContext,
 ): KeyedDraft[] {
   return figures.largestBuyers.flatMap((buyer, index) => {
     const rank = buyerRank(index, qualified);
@@ -138,7 +134,7 @@ function buyerItems(
           `${rank}: wallet`,
           buyer.wallet,
           'address',
-          explorerSource(wallet, 'account', iso(series.to)),
+          explorerSource(wallet, 'account', fetchedAt),
         ),
       ),
       ...keyed(
@@ -170,7 +166,7 @@ function buyerItems(
           `${rank}: largest buy transaction`,
           buyer.txHash,
           'address',
-          explorerSource(tx, 'tx', iso(series.to)),
+          explorerSource(tx, 'tx', fetchedAt),
         ),
       ),
     ];
@@ -180,9 +176,8 @@ function buyerItems(
 function bothWaysItems(
   figures: FlowFigures,
   qualified: string,
-  series: Series,
   source: Source,
-  { explorer }: FlowEvidenceContext,
+  { explorer, fetchedAt }: FlowEvidenceContext,
 ): KeyedDraft[] {
   return figures.boughtAndSold.flatMap((buyer, index) => {
     const rank = bothWaysRank(index, qualified);
@@ -197,7 +192,7 @@ function bothWaysItems(
           `${rank}: wallet`,
           buyer.wallet,
           'address',
-          explorerSource(wallet, 'account', iso(series.to)),
+          explorerSource(wallet, 'account', fetchedAt),
         ),
       ),
       ...item('usd', 'amount bought', buyer.usd, 'usd'),
@@ -251,20 +246,16 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): K
   ];
 }
 
-function seriesFlow(
-  name: SeriesName,
-  series: Series,
-  scope: string,
-  publishedAt: number,
-  ctx: FlowEvidenceContext,
-): SeriesFlow {
+const SCOPE = 'all trades of the pool';
+
+function seriesFlow(series: Series, publishedAt: number, ctx: FlowEvidenceContext): SeriesFlow {
+  const scope = SCOPE;
   const analysis = analyzeFlow(series, publishedAt, ctx.analysis);
   const { coverage } = analysis;
-  const source = tradesSource(series, ctx.poolPageUrl);
+  const source = tradesSource(series, ctx);
   const inWindow = qualifier(scope, coverage.windowCovered, coverage, analysis.windowStart);
   const inBaseline = qualifier(scope, coverage.baselineCovered, coverage, analysis.baselineStart);
   return {
-    name,
     analysis,
     windowScope: inWindow,
     items: [
@@ -280,56 +271,29 @@ function seriesFlow(
         'buyers.minUsd',
         entry('trades', `${MIN_BUY_LABEL} (${scope})`, ctx.analysis.minBuyUsd, 'usd', source),
       ),
-      ...buyerItems(analysis.window, inWindow, series, source, ctx),
-      ...bothWaysItems(analysis.window, inWindow, series, source, ctx),
-      ...(name === 'large'
-        ? keyed(
-            'series.minUsd',
-            entry(
-              'trades',
-              `Smallest trade in the large-trades series (${scope})`,
-              ctx.largeTradeUsd,
-              'usd',
-              source,
-            ),
-          )
-        : []),
+      ...buyerItems(analysis.window, inWindow, source, ctx),
+      ...bothWaysItems(analysis.window, inWindow, source, ctx),
     ],
   };
 }
 
 /**
- * The flow of one pool before a publication at `publishedAt` (epoch ms), one entry per series the
- * buffer holds: every trade of the buffer, then the large trades alone, which reach further back.
- * The two series are named in every label, so a figure of one is never read as a figure of the
- * other.
+ * The flow of one pool before a publication at `publishedAt` (epoch ms), from the trades of the
+ * range read. A range the read did not cover is named in the labels and in the coverage items.
  */
 export function poolFlow(
-  buffer: PoolBuffer,
+  series: Series,
   publishedAt: number,
   ctx: FlowEvidenceContext,
-): SeriesFlow[] {
-  return [
-    ...(buffer.all ? [seriesFlow('all', buffer.all, 'all-trades series', publishedAt, ctx)] : []),
-    ...(buffer.large
-      ? [
-          seriesFlow(
-            'large',
-            buffer.large,
-            `large-trades series, only trades above ${ctx.largeTradeUsd} USD`,
-            publishedAt,
-            ctx,
-          ),
-        ]
-      : []),
-  ];
+): SeriesFlow {
+  return seriesFlow(series, publishedAt, ctx);
 }
 
 /** The items of `poolFlow` without their roles. */
 export function poolFlowItems(
-  buffer: PoolBuffer,
+  series: Series,
   publishedAt: number,
   ctx: FlowEvidenceContext,
 ): EvidenceDraft[] {
-  return poolFlow(buffer, publishedAt, ctx).flatMap((flow) => flow.items.map((i) => i.draft));
+  return poolFlow(series, publishedAt, ctx).items.map((i) => i.draft);
 }

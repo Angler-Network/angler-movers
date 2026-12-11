@@ -10,6 +10,7 @@ import type {
   tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
+  tradesRangeSchema,
   tradesSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
@@ -54,6 +55,15 @@ export interface CoingeckoSource {
   topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string, options?: TradesOptions): Promise<Sourced<z.infer<typeof tradesSchema>>>;
+  /**
+   * Every trade of the pool in `[fromSec, toSec]`, read page by page through the cursor. `next_cursor`
+   * of the result is set only when `COINGECKO_TRADES_RANGE_MAX_PAGES` stopped the read: the oldest
+   * trades are then missing.
+   */
+  tradesRange(
+    pool: string,
+    options: { fromSec: number; toSec: number },
+  ): Promise<Sourced<z.infer<typeof tradesRangeSchema>>>;
   /** Trades above `minUsd` only: the same 300-trade cap then reaches further back. */
   largeTrades(
     pool: string,

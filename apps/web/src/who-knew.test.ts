@@ -16,13 +16,13 @@ afterAll(() => rm(dataDir, { recursive: true, force: true }));
 const config = loadConfig({ NODE_ENV: 'test', DEMO_MODE: 'true', MOVERS_DATA_DIR: dataDir });
 
 describe('Who knew view data', () => {
-  it('lists the recorded event in demo mode, finds it by id, and marks it partial', async () => {
+  it('lists the recorded event in demo mode, finds it by id, and marks its window covered', async () => {
     const recorded = (await readManifest(fixturesRoot(config))).whoknew;
     const notes = await listWhoKnew(config);
     expect(notes.map((note) => note.news.id)).toEqual([recorded?.newsId]);
     const [note] = notes;
     expect(note && (await getWhoKnew(config, note.id))?.id).toBe(note?.id);
-    expect(note && windowCoverage(note.evidence)).toBe('partial');
+    expect(note && windowCoverage(note.evidence)).toBe('complete');
   });
 
   it('counts the recorded note as CoinGecko data, so a home page with no move note still carries the attribution (issue 264)', async () => {

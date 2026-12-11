@@ -157,6 +157,11 @@ export const tradesSchema = z.object({
   ),
 });
 
+/** The range route adds `meta.next_cursor`: null on the last page. */
+export const tradesRangeSchema = tradesSchema.extend({
+  meta: z.object({ next_cursor: z.string().nullable() }),
+});
+
 export const coinSchema = z.object({
   ...coinIdentity,
   /** The chain the coin is native to; null for a coin with no home chain (SOL, BTC). */

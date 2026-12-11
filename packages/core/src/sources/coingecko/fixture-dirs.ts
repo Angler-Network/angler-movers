@@ -7,6 +7,7 @@ import {
   tokenPoolsSchema,
   tokenSchema,
   topHoldersSchema,
+  tradesRangeSchema,
   tradesSchema,
   trendingPoolsSchema,
 } from './schemas.ts';
@@ -21,6 +22,7 @@ export const fixtureDirs = {
   top_holders: topHoldersSchema,
   ohlcv: ohlcvSchema,
   trades: tradesSchema,
+  trades_range: tradesRangeSchema,
   coins: coinSchema,
   search: searchSchema,
 } as const;

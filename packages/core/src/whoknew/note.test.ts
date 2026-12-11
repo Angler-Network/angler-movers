@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
+import { loadConfig } from '../config.ts';
 import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
-import type { BufferState } from '../prenews/index.ts';
-import { SEC, series, T, trade } from '../prenews/testing.ts';
+import { SEC, T, trade } from '../prenews/testing.ts';
 import {
   type RawTransfer,
   RpcUnavailableError,
@@ -15,9 +15,8 @@ import { noFlowLine } from './no-flow.ts';
 import { refreshPriceAfter } from './refresh.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown } from './repeat-text.ts';
-import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT, POOL } from './testing.ts';
+import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT } from './testing.ts';
 
-const WINDOW = 600;
 const NOW = T + 10 * 60 * SEC;
 
 /** What a reader must never be told: nothing here accuses a wallet. */
@@ -30,16 +29,12 @@ const trades = [
   trade(900, { wallet: 'EarlierWallet', usd: 300 }),
 ];
 const candles = [candle(1, 1, 1.1), candle(2, 1.1, 1.2), candle(3, 1.2, 1.5)];
-const recent = Array.from({ length: 300 }, (_, i) => trade(-2 * i - 1, { usd: 20 }));
-const spanning = Array.from({ length: 300 }, (_, i) => trade(1800 - i * 8, { usd: 10 }));
-
-const covered: BufferState = {
-  pools: { [POOL]: { mint: MINT, all: series(trades, 2 * WINDOW + 60, -60) } },
-};
-const partial: BufferState = { pools: { [POOL]: { mint: MINT, all: series(trades, 400, 0) } } };
-const empty: BufferState = { pools: {} };
+/** A pool so busy that one page of 300 holds only its last 80 seconds. */
+const busy = Array.from({ length: 400 }, (_, i) => trade(0.2 * i + 0.1, { usd: 20 }));
 
 type Data = Parameters<typeof fakeCoingecko>[1];
+
+const covered: Data = { trades, candles };
 
 const signers: Record<string, string> = {
   BigBuyerTx: 'BigBuyerWallet',
@@ -59,8 +54,7 @@ const creditsSigner: TransferSource = {
 
 async function note(
   config: typeof liveConfig,
-  buffer: BufferState,
-  data: Data = { candles },
+  data: Data = covered,
   about: NewsEvent = event,
   onSkip?: (reason: string) => void,
   transfers: TransferSource = creditsSigner,
@@ -74,7 +68,7 @@ async function note(
     warn: () => undefined,
     now: () => now,
   };
-  return finish(about, await prepare(about, buffer, deps), buffer, deps, onSkip);
+  return finish(about, await prepare(about, deps), deps, onSkip);
 }
 
 type Note = NonNullable<Awaited<ReturnType<typeof note>>>;
@@ -85,13 +79,22 @@ const text = (n: Note | null) =>
         .join('\n')
     : '';
 
+const cappedConfig = loadConfig({
+  DEMO_MODE: 'false',
+  COINGECKO_API_KEY: 'key-that-must-not-leak',
+  LLM_API_KEY: 'x',
+  LLM_MODEL: 'x',
+  PRENEWS_WINDOW_SEC: '600',
+  COINGECKO_TRADES_RANGE_MAX_PAGES: '1',
+});
+
 const scenarios: [string, () => Promise<Note | null>][] = [
-  ['the buffer holds the window', () => note(liveConfig, covered)],
-  ['the buffer holds part of the window', () => note(liveConfig, partial)],
-  ['no candle after the publication', () => note(liveConfig, covered, { candles: [] })],
-  ['a failed candles route', () => note(liveConfig, covered, { noCandles: true })],
-  ['a quiet pool, no trade at all', () => note(liveConfig, empty, { trades: [] })],
-  ['a recording', () => note(demoConfig, empty, { trades, candles })],
+  ['the range holds the window', () => note(liveConfig)],
+  ['the range read stopped on its page limit', () => note(cappedConfig, { trades: busy, candles })],
+  ['no candle after the publication', () => note(liveConfig, { trades, candles: [] })],
+  ['a failed candles route', () => note(liveConfig, { trades, noCandles: true })],
+  ['a quiet pool, no trade at all', () => note(liveConfig, { trades: [], candles })],
+  ['a recording', () => note(demoConfig, covered)],
 ];
 
 describe('Who knew note', () => {
@@ -138,7 +141,7 @@ describe('Who knew note', () => {
         symbol: 'TKN',
         match: { kind: 'symbol', quote: 'TKN burns tokens', ...match },
       };
-      const n = await note(liveConfig, covered, { candles }, about);
+      const n = await note(liveConfig, covered, about);
       const shown = text(n);
       for (const words of wanted) expect(shown).toContain(words);
       expect(shown).not.toMatch(never);
@@ -215,7 +218,7 @@ describe('Who knew note', () => {
   ])(
     'calls a wallet a buyer only where the transaction shows it: %s',
     async (_name, transfers, yes, no) => {
-      const n = await note(liveConfig, covered, { candles }, event, undefined, transfers);
+      const n = await note(liveConfig, covered, event, undefined, transfers);
       const out = text(n);
       for (const phrase of yes) expect(out).toContain(phrase);
       for (const phrase of no) expect(out).not.toContain(phrase);
@@ -235,7 +238,7 @@ describe('Who knew note', () => {
         return received(tx, credit('RealOwnerWallet'));
       },
     };
-    const n = await note(liveConfig, covered, { candles }, event, undefined, counting);
+    const n = await note(liveConfig, covered, event, undefined, counting);
     const value = (id: string | undefined) => n?.evidence.find((i) => i.id === id)?.value;
     const [first] = n?.summary?.[0]?.buyers ?? [];
     expect([value(first?.wallet), value(first?.receiver)]).toEqual([
@@ -246,7 +249,7 @@ describe('Who knew note', () => {
 
     reads = 0;
     const capped = { ...liveConfig, whoKnew: { ...liveConfig.whoKnew, receiverMaxCalls: 1 } };
-    const few = await note(capped, covered, { candles }, event, undefined, counting);
+    const few = await note(capped, covered, event, undefined, counting);
     expect(reads).toBe(1);
     expect(few?.summary?.[0]?.buyers.map((b) => b.receiver !== undefined)).toEqual([true, false]);
   });
@@ -259,34 +262,25 @@ describe('Who knew note', () => {
         throw new RpcUnavailableError('limited');
       },
     };
-    const n = await note(liveConfig, covered, { candles }, event, undefined, limited);
+    const n = await note(liveConfig, covered, event, undefined, limited);
     expect(reads).toBe(1);
     expect(text(n)).toContain('the wallets are signers');
 
     const some: TransferSource = {
       transfer: async (tx) => received(tx, tx === 'BigBuyerTx' ? credit('BigBuyerWallet') : []),
     };
-    const half = text(await note(liveConfig, covered, { candles }, event, undefined, some));
+    const half = text(await note(liveConfig, covered, event, undefined, some));
     expect(half).toContain('in some of the listed transactions only');
     expect(half).not.toContain('read each listed transaction');
   });
 
   it('lists no buyer below the minimum, and says what the minimum is', async () => {
-    const dust: BufferState = {
-      pools: {
-        [POOL]: {
-          mint: MINT,
-          all: series(
-            [
-              trade(100, { wallet: 'DustWallet', usd: 0.66 }),
-              trade(90, { wallet: 'DustWallet', usd: 0.23 }),
-              trade(80, { kind: 'sell', wallet: 'SellerWallet', usd: 585 }),
-            ],
-            2 * WINDOW + 60,
-            -60,
-          ),
-        },
-      },
+    const dust: Data = {
+      trades: [
+        trade(100, { wallet: 'DustWallet', usd: 0.66 }),
+        trade(90, { wallet: 'DustWallet', usd: 0.23 }),
+        trade(80, { kind: 'sell', wallet: 'SellerWallet', usd: 585 }),
+      ],
     };
     const n = await note(liveConfig, dust);
     expect(text(n)).toContain('lists no wallet that bought $100.00 or more before publication');
@@ -299,11 +293,11 @@ describe('Who knew note', () => {
     const change = n?.evidence.find((i) => i.label === 'Pool price change after publication');
     expect(change?.value).toBeCloseTo(50, 5);
     // A candle still forming when the data was fetched is not used: its close is not final.
-    const forming = await note(liveConfig, covered, { candles: [...candles, candle(10, 1.5, 9)] });
+    const forming = await note(liveConfig, { trades, candles: [...candles, candle(10, 1.5, 9)] });
     expect(
       forming?.evidence.find((i) => i.label === 'Pool price change after publication')?.value,
     ).toBeCloseTo(50, 5);
-    const none = await note(liveConfig, covered, { candles: [] });
+    const none = await note(liveConfig, { trades, candles: [] });
     expect(none?.evidence.some((i) => i.label === 'Pool price change after publication')).toBe(
       false,
     );
@@ -311,7 +305,7 @@ describe('Who knew note', () => {
   });
 
   it('says how little of the horizon one late candle covers, as the pool was silent until minute 5', async () => {
-    const n = await note(liveConfig, covered, { candles: [candle(5, 1, 0.9)] });
+    const n = await note(liveConfig, { trades, candles: [candle(5, 1, 0.9)] });
     const out = text(n);
     expect(out).toContain('over 12:05 to 12:06 UTC, 8 Dec 2026, measured on 1 candle,');
     expect(out).toContain('12:00 to 13:00 UTC, 8 Dec 2026');
@@ -340,7 +334,7 @@ describe('Who knew note', () => {
     };
 
     it('replaces only the price after: the buyers, the coverage and the other sentences stay as posted', async () => {
-      const first = await note(liveConfig, covered, { candles: early });
+      const first = await note(liveConfig, { trades, candles: early });
       if (!first) throw new Error('no note');
       const again = await refresh(first, { candles: later });
       expect(again).toBeDefined();
@@ -380,7 +374,7 @@ describe('Who knew note', () => {
     });
 
     it('keeps the stored note when the candles cannot be read, or when it records no price after', async () => {
-      const first = await note(liveConfig, covered, { candles: early });
+      const first = await note(liveConfig, { trades, candles: early });
       if (!first) throw new Error('no note');
       expect(await refresh(first, { noCandles: true })).toBeUndefined();
       const { priceAfter: _recorded, ...old } = first;
@@ -392,8 +386,7 @@ describe('Who knew note', () => {
     const later = [...candles, candle(59, 1.5, 3), candle(60, 3, 9)];
     const n = await note(
       liveConfig,
-      covered,
-      { candles: later },
+      { trades, candles: later },
       event,
       undefined,
       creditsSigner,
@@ -407,38 +400,22 @@ describe('Who knew note', () => {
     expect(n?.priceAfter?.complete).toBe(true);
   });
 
-  const coverage: [string, BufferState, Data, string[], string[]][] = [
+  const coverage: [string, Data, string[], string[]][] = [
     [
       'the window is held and compared with the baseline',
       covered,
-      {},
       ['The trade data covers the whole window.', 'In the baseline window'],
       ['do not cover the whole window'],
     ],
     [
-      'part of the window is held and nothing is compared',
-      partial,
-      {},
-      ['These trades do not cover the whole window', 'is not compared with the flow before it'],
-      ['In the baseline window', 'The trade data covers the whole window'],
-    ],
-    [
       'a quiet pool with no trade in the window gets one line, and it is covered',
-      empty,
       { trades: [] },
       ['The data holds no trade of the pool'],
       ['do not cover', 'the data holds', 'baseline'],
     ],
-    [
-      'a busy pool: a full page of recent trades holds none of the window, in one line',
-      empty,
-      { trades: recent, large: recent },
-      ['starts at', 'trades before it were not read', 'shows no figure for it'],
-      ['holds no trade', 'The trade data covers the whole window', 'the data holds'],
-    ],
   ];
-  it.each(coverage)('states what the data covers: %s', async (_name, buffer, data, yes, no) => {
-    const out = text(await note(liveConfig, buffer, { candles, ...data }));
+  it.each(coverage)('states what the data covers: %s', async (_name, data, yes, no) => {
+    const out = text(await note(liveConfig, { candles, ...data }));
     for (const phrase of yes) expect(out).toContain(phrase);
     for (const phrase of no) expect(out).not.toContain(phrase);
   });
@@ -484,138 +461,30 @@ describe('Who knew note', () => {
     expect(plain.join(' ')).not.toContain('The horizon of the price after');
   });
 
-  it('describes the large trades alone when only they hold the window', async () => {
-    const buffer: BufferState = {
-      pools: {
-        [POOL]: {
-          mint: MINT,
-          all: series(trades, 100, 0),
-          large: series([trade(300, { wallet: 'WhaleWallet', usd: 50_000 })], 2 * WINDOW + 60, -60),
-        },
-      },
-    };
-    const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('among trades above $1K only, the data holds 1 buy trade');
-    expect(n?.evidence.some((i) => i.value === 'WhaleWallet')).toBe(true);
-  });
-
-  it('on a busy pool where no series holds the window, describes the series that has trades in it (the large trades)', async () => {
-    const buffer: BufferState = {
-      pools: {
-        [POOL]: {
-          mint: MINT,
-          // All trades start after the publication; the large trades reach back into the window.
-          all: series(recent, -2, -600),
-          large: series([trade(300, { wallet: 'WhaleWallet', usd: 5000 })], 400, 0),
-        },
-      },
-    };
-    const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('among trades above $1K only, the data holds 1 buy trade');
-    expect(text(n)).toContain('These trades above $1K do not cover the whole window');
-    expect(n?.evidence.some((i) => i.value === 'WhaleWallet')).toBe(true);
-    const bought = n?.evidence.find((i) => i.label.startsWith('Buy volume before publication'));
-    expect(bought?.value).toBe(5000);
-  });
-
-  it('never lets a covered series with no trade in the window hide the trades of the other series', async () => {
-    const some = Array.from({ length: 47 }, (_, i) => trade(20 + i * 10, { usd: 5 + (i % 7) }));
-    const buffer: BufferState = {
-      pools: {
-        [POOL]: {
-          mint: MINT,
-          // All trades reach only part of the window; the large series covers it and holds nothing.
-          all: series(some, 500, 0),
-          large: series([], 2 * WINDOW + 60, -60),
-        },
-      },
-    };
-    const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('among all trades, the data holds');
-    expect(text(n)).toContain('These trades do not cover the whole window');
-    expect(text(n)).not.toContain('The data holds no trade');
-    expect(n?.summary?.[0]).toMatchObject({ series: 'all', empty: false });
-    expect(n?.summary?.[0]?.minTrade).toBeUndefined();
-  });
-
-  it('stores no figure and says no data for a window the trade data starts after', async () => {
-    const n = await note(liveConfig, empty, { candles, trades: recent, large: recent });
+  it('marks the figures of a read cut by its page limit as partial, and compares nothing', async () => {
+    const n = await note(cappedConfig, { candles, trades: busy });
     const figures = n?.evidence.filter((i) =>
       /^(Buy|Sell) volume|^Number of (buy|sell) trades|^Number of wallets/.test(i.label),
     );
-    expect(figures).toEqual([]);
-    const [pool] = n?.summary ?? [];
-    expect(pool).toMatchObject({ empty: true, dataFor: 'none' });
-    expect(n?.evidence.some((i) => i.id === pool?.dataStart)).toBe(true);
-    expect(n && noFlowLine(n)).toBe('No data for the window');
-    expect(text(n)).not.toMatch(/no trades? (in|above)/i);
+    expect(figures?.length).toBeGreaterThan(0);
+    for (const item of figures ?? []) expect(item.label).toContain('partial: data from');
+    expect(n?.summary?.[0]).toMatchObject({ empty: false, dataFor: 'none' });
+    expect(text(n)).toContain('do not cover the whole window');
+    expect(text(n)).toContain('is not compared with the flow before it');
   });
 
   it('says no trades only of a window the data covers, and stores that zero', async () => {
-    const all = await note(liveConfig, empty, { candles, trades: [] });
+    const all = await note(liveConfig, { candles, trades: [] });
     expect(all?.summary?.[0]).toMatchObject({ empty: true, dataFor: 'whole' });
     expect(all?.evidence.find((i) => i.label.startsWith('Buy volume'))?.value).toBe(0);
     expect(all && noFlowLine(all)).toBe('No trades in the window');
-    const buffer: BufferState = {
-      pools: { [POOL]: { mint: MINT, large: series([], 2 * WINDOW + 60, -60) } },
-    };
-    const large = await note(liveConfig, buffer);
-    expect(large && noFlowLine(large)).toBe('No trades above $1K in the window');
-    if (all?.summary && large?.summary) {
-      const mixed = {
-        summary: [...all.summary, ...large.summary],
-        evidence: [...large.evidence, ...all.evidence],
-      };
-      expect(noFlowLine(mixed)).toBe('No trades above $1K in the window');
-    }
-  });
-
-  it('says that only trades above the threshold are missing when the large series is empty', async () => {
-    const buffer: BufferState = {
-      pools: { [POOL]: { mint: MINT, large: series([], 2 * WINDOW + 60, -60) } },
-    };
-    const n = await note(liveConfig, buffer);
-    expect(text(n)).toContain('The data holds no trade above $1K of the pool');
-    expect(text(n)).toContain('It does not cover smaller trades.');
-    expect(text(n)).not.toContain('The data holds no trade of the pool');
-    const [pool] = n?.summary ?? [];
-    const min = n?.evidence.find((i) => i.id === pool?.minTrade);
-    expect(pool).toMatchObject({ series: 'large', empty: true });
-    expect(min?.value).toBe(liveConfig.prenews.largeTradeUsd);
-    expect(checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? [])).toEqual({
-      ok: true,
-    });
-  });
-
-  it('reads every trade the route returned at arrival, even ones older than the buffer span', async () => {
-    // The JUP shape: a full page reaching back far beyond the span, the window long before "now".
-    const inWindow = Array.from({ length: 35 }, (_, i) => trade(20 + i * 15, { usd: 300 }));
-    const before = Array.from({ length: 5 }, (_, i) => trade(1100 + i, { usd: 50 }));
-    const after = Array.from({ length: 260 }, (_, i) => trade(-60 - i * 60, { usd: 20 }));
-    const n = await note(
-      liveConfig,
-      empty,
-      { trades: [...inWindow, ...before, ...after] },
-      event,
-      undefined,
-      creditsSigner,
-      T + 5 * 3600 * SEC,
-    );
-    expect(text(n)).toContain('the data holds 35 buy trades');
-    expect(text(n)).not.toContain('The data holds no trade');
   });
 
   it('uses the singular for a count of one', async () => {
-    const one: BufferState = {
-      pools: {
-        [POOL]: {
-          mint: MINT,
-          all: series([trade(100, { wallet: 'OnlyWallet', usd: 140 })], 2 * WINDOW + 60, -60),
-        },
-      },
-    };
-    const out = text(await note(liveConfig, one));
-    expect(out).toContain('among all trades, the data holds 1 buy trade worth');
+    const out = text(
+      await note(liveConfig, { trades: [trade(100, { wallet: 'OnlyWallet', usd: 140 })] }),
+    );
+    expect(out).toContain('the data holds 1 buy trade worth');
     expect(out).toContain('0 sell trades');
     expect(out).toContain('made by 1 wallet.');
     expect(out).toContain('made by 0 wallets.');
@@ -623,76 +492,36 @@ describe('Who knew note', () => {
 
   it('writes no note when no pool has trade data, and says why', async () => {
     const reasons: string[] = [];
-    expect(
-      await note(liveConfig, empty, { noTrades: true }, event, (r) => reasons.push(r)),
-    ).toBeNull();
+    expect(await note(liveConfig, { noTrades: true }, event, (r) => reasons.push(r))).toBeNull();
     expect(reasons).toEqual([`no pool of ${event.symbol} holds trades that could be read`]);
-  });
-
-  it('never counts a recording as a complete window, even a full page that spans it', async () => {
-    const n = await note(demoConfig, empty, { trades: spanning, candles });
-    const flag = n?.evidence.find((i) => i.label.startsWith('Data covers the whole window'));
-    expect(flag?.value).toBe('no');
-    expect(text(n)).toContain('never counted as a complete window');
   });
 });
 
-// #171: a wallet that sold as much as it bought is not shown as a buyer before publication.
-describe('Who knew note: a buffer that ends before the publication (issue 247)', () => {
-  /** The URANUS shape: the last poll ended 24 seconds before the publication, the window starts long before it. */
-  const endsEarly: BufferState = {
-    pools: { [POOL]: { mint: MINT, all: series(trades, 2 * WINDOW + 60, 24) } },
-  };
-
-  it('reads the route again at arrival and covers the window the buffer stopped short of', async () => {
-    const n = await note(liveConfig, endsEarly, { candles, trades });
-    expect(text(n)).toContain('The trade data covers the whole window.');
-    expect(text(n)).not.toContain('The data ends');
-    expect(n?.summary?.[0]?.dataEnd).toBeUndefined();
+// The route can trail the chain: a note written right after the publication reads only up to now minus the lag.
+describe('Who knew note: trades the route has not indexed yet (issue 247)', () => {
+  it('says when the data ends and how long before the publication', async () => {
+    const ends = '11:59:40 UTC, 20 s';
+    const n = await note(liveConfig, covered, event, undefined, creditsSigner, T + 10 * SEC);
+    expect(text(n)).toContain(
+      `do not cover the whole window, so the figures describe part of it. The data ends at ${ends} before publication.`,
+    );
+    const end = n?.evidence.find((i) => i.id === n.summary?.[0]?.dataEnd);
+    expect(end?.value).toBe(`at ${ends} before publication`);
+    expect(n?.evidence.some((i) => i.label.includes(`partial: data ends at ${ends}`))).toBe(true);
+    expect(checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? [])).toEqual({
+      ok: true,
+    });
   });
-
-  it.each([
-    [
-      'the fresh read ends before the publication too',
-      { candles, trades },
-      T + 10 * SEC,
-      '11:59:40 UTC, 20 s',
-    ],
-    ['the route cannot be read again', { candles, noTrades: true }, NOW, '11:59:36 UTC, 24 s'],
-  ])(
-    'says when the data ends and how long before the publication, when %s',
-    async (_name, data, now, ends) => {
-      const n = await note(liveConfig, endsEarly, data, event, undefined, creditsSigner, now);
-      expect(text(n)).toContain(
-        `do not cover the whole window, so the figures describe part of it. The data ends at ${ends} before publication.`,
-      );
-      const end = n?.evidence.find((i) => i.id === n.summary?.[0]?.dataEnd);
-      expect(end?.value).toBe(`at ${ends} before publication`);
-      expect(n?.evidence.some((i) => i.label.includes(`partial: data ends at ${ends}`))).toBe(true);
-      expect(
-        checkGrounding(n?.draft ?? { headline: '', sentences: [] }, n?.evidence ?? []),
-      ).toEqual({ ok: true });
-    },
-  );
 });
 
 describe('Who knew note: a wallet that bought and sold in the window', () => {
-  const both: BufferState = {
-    pools: {
-      [POOL]: {
-        mint: MINT,
-        all: series(
-          [
-            trade(300, { wallet: 'BotWallet', usd: 9000, txHash: 'BotBuy' }),
-            trade(250, { wallet: 'BotWallet', kind: 'sell', usd: 9500 }),
-            trade(200, { wallet: 'NetWallet', usd: 5000, txHash: 'NetBuy' }),
-            trade(150, { wallet: 'NetWallet', kind: 'sell', usd: 1000 }),
-          ],
-          2 * WINDOW + 60,
-          -60,
-        ),
-      },
-    },
+  const both: Data = {
+    trades: [
+      trade(300, { wallet: 'BotWallet', usd: 9000, txHash: 'BotBuy' }),
+      trade(250, { wallet: 'BotWallet', kind: 'sell', usd: 9500 }),
+      trade(200, { wallet: 'NetWallet', usd: 5000, txHash: 'NetBuy' }),
+      trade(150, { wallet: 'NetWallet', kind: 'sell', usd: 1000 }),
+    ],
   };
   const second = { ...event, newsId: 4243, publishedAt: event.publishedAt };
 
@@ -727,7 +556,7 @@ describe('Who knew note: a wallet that bought and sold in the window', () => {
   });
 
   it('leaves it out of the repeat early buyers, and shows what a repeat buyer sold', async () => {
-    const notes = [await note(liveConfig, both), await note(liveConfig, both, undefined, second)];
+    const notes = [await note(liveConfig, both), await note(liveConfig, both, second)];
     const found = notes.flatMap((n) => (n ? [n] : []));
     const report = repeatEarlyBuyers(found, { maxWindows: 5, minBuyUsd: 100 });
     expect(report.buyers.map((b) => b.wallet)).toEqual(['NetWallet']);

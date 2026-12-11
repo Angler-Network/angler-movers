@@ -124,8 +124,9 @@ must be reported with its leakage or its coverage limit.
 
 ## Trades: missing, not invented
 
-The trades route returns at most 300 recent trades, from the last 24 hours. For a busy pool that
-is about a minute. The recorder reads it once per pool that has a move in the last 24 hours. A move
+The recorder reads the `/trades` route, which returns at most 300 recent trades, from the last 24 hours.
+For a busy pool that is about a minute. (The `trades/range` route, which the Who knew notes read, has no such
+limit; the recorder does not use it yet.) The recorder reads it once per pool that has a move in the last 24 hours. A move
 gets `trades` only when at least `BACKTEST_MIN_TRADES` (10) of those trades are at or before `moveAt`.
 The row then holds the flow of the trades from `trades.from` to `moveAt`. This is not the "latest 300
 trades" that the live rule reads: the span can be short. A consumer that uses `trades` states the span.

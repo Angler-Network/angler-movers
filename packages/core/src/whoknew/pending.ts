@@ -2,7 +2,6 @@ import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import type { NewsEvent } from '../arrival/event.ts';
 import { writeFileAtomic } from '../atomic-file.ts';
-import { poolBufferSchema } from '../prenews/index.ts';
 
 const newsEventSchema = z.object({
   newsId: z.number().int(),
@@ -29,7 +28,6 @@ const newsEventSchema = z.object({
 const preparedSchema = z.object({
   refs: z.array(z.object({ pool: z.string(), mint: z.string() })),
   tokenPage: z.object({ url: z.string(), endpoint: z.string() }),
-  snapshot: z.record(z.string(), poolBufferSchema),
 });
 
 const entrySchema = z.object({

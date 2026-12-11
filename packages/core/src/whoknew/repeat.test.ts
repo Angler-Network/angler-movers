@@ -370,7 +370,7 @@ describe('repeatMarkdown', () => {
       const text = repeatMarkdown(report, options);
       expect(text).not.toMatch(ACCUSATION);
       expect(text).toContain('does not show who owns a wallet or why it bought');
-      expect(text).toContain('returns only recent trades');
+      expect(text).toContain('trades range route');
       expect(text).toContain('the trade data does not hold the whole window');
       expect(text).toContain('Powered by CoinGecko API');
       if (name === 'a repeat wallet') {

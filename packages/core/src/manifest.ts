@@ -22,8 +22,6 @@ export const manifestSchema = z.object({
       symbol: z.string().min(1),
       mint: base58Address,
       recordedAt: z.iso.datetime(),
-      /** The large-trades threshold the event was recorded with: demo mode reads its files with it. */
-      largeTradeUsd: z.number().positive(),
     })
     .optional(),
   tokens: z
