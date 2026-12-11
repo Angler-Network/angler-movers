@@ -42,8 +42,14 @@ const visits: Visit[] = [
     name: 'track record',
     path: '/grades',
     status: 200,
+    shows: ['Track record', 'We grade every call', 'Size', 'Risk', 'Direction: not stated'],
+  },
+  {
+    name: 'method',
+    path: '/grades/method',
+    status: 200,
     shows: [
-      'Track record',
+      'Method',
       'Held-out test',
       'Never stated',
       'written by this version',

@@ -27,6 +27,8 @@ export const gradeEnvShape = {
   GRADE_CALL_DRIVERS: z.coerce.number().int().min(1).max(5).default(2),
   // The hit rate is shown as a rate only from this many graded notes; below it the page says the sample is too small.
   GRADE_MIN_RATED: z.coerce.number().int().min(1).max(1_000).default(10),
+  // The track record page lists this many of the latest graded notes; the Method page lists them all.
+  GRADE_LAST_SHOWN: z.coerce.number().int().min(1).max(100).default(10),
   // Candle reads per grading run. Notes beyond it wait for the next run.
   GRADE_MAX_PER_RUN: z.coerce.number().int().min(1).max(200).default(20),
   // A note whose candles cannot be read this many runs in a row is stored as ungraded.
@@ -46,6 +48,7 @@ export function buildGradeConfig(env: GradeEnv) {
     resultsUrl: env.GRADE_RESULTS_URL,
     callDrivers: env.GRADE_CALL_DRIVERS,
     minRated: env.GRADE_MIN_RATED,
+    lastShown: env.GRADE_LAST_SHOWN,
     maxPerRun: env.GRADE_MAX_PER_RUN,
     maxAttempts: env.GRADE_MAX_ATTEMPTS,
     /** Candles read beyond the span of the hour and the age limit, so a boundary candle is never cut off. */
