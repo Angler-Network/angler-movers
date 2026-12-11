@@ -23,11 +23,27 @@ export interface FlowChartData {
   sells: ChartPoint[];
   publishedAt: number;
   windowStart: number;
-  /** The trade data covers only part of the range from 30 minutes before to the end of the chart: the minutes outside it hold no flow because none was read. */
-  partial: boolean;
+  /**
+   * What the trade data covers of the chart. `whole`: all of it. `before`: from the start of the chart
+   * up to the publication, and no trade after it was read. `part`: less, so a minute outside it holds
+   * no flow because none was read, not because none was traded.
+   */
+  coverage: 'whole' | 'before' | 'part';
   /** The chart has no candle to draw a price line from: the price pane is flat and says so. */
   noPrice: boolean;
   price: { low: number; high: number };
+}
+
+function coverageOf(
+  { covered, from, buy }: FlowChart,
+  publishedAt: number,
+): FlowChartData['coverage'] {
+  // The chart starts on a whole minute and the data on the exact second of the window.
+  if (!covered || covered.from > from + MS_PER_MIN) return 'part';
+  if (covered.to >= from + buy.length * MS_PER_MIN - MS_PER_MIN) return 'whole';
+  return covered.to >= publishedAt - MS_PER_MIN && covered.to <= publishedAt + MS_PER_MIN
+    ? 'before'
+    : 'part';
 }
 
 /**
@@ -74,10 +90,7 @@ export function flowChartData(chart: FlowChart, publishedAt: number): FlowChartD
     sells: points(chart.sell, -1),
     publishedAt,
     windowStart: chart.windowStart,
-    partial:
-      chart.covered === undefined ||
-      chart.covered.from > chart.from ||
-      chart.covered.to < chart.from + chart.buy.length * MS_PER_MIN,
+    coverage: coverageOf(chart, publishedAt),
     noPrice,
     price: { low: Math.min(...prices), high: Math.max(...prices) },
   };

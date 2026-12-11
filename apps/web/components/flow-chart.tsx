@@ -147,7 +147,12 @@ export function FlowChart({ data, label }: { data: FlowChartData; label: string 
         <span className="text-app-up">Bought, per minute</span>
         <span className="text-app-down">Sold, per minute</span>
         <span>Dashed line: publication. Shaded: the {windowMinutes} minutes before it.</span>
-        {data.partial && (
+        {data.coverage === 'before' && (
+          <span>
+            Bought and sold are read up to the publication. The price line goes on after it.
+          </span>
+        )}
+        {data.coverage === 'part' && (
           <span>The trade data covers only part of this range; the rest is left empty.</span>
         )}
         {data.noPrice && <span>No price candle was read for this window.</span>}

@@ -30,9 +30,21 @@ describe('flowChartData', () => {
     expect(flowChartData(chart({ price: [] }), FROM)?.noPrice).toBe(true);
     const none = flowChartData(chart({ price: [], covered: undefined }), FROM);
     expect(none?.buys).toHaveLength(2);
-    expect(none?.partial).toBe(true);
+    expect(none?.coverage).toBe('part');
     expect(
       flowChartData(chart({ price: [], covered: undefined, buy: [], sell: [] }), FROM),
     ).toBeUndefined();
+  });
+});
+
+describe('coverage', () => {
+  const published = FROM + 30 * MIN;
+  it.each([
+    ['whole', { from: FROM + 1_000, to: FROM + 90 * MIN }],
+    ['before', { from: FROM + 1_000, to: published }],
+    ['part', { from: FROM + 10 * MIN, to: published }],
+    ['part', { from: FROM, to: FROM + 40 * MIN }],
+  ] as const)('is %s for %j', (coverage, covered) => {
+    expect(flowChartData(chart({ covered }), published)?.coverage).toBe(coverage);
   });
 });
