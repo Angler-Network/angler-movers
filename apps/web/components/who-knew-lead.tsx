@@ -24,10 +24,10 @@ export function WhoKnewLead({
   return (
     <section aria-labelledby="whoknew-lead" className="mb-8">
       <h2 id="whoknew-lead" className="text-section font-semibold">
-        Who knew?
+        Before the news
       </h2>
       <p className="mb-3 mt-1 text-body text-app-muted">
-        What traded in a token's pools before a news item about it came out.
+        The latest note: what traded in a token's pools before a news item about it came out.
       </p>
       <ListCard>
         <NoteRow

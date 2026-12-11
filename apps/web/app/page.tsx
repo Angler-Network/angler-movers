@@ -16,6 +16,7 @@ import {
 import { listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
+import { SITE_TITLE } from '@/src/share';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -40,10 +41,11 @@ export default async function NoteList({
     <>
       <StatusStrip status={status} demo={config.demoMode} />
       <section className="mb-6">
-        <h1 className="text-section font-semibold">Why a Solana token moved</h1>
+        <h1 className="text-section font-semibold">{SITE_TITLE}</h1>
         <p className="mt-1 text-body text-app-muted">
-          Angler Movers reads the price, the liquidity and the news behind a sharp move and writes a
-          short note. Every figure in it links to its source.
+          For each news item about a Solana token, the agent shows what traded in the minutes before
+          it and what the price did next. Tokens that move with no news come after. Every figure
+          links to its source.
         </p>
       </section>
       {leadWhoKnew ? (

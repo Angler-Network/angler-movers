@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Angler Movers';
-export const SITE_DESCRIPTION = 'Why a Solana token moved, with a source behind every figure.';
+export const SITE_TITLE = 'Who knew? The trades before the news, for every Solana token.';
+export const SITE_DESCRIPTION =
+  'Who bought before the news? The trades in the minutes before each news item about a Solana token, and what the price did next. A source behind every figure.';
 
 const IMAGE = { path: '/opengraph-image.png', width: 1200, height: 630, alt: SITE_NAME };
 
