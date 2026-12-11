@@ -5,7 +5,7 @@ export const SITE_TITLE = 'Who knew? The trades before the news, for every Solan
 export const SITE_DESCRIPTION =
   'Who bought before the news? The trades in the minutes before each news item about a Solana token, and what the price did next. A source behind every figure.';
 
-const IMAGE = { path: '/opengraph-image.png', width: 1200, height: 630, alt: SITE_NAME };
+export const IMAGE = { path: '/opengraph-image.png', width: 1200, height: 630, alt: SITE_NAME };
 
 /**
  * What a chat or a social site shows for a link to a page: the title and the summary, and the image
@@ -20,9 +20,13 @@ export function shareMetadata(
   title: string,
   description: string,
   baseUrl: string | undefined,
+  /** The image of the page, when it has its own; else the one of the site. */
+  imagePath: string = IMAGE.path,
 ): Metadata {
-  const { path, ...size } = IMAGE;
-  const images = baseUrl ? [{ ...size, url: new URL(path, baseUrl).href }] : undefined;
+  const { path: _site, ...size } = IMAGE;
+  const images = baseUrl
+    ? [{ ...size, alt: title, url: new URL(imagePath, baseUrl).href }]
+    : undefined;
   return {
     description,
     openGraph: {
