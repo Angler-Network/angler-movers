@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config.ts';
+import { causeOf } from '../evidence/cause.ts';
 import {
   LIQUIDITY_LABEL,
   POOL_VOLUME_LABEL,
@@ -40,6 +41,9 @@ const moveCardSchema = z.object({
   move: moveSchema,
   evidence: z.array(evidenceSchema),
   news: z.enum(['yes', 'no', 'not-checked']),
+  cause: z
+    .enum(['with-the-market', 'news', 'new-pool', 'large-trades', 'unknown'])
+    .default('unknown'),
   createdAt: z.iso.datetime(),
   format: z.number().int().default(0),
   demo: z.boolean(),
@@ -52,7 +56,7 @@ export const moveCardId = (move: Pick<Move, 'token' | 'window'>) =>
 export function moveCardOf(
   move: Move,
   evidence: readonly Evidence[],
-  { at, demo }: { at: string; demo: boolean },
+  { at, demo, marketShare }: { at: string; demo: boolean; marketShare: number },
 ): MoveCard {
   const { change, volume, liquidity } = cardFigures(evidence);
   return {
@@ -60,6 +64,7 @@ export function moveCardOf(
     move,
     evidence: [change, volume, liquidity].filter((item) => item !== undefined),
     news: newsState(evidence),
+    cause: causeOf(move, evidence, { marketShare }),
     createdAt: at,
     format: 0,
     demo,

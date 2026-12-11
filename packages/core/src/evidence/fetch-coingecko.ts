@@ -1,4 +1,5 @@
 import type { Config } from '../config.ts';
+import { MARKET_FIELD } from '../detect/candidates.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import { attempt, type Context } from './attempt.ts';
@@ -16,7 +17,8 @@ import {
   tradeItems,
   youngPoolCreatedAt,
 } from './coingecko-items.ts';
-import type { EvidenceDraft } from './draft.ts';
+import { type EvidenceDraft, entry } from './draft.ts';
+import { sourceOf } from './source.ts';
 import { candleLimit, WINDOWS, youngPoolCandles } from './window.ts';
 
 async function fromToken(
@@ -42,6 +44,29 @@ async function fromTopHolders(
     }),
   );
   return { response, drafts: response ? topHolderItems(response, ctx.at) : [] };
+}
+
+/** The id CoinGecko gives SOL, the market a Solana token moves with. */
+const SOL_COIN_ID = 'solana';
+export const MARKET_CHANGE_LABEL = 'Price change of SOL over the same window';
+
+/**
+ * What SOL did over the window of the move, from the markets list the detector reads: the first
+ * thing to ask of a move is whether the market moved too. CoinGecko lists 1 hour and 24 hour changes
+ * only, so a 6 hour move has none. A token that is SOL has none either.
+ */
+export async function collectMarket(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const field = move.window === '6h' ? undefined : MARKET_FIELD[move.window];
+  if (!field || move.token.symbol.toUpperCase() === 'SOL') return [];
+  const response = await attempt('coingecko', 'markets', ctx, () => source.categoryMarkets());
+  const sol = response?.data.find((coin) => coin.id === SOL_COIN_ID);
+  return response && sol
+    ? entry('price_change', MARKET_CHANGE_LABEL, sol[field], 'pct', sourceOf(response, ctx.at))
+    : [];
 }
 
 type PoolPart = {

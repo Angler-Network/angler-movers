@@ -87,7 +87,11 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     // Kept before the model is asked, so a page shows the move while the model is down.
     if (!config.demoMode) {
       await cards.save(
-        moveCardOf(noted.move, evidence, { at: new Date().toISOString(), demo: false }),
+        moveCardOf(noted.move, evidence, {
+          at: new Date().toISOString(),
+          demo: false,
+          marketShare: config.evidence.marketShare,
+        }),
       );
     }
     const note = await writeNote(config, noted.move, evidence, model, coingecko);

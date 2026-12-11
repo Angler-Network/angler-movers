@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
+import { Badge } from '@/components/badge';
 import { Card } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
@@ -11,7 +12,7 @@ import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
-import { evidenceById, formatTime, loadConfig, toPlainText } from '@/src/core';
+import { CAUSE_TEXT, causeOf, evidenceById, formatTime, loadConfig, toPlainText } from '@/src/core';
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
 
@@ -55,6 +56,9 @@ export default async function NotePage({ params }: Props) {
           <MintLine mint={move.token.mint} />
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-app-muted">
             <ChangeBadge move={move} />
+            <Badge title="By fixed rules over the stored figures">
+              Cause: {CAUSE_TEXT[causeOf(move, note.evidence, config.evidence)]}
+            </Badge>
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
           </div>

@@ -154,6 +154,8 @@ The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana ca
 - `movers watch [--once]` checks every `WATCH_INTERVAL_SEC` seconds, stores a note for each new move and posts it to the channels that are set up. A move is reported once. It skips a token that has a stored note whose window is not over, the rule `explain` uses, so `explain` then `watch` writes one note. In demo mode it skips the movers that have no recorded data and names them in one line.
 - `movers notes` lists the stored notes. `movers post <note-id> --to telegram|discord` posts one.
 
+Each move also gets a cause label from fixed rules over the stored items, with no model: "With the market" when SOL moved the same way over the same window by at least `MOVE_MARKET_SHARE` (half) of the token's change, then "News", "New pool", "Large trades", and "Unknown" when the data shows none. SOL's change is an evidence item from the same markets list the detector reads; CoinGecko lists no 6 hour change, so a 6 hour move has no SOL item.
+
 Limits: the trades in a move note are the latest trades that the route returns (at most 300). A note states a cause only when the data shows one. When it does not, it says so.
 
 ### Silent movers

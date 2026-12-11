@@ -1,3 +1,4 @@
+import { type Cause, causeOf } from '../evidence/cause.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
@@ -13,6 +14,7 @@ export interface MovingNow {
   volume?: Evidence | undefined;
   liquidity?: Evidence | undefined;
   news: NewsState;
+  cause: Cause;
   at: string;
   demo: boolean;
   /** The note the model wrote for the move; absent while the summary is pending. */
@@ -23,6 +25,7 @@ export interface MovingInput {
   notes: readonly Note[];
   cards: readonly MoveCard[];
   windowsSec: Record<Move['window'], number>;
+  marketShare: number;
   now: number;
 }
 
@@ -47,6 +50,7 @@ export function movingNow(input: MovingInput): MovingNow[] {
         move: note.move,
         ...cardFigures(note.evidence),
         news: newsState(note.evidence),
+        cause: causeOf(note.move, note.evidence, input),
         at: note.createdAt,
         demo: note.demo,
         note: {
@@ -68,6 +72,7 @@ export function movingNow(input: MovingInput): MovingNow[] {
         move: card.move,
         ...cardFigures(card.evidence),
         news: card.news,
+        cause: card.cause,
         at: card.createdAt,
         demo: card.demo,
       }),

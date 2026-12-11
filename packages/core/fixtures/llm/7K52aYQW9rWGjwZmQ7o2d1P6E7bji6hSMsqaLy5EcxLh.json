@@ -284,6 +284,19 @@
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e21"
+    },
+    {
+      "kind": "price_change",
+      "label": "Price change of SOL over the same window",
+      "value": -3.47416,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/categories/solana-ecosystem",
+        "endpoint": "/coins/markets?vs_currency=usd&category=solana-ecosystem&order=market_cap_desc&per_page=50&page=1&price_change_percentage=1h%2C24h",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e22"
     }
   ],
   "draft": {
