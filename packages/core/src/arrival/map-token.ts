@@ -89,6 +89,8 @@ export async function mapSymbol(
       };
     }
     const [only] = found;
+    if (only && isStablecoin(only.page.categories, stablecoin))
+      return { skip: `the coin${label} is a stablecoin`, kind: 'stablecoin' };
     if (only) {
       const { page, mint } = only;
       const ref = {

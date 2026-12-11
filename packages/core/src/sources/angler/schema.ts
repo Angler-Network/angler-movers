@@ -23,6 +23,8 @@ export const apiNewsItemSchema = z.object({
   entities: z.array(entitySchema).nullish(),
   coins: z.array(z.string()).default([]),
   importance_score: z.number().int().min(0).max(100),
+  /** False when Angler found the same story in another item. */
+  is_unique: z.boolean().optional(),
   published_at: z.iso.datetime(),
 });
 

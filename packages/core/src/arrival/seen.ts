@@ -24,8 +24,10 @@ const BAD_SUFFIX = '.bad';
  */
 export interface SeenStore {
   has(key: string): boolean;
-  /** Resolves when the file holds the key. Without a path nothing is written (demo mode). */
-  add(key: string): Promise<void>;
+  /** The time the key stands for, epoch ms, or undefined when it is not in the store. */
+  addedAt(key: string): number | undefined;
+  /** Resolves when the file holds the key. Without a path nothing is written (demo mode). `at` is the time the key stands for; now when absent. */
+  add(key: string, at?: number): Promise<void>;
 }
 
 export function seenKey(newsId: number, symbol: string): string {
@@ -110,8 +112,12 @@ export async function openSeenStore(
       const entry = entries.get(key);
       return entry !== undefined && isCurrent('whoknew', entry.format);
     },
-    add(key) {
-      entries.set(key, { at: Date.now(), format: NOTE_FORMATS.whoknew });
+    addedAt: (key) => {
+      const entry = entries.get(key);
+      return entry !== undefined && isCurrent('whoknew', entry.format) ? entry.at : undefined;
+    },
+    add(key, at = Date.now()) {
+      entries.set(key, { at, format: NOTE_FORMATS.whoknew });
       return persist();
     },
   };

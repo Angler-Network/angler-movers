@@ -20,6 +20,10 @@ import type { SubjectField } from './subject.ts';
 const config = loadConfig({});
 const KEY = 'angler-test-key';
 const NO_LOG = { warn: () => undefined };
+const rules = {
+  titleRules: config.arrival.titleRules,
+  duplicateWindowSec: config.arrival.duplicateWindowSec,
+};
 
 const COIN_BASE = { categories: [], links: { homepage: [], twitter_screen_name: null } };
 const coin = (id: string, symbol: string, rank: number | null, name = id) => ({
@@ -61,6 +65,8 @@ const PAGES: Record<string, unknown> = {
   '/coins/two': page('two', 'TWO', 11, 'solana', { solana: 'MintTwo' }),
   '/search?query=BRG': { coins: [coin('brg', 'BRG', 7)] },
   '/search?query=USD': { coins: [coin('usd', 'USD', 6)] },
+  '/search?query=USDN': { coins: [coin('usdn', 'USDN', 8)] },
+  '/coins/usdn': page('usdn', 'USDN', 8, 'solana', { solana: 'MintUsdn' }, 'usdn', ['Stablecoins']),
   '/coins/one': page('one', 'ONE', 10, 'solana', { solana: 'MintOne' }),
   '/coins/dup-a': page('dup-a', 'DUP', 20, 'solana', { solana: 'MintA' }),
   '/coins/dup-b': page('dup-b', 'DUP', 30, 'solana', { solana: 'MintB' }),
@@ -113,6 +119,7 @@ function harness(
       stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields,
+      ...rules,
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void events.push(event),
       log: {
@@ -267,6 +274,7 @@ describe('news processor', () => {
       stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
+      ...rules,
       seen: await openSeenStore(path, 24, NO_LOG),
       emit: async () => {
         saved = (await readFile(path, 'utf8')).includes('1:ONE');
@@ -335,6 +343,7 @@ describe('news processor', () => {
       stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
+      ...rules,
       seen: await openSeenStore(join(dir, 'seen.json'), 24, NO_LOG),
       emit: (event) => void h.events.push(event),
       log: { info: () => undefined, warn: () => undefined, debug: () => undefined },
@@ -352,6 +361,7 @@ describe('news processor', () => {
       stablecoin: stablecoinCategory('stablecoin'),
       lookupConcurrency: 2,
       subjectFields: [],
+      ...rules,
       seen: await openSeenStore(undefined, 24, NO_LOG),
       emit: () => Promise.reject(new Error('analysis down')),
       log: { info: () => undefined, warn: (m) => void warn.push(m), debug: () => undefined },
@@ -621,5 +631,92 @@ describe('seen store', () => {
     expect(JSON.parse(await readFile(path, 'utf8')).seen).toHaveLength(1);
     expect(warnings).toHaveLength(1);
     expect(warnings[0]).toContain(why);
+  });
+});
+
+describe('news processor: what is not an event (#352)', () => {
+  const at = (minutes: number) =>
+    new Date(Date.parse('2026-12-08T10:00:00Z') + minutes * 60_000).toISOString();
+
+  it.each([
+    ['GME fell 14.8% in 24 hours', 'price alert or market recap'],
+    ['PENG rises 10.7% in 24 hours', 'price alert or market recap'],
+    ['PENG 24小时下跌10.4%', 'price alert or market recap'],
+    [
+      'ONE up +15.76%, BTC -4.20%, Coin of The Day - Daily Market Update for Dec 11',
+      'price alert or market recap',
+    ],
+    ['What is USDG?', 'explainer'],
+    ['TURTLE: What is USDG?', 'explainer'],
+    ['Bitget Stablecoin Earn Month: three reasons to explore', 'promotion'],
+    ['Binance Alpha runs a second airdrop round', 'promotion'],
+  ])('skips "%s" as a %s, with the reason', async (title, kind) => {
+    const h = harness();
+    await (await h.build())(news(1, ['ONE'], { title }));
+    expect(h.events).toEqual([]);
+    expect(h.debug).toEqual([`whoknew: news 1 ONE skipped: the title reads as a ${kind}`]);
+  });
+
+  it.each([
+    'Carnegie Mellon study finds at least 17% of Pump.fun trades were wash trading',
+    'Kamino Q3 Token Holder Report',
+    'Meteora launches DLMM Pro liquidity management platform on Solana',
+    'OKX will support the PNUT token migration and delist the perpetual contract on December 14.',
+  ])('keeps "%s"', async (title) => {
+    const h = harness();
+    await (await h.build())(news(1, ['ONE'], { title }));
+    expect(h.events).toHaveLength(1);
+  });
+
+  it('merges a second item of one story into the first, by link or by title, within the window only', async () => {
+    const h = harness();
+    const process = await h.build();
+    await process(
+      news(1, ['ONE'], { title: 'What a launch', url: 'https://a.test/post', publishedAt: at(0) }),
+    );
+    await process(
+      news(2, ['ONE'], {
+        title: 'Why a launch!',
+        url: 'https://a.test/post?utm=x',
+        publishedAt: at(1),
+      }),
+    );
+    await process(
+      news(3, ['ONE'], {
+        title: 'WHAT a launch?',
+        url: 'https://b.test/other',
+        publishedAt: at(2),
+      }),
+    );
+    await process(
+      news(4, ['ONE'], {
+        title: 'What a launch',
+        url: 'https://c.test/later',
+        publishedAt: at(120),
+      }),
+    );
+    await process(
+      news(5, ['TWO'], { title: 'What a launch', url: 'https://a.test/post', publishedAt: at(3) }),
+    );
+    expect(h.events.map((e) => [e.newsId, e.symbol])).toEqual([
+      [1, 'ONE'],
+      [4, 'ONE'],
+      [5, 'TWO'],
+    ]);
+    expect(h.debug.filter((m) => m.includes('same story'))).toHaveLength(2);
+  });
+
+  it('skips an item that Angler says repeats another', async () => {
+    const h = harness();
+    await (await h.build())(news(1, ['ONE'], { unique: false }));
+    expect(h.events).toEqual([]);
+    expect(h.debug.join()).toContain('Angler says the item repeats another');
+  });
+
+  it('skips a stablecoin that is native to Solana', async () => {
+    const h = harness();
+    await (await h.build())(news(1, ['USDN'], { title: 'Four USDN pairs go live' }));
+    expect(h.events).toEqual([]);
+    expect(h.debug.join()).toContain('is a stablecoin');
   });
 });

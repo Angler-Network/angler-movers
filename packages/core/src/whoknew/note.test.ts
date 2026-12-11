@@ -523,7 +523,12 @@ describe('Who knew note: a wallet that bought and sold in the window', () => {
       trade(150, { wallet: 'NetWallet', kind: 'sell', usd: 1000 }),
     ],
   };
-  const second = { ...event, newsId: 4243, publishedAt: event.publishedAt };
+  const second = {
+    ...event,
+    newsId: 4243,
+    title: 'A second story about the token',
+    url: 'https://news.example.com/second',
+  };
 
   it('lists it apart with both figures, states the sells of each buyer, and stays neutral', async () => {
     const n = await note(liveConfig, both);
