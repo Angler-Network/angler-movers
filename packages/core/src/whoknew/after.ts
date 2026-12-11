@@ -25,6 +25,8 @@ export interface After {
   complete: boolean;
   /** The candles were read. False when the route failed: the note then says so, and a later read may fill it in. */
   read: boolean;
+  /** The close of each whole candle read, by the start of the candle in epoch ms: the price line of the flow chart. */
+  prices: { at: number; usd: number }[];
 }
 
 const keyed = (key: string, drafts: ReturnType<typeof entry>): KeyedDraft[] =>
@@ -62,13 +64,19 @@ export function afterItems(
     'after.complete',
     entry('ohlcv', 'Horizon had passed when the data was read', yesNo(complete), 'text', source),
   );
-  const candles = response.data.data.attributes.ohlcv_list
+  const read = response.data.data.attributes.ohlcv_list;
+  const prices = read
+    .filter(([start]) => start + candleSec <= Math.min(until, fetchedSec))
+    .sort((a, b) => a[0] - b[0])
+    .map((candle) => ({ at: candle[0] * MS_PER_SEC, usd: candle[4] }))
+    .filter(({ usd }) => usd > 0);
+  const candles = read
     .filter(([start]) => start >= from && start + candleSec <= Math.min(until, fetchedSec))
     .sort((a, b) => a[0] - b[0]);
   const first = candles[0];
   const last = candles.at(-1);
   if (!first || !last || first[1] <= 0)
-    return { items: [...horizon, ...state], candles: 0, complete, read: true };
+    return { items: [...horizon, ...state], candles: 0, complete, read: true, prices };
   const high = Math.max(...candles.map((candle) => candle[2]));
   const low = Math.min(...candles.map((candle) => candle[3]));
   const range = `${iso(first[0] * MS_PER_SEC)} to ${iso((last[0] + candleSec) * MS_PER_SEC)}`;
@@ -76,6 +84,7 @@ export function afterItems(
     candles: candles.length,
     complete,
     read: true,
+    prices,
     items: [
       ...horizon,
       ...state,
