@@ -59,11 +59,10 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/who-knew/[id]': () => [
     event.symbol,
-    'trades before the news came out',
-    'The news',
     'Buyers before publication',
+    'Audit trail',
     'does not show who owns the wallets or why they traded',
-    'Data behind the note',
+    'Data (',
     ATTRIBUTION,
   ],
   '/notes/[id]': (visit) => [

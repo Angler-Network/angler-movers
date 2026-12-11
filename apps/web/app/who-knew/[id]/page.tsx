@@ -2,21 +2,21 @@ import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
-import { Card } from '@/components/card';
-import { CoverageBadge } from '@/components/coverage-badge';
-import { DemoBadge } from '@/components/demo-badge';
+import { BuyersTable } from '@/components/buyers-table';
+import { Card, FoldCard } from '@/components/card';
+import { CoverageLine, LimitsLine } from '@/components/coverage-lines';
 import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
-import { ExternalAnchor } from '@/components/external-link';
 import { FlowChartCard } from '@/components/flow-chart-card';
-import { NewsCard } from '@/components/news-card';
-import { PoolSummaryCard } from '@/components/pool-summary';
+import { KeyFacts } from '@/components/key-facts';
+import { NoteHeader } from '@/components/note-header';
+import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary';
+import { RelativeTime } from '@/components/relative-time';
 import { SentenceList } from '@/components/sentence-list';
-import { TokenAvatar } from '@/components/token-avatar';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, formatTime, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
+import { evidenceById, leadPool, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
 import { shareMetadata } from '@/src/share';
 import { noteVerdict } from '@/src/verdict';
 import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
@@ -53,63 +53,81 @@ export default async function WhoKnewPage({ params }: Props) {
     notFound();
   }
 
-  const { token, news, draft, evidence } = note;
+  const { draft, evidence } = note;
   const byId = evidenceById(evidence);
   const verdict = noteVerdict(note, config);
-  const tokenPage = evidence.find((item) => item.label === 'Token')?.source.url;
+  const pools = note.summary ?? [];
+  const lead = leadPool(pools, byId);
+  const others = pools.filter((pool) => pool !== lead);
+
+  const main = (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {verdict && <VerdictBlock verdict={verdict} byId={byId} />}
+      <FlowChartCard note={note} />
+      {lead && (
+        <Card title="Buyers before publication">
+          {lead.buyers.length > 0 ? (
+            <BuyersTable buyers={lead.buyers} byId={byId} />
+          ) : (
+            <p className="text-body text-app-muted">No buyer is listed for this pool.</p>
+          )}
+          <BoughtAndSold summary={lead} byId={byId} />
+        </Card>
+      )}
+      <div className="space-y-1 px-1">
+        {lead && <CoverageLine summary={lead} byId={byId} />}
+        <LimitsLine />
+      </div>
+      <div className="grid gap-3">
+        {note.why && (
+          <FoldCard title={`Why this news is linked to ${note.token.symbol}`}>
+            <WhyToken why={note.why} byId={byId} />
+          </FoldCard>
+        )}
+        {others.length > 0 && (
+          <FoldCard title="Other pools" hint={`${others.length}`}>
+            <div className="grid gap-4">
+              {others.map((summary) => (
+                <PoolSummaryCard key={summary.pool} summary={summary} byId={byId} />
+              ))}
+            </div>
+          </FoldCard>
+        )}
+        <FoldCard title="Audit trail: every sentence and its source">
+          <p className="mb-2 text-body text-app-muted">
+            Written <RelativeTime iso={note.createdAt} />
+            {note.priceAfter?.refreshedAt && <>. {priceAfterUpdated(note)}</>}.
+          </p>
+          {pools.map(
+            (summary) =>
+              summary.after && <PriceAfter key={summary.pool} after={summary.after} byId={byId} />,
+          )}
+          <SentenceList sentences={draft.sentences} byId={byId} />
+        </FoldCard>
+        {pools.length > 0 ? (
+          <EvidenceGroups evidence={evidence} summary={pools} />
+        ) : (
+          <FoldCard title={`Data (${evidence.length} figures)`}>
+            <EvidenceTable evidence={evidence} />
+          </FoldCard>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <>
-      <BackLink href="/who-knew">All Who knew notes</BackLink>
-
-      <div className="mb-4 flex items-center gap-3">
-        <TokenAvatar symbol={token.symbol} size="detail" />
-        <div className="flex flex-wrap items-center gap-2 text-label text-app-muted">
-          {tokenPage ? (
-            <ExternalAnchor
-              href={tokenPage}
-              className="text-title font-semibold text-app-ink underline decoration-app-hairline-strong underline-offset-2"
-            >
-              {token.symbol}
-            </ExternalAnchor>
-          ) : (
-            <span className="text-title font-semibold text-app-ink">{token.symbol}</span>
+      <div className="min-[1100px]:relative min-[1100px]:left-1/2 min-[1100px]:w-[75rem] min-[1100px]:max-w-[calc(100vw-2rem)] min-[1100px]:-translate-x-1/2">
+        <BackLink href="/who-knew">All Who knew notes</BackLink>
+        <NoteHeader note={note} />
+        <div className="grid gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_22.5rem] min-[1100px]:items-start">
+          {main}
+          {lead && (
+            <aside className="hidden min-[1100px]:block">
+              <KeyFacts summary={lead} byId={byId} />
+            </aside>
           )}
-          <CoverageBadge note={note} />
-          <time dateTime={note.createdAt}>Written {formatTime(note.createdAt)}</time>
-          {note.priceAfter?.refreshedAt && <span>{priceAfterUpdated(note)}</span>}
-          {note.demo && <DemoBadge />}
         </div>
-      </div>
-
-      <h1 className="mb-4 text-section font-semibold leading-tight">
-        {toPlainText(draft.headline, byId)}
-      </h1>
-
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        {verdict && <VerdictBlock verdict={verdict} byId={byId} />}
-        <Card title="The news">
-          <NewsCard url={news.url} title={news.title} publishedAt={news.publishedAt} />
-          {note.why && <WhyToken why={note.why} byId={byId} />}
-        </Card>
-
-        <FlowChartCard note={note} />
-
-        {(note.summary ?? []).map((summary) => (
-          <PoolSummaryCard key={summary.pool} summary={summary} byId={byId} />
-        ))}
-
-        <Card title="The note, with its sources">
-          <SentenceList sentences={draft.sentences} byId={byId} />
-        </Card>
-
-        {note.summary && note.summary.length > 0 ? (
-          <EvidenceGroups evidence={evidence} summary={note.summary} />
-        ) : (
-          <Card title="Data behind the note">
-            <EvidenceTable evidence={evidence} />
-          </Card>
-        )}
       </div>
 
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />

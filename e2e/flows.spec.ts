@@ -68,16 +68,17 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
   // The recorded range holds the whole window, and the page says so.
   await expect(page.locator('main')).toContainText('Whole window covered');
 
-  // The page says why the news is linked to the token, and keeps the stored figures behind a closed group.
-  await expect(page.locator('main')).toContainText(
-    'Linked to this token: Angler tagged the news with',
-  );
-  const data = page.locator('details', { hasText: 'Data behind the note' });
+  // The reason the news is linked to the token and the stored figures are in closed groups.
+  const why = page.locator('details', { hasText: 'Why this news is linked to' });
+  await expect(why).not.toHaveAttribute('open', '');
+  await why.locator('summary').click();
+  await expect(why).toContainText('Linked to this token: Angler tagged the news with');
+  const data = page.locator('details', { hasText: /^Data \(/ });
   await expect(data).not.toHaveAttribute('open', '');
   await data.locator('summary').click();
   await expect(data.getByRole('heading', { name: /^Pool / }).first()).toBeVisible();
 
-  const buyer = page.locator('main table tbody tr td:first-child a').first();
+  const buyer = page.getByRole('link', { name: /in the explorer/ }).first();
   await expect(buyer).toHaveAttribute('rel', /noopener/);
   const href = (await buyer.getAttribute('href')) ?? '';
   expect(href).toMatch(/^https:\/\/solscan\.io\/account\/[1-9A-HJ-NP-Za-km-z]{32,44}$/);
@@ -93,7 +94,7 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
 test('the news id alone opens the Who knew note of that news item', async ({ page }) => {
   await page.goto(`/who-knew/${whoKnew.newsId}`);
   await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText(whoKnew.symbol);
+  await expect(page.locator('main header')).toContainText(whoKnew.symbol);
 });
 
 test('the home page leads with the Who knew note; the wallet preview is collapsed below', async ({
@@ -141,19 +142,13 @@ for (const width of [390, 320]) {
 }
 
 for (const width of [390, 320]) {
-  test(`the news card of a Who knew event at ${width} px shows the whole source name`, async ({
+  test(`the Who knew note at ${width} px: no sideways scroll, a buyer in two lines, no serious violation`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`/who-knew/${whoKnew.id}`);
-    const source = page.locator('article').first().locator('span.truncate');
-    const host = (await source.textContent()) ?? '';
-    expect(host).not.toBe('');
-    const { scroll, client } = await source.evaluate((el) => ({
-      scroll: el.scrollWidth,
-      client: el.clientWidth,
-    }));
-    expect(client, `"${host}" is cut`).toBeGreaterThanOrEqual(scroll);
+    const row = page.locator('main table tbody tr').first();
+    expect((await row.boundingBox())?.height ?? 0, 'a buyer takes two lines').toBeLessThan(110);
     await expectNoSidewaysScroll(page);
     await expectNoSeriousViolation(page);
   });

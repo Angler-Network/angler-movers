@@ -25,10 +25,7 @@ export function EvidenceGroups({
   const general = evidence.filter((item) => idNumber(item.id) < firstPool);
   const byId = new Map(evidence.map((item) => [item.id, item]));
   return (
-    <FoldCard
-      title="Data behind the note"
-      hint={`${evidence.length} stored figures, each linked to its source`}
-    >
+    <FoldCard title={`Data (${evidence.length} figures)`} hint="each linked to its source">
       <div className="space-y-5">
         {general.length > 0 && (
           <section>

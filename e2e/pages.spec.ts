@@ -79,8 +79,8 @@ const visits: Visit[] = [
     name: `Who knew note of ${whoKnew.symbol} (whole window)`,
     path: `/who-knew/${whoKnew.id}`,
     status: 200,
-    shows: [whoKnew.symbol, 'Whole window covered', 'Data behind the note'],
-    sections: { 'The news': true, 'Buyers before publication': 1 },
+    shows: [whoKnew.symbol, 'Whole window covered', 'Audit trail', 'Data ('],
+    sections: { 'Buyers before publication': 1 },
   },
   {
     name: 'Early buyers are active (nothing watched in the recorded data)',

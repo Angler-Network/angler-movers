@@ -1,0 +1,41 @@
+import type { WhoKnewNote } from '@angler-movers/core';
+import { ExternalLink } from 'lucide-react';
+import { CoverageBadge } from '@/components/coverage-badge';
+import { DemoBadge } from '@/components/demo-badge';
+import { ExternalAnchor } from '@/components/external-link';
+import { RelativeTime } from '@/components/relative-time';
+import { TokenAvatar } from '@/components/token-avatar';
+import { hostOf } from '@/src/format';
+
+/** The token, the article that came out, where it came from and when. */
+export function NoteHeader({ note }: { note: WhoKnewNote }) {
+  const { token, news, evidence } = note;
+  const tokenPage = evidence.find((item) => item.label === 'Token')?.source.url;
+  return (
+    <header className="mb-4">
+      <div className="flex items-center gap-3">
+        <TokenAvatar symbol={token.symbol} size="detail" />
+        <div className="flex flex-wrap items-center gap-2">
+          {tokenPage ? (
+            <ExternalAnchor href={tokenPage} className="text-title font-semibold hover:underline">
+              {token.symbol}
+            </ExternalAnchor>
+          ) : (
+            <span className="text-title font-semibold">{token.symbol}</span>
+          )}
+          <CoverageBadge note={note} />
+          {note.demo && <DemoBadge />}
+        </div>
+      </div>
+      <h1 className="mt-3 text-section font-semibold leading-tight">
+        <ExternalAnchor href={news.url} className="inline-flex items-start gap-2 hover:underline">
+          {news.title}
+          <ExternalLink className="mt-1.5 size-4 shrink-0 text-app-faint" aria-hidden />
+        </ExternalAnchor>
+      </h1>
+      <p className="mt-1 text-body text-app-muted">
+        Published <RelativeTime iso={news.publishedAt} />, {hostOf(news.url)}
+      </p>
+    </header>
+  );
+}

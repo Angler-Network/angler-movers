@@ -23,7 +23,7 @@ function Cell({ label, children }: { label: string; children: React.ReactNode })
 }
 
 /** The price after the news. A note stored before the horizon was kept has no candle count or horizon: those are left out, not shown as dashes. */
-function PriceAfter({
+export function PriceAfter({
   after,
   byId,
 }: {
@@ -128,6 +128,47 @@ function emptyLine(summary: PoolSummary, figure: (id: string | undefined) => Rea
   }
 }
 
+/** Wallets that bought and sold in the window, selling as much as they bought or more. They are not buyers before publication. */
+export function BoughtAndSold({ summary, byId }: Props) {
+  const figure = (id: string | undefined) => <FigureLink id={id} byId={byId} />;
+  if (!summary.boughtAndSold || summary.boughtAndSold.length === 0) return null;
+  return (
+    <div className="mt-4">
+      <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
+        Bought and sold in the window
+      </h3>
+      <p className="mb-1 text-body text-app-muted">
+        These wallets sold as much as they bought, or more. They are not listed as buyers before
+        publication.
+      </p>
+      <table className={stacked.table}>
+        <thead className={stacked.head}>
+          <tr>
+            <th className="py-1 pr-3 font-medium">Wallet</th>
+            <th className="py-1 pr-3 font-medium">Bought in window</th>
+            <th className="py-1 font-medium">Sold in window</th>
+          </tr>
+        </thead>
+        <tbody className={stacked.body}>
+          {summary.boughtAndSold.map((wallet) => (
+            <tr key={wallet.wallet} className={stacked.row}>
+              <td data-label="Wallet" className={stacked.cell}>
+                {figure(wallet.wallet)}
+              </td>
+              <td data-label="Bought in window" className={stacked.cell}>
+                {figure(wallet.usd)}
+              </td>
+              <td data-label="Sold in window" className={stacked.cell}>
+                {soldCell(wallet, byId)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /**
  * One pool at a glance: the flow before the news, the buyers, the price after. Each cell is a stored
  * figure with its link. The sentences below hold the same facts as grounded text.
@@ -150,7 +191,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         {!covered && summary.dataEnd && (
           <span className="text-app-muted">The data ends {figure(summary.dataEnd)}.</span>
         )}
-        <Badge className="ml-auto">
+        <Badge tone={covered ? 'up' : 'warn'} className="ml-auto">
           {covered ? 'Whole window covered' : 'Does not cover the whole window'}
           {large ? ', large trades only' : ''}
         </Badge>
@@ -212,41 +253,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
         </div>
       )}
 
-      {summary.boughtAndSold && summary.boughtAndSold.length > 0 && (
-        <div className="mt-4">
-          <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
-            Bought and sold in the window
-          </h3>
-          <p className="mb-1 text-body text-app-muted">
-            These wallets sold as much as they bought, or more. They are not listed as buyers before
-            publication.
-          </p>
-          <table className={stacked.table}>
-            <thead className={stacked.head}>
-              <tr>
-                <th className="py-1 pr-3 font-medium">Wallet</th>
-                <th className="py-1 pr-3 font-medium">Bought in window</th>
-                <th className="py-1 font-medium">Sold in window</th>
-              </tr>
-            </thead>
-            <tbody className={stacked.body}>
-              {summary.boughtAndSold.map((wallet) => (
-                <tr key={wallet.wallet} className={stacked.row}>
-                  <td data-label="Wallet" className={stacked.cell}>
-                    {figure(wallet.wallet)}
-                  </td>
-                  <td data-label="Bought in window" className={stacked.cell}>
-                    {figure(wallet.usd)}
-                  </td>
-                  <td data-label="Sold in window" className={stacked.cell}>
-                    {soldCell(wallet, byId)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <BoughtAndSold summary={summary} byId={byId} />
 
       {summary.after && <PriceAfter after={summary.after} byId={byId} />}
     </Card>
