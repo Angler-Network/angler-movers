@@ -29,6 +29,15 @@ const poolSummarySchema = z.object({
   sellUsd: evidenceId.optional(),
   sellCount: evidenceId.optional(),
   wallets: evidenceId.optional(),
+  /** The same figures for the period before the window: what the verdict compares with. Absent when the data does not cover it, and in notes stored before it was kept. */
+  baseline: z
+    .object({
+      range: evidenceId,
+      covered: evidenceId,
+      buyUsd: evidenceId.optional(),
+      sellUsd: evidenceId.optional(),
+    })
+    .optional(),
   buyers: z.array(
     z.object({
       wallet: evidenceId,

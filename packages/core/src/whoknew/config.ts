@@ -15,6 +15,10 @@ export const whoKnewEnvShape = {
   WHOKNEW_MAX_PER_HOUR: z.coerce.number().int().min(1).max(600).default(30),
   // A wallet that bought less than this in the window is not listed as a buyer before publication.
   WHOKNEW_MIN_BUY_USD: z.coerce.number().positive().default(100),
+  // The verdict of a note calls the flow before the news unusual buying (or selling) when buys (or
+  // sells) are at least this many times the other side and are at least the second value in USD.
+  WHOKNEW_UNUSUAL_RATIO: z.coerce.number().min(1).default(3),
+  WHOKNEW_UNUSUAL_MIN_USD: z.coerce.number().positive().default(1_000),
   // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
   WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
   // The repeat early buyers views list the windows of this many notes, newest first.
@@ -46,6 +50,8 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     refreshRetrySec: env.WHOKNEW_REFRESH_RETRY_SEC,
     maxPerHour: env.WHOKNEW_MAX_PER_HOUR,
     minBuyUsd: env.WHOKNEW_MIN_BUY_USD,
+    unusualRatio: env.WHOKNEW_UNUSUAL_RATIO,
+    unusualMinUsd: env.WHOKNEW_UNUSUAL_MIN_USD,
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     storeSubdir: 'whoknew',

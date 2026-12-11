@@ -132,7 +132,7 @@ for (const width of [390, 320]) {
     }
     const [time, headline] = [
       await card.locator('time').boundingBox(),
-      await card.locator('p').boundingBox(),
+      await card.locator('p').first().boundingBox(),
     ];
     const last = await badges[badges.length - 1]?.boundingBox();
     expect(time?.x).toBe(headline?.x);

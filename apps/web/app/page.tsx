@@ -57,7 +57,7 @@ export default async function NoteList({
         </p>
       </section>
       {leadWhoKnew ? (
-        <WhoKnewLead note={leadWhoKnew} total={whoKnew.length} />
+        <WhoKnewLead note={leadWhoKnew} total={whoKnew.length} config={config} />
       ) : (
         <p className="mb-6 text-body">
           <Link href="/who-knew" className="font-medium underline">
