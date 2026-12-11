@@ -13,7 +13,7 @@ export const VERDICT_TEXT: Record<VerdictLabel, string> = {
   'unusual-buying': 'Unusual buying before',
   'unusual-selling': 'Unusual selling before',
   'nothing-unusual': 'Nothing unusual',
-  'not-enough-data': 'Not enough data to compare',
+  'not-enough-data': 'Not enough data',
 };
 
 export interface VerdictRules {
