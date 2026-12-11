@@ -344,7 +344,7 @@ The live instance has the hackathon key. `GET /key` on 8 December 2026 showed 50
 | Source of calls | Calls an hour at the defaults |
 | --- | --- |
 | Trade buffer of the "Early buyers are active" notes (`whoknew watch`): each poll reads the trending pools, the pools of each followed token, and two calls (trades, large trades) for each of at most `PRENEWS_MAX_POOLS` (10) pools, every `PRENEWS_POLL_INTERVAL_SEC` (300) seconds | about 250, plus 12 for each followed token |
-| One Who knew analysis: the token's pools (1 call), then for each of at most `PRENEWS_POOLS_PER_TOKEN` (2) pools one candle call and one range call for each 300 trades of the 30 minutes (one on a usual pool, at most `COINGECKO_TRADES_RANGE_MAX_PAGES`, 10) | 5 on a usual news item, at most 43, at `WHOKNEW_MAX_PER_HOUR` (30) analyses: about 150 usually, at most 1,290 |
+| One Who knew analysis: the token's pools (1 call), then for each of at most `PRENEWS_POOLS_PER_TOKEN` (2) pools one candle call and one range call for each 300 trades of the 30 minutes (one on a usual pool, at most `COINGECKO_TRADES_RANGE_MAX_PAGES`, 10) | 5 on a usual news item, at most 23 (1 + 2 x (1 + 10)), at `WHOKNEW_MAX_PER_HOUR` (30) analyses: about 150 usually, at most 690 |
 | Tag mapping of each news item (`/search` and `/coins/{id}`) | 1 search, and 1 coin page for each ranked candidate of the symbol |
 | Move detector (`watch`): markets (2 calls), trending pools, a token and pools call for each followed token, a coin call for each market mover over the threshold, every `WATCH_INTERVAL_SEC` (300) seconds | at least 36 |
 | Evidence of one new move: token, pools, top holders, hour candles, trades; plus large trades for a silent move | 5 or 6 for each move |

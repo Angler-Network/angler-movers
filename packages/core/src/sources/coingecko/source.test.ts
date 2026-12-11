@@ -287,4 +287,16 @@ describe('tradesRange', () => {
     expect(read.data.data).toHaveLength(4);
     expect(read.data.meta.next_cursor).toBe('c3');
   });
+
+  it('reads a recorded page once, whatever cursor it names: the recording holds every page it followed', async () => {
+    let calls = 0;
+    const config = loadConfig({});
+    const source = createCoingeckoSource(config, async (request) => {
+      calls++;
+      return request.schema.parse({ data: [], meta: { next_cursor: 'cut' } });
+    });
+    const read = await source.tradesRange(pool, { fromSec: 20, toSec: 40 });
+    expect(calls).toBe(1);
+    expect(read.data.meta.next_cursor).toBe('cut');
+  });
 });

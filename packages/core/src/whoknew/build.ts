@@ -69,8 +69,9 @@ function assembleNote(
 }
 
 /**
- * The note for one news event, from the trades of its pools in the range before the publication. Null when no pool has trade data: a note with nothing to show is not
- * written, and `onSkip` is told why. Throws if the draft fails the grounding check, which is a bug and never a note.
+ * The note for one news event, from the trades of its pools in the range before the publication.
+ * Null when no pool has trade data: a note with nothing to show is not written, and `onSkip` is
+ * told why. Throws if the draft fails the grounding check, which is a bug and never a note.
  */
 export async function finish(
   event: NewsEvent,

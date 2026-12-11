@@ -26,11 +26,12 @@ export function rangeSeries(
 ): Series {
   const byId = new Map<string, Trade>();
   for (const trade of toTrades(response.data)) byId.set(trade.id, trade);
-  const trades = [...byId.values()].sort((a, b) => a.at - b.at);
-  const cut = response.data.meta.next_cursor !== null && trades.length > 0;
+  const all = [...byId.values()].sort((a, b) => a.at - b.at);
+  const cut = response.data.meta.next_cursor !== null && all.length > 0;
+  const from = cut ? Math.max(fromMs, (all[0]?.at ?? fromMs) + MS_PER_SEC) : fromMs;
   return {
-    trades,
-    from: cut ? Math.max(fromMs, (trades[0]?.at ?? fromMs) + MS_PER_SEC) : fromMs,
+    trades: all.filter((trade) => trade.at >= from),
+    from,
     to: Math.min(toMs, indexedUntilMs),
     endpoint: response.endpoint,
   };

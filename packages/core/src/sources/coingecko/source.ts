@@ -211,7 +211,8 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         const response = await transport(request);
         trades.push(...response.data);
         cursor = response.meta.next_cursor;
-        if (cursor === null) break;
+        // A recording holds the pages it followed in its first file, and its cursor only tells that a page limit cut the read.
+        if (cursor === null || config.demoMode) break;
       }
       // The merged pages are what a recording keeps under the name of the first request.
       return {

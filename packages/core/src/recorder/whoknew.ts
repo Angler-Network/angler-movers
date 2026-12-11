@@ -64,8 +64,8 @@ async function newsAbout(
 /**
  * Adds the "Who knew?" event to the set in `config.fixturesDir` (a copy of the committed set) and
  * keeps every token in it. News about the coins of the Solana category is read for the last
- * `whoknewLookbackHours` hours, then for twice that, and so on up to `whoknewLookbackSteps` times
-. For an item that maps to a Solana token the
+ * `whoknewLookbackHours` hours, then for twice that, and so on up to `whoknewLookbackSteps` times.
+ * For an item that maps to a Solana token the
  * arrival's rules apply (the Angler coin name, the subject rule). The trades and candles of its
  * pools are read live and written as they were read. Events are ranked by the USD bought before
  * the publication in all pools, then by buyer wallets, after the events whose news has no other

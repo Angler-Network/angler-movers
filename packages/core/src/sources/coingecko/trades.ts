@@ -32,7 +32,7 @@ export interface TradesRangeOptions {
   perPage: number;
   /** The `meta.next_cursor` of the previous page; absent for the first. */
   cursor?: string;
-  /** Zero for the first page. Only later pages need their own name: demo mode reads the first page, which holds every page the recording followed. */
+  /** Zero for the first page. Later pages need a file name of their own only on a live read: a recording keeps every page in the first file. */
   page: number;
 }
 
