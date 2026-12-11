@@ -21,7 +21,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
         <NoteRow
           href={`/who-knew/${note.id}`}
           avatar={<TokenAvatar symbol={note.token.symbol} />}
-          heading={<span className="text-small font-semibold">{note.token.symbol}</span>}
+          heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
           badges={
             <>
               <BuyersBadge note={note} />
@@ -35,7 +35,7 @@ export function WhoKnewLead({ note, total }: { note: WhoKnewNote; total: number 
             </time>
           }
         >
-          <p className="mt-0.5 text-lead font-semibold leading-snug">{note.news.title}</p>
+          <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
         </NoteRow>
       </ListCard>
       <Link href="/who-knew" className="mt-2 inline-block text-body font-medium underline">

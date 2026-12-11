@@ -14,11 +14,11 @@ export function CoverageBadge({ note }: { note: Pick<WhoKnewNote, 'evidence' | '
   const scope = every ? 'Large trades only' : 'Large trades in some pools';
   return (
     <>
-      <Badge tone={complete ? 'neutral' : 'muted'}>
+      <Badge tone={complete ? 'up' : 'warn'}>
         {complete ? 'Whole window covered' : 'Partial data'}
       </Badge>
       {large > 0 && (
-        <Badge tone="muted" title={every ? scope : 'Large trades only in some pools'}>
+        <Badge tone="warn" title={every ? scope : 'Large trades only in some pools'}>
           {scope}
         </Badge>
       )}

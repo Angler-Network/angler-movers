@@ -34,7 +34,7 @@ export default async function EarlyBuyersActive() {
   return (
     <>
       <BackLink href="/who-knew">All Who knew notes</BackLink>
-      <h1 className="text-2xl font-semibold">Early buyers are active</h1>
+      <h1 className="text-section font-semibold">Early buyers are active</h1>
       <p className="mt-1 text-body text-app-muted">{EARLY_INTRO}</p>
       <p className="mb-4 mt-2 text-body text-app-muted">{EARLY_LIMITS}</p>
       <p className="mb-4 text-body">
@@ -48,7 +48,7 @@ export default async function EarlyBuyersActive() {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {notes.length === 0 ? (
           <Card>
-            <p className="text-lead">{earlyEmpty({ watched, demo: config.demoMode })}</p>
+            <p className="text-title">{earlyEmpty({ watched, demo: config.demoMode })}</p>
           </Card>
         ) : (
           notes.map((note) => {
@@ -58,10 +58,10 @@ export default async function EarlyBuyersActive() {
                 <div id={note.id} className="mb-3 flex items-center gap-3">
                   <TokenAvatar symbol={note.token.symbol} />
                   <div className="min-w-0 flex-1">
-                    <p className="text-lead font-semibold">
+                    <p className="text-title font-semibold">
                       {toPlainText(note.draft.headline, byId)}
                     </p>
-                    <p className="flex flex-wrap items-center gap-2 text-caption text-app-muted">
+                    <p className="flex flex-wrap items-center gap-2 text-label text-app-muted">
                       <time dateTime={note.createdAt}>Written {formatTime(note.createdAt)}</time>
                       {note.demo && <DemoBadge />}
                     </p>
@@ -69,7 +69,7 @@ export default async function EarlyBuyersActive() {
                 </div>
                 <SentenceList sentences={note.draft.sentences} byId={byId} />
                 {note.earlier.length > 0 && (
-                  <p className="mt-2 text-small text-app-muted">
+                  <p className="mt-2 text-body text-app-muted">
                     Earlier events:{' '}
                     {note.earlier.map((earlier, index) => (
                       <span key={earlier.noteId}>

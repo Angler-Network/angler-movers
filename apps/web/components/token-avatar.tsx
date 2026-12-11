@@ -12,7 +12,7 @@ export function TokenAvatar({
   return (
     <span
       aria-hidden
-      className={`${AVATAR_SIZE[size]} inline-flex shrink-0 items-center justify-center rounded-full bg-app-chip text-micro font-semibold text-app-muted`}
+      className={`${AVATAR_SIZE[size]} inline-flex shrink-0 items-center justify-center rounded-full bg-app-chip text-label font-semibold text-app-muted`}
     >
       {symbol.slice(0, AVATAR_LETTERS).toUpperCase()}
     </span>

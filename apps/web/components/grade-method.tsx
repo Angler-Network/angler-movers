@@ -18,7 +18,7 @@ function EarlierRuleMethod({
   const { tradesPageMax } = config.coingecko;
 
   return (
-    <div className="grid gap-2 text-small leading-relaxed text-app-muted">
+    <div className="grid gap-2 text-body leading-relaxed text-app-muted">
       <p>
         Earlier rule, kept for its stored grades: until 9 December 2026 a note stated one direction
         (up, down, flat) and a size band, derived by a rule in code from the note's own evidence. No
@@ -83,7 +83,7 @@ export function Method({
 }) {
   const { delaySec, maxCandleAgeSec, candleMinutes } = config.grade;
   return (
-    <div className="grid gap-2 text-small leading-relaxed text-app-muted">
+    <div className="grid gap-2 text-body leading-relaxed text-app-muted">
       <p>
         Each note states three calls about the next hour, from small models fitted on past moves.
         Size: will the hour be flat, small or large. Risk: will the lowest price of the hour be a

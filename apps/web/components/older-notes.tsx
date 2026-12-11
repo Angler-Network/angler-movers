@@ -4,5 +4,5 @@ import { olderLine } from '@/src/core';
 export function OlderNotes({ count }: { count: number }) {
   const line = olderLine(count);
   if (!line) return null;
-  return <p className="mt-4 text-small text-app-muted">{line}</p>;
+  return <p className="mt-4 text-body text-app-muted">{line}</p>;
 }

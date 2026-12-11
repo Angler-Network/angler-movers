@@ -28,7 +28,7 @@ export default async function WhoKnewList({
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Who knew?</h1>
+      <h1 className="text-section font-semibold">Who knew?</h1>
       <p className="mt-1 text-body text-app-muted">
         What traded in a token's top pools before a news item about it was published. Each note
         states the time window its trade data covers and what that data cannot show.
@@ -55,7 +55,7 @@ export default async function WhoKnewList({
               key={note.id}
               href={`/who-knew/${note.id}`}
               avatar={<TokenAvatar symbol={note.token.symbol} />}
-              heading={<span className="text-small font-semibold">{note.token.symbol}</span>}
+              heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
               badges={
                 <>
                   {hasFlow(note) ? (
@@ -75,7 +75,7 @@ export default async function WhoKnewList({
                 </time>
               }
             >
-              <p className="mt-0.5 text-lead font-semibold leading-snug">{note.news.title}</p>
+              <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
             </NoteRow>
           ))}
         </ListCard>

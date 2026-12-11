@@ -6,7 +6,7 @@ const HALF = 22;
  */
 export function MintLine({ mint, className = '' }: { mint: string; className?: string }) {
   return (
-    <p className={`wrap-anywhere font-mono text-caption text-app-muted ${className}`.trimEnd()}>
+    <p className={`wrap-anywhere font-mono text-label text-app-muted ${className}`.trimEnd()}>
       Mint {mint.slice(0, HALF)}
       <wbr />
       {mint.slice(HALF)}

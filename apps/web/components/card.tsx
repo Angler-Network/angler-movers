@@ -7,7 +7,7 @@ export function Card({ title, children }: { title?: string | undefined; children
   return (
     <section className={`${SURFACE} px-card-x py-card-y`}>
       {title && (
-        <h2 className="mb-1 text-caption font-semibold uppercase tracking-wide text-app-faint">
+        <h2 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
           {title}
         </h2>
       )}
@@ -29,10 +29,10 @@ export function FoldCard({
   return (
     <details className={`${SURFACE} px-card-x py-card-y`}>
       <summary className="cursor-pointer">
-        <h2 className="inline text-caption font-semibold uppercase tracking-wide text-app-faint">
+        <h2 className="inline text-label font-semibold uppercase tracking-wide text-app-faint">
           {title}
         </h2>
-        {hint && <span className="text-small text-app-muted"> ({hint})</span>}
+        {hint && <span className="text-body text-app-muted"> ({hint})</span>}
       </summary>
       <div className="mt-3">{children}</div>
     </details>

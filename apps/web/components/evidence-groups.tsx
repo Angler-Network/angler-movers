@@ -32,7 +32,7 @@ export function EvidenceGroups({
       <div className="space-y-5">
         {general.length > 0 && (
           <section>
-            <h3 className="mb-1 text-small font-semibold">The news and the token</h3>
+            <h3 className="mb-1 text-body font-semibold">The news and the token</h3>
             <EvidenceTable evidence={general} />
           </section>
         )}
@@ -44,7 +44,7 @@ export function EvidenceGroups({
           const address = byId.get(pool.pool)?.value;
           return (
             <section key={pool.pool}>
-              <h3 className="mb-1 text-small font-semibold">
+              <h3 className="mb-1 text-body font-semibold">
                 Pool {typeof address === 'string' ? formatAddress(address) : pool.pool},{' '}
                 {pool.series === 'large' ? 'large trades only' : 'all trades'}
               </h3>

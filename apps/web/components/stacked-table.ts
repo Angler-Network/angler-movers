@@ -4,9 +4,9 @@
  * table again. The header row stays for screen readers.
  */
 export const stacked = {
-  table: 'block w-full text-left text-small sm:table',
-  head: 'sr-only text-micro uppercase tracking-wide text-app-faint sm:not-sr-only',
+  table: 'block w-full text-left text-body sm:table',
+  head: 'sr-only text-label uppercase tracking-wide text-app-faint sm:not-sr-only',
   body: 'block divide-y divide-app-hairline sm:table-row-group',
   row: 'block py-2 sm:table-row sm:py-0',
-  cell: 'block py-0.5 before:block before:text-micro before:uppercase before:tracking-wide before:text-app-faint before:content-[attr(data-label)] sm:table-cell sm:py-1.5 sm:pr-3 sm:before:hidden',
+  cell: 'block py-0.5 before:block before:text-label before:uppercase before:tracking-wide before:text-app-faint before:content-[attr(data-label)] sm:table-cell sm:py-1.5 sm:pr-3 sm:before:hidden',
 } as const;
