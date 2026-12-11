@@ -1,18 +1,21 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
+import { Badge } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { FigureLink } from '@/components/figure-link';
-import { type BuyerRow, buyerRows } from '@/src/buyer-rows';
 import { formatAddress, formatUsd, plural } from '@/src/core';
 
 type ById = ReadonlyMap<string, Evidence>;
+type Buyer = PoolSummary['buyers'][number];
 
-/** Buyers listed before the rest fold into one line. */
+/** Buyers listed before the rest fold into one line. The note orders them: automated-looking wallets last. */
 const BUYERS_SHOWN = 5;
 
-const CELL = 'py-0.5 md:py-2 md:pr-3 md:table-cell';
-const SECOND = `${CELL} text-label text-app-muted before:text-app-faint before:content-[attr(data-label)] before:mr-1 md:text-body md:before:hidden`;
+const CELL = 'py-0.5 md:table-cell md:py-2 md:pr-3';
+const SECOND = `${CELL} text-label text-app-muted before:mr-1 before:text-app-faint before:content-[attr(data-label)] md:text-body md:before:hidden`;
+
+const value = (byId: ById, id: string | undefined) => (id ? byId.get(id)?.value : undefined);
 
 function Wallet({ id, byId }: { id: string; byId: ById }) {
   const item = byId.get(id);
@@ -35,72 +38,80 @@ function Wallet({ id, byId }: { id: string; byId: ById }) {
   );
 }
 
-/** One figure: a link to its source when it is one stored figure, the sum as plain text with its parts when it is several. */
-function Amount({ ids, byId, sum }: { ids: (string | undefined)[]; byId: ById; sum: number }) {
-  const [only, ...more] = ids;
-  if (more.length === 0) return <FigureLink id={only} byId={byId} />;
-  const parts = ids.map((id) => (id ? Number(byId.get(id)?.value) : 0));
+/** The tag the note gives a wallet whose signer's trades read as automated, with the reason as the note states it. */
+function Tag({ buyer, byId }: { buyer: Buyer; byId: ById }) {
+  const reason = value(byId, buyer.signs);
+  if (typeof reason !== 'string') return null;
+  const trades = value(byId, buyer.trades);
+  const title = `${reason}${typeof trades === 'number' ? `, in ${trades} ${plural(trades, 'trade')} of its signer in the window` : ''}`;
+  return (
+    <Badge tone="warn" title={title} className="ml-1 align-middle">
+      Automated-looking
+    </Badge>
+  );
+}
+
+/** Bought minus sold, from the two stored figures; both are in the title. */
+function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
+  const bought = value(byId, buyer.usd);
+  const sold = value(byId, buyer.soldUsd);
+  if (typeof bought !== 'number' || typeof sold !== 'number') return <>-</>;
+  const net = bought - sold;
   return (
     <span
-      title={`${parts.map(formatUsd).join(' + ')} from ${ids.length} signers`}
-      className="font-semibold"
+      className={net >= 0 ? 'text-app-up' : 'text-app-down'}
+      title={`Bought ${formatUsd(bought)} minus sold ${formatUsd(sold)}`}
     >
-      {formatUsd(sum)}
+      {net >= 0 ? '+' : '-'}
+      {formatUsd(Math.abs(net))}
     </span>
   );
 }
 
-function Row({ row, byId, signers }: { row: BuyerRow; byId: ById; signers: boolean }) {
-  const { members, largest } = row;
-  const single = members.length === 1;
-  const net = row.soldUsd === undefined ? undefined : row.boughtUsd - row.soldUsd;
+function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: boolean }) {
+  const receiver = buyer.receiver ?? buyer.wallet;
+  const signer = buyer.receiver && value(byId, buyer.receiver) !== value(byId, buyer.wallet);
+  const count = value(byId, buyer.signers);
   return (
     <tr className="grid grid-cols-3 gap-x-2 py-2 md:table-row md:py-0">
       <td className={`${CELL} col-span-2 min-w-0`}>
-        <Wallet id={row.receiver} byId={byId} />
-        {row.signer && (
+        <Wallet id={receiver} byId={byId} />
+        <Tag buyer={buyer} byId={byId} />
+        {signer && (
           <span className="block text-label text-app-muted md:hidden">
-            signed by {formatAddress(String(byId.get(row.signer)?.value))}
+            signed by {formatAddress(String(value(byId, buyer.wallet)))}
           </span>
         )}
       </td>
       {signers && (
         <td className={`${CELL} hidden md:table-cell`}>
-          {row.signer ? (
-            <Wallet id={row.signer} byId={byId} />
+          {signer ? (
+            <>
+              <Wallet id={buyer.wallet} byId={byId} />
+              {typeof count === 'number' && (
+                <span className="block text-label text-app-muted">largest of {count} signers</span>
+              )}
+            </>
           ) : (
             <span className="text-app-faint">same</span>
           )}
         </td>
       )}
       <td className={`${CELL} text-right md:text-left`}>
-        <Amount ids={members.map((buyer) => buyer.usd)} byId={byId} sum={row.boughtUsd} />
+        <FigureLink id={buyer.usd} byId={byId} />
       </td>
       <td className={SECOND} data-label="Sold">
-        {single ? (
-          <FigureLink id={largest.soldUsd} byId={byId} />
-        ) : row.soldUsd === undefined ? (
-          '-'
-        ) : (
-          formatUsd(row.soldUsd)
-        )}
+        <FigureLink id={buyer.soldUsd} byId={byId} />
       </td>
-      <td className={SECOND} data-label="Net">
-        {net === undefined ? (
-          '-'
-        ) : (
-          <span className={net >= 0 ? 'text-app-up' : 'text-app-down'} title="Bought minus sold">
-            {net >= 0 ? '+' : '-'}
-            {formatUsd(Math.abs(net))}
-          </span>
-        )}
+      <td className={SECOND} data-label="Diff">
+        <Difference buyer={buyer} byId={byId} />
       </td>
       <td className={SECOND} data-label="Tx">
-        <FigureLink id={largest.tx} byId={byId} />
-        {largest.txUsd && (
+        <FigureLink id={buyer.tx} byId={byId} />
+        {buyer.txUsd && (
           <span className="hidden md:inline">
             {' '}
-            (<FigureLink id={largest.txUsd} byId={byId} />)
+            (<FigureLink id={buyer.txUsd} byId={byId} />)
           </span>
         )}
       </td>
@@ -116,37 +127,42 @@ function Head({ signers }: { signers: boolean }) {
         {signers && <th className="py-1 pr-3 text-left font-medium">Signer</th>}
         <th className="py-1 pr-3 text-left font-medium">Bought</th>
         <th className="py-1 pr-3 text-left font-medium">Sold</th>
-        <th className="py-1 pr-3 text-left font-medium">Net</th>
+        <th className="py-1 pr-3 text-left font-medium" title="Bought minus sold">
+          Difference
+        </th>
         <th className="py-1 text-left font-medium">Largest transaction</th>
       </tr>
     </thead>
   );
 }
 
-/** The buyers before publication of one pool, one row for each receiver. The smaller ones fold. */
+/**
+ * The buyers before publication of one pool, as the note groups and orders them: one row for each
+ * receiver, automated-looking wallets last and tagged. The smaller ones fold.
+ */
 export function BuyersTable({ buyers, byId }: { buyers: PoolSummary['buyers']; byId: ById }) {
-  const rows = buyerRows(buyers, byId);
-  if (rows.length === 0) return null;
-  const signers = rows.some((row) => row.signer !== undefined);
-  const shown = rows.slice(0, BUYERS_SHOWN);
-  const folded = rows.slice(BUYERS_SHOWN);
-  const table = (list: BuyerRow[], head: boolean) => (
+  if (buyers.length === 0) return null;
+  const signers = buyers.some(
+    (buyer) => buyer.receiver && value(byId, buyer.receiver) !== value(byId, buyer.wallet),
+  );
+  const table = (list: PoolSummary['buyers'], head: boolean) => (
     <table className="block w-full text-left text-body md:table">
       {head && <Head signers={signers} />}
       <tbody className="block divide-y divide-app-hairline md:table-row-group">
-        {list.map((row) => (
-          <Row key={row.receiver} row={row} byId={byId} signers={signers} />
+        {list.map((buyer) => (
+          <Row key={buyer.receiver ?? buyer.wallet} buyer={buyer} byId={byId} signers={signers} />
         ))}
       </tbody>
     </table>
   );
+  const folded = buyers.slice(BUYERS_SHOWN);
   return (
     <div>
-      {table(shown, true)}
+      {table(buyers.slice(0, BUYERS_SHOWN), true)}
       {folded.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-body text-app-muted">
-            {folded.length} smaller {plural(folded.length, 'buyer')}
+            {folded.length} more {plural(folded.length, 'buyer')}
           </summary>
           {table(folded, false)}
         </details>
