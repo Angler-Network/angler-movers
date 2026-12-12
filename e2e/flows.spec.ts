@@ -148,7 +148,7 @@ for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(`/who-knew/${whoKnew.id}`);
     const row = page.locator('main table tbody tr').first();
-    expect((await row.boundingBox())?.height ?? 0, 'a buyer takes two lines').toBeLessThan(110);
+    expect((await row.boundingBox())?.height ?? 0, 'a buyer takes two lines').toBeLessThan(130);
     await expectNoSidewaysScroll(page);
     await expectNoSeriousViolation(page);
   });

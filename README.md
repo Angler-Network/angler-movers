@@ -50,11 +50,11 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 Two pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. Two pictures are demo data: the production build in demo mode, from the recorded data. The live site has no move note at the time of writing, because its language model gateway is down, so the home page and the move note come from the demo build.
 
-The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about RAY: the news item and "1 buyer before publication". Under it, "Moving now" lists the move cards (PQC, ANSEM, QI, PUMP).
+The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about ETCHY: the news item and its buyers before publication. Under it, "Moving now" lists the move cards (PQC, ANSEM, QI, PUMP).
 
 ![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
 
-A Who knew note in demo mode (about RAY). It gives the article and how long ago it came out, then the finding with the figures it rests on, the flow chart, and the buyers before publication: one row for each receiving wallet, with a copy control and a link to the explorer. The reason the news is linked to the token, the other pools, the audit trail (every sentence and its source) and the stored data are closed sections under it. On a screen of 1100 px or more a side column shows the key facts.
+A Who knew note in demo mode (about ETCHY). It gives the article and how long ago it came out, then the finding with the figures it rests on, the flow chart, and the buyers before publication: one row for each receiving wallet, with a copy control and a link to the explorer. The reason the news is linked to the token, the other pools, the audit trail (every sentence and its source) and the stored data are closed sections under it. On a screen of 1100 px or more a side column shows the key facts.
 
 ![A Who knew note in demo mode: the article, the finding, the flow chart and the buyers before publication](docs/screenshots/whoknew-note.png)
 
@@ -85,7 +85,7 @@ npm ci
 node -p "const m = JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.json', 'utf8')); [m.tokens.map((t) => t.symbol).join(' '), m.whoknew.newsId, m.whoknew.symbol, m.wallet].join('\n')"
 ```
 
-The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 8 December 2026, they were `QI ANSEM PQC PUMP`, `1226490`, `RAY` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
+The output has four lines: the token symbols, the news id of the Who knew event, the symbol of its token, and the demo wallet. When the set was recorded on 12 December 2026, they were `QI ANSEM PQC PUMP`, `1202906`, `ETCHY` and `3J6jmxqnNcun9VAtNx2v4E7GqkMm4E8WRg8cT7KokoY6`. A new recording changes them: the manifest is the source. In the manifest, `PUMP` has `"silent": true`: it is the move with no news in the Angler feed.
 
 Run the commands with values from the manifest:
 
@@ -287,7 +287,7 @@ For Claude Desktop, add this to `claude_desktop_config.json` (Settings, Develope
 }
 ```
 
-`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about RAY?" (a symbol from the manifest), or "List the moves you detect."
+`DEMO_MODE=true` uses the recorded data. For live data, set `DEMO_MODE` to `false` and add the live variables to `env`. Then ask the client: "Who knew before the news about ETCHY?" (a symbol from the manifest), or "List the moves you detect."
 
 ### Telegram and Discord
 

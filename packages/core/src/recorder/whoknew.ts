@@ -11,6 +11,7 @@ import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import { finish, prepare } from '../whoknew/build.ts';
 import { createWhoKnew } from '../whoknew/index.ts';
+import { eventScore, rankRules } from '../whoknew/rank.ts';
 import { recordReads, recordTransfers } from './reads.ts';
 import { NothingRecordedError } from './run.ts';
 import { removeFiles, writeJson } from './staging.ts';
@@ -22,6 +23,8 @@ export type WhoKnewLive = LiveSources & {
 };
 
 export type WhoKnewRunOptions = { now: Date; warn: (message: string) => void };
+
+const FEED_HOURS = 24;
 
 /** The page of the demo news source: the items already recorded for the symbol, plus the event's. */
 function mergedPage(old: ApiNewsPage | undefined, page: ApiNewsPage): ApiNewsPage {
@@ -35,6 +38,7 @@ async function newsAbout(
   from: Date,
   to: Date,
   limit: number,
+  sliceMs: number,
   warn: (m: string) => void,
 ) {
   const { data: coins } = await live.coingecko.markets();
@@ -42,16 +46,20 @@ async function newsAbout(
   for (const coin of coins) {
     const symbol = coin.symbol.toUpperCase();
     if (!newsFixtureFile(symbol)) continue;
-    const page = await live.news(symbol, from, to).catch(() => undefined);
-    for (const item of page?.items ?? []) {
-      const news = fromApiItem(item);
-      if (news) byId.set(news.id, news);
+    for (let start = from.getTime(); start < to.getTime(); start += sliceMs) {
+      const end = new Date(Math.min(start + sliceMs, to.getTime()));
+      const page = await live.news(symbol, new Date(start), end).catch(() => undefined);
+      for (const item of page?.items ?? []) {
+        const news = fromApiItem(item);
+        if (news) byId.set(news.id, news);
+      }
     }
   }
-  // A page holds the newest items only: read the feed an hour at a time to reach the whole range.
+  // A page holds the newest items only: read the feed an hour at a time, for the last day at most, to reach the items tagged with other coins.
   const feed: ArrivedNews[] = [];
-  for (let end = to.getTime(); end > from.getTime(); end -= MS_PER_HOUR) {
-    const start = Math.max(from.getTime(), end - MS_PER_HOUR);
+  const feedFrom = Math.max(from.getTime(), to.getTime() - FEED_HOURS * MS_PER_HOUR);
+  for (let end = to.getTime(); end > feedFrom; end -= MS_PER_HOUR) {
+    const start = Math.max(feedFrom, end - MS_PER_HOUR);
     feed.push(...(await live.recentNews(new Date(start), new Date(end), limit).catch(() => [])));
   }
   for (const news of feed) if (news.coins.length > 0) byId.set(news.id, news);
@@ -67,9 +75,10 @@ async function newsAbout(
  * `whoknewLookbackHours` hours, then for twice that, and so on up to `whoknewLookbackSteps` times.
  * For an item that maps to a Solana token the
  * arrival's rules apply (the Angler coin name, the subject rule). The trades and candles of its
- * pools are read live and written as they were read. Events are ranked by the USD bought before
- * the publication in all pools, then by buyer wallets, after the events whose news has no other
- * primary subject; an event under `whoknewMinBuyUsd` is not recorded. The first step with a qualifying event wins, and the best of it is kept when demo
+ * pools are read live and written as they were read. Only a strong event is recorded: a whole
+ * window, a flow the verdict calls unusual, a price move after, and a buyer whose trades read as no
+ * automation, with at least `whoknewMinBuyUsd` bought. Events are ranked after those whose news has
+ * no other primary subject, by the rank of the flow and the price after, then by buyer wallets. The first step with a qualifying event wins, and the best of it is kept when demo
  * mode, on those files alone, writes a note with a buyer and the price after. Throws when no step
  * has one.
  */
@@ -91,6 +100,7 @@ export async function recordWhoKnew(
     new Date(now.getTime() - maxHours * MS_PER_HOUR),
     now,
     config.arrival.pollLimit,
+    config.recorder.whoknewNewsSliceHours * MS_PER_HOUR,
     warn,
   );
   const tried = new Set<number>();
@@ -121,10 +131,12 @@ export async function recordWhoKnew(
       }
     }
     const best = attempts
-      .filter(({ usd }) => usd >= whoknewMinBuyUsd)
-      .sort((a, b) => Number(b.sole) - Number(a.sole) || b.usd - a.usd || b.wallets - a.wallets);
+      .filter(({ usd, strong }) => strong && usd >= whoknewMinBuyUsd)
+      .sort(
+        (a, b) => Number(b.sole) - Number(a.sole) || b.score - a.score || b.wallets - a.wallets,
+      );
     warn(
-      `step ${hours} h: ${attempts.length} events with trade data, ${best.length} bought at least ${whoknewMinBuyUsd} USD before publication`,
+      `step ${hours} h: ${attempts.length} events with trade data, ${best.length} strong ones with ${whoknewMinBuyUsd} USD or more bought before publication`,
     );
     for (const attempt of best) {
       const kept = await record(config, live, attempt, { now, warn }, manifest);
@@ -133,7 +145,7 @@ export async function recordWhoKnew(
     if (hours >= maxHours) break;
   }
   throw new NothingRecordedError(
-    `No news about a Solana token (as its subject) has ${whoknewMinBuyUsd} USD of buys before it in the last ${maxHours} hours`,
+    `No news about a Solana token (as its subject) in the last ${maxHours} hours has a whole window, an unusual flow, a price move after and a buyer that reads as no automation, with ${whoknewMinBuyUsd} USD or more bought`,
   );
 }
 
@@ -146,6 +158,10 @@ interface Attempt {
   /** USD bought before the publication, all pools. */
   usd: number;
   wallets: number;
+  /** The rank of the event: how far the flow was from normal and what the price did after. */
+  score: number;
+  /** A whole window, a flow the verdict calls unusual, a price move after, and a buyer whose trades read as no automation: what a demo event must show. */
+  strong: boolean;
 }
 
 /** What a live read of the event buys before the publication, or undefined with no note or no price after. */
@@ -154,7 +170,7 @@ async function scoreOf(
   event: NewsEvent,
   { reads, transfers }: Pick<Attempt, 'reads' | 'transfers'>,
   { now, warn }: WhoKnewRunOptions,
-): Promise<{ usd: number; wallets: number } | undefined> {
+): Promise<Pick<Attempt, 'usd' | 'wallets' | 'score' | 'strong'> | undefined> {
   const deps = {
     config,
     source: reads.source,
@@ -176,10 +192,16 @@ async function scoreOf(
     const after = note.evidence.some(
       (item) => item.label === 'Pool price change after publication',
     );
+    const ranked = eventScore(note, rankRules(config));
+    const whole = note.evidence
+      .filter((item) => item.label.startsWith('Data covers the whole window'))
+      .every((item) => item.value === 'yes');
+    const plainBuyer = (note.summary ?? []).some((pool) => pool.buyers.some((b) => !b.signs));
+    const strong = whole && ranked.unusual && ranked.priceMove && plainBuyer;
     warn(
-      `${event.symbol} (news ${event.newsId}): ${usd.toFixed(2)} USD bought before publication, ${wallets} buyer wallets, price after: ${after ? 'yes' : 'no'}`,
+      `${event.symbol} (news ${event.newsId}): ${usd.toFixed(2)} USD bought before publication, ${wallets} buyer wallets, price after: ${after ? 'yes' : 'no'}, rank ${ranked.score.toFixed(2)}, ${strong ? 'strong' : 'not strong'}`,
     );
-    return after ? { usd, wallets } : undefined;
+    return after ? { usd, wallets, score: ranked.score, strong } : undefined;
   } catch (error) {
     warn(`skipped ${event.symbol}: ${errorName(error)}`);
     return undefined;

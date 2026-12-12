@@ -1,0 +1,42 @@
+{
+  "items": [
+    {
+      "id": 1202906,
+      "url": "https://www.odaily.news/zh-CN/newsflash/543666",
+      "title": "今日热门Meme：Solana上ETCHY市值突破112万美元",
+      "lang": "zh",
+      "translations": {
+        "en": {
+          "title": "Today's trending meme: ETCHY on Solana surpasses $1.12 million market cap"
+        }
+      },
+      "summary_short": "ETCHY market cap on Solana exceeded $1.12 million, per Odaily's daily hot-Meme monitoring. Etchy is a platform bringing Bitcoin Runes assets to Solana; per etchy.fun docs, 50% of Runes fees go to buy back and burn ETCHY.",
+      "entities": [
+        {
+          "type": "coin",
+          "name": "ETCHY",
+          "symbol": "ETCHY",
+          "role": "primary"
+        },
+        {
+          "type": "coin",
+          "name": "Solana",
+          "symbol": "SOL",
+          "role": "mentioned"
+        },
+        {
+          "type": "company",
+          "name": "Odaily",
+          "role": "mentioned"
+        }
+      ],
+      "coins": [
+        "ETCHY",
+        "SOL"
+      ],
+      "importance_score": 12,
+      "is_unique": true,
+      "published_at": "2026-12-07T05:20:14Z"
+    }
+  ]
+}
