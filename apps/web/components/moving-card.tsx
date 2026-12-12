@@ -4,6 +4,7 @@ import { Badge } from '@/components/badge';
 import { SURFACE } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
+import { ExternalAnchor } from '@/components/external-link';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf } from '@/src/age';
@@ -37,10 +38,13 @@ export function MovingCard({
   item,
   siteDemo = false,
   writerPaused = false,
+  showPool = false,
 }: {
   item: MovingNow;
   siteDemo?: boolean;
   writerPaused?: boolean;
+  /** The token has another card on the page: this one says which pool it is about. */
+  showPool?: boolean;
 }) {
   const { move, note } = item;
   return (
@@ -53,7 +57,24 @@ export function MovingCard({
         <TokenAvatar symbol={move.token.symbol} image={move.token.image} />
         <span className="text-title font-semibold">{move.token.symbol}</span>
         <span className="truncate text-body text-app-muted">{move.token.name}</span>
-        <ChangeBadge move={move} />
+        {move.sinceOpen ? (
+          <Badge
+            tone="muted"
+            title="The pool is new: a change since its first candle says only that it opened at a tiny price."
+          >
+            New pool
+            {item.created && `, created ${ageOf(String(item.created.value))}`}
+          </Badge>
+        ) : (
+          <ChangeBadge move={move} />
+        )}
+        {showPool && item.pool && (
+          <Badge tone="muted">
+            <ExternalAnchor href={item.pool.source.url} className="underline">
+              Pool {String(item.pool.value).split(',')[0]}
+            </ExternalAnchor>
+          </Badge>
+        )}
         <Badge>{causeLabel(item.cause)}</Badge>
         {item.cause !== 'news' && (
           <Badge tone={item.news === 'yes' ? 'neutral' : 'muted'}>{NEWS_TEXT[item.news]}</Badge>
@@ -77,9 +98,8 @@ export function MovingCard({
           </Link>
         </p>
       ) : (
-        <p className="mt-3 text-body text-app-muted">
-          Summary pending{writerPaused ? '. Note writer paused.' : ''}
-        </p>
+        // A paused writer is said once, in the status strip: a card says nothing more of it.
+        !writerPaused && <p className="mt-3 text-body text-app-muted">Summary pending</p>
       )}
     </li>
   );
