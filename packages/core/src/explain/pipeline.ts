@@ -34,7 +34,16 @@ export interface Pipeline {
    * detector scan wrote keeps its window. With `force` the stored note is not returned and a new
    * one is written: a note written while a source failed would otherwise stay for its whole window.
    */
-  explain(query: string, window?: Move['window'], options?: { force?: boolean }): Promise<Note>;
+  explain(
+    query: string,
+    window?: Move['window'],
+    options?: { force?: boolean; progress?: RunProgress },
+  ): Promise<Note>;
+  /**
+   * The move of a symbol or a mint and its note when one is younger than its window: what a page
+   * opens at once instead of writing a new note. A few CoinGecko calls, no model call.
+   */
+  fresh(query: string): Promise<{ move: Move; note?: Note }>;
   /** The moves the detector has not reported yet; commit each one once its note is stored. */
   detect(warn?: (message: string) => void): Promise<Detection>;
   /**
@@ -150,14 +159,20 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         const shown = withNoteChange(move, evidence);
         return { move: shown, evidence: await withCalls(shown, evidence) };
       }),
+    fresh: (query) =>
+      demoOnly(config, query, async () => {
+        const move = await resolveMove(config, coingecko, query, new Date());
+        const note = await recentNote(move.token.mint);
+        return note ? { move, note } : { move };
+      }),
     detect: (warn) => scanMoves(config, coingecko, warn ? { warn } : {}),
-    explain: (query, window, { force = false } = {}) =>
+    explain: (query, window, { force = false, progress } = {}) =>
       demoOnly(config, query, async () => {
         const move = await resolveMove(config, coingecko, query, new Date(), window);
         if (config.demoMode && window) await recordedWindowOnly(config, move);
         const recent = force ? undefined : await recentNote(move.token.mint, window);
         if (recent) return recent;
-        const note = await explainWith(move, false);
+        const note = await explainWith(move, false, progress);
         if (!note) throw new NoGroundedNoteError(`No grounded note for ${move.token.symbol}.`);
         return note;
       }),

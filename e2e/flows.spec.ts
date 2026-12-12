@@ -143,6 +143,23 @@ test('the home page leads with the Who knew note; the wallet field is open after
   await shot(page, testInfo, 'home-first-screen');
 });
 
+test('the home field explains a token by its symbol, and says plainly when it cannot', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  const field = page.getByLabel('Why did this token move?', { exact: true });
+  await field.fill(first.symbol);
+  await page.getByRole('button', { name: 'Explain' }).click();
+  // The note of the recorded token is written from its recording and opens by itself.
+  await expect(page).toHaveURL(new RegExp(`/notes/${first.mint}`), { timeout: 15_000 });
+  await shot(page, testInfo, 'ask-note');
+
+  await page.goto('/ask?q=zzzzqq');
+  await expect(page.getByRole('status')).toContainText('Demo mode has recorded data for');
+  await expect(page.getByLabel('Why did this token move?', { exact: true })).toHaveValue('zzzzqq');
+  await expectNoSeriousViolation(page);
+});
+
 test('the home page fits a 320 px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
