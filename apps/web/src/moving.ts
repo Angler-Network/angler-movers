@@ -9,6 +9,7 @@ export async function listMoving(config: Config, notes: readonly Note[]): Promis
     cards,
     windowsSec: config.detector.windowsSec,
     marketShare: config.evidence.marketShare,
+    flatPct: config.backtest.sizeFlatPct,
     now: Date.now(),
   });
 }

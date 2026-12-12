@@ -16,6 +16,7 @@ import { NoteHeader } from '@/components/note-header';
 import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary';
 import { RelativeTime } from '@/components/relative-time';
 import { SentenceList } from '@/components/sentence-list';
+import { SplitBar } from '@/components/split-bar';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
 import {
@@ -26,6 +27,7 @@ import {
   plural,
   priceAfterUpdated,
   storedWalletLines,
+  whoKnewSplitView,
 } from '@/src/core';
 import { figureDetails } from '@/src/figure-details';
 import { whoKnewShare } from '@/src/note-share';
@@ -87,9 +89,19 @@ export default async function WhoKnewPage({ params }: Props) {
   const inLead = lead ? listedBuyers({ summary: [lead], evidence: note.evidence }) : 0;
   const inOthers = listedBuyers(note) - inLead;
 
+  const split = whoKnewSplitView(note, config);
   const main = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {verdict && <VerdictBlock verdict={verdict} byId={byId} />}
+      {split && (
+        <Card title="Before and after the publication">
+          <SplitBar split={split} />
+          <p className="mt-2 text-label text-app-muted">
+            The move runs from the start of the window before the publication to the end of the
+            price-after horizon, on the minute closes the chart below draws.
+          </p>
+        </Card>
+      )}
       <FlowChartCard note={note} />
       {lead && (
         <Card title="Buyers before publication">

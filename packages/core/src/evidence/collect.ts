@@ -9,6 +9,7 @@ import {
   unreadReason,
 } from '../silent/index.ts';
 import {
+  type NewsItem,
   NewsNotReadError,
   type NewsSource,
   type NewsText,
@@ -16,7 +17,8 @@ import {
 } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
-import { MS_PER_HOUR } from '../time.ts';
+import { splitItems } from '../split/items.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
@@ -29,7 +31,7 @@ import {
 import { collectNameNews, type NameNewsSettings } from './name-news.ts';
 import { newsItems } from './news-items.ts';
 import { bySubject, feedBySubject } from './news-subject.ts';
-import { WINDOWS } from './window.ts';
+import { candleSeconds, splitCandles, WINDOWS } from './window.ts';
 
 export type EvidenceSources = {
   coingecko: CoingeckoSource;
@@ -50,7 +52,46 @@ export type CollectOptions = {
   nameNews?: NameNewsSettings;
   /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
+  /** Splits the move around each news item, from minute candles of the top pool. Without it, no split. */
+  split?: { flatPct: number };
 };
+
+/**
+ * One read of minute candles of the top pool over the move window, and the split of the move around
+ * each news item that has a publication time. No news, no pool or no candles: no items.
+ */
+async function collectSplit(
+  move: Move,
+  source: CoingeckoSource,
+  pool: string | undefined,
+  news: readonly EvidenceDraft[],
+  published: ReadonlyMap<string, string>,
+  flatPct: number,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  if (!pool || !news.some((item) => item.kind === 'news' && published.has(item.source.url))) {
+    return [];
+  }
+  const spec = splitCandles(move.window);
+  const response = await attempt('coingecko', 'ohlcv', ctx, () => source.ohlcv(pool, spec));
+  if (!response) return [];
+  const candleMs = candleSeconds(spec.timeframe, spec.aggregate) * MS_PER_SEC;
+  const to = Date.parse(move.detectedAt);
+  return splitItems(
+    news,
+    published,
+    {
+      candles: response.data.data.attributes.ohlcv_list.map(([at, , , , close]) => ({
+        at: at * MS_PER_SEC,
+        close,
+      })),
+      candleMs,
+      response,
+      text: `${spec.aggregate}-minute candles of the top pool`,
+    },
+    { from: to - WINDOWS[move.window].hours * MS_PER_HOUR, to, at: ctx.at, flatPct },
+  );
+}
 
 async function collectChain(move: Move, source: ChainSource, ctx: Context) {
   const facts = await attempt('solana', 'chain', ctx, () => source.tokenFacts(move.token.mint));
@@ -63,7 +104,12 @@ type NewsPart = {
   about: readonly NewsText[] | undefined;
   /** Why the feed was asked for with the silent check on and gave nothing: a failed call or no key. */
   unreadReason: string | undefined;
+  /** When each article of the news items was published, by its address: the split of the move reads it. */
+  published: ReadonlyMap<string, string>;
 };
+
+const publishedOf = (items: readonly NewsItem[] = []) =>
+  new Map(items.map((item) => [item.url, item.publishedAt]));
 
 /**
  * One read of the Angler feed. Only the items the token is the subject of count as its news, by the
@@ -88,10 +134,12 @@ async function collectNews(
     const news = await attempt('angler', 'news', ctx, () =>
       source.newsForCoin(symbol, moveFrom, to),
     );
+    const about = news ? bySubject(news, symbol, subjectFields).about : [];
     return {
-      drafts: news ? newsItems(bySubject(news, symbol, subjectFields).about, ctx.at, limits) : [],
+      drafts: newsItems(about, ctx.at, limits),
       about: undefined,
       unreadReason: undefined,
+      published: publishedOf(about),
     };
   }
   const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
@@ -115,6 +163,7 @@ async function collectNews(
     ],
     about: split?.about,
     unreadReason: feed === undefined ? reason : undefined,
+    published: publishedOf(split?.linked.filter(inWindow)),
   };
 }
 
@@ -148,6 +197,17 @@ export async function collectEvidence(
         ctx,
       )
     : [];
+  const splitDrafts = options.split
+    ? await collectSplit(
+        move,
+        sources.coingecko,
+        coingecko.top?.attributes.address,
+        news.drafts,
+        news.published,
+        options.split.flatPct,
+        ctx,
+      )
+    : [];
   const silentItems = silent
     ? await collectSilent({
         move,
@@ -176,6 +236,7 @@ export async function collectEvidence(
       ...market,
       ...category,
       ...insights,
+      ...splitDrafts,
     ],
     warn,
   );

@@ -11,6 +11,7 @@ import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
+import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 
 import {
@@ -19,6 +20,7 @@ import {
   evidenceById,
   formatTime,
   loadConfig,
+  moveSplitViews,
   NAME_NEWS_PREFIX,
 } from '@/src/core';
 import { moveShare } from '@/src/note-share';
@@ -55,6 +57,7 @@ export default async function NotePage({ params }: Props) {
   const byId = evidenceById(evidence);
   const news = evidence.filter((item) => item.kind === 'news');
 
+  const splits = moveSplitViews(evidence, config.backtest.sizeFlatPct);
   return (
     <>
       <BackLink href="/">All moves</BackLink>
@@ -95,15 +98,24 @@ export default async function NotePage({ params }: Props) {
 
         {news.length > 0 && (
           <Card title="News">
-            {news.map((item) => (
-              <NewsCard
-                key={item.id}
-                url={item.source.url}
-                title={String(item.value)}
-                publishedAt={item.source.publishedAt}
-                tag={item.label.startsWith(NAME_NEWS_PREFIX) ? item.label : undefined}
-              />
-            ))}
+            {news.map((item) => {
+              const split = splits.find((s) => s.headline === String(item.value));
+              return (
+                <div key={item.id}>
+                  <NewsCard
+                    url={item.source.url}
+                    title={String(item.value)}
+                    publishedAt={split?.publishedAt ?? item.source.publishedAt}
+                    tag={item.label.startsWith(NAME_NEWS_PREFIX) ? item.label : undefined}
+                  />
+                  {split && (
+                    <div className="mb-3 px-1">
+                      <SplitBar split={split} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </Card>
         )}
 

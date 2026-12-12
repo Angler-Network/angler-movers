@@ -84,6 +84,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
       silent: silentSettings(config),
       nameNews: config.angler,
       subjectFields: config.arrival.subjectFields,
+      split: { flatPct: config.backtest.sizeFlatPct },
     });
 
   /** `checked`: a move the detector found must be shown by its evidence; one a user asked for is explained as it is. */

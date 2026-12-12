@@ -2,6 +2,8 @@ import { z } from 'zod';
 import type { Config } from '../config.ts';
 import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
+import { moveSplitViews, splitView, splitViewSchema, whoKnewSplit } from '../split/index.ts';
+import { MS_PER_SEC, SEC_PER_MIN } from '../time.ts';
 import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/model.ts';
 import { rankNotes, rankRules } from '../whoknew/rank.ts';
 import { leadPool, numberOf, verdictOf } from '../whoknew/verdict.ts';
@@ -69,8 +71,20 @@ export type WhoKnewSummary = z.infer<typeof whoKnewSummarySchema>;
 export const whoKnewViewSchema = whoKnewNoteSchema.extend({
   ...pageFields,
   verdict: whoKnewSummarySchema.shape.verdict,
+  split: splitViewSchema
+    .optional()
+    .describe(
+      'How much of the move from the window start to the price-after horizon came before the publication and how much after, from the minute closes of the chart',
+    ),
 });
 export type WhoKnewView = z.infer<typeof whoKnewViewSchema>;
+
+/** A move note with its page and the split of the move around each of its news items. */
+export const moveViewFields = {
+  newsSplit: z
+    .array(splitViewSchema)
+    .describe('For each news item: how much of the move came before and after it was published'),
+};
 
 export const moveSummarySchema = z.object({
   id: z.string(),
@@ -92,7 +106,31 @@ export function pageOf(path: string, base: Base): { path: string; url?: string }
 export const whoKnewPath = (id: string) => `/who-knew/${id}`;
 export const movePath = (id: string) => `/notes/${id}`;
 
-type Rules = Pick<Config, 'whoKnew'>;
+type Rules = Pick<Config, 'whoKnew' | 'backtest'>;
+
+/** The flat rule of a split: the change the backtest calls a flat hour. */
+const flatPctOf = (config: Pick<Config, 'backtest'>) => config.backtest.sizeFlatPct;
+
+/** The split of a Who knew note's move around its publication, from the minute closes of its chart. */
+export function whoKnewSplitView(note: WhoKnewNote, config: Rules) {
+  const publishedAt = Date.parse(note.news.publishedAt);
+  const split = whoKnewSplit(note.chart, {
+    publishedAt,
+    horizonEnd: publishedAt + config.whoKnew.afterHorizonSec * MS_PER_SEC,
+    candleMs: SEC_PER_MIN * MS_PER_SEC,
+    flatPct: flatPctOf(config),
+  });
+  return split
+    ? splitView(
+        split,
+        { headline: note.news.title, publishedAt: note.news.publishedAt },
+        {
+          flatPct: flatPctOf(config),
+          candles: '1-minute closes of the lead pool',
+        },
+      )
+    : undefined;
+}
 
 /** The verdict of a note with its text in plain words and the figures it rests on. */
 export function whoKnewVerdict(note: WhoKnewNote, config: Rules): WhoKnewVerdict | null {
@@ -124,10 +162,12 @@ export function whoKnewSummary(note: WhoKnewNote, config: Rules, base: Base): Wh
 }
 
 export function whoKnewView(note: WhoKnewNote, config: Rules, base: Base): WhoKnewView {
+  const split = whoKnewSplitView(note, config);
   return {
     ...note,
     ...pageOf(whoKnewPath(note.id), base),
     verdict: whoKnewVerdict(note, config),
+    ...(split && { split }),
   };
 }
 
@@ -142,10 +182,15 @@ export function moveSummary(note: Note, base: Base): MoveSummary {
   };
 }
 
-/** A move note with its page. */
-export const moveView = <T extends Note>(note: T, base: Base) => ({
+/** A move note with its page and the split of the move around its news. */
+export const moveView = <T extends Note>(
+  note: T,
+  base: Base,
+  config: Pick<Config, 'backtest'>,
+) => ({
   ...note,
   ...pageOf(movePath(note.id), base),
+  newsSplit: moveSplitViews(note.evidence, flatPctOf(config)),
 });
 
 export const whoKnewQuerySchema = z.object({

@@ -1,5 +1,6 @@
 import type { Evidence, Move } from '../model.ts';
 import { feedUnread, SECTION_KINDS, silentHint } from '../silent/index.ts';
+import { SPLIT_KIND } from '../split/items.ts';
 import { isFlatChange } from './format.ts';
 import { describeIssues, type GroundingIssue } from './grounding.ts';
 
@@ -51,7 +52,8 @@ export function buildConversation(
       trigger: move.trigger,
     },
     evidence: evidence
-      .filter(({ kind }) => !SECTION_KINDS.includes(kind))
+      // The agent states these kinds in sections of its own; the model never sees them.
+      .filter(({ kind }) => !SECTION_KINDS.includes(kind) && kind !== SPLIT_KIND)
       .map(({ id, kind, label, value, unit }) => ({
         id,
         kind,

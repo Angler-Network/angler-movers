@@ -135,4 +135,6 @@ export const {
   AmbiguousTokenError,
   UnknownTokenError,
   createPipeline,
+  moveSplitViews,
+  whoKnewSplitView,
 } = core;
