@@ -100,6 +100,9 @@ const envSchema = z
       .url()
       .default('https://github.com/Angler-Network/angler-movers#who-knew-watcher'),
 
+    // A public channel where the agent posts: the foot of the web view links it when it is set.
+    WEB_CHANNEL_URL: z.url().optional(),
+
     TELEGRAM_BOT_TOKEN: optionalSecret,
     TELEGRAM_CHAT_ID: z.string().optional(),
     // Checked where a note is posted (channel-urls.ts): a typo here must not stop a command that posts nothing.
@@ -231,6 +234,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     webPageSize: env.WEB_PAGE_SIZE,
     gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
+    channelUrl: env.WEB_CHANNEL_URL,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,
       chatId: env.TELEGRAM_CHAT_ID,

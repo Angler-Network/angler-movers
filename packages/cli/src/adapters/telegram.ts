@@ -1,6 +1,6 @@
-import type { Config } from '@angler-movers/core';
+import { ATTRIBUTION_TEXT, type Config, DEMO_POST_TEXT } from '@angler-movers/core';
 import { z } from 'zod';
-import { type Channel, failure, fitting, postJson } from './channel.ts';
+import { type Channel, failure, fitting, noteUrlOf, type Postable, postJson } from './channel.ts';
 
 /** Telegram sendMessage: text of 1 to 4096 characters, counted after entity parsing. */
 export const TELEGRAM_MESSAGE_LIMIT = 4096;
@@ -17,6 +17,35 @@ function visibleText(html: string): string {
     .replace(/&amp;/g, '&');
 }
 
+const html = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const link = (label: string, url: string) =>
+  `<a href="${html(new URL(url).href).replace(/"/g, '&quot;')}">${html(label)}</a>`;
+
+/**
+ * The card as a message, in the order of the Discord embed: the finding in bold, the verdict, the
+ * figures on one line, the sources and the link to the full note, the attribution, and the demo
+ * marker last.
+ */
+function cardText(config: Config, note: Postable, attribution: string): string | undefined {
+  const { card } = note;
+  if (!card) return undefined;
+  const url = noteUrlOf(config, note);
+  const links = [
+    ...card.sources.map(({ name, url: href }) => link(name, href)),
+    ...(url ? [link('Full note', url)] : []),
+  ];
+  return [
+    `<b>${html(card.title)}</b>`,
+    html(card.verdict),
+    ...(card.fields.length > 0
+      ? [card.fields.map(({ name, value }) => `${html(name)}: ${html(value)}`).join(' | ')]
+      : []),
+    ...(links.length > 0 ? [links.join(' · ')] : []),
+    `${attribution}${note.demo ? ` ${html(DEMO_POST_TEXT)}` : ''}`,
+  ].join('\n');
+}
+
 /** Posts the Telegram HTML render of a note with a plain `sendMessage` call. */
 export function telegramChannel(config: Config): Channel | undefined {
   const { botToken, chatId, apiBaseUrl } = config.telegram;
@@ -29,7 +58,14 @@ export function telegramChannel(config: Config): Channel | undefined {
     async send(note) {
       let posted: ReturnType<typeof fitting>;
       try {
-        posted = fitting(config, note, 'telegram', 'telegram', TELEGRAM_MESSAGE_LIMIT, visibleText);
+        const card = cardText(
+          config,
+          note,
+          link(ATTRIBUTION_TEXT, config.attribution.coingeckoUrl),
+        );
+        posted = card
+          ? { text: card }
+          : fitting(config, note, 'telegram', 'telegram', TELEGRAM_MESSAGE_LIMIT, visibleText);
       } catch (error) {
         return failure(error, secrets);
       }

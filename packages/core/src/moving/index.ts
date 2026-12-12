@@ -7,4 +7,5 @@ export {
   type NewsState,
   newsState,
 } from './card.ts';
+export { moveCard } from './post-card.ts';
 export { type MovingNow, movingNow } from './view.ts';

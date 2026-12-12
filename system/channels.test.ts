@@ -1,6 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { evidenceById, type Note, noteSchema, toPlainText } from '@angler-movers/core';
+import { evidenceById, formatValue, type Note, noteSchema, toPlainText } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { fakeChannelServer } from '../packages/cli/src/adapters/fake-server.ts';
 import { cleanEnv, dataDir, movers, recordedTokens, withoutLinks } from './support.ts';
@@ -14,7 +14,7 @@ const NOTE_LINE = /^[0-9a-f-]{36} {2}/;
 
 const numbers = (text: string) => text.match(/\d[\d.,]*/g) ?? [];
 
-/** Every figure of a stored note, as its stored value reads: the only numbers a post may show. */
+/** Every figure of a stored note, as the page shows it: the only numbers a post may show. */
 async function storedFigures(dataDir: string): Promise<Map<string, string[]>> {
   const files = await readdir(join(dataDir, 'notes'));
   const figures = new Map<string, string[]>();
@@ -30,7 +30,11 @@ async function storedFigures(dataDir: string): Promise<Map<string, string[]>> {
     const text = [note.draft.headline, ...sentences.map((sentence) => sentence.text)]
       .map((part) => toPlainText(part, byId))
       .join(' ');
-    figures.set(note.move.token.symbol, numbers(text));
+    // A card also shows the figures of the evidence the sentences do not name, as the page shows them.
+    figures.set(note.move.token.symbol, [
+      ...numbers(text),
+      ...note.evidence.flatMap((item) => numbers(formatValue(item))),
+    ]);
   }
   return figures;
 }
@@ -63,28 +67,39 @@ describe('the Telegram and Discord adapters, posting to a local server', () => {
     const telegram = channels.posted.filter((post) => post.url === `/bot${BOT_TOKEN}/sendMessage`);
     const discord = channels.posted.filter((post) => post.url.endsWith(WEBHOOK));
     expect([telegram.length, discord.length]).toEqual([notes, notes]);
+    // A post is a card: the finding first, three figures, the pages behind them and the attribution.
+    // Each number it shows is a stored figure of its note, apart from the period in the title.
+    const stored = (symbol: string) => figures.get(symbol) ?? [];
+    const plainFigures = (text: string) => numbers(withoutLinks(text.replace(/ in \d+h\./, '.')));
     for (const { body } of telegram) {
       expect(body).toMatchObject({ chat_id: '-1001', parse_mode: 'HTML' });
-      expect(String(body.text)).toMatch(/<a href="https:\/\/[^"]+">[^<]+<\/a>/);
-      expect(String(body.text)).toContain('Powered by CoinGecko API');
-      expect(withoutLinks(String(body.text)), 'telegram text').not.toMatch(/\p{N}/u);
+      const text = String(body.text);
+      expect(text).toMatch(/<a href="https:\/\/[^"]+">[^<]+<\/a>/);
+      expect(text).toContain('Powered by CoinGecko API');
+      const symbol = /^<b>(\w+) /.exec(text)?.[1] ?? '';
+      expect(figures.has(symbol), 'a stored note behind the post').toBe(true);
+      for (const shown of plainFigures(text)) expect(stored(symbol)).toContain(shown);
     }
     for (const { body } of discord) {
       expect(body.allowed_mentions).toEqual({ parse: [] });
       const [embed] = body.embeds as {
         title: string;
         description: string;
+        color: number;
+        fields: { name: string; value: string }[];
         footer: { text: string };
       }[];
       expect(embed?.description).toMatch(/\[[^\]]+\]\(<https:\/\/[^>]+>\)/);
-      expect(embed?.description).toContain('Powered by CoinGecko API');
+      expect(embed?.color).toBeGreaterThan(0);
       expect(embed?.footer.text).toBe('Powered by CoinGecko API');
-      // Discord shows each figure as plain text, so the check is that it is a stored figure.
-      const content = `${embed?.title}\n${embed?.description}`;
-      const [, stored] =
-        [...figures].find(([symbol]) => embed?.title.startsWith(`${symbol}:`)) ?? [];
-      expect(stored, 'a stored note behind the post').toBeDefined();
-      for (const shown of numbers(withoutLinks(content))) expect(stored).toContain(shown);
+      const symbol = embed?.title.split(' ')[0] ?? '';
+      expect(figures.has(symbol), 'a stored note behind the post').toBe(true);
+      const content = [
+        embed?.title,
+        embed?.description,
+        ...(embed?.fields.map((f) => f.value) ?? []),
+      ];
+      for (const shown of plainFigures(content.join('\n'))) expect(stored(symbol)).toContain(shown);
     }
     expect(JSON.stringify(result)).not.toContain(BOT_TOKEN);
   });

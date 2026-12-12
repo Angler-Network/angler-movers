@@ -28,6 +28,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const { channelUrl } = loadConfig();
   return (
     <html lang="en" className={sora.variable}>
       <body className="font-sans text-app-ink antialiased">
@@ -45,6 +46,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+        {channelUrl && (
+          <footer className="mx-auto max-w-3xl px-4 pb-8 text-body text-app-muted">
+            The agent posts its notes in a public channel:{' '}
+            <a href={channelUrl} className="underline" target="_blank" rel="noopener noreferrer">
+              open the channel
+            </a>
+            .
+          </footer>
+        )}
       </body>
     </html>
   );

@@ -3,6 +3,7 @@ import {
   errorName,
   type Note,
   type NoteFormat,
+  type PostCard,
   renderBrief,
   renderNote,
 } from '@angler-movers/core';
@@ -19,6 +20,8 @@ export type Postable = Pick<Note, 'id' | 'draft' | 'sections' | 'evidence'> & {
   brief?: readonly number[] | undefined;
   /** Written from recorded fixtures: the post carries a demo marker. */
   demo?: boolean | undefined;
+  /** The finding laid out for a chat: when present, a channel posts it in place of the full note. */
+  card?: PostCard | undefined;
 };
 
 export type ChannelName = 'telegram' | 'discord';

@@ -1,4 +1,5 @@
 import type { Config } from '@angler-movers/core';
+import { withCard } from './card.ts';
 import type { Channel, Postable } from './channel.ts';
 import { discordChannel } from './discord.ts';
 import { telegramChannel } from './telegram.ts';
@@ -19,7 +20,7 @@ export async function deliver(
   warn: (text: string) => void,
 ): Promise<void> {
   for (const channel of enabledChannels(config)) {
-    const result = await channel.send(note);
+    const result = await channel.send(withCard(config, note));
     if (!result.ok) warn(`${channel.name} failed: ${result.error}`);
   }
 }
