@@ -1,4 +1,5 @@
 import type { NewsEvent } from '../arrival/event.ts';
+import { foreignTitle } from '../arrival/translation.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
@@ -49,6 +50,7 @@ function assembleNote(
   trades: NonNullable<WhoKnewNote['trades']>,
 ): WhoKnewNote {
   const { draft, summary, brief, why, afterParts } = built;
+  const foreign = foreignTitle(event);
   const horizonEnd =
     Date.parse(event.publishedAt) + deps.config.whoKnew.afterHorizonSec * MS_PER_SEC;
   return {
@@ -59,6 +61,8 @@ function assembleNote(
       url: event.url,
       publishedAt: event.publishedAt,
       ...(event.ingestedAt && { ingestedAt: event.ingestedAt }),
+      ...(foreign && { language: foreign.language }),
+      ...(foreign?.summary && { summary: foreign.summary }),
     },
     token: {
       symbol: event.symbol,

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
+import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
 import { stacked } from '@/components/stacked-table';
 import {
@@ -69,7 +70,9 @@ function Events({ buyer }: { buyer: RepeatBuyer }) {
             <ExternalAnchor href={event.newsUrl} className="underline">
               {event.newsTitle}
             </ExternalAnchor>
+            <LanguageTag language={event.newsLanguage} />
           </div>
+          <EnglishSummary summary={event.newsSummary} />
           <p className="mt-0.5 text-app-muted">
             <RelativeTime iso={event.publishedAt} />. Bought{' '}
             <Link href={`/who-knew/${event.noteId}`} className="font-semibold underline">

@@ -23,6 +23,20 @@ export function summaryTranslated(news: Pick<ArrivedNews, 'lang' | 'titleTransla
   return news.titleTranslated === true || (primary !== undefined && primary !== 'en');
 }
 
+/**
+ * What a reader of English needs next to a title that stays in the post's own language: the name of
+ * that language and Angler's English summary of the post, when it gives one. Undefined for a title in
+ * English or one that Angler has translated.
+ */
+export function foreignTitle(
+  news: Pick<ArrivedNews, 'lang' | 'titleTranslated' | 'summary'>,
+): { language: string; summary?: string } | undefined {
+  const primary = news.lang?.split('-')[0]?.toLowerCase();
+  const language = languageName(primary);
+  if (news.titleTranslated || !primary || primary === 'en' || !language) return undefined;
+  return { language, ...(news.summary && { summary: news.summary }) };
+}
+
 const postLanguage = (language: string | undefined) =>
   language ? ` (the post is in ${language})` : '';
 

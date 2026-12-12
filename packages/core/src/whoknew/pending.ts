@@ -9,6 +9,7 @@ const newsEventSchema = z.object({
   titleTranslated: z.boolean().optional(),
   language: z.string().optional(),
   lang: z.string().optional(),
+  summary: z.string().optional(),
   url: z.string(),
   publishedAt: z.string(),
   ingestedAt: z.string().optional(),

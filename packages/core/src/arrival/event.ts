@@ -10,6 +10,8 @@ export interface NewsEvent {
   language?: string | undefined;
   /** The language code of the post (`zh`), when Angler gives it. */
   lang?: string | undefined;
+  /** Angler's English summary of the post, when it gives one. */
+  summary?: string | undefined;
   url: string;
   /** The time window of the pre-news analysis ends here. */
   publishedAt: string;
