@@ -47,6 +47,7 @@ function execute(
         command.window,
         command.force === true,
         io.out,
+        io.tty === true && !command.markdown,
       );
     case 'follow':
       return follow(config, command.wallet, io.out);
@@ -61,9 +62,9 @@ function execute(
     case 'whoknew-backfill':
       return whoknewBackfill(config, logOf(io), command, io.out);
     case 'whoknew-buyers':
-      return whoknewBuyers(config, io.out);
+      return whoknewBuyers(config, io.out, io.tty === true && !command.markdown);
     case 'whoknew-active':
-      return whoknewActive(config, io.out);
+      return whoknewActive(config, io.out, io.tty === true && !command.markdown);
     case 'whoknew':
       return whoknewShow(config, command.query, io.out, io.tty === true && !command.markdown);
     case 'mcp':

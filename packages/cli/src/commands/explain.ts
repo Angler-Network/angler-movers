@@ -1,4 +1,10 @@
-import { type Config, type Move, type Pipeline, renderNote } from '@angler-movers/core';
+import {
+  type Config,
+  type Move,
+  type Pipeline,
+  renderNote,
+  terminalMoveNote,
+} from '@angler-movers/core';
 import type { Out } from '../log.ts';
 import { storedNoteLine } from '../stored-note.ts';
 
@@ -11,10 +17,16 @@ export async function explain(
   window: Move['window'] | undefined,
   force: boolean,
   out: Out,
+  terminal = false,
 ): Promise<void> {
   const startedAt = Date.now();
   const note = await pipeline.explain(query, window, { force });
-  out(renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl }));
+  const { coingeckoUrl } = config.attribution;
+  out(
+    terminal
+      ? terminalMoveNote(note, { coingeckoUrl })
+      : renderNote(note, 'markdown', { coingeckoUrl }),
+  );
   const stored = storedNoteLine(note, startedAt, FORCE_HINT);
   out(
     stored

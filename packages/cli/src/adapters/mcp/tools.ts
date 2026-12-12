@@ -2,8 +2,8 @@ import {
   type Config,
   countOlder,
   createEarlyActive,
-  earlyActiveMarkdown,
   earlyActiveNoteSchema,
+  earlyActiveTerminal,
   evidenceSchema,
   type Move,
   moveSchema,
@@ -13,9 +13,9 @@ import {
   priceAfterUpdated,
   recordedMoves,
   recordedSymbols,
-  renderNote,
-  repeatMarkdown,
   repeatReportSchema,
+  repeatTerminal,
+  terminalMoveNote,
   terminalNote,
   type WhoKnew,
   type WhoKnewNote,
@@ -68,8 +68,9 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
       { coingeckoUrl: config.attribution.coingeckoUrl },
     );
-  const markdownNote = (note: Parameters<typeof renderNote>[0]) =>
-    renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl });
+  /** The headline, the sentences in plain words and the numbered sources: the layout of the terminal. */
+  const moveText = (note: Parameters<typeof terminalMoveNote>[0]) =>
+    terminalMoveNote(note, { coingeckoUrl: config.attribution.coingeckoUrl });
 
   server.registerTool(
     'detect_moves',
@@ -118,8 +119,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
           stored
             ? `${stored}
 
-${markdownNote(note)}`
-            : markdownNote(note),
+${moveText(note)}`
+            : moveText(note),
         );
       },
     ),
@@ -171,7 +172,7 @@ ${markdownNote(note)}`
     guard(secrets, async ({ id }: { id: string }) => {
       const note = await pipeline.store.get(id);
       if (!note) throw new NoteNotFoundError(`No note with id ${id}. Call list_notes for the ids.`);
-      return ok({ note }, markdownNote(note));
+      return ok({ note }, moveText(note));
     }),
   );
 
@@ -222,7 +223,7 @@ ${markdownNote(note)}`
       return ok(
         { report },
         withOlder(
-          repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+          repeatTerminal(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
           olderNotRead(report, older),
         ),
       );
@@ -246,7 +247,7 @@ ${markdownNote(note)}`
       return ok(
         { notes, watched },
         withOlder(
-          earlyActiveMarkdown(notes, {
+          earlyActiveTerminal(notes, {
             coingeckoUrl: config.attribution.coingeckoUrl,
             watched,
             demo: config.demoMode,

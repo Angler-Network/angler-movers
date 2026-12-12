@@ -1,4 +1,4 @@
-import { ATTRIBUTION_TEXT, renderNote } from '../note/index.ts';
+import { ATTRIBUTION_TEXT, renderNote, terminalMoveNote } from '../note/index.ts';
 import type { EarlyActiveNote } from './model.ts';
 
 export const EARLY_INTRO =
@@ -48,5 +48,31 @@ export function earlyActiveMarkdown(
     );
   }
   lines.push(`[${ATTRIBUTION_TEXT}](${options.coingeckoUrl})`);
+  return lines.join('\n');
+}
+
+/** The notes as text for a terminal: the result first, then each note with plain figures and numbered sources. */
+export function earlyActiveTerminal(
+  notes: readonly EarlyActiveNote[],
+  options: { coingeckoUrl: string; watched: number; demo: boolean },
+): string {
+  const lines = [
+    notes.length === 0
+      ? earlyEmpty(options)
+      : `${notes.length} watched ${notes.length === 1 ? 'wallet is' : 'wallets are'} buying a token with no item in the Angler feed.`,
+    `Watched wallets: ${options.watched}.${options.demo ? ' Demo data: recorded fixtures, not live data.' : ''}`,
+    EARLY_LIMITS,
+  ];
+  for (const note of notes) {
+    lines.push(
+      '',
+      terminalMoveNote(note, options),
+      ...(note.earlier.length > 0
+        ? [`Earlier Who knew notes: ${note.earlier.map((e) => e.noteId).join(', ')}`]
+        : []),
+      `Early buyers note ${note.id}.`,
+    );
+  }
+  if (notes.length === 0) lines.push('', `${ATTRIBUTION_TEXT}: ${options.coingeckoUrl}`);
   return lines.join('\n');
 }

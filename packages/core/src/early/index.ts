@@ -8,5 +8,6 @@ export {
   EARLY_INTRO,
   EARLY_LIMITS,
   earlyActiveMarkdown,
+  earlyActiveTerminal,
   earlyEmpty,
 } from './text.ts';
