@@ -91,4 +91,18 @@ describe('the split of a move as stored evidence', () => {
     expect(splitItems(drafts, new Map(), read, window)).toEqual([]);
     expect(splitItems(drafts, published, { ...read, candles: [] }, window)).toEqual([]);
   });
+
+  it('splits the move around a story that names the token, as around a tagged item', async () => {
+    const { NAME_NEWS_PREFIX } = await import('../evidence/name-news.ts');
+    const named: EvidenceDraft = {
+      ...news('Token named in a story', 'https://news.test/c'),
+      label: `${NAME_NEWS_PREFIX}, published during the move`,
+    };
+    const when = new Map([['https://news.test/c', new Date(T0 + 4 * MIN + 20_000).toISOString()]]);
+    const evidence = numberEvidence(
+      [named, ...splitItems([named], when, read, window)],
+      () => undefined,
+    );
+    expect(readSplits(evidence).news.map((split) => split.before.value)).toEqual([62]);
+  });
 });

@@ -1,5 +1,6 @@
 import type { EvidenceDraft } from '../evidence/draft.ts';
 import { entry } from '../evidence/draft.ts';
+import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
 import { sourceOf } from '../evidence/source.ts';
 import type { Evidence, Source } from '../model.ts';
@@ -13,6 +14,10 @@ import { type Candle, type Split, splitMove } from './split.ts';
  */
 
 export const SPLIT_KIND = 'news_split' as const;
+
+/** A news item a move is split around: one tagged with the coin, or a story that names it. */
+const isNewsItem = (label: string) =>
+  label === NEWS_HEADLINE_LABEL || label.startsWith(NAME_NEWS_PREFIX);
 
 export const SPLIT_LABELS = {
   start: 'Price of the top pool at the start of the move (close of the last candle before it)',
@@ -59,7 +64,7 @@ export function splitItems(
 ): EvidenceDraft[] {
   const dated = news.flatMap((item) => {
     const at = published.get(item.source.url);
-    return item.kind === 'news' && item.label === NEWS_HEADLINE_LABEL && at
+    return item.kind === 'news' && isNewsItem(item.label) && at
       ? [{ ...item, source: { ...item.source, publishedAt: at } }]
       : [];
   });
@@ -142,7 +147,7 @@ export function readSplits(evidence: readonly Evidence[]): MoveSplits {
   if (!start || !startAt || !end || !endAt || !change) return { news: [] };
   if (rule) return { news: [], flat: { change, rule }, ...(candles && { candles }) };
   const news = evidence.flatMap((headline): NewsSplit[] => {
-    if (headline.kind !== 'news' || headline.label !== NEWS_HEADLINE_LABEL) return [];
+    if (headline.kind !== 'news' || !isNewsItem(headline.label)) return [];
     const labels = splitNewsLabels(String(headline.value));
     const publishedAt = find(labels.publishedAt);
     const price = find(labels.price);
