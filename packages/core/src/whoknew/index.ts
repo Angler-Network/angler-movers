@@ -38,6 +38,7 @@ export {
   REPEAT_EMPTY,
   REPEAT_INTRO,
   REPEAT_LIMITS,
+  REPEAT_LIMITS_SHORT,
   REPEAT_TOTAL,
   repeatMarkdown,
   soldText,

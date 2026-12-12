@@ -1,29 +1,23 @@
-import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
-import { Card } from '@/components/card';
+import { Card, FoldCard } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
-import { ExternalAnchor } from '@/components/external-link';
 import { OlderNotes } from '@/components/older-notes';
+import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
 import {
-  amountQualifier,
   countOlder,
   EARLIER_NOTE,
-  formatAddress,
   formatPeriod,
   formatTime,
-  formatUsd,
   loadConfig,
-  newsItems,
   olderNotRead,
   plural,
   REPEAT_EMPTY,
   REPEAT_INTRO,
   REPEAT_LIMITS,
+  REPEAT_LIMITS_SHORT,
   REPEAT_TOTAL,
-  soldText,
-  tokensText,
   windowsNote,
   windowText,
 } from '@/src/core';
@@ -31,18 +25,6 @@ import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };
-
-function External({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <ExternalAnchor
-      href={href}
-      className="font-semibold underline decoration-app-hairline-strong underline-offset-2 hover:decoration-app-focus"
-    >
-      {children}
-      <ExternalLink className="ml-0.5 inline size-3 align-[-0.1em] text-app-faint" aria-hidden />
-    </ExternalAnchor>
-  );
-}
 
 export default async function RepeatEarlyBuyers() {
   const config = loadConfig();
@@ -61,8 +43,7 @@ export default async function RepeatEarlyBuyers() {
         <h1 className="text-section font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}
       </div>
-      <p className="mt-1 text-body text-app-muted">{REPEAT_INTRO}</p>
-      <p className="mb-4 mt-2 text-body text-app-muted">{REPEAT_LIMITS}</p>
+      <p className="mb-4 mt-1 text-body text-app-muted">{REPEAT_LIMITS_SHORT}</p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {buyers.length === 0 ? (
@@ -71,60 +52,16 @@ export default async function RepeatEarlyBuyers() {
           </Card>
         ) : (
           <>
+            <Card>
+              <RepeatBuyersTable buyers={buyers} />
+            </Card>
             <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
-            {buyers.map((buyer) => (
-              <Card key={buyer.wallet}>
-                <div className="flex flex-wrap items-baseline gap-x-3 text-body">
-                  <External href={buyer.walletUrl}>{formatAddress(buyer.wallet)}</External>
-                  <span className="text-app-muted">
-                    {formatUsd(buyer.totalUsd)} in total, before {newsItems(buyer.newsCount)},{' '}
-                    {tokensText(buyer.tokenCount)}
-                  </span>
-                </div>
-                <ul className="mt-3 divide-y divide-app-hairline">
-                  {buyer.events.map((event) => (
-                    <li key={event.noteId} className="py-2.5 text-body [overflow-wrap:anywhere]">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="font-semibold">{event.symbol}</span>
-                        <External href={event.newsUrl}>{event.newsTitle}</External>
-                      </div>
-                      <p className="mt-0.5 text-app-muted">
-                        Published {formatTime(event.publishedAt)}. Bought{' '}
-                        <Link
-                          href={`/who-knew/${event.noteId}`}
-                          className="font-semibold underline"
-                        >
-                          {formatUsd(event.usd)}
-                        </Link>
-                        {amountQualifier(event)}, from the pools' figures{' '}
-                        {event.usdSources.map((url, index) => (
-                          <span key={url}>
-                            {index > 0 && ', '}
-                            <External href={url}>source {index + 1}</External>
-                          </span>
-                        ))}
-                        . Largest transaction {formatUsd(event.txUsd)},{' '}
-                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>.{' '}
-                        <span className="first-letter:uppercase">{soldText(event)}</span>.
-                      </p>
-                      <p className="text-app-muted">
-                        Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-                        {event.earlier && (
-                          <span className="first-letter:uppercase">{EARLIER_NOTE}. </span>
-                        )}
-                        <Link href={`/who-knew/${event.noteId}`} className="underline">
-                          {event.earlier ? 'Page of the note' : 'Who knew note'}
-                        </Link>
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            ))}
           </>
         )}
 
-        <Card title="Notes read">
+        <FoldCard title="How the list is made" hint="method and the notes read">
+          <p className="mb-2 text-body text-app-muted">{REPEAT_INTRO}</p>
+          <p className="mb-2 text-body text-app-muted">{REPEAT_LIMITS}</p>
           <p className="mb-2 text-body text-app-muted">
             {report.notesRead} {plural(report.notesRead, 'note')} read; {covered} of the{' '}
             {windows.length} listed hold the whole window of their publication.{' '}
@@ -144,7 +81,7 @@ export default async function RepeatEarlyBuyers() {
               </li>
             ))}
           </ul>
-        </Card>
+        </FoldCard>
       </div>
 
       <OlderNotes count={olderNotRead(report, older.whoKnew)} />

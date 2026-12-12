@@ -71,7 +71,7 @@ const visits: Visit[] = [
       'Repeat early buyers',
       'does not show who owns a wallet or why it bought',
       'No wallet is among the largest buyers before the publication of two news items',
-      'Notes read',
+      'How the list is made',
       'Demo data',
     ],
   },
