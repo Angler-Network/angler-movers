@@ -6,7 +6,7 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 
 [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [Demo script](docs/demo-script.md)
 
-![A Who knew note: the verdict, the figures, the buyers before publication and the price after](docs/screenshots/whoknew-note.png)
+![A Who knew note in demo mode with the sheet of a figure open: the transactions that add up to it and the API call](docs/screenshots/whoknew-note.png)
 
 ```sh
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
@@ -48,23 +48,25 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## What it looks like
 
-Two pictures are the live instance (<https://movers.angler.network>), taken on 9 December 2026 with Playwright. The live data changes, so the page you open will show other notes. Two pictures are demo data: the production build in demo mode, from the recorded data. The live site has no move note at the time of writing, because its language model gateway is down, so the home page and the move note come from the demo build.
+All four pictures are demo data: the production build in demo mode, from the recorded data, taken on 12 December 2026 with Playwright at the current `main`. The "Demo data" label in the header of each picture says so. The live instance (<https://movers.angler.network>) shows other notes, because its data changes.
 
-The home page on a 1280 px screen, demo data (each card has the "Demo data" label). It leads with a Who knew note about ETCHY: the news item and its buyers before publication. Under it, "Moving now" lists the move cards (PQC, ANSEM, QI, PUMP).
+The home page on a 1280 px screen. The status line says demo mode runs no agent. Under it the page leads with a Who knew note about ETCHY: the verdict "Unusual buying before", the count of buyers before publication, the news item and when it was published, the USD bought and sold in the 15 minutes before it, and the price change after. "Moving now" lists the moves (PUMP, PQC, QI, ANSEM): each card has the change and its period, a label for what the data shows next to the move ("Seen with news", "Cause not known"), the volume and liquidity of the top pool, and a link to the move note. A filter field narrows the list, and the box "Your tokens" at the end previews the tokens a wallet holds.
 
-![The home page in demo mode: a Who knew card with its buyer count and window, then the list of moves](docs/screenshots/home.png)
+![The home page in demo mode: the status line, the lead Who knew note about ETCHY, then the move cards and the wallet box](docs/screenshots/home.png)
 
-A Who knew note in demo mode (about ETCHY). It gives the article and how long ago it came out, then the finding with the figures it rests on, the flow chart, and the buyers before publication: one row for each receiving wallet, with a copy control and a link to the explorer. The reason the news is linked to the token, the other pools, the audit trail (every sentence and its source) and the stored data are closed sections under it. On a screen of 1100 px or more a side column shows the key facts.
+A Who knew note about ETCHY with the sheet of a figure open. Behind the sheet: the verdict and its sentence, the key facts, the chart of the USD bought and sold in each minute around the news, and "Buyers before publication" (1 buyer in this pool, 2 more in other pools). The sheet is what a click on the figure "Bought" opens: its value, the 10 transactions of the window that add up to $1,173.95 (time, side, wallet, USD, explorer link), and the CoinGecko API call that returned them, without the key.
 
-![A Who knew note in demo mode: the article, the finding, the flow chart and the buyers before publication](docs/screenshots/whoknew-note.png)
+![A Who knew note in demo mode with the sheet of the figure "Bought" open: the transactions that add up to it and the API call](docs/screenshots/whoknew-note.png)
 
-A move note for PUMP, a silent move (no news in the Angler feed). This picture is demo data, from the production build in demo mode: the "Demo data" label shows it. Each figure and each source is a link. On a Who knew note, a click on a figure opens a sheet with its value, the transactions of the window that add up to it (time, wallet, USD, explorer link), their sum, and the API call that returned the data, without the key; the note stores those transactions.
+The token page of ETCHY (the search icon in the header opens the search for a symbol or a mint). It shows the token with its mint and a copy control, and the Who knew notes about it as the same rows the list shows. A token with no note says why it has none, and in demo mode that the feed was not read.
 
-![A move note in demo mode: every figure links to its source](docs/screenshots/move-note.png)
+![The token page of ETCHY in demo mode: the mint with a copy control and the Who knew note about the token](docs/screenshots/token-page.png)
 
-The track record page on a 390 px phone screen, in demo mode: the held-out test of the three calls with their baselines and sample size, the live record of the recorded notes, then the method and one line for each graded note.
+The track record page on a 390 px phone screen: how often the calls on size and on risk were right, each against the best simple rule, one line on the direction ("not stated, it did not beat chance"), and the last graded notes with the price source of each grade. The method is one link away.
 
-![The track record page on a phone: the held-out test of the three calls against their baselines, the live record, the method](docs/screenshots/track-record-phone.png)
+![The track record page on a phone: the size and risk rates against their baselines, the direction line and the last graded notes](docs/screenshots/track-record-phone.png)
+
+A move note has no picture here; `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view.
 
 ## Quick start (demo mode)
 
