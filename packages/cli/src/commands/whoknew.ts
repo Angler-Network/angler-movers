@@ -4,6 +4,7 @@ import {
   countOlder,
   createEarlyActive,
   createNewsArrival,
+  createRpc,
   createWhoKnew,
   earlyActiveMarkdown,
   earlyActiveTerminal,
@@ -174,19 +175,38 @@ export async function whoknewBackfill(
   );
 }
 
-/** The stored hash of each note of a news id or a token against the hash of the note as it is now. */
+/** The hash of each note of a news id or a token as it is now, against the hash in the memo that the chain holds. */
 export async function whoknewVerify(config: Config, query: string, out: Out): Promise<void> {
+  const rpc = createRpc(config.noteCommit.rpcUrl, config.httpTimeoutMs);
   for (const note of await createWhoKnew(config).find(query)) {
-    const result = verifyCommit(note);
-    out(
-      !result
-        ? `Note ${note.id}: no record on chain (NOTE_COMMIT_SECRET_KEY was not set when it was stored).`
-        : [
+    const result = await verifyCommit(note, rpc);
+    switch (result.kind) {
+      case 'no-commit':
+        out(
+          `Note ${note.id}: no record on chain (NOTE_COMMIT_SECRET_KEY was not set when it was stored).`,
+        );
+        break;
+      case 'no-record':
+        out(
+          `Note ${note.id}: nothing to verify, the memo was not ${result.status === 'skipped' ? 'sent (the hourly limit was reached)' : 'sent (the send failed)'}.`,
+        );
+        break;
+      case 'not-found':
+        out(
+          `Note ${note.id}: the node does not hold the transaction ${result.signature}. It may not be confirmed yet, or NOTE_COMMIT_RPC_URL names another cluster.`,
+        );
+        break;
+      case 'checked':
+        out(
+          [
             `Note ${note.id}: ${result.match ? 'the hash matches' : 'the hash does NOT match'}.`,
-            `  stored on chain  ${result.stored}`,
+            `  memo on chain    ${result.onChain ?? 'not a memo of this agent'}`,
+            `  stored in note   ${result.stored}`,
             `  computed now     ${result.recomputed}`,
-            `  memo transaction ${note.commit?.signature ?? 'none (the memo was not sent)'}`,
+            `  transaction      ${result.signature}${result.blockTime ? ` (block time ${result.blockTime})` : ''}`,
           ].join('\n'),
-    );
+        );
+        break;
+    }
   }
 }

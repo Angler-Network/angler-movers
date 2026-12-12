@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
-import { noteHash } from './commit.ts';
+import type { Rpc } from '../sources/solana/index.ts';
+import { memoText, noteHash } from './commit.ts';
 import { commitView, verifyCommit } from './commit-text.ts';
 import type { WhoKnewNote } from './model.ts';
 
@@ -44,6 +45,13 @@ describe('what a note says of its record on chain', () => {
     },
   );
 
+  it('does not call an unconfirmed memo a record, and still links it', () => {
+    const view = commitView(commit({ status: 'unconfirmed' }), solana);
+    expect(view?.text).toContain('not confirmed');
+    expect(view?.text).toContain('not proven');
+    expect(view?.url).toContain('/tx/SIG');
+  });
+
   it('says nothing for a note stored with no key', () => {
     expect(commitView({ id: '1-M' }, solana)).toBeUndefined();
   });
@@ -56,14 +64,65 @@ describe('verifying a note', () => {
     summary: [],
     evidence: [],
   } as unknown as WhoKnewNote;
+  const MEMO = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';
+  /** The chain, as getTransaction answers for a transaction that holds this memo text. */
+  const chain = (text: string | null) =>
+    (async () =>
+      text === null
+        ? null
+        : {
+            meta: { err: null },
+            blockTime: 1_796_700_000,
+            transaction: { message: { instructions: [{ programId: MEMO, parsed: text }] } },
+          }) as unknown as Rpc;
+  const hash = noteHash(note);
+  const committed = (over = {}) => ({ ...note, commit: commit({ hash, ...over }).commit });
 
-  it('matches the stored hash with the hash of the note now, and sees a change', () => {
-    const hash = noteHash(note);
-    expect(verifyCommit({ ...note, commit: { ...commit({ hash }).commit } })).toMatchObject({
+  it('reads the memo from the chain and matches it with the note as it is now', async () => {
+    expect(await verifyCommit(committed(), chain(memoText(hash)))).toMatchObject({
+      kind: 'checked',
       match: true,
+      onChain: hash,
+      blockTime: '2026-12-08T03:20:00.000Z',
     });
-    const changed = { ...note, news: { ...note.news, id: 2 }, commit: commit({ hash }).commit };
-    expect(verifyCommit(changed)).toMatchObject({ match: false, stored: hash });
-    expect(verifyCommit(note)).toBeUndefined();
+  });
+
+  it.each([
+    ['a memo with another hash', memoText('b'.repeat(64))],
+    ['a memo that is not of this agent', 'hello'],
+  ])('sees %s', async (_name, text) => {
+    expect(await verifyCommit(committed(), chain(text))).toMatchObject({
+      kind: 'checked',
+      match: false,
+    });
+  });
+
+  it('sees a note that changed since it was committed, though the chain still holds the old hash', async () => {
+    const changed = { ...committed(), news: { ...note.news, id: 2 } };
+    expect(await verifyCommit(changed, chain(memoText(hash)))).toMatchObject({
+      match: false,
+      stored: hash,
+      onChain: hash,
+    });
+  });
+
+  it('says so when the node does not hold the transaction, and refuses notes with no memo', async () => {
+    expect(await verifyCommit(committed(), chain(null))).toEqual({
+      kind: 'not-found',
+      signature: 'SIG',
+    });
+    expect(
+      await verifyCommit(
+        committed({ status: 'failed', signature: undefined }),
+        chain(memoText(hash)),
+      ),
+    ).toEqual({ kind: 'no-record', status: 'failed' });
+    expect(
+      await verifyCommit(
+        committed({ status: 'skipped', signature: undefined }),
+        chain(memoText(hash)),
+      ),
+    ).toEqual({ kind: 'no-record', status: 'skipped' });
+    expect(await verifyCommit(note, chain(memoText(hash)))).toEqual({ kind: 'no-commit' });
   });
 });

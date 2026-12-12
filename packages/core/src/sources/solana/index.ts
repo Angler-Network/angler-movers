@@ -11,8 +11,12 @@ export { chainFixturePath } from './fixtures.ts';
 export {
   createMemoSender,
   type MemoKey,
+  type MemoOnChain,
   type MemoSender,
+  type MemoSent,
+  MemoUnconfirmedError,
   parseSecretKey,
+  readMemo,
   signMemoTransaction,
 } from './memo.ts';
 export { recordMint } from './record.ts';

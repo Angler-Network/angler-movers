@@ -149,14 +149,14 @@ export const whoKnewNoteSchema = z.object({
   /**
    * The record of the note on chain: the SHA-256 of what the note says before the price after
    * (`noteHash`) in a Solana memo, written when the note was stored. `beforeOutcome` is true when the
-   * price after was not yet known then. `failed` and `skipped` (the hourly limit) carry no signature.
+   * price after was not yet known then. `unconfirmed` is a memo the cluster took but had not confirmed when the wait ended: it carries its signature. `failed` and `skipped` (the hourly limit) carry none. `at` is the block time when the cluster gave one, else the time of the send.
    * Absent where no key was set.
    */
   commit: z
     .object({
       hash: z.string().regex(/^[0-9a-f]{64}$/),
       at: z.iso.datetime(),
-      status: z.enum(['sent', 'failed', 'skipped']),
+      status: z.enum(['sent', 'unconfirmed', 'failed', 'skipped']),
       signature: z.string().optional(),
       cluster: z.enum(['devnet', 'testnet']).optional(),
       beforeOutcome: z.boolean(),
