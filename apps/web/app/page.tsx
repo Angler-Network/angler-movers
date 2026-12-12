@@ -14,7 +14,6 @@ import {
   demoWallets,
   leadNote,
   loadConfig,
-  pausedParts,
   readStatus,
   showsCoingecko,
 } from '@/src/core';
@@ -41,7 +40,6 @@ export default async function NoteList({
   const status = await readStatus(config);
   const agent = await agentView(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
-  const writerPaused = pausedParts(status).some(({ service }) => service === 'llm');
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
   const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
@@ -77,7 +75,11 @@ export default async function NoteList({
       )}
       <h2 className="text-section font-semibold">Moving now</h2>
       <p className="mb-4 text-body text-app-muted">Newest first.</p>
-      <ListControls label="Filter the moves by token" placeholder="Filter these moves" />
+      <ListControls
+        label="Filter the moves by token"
+        placeholder="Filter these moves"
+        noun="move"
+      />
 
       {moving.length === 0 ? (
         <p className="text-body text-app-muted">
@@ -90,7 +92,8 @@ export default async function NoteList({
               key={item.id}
               item={item}
               siteDemo={config.demoMode}
-              writerPaused={writerPaused}
+              writer={status.services.llm}
+              passIntervalSec={config.detector.intervalSec}
               moves={{ count, since }}
             />
           ))}

@@ -1,4 +1,4 @@
-import type { MovingNow } from '@angler-movers/core';
+import type { MovingNow, ServiceStatus } from '@angler-movers/core';
 import Link from 'next/link';
 import { Badge } from '@/components/badge';
 import { SURFACE } from '@/components/card';
@@ -7,7 +7,8 @@ import { DemoBadge } from '@/components/demo-badge';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf, spanOf } from '@/src/age';
-import { causeLabel, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
+import { newsNotChecked, summaryLine } from '@/src/card-states';
+import { causeLabel } from '@/src/core';
 import { searchText } from '@/src/format';
 
 const NEWS_TEXT = {
@@ -17,32 +18,53 @@ const NEWS_TEXT = {
   'not-checked': 'News not checked',
 };
 
-function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
-  if (!item) return null;
+type Item = NonNullable<MovingNow['change']>;
+
+/** The one line of a card, from stored figures only: "+446% since its pool opened 46 min ago. $236.56K traded, $22.97K liquidity." */
+function Body({ item }: { item: MovingNow }) {
+  const { move, change, volume, liquidity, created, note } = item;
+  const byId = new Map<string, Item>(
+    [change, volume, liquidity].flatMap((figure) => (figure ? [[figure.id, figure] as const] : [])),
+  );
+  const figure = (found: Item | undefined) => found && <FigureLink id={found.id} byId={byId} />;
   return (
-    <div>
-      <dt className="text-label uppercase tracking-wide text-app-faint">{label}</dt>
-      <dd className="mt-0.5 text-body">
-        <FigureLink id={item.id} byId={new Map([[item.id, item]])} />
-      </dd>
-    </div>
+    <p className="mt-3 text-body">
+      {figure(change)}{' '}
+      {move.sinceOpen
+        ? `since its pool opened${created ? ` ${spanOf(String(created.value))} ago` : ''}`
+        : `over ${move.window}`}
+      . {volume && <>{figure(volume)} traded</>}
+      {liquidity && <>, {figure(liquidity)} liquidity</>}
+      {(volume || liquidity) && '.'}
+      {note && (
+        <>
+          {' '}
+          <Link href={`/notes/${note.id}`} className="font-medium underline">
+            Read the note
+          </Link>
+        </>
+      )}
+    </p>
   );
 }
 
 /**
- * One move, built from the detector's figures. The paragraph is the model's, when it wrote one.
- * With `moves` the card is the newest of several moves of its token. `siteDemo` is set when the whole site shows recorded data, which the header already says: a card
- * then repeats nothing. `writerPaused` is set when the note writer is down: a card without a note says so.
+ * One move, built from the detector's figures: a header, one line of stored figures, and the link to
+ * the note where the model wrote one. With `moves` the card is the newest of several moves of its
+ * token. `siteDemo` is set when the whole site shows recorded data, which the header already says: a
+ * card then repeats nothing. `writer` and `passIntervalSec` say what a card with no summary waits for.
  */
 export function MovingCard({
   item,
   siteDemo = false,
-  writerPaused = false,
+  writer,
+  passIntervalSec,
   moves,
 }: {
   item: MovingNow;
   siteDemo?: boolean;
-  writerPaused?: boolean;
+  writer?: Pick<ServiceStatus, 'state' | 'lastOkAt'>;
+  passIntervalSec?: number;
   /** The token had more moves in the list than this card, its newest: the card says how many and links to the page that holds them. */
   moves?: { count: number; since: string };
 }) {
@@ -73,7 +95,9 @@ export function MovingCard({
           (item.news === 'yes' || item.news === 'name' ? (
             <Badge>{NEWS_TEXT[item.news]}</Badge>
           ) : (
-            <span className="text-label text-app-faint">{NEWS_TEXT[item.news]}</span>
+            <span className="text-label text-app-faint">
+              {item.news === 'not-checked' ? newsNotChecked(item.at) : NEWS_TEXT[item.news]}
+            </span>
           ))}
         {item.demo && !siteDemo && <DemoBadge />}
         {!siteDemo && (
@@ -82,20 +106,9 @@ export function MovingCard({
           </time>
         )}
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-        <Figure label={poolVolumeName(move.window)} item={item.volume} />
-        <Figure label={POOL_LIQUIDITY_NAME} item={item.liquidity} />
-      </dl>
-      {note ? (
-        <p className="mt-3 text-body leading-relaxed">
-          {note.paragraph ?? note.headline}{' '}
-          <Link href={`/notes/${note.id}`} className="font-medium underline">
-            Read the note
-          </Link>
-        </p>
-      ) : (
-        // A paused writer is said once, in the status strip: a card says nothing more of it.
-        !writerPaused && <p className="mt-3 text-body text-app-muted">Summary pending</p>
+      <Body item={item} />
+      {!note && writer && passIntervalSec !== undefined && (
+        <p className="mt-1 text-label text-app-muted">{summaryLine(writer, passIntervalSec)}</p>
       )}
       {moves && moves.count > 1 && (
         <p className="mt-3 text-body text-app-muted">

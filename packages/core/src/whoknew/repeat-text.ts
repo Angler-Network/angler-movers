@@ -46,7 +46,7 @@ export const newsItems = (count: number) => `${count} news items`;
 export const tokensText = (count: number) => `${count} ${plural(count, 'token')}`;
 
 /** Where a link to the Who knew note would stand, for an event whose note an earlier version wrote. */
-export const EARLIER_NOTE = 'the note text is from an earlier version and is hidden';
+export const EARLIER_NOTE = 'the note text is hidden because the rules for notes changed';
 
 /**
  * The older notes the list did not read: those of an earlier version that would not be written

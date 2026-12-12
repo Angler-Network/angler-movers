@@ -2,12 +2,11 @@ import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ExternalAnchor } from '@/components/external-link';
 import { ListControls } from '@/components/list-controls';
-import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import { WhoKnewResult } from '@/components/who-knew-result';
 import { WhoKnewRows } from '@/components/who-knew-rows';
 import { WhoKnewViewChips } from '@/components/who-knew-view-chips';
-import { countOlder, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
+import { loadConfig, WHOKNEW_EMPTY } from '@/src/core';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
 import { arranged, viewHref, viewOf } from '@/src/who-knew-view';
@@ -28,7 +27,7 @@ export default async function WhoKnewList({
   const params = await searchParams;
   const page = pageOf(params.page);
   const view = viewOf(params);
-  const [listed, older] = await Promise.all([listWhoKnew(config), countOlder(config)]);
+  const listed = await listWhoKnew(config);
   const all = arranged(listed, config, view);
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
 
@@ -48,7 +47,11 @@ export default async function WhoKnewList({
       </nav>
       <WhoKnewResult notes={listed} config={config} current={view.show} className="mb-4" />
       <WhoKnewViewChips view={view} />
-      <ListControls label="Filter the notes by token" placeholder="Filter these notes" />
+      <ListControls
+        label="Filter the notes by token"
+        placeholder="Filter these notes"
+        noun="note"
+      />
       {notes.length === 0 ? (
         listed.length > 0 ? (
           <p className="text-app-muted">
@@ -69,7 +72,6 @@ export default async function WhoKnewList({
         <WhoKnewRows notes={notes} config={config} />
       )}
       <ShowMore href={viewHref(view, page + 1)} remaining={remaining} size={config.webPageSize} />
-      <OlderNotes count={older.whoKnew} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );

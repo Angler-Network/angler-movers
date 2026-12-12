@@ -41,8 +41,8 @@ function EarlierRuleMethod({
           : `That call was right in ${STALL_RULE_CHANGE.right} of ${STALL_RULE_CHANGE.graded} graded notes on the live instance, so from then on the rule made no call there.`}{' '}
         Grades made before the change are kept and shown, and the flat calls among them are counted
         apart from the up and down calls. The same holds after a change of the note text: the notes
-        of earlier versions are hidden, but their grades are measured facts about the rule and stay
-        in the count. A move whose pace is under the flat edge still expects a flat hour. The
+        written under older rules are hidden, but their grades are measured facts about the rule and
+        stay in the count. A move whose pace is under the flat edge still expects a flat hour. The
         thresholds were not tuned to this sample.
       </p>
       <p>
