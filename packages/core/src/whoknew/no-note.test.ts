@@ -101,6 +101,45 @@ describe('noNoteAnswer: why a token has no stored note', () => {
     expect(text).not.toMatch(/no news (exists|at all)/i);
   });
 
+  it.each([
+    ['its symbol', 'SOL'],
+    ['the wrapped mint CoinGecko lists under it', 'So11111111111111111111111111111111111111112'],
+  ])(
+    'says the coin of its own chain has no mint, named by %s, and names no news id',
+    async (_, query) => {
+      const native = {
+        token: async () => ({ data: { data: { attributes: { symbol: 'sol' } } } }),
+        search: async () => ({
+          data: { coins: [{ id: 'solana', name: 'Solana', symbol: 'SOL', market_cap_rank: 6 }] },
+        }),
+        coin: async () => ({
+          data: {
+            id: 'solana',
+            name: 'Solana',
+            symbol: 'sol',
+            asset_platform_id: null,
+            platforms: { solana: '' },
+            categories: [],
+          },
+        }),
+      } as unknown as CoingeckoSource;
+      const text = await noNoteAnswer(
+        config,
+        {
+          coingecko: native,
+          news: {
+            newsForCoin: async () => [],
+            newsFeed: async () => feedOf([{ ...real, coins: ['SOL'] }]),
+          },
+        },
+        query,
+        NOW,
+      );
+      expect(text).toContain('SOL is the coin of its own chain and has no Solana mint');
+      expect(text).not.toContain(String(real.id));
+    },
+  );
+
   it('refuses a query that is no symbol, mint or news id', async () => {
     await expect(answer(true, feedOf([]), 'not a token!')).rejects.toBeInstanceOf(
       UnknownTokenError,
