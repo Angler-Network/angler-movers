@@ -146,7 +146,10 @@ describe('a failing source', () => {
           }),
         },
         chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
-        news: failed === 'angler' ? { newsForCoin: fail, newsFeed: fail } : sources.news,
+        news:
+          failed === 'angler'
+            ? { newsForCoin: fail, newsFeed: fail, newsByName: fail }
+            : sources.news,
       };
       const [move, full] = await moveWithNews();
       const warnings: string[] = [];
@@ -197,7 +200,11 @@ const [holdersMint] = holderMints;
 describe('a note whose Angler feed could not be read', () => {
   const failing = (error: unknown): EvidenceSources => ({
     ...sources,
-    news: { newsForCoin: () => Promise.reject(error), newsFeed: () => Promise.reject(error) },
+    news: {
+      newsForCoin: () => Promise.reject(error),
+      newsFeed: () => Promise.reject(error),
+      newsByName: () => Promise.reject(error),
+    },
   });
 
   it.each([

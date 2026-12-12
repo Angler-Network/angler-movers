@@ -23,6 +23,7 @@ function countingNews(feed: NewsFeed | Error) {
       calls.items++;
       return [];
     },
+    newsByName: async () => [],
     newsFeed: async () => {
       calls.feed++;
       if (feed instanceof Error) throw feed;

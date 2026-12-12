@@ -46,6 +46,22 @@ export function newsQueryUrl(
   return url.toString();
 }
 
+/** The full-text query for a name and window: a reader with a key can repeat it. */
+export function nameQueryUrl(
+  { baseUrl }: Pick<LiveOptions, 'baseUrl'>,
+  name: string,
+  from: Date,
+  to: Date,
+  limit: number,
+): string {
+  const url = routeUrl(baseUrl, NEWS_ENDPOINT);
+  url.searchParams.set('q', name);
+  url.searchParams.set('from', from.toISOString());
+  url.searchParams.set('to', to.toISOString());
+  url.searchParams.set('limit', String(limit));
+  return url.toString();
+}
+
 export interface NewsRequest {
   /** A page a reader can open: the public Angler feed. The API route answers 401 without a key. */
   pageUrl: string;
@@ -65,20 +81,19 @@ export function newsRequest(
 }
 
 /** The page as the API returns it, for `newsForCoin` and for the fixture recorder. Needs the key. */
-export async function fetchNewsPage(
+export function fetchNewsPage(
   options: LiveOptions,
   symbol: string,
   from: Date,
   to: Date,
 ): Promise<ApiNewsPage> {
-  return fetchJson(
-    newsQueryUrl(options, symbol, from, to),
-    apiNewsPageSchema,
-    NEWS_ENDPOINT,
-    'angler',
-    options.timeoutMs,
-    { headers: bearer(options.apiKey) },
-  );
+  return fetchPage(options, newsQueryUrl(options, symbol, from, to));
+}
+
+function fetchPage(options: LiveOptions, url: string): Promise<ApiNewsPage> {
+  return fetchJson(url, apiNewsPageSchema, NEWS_ENDPOINT, 'angler', options.timeoutMs, {
+    headers: bearer(options.apiKey),
+  });
 }
 
 export class NewsNotReadError extends Error {
@@ -99,6 +114,11 @@ export function createLiveNewsSource(options: LiveOptions): NewsSource {
       return toNewsItems(
         await retryOnce(() => fetchNewsPage(options, symbol, from, to), options.retryDelayMs),
       );
+    },
+    async newsByName(name: string, from: Date, to: Date, limit: number): Promise<NewsItem[]> {
+      if (!options.apiKey) return [];
+      const url = nameQueryUrl(options, name, from, to, limit);
+      return toNewsItems(await retryOnce(() => fetchPage(options, url), options.retryDelayMs));
     },
     async newsFeed(symbol: string, from: Date, to: Date): Promise<NewsFeed> {
       if (!options.apiKey) {

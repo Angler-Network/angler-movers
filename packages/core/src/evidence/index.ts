@@ -4,3 +4,4 @@ export {
   collectEvidence,
   type EvidenceSources,
 } from './collect.ts';
+export { NAME_NEWS_PREFIX } from './name-news.ts';

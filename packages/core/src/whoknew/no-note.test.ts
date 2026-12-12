@@ -52,6 +52,7 @@ const answer = (
       coingecko: coingecko(ranked),
       news: {
         newsForCoin: async () => [],
+        newsByName: async () => [],
         newsFeed: async () => {
           if (feed instanceof Error) throw feed;
           return feed;
@@ -154,6 +155,7 @@ describe('noNoteAnswer: why a token has no stored note', () => {
           coingecko: native,
           news: {
             newsForCoin: async () => [],
+            newsByName: async () => [],
             newsFeed: async () => feedOf([{ ...real, coins: ['SOL'] }]),
           },
         },

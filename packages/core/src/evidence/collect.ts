@@ -26,6 +26,7 @@ import {
   collectInsights,
   collectMarket,
 } from './fetch-coingecko.ts';
+import { collectNameNews, type NameNewsSettings } from './name-news.ts';
 import { newsItems } from './news-items.ts';
 import { bySubject, feedBySubject } from './news-subject.ts';
 import { WINDOWS } from './window.ts';
@@ -45,6 +46,8 @@ export type CollectOptions = {
    * the subject rule leaves out. Without it, none of them.
    */
   silent?: SilentSettings;
+  /** Adds the stories that name the token without a coin tag. Without it, none. */
+  nameNews?: NameNewsSettings;
   /** Receives the provider, the call and the error kind of a failure, never an error message. */
   warn?: (message: string) => void;
 };
@@ -135,6 +138,16 @@ export async function collectEvidence(
     collectCategory(move, sources.coingecko, ctx),
     collectInsights(move, sources.coingecko, ctx, limits),
   ]);
+  const nameItems = options.nameNews
+    ? await collectNameNews(
+        move,
+        sources.news,
+        options.nameNews,
+        limits,
+        new Set(news.drafts.map((draft) => draft.source.url)),
+        ctx,
+      )
+    : [];
   const silentItems = silent
     ? await collectSilent({
         move,
@@ -157,6 +170,7 @@ export async function collectEvidence(
       ...coingecko.drafts,
       ...chain,
       ...news.drafts,
+      ...nameItems,
       ...silentItems,
       ...unread,
       ...market,

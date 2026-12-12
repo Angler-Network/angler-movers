@@ -10,15 +10,20 @@ import {
   PRICE_CHANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
 import { noteChangeItem } from '../evidence/move-change.ts';
+import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
+import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
 import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
 import { feedUnread } from '../silent/hint.ts';
 import { createJsonDir, type JsonDir } from '../store/index.ts';
 
-export type NewsState = 'yes' | 'no' | 'not-checked';
+/** `name`: only stories that name the token with no coin tag, which are weaker than a tagged one. */
+export type NewsState = 'yes' | 'name' | 'no' | 'not-checked';
 
 /** The news of a move, from the evidence it was collected with. */
 export function newsState(evidence: readonly Evidence[]): NewsState {
-  if (evidence.some((item) => item.kind === 'news')) return 'yes';
+  const news = evidence.filter((item) => item.kind === 'news');
+  if (news.some((item) => item.label === NEWS_HEADLINE_LABEL)) return 'yes';
+  if (news.some((item) => item.label.startsWith(NAME_NEWS_PREFIX))) return 'name';
   return feedUnread(evidence) ? 'not-checked' : 'no';
 }
 
@@ -49,7 +54,7 @@ const moveCardSchema = z.object({
   id: z.string(),
   move: moveSchema,
   evidence: z.array(evidenceSchema),
-  news: z.enum(['yes', 'no', 'not-checked']),
+  news: z.enum(['yes', 'name', 'no', 'not-checked']),
   cause: z
     .enum(['with-the-market', 'with-the-category', 'news', 'new-pool', 'large-trades', 'unknown'])
     .default('unknown'),

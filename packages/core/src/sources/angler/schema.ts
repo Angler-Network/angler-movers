@@ -118,4 +118,6 @@ export interface NewsSource {
   newsForCoin(symbol: string, from: Date, to: Date): Promise<NewsItem[]>;
   /** The same read as `newsForCoin`, with the times of all items. Throws when the feed was not read (no key). */
   newsFeed(symbol: string, from: Date, to: Date): Promise<NewsFeed>;
+  /** Items whose text holds `name` (full text, no coin tag needed), newest first, at most `limit`. No key: none. */
+  newsByName(name: string, from: Date, to: Date, limit: number): Promise<NewsItem[]>;
 }

@@ -1,3 +1,4 @@
+import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
 import type { Evidence } from '../model.ts';
 import { LABELS } from './labels.ts';
 
@@ -11,7 +12,7 @@ const CAUSE_NAMES: Record<string, string> = {
 export function hasSilentSection(evidence: readonly Evidence[]): boolean {
   return (
     evidence.some((item) => item.kind === 'news_check' && item.label === LABELS.newsCount) &&
-    !evidence.some((item) => item.kind === 'news')
+    !evidence.some((item) => item.kind === 'news' && item.label === NEWS_HEADLINE_LABEL)
   );
 }
 

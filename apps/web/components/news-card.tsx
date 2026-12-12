@@ -3,10 +3,16 @@ import { ExternalAnchor } from '@/components/external-link';
 import { formatTime } from '@/src/core';
 import { hostOf } from '@/src/format';
 
-type News = { url: string; title: string; publishedAt?: string | undefined };
+type News = {
+  url: string;
+  title: string;
+  publishedAt?: string | undefined;
+  /** Set for a story that is not tagged with the coin: says how it relates to the token. */
+  tag?: string | undefined;
+};
 
 /** One news item, in the layout of an Angler News card. */
-export function NewsCard({ url, title, publishedAt }: News) {
+export function NewsCard({ url, title, publishedAt, tag }: News) {
   return (
     <article className="border-b border-app-hairline py-(--news-padding) last:border-b-0">
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-label text-app-muted">
@@ -24,6 +30,7 @@ export function NewsCard({ url, title, publishedAt }: News) {
           <ExternalLink className="mt-1 size-3.5 shrink-0 text-app-faint" aria-hidden />
         </ExternalAnchor>
       </h3>
+      {tag && <p className="mt-1 text-label text-app-muted">{tag}</p>}
     </article>
   );
 }
