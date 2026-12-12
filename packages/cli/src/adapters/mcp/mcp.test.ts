@@ -14,7 +14,8 @@ import {
   type Note,
   noteSchema,
   readManifest,
-  whoKnewNoteSchema,
+  whoKnewPageSchema,
+  whoKnewViewSchema,
 } from '@angler-movers/core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
@@ -72,7 +73,29 @@ describe('MCP server over an in-memory transport', () => {
     });
     expect(result.isError).toBeFalsy();
     const { notes } = result.structuredContent as { notes: unknown[] };
-    expect(notes.map((note) => whoKnewNoteSchema.parse(note).token.mint)).toEqual([recorded?.mint]);
+    const parsed = notes.map((note) => whoKnewViewSchema.parse(note));
+    expect(parsed.map((note) => note.token.mint)).toEqual([recorded?.mint]);
+    // The verdict an agent quotes, with its figures filled in, and the page of the note.
+    expect(parsed[0]?.verdict).toMatchObject({
+      label: expect.any(String),
+      covered: expect.any(Boolean),
+    });
+    expect(parsed[0]?.verdict?.text).not.toMatch(/\{e\d+\}/);
+    expect(parsed[0]?.path).toBe(`/who-knew/${parsed[0]?.id}`);
+
+    const listed = await client.callTool({
+      name: 'list_who_knew',
+      arguments: { sort: 'strongest', limit: 5 },
+    });
+    expect(listed.isError).toBeFalsy();
+    const page = whoKnewPageSchema.parse(listed.structuredContent);
+    expect(page.notes.map((note) => note.id)).toContain(parsed[0]?.id);
+    expect(page.notes[0]?.verdict?.text).toBe(parsed[0]?.verdict?.text);
+    const none = await client.callTool({
+      name: 'list_who_knew',
+      arguments: { label: 'unusual-selling', token: 'NO-SUCH-TOKEN' },
+    });
+    expect(whoKnewPageSchema.parse(none.structuredContent)).toEqual({ notes: [], total: 0 });
 
     // The text is short: the verdict, a table and the numbered sources; the structured result holds every figure.
     expect(textOf(result)).not.toContain('](https://');
@@ -113,13 +136,15 @@ describe('MCP server over an in-memory transport', () => {
     });
     expect(textOf(linked)).toContain('](https://');
 
-    const listed = await client.callTool({ name: 'list_notes', arguments: {} });
+    const listed = await client.callTool({ name: 'list_move_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);
     expect(textOf(listed)).toContain(note.move.token.mint);
 
-    const read = await client.callTool({ name: 'get_note', arguments: { id: note.id } });
-    expect(read.structuredContent).toEqual({ note });
+    const read = await client.callTool({ name: 'get_move_note', arguments: { id: note.id } });
+    expect(read.structuredContent).toEqual({ note: { ...note, path: `/notes/${note.id}` } });
     expect(textOf(read)).toBe(textOf(explained));
+    const old = await client.callTool({ name: 'get_note', arguments: { id: note.id } });
+    expect(old.structuredContent).toEqual(read.structuredContent);
   });
 
   it('gives get_evidence the same evidence the note cites', async () => {
