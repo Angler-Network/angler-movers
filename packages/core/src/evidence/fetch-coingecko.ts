@@ -2,7 +2,7 @@ import type { Config } from '../config.ts';
 import { MARKET_FIELD } from '../detect/candidates.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
-import { MS_PER_HOUR } from '../time.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
   ohlcvItems,
@@ -172,7 +172,15 @@ async function fromTopPool(
           : { ...WINDOWS[move.window].candles, limit: candleLimit(move.window) },
       ),
     ),
-    attempt('coingecko', 'trades', ctx, () => source.trades(address)),
+    attempt('coingecko', 'trades', ctx, () =>
+      source.tradesRange(address, {
+        fromSec: Math.floor(
+          (Date.parse(ctx.at) - WINDOWS[move.window].hours * MS_PER_HOUR) / MS_PER_SEC,
+        ),
+        toSec: Math.floor(Date.parse(ctx.at) / MS_PER_SEC),
+        fixtureKey: `move-${move.window}`,
+      }),
+    ),
   ]);
   const candles = ohlcv ? ohlcvItems(ohlcv, move.window, ctx.at, created) : [];
   const poolDrafts = poolItems(pool, pools, source.poolPageUrl(address), move.window, ctx.at);

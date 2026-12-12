@@ -11,6 +11,7 @@ export type TokenResponse = Response<'token'>;
 export type PoolsResponse = Response<'tokenPools'>;
 export type OhlcvResponse = Response<'ohlcv'>;
 export type TradesResponse = Response<'trades'>;
+export type TradesRangeResponse = Response<'tradesRange'>;
 export type TopHoldersResponse = Response<'topHolders'>;
 export type Pool = PoolsResponse['data']['data'][number];
 type Candle = OhlcvResponse['data']['data']['attributes']['ohlcv_list'][number];
@@ -27,10 +28,10 @@ export const POOL_CHOICE_LABEL = 'Top pool';
 export const POOL_CREATED_LABEL = 'Creation time of the top pool, which is younger than the window';
 export const TOKEN_LABEL = 'Token';
 export const POOL_VOLUME_LABEL = 'Trading volume of the top pool over the window';
-export const BUY_TRADES_LABEL = 'Buy trades among the latest trades';
-export const SELL_TRADES_LABEL = 'Sell trades among the latest trades';
-export const TRADES_COUNT_LABEL = 'Number of latest trades';
-export const TRADES_RANGE_LABEL = 'Time range of the latest trades';
+export const BUY_TRADES_LABEL = 'Buy trades of the top pool in the period read';
+export const SELL_TRADES_LABEL = 'Sell trades of the top pool in the period read';
+export const TRADES_COUNT_LABEL = 'Number of trades of the top pool in the period read';
+export const TRADES_RANGE_LABEL = 'Time range of the trades read';
 export const HIGH_LABEL = 'Highest price over the window';
 export const LOW_LABEL = 'Lowest price over the window';
 export const CANDLES_RANGE_LABEL = 'Time range of the candles behind the highest and lowest price';
@@ -313,10 +314,11 @@ const gapText = (seconds: number): string => {
 };
 
 /**
- * The buy and sell counts of the trades the route returned, the number of trades and the range they
- * cover, first to last trade: a count says nothing without how far back its sample reaches.
+ * The buy and sell counts of the trades of the move window that the range route returned, the number
+ * of trades and the range they cover, first to last trade. A pool with more trades than the page
+ * limit reads gives only the newest ones, so a count says nothing without how far back it reaches.
  */
-export function tradeItems(response: TradesResponse, at: string): EvidenceDraft[] {
+export function tradeItems(response: TradesRangeResponse, at: string): EvidenceDraft[] {
   const trades = response.data.data;
   if (trades.length === 0) return [];
   const source = sourceOf(response, at);

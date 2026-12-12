@@ -170,52 +170,52 @@
     },
     {
       "kind": "trades",
-      "label": "Buy trades among the latest trades",
-      "value": 13,
+      "label": "Buy trades of the top pool in the period read",
+      "value": 1254,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
-        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades",
+        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e13"
     },
     {
       "kind": "trades",
-      "label": "Sell trades among the latest trades",
-      "value": 7,
+      "label": "Sell trades of the top pool in the period read",
+      "value": 979,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
-        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades",
+        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e14"
     },
     {
       "kind": "trades",
-      "label": "Number of latest trades",
-      "value": 20,
+      "label": "Number of trades of the top pool in the period read",
+      "value": 2233,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
-        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades",
+        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e15"
     },
     {
       "kind": "window",
-      "label": "Time range of the latest trades",
-      "value": "2026-12-08T10:59:18.000Z to 2026-12-08T11:05:39.000Z",
+      "label": "Time range of the trades read",
+      "value": "2026-12-07T11:06:59.000Z to 2026-12-08T11:05:39.000Z",
       "unit": "period",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
-        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades",
+        "endpoint": "/onchain/networks/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e16"
@@ -299,7 +299,6 @@
       "id": "e22"
     },
     {
-      "id": "e23",
       "kind": "market_cap",
       "label": "Market cap change of the category over 24 hours: Pump.fun Ecosystem",
       "value": 1.4826212701315222,
@@ -309,7 +308,8 @@
         "url": "https://www.coingecko.com/en/categories",
         "endpoint": "/coins/categories",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e23"
     }
   ],
   "draft": {
@@ -318,39 +318,39 @@
       {
         "text": "PQC fell {e5} in {e9} over the last {e6}.",
         "evidence": [
+          "e1",
           "e5",
           "e9",
           "e6"
         ]
       },
       {
-        "text": "Over {e12}, the highest price was {e10} and the lowest price was {e11}.",
+        "text": "The price ranged from a low of {e11} to a high of {e10} over {e12}.",
         "evidence": [
-          "e12",
+          "e11",
           "e10",
-          "e11"
+          "e12"
         ]
       },
       {
-        "text": "Over {e16}, the latest trades hold {e13} buys and {e14} sells out of {e15}.",
+        "text": "The top pool recorded {e13} buys and {e14} sells over {e16}.",
         "evidence": [
-          "e16",
+          "e9",
           "e13",
           "e14",
-          "e15"
+          "e16"
         ]
       },
       {
-        "text": "The largest holders, counted as {e17}, hold {e18} of the supply.",
+        "text": "The evidence does not explain the decline.",
         "evidence": [
-          "e17",
-          "e18"
-        ]
-      },
-      {
-        "text": "The evidence listed does not show a cause for the fall.",
-        "evidence": [
-          "e5"
+          "e5",
+          "e10",
+          "e11",
+          "e13",
+          "e14",
+          "e22",
+          "e23"
         ]
       }
     ]

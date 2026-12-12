@@ -32,6 +32,8 @@ export interface TradesRangeOptions {
   perPage: number;
   /** The `meta.next_cursor` of the previous page; absent for the first. */
   cursor?: string;
+  /** Names the recorded file in place of the times, for a caller whose window moves with the clock. */
+  fixtureKey?: string;
   /** Zero for the first page. Later pages need a file name of their own only on a live read: a recording keeps every page in the first file. */
   page: number;
 }
@@ -40,13 +42,13 @@ export interface TradesRangeOptions {
 export function tradesRangeRequest(
   onchain: string,
   pool: string,
-  { fromSec, toSec, perPage, cursor, page }: TradesRangeOptions,
+  { fromSec, toSec, perPage, cursor, fixtureKey, page }: TradesRangeOptions,
 ): Request<typeof tradesRangeSchema> {
   return {
     path: `${onchain}/pools/${pool}/trades/range`,
     query: { from: fromSec, to: toSec, per_page: perPage, ...(cursor && { cursor }) },
     schema: tradesRangeSchema,
-    fixture: `trades_range/${pool}.${fromSec}-${toSec}${page > 0 ? `.${page}` : ''}.json`,
+    fixture: `trades_range/${pool}.${fixtureKey ?? `${fromSec}-${toSec}`}${page > 0 ? `.${page}` : ''}.json`,
     fresh: true,
   };
 }
