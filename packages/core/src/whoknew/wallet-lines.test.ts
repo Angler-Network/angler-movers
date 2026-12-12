@@ -7,7 +7,14 @@ import { FixtureMissingError } from '../fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { topTradersSchema, walletPnlSchema } from '../sources/coingecko/schemas.ts';
 import type { RepeatBuyer } from './repeat.ts';
-import { hasNoPnlRecord, pnlText, walletLines } from './wallet-lines.ts';
+import {
+  hasNoPnlRecord,
+  isBotLike,
+  pnlText,
+  splitBotLike,
+  type WalletLine,
+  walletLines,
+} from './wallet-lines.ts';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const MINT_A = 'A'.repeat(43);
@@ -199,5 +206,36 @@ describe('the profit text of a wallet', () => {
     expect(hasNoPnlRecord(empty)).toBe(true);
     expect(pnlText(empty, 6_610, rules)).toBeUndefined();
     expect(hasNoPnlRecord(line({}))).toBe(false);
+  });
+});
+
+describe('bot-like wallets', () => {
+  const rules = { stableShare: 0.5, pnlOutsizedRatio: 100 };
+  const line = (patch: Partial<WalletLine>): WalletLine => ({
+    tokens: 12,
+    realizedUsd: 500,
+    unrealizedUsd: 0,
+    source: { url: 'https://example.test/p', endpoint: '/pnl', fetchedAt: NOW.toISOString() },
+    topTraderOf: [],
+    ...patch,
+  });
+
+  it('tags a wallet whose profit is mostly stablecoin or far over what it bought, and no wallet without a line', () => {
+    expect(isBotLike(line({ stableRealizedUsd: 400 }), 1_000, rules)).toBe(true);
+    expect(isBotLike(line({ realizedUsd: 3_060_000_000 }), 10_430, rules)).toBe(true);
+    expect(isBotLike(line({ stableRealizedUsd: 10 }), 1_000, rules)).toBe(false);
+    expect(isBotLike(undefined, 1_000, rules)).toBe(false);
+  });
+
+  it('puts the bot-like wallets after the others and keeps the order inside each group', () => {
+    const lines = new Map([
+      ['A', line({ stableRealizedUsd: 400 })],
+      ['B', line({})],
+      ['D', line({ realizedUsd: 3_060_000_000 })],
+    ]);
+    const items = ['A', 'B', 'C', 'D'].map((wallet) => ({ wallet }));
+    const { traders, bots } = splitBotLike(items, lines, () => 1_000, rules);
+    expect(traders.map((item) => item.wallet)).toEqual(['B', 'C']);
+    expect(bots.map((item) => item.wallet)).toEqual(['A', 'D']);
   });
 });
