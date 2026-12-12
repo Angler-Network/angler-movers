@@ -9,6 +9,7 @@ export function KeyFacts({ summary, byId }: Props) {
   const rows: [string, string | undefined][] = [
     ['Pool', summary.pool],
     ['Window', summary.window],
+    ['Trades cover', summary.covers],
     ['Price after the news', summary.after?.change],
     ['Candles used', summary.after?.range],
   ];
