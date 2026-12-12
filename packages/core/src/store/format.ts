@@ -28,8 +28,11 @@ import { z } from 'zod';
  * data starts after the window, and stores no figure for it. 7 reads the trades route again when the
  * buffer ends before the publication, and says how long before it the data ends when the window is
  * still not covered.
+ * 8 is the first format in which every stored note holds what its views read: the baseline of the
+ * period before the news (so the verdict is computed), the trades its figures add up and the flow
+ * chart. The start-up backfill writes the notes of earlier formats again with the current rules.
  */
-export const NOTE_FORMATS = { move: 10, whoknew: 7 } as const;
+export const NOTE_FORMATS = { move: 10, whoknew: 8 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 

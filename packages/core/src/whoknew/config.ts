@@ -39,6 +39,8 @@ export const whoKnewEnvShape = {
   // CoinGecko calls (a rerun goes on where it stopped).
   WHOKNEW_BACKFILL_DAYS: z.coerce.number().int().min(1).max(30).default(30),
   WHOKNEW_BACKFILL_MAX_CALLS: z.coerce.number().int().min(1).default(3_000),
+  // The watcher runs that backfill once on start, in live mode, so a new data folder or a new note format fills without a command.
+  WHOKNEW_BACKFILL_ON_START: z.stringbool().default(true),
   // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
   WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
   // A note keeps the trades its figures add up, for the sheet that opens on a figure. A pool with more keeps the largest this many and says so.
@@ -104,6 +106,7 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     /** The news of a coin is read in slices of this many days: one read returns the newest items only, so a long window would reach no further back than its newest items. */
     backfillSliceDays: 3,
     backfillMaxCalls: env.WHOKNEW_BACKFILL_MAX_CALLS,
+    backfillOnStart: env.WHOKNEW_BACKFILL_ON_START,
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
     storedTradesMax: env.WHOKNEW_STORED_TRADES_MAX,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
