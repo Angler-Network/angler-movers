@@ -7,11 +7,12 @@ import { FixtureMissingError } from '../fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { topTradersSchema, walletPnlSchema } from '../sources/coingecko/schemas.ts';
 import type { RepeatBuyer } from './repeat.ts';
-import { walletLines } from './wallet-lines.ts';
+import { pnlText, walletLines } from './wallet-lines.ts';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const MINT_A = 'A'.repeat(43);
 const MINT_B = 'B'.repeat(43);
+const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const wallet = (letter: string) => letter.repeat(44);
 
 const buyer = (address: string, mints: string[]): RepeatBuyer =>
@@ -25,7 +26,7 @@ const buyer = (address: string, mints: string[]): RepeatBuyer =>
   }) as unknown as RepeatBuyer;
 
 /** The responses as the live routes send them: amounts are strings, a profit may be negative or null. */
-function source(options: { failFor?: string[] } = {}) {
+function source(options: { failFor?: string[]; noUnrealized?: boolean } = {}) {
   const calls: string[] = [];
   const read = <T>(data: T, endpoint: string) => ({
     data,
@@ -43,8 +44,14 @@ function source(options: { failFor?: string[] } = {}) {
           data: {
             attributes: {
               wallet_address: address,
-              total_realized_pnl_usd: negative ? '-1250.5' : '3067330660.26671',
+              total_realized_pnl_usd: negative ? '-1250.5' : '431674616.96',
+              ...(options.noUnrealized ? {} : { total_unrealized_pnl_usd: '-140916355.94' }),
               total_tokens: 145,
+              // The USD Coin row of the real response holds most of the realized figure.
+              token_stats: [
+                { address: USDC, realized_pnl_usd: '334898405.42' },
+                { address: MINT_B, realized_pnl_usd: '96776211.54' },
+              ],
             },
           },
         }),
@@ -88,7 +95,9 @@ describe('the CoinGecko line of a wallet', () => {
     );
     expect(lines.get(wallet('T'))).toMatchObject({
       tokens: 145,
-      realizedUsd: 3067330660.26671,
+      realizedUsd: 431674616.96,
+      unrealizedUsd: -140916355.94,
+      stableRealizedUsd: 334898405.42,
       source: {
         endpoint: `/onchain/wallets/${wallet('T')}/pnl?networks=solana`,
         fetchedAt: NOW.toISOString(),
@@ -142,5 +151,41 @@ describe('the CoinGecko line of a wallet', () => {
     );
     expect(after.size).toBe(0);
     expect(warn).not.toHaveBeenCalled();
+  });
+});
+
+describe('the profit text of a wallet', () => {
+  const rules = { stableShare: 0.5, pnlOutsizedRatio: 1_000 };
+  const line = (over: Record<string, unknown>) =>
+    ({
+      tokens: 83,
+      realizedUsd: 431674616.96,
+      unrealizedUsd: -140916355.94,
+      stableRealizedUsd: 334898405.42,
+      source: { url: 'https://example.test', endpoint: '/x', fetchedAt: NOW.toISOString() },
+      topTraderOf: [],
+      ...over,
+    }) as never;
+
+  it('gives realized and unrealized together, the stablecoin share and the sign of a router for the real figures of a $6.61K wallet', () => {
+    expect(pnlText(line({}), 6_610, rules)).toMatchObject({
+      realizedUsd: 431674616.96,
+      unrealizedUsd: -140916355.94,
+      outsized: true,
+    });
+    expect(pnlText(line({}), 6_610, rules)?.stableShare).toBeCloseTo(0.776, 2);
+  });
+
+  it.each([
+    ['no unrealized figure in the line', { unrealizedUsd: null }],
+    ['a line stored before the figure was kept', { unrealizedUsd: undefined }],
+  ])('shows neither figure for %s', (_name, over) => {
+    expect(pnlText(line(over), 6_610, rules)).toBeUndefined();
+  });
+
+  it('says nothing of stablecoins or a router for a small, mostly non-stable result', () => {
+    expect(
+      pnlText(line({ realizedUsd: 900, unrealizedUsd: 50, stableRealizedUsd: 10 }), 6_610, rules),
+    ).toMatchObject({ stableShare: undefined, outsized: false });
   });
 });

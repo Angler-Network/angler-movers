@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { base58Address } from '../address.ts';
+import { csvList } from '../env-schema.ts';
 
 /** Env variables of the "Who knew?" note: what is read after a news item, and when. */
 export const whoKnewEnvShape = {
@@ -51,6 +53,12 @@ export const whoKnewEnvShape = {
   // and all mints together make this many reads an hour. Past it the page says the token was not read yet.
   WHOKNEW_TOKEN_ANSWER_TTL_SEC: z.coerce.number().int().min(60).default(900),
   WHOKNEW_TOKEN_READS_PER_HOUR: z.coerce.number().int().min(0).max(1_000).default(30),
+  // The line says when most of a wallet's realized profit is stablecoin (these mints, USDC and USDT), the flow of a router or a market maker, and when it is over this many times what the wallet bought in the events.
+  WHOKNEW_STABLE_MINTS: csvList(
+    'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v,Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB',
+  ).pipe(z.array(base58Address)),
+  WHOKNEW_STABLE_SHARE: z.coerce.number().min(0).max(1).default(0.5),
+  WHOKNEW_PNL_OUTSIZED_RATIO: z.coerce.number().positive().default(1_000),
 };
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
@@ -101,6 +109,9 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     walletLinesMaxCalls: env.WHOKNEW_WALLET_LINES_MAX_CALLS,
     walletLineTtlSec: env.WHOKNEW_WALLET_LINE_TTL_SEC,
+    stableMints: env.WHOKNEW_STABLE_MINTS,
+    stableShare: env.WHOKNEW_STABLE_SHARE,
+    pnlOutsizedRatio: env.WHOKNEW_PNL_OUTSIZED_RATIO,
     walletLinesFile: 'whoknew-wallet-lines.json',
     tokenAnswerTtlSec: env.WHOKNEW_TOKEN_ANSWER_TTL_SEC,
     tokenReadsPerHour: env.WHOKNEW_TOKEN_READS_PER_HOUR,

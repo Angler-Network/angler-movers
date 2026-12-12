@@ -21,6 +21,10 @@ const sourceSchema = z.object({
 const walletLineSchema = z.object({
   tokens: z.number().int(),
   realizedUsd: z.number(),
+  /** Absent in a line stored before it was kept, and where CoinGecko holds none: the profit is then not shown. */
+  unrealizedUsd: z.number().nullable().optional(),
+  /** The part of `realizedUsd` that comes from the stablecoin mints of the settings; absent where the token list was not read. */
+  stableRealizedUsd: z.number().optional(),
   source: sourceSchema,
   topTraderOf: z.array(
     z.object({
@@ -112,7 +116,12 @@ export async function walletLines(
     if (!spend()) continue;
     try {
       const pnl = await source.walletPnl(buyer.wallet);
-      const { total_tokens, total_realized_pnl_usd } = pnl.data.data.attributes;
+      const { total_tokens, total_realized_pnl_usd, total_unrealized_pnl_usd, token_stats } =
+        pnl.data.data.attributes;
+      const stable = new Set(config.whoKnew.stableMints);
+      const stableRealizedUsd = token_stats
+        ?.filter((token) => stable.has(token.address))
+        .reduce((sum, token) => sum + (token.realized_pnl_usd ?? 0), 0);
       const topTraderOf: WalletLine['topTraderOf'] = [];
       const seen = new Set<string>();
       let whole = true;
@@ -136,6 +145,8 @@ export async function walletLines(
       lines.set(buyer.wallet, {
         tokens: total_tokens,
         realizedUsd: total_realized_pnl_usd,
+        unrealizedUsd: total_unrealized_pnl_usd ?? null,
+        ...(stableRealizedUsd !== undefined && { stableRealizedUsd }),
         source: sourceOf(pnl, now),
         topTraderOf,
       });
@@ -152,4 +163,40 @@ export async function walletLines(
     await writeFileAtomic(path, JSON.stringify(Object.fromEntries([...stored, ...read])));
   }
   return lines;
+}
+
+/** What the line of a wallet says of its profit, and the limits that go with it. */
+export interface PnlText {
+  realizedUsd: number;
+  unrealizedUsd: number;
+  tokens: number;
+  /** The share of the realized profit that is stablecoin, when the token list was read and the share reaches the setting. */
+  stableShare: number | undefined;
+  /** The figure is over `pnlOutsizedRatio` times what the wallet bought in the events: a sign of a router or a bot. */
+  outsized: boolean;
+}
+
+/**
+ * The profit and loss of a wallet for the page, or undefined when CoinGecko gave no unrealized
+ * figure: the realized figure alone would read as the whole result, so neither is shown. The figures
+ * cover the whole wallet on Solana, not the trades of the events.
+ */
+export function pnlText(
+  line: WalletLine,
+  boughtUsd: number,
+  rules: Pick<Config['whoKnew'], 'stableShare' | 'pnlOutsizedRatio'>,
+): PnlText | undefined {
+  if (line.unrealizedUsd === null || line.unrealizedUsd === undefined) return undefined;
+  const share =
+    line.stableRealizedUsd !== undefined && line.realizedUsd !== 0
+      ? line.stableRealizedUsd / line.realizedUsd
+      : undefined;
+  const largest = Math.max(Math.abs(line.realizedUsd), Math.abs(line.unrealizedUsd));
+  return {
+    realizedUsd: line.realizedUsd,
+    unrealizedUsd: line.unrealizedUsd,
+    tokens: line.tokens,
+    stableShare: share !== undefined && share >= rules.stableShare ? share : undefined,
+    outsized: boughtUsd > 0 && largest > rules.pnlOutsizedRatio * boughtUsd,
+  };
 }
