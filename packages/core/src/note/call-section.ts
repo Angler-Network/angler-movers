@@ -32,6 +32,7 @@ const RISK = { crash: 'a sharp drop', no_crash: 'no sharp drop' } as const;
 export function callSection(
   calls: ThreeCalls | undefined,
   record: readonly Sentence[] = [],
+  crash?: string,
 ): NoteSection | undefined {
   if (!calls) return undefined;
   const { size, risk, direction, moveDirection, evidence } = calls;
@@ -45,9 +46,12 @@ export function callSection(
   }
   if (risk) {
     const why = resting(risk.drivers, evidence);
+    const edge = crash
+      ? ` A sharp drop is a low of {${crash}} or more under the price of the note.`
+      : '';
     sentences.push({
-      text: `Risk: the model expects ${RISK[risk.predicted]} in the next hour.${why.text}`,
-      evidence: why.evidence,
+      text: `Risk: the model expects ${RISK[risk.predicted]} in the next hour.${edge}${why.text}`,
+      evidence: crash ? [...why.evidence, crash] : why.evidence,
     });
   }
   if (direction) {

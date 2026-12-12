@@ -21,6 +21,8 @@ export type Calls = {
   expectation: ThreeCalls;
   evidence: Evidence[];
   record: NoteSection['sentences'];
+  /** The stored item that holds the fall which counts as a sharp drop: the edge the risk call is judged by. */
+  crash: string;
 };
 
 /** The track record page of the web view when the note base URL is set, else the results file. */
@@ -168,18 +170,22 @@ export async function expectCalls(
     return undefined;
   }
   const atMs = Date.parse(at);
+  const fromRecord = storeFrom({
+    provider: 'backtest',
+    url: recordUrl(config),
+    endpoint: grade.resultsFile,
+    fetchedAt: at,
+  });
   const record = recordSentences(
     config.grade.results,
     `${iso(atMs - LOOKBACK_SEC * MS_PER_SEC)} to ${at}`,
-    {
-      record: storeFrom({
-        provider: 'backtest',
-        url: recordUrl(config),
-        endpoint: grade.resultsFile,
-        fetchedAt: at,
-      }),
-      candles: store,
-    },
+    { record: fromRecord, candles: store },
   );
-  return { expectation: parsed.data, evidence: items, record };
+  const crash = fromRecord({
+    kind: 'track_record',
+    label: 'Fall of the lowest price of the hour that counts as a sharp drop',
+    unit: 'pct',
+    value: backtest.crashPct,
+  });
+  return { expectation: parsed.data, evidence: items, record, crash };
 }

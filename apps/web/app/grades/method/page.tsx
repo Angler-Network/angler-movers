@@ -80,6 +80,7 @@ export default async function MethodPage({
             reports={held}
             minRated={config.grade.minRated}
             directionThreshold={threshold}
+            crashPct={results.edges.crashPct}
           />
         </Card>
 
@@ -97,6 +98,7 @@ export default async function MethodPage({
               reports={live}
               minRated={config.grade.minRated}
               directionThreshold={threshold}
+              crashPct={results.edges.crashPct}
             />
           </Card>
         )}
