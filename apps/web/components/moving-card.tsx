@@ -8,6 +8,7 @@ import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf } from '@/src/age';
 import { CAUSE_TEXT } from '@/src/core';
+import { searchText } from '@/src/format';
 
 const NEWS_TEXT = { yes: 'News found', no: 'No news found', 'not-checked': 'News not checked' };
 
@@ -27,7 +28,11 @@ function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
 export function MovingCard({ item }: { item: MovingNow }) {
   const { move, note } = item;
   return (
-    <li data-mint={move.token.mint} className={`${SURFACE} px-card-x py-card-y`}>
+    <li
+      data-mint={move.token.mint}
+      data-search={searchText(move.token)}
+      className={`${SURFACE} px-card-x py-card-y`}
+    >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <TokenAvatar symbol={move.token.symbol} />
         <span className="text-title font-semibold">{move.token.symbol}</span>

@@ -253,3 +253,50 @@ test.describe('the preview of a shared link', () => {
     expect((await request.get('/notes/no-such-note/image')).status()).toBe(404);
   });
 });
+
+test('the token field filters the Who knew list in the browser', async ({ page }) => {
+  await page.goto('/who-knew');
+  const rows = page.locator('li[data-search]');
+  const before = await rows.count();
+  expect(before).toBeGreaterThan(0);
+  const field = page.getByLabel('Filter the notes by token');
+  await field.fill(whoKnew.symbol.toLowerCase());
+  await expect(rows.filter({ visible: true }).first()).toContainText(whoKnew.symbol);
+  await field.fill(whoKnew.mint);
+  expect(await rows.filter({ visible: true }).count()).toBeGreaterThan(0);
+  await field.fill('zzz-no-such-token');
+  await expect(rows.filter({ visible: true })).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('No token matches “zzz-no-such-token”.');
+  await field.fill('');
+  await expect(rows.filter({ visible: true })).toHaveCount(before);
+});
+
+test('the token field filters within the chosen chip of followed tokens', async ({ page }) => {
+  const follow = async (mint: string) => {
+    await page.evaluate(
+      (kept) =>
+        localStorage.setItem(
+          'angler-movers.followed',
+          JSON.stringify({ wallet: 'w', mints: [kept] }),
+        ),
+      mint,
+    );
+    await page.reload();
+  };
+  const rows = page.locator('li[data-search]').filter({ visible: true });
+  const field = page.getByLabel('Filter the notes by token');
+  await page.goto('/who-knew');
+  await follow(whoKnew.mint);
+  await page.getByRole('button', { name: /^Followed tokens \(1\)$/ }).click();
+  await expect(rows).toHaveCount(1);
+  await field.fill('zzz-no-such-token');
+  await expect(page.getByRole('status')).toContainText('No token matches');
+  await field.fill(whoKnew.symbol);
+  await expect(rows).toHaveCount(1);
+
+  // A followed list that holds none of the listed tokens leaves the chip with nothing to show.
+  await follow(manifest.tokens.find((token) => token.mint !== whoKnew.mint)?.mint ?? 'none');
+  await page.getByRole('button', { name: /^Followed tokens/ }).click();
+  await expect(rows).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('None of the followed tokens appears here.');
+});

@@ -5,8 +5,8 @@ import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
-import { FollowedOrder } from '@/components/followed-order';
 import { ListCard, NoteRow } from '@/components/list-card';
+import { ListControls } from '@/components/list-controls';
 import { NetFlowBar } from '@/components/net-flow-bar';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
@@ -21,6 +21,7 @@ import {
   noFlowLine,
   WHOKNEW_EMPTY,
 } from '@/src/core';
+import { searchText } from '@/src/format';
 import { paged, pageOf } from '@/src/paging';
 import { noteVerdict } from '@/src/verdict';
 import { listWhoKnew } from '@/src/who-knew';
@@ -52,7 +53,7 @@ export default async function WhoKnewList({
           Repeat early buyers
         </Link>
       </nav>
-      <FollowedOrder label="Show the notes of" />
+      <ListControls label="Filter the notes by token" />
       {notes.length === 0 ? (
         <p className="text-app-muted">
           {WHOKNEW_EMPTY}{' '}
@@ -69,6 +70,7 @@ export default async function WhoKnewList({
                 key={note.id}
                 href={`/who-knew/${note.id}`}
                 mint={note.token.mint}
+                search={searchText(note.token)}
                 avatar={<TokenAvatar symbol={note.token.symbol} />}
                 heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
                 badges={

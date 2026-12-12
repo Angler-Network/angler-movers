@@ -9,3 +9,7 @@ export function hostOf(url: string): string {
 const SERIES_QUALIFIER = / \((?:all|large)-trades series[^)]*\)/;
 
 export const withoutSeries = (label: string): string => label.replace(SERIES_QUALIFIER, '');
+
+/** What a token filter matches a row against: the symbol, the name and the mint, in lower case. */
+export const searchText = (token: { symbol: string; name?: string; mint: string }): string =>
+  [token.symbol, token.name, token.mint].filter(Boolean).join(' ').toLowerCase();
