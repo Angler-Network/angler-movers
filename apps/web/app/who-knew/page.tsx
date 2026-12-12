@@ -5,6 +5,7 @@ import { BuyersBadge } from '@/components/buyers-badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
+import { FollowedOrder } from '@/components/followed-order';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { NetFlowBar } from '@/components/net-flow-bar';
 import { OlderNotes } from '@/components/older-notes';
@@ -52,6 +53,7 @@ export default async function WhoKnewList({
           Repeat early buyers
         </Link>
       </nav>
+      <FollowedOrder label="Show the notes of" />
       {notes.length === 0 ? (
         <p className="text-app-muted">
           {WHOKNEW_EMPTY}{' '}
@@ -67,6 +69,7 @@ export default async function WhoKnewList({
               <NoteRow
                 key={note.id}
                 href={`/who-knew/${note.id}`}
+                mint={note.token.mint}
                 avatar={<TokenAvatar symbol={note.token.symbol} />}
                 heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
                 badges={

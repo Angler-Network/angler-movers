@@ -27,7 +27,7 @@ function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
 export function MovingCard({ item }: { item: MovingNow }) {
   const { move, note } = item;
   return (
-    <li className={`${SURFACE} px-card-x py-card-y`}>
+    <li data-mint={move.token.mint} className={`${SURFACE} px-card-x py-card-y`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <TokenAvatar symbol={move.token.symbol} />
         <span className="text-title font-semibold">{move.token.symbol}</span>
