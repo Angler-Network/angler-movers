@@ -48,7 +48,7 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## What it looks like
 
-All four pictures are demo data: the production build in demo mode, from the recorded data, taken on 12 December 2026 with Playwright at the current `main`. The "Demo data" label in the header of each picture says so. The live instance (<https://movers.angler.network>) shows other notes, because its data changes.
+All four pictures are demo data: the production build in demo mode, from the recorded data, taken on 12 December 2026 with Playwright at the current `main`, in the dark theme (the design of the site). The "Demo data" label in the header of each picture says so. The live instance (<https://movers.angler.network>) shows other notes, because its data changes.
 
 The home page on a 1280 px screen. The status line says demo mode runs no agent. Under it the page leads with a Who knew note about ETCHY: the verdict "Unusual buying before", the count of buyers before publication, the news item and when it was published, the USD bought and sold in the 15 minutes before it, and the price change after. "Moving now" lists the moves (PUMP, PQC, QI, ANSEM): each card has the change and its period, a label for what the data shows next to the move ("Seen with news", "Cause not known"), the volume and liquidity of the top pool, and a link to the move note. A filter field narrows the list, and the box "Your tokens" at the end previews the tokens a wallet holds.
 
