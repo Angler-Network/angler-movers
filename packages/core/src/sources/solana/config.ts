@@ -15,6 +15,16 @@ export const solanaEnvShape = {
   WALLET_MAX_MINTS: z.coerce.number().int().min(1).max(1000).default(200),
   WEB_WALLET_MAX_ACCOUNTS: z.coerce.number().int().min(1).max(100_000).default(10_000),
   WEB_WALLET_MAX_LOOKUPS: z.coerce.number().int().min(2).max(1000).default(80),
+  // The agent writes the SHA-256 of each Who knew note in a Solana memo (SPL Memo) when it holds a key: the base58 secret key
+  // (64 bytes) of a wallet that pays the fee, 5000 lamports a memo. Empty turns it off. Use a wallet that holds nothing else.
+  NOTE_COMMIT_SECRET_KEY: z.string().default(''),
+  // The node the memo is sent through; the node of SOLANA_RPC_URL when empty. The cluster names the explorer link
+  // ('' mainnet, or devnet, testnet).
+  NOTE_COMMIT_RPC_URL: z.union([z.literal(''), z.httpUrl()]).default(''),
+  NOTE_COMMIT_CLUSTER: z.enum(['', 'devnet', 'testnet']).default(''),
+  // At most this many memos in one hour: past it a note is stored with no record on chain.
+  NOTE_COMMIT_MAX_PER_HOUR: z.coerce.number().int().min(0).max(1000).default(30),
+  NOTE_COMMIT_CONFIRM_WAIT_SEC: z.coerce.number().int().min(1).max(120).default(30),
   WEB_WALLET_COOLDOWN_SEC: z.coerce.number().int().min(0).max(3600).default(20),
 };
 
@@ -29,6 +39,13 @@ export function buildSolanaConfig(env: SolanaEnv) {
       explorerAccountPath: env.SOLANA_EXPLORER_ACCOUNT_PATH,
       explorerTxPath: env.SOLANA_EXPLORER_TX_PATH,
       tokenProgramIds: env.SOLANA_TOKEN_PROGRAM_IDS,
+    },
+    noteCommit: {
+      secretKey: env.NOTE_COMMIT_SECRET_KEY,
+      rpcUrl: env.NOTE_COMMIT_RPC_URL || env.SOLANA_RPC_URL,
+      cluster: env.NOTE_COMMIT_CLUSTER,
+      maxPerHour: env.NOTE_COMMIT_MAX_PER_HOUR,
+      confirmWaitSec: env.NOTE_COMMIT_CONFIRM_WAIT_SEC,
     },
     wallet: {
       maxMints: env.WALLET_MAX_MINTS,

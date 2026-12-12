@@ -21,6 +21,7 @@ import {
   whoknewBackfill,
   whoknewBuyers,
   whoknewShow,
+  whoknewVerify,
   whoknewWatch,
 } from './commands/whoknew.ts';
 import { errorLine, secretsOf } from './errors.ts';
@@ -63,6 +64,8 @@ function execute(
       return whoknewBackfill(config, logOf(io), command, io.out);
     case 'whoknew-buyers':
       return whoknewBuyers(config, io.out, io.tty === true && !command.markdown);
+    case 'whoknew-verify':
+      return whoknewVerify(config, command.query, io.out);
     case 'whoknew-active':
       return whoknewActive(config, io.out, io.tty === true && !command.markdown);
     case 'whoknew':

@@ -18,6 +18,7 @@ export const {
   poolVolumeName,
   coingeckoSource,
   walletLines,
+  commitView,
   rankNotes,
   rankRules,
   strongest,

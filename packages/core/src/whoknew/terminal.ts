@@ -1,8 +1,10 @@
+import type { Config } from '../config.ts';
 import type { Evidence } from '../model.ts';
 import { ATTRIBUTION_TEXT } from '../note/cited.ts';
 import { formatAddress, formatTime, formatValue } from '../note/format.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import { clean, sourceBook, table } from '../note/terminal-text.ts';
+import { commitView } from './commit-text.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { noFlowLine } from './no-flow.ts';
 import { LIMITS_SENTENCE } from './sentences.ts';
@@ -39,7 +41,7 @@ function role(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Ev
 export function terminalNote(
   note: WhoKnewNote,
   rules: VerdictRules,
-  options: { coingeckoUrl: string },
+  options: { coingeckoUrl: string; solana?: Config['solana'] },
 ): string {
   const byId = evidenceById(note.evidence);
   const book = sourceBook(byId);
@@ -89,6 +91,13 @@ export function terminalNote(
     if (several && lead) {
       lines.push(`  The verdict above counts the pool ${shortOf(byId, lead.pool)}.`);
     }
+  }
+  const record = options.solana ? commitView(note, options.solana) : undefined;
+  if (record) {
+    lines.push(
+      '',
+      `${record.text}${record.url ? book.citeUrl(record.url, 'Memo transaction') : ''}`,
+    );
   }
   const covered = (note.summary ?? [])
     .filter((pool) => !pool.empty)

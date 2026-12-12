@@ -5,6 +5,7 @@ import { readManifest } from '../manifest.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
+import { createCommitter } from './commit.ts';
 import type { WhoKnewNote } from './model.ts';
 import { refreshPriceAfter } from './refresh.ts';
 
@@ -44,12 +45,14 @@ export function createAnalyzer(
     return { config, source, transfers, warn, now: () => recordedAt ?? Date.now() };
   };
 
+  const committer = createCommitter(config, warn);
   const analyzer: Analyzer = {
     async prepare(event) {
       return prepare(event, await deps());
     },
     async finish(event, prepared, onSkip) {
-      return finish(event, prepared, await deps(), onSkip);
+      const note = await finish(event, prepared, await deps(), onSkip);
+      return note && committer ? { ...note, commit: await committer(note) } : note;
     },
     async refresh(note) {
       return refreshPriceAfter(note, await deps());
