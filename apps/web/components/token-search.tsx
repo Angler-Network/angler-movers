@@ -1,12 +1,20 @@
 import { Search } from 'lucide-react';
 
 /** One field in the header: a symbol or a mint opens the token page; a symbol two tokens share lists both. */
-export function TokenSearch() {
+export function TokenSearch({
+  id = 'token-search',
+  label = 'Token or mint',
+  className = 'ml-auto',
+}: {
+  id?: string;
+  label?: string;
+  className?: string;
+}) {
   return (
-    <search className="ml-auto">
+    <search className={className}>
       <form action="/token" className="flex items-center">
-        <label className="sr-only" htmlFor="token-search">
-          Token or mint
+        <label className="sr-only" htmlFor={id}>
+          {label}
         </label>
         <div className="relative">
           <Search
@@ -14,7 +22,7 @@ export function TokenSearch() {
             aria-hidden
           />
           <input
-            id="token-search"
+            id={id}
             name="q"
             type="search"
             autoComplete="off"
