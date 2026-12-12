@@ -15,6 +15,8 @@ const tokenIdentity = {
   name: z.string(),
   symbol: z.string(),
   coingecko_coin_id: z.string().nullable(),
+  /** The token's picture, for the avatar of a note. */
+  image_url: z.httpUrl().nullable().optional(),
 };
 
 /** What `/coins/{id}` and `/search` both say about a coin. */
@@ -33,6 +35,7 @@ export const marketsSchema = z.array(
     id: z.string(),
     symbol: z.string(),
     name: z.string(),
+    image: z.httpUrl().nullable().optional(),
     current_price: z.number().nullable(),
     market_cap: z.number().nullable(),
     total_volume: z.number().nullable(),
@@ -74,7 +77,13 @@ export const trendingPoolsSchema = z.object({
     .optional(),
 });
 
-export const tokenPoolsSchema = z.object({ data: z.array(poolSchema) });
+export const tokenPoolsSchema = z.object({
+  data: z.array(poolSchema),
+  /** The base tokens of the pools, asked for with `include=base_token`. */
+  included: z
+    .array(z.object({ id: z.string(), type: z.string(), attributes: z.object(tokenIdentity) }))
+    .optional(),
+});
 
 export const tokenSchema = z.object({
   data: z.object({

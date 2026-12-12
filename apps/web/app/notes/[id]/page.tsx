@@ -48,7 +48,7 @@ export default async function NotePage({ params }: Props) {
       <BackLink href="/">All moves</BackLink>
 
       <div className="mb-4 flex items-center gap-3">
-        <TokenAvatar symbol={move.token.symbol} size="detail" />
+        <TokenAvatar symbol={move.token.symbol} image={move.token.image} size="detail" />
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="text-title font-semibold">{move.token.symbol}</span>

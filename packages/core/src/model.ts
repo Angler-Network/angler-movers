@@ -69,6 +69,8 @@ export const tokenRefSchema = z.object({
   name: z.string(),
   mint: z.string(),
   coingeckoId: z.string().optional(),
+  /** The token's picture from CoinGecko. Absent when it has none. */
+  image: z.httpUrl().optional(),
 });
 export type TokenRef = z.infer<typeof tokenRefSchema>;
 

@@ -54,7 +54,13 @@ async function marketCandidates(
   return changes.flatMap((c) => {
     const mint = mints.get(c.coingeckoId);
     if (!mint) return [];
-    const token = { symbol: c.symbol, name: c.name, mint, coingeckoId: c.coingeckoId };
+    const token = {
+      symbol: c.symbol,
+      name: c.name,
+      mint,
+      coingeckoId: c.coingeckoId,
+      ...(c.image && { image: c.image }),
+    };
     return [
       { trigger: 'gainers_losers' as const, token, window: c.window, changePct: c.changePct },
     ];

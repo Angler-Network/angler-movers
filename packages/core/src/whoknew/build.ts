@@ -20,12 +20,18 @@ import { leadPool } from './verdict.ts';
 export type { BuildDeps, Prepared } from './pool-evidence.ts';
 
 export async function prepare(event: NewsEvent, { config, source }: BuildDeps): Promise<Prepared> {
-  const pools = await source.tokenPools(event.mint);
+  const pools = await source.tokenPools(event.mint, { withToken: true });
   const refs = topPools(pools.data.data, event.mint, config.prenews.poolsPerToken).map((pool) => ({
     pool: pool.attributes.address,
     mint: event.mint,
   }));
-  return { refs, tokenPage: { url: pools.pageUrl, endpoint: pools.endpoint } };
+  const image = pools.data.included?.find((token) => token.attributes.address === event.mint)
+    ?.attributes.image_url;
+  return {
+    refs,
+    tokenPage: { url: pools.pageUrl, endpoint: pools.endpoint },
+    ...(image && { image }),
+  };
 }
 
 /** Pools with trades come first: an empty pool is one line and belongs below them. */
@@ -36,7 +42,7 @@ function tradedFirst(chosen: readonly Chosen[]): Chosen[] {
 }
 
 function assembleNote(
-  { event, deps, at }: NoteInput,
+  { event, deps, at, prepared }: NoteInput,
   built: BuiltDraft,
   evidence: WhoKnewNote['evidence'],
   chart: WhoKnewNote['chart'],
@@ -53,7 +59,11 @@ function assembleNote(
       publishedAt: event.publishedAt,
       ...(event.ingestedAt && { ingestedAt: event.ingestedAt }),
     },
-    token: { symbol: event.symbol, mint: event.mint },
+    token: {
+      symbol: event.symbol,
+      mint: event.mint,
+      ...(prepared.image && { image: prepared.image }),
+    },
     draft,
     summary,
     ...(chart && { chart }),

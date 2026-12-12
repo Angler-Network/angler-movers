@@ -32,7 +32,7 @@ export function WhoKnewLead({
       <ListCard>
         <NoteRow
           href={`/who-knew/${note.id}`}
-          avatar={<TokenAvatar symbol={note.token.symbol} />}
+          avatar={<TokenAvatar symbol={note.token.symbol} image={note.token.image} />}
           heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
           badges={
             <>

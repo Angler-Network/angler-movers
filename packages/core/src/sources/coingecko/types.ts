@@ -50,7 +50,11 @@ export interface CoingeckoSource {
   /** USD price of several mints in one call, at most `COINGECKO_PRICE_BATCH`. */
   tokenPrices(mints: readonly string[]): Promise<Sourced<z.infer<typeof tokenPricesSchema>>>;
   tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
-  tokenPools(mint: string): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
+  /** `withToken` asks for the token itself (its picture) in the same response. */
+  tokenPools(
+    mint: string,
+    options?: { withToken?: true },
+  ): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
   /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
   topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;

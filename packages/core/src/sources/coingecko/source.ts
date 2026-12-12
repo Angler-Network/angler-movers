@@ -145,12 +145,12 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         `${terminal}/tokens/${mint}`,
       );
     },
-    async tokenPools(rawMint) {
+    async tokenPools(rawMint, options) {
       const mint = segment.mint(rawMint);
       return load(
         {
           path: `${onchain}/tokens/${mint}/pools`,
-          query: {},
+          query: options?.withToken ? { include: 'base_token' } : {},
           schema: tokenPoolsSchema,
           fixture: `token_pools/${mint}.json`,
         },
