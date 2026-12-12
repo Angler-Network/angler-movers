@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
-import { checkGrounding } from '../note/index.ts';
+import { checkGrounding, renderNote } from '../note/index.ts';
 import { createWhoKnew } from './service.ts';
 import { terminalNote } from './terminal.ts';
 import { leadPool } from './verdict.ts';
@@ -32,6 +32,15 @@ describe('the committed Who knew demo event', () => {
     const flags = note?.evidence.filter((i) => i.label.startsWith('Data covers the whole window'));
     expect(flags?.length).toBeGreaterThan(0);
     for (const flag of flags ?? []) expect(flag.value).toBe('yes');
+  });
+
+  it('says a baseline window with no trade had no trades, and prints no zero amount as a finding', async () => {
+    const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
+    const text = note
+      ? renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl })
+      : '';
+    expect(text).toMatch(/In the baseline window .+ before it, there were no trades\./);
+    expect(text).not.toMatch(/buys were \[\$0\.00\]|made by \[0\]/);
   });
 
   it('draws the flow chart of the pool the note leads with, the one its figures and buyers are about', async () => {

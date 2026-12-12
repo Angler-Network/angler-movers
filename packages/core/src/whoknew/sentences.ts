@@ -30,6 +30,13 @@ function coverageSentence(key: Key, flow: SeriesFlow, ids: Ids) {
 function baselineSentence(key: Key, flow: SeriesFlow, ids: Ids) {
   const { windowCovered, baselineCovered } = flow.analysis.coverage;
   if (windowCovered && baselineCovered) {
+    // A window with no trade is said so: three zeros would read as a finding.
+    if (flow.analysis.baseline.wallets === 0) {
+      return say(
+        ids,
+        `In the baseline window [[${key('baselineRange')}]] before it, there were no trades.`,
+      );
+    }
     return say(
       ids,
       `In the baseline window [[${key('baselineRange')}]] before it, buys were [[${key('baseline.buyUsd')}]] and sells [[${key('baseline.sellUsd')}]], made by [[${key('baseline.wallets')}]] ${plural(flow.analysis.baseline.wallets, 'wallet')}.`,

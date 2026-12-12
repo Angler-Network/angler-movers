@@ -20,6 +20,7 @@ export const {
   walletLines,
   commitView,
   pnlText,
+  hasNoPnlRecord,
   rankNotes,
   rankRules,
   strongest,
