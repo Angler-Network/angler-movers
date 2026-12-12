@@ -206,3 +206,35 @@ export function pnlText(
     outsized: boughtUsd > 0 && largest > rules.pnlOutsizedRatio * boughtUsd,
   };
 }
+
+type Rules = Pick<Config['whoKnew'], 'stableShare' | 'pnlOutsizedRatio'>;
+
+/**
+ * Whether the line of a wallet already says it may be a router or a bot: most of its realized
+ * profit is stablecoin, or its profit is far over what it bought in the events. Without a line
+ * nothing is known, so the wallet is not tagged.
+ */
+export function isBotLike(line: WalletLine | undefined, boughtUsd: number, rules: Rules): boolean {
+  const pnl = line && pnlText(line, boughtUsd, rules);
+  return pnl !== undefined && (pnl.stableShare !== undefined || pnl.outsized);
+}
+
+/**
+ * The wallets that are not bot-like first, and the bot-like ones after them, each group in the order
+ * it came in. `boughtUsd` is what the wallet bought in the events the list shows.
+ */
+export function splitBotLike<T extends { wallet: string }>(
+  items: readonly T[],
+  lines: ReadonlyMap<string, WalletLine>,
+  boughtUsd: (item: T) => number,
+  rules: Rules,
+): { traders: T[]; bots: T[] } {
+  const bots = items.filter((item) => isBotLike(lines.get(item.wallet), boughtUsd(item), rules));
+  return { traders: items.filter((item) => !bots.includes(item)), bots };
+}
+
+/** The lines kept in the data folder, as they are: no call is made. For a page that tags wallets and must not spend the call budget. */
+export const storedWalletLines = (
+  config: Pick<Config, 'dataDir' | 'whoKnew'>,
+): Promise<Map<string, WalletLine>> =>
+  readLines(join(config.dataDir, config.whoKnew.walletLinesFile));

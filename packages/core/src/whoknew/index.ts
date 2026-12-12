@@ -71,8 +71,11 @@ export {
 } from './verdict.ts';
 export {
   hasNoPnlRecord,
+  isBotLike,
   type PnlText,
   pnlText,
+  splitBotLike,
+  storedWalletLines,
   type WalletLine,
   walletLines,
 } from './wallet-lines.ts';
