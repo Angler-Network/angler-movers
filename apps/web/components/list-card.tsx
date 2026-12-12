@@ -19,6 +19,7 @@ const ROW = 'flex gap-2 px-3 py-(--news-padding) sm:gap-3 sm:px-4';
 export function NoteRow({
   href,
   mint,
+  search,
   avatar,
   heading,
   badges,
@@ -28,6 +29,8 @@ export function NoteRow({
   href?: string;
   /** The token the row is about: a list can put the rows of the tokens a visitor follows first. */
   mint?: string;
+  /** The text a filter field matches: the token's symbol, name and mint, in lower case. */
+  search?: string;
   avatar: ReactNode;
   heading: ReactNode;
   badges?: ReactNode;
@@ -56,7 +59,11 @@ export function NoteRow({
     </>
   );
   return (
-    <li data-mint={mint} className="border-b border-app-hairline last:border-b-0">
+    <li
+      data-mint={mint}
+      data-search={search}
+      className="border-b border-app-hairline last:border-b-0"
+    >
       {href ? (
         <Link href={href} className={`${ROW} items-center hover:bg-app-chip`}>
           {body}

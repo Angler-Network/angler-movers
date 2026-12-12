@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { FollowedOrder } from '@/components/followed-order';
+import { ListControls } from '@/components/list-controls';
 import { MovingCard } from '@/components/moving-card';
 import { ShowMore } from '@/components/show-more';
 import { StatusStrip } from '@/components/status-strip';
@@ -70,7 +70,8 @@ export default async function NoteList({
         />
       </div>
       <h2 className="mb-4 text-section font-semibold">Moving now</h2>
-      <FollowedOrder label="Show the moves of" />
+      <ListControls label="Filter the moves by token" />
+
       {moving.length === 0 ? (
         <p className="text-body text-app-muted">
           No token has moved {config.detector.thresholdPct}% or more since the last check.
