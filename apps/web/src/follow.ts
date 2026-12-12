@@ -44,7 +44,7 @@ export function previewFailure(error: unknown, accountLimit: number): PreviewSta
  * 'Would follow N': the coins it found are the first ones it read, not the list `movers follow` makes.
  */
 export function previewState(result: WalletPreview): Extract<PreviewState, { status: 'done' }> {
-  const tokens = result.followed.map(({ symbol, name }) => ({ symbol, name }));
+  const tokens = result.followed.map(({ symbol, name, mint }) => ({ symbol, name, mint }));
   const uncovered = result.uncovered.length;
   const notLooked = result.skipped + result.rateLimited + result.unreadable;
   const found = tokens.length;

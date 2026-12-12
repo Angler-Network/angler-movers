@@ -3,7 +3,7 @@ export type PreviewState =
   | { status: 'error'; message: string }
   | {
       status: 'done';
-      tokens: { symbol: string; name: string }[];
+      tokens: { symbol: string; name: string; mint: string }[];
       /** Mints that are not a CoinGecko coin: shown as a count, never followed. */
       uncovered: number;
       /** Mints past the lookup limit, and mints CoinGecko limited. */

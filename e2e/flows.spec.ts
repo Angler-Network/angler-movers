@@ -97,7 +97,7 @@ test('the news id alone opens the Who knew note of that news item', async ({ pag
   await expect(page.locator('main header')).toContainText(whoKnew.symbol);
 });
 
-test('the home page leads with the Who knew note; the wallet preview is collapsed below', async ({
+test('the home page leads with the Who knew note; the wallet field is open below it', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
@@ -106,7 +106,7 @@ test('the home page leads with the Who knew note; the wallet preview is collapse
   await expect(lead).toContainText(whoKnew.symbol);
   const [leadBox, moveBox] = [await lead.boundingBox(), await firstMove.boundingBox()];
   expect(leadBox?.y, 'the Who knew note sits above the moves').toBeLessThan(moveBox?.y ?? 0);
-  await expect(page.getByLabel('Wallet address')).toBeHidden();
+  await expect(page.getByLabel('Wallet address')).toBeVisible();
   await shot(page, testInfo, 'home-first-screen');
 });
 
@@ -158,7 +158,6 @@ test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {
     await page.goto('/');
-    await page.getByText('Follow a wallet: preview').click();
     await field(page).fill(address);
     await page.getByRole('button', { name: 'Preview' }).click();
   };
@@ -167,9 +166,37 @@ test.describe('the wallet field', () => {
     await submit(page, wallet);
     const result = page.getByRole('status');
     await expect(result).toContainText(/Would follow \d+ tokens?:/);
-    await expect(result).toContainText('Nothing is stored');
+    await expect(result.getByRole('listitem').first()).toBeVisible();
+    await expect(field(page), 'the address stays in the field').toHaveValue(wallet);
     expect(readdirSync(dataDir), 'the data directory').toEqual([]);
     await shot(page, testInfo, 'wallet-preview');
+  });
+
+  test('says so when the browser has no Solana wallet to connect', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Connect wallet' }).click();
+    await expect(page.locator('main').getByRole('alert')).toContainText('No Solana wallet found');
+  });
+
+  test('keeps the list in the browser and shows the followed tokens first', async ({ page }) => {
+    await submit(page, wallet);
+    await expect(page.getByRole('status')).toContainText(/Would follow \d+ tokens?:/);
+    const mints = await page.evaluate(() => {
+      const kept = JSON.parse(localStorage.getItem('angler-movers.followed') ?? 'null');
+      return kept?.mints as string[];
+    });
+    expect(mints.length).toBeGreaterThan(0);
+
+    await page.reload();
+    const chip = page.getByRole('button', { name: /^Followed tokens \(\d+\)$/ });
+    await expect(chip).toBeVisible();
+    await chip.click();
+    const shown = await page
+      .locator('[data-mint]:not([hidden])')
+      .evaluateAll((items) => items.map((item) => (item as HTMLElement).dataset.mint));
+    expect(shown.every((mint) => mint && mints.includes(mint))).toBe(true);
+    await page.getByRole('button', { name: 'Forget' }).click();
+    await expect(chip).toBeHidden();
   });
 
   test.describe('refuses', () => {

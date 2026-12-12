@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { FollowWallet } from '@/components/follow-wallet';
+import { FollowedOrder } from '@/components/followed-order';
 import { MovingCard } from '@/components/moving-card';
 import { ShowMore } from '@/components/show-more';
 import { StatusStrip } from '@/components/status-strip';
+import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import {
   ATTRIBUTION_TEXT,
@@ -58,7 +59,18 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
+      <div className="mb-8">
+        <WalletPanel
+          example={example}
+          attribution={
+            footAttributes
+              ? undefined
+              : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
+          }
+        />
+      </div>
       <h2 className="mb-4 text-section font-semibold">Moving now</h2>
+      <FollowedOrder label="Show the moves of" />
       {moving.length === 0 ? (
         <p className="text-body text-app-muted">
           No token has moved {config.detector.thresholdPct}% or more since the last check.
@@ -75,19 +87,6 @@ export default async function NoteList({
         remaining={movingPage.remaining}
         size={config.webPageSize}
       />
-      <details className="mt-8">
-        <summary className="cursor-pointer text-body font-medium">Follow a wallet: preview</summary>
-        <div className="mt-3">
-          <FollowWallet
-            example={example}
-            attribution={
-              footAttributes
-                ? undefined
-                : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
-            }
-          />
-        </div>
-      </details>
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
     </>
   );
