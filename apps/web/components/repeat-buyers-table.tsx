@@ -12,9 +12,12 @@ import {
   formatAddress,
   formatPeriod,
   formatUsd,
+  pnlText,
   soldText,
   windowText,
 } from '@/src/core';
+
+type PnlRules = Parameters<typeof pnlText>[2];
 
 /** What the wallet sold over its events; absent when an event does not say, so a sum never hides a gap. */
 function soldOf(buyer: RepeatBuyer): number | undefined {
@@ -35,28 +38,60 @@ function tags(buyer: RepeatBuyer): string[] {
 }
 
 /** What CoinGecko says about the wallet, each figure a link to its source. Nothing when the line was not read. */
-function CoingeckoLine({ line }: { line: WalletLine }) {
-  const { realizedUsd, tokens, source, topTraderOf } = line;
-  const sign = realizedUsd < 0 ? '-' : '+';
+function CoingeckoLine({
+  line,
+  bought,
+  rules,
+}: {
+  line: WalletLine;
+  bought: number;
+  rules: PnlRules;
+}) {
+  const { source, topTraderOf } = line;
+  const pnl = pnlText(line, bought, rules);
+  const signed = (usd: number) => `${usd < 0 ? '-' : '+'}${formatUsd(Math.abs(usd))}`;
+  const figure = (usd: number) => (
+    <ExternalAnchor href={source.url} className="font-semibold underline">
+      {signed(usd)}
+    </ExternalAnchor>
+  );
   return (
-    <p className="text-body text-app-muted [overflow-wrap:anywhere]">
-      CoinGecko: realized PnL on Solana{' '}
-      <ExternalAnchor href={source.url} className="font-semibold underline">
-        {sign}
-        {formatUsd(Math.abs(realizedUsd))}
-      </ExternalAnchor>{' '}
-      over {tokens} {tokens === 1 ? 'token' : 'tokens'}.
-      {topTraderOf.map((trader) => (
-        <span key={trader.mint}>
-          {' '}
-          Top trader of{' '}
-          <ExternalAnchor href={trader.source.url} className="font-semibold underline">
-            {trader.symbol}
-          </ExternalAnchor>
-          , number {trader.rank} in the list.
-        </span>
-      ))}
-    </p>
+    <div className="space-y-1 text-body text-app-muted [overflow-wrap:anywhere]">
+      {pnl && (
+        <p>
+          CoinGecko, for the whole wallet on Solana and not for these trades: realized PnL{' '}
+          {figure(pnl.realizedUsd)} and unrealized PnL {figure(pnl.unrealizedUsd)} over {pnl.tokens}{' '}
+          {pnl.tokens === 1 ? 'token' : 'tokens'}.
+          {pnl.stableShare !== undefined && (
+            <>
+              {' '}
+              {Math.round(pnl.stableShare * 100)}% of the realized figure is stablecoin, the flow of
+              a router or a market maker more than a trader's profit.
+            </>
+          )}
+          {pnl.outsized && (
+            <>
+              {' '}
+              The figure is far above what the wallet bought in these events: read it as a hint that
+              the wallet may be a router or a bot, not as a result.
+            </>
+          )}
+        </p>
+      )}
+      {topTraderOf.length > 0 && (
+        <p>
+          {topTraderOf.map((trader) => (
+            <span key={trader.mint}>
+              Top trader of{' '}
+              <ExternalAnchor href={trader.source.url} className="font-semibold underline">
+                {trader.symbol}
+              </ExternalAnchor>
+              , number {trader.rank} in the list.{' '}
+            </span>
+          ))}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -100,9 +135,11 @@ const HEAD = ['Wallet', 'News items', 'Tokens', 'Bought', 'Sold', 'Net', 'Last s
 export function RepeatBuyersTable({
   buyers,
   lines,
+  rules,
 }: {
   buyers: readonly RepeatBuyer[];
   lines: ReadonlyMap<string, WalletLine>;
+  rules: PnlRules;
 }) {
   return (
     <table className={stacked.table}>
@@ -122,7 +159,7 @@ export function RepeatBuyersTable({
           ['News items', buyer.newsCount],
           ['Tokens', buyer.tokenCount],
           ['Bought', formatUsd(buyer.totalUsd)],
-          ['Sold', sold === undefined ? 'not stored' : formatUsd(sold)],
+          ['Sold', sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold)],
           [
             'Net',
             sold === undefined
@@ -169,7 +206,11 @@ export function RepeatBuyersTable({
             <tr className="block sm:table-row">
               <td colSpan={HEAD.length} className="block pb-2 sm:table-cell">
                 {lines.has(buyer.wallet) && (
-                  <CoingeckoLine line={lines.get(buyer.wallet) as WalletLine} />
+                  <CoingeckoLine
+                    line={lines.get(buyer.wallet) as WalletLine}
+                    bought={buyer.totalUsd}
+                    rules={rules}
+                  />
                 )}
                 <details>
                   <summary className="min-h-11 cursor-pointer py-2 text-body font-medium">

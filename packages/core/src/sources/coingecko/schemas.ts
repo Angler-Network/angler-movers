@@ -236,13 +236,19 @@ export const topHoldersSchema = z.object({
   }),
 });
 
-/** The wallet's realized profit and loss on one network, from `/onchain/wallets/{address}/pnl`. */
+/** The wallet's realized and unrealized profit and loss on one network, from `/onchain/wallets/{address}/pnl`. */
 export const walletPnlSchema = z.object({
   data: z.object({
     attributes: z.object({
       wallet_address: z.string(),
       total_realized_pnl_usd: decimal,
+      /** Null or absent where CoinGecko holds no figure: the line then shows neither profit figure. */
+      total_unrealized_pnl_usd: decimal.nullable().optional(),
       total_tokens: z.number().int(),
+      /** Each token of the wallet with its realized profit, to tell how much of it is stablecoin. */
+      token_stats: z
+        .array(z.object({ address: z.string(), realized_pnl_usd: decimal.nullable() }))
+        .optional(),
     }),
   }),
 });

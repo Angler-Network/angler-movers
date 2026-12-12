@@ -53,7 +53,7 @@ export default async function RepeatEarlyBuyers() {
         ) : (
           <>
             <Card>
-              <RepeatBuyersTable buyers={buyers} lines={lines} />
+              <RepeatBuyersTable buyers={buyers} lines={lines} rules={config.whoKnew} />
             </Card>
             <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
           </>

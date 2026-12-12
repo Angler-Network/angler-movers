@@ -19,6 +19,7 @@ export const {
   coingeckoSource,
   walletLines,
   commitView,
+  pnlText,
   rankNotes,
   rankRules,
   strongest,
