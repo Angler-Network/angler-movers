@@ -45,6 +45,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     ...shareMetadata(title, description, config.noteBaseUrl, `/who-knew/${note.id}/image`),
+    // The same note as JSON, for an agent or a script.
+    alternates: { types: { 'application/json': `/api/who-knew/${note.id}` } },
   };
 }
 

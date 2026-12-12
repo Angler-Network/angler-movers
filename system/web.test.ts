@@ -5,6 +5,12 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  apiGradesSchema,
+  apiMoveNoteSchema,
+  apiMovesPageSchema,
+  apiWalletsSchema,
+  apiWhoKnewNoteSchema,
+  apiWhoKnewPageSchema,
   evidenceById,
   formatValue,
   noteFixtureSchema,
@@ -231,6 +237,36 @@ describe('next start on the production build, with no key in the environment', (
     const response = await page('/api/health');
     expect(response.status).toBe(200);
     expect(JSON.parse(response.html)).toMatchObject({ status: 'ok', commit: expect.any(String) });
+  });
+
+  it('answers each JSON route with data the shared schema parses, and links the pages to it', async () => {
+    const json = async (path: string) => {
+      const response = await fetch(`${base}${path}`);
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('access-control-allow-origin'), path).toBe('*');
+      return response.json();
+    };
+    const list = apiWhoKnewPageSchema.parse(await json('/api/who-knew?sort=strongest&limit=5'));
+    const id = `${event.newsId}-${event.mint}`;
+    expect(list.notes.map((note) => note.id)).toContain(id);
+    const note = apiWhoKnewNoteSchema.parse(await json(`/api/who-knew/${id}`));
+    expect(note.verdict?.text).not.toMatch(/\{e\d+\}/);
+    const moves = apiMovesPageSchema.parse(await json('/api/moves?limit=2'));
+    expect(moves.notes).toHaveLength(2);
+    expect(moves.next).toBe('/api/moves?limit=2&offset=2');
+    apiMoveNoteSchema.parse(await json(`/api/moves/${moves.notes[0]?.id}`));
+    apiWalletsSchema.parse(await json('/api/wallets'));
+    apiGradesSchema.parse(await json('/api/grades'));
+    const openapi = (await json('/api/openapi.json')) as { openapi: string; paths: object };
+    expect(openapi.openapi).toBe('3.1.0');
+    expect(Object.keys(openapi.paths)).toContain('/api/who-knew/{id}');
+    expect((await fetch(`${base}/api/who-knew/no-such-note`)).status).toBe(404);
+    expect((await fetch(`${base}/api/who-knew?limit=0`)).status).toBe(400);
+
+    const { html } = await page(`/who-knew/${id}`);
+    expect(html).toContain(`type="application/json" href="/api/who-knew/${id}"`);
+    const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
+    expect(sitemap).toContain(`/who-knew/${id}</loc>`);
   });
 
   it('answers 404 for a note that does not exist', async () => {

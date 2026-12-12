@@ -1,4 +1,14 @@
 export {
+  apiGradesSchema,
+  apiMoveNoteSchema,
+  apiMovesPageSchema,
+  apiWalletsSchema,
+  apiWhoKnewNoteSchema,
+  apiWhoKnewPageSchema,
+  openApi,
+  pageQuerySchema,
+} from './openapi.ts';
+export {
   type MoveSummary,
   movePath,
   moveSummary,
