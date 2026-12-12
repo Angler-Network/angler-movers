@@ -13,6 +13,7 @@ const ctx = {
     txPath: config.solana.explorerTxPath,
   },
   analysis: { windowSec: WINDOW_SEC, topBuyers: 1, minBuyUsd: 0, ...NO_BOT_RULES },
+  againstMinUsd: 1_000,
   fetchedAt: new Date(T + 60_000).toISOString(),
 };
 const strict = (message: string) => {

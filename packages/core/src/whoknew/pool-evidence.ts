@@ -87,6 +87,7 @@ function flowContext(config: Config, poolPageUrl: string, fetchedAt: string): Fl
       minBuyShare: config.whoKnew.minBuyShare,
       bot: config.whoKnew.bot,
     },
+    againstMinUsd: config.whoKnew.unusualMinUsd,
     fetchedAt,
   };
 }
@@ -101,12 +102,18 @@ export async function priceAfter(
     config.whoKnew;
   const candleSec = candleSeconds(ohlcvTimeframe, ohlcvAggregate);
   const elapsedSec = Math.max(0, (at - publishedAt) / MS_PER_SEC);
-  const limit = Math.min(ohlcvMaxCandles, Math.ceil((elapsedSec + chartLeadSec) / candleSec) + 1);
+  // News older than its horizon is read back from the end of the horizon: the newest candles of the pool would not reach it.
+  const spanSec = Math.min(elapsedSec, afterHorizonSec + candleSec) + chartLeadSec;
+  const limit = Math.min(ohlcvMaxCandles, Math.ceil(spanSec / candleSec) + 1);
+  const horizonOver = elapsedSec > afterHorizonSec + candleSec;
   try {
     const response = await source.ohlcv(pool, {
       timeframe: ohlcvTimeframe,
       aggregate: ohlcvAggregate,
       limit,
+      ...(horizonOver && {
+        beforeTimestamp: Math.ceil(publishedAt / MS_PER_SEC + afterHorizonSec + candleSec),
+      }),
     });
     return afterItems(response, {
       publishedAt,

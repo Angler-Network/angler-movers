@@ -13,6 +13,7 @@ export const ELLIPSIS = '…';
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const ratio = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
 const CHANGE_DECIMALS = 2;
 const change = new Intl.NumberFormat(LOCALE, {
   maximumFractionDigits: CHANGE_DECIMALS,
@@ -161,6 +162,8 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);
     case 'minutes':
       return formatDuration(value);
+    case 'times':
+      return `${ratio.format(value)}x`;
     case 'text':
       return String(value);
     case 'address':

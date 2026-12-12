@@ -55,6 +55,18 @@ export function liveTransport(config: Config): Transport {
   };
 }
 
+/** A transport that counts the requests that reach it, a cache hit of the inner one included: the count is never lower than the calls made. */
+export function countCalls(inner: Transport): { transport: Transport; count: () => number } {
+  let calls = 0;
+  return {
+    transport: (request) => {
+      calls++;
+      return inner(request);
+    },
+    count: () => calls,
+  };
+}
+
 export function fixtureTransport(root: string): Transport {
   return (request) => readFixture(root, request.fixture, request.schema);
 }

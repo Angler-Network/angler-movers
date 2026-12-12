@@ -1,4 +1,6 @@
 export { type Analyzer, createAnalyzer } from './analyzer.ts';
+export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './backfill.ts';
+export { type BackfillOptions, runBackfill } from './backfill-live.ts';
 export { buyersLine, leadNote, listedBuyers } from './buyers.ts';
 export type { FlowChart } from './flow-chart.ts';
 export {
@@ -9,6 +11,14 @@ export {
   whoKnewNoteSchema,
 } from './model.ts';
 export { NO_DATA_TEXT, type NoFlow, noFlowKind, noFlowLine } from './no-flow.ts';
+export {
+  type EventScore,
+  eventScore,
+  type Ranked,
+  type RankRules,
+  rankNotes,
+  strongest,
+} from './rank.ts';
 export {
   type RepeatBuyer,
   type RepeatEvent,

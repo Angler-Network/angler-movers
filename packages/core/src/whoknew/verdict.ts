@@ -44,7 +44,10 @@ export interface Verdict {
 
 type Input = Pick<WhoKnewNote, 'summary' | 'evidence' | 'token'>;
 
-const numberOf = (byId: ReadonlyMap<string, Pick<Evidence, 'value'>>, id: string | undefined) => {
+export const numberOf = (
+  byId: ReadonlyMap<string, Pick<Evidence, 'value'>>,
+  id: string | undefined,
+) => {
   const value = id === undefined ? undefined : byId.get(id)?.value;
   return typeof value === 'number' ? value : undefined;
 };

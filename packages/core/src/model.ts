@@ -26,6 +26,7 @@ export const unitSchema = z.enum([
   'count',
   'tokens',
   'minutes',
+  'times',
   'text',
   'address',
   'time',

@@ -18,6 +18,7 @@ export {
 export { createCoingeckoSource } from './source.ts';
 export type { TradesOptions } from './trades.ts';
 export {
+  countCalls,
   endpointOf,
   fixtureTransport,
   liveTransport,

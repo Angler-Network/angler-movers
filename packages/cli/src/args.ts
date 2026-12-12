@@ -18,6 +18,8 @@ export const USAGE = `Usage: movers <command>
                                    (demo and whoknew print Markdown with --markdown, and when piped)
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
+  whoknew backfill [--days <n>] [--max-calls <n>]
+                                   write a Who knew note for the news of the last days (30), rank them, stop after n CoinGecko calls
   whoknew watch                    as news arrives, write a Who knew note for each Solana token it names
   follow <wallet>                  also watch the CoinGecko coins a Solana wallet holds
   notes                            list the stored notes
@@ -29,6 +31,7 @@ export type Command =
   | { name: 'explain'; query: string; window?: Move['window']; force?: true }
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
+  | { name: 'whoknew-backfill'; days?: number; maxCalls?: number }
   | { name: 'whoknew-buyers' }
   | { name: 'whoknew-active' }
   | { name: 'whoknew'; query: string; markdown: boolean }
@@ -50,6 +53,13 @@ function only(positionals: string[], what: string): string {
   const [first, ...rest] = positionals;
   if (!first || rest.length > 0) throw new UsageError(`Give exactly one ${what}.`);
   return first;
+}
+
+function positiveInt(value: string, flag: string): number {
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1)
+    throw new UsageError(`${flag} must be a whole number of 1 or more.`);
+  return number;
 }
 
 export function parseCommand(argv: string[]): Command {
@@ -80,6 +90,15 @@ export function parseCommand(argv: string[]): Command {
     case 'whoknew': {
       const query = only(args, 'news id or token');
       if (query === 'watch') return { name: 'whoknew-watch' };
+      if (query === 'backfill') {
+        return {
+          name: 'whoknew-backfill',
+          ...(values.days !== undefined && { days: positiveInt(values.days, '--days') }),
+          ...(values['max-calls'] !== undefined && {
+            maxCalls: positiveInt(values['max-calls'], '--max-calls'),
+          }),
+        };
+      }
       if (query === 'buyers') return { name: 'whoknew-buyers' };
       return query === 'active'
         ? { name: 'whoknew-active' }
@@ -109,6 +128,8 @@ function parse(argv: string[]) {
       to: { type: 'string' },
       window: { type: 'string' },
       once: { type: 'boolean' },
+      days: { type: 'string' },
+      'max-calls': { type: 'string' },
       force: { type: 'boolean' },
       markdown: { type: 'boolean' },
       help: { type: 'boolean', short: 'h' },

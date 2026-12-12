@@ -187,6 +187,12 @@ A note gives the purchases (USD, transaction, time), the earlier events of the w
 
 Limits: CoinGecko has no wallet stream, so only buffered pools are read, and only the trades that the buffer holds. The data does not show who owns a wallet or why it traded. The recorded demo set has no repeat wallet, so the demo page says that no wallet is watched and shows no made-up purchase.
 
+### Backfill and ranking
+
+`npm run movers -- whoknew backfill [--days 30] [--max-calls 3000]` writes a Who knew note for the Angler news of the last days (30 at most) about the coins of the Solana category, by the same rules as the watcher and with the trades range route. It reads the news of each coin in slices of three days, oldest first, so a story is merged into its first item. It stops once it has made `WHOKNEW_BACKFILL_MAX_CALLS` calls to CoinGecko (3,000 of the 500,000 a month) and keeps what it has done in `whoknew-backfill.json`, so a rerun goes on where it stopped. It prints the items read, the notes written, why the other events got none, and the CoinGecko calls it made. It needs live mode and `ANGLER_API_KEY`; set `ANGLER_NEWS_LIMIT=200` to read a full slice.
+
+Each note stores two more figures: the net flow of the window (buys minus sells) and the volume of the window against the period before it, as a ratio. The score of an event is read from stored figures only: its flow (the ratio, weighed by how one-sided the trading was, and zero under `WHOKNEW_UNUSUAL_MIN_USD`) plus `WHOKNEW_SCORE_PRICE_WEIGHT` points for each percent of price change in the hour after. Selling counts as much as buying. `createWhoKnew(...).ranked()` returns the notes by score with two flags, `unusual` (the verdict says unusual buying or selling) and `priceMove` (a change of at least `WHOKNEW_PRICE_MOVE_PCT`); `strongest()` returns the highest score of the last `WHOKNEW_LEAD_HOURS` hours. A score says how far the flow was from normal. It does not say why anyone traded.
+
 ### Who knew watcher
 
 `movers whoknew <news-id|symbol|mint>` prints the stored Who knew notes of a news id (digits) or of a token. `movers whoknew watch` writes them as news arrives:
@@ -304,6 +310,7 @@ npm run movers -- post <note-id> --to telegram   # or discord
 npm run movers -- whoknew <news-id|symbol|mint>  # the Who knew notes of a news item or a token
 npm run movers -- whoknew buyers                 # repeat early buyers
 npm run movers -- whoknew active                 # early buyers are active
+npm run movers -- whoknew backfill               # Who knew notes for the news of the last 30 days
 npm run movers -- whoknew watch                  # news arrival, trade buffer, Who knew notes
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- grade                          # grade the notes whose hour is over
@@ -366,6 +373,7 @@ The live instance has the hackathon key. `GET /key` on 8 December 2026 showed 50
 | --- | --- |
 | Trade buffer of the "Early buyers are active" notes (`whoknew watch`): each poll reads the trending pools, the pools of each followed token, and two calls (trades, large trades) for each of at most `PRENEWS_MAX_POOLS` (10) pools, every `PRENEWS_POLL_INTERVAL_SEC` (300) seconds | about 250, plus 12 for each followed token |
 | One Who knew analysis: the token's pools (1 call), then for each of at most `PRENEWS_POOLS_PER_TOKEN` (2) pools one candle call and one range call for each 300 trades of the 30 minutes (one on a usual pool, at most `COINGECKO_TRADES_RANGE_MAX_PAGES`, 10) | 5 on a usual news item, at most 23 (1 + 2 x (1 + 10)), at `WHOKNEW_MAX_PER_HOUR` (30) analyses: about 150 usually, at most 690 |
+| One backfill (`whoknew backfill`, 30 days, a one-off) | at most `WHOKNEW_BACKFILL_MAX_CALLS` (3,000). Measured on 11 December 2026: 2,477 news items of the 50 coins of the Solana category, 207 notes, 1,520 CoinGecko calls over three runs (about 7 a note) |
 | Tag mapping of each news item (`/search` and `/coins/{id}`) | 1 search, and 1 coin page for each ranked candidate of the symbol |
 | Move detector (`watch`): markets (2 calls), trending pools, a token and pools call for each followed token, a coin call for each market mover over the threshold, every `WATCH_INTERVAL_SEC` (300) seconds | at least 36 |
 | Evidence of one new move: token, pools, top holders, hour candles, trades; plus large trades for a silent move | 5 or 6 for each move |
