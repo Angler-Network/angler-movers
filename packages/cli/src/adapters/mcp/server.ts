@@ -1,8 +1,16 @@
-import type { Config, Pipeline, WhoKnew } from '@angler-movers/core';
+import {
+  type Config,
+  createNoteStore,
+  createWhoKnew,
+  type Pipeline,
+  type WhoKnew,
+} from '@angler-movers/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { secretsOf } from '../../errors.ts';
 import { CLI_VERSION } from '../../version.ts';
+import { registerStoreTools, type StoreToolContext } from './store-tools.ts';
 import { registerTools } from './tools.ts';
 
 const SERVER_NAME = 'angler-movers';
@@ -31,4 +39,43 @@ export async function serveStdio(server: McpServer, signal: AbortSignal): Promis
   process.stdin.once('end', close);
   await server.connect(new StdioServerTransport());
   await closed;
+}
+
+/**
+ * The tools that read the stored notes only, for the public HTTP endpoint: no tool calls CoinGecko,
+ * Angler, Solana or the model, and none writes.
+ */
+export function createReadOnlyMcpServer(
+  config: Config,
+  /** The move notes as the caller shows them; the stored notes when absent. */
+  moves: StoreToolContext['moves'] | undefined,
+  warn: (message: string) => void,
+): McpServer {
+  const server = new McpServer({ name: SERVER_NAME, version: CLI_VERSION });
+  registerStoreTools(
+    server,
+    {
+      config,
+      moves: moves ?? createNoteStore(config, warn),
+      whoKnew: createWhoKnew(config, undefined, warn),
+      secrets: secretsOf(config),
+    },
+    { live: false },
+  );
+  return server;
+}
+
+/**
+ * Answers one HTTP request of the Streamable HTTP transport, stateless: a server and a transport
+ * for each request, the answer as JSON, no session to keep between requests.
+ */
+export async function answerMcpHttp(request: Request, server: McpServer): Promise<Response> {
+  // No session id generator: the stateless mode of the transport.
+  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+  await server.connect(transport);
+  try {
+    return await transport.handleRequest(request);
+  } finally {
+    await server.close();
+  }
 }

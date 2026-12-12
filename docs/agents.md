@@ -17,12 +17,16 @@ Two ways to connect:
 
 | Server | Start | Tools |
 | --- | --- | --- |
+| HTTP, the live data, nothing to install | `https://movers.angler.network/mcp` (Streamable HTTP, stateless) | The tools that read the store: `list_who_knew`, `who_knew` (stored notes only), `list_move_notes`, `get_move_note`, `repeat_early_buyers`. No tool calls an outside service. 60 requests a minute from one address. |
 | stdio, from a clone | `npm ci`, then `node /path/to/angler-movers/packages/cli/src/main.ts mcp`. `DEMO_MODE=true` needs no key. | All the tools below. |
 
 Client configuration (Claude Code):
 
 ```sh
-claude mcp add angler-movers -e DEMO_MODE=true -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
+# The live data over HTTP
+claude mcp add --transport http angler-movers https://movers.angler.network/mcp
+# Your own copy over stdio
+claude mcp add angler-movers-local -e DEMO_MODE=true -- node /path/to/angler-movers/packages/cli/src/main.ts mcp
 ```
 
 | Tool | Call it to | Input | Key output fields | Cost |

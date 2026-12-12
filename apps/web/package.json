@@ -18,6 +18,7 @@
     "typescript": "npm:@typescript/typescript6@6.0.2"
   },
   "dependencies": {
+    "@angler-movers/cli": "0.0.0",
     "@angler-movers/core": "0.0.0",
     "@angler-network/charts": "0.1.0",
     "@wallet-standard/app": "1.1.1",
