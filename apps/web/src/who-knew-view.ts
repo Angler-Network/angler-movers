@@ -48,7 +48,7 @@ export function viewHref(view: WhoKnewView, page = 1): string {
 
 /**
  * The notes in the order and with the filter of the view. `notes` is in list order (newest first, notes with no trade last), which "newest" keeps. "Strongest" is the
- * score of the stored figures (README, "Backfill and ranking"); a note that scores nothing comes
+ * score of the stored figures (docs/features.md, "Backfill and ranking"); a note that scores nothing comes
  * after the ones that do, newest first.
  */
 export function arranged<T extends WhoKnewNote>(

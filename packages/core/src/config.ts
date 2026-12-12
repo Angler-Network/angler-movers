@@ -122,7 +122,9 @@ const envSchema = z
     // Where the web view sends a visitor to learn how Who knew notes are written.
     WEB_WHOKNEW_DOCS_URL: z
       .url()
-      .default('https://github.com/Angler-Network/angler-movers#who-knew-watcher'),
+      .default(
+        'https://github.com/Angler-Network/angler-movers/blob/main/docs/features.md#who-knew-watcher',
+      ),
 
     // The page for agents (MCP, JSON routes, how to cite): the foot of every page and /llms.txt link it.
     WEB_AGENTS_DOCS_URL: z
