@@ -36,7 +36,7 @@ export function WhoKnewRows({ notes, config }: { notes: readonly WhoKnewNote[]; 
                 ) : (
                   <Badge tone="muted">{noFlowLine(note)}</Badge>
                 )}
-                {note.demo && <DemoBadge />}
+                {note.demo && !config.demoMode && <DemoBadge />}
               </>
             }
           >
