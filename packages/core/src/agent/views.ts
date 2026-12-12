@@ -22,8 +22,9 @@ const VERDICT_LABELS = [
 /** The page of a note on the web view, and its address when the base address is known. */
 const pageFields = {
   path: z.string().describe('The page of the note on the web view, from its root'),
+  // Not httpUrl: a local web view (http://localhost:3000) is a valid base address.
   url: z
-    .httpUrl()
+    .url({ protocol: /^https?$/ })
     .optional()
     .describe('The full address of the page; absent when no base address is set'),
 };

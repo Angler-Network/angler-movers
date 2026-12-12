@@ -229,7 +229,10 @@ ${moveText(note, asMarkdown)}`
       markdown,
     },
     outputSchema: {
-      note: noteSchema.extend({ path: z.string(), url: z.httpUrl().optional() }),
+      note: noteSchema.extend({
+        path: z.string(),
+        url: z.url({ protocol: /^https?$/ }).optional(),
+      }),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },
   };
