@@ -1,5 +1,5 @@
 import type { Config, StoredTrade, WhoKnewNote } from '@angler-movers/core';
-import { explorerPageUrl, formatValue } from './core.ts';
+import { explorerPageUrl, formatPeriod, formatTime, formatValue } from './core.ts';
 import { withoutSeries } from './format.ts';
 
 type Pool = NonNullable<WhoKnewNote['summary']>[number];
@@ -8,9 +8,19 @@ type Buyer = Pool['buyers'][number];
 /** What the figure is of the transactions: their USD, their number, or the wallets in them. */
 export type Measure = 'usd' | 'count' | 'wallets';
 
+/** What a sheet says of a figure that is not a sum of stored transactions. */
+const FROM_CANDLES =
+  'A price read from the one-minute candles of the pool. The call below returned them.';
+const NO_LIST =
+  'The note keeps no list of the transactions behind this figure. The call below returned it.';
+
 export interface FigureDetail {
   label: string;
+  /** "Bought, 05:05 to 05:20 UTC, 7 Dec 2026": what a sum is and the period it covers. Absent for a figure that is not a sum. */
+  heading?: string;
   value: string;
+  /** What the figure is, for one that is not a sum of stored transactions. */
+  what: string;
   /** The key of the transactions the figure adds up, in `sets`. */
   set?: string;
   measure?: Measure;
@@ -19,7 +29,8 @@ export interface FigureDetail {
   url: string;
   /** The route that returned the value, without the key. */
   endpoint: string;
-  fetchedAt: string;
+  /** When the route was read, in the site's time format. */
+  read: string;
 }
 
 export interface FigureDetails {
@@ -45,6 +56,12 @@ function periodOf(note: WhoKnewNote, id: string | undefined): [number, number] |
     : [from, to];
 }
 
+/** ", 05:05 to 05:20 UTC, 7 Dec 2026" for the period an item holds; nothing where it holds none. */
+function periodText(note: WhoKnewNote, id: string | undefined): string {
+  const value = note.evidence.find((item) => item.id === id)?.value;
+  return typeof value === 'string' && periodOf(note, id) ? `, ${formatPeriod(value)}` : '';
+}
+
 /** A trade of a pool and its place in the page's list of trades. */
 interface Placed {
   trade: StoredTrade;
@@ -56,7 +73,13 @@ interface Binder {
   note: WhoKnewNote;
   figures: FigureDetails['figures'];
   sets: FigureDetails['sets'];
-  bind: (id: string | undefined, set: string, trades: Placed[], measure: Measure) => void;
+  bind: (
+    id: string | undefined,
+    set: string,
+    trades: Placed[],
+    measure: Measure,
+    heading: string,
+  ) => void;
   address: (id: string | undefined) => unknown;
 }
 
@@ -66,43 +89,66 @@ const ofKind = (trades: readonly Placed[], kind: StoredTrade['kind']) =>
   trades.filter(({ trade }) => trade.kind === kind);
 
 /** The sums of the window of one pool: bought and sold, their counts, and the wallets. */
-function bindWindow({ bind }: Binder, pool: Pool, window: Placed[]) {
+function bindWindow({ bind, note }: Binder, pool: Pool, window: Placed[]) {
   const key = (name: string) => `${pool.pool}:${name}`;
-  bind(pool.buyUsd, key('buy'), ofKind(window, 'buy'), 'usd');
-  bind(pool.buyCount, key('buy'), ofKind(window, 'buy'), 'count');
-  bind(pool.sellUsd, key('sell'), ofKind(window, 'sell'), 'usd');
-  bind(pool.sellCount, key('sell'), ofKind(window, 'sell'), 'count');
+  const period = periodText(note, pool.window);
+  bind(pool.buyUsd, key('buy'), ofKind(window, 'buy'), 'usd', `Bought${period}`);
+  bind(pool.buyCount, key('buy'), ofKind(window, 'buy'), 'count', `Buys${period}`);
+  bind(pool.sellUsd, key('sell'), ofKind(window, 'sell'), 'usd', `Sold${period}`);
+  bind(pool.sellCount, key('sell'), ofKind(window, 'sell'), 'count', `Sells${period}`);
   bind(
     pool.wallets,
     key('wallets'),
     window.filter(({ trade }) => trade.wallet),
     'wallets',
+    `Wallets that traded${period}`,
   );
 }
 
 /** The same sums for the period before the window. */
 function bindBaseline({ bind, note }: Binder, pool: Pool, stored: Placed[]) {
   const earlier = within(stored, periodOf(note, pool.baseline?.range));
-  bind(pool.baseline?.buyUsd, `${pool.pool}:base-buy`, ofKind(earlier, 'buy'), 'usd');
-  bind(pool.baseline?.sellUsd, `${pool.pool}:base-sell`, ofKind(earlier, 'sell'), 'usd');
+  const period = periodText(note, pool.baseline?.range);
+  bind(
+    pool.baseline?.buyUsd,
+    `${pool.pool}:base-buy`,
+    ofKind(earlier, 'buy'),
+    'usd',
+    `Bought before that${period}`,
+  );
+  bind(
+    pool.baseline?.sellUsd,
+    `${pool.pool}:base-sell`,
+    ofKind(earlier, 'sell'),
+    'usd',
+    `Sold before that${period}`,
+  );
 }
 
 /** What each listed wallet bought and sold in the window, and its largest transaction. */
 function bindBuyers(binder: Binder, pool: Pool, window: Placed[]) {
-  const { bind, address, figures } = binder;
+  const { bind, address, figures, note } = binder;
+  const period = periodText(note, pool.window);
   for (const buyer of [...pool.buyers, ...(pool.boughtAndSold ?? [])] as Buyer[]) {
     const wallet = address(buyer.wallet);
     const own = window.filter(({ trade }) => trade.wallet === wallet);
     const name = (part: string) => `${pool.pool}:${String(wallet)}:${part}`;
-    bind(buyer.usd, name('buy'), ofKind(own, 'buy'), 'usd');
-    bind(buyer.soldUsd, name('sell'), ofKind(own, 'sell'), 'usd');
-    bind(buyer.soldCount, name('sell'), ofKind(own, 'sell'), 'count');
+    bind(buyer.usd, name('buy'), ofKind(own, 'buy'), 'usd', `Bought by this wallet${period}`);
+    bind(buyer.soldUsd, name('sell'), ofKind(own, 'sell'), 'usd', `Sold by this wallet${period}`);
+    bind(
+      buyer.soldCount,
+      name('sell'),
+      ofKind(own, 'sell'),
+      'count',
+      `Sells by this wallet${period}`,
+    );
     const hash = address(buyer.tx);
     bind(
       buyer.txUsd,
       name(`tx:${String(hash)}`),
       own.filter(({ trade }) => trade.tx === hash),
       'usd',
+      'Largest transaction of this wallet',
     );
     const receiver = address(buyer.receiver);
     if (typeof receiver === 'string' && receiver !== wallet) {
@@ -129,9 +175,10 @@ export function figureDetails(note: WhoKnewNote, config: Pick<Config, 'solana'>)
     figures[item.id] = {
       label: withoutSeries(item.label),
       value: formatValue(item),
+      what: item.source.endpoint.includes('/ohlcv/') ? FROM_CANDLES : NO_LIST,
       url: item.source.url,
       endpoint: item.source.endpoint,
-      fetchedAt: item.source.fetchedAt,
+      read: formatTime(item.source.fetchedAt),
     };
   }
 
@@ -151,11 +198,11 @@ export function figureDetails(note: WhoKnewNote, config: Pick<Config, 'solana'>)
     figures,
     sets,
     address: (id) => (id ? byId.get(id)?.value : undefined),
-    bind(id, set, listed, measure) {
+    bind(id, set, listed, measure, heading) {
       const figure = id ? figures[id] : undefined;
       if (!id || !figure || listed.length === 0 || !adds(id, listed, measure)) return;
       sets[set] = listed.map(({ index }) => index);
-      Object.assign(figure, { set, measure });
+      Object.assign(figure, { set, measure, heading });
     },
   };
 

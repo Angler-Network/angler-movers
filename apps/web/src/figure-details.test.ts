@@ -99,6 +99,15 @@ describe('figureDetails', () => {
     expect(used).not.toContain('late');
   });
 
+  it('heads a sum with what it is and the period it covers, and says when the route was read in the site format', () => {
+    expect(details.figures.e2?.heading).toMatch(
+      /^Bought, \d\d:\d\d to \d\d:\d\d UTC, \d+ \w+ 2026$/,
+    );
+    expect(details.figures.e2?.read).toMatch(/^\d\d:\d\d UTC, 11 Dec 2026$/);
+    expect(details.figures.e5?.heading).toBeUndefined();
+    expect(details.figures.e5?.what).toMatch(/keeps no list of the transactions/);
+  });
+
   it('ties a largest transaction to that one transaction', () => {
     expect(listed(details.figures.e8?.set, details).map((t) => t.tx)).toEqual(['tx1']);
   });

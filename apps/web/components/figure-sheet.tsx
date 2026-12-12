@@ -2,6 +2,7 @@
 
 import { ExternalLink, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { CopyButton } from '@/components/copy-button';
 import type { FigureDetails } from '@/src/figure-details';
 
 const TIME_START = 11;
@@ -9,6 +10,8 @@ const TIME_END = 19;
 const USD_FRACTION = 2;
 const ADDRESS_EDGE = 4;
 const SHORT_MIN = 12;
+/** The transactions a sheet lists before the rest fold under "and N more". */
+const ROWS_SHOWN = 20;
 
 const usd = (value: number) =>
   `$${value.toLocaleString('en-US', { minimumFractionDigits: USD_FRACTION, maximumFractionDigits: USD_FRACTION })}`;
@@ -24,6 +27,7 @@ const noun = (count: number, word: string) => `${count} ${count === 1 ? word : `
  */
 export function FigureSheet({ details }: { details: FigureDetails }) {
   const [open, setOpen] = useState<string | undefined>();
+  const [all, setAll] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -40,6 +44,7 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
   }, [details]);
 
   useEffect(() => {
+    setAll(false);
     if (open && !dialog.current?.open) dialog.current?.showModal();
   }, [open]);
 
@@ -51,11 +56,11 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
   const sum = trades.reduce((total, trade) => total + trade.usd, 0);
   const wallets = new Set(trades.flatMap((trade) => (trade.wallet ? [trade.wallet] : []))).size;
   const total =
-    figure?.measure === 'usd'
-      ? `Sum of ${noun(trades.length, 'transaction')}: ${usd(sum)}`
-      : figure?.measure === 'wallets'
-        ? `${noun(wallets, 'distinct wallet')} in ${noun(trades.length, 'transaction')}`
-        : noun(trades.length, 'transaction');
+    figure?.measure === 'wallets'
+      ? `${noun(wallets, 'distinct wallet')} in ${noun(trades.length, 'transaction')}`
+      : `Sum of ${noun(trades.length, 'transaction')}`;
+  const listed = all ? trades : trades.slice(0, ROWS_SHOWN);
+  const hidden = trades.length - listed.length;
 
   return (
     // A dialog closes on Escape by itself; a click on the backdrop is the pointer's way to the same end.
@@ -71,15 +76,13 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
         <div className="flex max-h-[85dvh] flex-col">
           <div className="flex items-start justify-between gap-4 border-b border-app-hairline px-5 py-4">
             <div className="min-w-0">
-              <h2
-                id="figure-sheet-title"
-                className="text-label uppercase tracking-wide text-app-faint"
-              >
-                {figure.label}
+              <h2 id="figure-sheet-title" className="text-body font-semibold">
+                {figure.heading ?? figure.label}
               </h2>
               <p className="mt-1 text-section font-semibold [overflow-wrap:anywhere]">
                 {figure.value}
               </p>
+              {figure.heading && <p className="mt-1 text-label text-app-muted">{figure.label}</p>}
             </div>
             <button
               type="button"
@@ -93,7 +96,6 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
           <div className="overflow-y-auto px-5 py-4">
             {trades.length > 0 ? (
               <>
-                <p className="mb-2 text-body font-semibold">{total}</p>
                 {figure.receiver && (
                   <p className="mb-2 text-label text-app-muted">
                     These are the trades of the signer. The wallet that received the token is{' '}
@@ -110,17 +112,27 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                   </p>
                 )}
                 <table className="w-full text-left text-label">
-                  <thead className="sr-only">
+                  <thead className="text-app-faint">
                     <tr>
-                      <th>Time</th>
-                      <th>Side</th>
-                      <th>Wallet</th>
-                      <th>USD</th>
-                      <th>Transaction</th>
+                      <th scope="col" className="py-1 pr-2 font-medium">
+                        Time
+                      </th>
+                      <th scope="col" className="py-1 pr-2 font-medium">
+                        Side
+                      </th>
+                      <th scope="col" className="py-1 pr-2 font-medium">
+                        Wallet
+                      </th>
+                      <th scope="col" className="py-1 pr-2 text-right font-medium">
+                        USD
+                      </th>
+                      <th scope="col" className="py-1 font-medium">
+                        <span className="sr-only">Transaction in the explorer</span>
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-app-hairline">
-                    {trades.map((trade, index) => (
+                    {listed.map((trade, index) => (
                       // The list is fixed for as long as the sheet shows it, and two equal swaps can share a transaction.
                       // biome-ignore lint/suspicious/noArrayIndexKey: see above
                       <tr key={index}>
@@ -156,7 +168,7 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label={`Open transaction ${shorten(trade.tx)} in the explorer, new tab`}
-                            className="inline-flex size-8 items-center justify-center text-app-muted hover:text-app-ink"
+                            className="inline-flex size-11 items-center justify-center text-app-muted hover:text-app-ink sm:size-8"
                           >
                             <ExternalLink className="size-4" aria-hidden />
                           </a>
@@ -164,19 +176,45 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                       </tr>
                     ))}
                   </tbody>
+                  <tfoot className="border-t border-app-hairline-strong text-body font-semibold">
+                    {hidden > 0 && (
+                      <tr>
+                        <td colSpan={5} className="py-1">
+                          <button
+                            type="button"
+                            onClick={() => setAll(true)}
+                            aria-expanded={all}
+                            className="min-h-11 text-body font-normal text-app-muted underline hover:text-app-ink"
+                          >
+                            and {hidden} more
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+                    <tr>
+                      <th scope="row" colSpan={3} className="py-1.5 pr-2 text-left font-semibold">
+                        {total}
+                      </th>
+                      <td className="py-1.5 pr-2 text-right tabular-nums">
+                        {figure.measure === 'usd' ? usd(sum) : ''}
+                      </td>
+                      <td />
+                    </tr>
+                  </tfoot>
                 </table>
               </>
             ) : (
-              <p className="text-body text-app-muted">
-                This figure is not a sum of stored transactions. It comes from the call below.
-              </p>
+              <p className="text-body text-app-muted">{figure.what}</p>
             )}
             <h3 className="mt-5 text-label uppercase tracking-wide text-app-faint">API call</h3>
-            <p className="mt-1 font-mono text-label text-app-muted [overflow-wrap:anywhere]">
-              GET {figure.endpoint}
-            </p>
+            <div className="mt-1 flex items-start gap-2 rounded-md bg-app-chip py-1 pl-3 pr-1">
+              <code className="min-w-0 flex-1 py-1.5 font-mono text-label text-app-muted [overflow-wrap:anywhere]">
+                GET {figure.endpoint}
+              </code>
+              <CopyButton value={`GET ${figure.endpoint}`} label="Copy the API call" />
+            </div>
             <p className="mt-1 text-label text-app-faint">
-              Read {figure.fetchedAt}. The key is not shown.
+              Read {figure.read}. The key is not shown.
             </p>
             <a
               href={figure.url}
