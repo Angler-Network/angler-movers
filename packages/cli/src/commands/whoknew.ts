@@ -24,6 +24,7 @@ import {
   verifyCommit,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
+import { errorText, secretsOf } from '../errors.ts';
 import type { Log, Out } from '../log.ts';
 import { withOlder } from '../older.ts';
 import { earlyLine, eventLine, plain, whoKnewLine } from './lines.ts';
@@ -103,13 +104,17 @@ export async function whoknewWatch(
 
   async function runDayBackfill(): Promise<void> {
     const activity = openActivity(config);
+    await activity.backfillStarted();
     const result = await runBackfill(config, newsLog, {
       signal,
       onNote: () => activity.noteWritten(),
-    }).catch((error: unknown) => {
-      log.warn(`whoknew: backfill of the last days failed: ${errorName(error)}`);
+    }).catch(async (error: unknown) => {
+      const why = errorText(error, secretsOf(config));
+      log.warn(`whoknew: backfill of the last days failed: ${why}`);
+      await activity.backfillEnded({ failed: why });
       return undefined;
     });
+    if (result) await activity.backfillEnded(result);
     if (result)
       log.warn(
         `whoknew: backfill of the last days: ${result.items} news items, ${result.written} notes written, ${result.calls} CoinGecko calls${result.stoppedByBudget ? ', stopped at the call limit (it goes on at the next start)' : ''}.`,

@@ -17,8 +17,34 @@ const bucketSchema = z.object({
 });
 type Bucket = z.infer<typeof bucketSchema>;
 
+/** The last run of the 30-day backfill of the Who knew watcher: what it read, wrote and why it stopped. */
+const backfillSchema = z.object({
+  startedAt: z.iso.datetime(),
+  endedAt: z.iso.datetime().optional(),
+  items: z.number().int().nonnegative().optional(),
+  alreadyDone: z.number().int().nonnegative().optional(),
+  events: z.number().int().nonnegative().optional(),
+  written: z.number().int().nonnegative().optional(),
+  alreadyStored: z.number().int().nonnegative().optional(),
+  calls: z.number().int().nonnegative().optional(),
+  stoppedByBudget: z.boolean().optional(),
+  /** The events that got no note, counted by reason. */
+  unwritten: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  /** The newest of them, for a check by news id. */
+  recentUnwritten: z
+    .array(z.object({ newsId: z.number().int(), symbol: z.string(), reason: z.string() }))
+    .optional(),
+  /** Why the run failed, in one line with no key and no URL. */
+  failed: z.string().optional(),
+});
+export type BackfillRun = z.infer<typeof backfillSchema>;
+
+/** How many of the events with no note a report keeps by news id. */
+const RECENT_UNWRITTEN = 20;
+
 const fileSchema = z.object({
   lastNoteAt: z.iso.datetime().optional(),
+  backfill: backfillSchema.optional(),
   /** Keyed by the start of the hour, ISO. */
   hours: z.record(z.string(), bucketSchema),
 });
@@ -30,6 +56,22 @@ export interface Activity {
   decided(decisions: readonly Decision[]): Promise<void>;
   /** Records that the watcher wrote a note. */
   noteWritten(): Promise<void>;
+  /** Records the start, then the end (or the failure) of a backfill run. */
+  backfillStarted(): Promise<void>;
+  backfillEnded(
+    result:
+      | {
+          items: number;
+          alreadyDone: number;
+          events: number;
+          written: number;
+          alreadyStored: number;
+          calls: number;
+          stoppedByBudget: boolean;
+          unwritten: readonly { newsId: number; symbol: string; reason: string }[];
+        }
+      | { failed: string },
+  ): Promise<void>;
 }
 
 type Settings = Pick<Config, 'dataDir' | 'arrival'>;
@@ -95,6 +137,33 @@ export function openActivity(settings: Settings, now: () => number = Date.now): 
         bucket.notes += 1;
         file.lastNoteAt = iso(now());
       }),
+    backfillStarted: () =>
+      change((file) => {
+        file.backfill = { startedAt: iso(now()) };
+      }),
+    backfillEnded: (result) =>
+      change((file) => {
+        const startedAt = file.backfill?.startedAt ?? iso(now());
+        if ('failed' in result) {
+          file.backfill = { startedAt, endedAt: iso(now()), failed: result.failed };
+          return;
+        }
+        const unwritten: Record<string, number> = {};
+        for (const { reason } of result.unwritten) unwritten[reason] = (unwritten[reason] ?? 0) + 1;
+        file.backfill = {
+          startedAt,
+          endedAt: iso(now()),
+          items: result.items,
+          alreadyDone: result.alreadyDone,
+          events: result.events,
+          written: result.written,
+          alreadyStored: result.alreadyStored,
+          calls: result.calls,
+          stoppedByBudget: result.stoppedByBudget,
+          unwritten,
+          recentUnwritten: result.unwritten.slice(-RECENT_UNWRITTEN),
+        };
+      }),
   };
   open.set(path, activity);
   return activity;
@@ -132,6 +201,8 @@ export interface ActivityReport {
   notes: number;
   /** Skipped tags by group, the largest first. */
   skipped: { reason: string; count: number }[];
+  /** The last run of the 30-day backfill; absent before the first one. */
+  backfill?: BackfillRun;
 }
 
 /** What the watcher did in the last `hours` hours. A missing file is an empty report. */
@@ -156,6 +227,7 @@ export async function readActivity(
   }
   return {
     ...(file.lastNoteAt && { lastNoteAt: file.lastNoteAt }),
+    ...(file.backfill && { backfill: file.backfill }),
     ...report,
     skipped: [...skipped]
       .map(([reason, count]) => ({ reason, count }))

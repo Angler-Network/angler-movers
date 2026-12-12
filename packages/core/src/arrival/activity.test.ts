@@ -55,4 +55,44 @@ describe('what the Who knew watcher did', () => {
       skipped: [],
     });
   });
+
+  it('keeps the last backfill run: its counts, the reasons of the events with no note, or why it failed', async () => {
+    const config = loadConfig({ MOVERS_DATA_DIR: dir });
+    let now = T0;
+    const activity = openActivity(config, () => now);
+    await activity.backfillStarted();
+    expect((await readActivity(config, now)).backfill).toEqual({
+      startedAt: '2026-12-12T00:30:00.000Z',
+    });
+    now += HOUR;
+    await activity.backfillEnded({
+      items: 40,
+      alreadyDone: 10,
+      events: 30,
+      written: 20,
+      alreadyStored: 5,
+      calls: 3000,
+      stoppedByBudget: true,
+      unwritten: [
+        { newsId: 1, symbol: 'AAA', reason: 'no pool of AAA holds trades that could be read' },
+        { newsId: 2, symbol: 'AAA', reason: 'no pool of AAA holds trades that could be read' },
+        { newsId: 3, symbol: 'BBB', reason: 'the analysis failed (TypeError)' },
+      ],
+    });
+    expect((await readActivity(config, now)).backfill).toMatchObject({
+      endedAt: '2026-12-12T01:30:00.000Z',
+      written: 20,
+      stoppedByBudget: true,
+      unwritten: {
+        'no pool of AAA holds trades that could be read': 2,
+        'the analysis failed (TypeError)': 1,
+      },
+      recentUnwritten: [{ newsId: 1 }, { newsId: 2 }, { newsId: 3 }],
+    });
+    await activity.backfillStarted();
+    await activity.backfillEnded({ failed: 'CoinGecko limited the calls (HTTP 429).' });
+    expect((await readActivity(config, now)).backfill).toMatchObject({
+      failed: 'CoinGecko limited the calls (HTTP 429).',
+    });
+  });
 });
