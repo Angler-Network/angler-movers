@@ -54,6 +54,15 @@ export {
   windowsNote,
   windowText,
 } from './repeat-text.ts';
+export {
+  horizonWords,
+  type ResultGroup,
+  resultAcross,
+  resultRange,
+  resultText,
+  signedPct,
+  type WhoKnewResult,
+} from './result.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';

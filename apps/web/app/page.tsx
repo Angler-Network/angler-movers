@@ -6,6 +6,7 @@ import { ShowMore } from '@/components/show-more';
 import { StatusStrip } from '@/components/status-strip';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
+import { WhoKnewResult } from '@/components/who-knew-result';
 import {
   ATTRIBUTION_TEXT,
   demoWallets,
@@ -60,6 +61,7 @@ export default async function NoteList({
           links to its source.
         </p>
       </section>
+      <WhoKnewResult notes={whoKnew} config={config} className="mb-4" />
       {leadWhoKnew ? (
         <WhoKnewLead
           note={leadWhoKnew}

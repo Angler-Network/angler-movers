@@ -23,7 +23,8 @@ export function VerdictBlock({ verdict, byId }: { verdict: Verdict; byId: ById }
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
         {verdict.tiles.map((tile) => (
-          <div key={tile.label}>
+          // The price after is the figure a link from the result across all notes opens.
+          <div key={tile.label} id={tile.label === 'Price after' ? 'price-after' : undefined}>
             <dt className="text-label uppercase tracking-wide text-app-faint">{tile.label}</dt>
             <dd className="mt-0.5 text-body">
               {tile.none ? 'None' : <FigureLink id={tile.id} byId={byId} />}
