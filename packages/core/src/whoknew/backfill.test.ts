@@ -6,6 +6,7 @@ import type { NewsEvent } from '../arrival/index.ts';
 import { loadConfig } from '../config.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { NOTE_FORMATS } from '../store/format.ts';
 import type { Analyzer } from './analyzer.ts';
 import { type BackfillDeps, backfillWhoKnew } from './backfill.ts';
 import type { WhoKnewNote } from './model.ts';
@@ -117,6 +118,15 @@ describe('backfillWhoKnew', () => {
     expect(second).toMatchObject({ alreadyDone: 1, stoppedByBudget: false });
     expect(h.analysed).toEqual([1, 2, 3]);
     expect(h.written).toEqual(['1-MintA', '3-MintA']);
+  });
+
+  it('decides the news items again when its progress was kept under earlier linking rules', async () => {
+    const h = harness();
+    const file = join(dir, h.deps.config.whoKnew.backfillFile);
+    await writeFile(file, JSON.stringify({ news: [1, 2, 3], format: NOTE_FORMATS.whoknew }));
+    const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
+    expect(result.alreadyDone).toBe(0);
+    expect(h.analysed).toEqual([1, 2, 3]);
   });
 
   it('decides the news items again when its progress was kept under an earlier format', async () => {

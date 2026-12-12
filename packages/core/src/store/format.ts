@@ -31,10 +31,8 @@ import { z } from 'zod';
  * 8 is the first format in which every stored note holds what its views read: the baseline of the
  * period before the news (so the verdict is computed), the trades its figures add up and the flow
  * chart. The start-up backfill writes the notes of earlier formats again with the current rules.
- * 9 finds a coin name written with its parts joined another way ("Pumpfun" for "Pump.fun"), so the
- * news ids skipped as not about the token are decided again.
  */
-export const NOTE_FORMATS = { move: 10, whoknew: 9 } as const;
+export const NOTE_FORMATS = { move: 10, whoknew: 8 } as const;
 
 export type NoteKind = keyof typeof NOTE_FORMATS;
 
