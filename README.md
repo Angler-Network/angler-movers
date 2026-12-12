@@ -254,18 +254,18 @@ npm run movers -- follow "$WALLET"
 
 ### MCP server
 
-`movers mcp` gives the tools of the agent to an MCP client over stdio. It uses the same code as the command line. Each result has structured content (typed, with an output schema) and the Markdown render.
+`movers mcp` gives the tools of the agent to an MCP client over stdio. It uses the same code as the command line. Each result has structured content (typed, with an output schema, holding every figure with its source) and a text. The text of `explain_token`, `get_note`, `who_knew`, `repeat_early_buyers` and `early_buyers_active` is the layout of the terminal: the finding first, a short table where there is one, numbered sources, the CoinGecko line. `markdown: true` on the tools that take it gives the Markdown with a link on every figure instead.
 
 | Tool | Input | Result |
 | --- | --- | --- |
 | `detect_moves` | none | The moves not reported yet. It does not mark them as seen. |
-| `explain_token` | `token`: symbol or mint; `window` (optional): `1h`, `6h` or `24h` | A grounded note. The note is stored. |
+| `explain_token` | `token`: symbol or mint; `window` (optional): `1h`, `6h` or `24h`; `markdown` (optional) | A grounded note. The note is stored. |
 | `get_evidence` | `token`; `window` (optional) | The numbered evidence (`e1`, `e2`, ...) with a source link on each. Nothing is stored. |
 | `list_notes` | none | The stored notes, newest first. |
-| `get_note` | `id` | One stored note. |
+| `get_note` | `id`; `markdown` (optional) | One stored note. |
 | `who_knew` | `query`: a news id, or a token symbol or mint | The Who knew notes: buyers before publication, each wallet and transaction linked, the price after, and the window the trade data covers. |
-| `repeat_early_buyers` | none | The repeat early buyers, with the windows read. |
-| `early_buyers_active` | none | The "Early buyers are active" notes, and how many wallets are watched. |
+| `repeat_early_buyers` | `markdown` (optional) | The repeat early buyers, with the windows read. |
+| `early_buyers_active` | `markdown` (optional) | The "Early buyers are active" notes, and how many wallets are watched. |
 
 A failure returns one line and an error flag. It never returns a stack or a key.
 

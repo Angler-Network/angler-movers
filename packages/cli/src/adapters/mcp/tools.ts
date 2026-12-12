@@ -4,6 +4,7 @@ import {
   createEarlyActive,
   earlyActiveMarkdown,
   earlyActiveNoteSchema,
+  earlyActiveTerminal,
   evidenceSchema,
   type Move,
   moveSchema,
@@ -16,6 +17,8 @@ import {
   renderNote,
   repeatMarkdown,
   repeatReportSchema,
+  repeatTerminal,
+  terminalMoveNote,
   terminalNote,
   type WhoKnew,
   type WhoKnewNote,
@@ -54,6 +57,13 @@ const token = z
   .string()
   .min(1)
   .describe('Token symbol (for example a ticker) or Solana mint address');
+/** The text of these tools is the layout of the terminal; this asks for the Markdown with a link on every figure. */
+const markdown = z
+  .boolean()
+  .optional()
+  .describe(
+    'Return Markdown with a link on every figure, instead of the plain layout with numbered sources',
+  );
 const window = moveSchema.shape.window
   .optional()
   .describe("Window of the price change to explain; the token's largest change when omitted");
@@ -68,8 +78,12 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
       { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
       { coingeckoUrl: config.attribution.coingeckoUrl, solana: config.solana },
     );
-  const markdownNote = (note: Parameters<typeof renderNote>[0]) =>
-    renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl });
+  const { coingeckoUrl } = config.attribution;
+  /** The headline, the sentences in plain words and the numbered sources, or the Markdown with a link on every figure. */
+  const moveText = (note: Parameters<typeof renderNote>[0], asMarkdown: boolean | undefined) =>
+    asMarkdown
+      ? renderNote(note, 'markdown', { coingeckoUrl })
+      : terminalMoveNote(note, { coingeckoUrl });
 
   server.registerTool(
     'detect_moves',
@@ -97,8 +111,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Explain a token move',
       description:
-        'Explain why a Solana token moved. Returns a short note in which every figure links to its source, and stores the note.',
-      inputSchema: { token, window },
+        'Explain why a Solana token moved. Returns a short note: the headline, each sentence with the numbers of its sources, and the numbered sources (`markdown: true` gives a link on every figure). The structured result holds every figure. Stores the note.',
+      inputSchema: { token, window, markdown },
       outputSchema: { note: noteSchema },
       annotations: {
         readOnlyHint: false,
@@ -109,7 +123,15 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     },
     guard(
       secrets,
-      async ({ token: query, window }: { token: string; window?: Move['window'] | undefined }) => {
+      async ({
+        token: query,
+        window,
+        markdown: asMarkdown,
+      }: {
+        token: string;
+        window?: Move['window'] | undefined;
+        markdown?: boolean | undefined;
+      }) => {
         const startedAt = Date.now();
         const note = await pipeline.explain(query, window);
         const stored = storedNoteLine(note, startedAt);
@@ -118,8 +140,8 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
           stored
             ? `${stored}
 
-${markdownNote(note)}`
-            : markdownNote(note),
+${moveText(note, asMarkdown)}`
+            : moveText(note, asMarkdown),
         );
       },
     ),
@@ -163,16 +185,24 @@ ${markdownNote(note)}`
     'get_note',
     {
       title: 'Get a note',
-      description: 'One stored note by id, with every figure linked to its source.',
-      inputSchema: { id: z.string().min(1).describe('Note id, from list_notes or explain_token') },
+      description:
+        'One stored note by id: the headline, each sentence with the numbers of its sources, and the numbered sources (`markdown: true` gives a link on every figure).',
+      inputSchema: {
+        id: z.string().min(1).describe('Note id, from list_notes or explain_token'),
+        markdown,
+      },
       outputSchema: { note: noteSchema },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    guard(secrets, async ({ id }: { id: string }) => {
-      const note = await pipeline.store.get(id);
-      if (!note) throw new NoteNotFoundError(`No note with id ${id}. Call list_notes for the ids.`);
-      return ok({ note }, markdownNote(note));
-    }),
+    guard(
+      secrets,
+      async ({ id, markdown: asMarkdown }: { id: string; markdown?: boolean | undefined }) => {
+        const note = await pipeline.store.get(id);
+        if (!note)
+          throw new NoteNotFoundError(`No note with id ${id}. Call list_notes for the ids.`);
+        return ok({ note }, moveText(note, asMarkdown));
+      },
+    ),
   );
 
   server.registerTool(
@@ -212,17 +242,18 @@ ${markdownNote(note)}`
     {
       title: 'Repeat early buyers',
       description:
-        'Wallets that were among the largest buyers before the publication of more than one news item, from the stored Who knew notes. Each event has its USD bought, its largest transaction, the window before publication and whether the trade data holds the whole window. It shows what the data holds, not who owns a wallet or why it bought. Also returns the windows of every note read.',
+        'Wallets that were among the largest buyers before the publication of more than one news item, from the stored Who knew notes. Each event has its USD bought, its largest transaction, the window before publication and whether the trade data holds the whole window. It shows what the data holds, not who owns a wallet or why it bought. Also returns the windows of every note read. The text is the finding first, a table and numbered sources (`markdown: true` gives the Markdown with links).',
+      inputSchema: { markdown },
       outputSchema: { report: repeatReportSchema },
       annotations: READ_ONLY,
     },
-    guard(secrets, async () => {
+    guard(secrets, async ({ markdown: asMarkdown }: { markdown?: boolean | undefined }) => {
       const report = await whoKnew.repeatBuyers();
       const { whoKnew: older } = await countOlder(config);
       return ok(
         { report },
         withOlder(
-          repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+          (asMarkdown ? repeatMarkdown : repeatTerminal)(report, { coingeckoUrl }),
           olderNotRead(report, older),
         ),
       );
@@ -235,19 +266,20 @@ ${markdownNote(note)}`
     {
       title: 'Early buyers are active',
       description:
-        'Stored notes about wallets that were among the largest buyers before more than one news item and are buying a token now while the Angler feed holds no item for it. Each note has the purchases (USD, transaction, time), the earlier events, the Angler check and the buffered window covered. Only pools the agent buffers are read: CoinGecko has no wallet stream. It shows what the data holds, not who owns a wallet or why it traded. Also returns how many wallets are watched.',
+        'Stored notes about wallets that were among the largest buyers before more than one news item and are buying a token now while the Angler feed holds no item for it. Each note has the purchases (USD, transaction, time), the earlier events, the Angler check and the buffered window covered. Only pools the agent buffers are read: CoinGecko has no wallet stream. It shows what the data holds, not who owns a wallet or why it traded. Also returns how many wallets are watched. The text is the result first, then each note with numbered sources (`markdown: true` gives the Markdown with links).',
+      inputSchema: { markdown },
       outputSchema: { notes: z.array(earlyActiveNoteSchema), watched: z.number().int() },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
-    guard(secrets, async () => {
+    guard(secrets, async ({ markdown: asMarkdown }: { markdown?: boolean | undefined }) => {
       const notes = await early.list();
       const watched = await early.watched();
       const { early: older } = await countOlder(config);
       return ok(
         { notes, watched },
         withOlder(
-          earlyActiveMarkdown(notes, {
-            coingeckoUrl: config.attribution.coingeckoUrl,
+          (asMarkdown ? earlyActiveMarkdown : earlyActiveTerminal)(notes, {
+            coingeckoUrl,
             watched,
             demo: config.demoMode,
           }),

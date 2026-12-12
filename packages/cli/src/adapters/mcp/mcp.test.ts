@@ -103,8 +103,15 @@ describe('MCP server over an in-memory transport', () => {
     );
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
     expect(note.demo).toBe(true);
-    expect(textOf(explained)).toContain('](https://');
+    // The text is the terminal layout: plain figures and numbered sources with their URLs.
+    expect(textOf(explained)).not.toContain('](https://');
+    expect(textOf(explained)).toMatch(/\nSources\n {2}\[1\] .+: https:\/\//);
     expect(textOf(explained)).toContain('Powered by CoinGecko API');
+    const linked = await client.callTool({
+      name: 'explain_token',
+      arguments: { token: mint, markdown: true },
+    });
+    expect(textOf(linked)).toContain('](https://');
 
     const listed = await client.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);
