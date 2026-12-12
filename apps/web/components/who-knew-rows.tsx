@@ -43,7 +43,7 @@ export function WhoKnewRows({ notes, config }: { notes: readonly WhoKnewNote[]; 
             }
           >
             <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
-            <EnglishSummary summary={note.news.summary} short />
+            <EnglishSummary summary={note.news.summary} max={config.webCardSummaryChars} />
             <p className="text-label text-app-muted">
               <time dateTime={note.news.publishedAt}>
                 Published {formatTime(note.news.publishedAt)}
