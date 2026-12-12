@@ -31,10 +31,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const { channelUrl } = loadConfig();
   return (
     <html lang="en" className={sora.variable}>
-      <body className="font-sans text-app-ink antialiased min-[1100px]:has-[[data-wide]]:[&_header>div]:max-w-[min(77rem,100vw)]">
+      <body className="font-sans text-app-ink antialiased">
         <header className="border-b border-app-hairline-strong">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 px-4 py-1.5">
-            <Link href="/" className="flex min-h-11 items-center gap-2 text-title font-semibold">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-4">
+            <Link
+              href="/"
+              className="flex min-h-11 items-center gap-2 text-body font-semibold sm:text-title"
+            >
               <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
                 <Activity className="size-4" aria-hidden />
               </span>
