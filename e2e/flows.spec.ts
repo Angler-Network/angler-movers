@@ -323,3 +323,34 @@ test('the token field filters within the chosen chip of followed tokens', async 
   await expect(rows).toHaveCount(0);
   await expect(page.getByRole('status')).toContainText('None of the followed tokens appears here.');
 });
+
+test.describe('the token field in the header', () => {
+  test('a symbol opens the page of the token, with its events', async ({ page }) => {
+    await page.goto('/');
+    await page.getByLabel('Token or mint').first().fill(whoKnew.symbol.toLowerCase());
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`/token/${whoKnew.mint}`);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(whoKnew.symbol);
+    await expect(page.locator(`a[href="/who-knew/${whoKnew.id}"]`)).toBeVisible();
+  });
+
+  test('a mint with no news says so plainly', async ({ page }) => {
+    const unknown = '1'.repeat(32);
+    await page.goto('/');
+    await page.getByLabel('Token or mint').first().fill(unknown);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`/token/${unknown}`);
+    await expect(page.locator('main')).toContainText(
+      /No news about .* in the Angler feed in the last \d+ days?/,
+    );
+  });
+
+  test('a symbol the agent knows nothing about is answered, not guessed', async ({ page }) => {
+    await page.goto('/token?q=zzz');
+    await expect(page.locator('main')).toContainText('No token named zzz');
+  });
+
+  test('a text that is not a mint is not a page', async ({ page }) => {
+    expect((await page.goto('/token/not-a-mint'))?.status()).toBe(404);
+  });
+});

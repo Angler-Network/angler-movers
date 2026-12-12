@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
+import { TokenSearch } from '@/components/token-search';
 import { loadConfig } from '@/src/core';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/share';
 import './globals.css';
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <LiveDot demo={loadConfig().demoMode} />
             <MainNav />
+            <TokenSearch />
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>

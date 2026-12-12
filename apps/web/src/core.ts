@@ -89,6 +89,7 @@ export const {
   thresholdsOf,
   toPlainText,
   UnreachableError,
+  base58Address,
   VERDICT_TEXT,
   leadPool,
   verdictOf,
