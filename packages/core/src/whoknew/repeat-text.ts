@@ -90,7 +90,7 @@ export function repeatTerminal(report: RepeatReport, options: { coingeckoUrl: st
   const lines = [
     repeatHeadline(report),
     ...(report.demo ? ['Demo data: recorded fixtures, not live data.'] : []),
-    `${covered} of the ${report.windows.length} windows listed hold the whole window of their publication. ${windowsNote(report)}`.trim(),
+    `Windows that hold the whole period before publication: ${covered} of ${report.windows.length} listed. ${windowsNote(report)}`.trim(),
   ];
   if (report.buyers.length > 0) {
     lines.push(
@@ -130,12 +130,11 @@ export function repeatTerminal(report: RepeatReport, options: { coingeckoUrl: st
       lines.push(`  * ${LARGE_TRADES_ONLY}, or ${SIGNER_ONLY}.`);
     }
   }
+  const sources = book.list();
   lines.push(
     '',
     REPEAT_LIMITS_SHORT,
-    '',
-    'Sources',
-    ...book.list(),
+    ...(sources.length > 0 ? ['', 'Sources', ...sources] : []),
     '',
     `${ATTRIBUTION_TEXT}: ${options.coingeckoUrl}`,
   );
