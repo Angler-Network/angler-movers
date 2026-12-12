@@ -3,7 +3,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { loadConfig } from '@/src/core';
 
 const LINKS = [
-  { href: '/who-knew', label: 'Who knew' },
+  { href: '/who-knew', label: 'See all notes' },
   { href: '/', label: 'Moves' },
   { href: '/grades', label: 'Track record' },
 ] as const;

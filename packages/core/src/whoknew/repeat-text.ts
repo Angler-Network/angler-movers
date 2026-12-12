@@ -58,7 +58,9 @@ export const amountQualifier = (event: Pick<RepeatEvent, 'largeTradesOnly' | 'si
 export const soldText = (event: Pick<RepeatEvent, 'soldUsd' | 'soldCount'>) =>
   event.soldUsd === undefined || event.soldCount === undefined
     ? 'the note holds no figure for what it sold in the window'
-    : `the same wallet sold ${formatUsd(event.soldUsd)} in ${event.soldCount} sell ${plural(event.soldCount, 'trade')} in the window`;
+    : event.soldCount === 0
+      ? 'the same wallet made no sell in the window'
+      : `the same wallet sold ${formatUsd(event.soldUsd)} in ${event.soldCount} sell ${plural(event.soldCount, 'trade')} in the window`;
 
 export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmitted'>) =>
   report.windowsOmitted > 0
