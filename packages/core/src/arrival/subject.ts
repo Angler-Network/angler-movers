@@ -61,6 +61,21 @@ function find(
   return found ? { index: found.index, length: found[0].length } : undefined;
 }
 
+/** Marks that join the words of a coin name: "Pump.fun", "Wrapped-SOL", "Pump fun". */
+const JOIN = /[\s.-]+/;
+
+/**
+ * A coin name as a whole word, in any case, whatever joins its parts: "Pump.fun" stands in
+ * "Pumpfun", "Pump Fun" and "Pump-fun". A name of one word is matched as it is.
+ */
+function findName(text: string, name: string): { index: number; length: number } | undefined {
+  const parts = name.split(JOIN).filter(Boolean);
+  if (parts.length < 2) return find(text, name, 'i');
+  const pattern = parts.map(escapeRegExp).join('[\\s.\\-]?');
+  const found = new RegExp(`(?<!${EDGE})${pattern}(?!${EDGE})`, 'i').exec(text);
+  return found ? { index: found.index, length: found[0].length } : undefined;
+}
+
 /**
  * Where a coin first stands in the title as a whole word, by its symbol or its name in any case, or
  * undefined when the title does not name it. Case does not matter here: Angler lists "Manifesting"
@@ -72,10 +87,7 @@ export function titleIndex(
   name: string | undefined,
 ): number | undefined {
   const text = plainText(news.title);
-  const at = [
-    symbol ? find(text, symbol, 'i') : undefined,
-    name ? find(text, name, 'i') : undefined,
-  ]
+  const at = [symbol ? find(text, symbol, 'i') : undefined, name ? findName(text, name) : undefined]
     .flatMap((found) => (found ? [found.index] : []))
     .sort((a, b) => a - b);
   return at[0];
@@ -110,7 +122,7 @@ export function namedAnywhere(
     const text = plainText(raw);
     return (
       find(text, symbol, '') !== undefined ||
-      (name !== undefined && find(text, name, 'i') !== undefined)
+      (name !== undefined && findName(text, name) !== undefined)
     );
   });
 }
@@ -136,7 +148,7 @@ export function subjectMatch(
     const bySymbol = find(text, symbol, '');
     if (bySymbol)
       return { ...where, kind: 'symbol', quote: quoteOf(text, bySymbol.index, bySymbol.length) };
-    const byName = name === undefined ? undefined : find(text, name, 'i');
+    const byName = name === undefined ? undefined : findName(text, name);
     if (byName)
       return { ...where, kind: 'name', quote: quoteOf(text, byName.index, byName.length) };
   }

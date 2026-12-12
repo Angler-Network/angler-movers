@@ -5,7 +5,7 @@ export const dynamic = 'force-dynamic';
 /**
  * For the deploy check and the status strip: the server answers (HTTP 200 while the web view works),
  * the commit its image was built from, when the watchers last finished a pass and what each service
- * last did. `degraded` when a service is failing or the watchers stopped. Times and states only:
+ * last did, and what the Who knew watcher read, skipped and wrote in the last hours. `degraded` when a service is failing or the watchers stopped. Times and states only:
  * never a key, a URL or an error body.
  */
 export async function GET(): Promise<Response> {
@@ -19,5 +19,6 @@ export async function GET(): Promise<Response> {
     lastCheckAt: status.lastCheckAt ?? null,
     watchers: status.running ? 'running' : 'stopped',
     dependencies: status.services,
+    whoKnew: status.whoKnew,
   });
 }

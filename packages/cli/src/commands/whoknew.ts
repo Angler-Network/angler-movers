@@ -11,6 +11,7 @@ import {
   errorName,
   followedList,
   olderNotRead,
+  openActivity,
   priceAfterUpdated,
   renderNote,
   repeatMarkdown,
@@ -62,6 +63,7 @@ export async function whoknewWatch(
     log: newsLog,
     signal,
     onNote: async (note) => {
+      if (!config.demoMode) await openActivity(config).noteWritten();
       log.out(whoKnewLine(note));
       await deliver(config, { ...note, page: 'who-knew' }, (text) => log.warn(`whoknew: ${text}`));
     },

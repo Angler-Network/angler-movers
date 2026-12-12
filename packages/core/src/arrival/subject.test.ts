@@ -41,6 +41,20 @@ describe('subjectMatch of a post in another language', () => {
   });
 });
 
+describe('subjectMatch of a name written another way', () => {
+  it('finds "Pump.fun" written as "Pumpfun" or "Pump Fun", and not inside another word', () => {
+    const glued = { title: 'Perps via Pumpfun have crossed $3.36B in volume' };
+    const spaced = { title: 'Pump Fun co-founder Alon stated that its perps business grew' };
+    const inside = { title: 'Pumpfunding round closes' };
+    expect(subjectMatch(glued, 'PUMP', 'Pump.fun', ['title'])).toMatchObject({
+      kind: 'name',
+      quote: 'Perps via Pumpfun have crossed $3.36B in volume',
+    });
+    expect(subjectMatch(spaced, 'PUMP', 'Pump.fun', ['title'])?.kind).toBe('name');
+    expect(subjectMatch(inside, 'PUMP', 'Pump.fun', ['title'])).toBeUndefined();
+  });
+});
+
 describe('subjectMatch', () => {
   it('quotes the words around the symbol, in the first field that holds it', () => {
     const match = subjectMatch(news, 'FARTCOIN', 'Fartcoin', ['title', 'summary']);

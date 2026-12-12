@@ -1,4 +1,5 @@
 import type { StatusReport } from '@angler-movers/core';
+import { whoKnewLine } from '@/src/activity-line';
 import { ageOf } from '@/src/age';
 import { pausedParts, plural } from '@/src/core';
 
@@ -37,6 +38,7 @@ export function StatusStrip({ status, demo }: Props) {
         />
         <span>{headline({ status, demo })}</span>
       </p>
+      {!demo && <p className="mt-1 pl-4 text-app-muted">{whoKnewLine(status.whoKnew)}</p>}
       {paused.map(({ service, text }) => (
         <p key={service} className="mt-1 flex items-start gap-2 text-app-warn">
           <span aria-hidden className="mt-1.5 size-2 shrink-0 rounded-full bg-app-warn" />

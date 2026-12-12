@@ -11,6 +11,7 @@ import {
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { stablecoinCategory } from '../stablecoin.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
+import { type Activity, openActivity } from './activity.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 import { backfill, runPoll, skippedLine } from './poll.ts';
 import {
@@ -23,6 +24,14 @@ import {
 import { listenRealtime } from './realtime.ts';
 import { openSeenStore, type SeenStore } from './seen.ts';
 
+export {
+  type Activity,
+  type ActivityReport,
+  NOT_ABOUT,
+  NOT_SOLANA,
+  openActivity,
+  readActivity,
+} from './activity.ts';
 export { soleSubject } from './entities.ts';
 export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 export { titleKind } from './kind.ts';
@@ -37,6 +46,15 @@ const rulesOf = (config: Config, source: CoingeckoSource) => ({
   titleRules: config.arrival.titleRules,
   duplicateWindowSec: config.arrival.duplicateWindowSec,
 });
+
+/** The processor, with each decision it makes counted for the status line. */
+const counting =
+  (process: NewsProcessor, activity: Activity): NewsProcessor =>
+  async (news) => {
+    const decisions = await process(news);
+    await activity.decided(decisions);
+    return decisions;
+  };
 
 export interface NewsArrival {
   /** Demo mode replays the recorded news and returns. Live mode runs until `signal` aborts. */
@@ -76,7 +94,10 @@ export function createNewsArrival(
       arrival.seenTtlHours,
       log,
     );
-    const process = processor(seen, (id) => fetchNewsItem(angler, id));
+    const process = counting(
+      processor(seen, (id) => fetchNewsItem(angler, id)),
+      openActivity(config),
+    );
     const halt = new AbortController();
     const stopSignal = AbortSignal.any([signal, halt.signal]);
     let rejected: unknown;
