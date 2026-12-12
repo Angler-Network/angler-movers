@@ -61,7 +61,7 @@ const visits: Visit[] = [
     name: 'Who knew list',
     path: '/who-knew',
     status: 200,
-    shows: ['Who knew?', whoKnew.symbol, 'Published', 'Whole window covered'],
+    shows: ['Who knew?', whoKnew.symbol, 'Published'],
   },
   {
     name: 'repeat early buyers (the recorded set has no repeat wallet)',

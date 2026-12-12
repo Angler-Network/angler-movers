@@ -7,16 +7,25 @@ import { windowCoverage } from '@/src/who-knew';
  * of it is large trades only. Two short pills, not one long one: on a phone a long pill wraps into
  * two lines. The full wording is in the title and in the pool cards of the note.
  */
-export function CoverageBadge({ note }: { note: Pick<WhoKnewNote, 'evidence' | 'summary'> }) {
+export function CoverageBadge({
+  note,
+  quiet = false,
+}: {
+  note: Pick<WhoKnewNote, 'evidence' | 'summary'>;
+  /** A card in a list says only what is wrong: a note that holds the whole window shows no pill for it. */
+  quiet?: boolean;
+}) {
   const complete = windowCoverage(note.evidence) === 'complete';
   const large = note.summary?.filter(({ series }) => series === 'large').length ?? 0;
   const every = large === note.summary?.length;
   const scope = every ? 'Large trades only' : 'Large trades in some pools';
   return (
     <>
-      <Badge tone={complete ? 'up' : 'warn'}>
-        {complete ? 'Whole window covered' : 'Partial data'}
-      </Badge>
+      {!(quiet && complete) && (
+        <Badge tone={complete ? 'neutral' : 'warn'}>
+          {complete ? 'Whole window covered' : 'Partial data'}
+        </Badge>
+      )}
       {large > 0 && (
         <Badge tone="warn" title={every ? scope : 'Large trades only in some pools'}>
           {scope}

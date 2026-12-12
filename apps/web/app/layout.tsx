@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   const { channelUrl } = loadConfig();
   return (
     <html lang="en" className={sora.variable}>
-      <body className="font-sans text-app-ink antialiased">
+      <body className="font-sans text-app-ink antialiased min-[1100px]:has-[[data-wide]]:[&_header>div]:max-w-[min(77rem,100vw)]">
         <header className="border-b border-app-hairline-strong">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 px-4 py-1.5">
             <Link href="/" className="flex min-h-11 items-center gap-2 text-title font-semibold">
