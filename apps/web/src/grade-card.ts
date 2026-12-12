@@ -60,6 +60,21 @@ export const CLASS_TEXT: Record<string, string> = {
   unclear: 'unclear',
 };
 
+/** A threshold of the results file as a reader checks it: one decimal, "28.8%". */
+export const edgePercent = (pct: number): string => `${Math.round(pct * 10) / 10}%`;
+
+/** What a sharp drop is, so a grade of the risk call can be checked. */
+export const dropLine = (crashPct: number): string =>
+  `A sharp drop is a lowest price of the hour ${edgePercent(crashPct)} or more under the price of the note.`;
+
+/** The class of a call in words; the risk classes carry the threshold they are judged by. */
+export function callText(kind: keyof typeof CALL_TITLES, name: string, crashPct: number): string {
+  if (kind === 'risk') {
+    return `${name === 'crash' ? 'a drop' : 'no drop'} of ${edgePercent(crashPct)} or more`;
+  }
+  return CLASS_TEXT[name] ?? name;
+}
+
 /**
  * "Stated" belongs to the direction alone: size and risk are called on every move, the direction
  * only when the model is sure of it.

@@ -5,6 +5,7 @@ import {
   CALL_TITLES,
   callCount,
   directionNeverLine,
+  dropLine,
   gainLine,
 } from '@/src/grade-card';
 
@@ -20,11 +21,14 @@ export function CallReports({
   reports,
   minRated,
   directionThreshold,
+  crashPct,
 }: {
   reports: readonly CallReport[];
   minRated: number;
   /** The confidence a direction is stated at, from the model file; null when none is. */
   directionThreshold: number | null;
+  /** The fall that counts as a sharp drop, from the results file: the risk call states it. */
+  crashPct: number;
 }) {
   return (
     <ul className="mt-3 grid gap-3">
@@ -34,6 +38,9 @@ export function CallReports({
             <span className="text-body font-semibold">{CALL_TITLES[report.kind]}</span>
             <span className="text-label text-app-muted">{CALL_QUESTIONS[report.kind]}</span>
           </p>
+          {report.kind === 'risk' && (
+            <p className="mt-1 text-label text-app-muted">{dropLine(crashPct)}</p>
+          )}
           {report.rate === null || report.called < minRated ? (
             <p className="mt-1 text-body text-app-muted">
               {(report.kind === 'direction' && report.called === 0

@@ -7,7 +7,7 @@ import { ExternalAnchor } from '@/components/external-link';
 import { NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
 import { formatTime, formatUsd, formatValue } from '@/src/core';
-import { CALL_TITLES, CLASS_TEXT } from '@/src/grade-card';
+import { CALL_TITLES, callText } from '@/src/grade-card';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
   start_missing: 'No candle ended before the note.',
@@ -62,7 +62,9 @@ export function GradeRow({
               : [
                   <span key={kind} className="mr-3">
                     {CALL_TITLES[kind]}{' '}
-                    <strong className="text-app-ink">{CLASS_TEXT[expected[kind]]}</strong>
+                    <strong className="text-app-ink">
+                      {callText(kind, expected[kind], expected.edges.crashPct)}
+                    </strong>
                   </span>,
                 ],
           )

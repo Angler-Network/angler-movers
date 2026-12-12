@@ -25,6 +25,21 @@ describe('callSection', () => {
     ).toEqual({ ok: true });
   });
 
+  it('states what a sharp drop is as a stored figure when the threshold is given', () => {
+    const edge = evidenceItem('e10', 'track_record', 'Fall that counts as a sharp drop', 10, 'pct');
+    const section = callSection(callsExpectation(), [], 'e10');
+    expect(section?.sentences[1]).toEqual({
+      text: 'Risk: the model expects no sharp drop in the next hour. A sharp drop is a low of {e10} or more under the price of the note.',
+      evidence: ['e4', 'e8', 'e9', 'e10'],
+    });
+    expect(
+      checkGrounding({ headline: section?.title ?? '', sentences: section?.sentences ?? [] }, [
+        ...evidence,
+        edge,
+      ]),
+    ).toEqual({ ok: true });
+  });
+
   it('says the direction is unclear and still states size and risk', () => {
     const section = callSection(
       callsExpectation({ direction: { call: 'unclear', confidence: 0.55, drivers: [] } }),
