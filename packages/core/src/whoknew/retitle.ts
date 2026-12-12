@@ -23,11 +23,14 @@ export function createRetitle(config: Config, read?: ReadItem) {
   return async (event: NewsEvent): Promise<NewsEvent | string> => {
     if (!fetchItem || event.titleTranslated || isEnglish(event.lang)) return event;
     const item = await fetchItem(event.newsId);
-    if (!item?.titleTranslated) return event;
+    if (!item) return event;
+    const summary = event.summary ?? item.summary;
+    if (!item.titleTranslated) return summary === event.summary ? event : { ...event, summary };
     const kind = titleKind(item.title, config.arrival.titleRules);
     if (kind) return `the English title reads as a ${kind}`;
     return {
       ...event,
+      ...(summary && { summary }),
       title: item.title,
       titleTranslated: true,
       language: languageName(event.lang),

@@ -5,6 +5,7 @@ import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ListCard, NoteRow } from '@/components/list-card';
 import { NetFlowBar } from '@/components/net-flow-bar';
+import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { TokenAvatar } from '@/components/token-avatar';
 import { VerdictLine, VerdictPill } from '@/components/verdict';
 import { evidenceById, formatTime, hasFlow, noFlowLine } from '@/src/core';
@@ -36,11 +37,13 @@ export function WhoKnewRows({ notes, config }: { notes: readonly WhoKnewNote[]; 
                 ) : (
                   <Badge tone="muted">{noFlowLine(note)}</Badge>
                 )}
+                <LanguageTag language={note.news.language} />
                 {note.demo && !config.demoMode && <DemoBadge />}
               </>
             }
           >
             <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
+            <EnglishSummary summary={note.news.summary} />
             <p className="text-label text-app-muted">
               <time dateTime={note.news.publishedAt}>
                 Published {formatTime(note.news.publishedAt)}

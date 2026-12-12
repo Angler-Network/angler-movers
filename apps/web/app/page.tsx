@@ -69,7 +69,7 @@ export default async function NoteList({
         </p>
       )}
       <h2 className="mb-4 text-section font-semibold">Moving now</h2>
-      <ListControls label="Filter the moves by token" />
+      <ListControls label="Filter the moves by token" placeholder="Filter these moves" />
 
       {moving.length === 0 ? (
         <p className="text-body text-app-muted">

@@ -1,5 +1,5 @@
 import type { NewsEvent } from '../arrival/event.ts';
-import { matchPlace, titleLabel } from '../arrival/translation.ts';
+import { foreignTitle, matchPlace, titleLabel } from '../arrival/translation.ts';
 import type { Config } from '../config.ts';
 import { errorName } from '../error-name.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
@@ -50,11 +50,24 @@ export function newsItems(event: NewsEvent, at: string): KeyedDraft[] {
     unit,
     source: source(event.url),
   });
+  const foreign = foreignTitle(event);
   return [
     keyed(
       'news.title',
       item(titleLabel(event.titleTranslated === true, event.language), event.title, 'text'),
     ),
+    ...(foreign?.summary
+      ? [
+          keyed(
+            'news.summary',
+            item(
+              `Angler's English summary of the post (the post is in ${foreign.language})`,
+              foreign.summary,
+              'text',
+            ),
+          ),
+        ]
+      : []),
     keyed('news.published', item('Time the news was published', event.publishedAt)),
     ...(event.ingestedAt
       ? [keyed('news.ingested', item('Time Angler ingested the news', event.ingestedAt))]

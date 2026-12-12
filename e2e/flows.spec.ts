@@ -361,7 +361,8 @@ test('a 404 page has a token field that opens the page of the token', async ({ p
 test.describe('the token field in the header', () => {
   test('a symbol opens the page of the token, with its events', async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('Token or mint').first().fill(whoKnew.symbol.toLowerCase());
+    await page.getByRole('link', { name: 'Find a token' }).click();
+    await page.getByLabel('Token or mint').fill(whoKnew.symbol.toLowerCase());
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${whoKnew.mint}`);
     await expect(page.getByRole('heading', { level: 1 })).toContainText(whoKnew.symbol);
@@ -373,7 +374,8 @@ test.describe('the token field in the header', () => {
   }) => {
     const unknown = '1'.repeat(32);
     await page.goto('/');
-    await page.getByLabel('Token or mint').first().fill(unknown);
+    await page.getByRole('link', { name: 'Find a token' }).click();
+    await page.getByLabel('Token or mint').fill(unknown);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${unknown}`);
     await expect(page.locator('main')).toContainText(/No Who knew note for this token yet\./);
@@ -448,3 +450,21 @@ test('in demo mode the home page says "Demo data" once, in the header, and not o
   await expect(page.getByText('Demo data', { exact: true })).toHaveCount(1);
   await expect(page.getByText('Recorded data', { exact: true })).toHaveCount(0);
 });
+
+for (const width of [1280, 390]) {
+  test(`at ${width} px the header is one row and each screen holds one text field`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/', '/who-knew', '/token', '/no-such-page']) {
+      await page.goto(path);
+      const header = await page.locator('header').boundingBox();
+      // The logo row (and, on a phone, the nav under it): never a third row.
+      expect(header?.height, `${path} header`).toBeLessThan(width === 1280 ? 70 : 110);
+      expect(
+        await page.locator('main input[type="search"], main input[type="text"]').count(),
+        `${path} fields`,
+      ).toBeLessThanOrEqual(1);
+    }
+  });
+}

@@ -110,6 +110,10 @@ export const whoKnewNoteSchema = z.object({
     publishedAt: z.iso.datetime(),
     /** Absent in demo mode: a fixture holds no ingest time. */
     ingestedAt: z.iso.datetime().optional(),
+    /** The language of a title that stays in the post's own language ("Chinese"). Absent for English and for a translated title. */
+    language: z.string().optional(),
+    /** Angler's English summary of a post whose title is in another language. */
+    summary: z.string().optional(),
   }),
   token: z.object({ symbol: z.string(), mint: z.string(), image: z.httpUrl().optional() }),
   draft: noteDraftSchema,

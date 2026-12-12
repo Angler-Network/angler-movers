@@ -111,6 +111,27 @@ describe('Who knew note', () => {
     expect(article?.source).toMatchObject({ provider: 'angler', url: event.url });
   });
 
+  it("keeps a title in the post's language with its language and the English summary Angler gives", async () => {
+    const chinese: NewsEvent = {
+      ...event,
+      title: '前 Chainlink Labs DeFi 负责人加入 Kamino',
+      lang: 'zh',
+      summary: 'Kamino names a head of strategic initiatives.',
+    };
+    const n = await note(liveConfig, covered, chinese);
+    expect(n?.news).toMatchObject({ language: 'Chinese', summary: chinese.summary });
+    expect(n?.evidence.map((i) => i.label)).toContain(
+      "Angler's English summary of the post (the post is in Chinese)",
+    );
+    const english = await note(liveConfig, covered, {
+      ...event,
+      lang: 'en',
+      summary: 'A summary.',
+    });
+    expect(english?.news).not.toHaveProperty('language');
+    expect(english?.news).not.toHaveProperty('summary');
+  });
+
   it.each([
     [
       'a translated title',

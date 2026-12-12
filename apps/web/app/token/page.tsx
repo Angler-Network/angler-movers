@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { TokenAvatar } from '@/components/token-avatar';
+import { TokenSearch as TokenSearchField } from '@/components/token-search';
 import { formatAddress, loadConfig } from '@/src/core';
 import { knownTokens, matchQuery } from '@/src/tokens';
 
@@ -26,11 +27,10 @@ export default async function TokenSearch({
 
   return (
     <>
-      <h1 className="text-section font-semibold">Token</h1>
+      <h1 className="mb-3 text-section font-semibold">Find a token</h1>
+      <TokenSearchField className="mb-4 w-full max-w-sm" />
       {match === undefined ? (
-        <p className="mt-1 text-body text-app-muted">
-          Type a symbol or paste a mint address in the field at the top of the page.
-        </p>
+        <p className="mt-1 text-body text-app-muted">Type a symbol or paste a mint address.</p>
       ) : match.kind === 'tokens' && match.tokens.length > 1 ? (
         <>
           <p className="mt-1 text-body text-app-muted">

@@ -29,7 +29,7 @@ export function NotFoundPage({ message }: { message: string }) {
         <TokenSearch
           id="not-found-token-search"
           label="Find a token by symbol or mint"
-          className="mt-4 flex justify-center"
+          className="mx-auto mt-4 w-full max-w-sm"
         />
       </div>
       <CoingeckoAttribution url={loadConfig().attribution.coingeckoUrl} always />
