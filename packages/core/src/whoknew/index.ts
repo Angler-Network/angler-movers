@@ -42,7 +42,9 @@ export {
   REPEAT_LIMITS,
   REPEAT_LIMITS_SHORT,
   REPEAT_TOTAL,
+  repeatHeadline,
   repeatMarkdown,
+  repeatTerminal,
   soldText,
   tokensText,
   WHOKNEW_EMPTY,
@@ -54,6 +56,7 @@ export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts'
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';
 export { terminalNote } from './terminal.ts';
+export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './token-answer.ts';
 export { priceAfterUpdated } from './updated.ts';
 export {
   leadPool,

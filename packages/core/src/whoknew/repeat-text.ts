@@ -6,6 +6,7 @@ import {
   formatUsd,
   plural,
 } from '../note/index.ts';
+import { sourceBook, table } from '../note/terminal-text.ts';
 import type { RepeatEvent, RepeatReport } from './repeat.ts';
 
 /** What every view of the list says before it lists anything. */
@@ -70,6 +71,75 @@ export const windowsNote = (report: Pick<RepeatReport, 'notesRead' | 'windowsOmi
   report.windowsOmitted > 0
     ? `${report.windowsOmitted} more ${plural(report.windowsOmitted, 'note')} read, not listed.`
     : '';
+
+/** The finding of the list, in one line: the first thing a reader of a terminal sees. */
+export function repeatHeadline(report: Pick<RepeatReport, 'buyers' | 'notesRead'>): string {
+  const count = report.buyers.length;
+  return count === 0
+    ? REPEAT_EMPTY
+    : `${count} ${plural(count, 'wallet')} ${count === 1 ? 'was' : 'were'} among the largest buyers before more than one news item, in ${report.notesRead} ${plural(report.notesRead, 'note')} read.`;
+}
+
+/**
+ * The list as text for a terminal: the finding first, a table of the wallets and one of their
+ * events, the limits in a line, then the numbered sources. The Markdown form keeps every sentence.
+ */
+export function repeatTerminal(report: RepeatReport, options: { coingeckoUrl: string }): string {
+  const book = sourceBook(new Map());
+  const covered = report.windows.filter((read) => read.covered).length;
+  const lines = [
+    repeatHeadline(report),
+    ...(report.demo ? ['Demo data: recorded fixtures, not live data.'] : []),
+    `Windows that hold the whole period before publication: ${covered} of ${report.windows.length} listed. ${windowsNote(report)}`.trim(),
+  ];
+  if (report.buyers.length > 0) {
+    lines.push(
+      '',
+      ...table(
+        ['Wallet', 'Total', 'News items', 'Tokens'],
+        report.buyers.map((buyer) => [
+          `${formatAddress(buyer.wallet)}${book.citeUrl(buyer.walletUrl, `Wallet ${formatAddress(buyer.wallet)}`)}`,
+          formatUsd(buyer.totalUsd),
+          String(buyer.newsCount),
+          String(buyer.tokenCount),
+        ]),
+      ),
+      '',
+      'Events',
+      ...table(
+        ['Wallet', 'Token', 'Published', 'Bought', 'Sold', 'Largest buy', 'Window'],
+        report.buyers.flatMap((buyer) =>
+          buyer.events.map((event) => {
+            const [source] = event.usdSources;
+            return [
+              formatAddress(buyer.wallet),
+              event.symbol,
+              formatTime(event.publishedAt),
+              `${formatUsd(event.usd)}${source ? book.citeUrl(source, `Pool figures of ${event.symbol}, ${formatTime(event.publishedAt)}`) : ''}${event.largeTradesOnly || event.signerOnly ? '*' : ''}`,
+              event.soldUsd === undefined ? '-' : formatUsd(event.soldUsd),
+              `${formatUsd(event.txUsd)}${book.citeUrl(event.txUrl, `Transaction ${formatAddress(event.tx)}`)}`,
+              event.covered ? 'whole' : 'partial',
+            ];
+          }),
+        ),
+      ),
+    );
+    if (
+      report.buyers.some((buyer) => buyer.events.some((e) => e.largeTradesOnly || e.signerOnly))
+    ) {
+      lines.push(`  * ${LARGE_TRADES_ONLY}, or ${SIGNER_ONLY}.`);
+    }
+  }
+  const sources = book.list();
+  lines.push(
+    '',
+    REPEAT_LIMITS_SHORT,
+    ...(sources.length > 0 ? ['', 'Sources', ...sources] : []),
+    '',
+    `${ATTRIBUTION_TEXT}: ${options.coingeckoUrl}`,
+  );
+  return lines.join('\n');
+}
 
 /** The list as Markdown for the terminal and for an MCP client: every wallet, amount and transaction is a link. */
 export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: string }): string {

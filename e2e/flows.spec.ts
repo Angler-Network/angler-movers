@@ -364,15 +364,15 @@ test.describe('the token field in the header', () => {
     await expect(page.locator(`a[href="/who-knew/${whoKnew.id}"]`)).toBeVisible();
   });
 
-  test('a mint with no news says so plainly', async ({ page }) => {
+  test('a mint with no note says what was read, and in demo mode that the feed was not', async ({
+    page,
+  }) => {
     const unknown = '1'.repeat(32);
     await page.goto('/');
     await page.getByLabel('Token or mint').first().fill(unknown);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${unknown}`);
-    await expect(page.locator('main')).toContainText(
-      /No news about .* in the Angler feed in the last \d+ days?/,
-    );
+    await expect(page.locator('main')).toContainText(/No Who knew note for this token yet\./);
   });
 
   test('a symbol the agent knows nothing about is answered, not guessed', async ({ page }) => {

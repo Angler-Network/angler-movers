@@ -8,7 +8,7 @@ import { MAPPING_RULES_FORMAT, NOTE_FORMATS } from '../store/format.ts';
 import { stillMapped } from './mapping.ts';
 import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
-import { repeatMarkdown, soldText } from './repeat-text.ts';
+import { repeatMarkdown, repeatTerminal, soldText } from './repeat-text.ts';
 import { createWhoKnew } from './service.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
@@ -423,6 +423,46 @@ describe('repeatMarkdown', () => {
       }
     },
   );
+});
+
+describe('repeatTerminal', () => {
+  const options = { coingeckoUrl: 'https://www.coingecko.com/en/api/' };
+  const notes = [
+    noteOf({ newsId: 1, symbol: 'AAA', pools: [large({ wallet: 'Wallet1111111111', usd: 5 })] }),
+    noteOf({
+      newsId: 2,
+      symbol: 'AAA',
+      publishedAt: later,
+      pools: [covered({ wallet: 'Wallet1111111111', usd: 5 })],
+    }),
+  ];
+
+  it.each([
+    ['a repeat wallet', read(notes), /^1 wallet was among the largest buyers/],
+    ['no repeat wallet', read(notes.slice(0, 1)), /^No wallet is among the largest buyers/],
+  ])(
+    'starts with the finding and holds no link syntax and no URL before the sources: %s',
+    (_name, report, first) => {
+      const text = repeatTerminal(report, options);
+      const lines = text.split('\n');
+      expect(lines[0]).toMatch(first);
+      // The sources come last, before the CoinGecko line; a list that cites nothing has none.
+      const end = lines.includes('Sources') ? lines.indexOf('Sources') : lines.length - 2;
+      expect(lines.slice(0, end).join('\n')).not.toMatch(/https?:\/\/|\]\(|\*\*/);
+      expect(text).toContain('not who owns a wallet or why it bought');
+      expect(text).not.toMatch(ACCUSATION);
+      expect(text).toContain('Powered by CoinGecko API: https://www.coingecko.com/en/api/');
+    },
+  );
+
+  it('cites the wallet and its largest transaction in the table, each under its own name', () => {
+    const text = repeatTerminal(read(notes), options);
+    expect(text).toMatch(/Wallet +Total +News items +Tokens\n {2}Wall…1111 \[1\]/);
+    expect(text).toMatch(
+      /\[1\] Wallet Wall…1111: https:\/\/explorer\.test\/account\/Wallet1111111111/,
+    );
+    expect(text).toMatch(/Transaction .+: https:\/\/explorer\.test\/tx/);
+  });
 });
 
 describe('repeat early buyers across note formats', () => {
