@@ -16,6 +16,9 @@ export function VerdictBlock({ verdict, byId }: { verdict: Verdict; byId: ById }
       <Badge tone={VERDICT_TONE[verdict.label]}>{VERDICT_TEXT[verdict.label]}</Badge>
       <p className="mt-2 text-section leading-snug [overflow-wrap:anywhere]">
         <NoteText text={verdict.text} byId={byId} />
+      </p>
+      <p className="mt-2 text-label text-app-muted">
+        Sources
         <SourceLinks ids={verdict.evidence} byId={byId} />
       </p>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">

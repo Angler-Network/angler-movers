@@ -19,6 +19,7 @@ import { type After, afterItems } from './after.ts';
 import { buildFlowChart } from './flow-chart.ts';
 import { groupByReceiver, readReceivers, receiverItems } from './receivers.ts';
 import type { Chosen } from './sentences.ts';
+import { storedTrades } from './stored-trades.ts';
 
 type ReadSource = Pick<CoingeckoSource, 'tokenPools' | 'tradesRange' | 'ohlcv' | 'poolPageUrl'>;
 
@@ -226,6 +227,12 @@ export async function poolEvidence(
       receivers: receivers.byBuyer,
       after: { candles: after.candles, complete: after.complete, read: after.read },
       chart,
+      trades: storedTrades(
+        series.trades,
+        flow.analysis.baselineStart,
+        publishedAt,
+        deps.config.whoKnew.storedTradesMax,
+      ),
     },
     items: [
       keyed(`${pool}.address`, {

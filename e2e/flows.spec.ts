@@ -91,6 +91,29 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
   await shot(page, testInfo, 'who-knew-back-on-the-list');
 });
 
+test('a figure of the Who knew note opens the transactions that add up to it and the API call', async ({
+  page,
+}) => {
+  await page.goto(`/who-knew/${whoKnew.id}`);
+  await page
+    .locator('dt', { hasText: /^Bought$/ })
+    .locator('xpath=following-sibling::dd[1]//a')
+    .first()
+    .click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText(/Sum of \d+ transactions?: \$/);
+  await expect(sheet.getByRole('link', { name: /in the explorer/ }).first()).toHaveAttribute(
+    'href',
+    /^https:\/\/solscan\.io\/tx\//,
+  );
+  await expect(sheet).toContainText('GET /onchain/');
+  await expect(sheet).not.toContainText(/api[_-]?key|x-cg/i);
+  await expectNoSeriousViolation(page);
+  await page.keyboard.press('Escape');
+  await expect(sheet).toBeHidden();
+});
+
 test('the news id alone opens the Who knew note of that news item', async ({ page }) => {
   await page.goto(`/who-knew/${whoKnew.newsId}`);
   await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
