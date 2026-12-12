@@ -22,6 +22,8 @@ describe('the committed Who knew demo event', () => {
     expect(notes).toHaveLength(1);
     const [note] = notes;
     expect(note?.token.mint).toBe(recorded?.mint);
+    // The picture comes with the pools in the same response, so it costs no call.
+    expect(note?.token.image).toMatch(/^https:\/\//);
     expect(note && checkGrounding(note.draft, note.evidence)).toEqual({ ok: true });
     const labels = note?.evidence.map((item) => item.label) ?? [];
     expect(labels.some((label) => label.includes('Largest buyer before publication'))).toBe(true);

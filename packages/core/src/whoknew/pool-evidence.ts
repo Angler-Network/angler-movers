@@ -35,6 +35,8 @@ export interface BuildDeps {
 export interface Prepared {
   refs: PoolRef[];
   tokenPage: { url: string; endpoint: string };
+  /** The picture CoinGecko gives the token, kept with the note for its avatar. */
+  image?: string;
 }
 
 const keyed = (key: string, draft: KeyedDraft['draft']): KeyedDraft => ({ key, draft });

@@ -24,7 +24,7 @@ export function EarlierNote({ note }: { note: WhoKnewNote }) {
     <>
       <BackLink href="/who-knew/buyers">Repeat early buyers</BackLink>
       <div className="mb-4 flex items-center gap-3">
-        <TokenAvatar symbol={note.token.symbol} size="detail" />
+        <TokenAvatar symbol={note.token.symbol} image={note.token.image} size="detail" />
         <span className="text-title font-semibold">{note.token.symbol}</span>
       </div>
       <h1 className="mb-4 text-section font-semibold leading-tight">{HIDDEN}</h1>

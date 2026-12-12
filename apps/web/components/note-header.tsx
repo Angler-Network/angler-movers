@@ -14,7 +14,7 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
   return (
     <header className="mb-4">
       <div className="flex items-center gap-3">
-        <TokenAvatar symbol={token.symbol} size="detail" />
+        <TokenAvatar symbol={token.symbol} image={token.image} size="detail" />
         <div className="flex flex-wrap items-center gap-2">
           {tokenPage ? (
             <ExternalAnchor href={tokenPage} className="text-title font-semibold hover:underline">

@@ -34,7 +34,7 @@ export function MovingCard({ item }: { item: MovingNow }) {
       className={`${SURFACE} px-card-x py-card-y`}
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <TokenAvatar symbol={move.token.symbol} />
+        <TokenAvatar symbol={move.token.symbol} image={move.token.image} />
         <span className="text-title font-semibold">{move.token.symbol}</span>
         <span className="truncate text-body text-app-muted">{move.token.name}</span>
         <ChangeBadge move={move} />

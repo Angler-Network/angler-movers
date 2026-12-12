@@ -71,7 +71,7 @@ export default async function WhoKnewList({
                 href={`/who-knew/${note.id}`}
                 mint={note.token.mint}
                 search={searchText(note.token)}
-                avatar={<TokenAvatar symbol={note.token.symbol} />}
+                avatar={<TokenAvatar symbol={note.token.symbol} image={note.token.image} />}
                 heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
                 badges={
                   <>

@@ -111,7 +111,7 @@ export const whoKnewNoteSchema = z.object({
     /** Absent in demo mode: a fixture holds no ingest time. */
     ingestedAt: z.iso.datetime().optional(),
   }),
-  token: z.object({ symbol: z.string(), mint: z.string() }),
+  token: z.object({ symbol: z.string(), mint: z.string(), image: z.httpUrl().optional() }),
   draft: noteDraftSchema,
   /** Absent in notes stored before the summary existed. */
   summary: z.array(poolSummarySchema).optional(),

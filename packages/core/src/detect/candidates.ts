@@ -21,6 +21,7 @@ export interface MarketChange {
   coingeckoId: string;
   symbol: string;
   name: string;
+  image?: string;
   window: Window;
   changePct: number;
 }
@@ -45,6 +46,7 @@ export function marketChanges(markets: Markets): MarketChange[] {
           coingeckoId: coin.id,
           symbol: coin.symbol.toUpperCase(),
           name: coin.name,
+          ...(coin.image && { image: coin.image }),
           window,
           changePct,
         },
@@ -56,12 +58,16 @@ export function marketChanges(markets: Markets): MarketChange[] {
 export function poolCandidates(
   trigger: Trigger,
   pool: Pool,
-  base: Pick<PoolIncluded['attributes'], 'address' | 'name' | 'symbol' | 'coingecko_coin_id'>,
+  base: Pick<
+    PoolIncluded['attributes'],
+    'address' | 'name' | 'symbol' | 'coingecko_coin_id' | 'image_url'
+  >,
 ): Candidate[] {
   const token: TokenRef = {
     symbol: base.symbol,
     name: base.name,
     mint: base.address,
+    ...(base.image_url && { image: base.image_url }),
     ...(base.coingecko_coin_id ? { coingeckoId: base.coingecko_coin_id } : {}),
   };
   return windows.map((window) => ({
