@@ -17,7 +17,14 @@ import { RelativeTime } from '@/components/relative-time';
 import { SentenceList } from '@/components/sentence-list';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, leadPool, loadConfig, priceAfterUpdated } from '@/src/core';
+import {
+  evidenceById,
+  leadPool,
+  listedBuyers,
+  loadConfig,
+  plural,
+  priceAfterUpdated,
+} from '@/src/core';
 import { figureDetails } from '@/src/figure-details';
 import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
@@ -61,6 +68,9 @@ export default async function WhoKnewPage({ params }: Props) {
   const pools = note.summary ?? [];
   const lead = leadPool(pools, byId);
   const others = pools.filter((pool) => pool !== lead);
+  // The card in the list counts the buyers of every pool; this section shows the lead pool's.
+  const inLead = lead ? listedBuyers({ summary: [lead], evidence: note.evidence }) : 0;
+  const inOthers = listedBuyers(note) - inLead;
 
   const main = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
@@ -68,6 +78,12 @@ export default async function WhoKnewPage({ params }: Props) {
       <FlowChartCard note={note} />
       {lead && (
         <Card title="Buyers before publication">
+          {(inLead > 0 || inOthers > 0) && (
+            <p className="mb-2 text-body text-app-muted">
+              {inLead} {plural(inLead, 'buyer')} in this pool
+              {inOthers > 0 && `, ${inOthers} more in other pools (see "Other pools" below)`}.
+            </p>
+          )}
           {lead.buyers.length > 0 ? (
             <BuyersTable buyers={lead.buyers} byId={byId} />
           ) : (
