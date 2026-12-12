@@ -15,6 +15,10 @@ export const REPEAT_INTRO =
 export const REPEAT_LIMITS =
   'A wallet is the one that received the token in its largest transaction where the note read it; else it is the signer of the transaction, which the list marks. Each window is read from the CoinGecko trades range route for the top pools of the token. Each event says whether its window is covered. A wallet that is among the largest buyers before many unrelated tokens may be a router or a bot wallet, not one trader: each wallet shows how many distinct tokens it bought before news.';
 
+/** The one line a view puts at the top; REPEAT_INTRO and REPEAT_LIMITS are the method behind it. */
+export const REPEAT_LIMITS_SHORT =
+  'This shows trades, not who owns a wallet or why it bought. A wallet that is a top buyer before many tokens may be a router or a bot.';
+
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
 

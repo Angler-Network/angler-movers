@@ -44,7 +44,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     'Repeat early buyers',
     'does not show who owns a wallet or why it bought',
     'trades range route',
-    'Notes read',
+    'How the list is made',
     'No wallet is among the largest buyers before the publication of two news items',
     event.symbol,
     ATTRIBUTION,
