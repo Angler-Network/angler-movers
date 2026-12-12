@@ -11,6 +11,8 @@ const core: typeof import('@angler-movers/core') = await import(
 
 export const {
   ATTRIBUTION_TEXT,
+  coingeckoSource,
+  walletLines,
   amountQualifier,
   EARLY_INTRO,
   EARLY_LIMITS,

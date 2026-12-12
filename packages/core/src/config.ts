@@ -94,6 +94,8 @@ const envSchema = z
     LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
 
     COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
+    // The reference page of a route that has no public page to show its figure, such as a wallet's profit and loss.
+    COINGECKO_DOCS_URL: z.url().default('https://docs.coingecko.com/reference'),
     COINGECKO_ATTRIBUTION_URL: z.url().default('https://www.coingecko.com/en/api/'),
     // Where the web view sends a visitor to learn how Who knew notes are written.
     WEB_WHOKNEW_DOCS_URL: z
@@ -199,6 +201,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       stablecoinCategorySuffix: 'stablecoin',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       topHolders: env.COINGECKO_TOP_HOLDERS,
+      docsUrl: env.COINGECKO_DOCS_URL.replace(/\/+$/, ''),
       priceBatch: env.COINGECKO_PRICE_BATCH,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
       /** The trades route returns 300 trades at most, from the last 24 hours. */

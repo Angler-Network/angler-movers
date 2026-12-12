@@ -63,4 +63,5 @@ export {
   type VerdictTile,
   verdictOf,
 } from './verdict.ts';
+export { type WalletLine, walletLines } from './wallet-lines.ts';
 export type { Watcher } from './watcher.ts';

@@ -27,6 +27,9 @@ const directories: Record<string, z.ZodType> = {
   ),
 };
 
+/** Routes of the repeat early buyers page: the recorded set holds no repeat wallet, so it holds none of their responses. */
+const LIVE_ONLY = new Set(['coingecko/wallet_pnl', 'coingecko/top_traders']);
+
 const dirOf = (file: string) => (file.includes('/') ? file.slice(0, file.lastIndexOf('/')) : '.');
 
 async function recordedFiles(): Promise<string[]> {
@@ -58,6 +61,7 @@ describe('recorded fixtures', () => {
       (dir) =>
         dir !== '.' &&
         (dir !== 'coingecko/top_holders' || onchainProvider === 'coingecko') &&
+        !LIVE_ONLY.has(dir) &&
         (dir !== 'coingecko/coins' || tokens.some((token) => token.coingeckoId)) &&
         (dir !== 'solana/wallets' || wallet),
     );

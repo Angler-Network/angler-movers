@@ -21,15 +21,15 @@ import {
   windowsNote,
   windowText,
 } from '@/src/core';
-import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
+import { listWhoKnew, repeatBuyersView } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };
 
 export default async function RepeatEarlyBuyers() {
   const config = loadConfig();
-  const [report, notes, older] = await Promise.all([
-    repeatBuyersReport(config),
+  const [{ report, lines }, notes, older] = await Promise.all([
+    repeatBuyersView(config),
     listWhoKnew(config),
     countOlder(config),
   ]);
@@ -53,7 +53,7 @@ export default async function RepeatEarlyBuyers() {
         ) : (
           <>
             <Card>
-              <RepeatBuyersTable buyers={buyers} />
+              <RepeatBuyersTable buyers={buyers} lines={lines} />
             </Card>
             <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
           </>

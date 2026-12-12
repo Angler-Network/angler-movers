@@ -3,9 +3,16 @@ import type {
   EarlyActiveNote,
   Evidence,
   RepeatReport,
+  WalletLine,
   WhoKnewNote,
 } from '@angler-movers/core';
-import { createEarlyActive, createWhoKnew, isCurrent } from './core.ts';
+import {
+  coingeckoSource,
+  createEarlyActive,
+  createWhoKnew,
+  isCurrent,
+  walletLines,
+} from './core.ts';
 import { shown } from './shown.ts';
 
 /** Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the grounding check is not shown. */
@@ -52,6 +59,21 @@ export function windowCoverage(
 /** The wallets among the largest buyers before more than one news item, from the grounded notes. */
 export async function repeatBuyersReport(config: Config): Promise<RepeatReport> {
   return createWhoKnew(config).repeatBuyers();
+}
+
+/** The list with the CoinGecko line of each wallet. Without a key, or when CoinGecko does not answer, the lines are left out and the list stands. */
+export async function repeatBuyersView(
+  config: Config,
+): Promise<{ report: RepeatReport; lines: Map<string, WalletLine> }> {
+  const report = await repeatBuyersReport(config);
+  if (report.buyers.length === 0) return { report, lines: new Map() };
+  try {
+    const lines = await walletLines(config, coingeckoSource(config), report.buyers, console.warn);
+    return { report, lines };
+  } catch (error) {
+    console.warn(`The CoinGecko lines of the wallets were left out: ${String(error)}`);
+    return { report, lines: new Map() };
+  }
 }
 
 /** The notes of watched wallets buying a token with no news in the Angler feed, newest first, and how many wallets are watched. A note that fails the grounding check is not shown. */

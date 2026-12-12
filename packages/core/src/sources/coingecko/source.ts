@@ -14,9 +14,11 @@ import {
   tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
+  topTradersSchema,
   type tradesRangeSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
+  walletPnlSchema,
 } from './schemas.ts';
 import { tradesRangeRequest, tradesRequest } from './trades.ts';
 import { endpointOf, type Request, type Transport } from './transport.ts';
@@ -37,8 +39,10 @@ const COIN_PAGE_QUERY = {
 } as const;
 
 export function createCoingeckoSource(config: Config, transport: Transport): CoingeckoSource {
-  const { network, siteUrl, terminalUrl, priceChangeWindows, vsCurrency, topHolders } =
+  const { network, siteUrl, terminalUrl, docsUrl, priceChangeWindows, vsCurrency, topHolders } =
     config.coingecko;
+  /** A wallet has no public page on GeckoTerminal: the source of its figure is the documented route. */
+  const walletPnlDocsUrl = `${docsUrl}/wallet-pnl`;
   const onchain = `/onchain/networks/${network}`;
   const terminal = `${terminalUrl}/${network}`;
   const poolPage = (pool: string) => `${terminal}/pools/${pool}`;
@@ -168,6 +172,30 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           fixture: `top_holders/${mint}.json`,
         },
         `${terminal}/tokens/${mint}`,
+      );
+    },
+    async topTraders(rawMint) {
+      const mint = segment.mint(rawMint);
+      return load(
+        {
+          path: `${onchain}/tokens/${mint}/top_traders`,
+          query: {},
+          schema: topTradersSchema,
+          fixture: `top_traders/${mint}.json`,
+        },
+        `${terminal}/tokens/${mint}`,
+      );
+    },
+    async walletPnl(rawAddress) {
+      const address = segment.wallet(rawAddress);
+      return load(
+        {
+          path: `/onchain/wallets/${address}/pnl`,
+          query: { networks: network },
+          schema: walletPnlSchema,
+          fixture: `wallet_pnl/${address}.json`,
+        },
+        walletPnlDocsUrl,
       );
     },
     async ohlcv(rawPool, { timeframe: rawTimeframe, aggregate, limit, beforeTimestamp }) {

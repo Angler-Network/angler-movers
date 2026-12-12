@@ -43,6 +43,10 @@ export const whoKnewEnvShape = {
   WHOKNEW_STORED_TRADES_MAX: z.coerce.number().int().min(1).max(5_000).default(500),
   // The repeat early buyers views list the windows of this many notes, newest first.
   WHOKNEW_REPEAT_MAX_WINDOWS: z.coerce.number().int().min(1).max(500).default(20),
+  // The repeat early buyers page adds a CoinGecko line to each wallet: its realized profit and loss, and whether it is a top trader of the token.
+  // One page makes this many CoinGecko calls at most (a wallet is one call, a token one more); a line is kept this long before it is read again.
+  WHOKNEW_WALLET_LINES_MAX_CALLS: z.coerce.number().int().min(0).max(200).default(30),
+  WHOKNEW_WALLET_LINE_TTL_SEC: z.coerce.number().int().min(60).default(3_600),
 };
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
@@ -91,6 +95,9 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
     storedTradesMax: env.WHOKNEW_STORED_TRADES_MAX,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
+    walletLinesMaxCalls: env.WHOKNEW_WALLET_LINES_MAX_CALLS,
+    walletLineTtlSec: env.WHOKNEW_WALLET_LINE_TTL_SEC,
+    walletLinesFile: 'whoknew-wallet-lines.json',
     storeSubdir: 'whoknew',
     pendingFile: 'whoknew-pending.json',
   } as const;
