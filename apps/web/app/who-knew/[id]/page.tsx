@@ -16,7 +16,8 @@ import { RelativeTime } from '@/components/relative-time';
 import { SentenceList } from '@/components/sentence-list';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
-import { evidenceById, leadPool, loadConfig, priceAfterUpdated, toPlainText } from '@/src/core';
+import { evidenceById, leadPool, loadConfig, priceAfterUpdated } from '@/src/core';
+import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
 import { noteVerdict } from '@/src/verdict';
 import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
@@ -27,14 +28,13 @@ type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const config = loadConfig();
-  const note = await getWhoKnew(config, (await params).id);
+  const { id } = await params;
+  const note = await getWhoKnew(config, id);
   if (!note) return {};
-  const byId = evidenceById(note.evidence);
-  const title = toPlainText(note.draft.headline, byId);
-  const [lead] = note.draft.sentences;
+  const { title, description } = whoKnewShare(note, config);
   return {
     title,
-    ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title, config.noteBaseUrl),
+    ...shareMetadata(title, description, config.noteBaseUrl, `/who-knew/${note.id}/image`),
   };
 }
 

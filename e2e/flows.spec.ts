@@ -190,3 +190,30 @@ test.describe('the wallet field', () => {
     }
   });
 });
+
+test.describe('the preview of a shared link', () => {
+  const pages = [
+    { name: 'a Who knew note', path: `/who-knew/${whoKnew.id}`, symbol: whoKnew.symbol },
+    { name: 'a move note', path: `/notes/${first.mint}`, symbol: first.symbol },
+  ];
+  for (const { name, path, symbol } of pages) {
+    test(`${name} has its own title and its own picture`, async ({ page, request }) => {
+      await page.goto(path);
+      const title = await page.locator('meta[property="og:title"]').getAttribute('content');
+      expect(title).toContain(symbol);
+      expect(title).not.toBe('Angler Movers');
+      expect(await page.locator('meta[property="og:description"]').getAttribute('content')).toMatch(
+        /\S+/,
+      );
+      const image = await request.get(`${path}/image`);
+      expect(image.status()).toBe(200);
+      expect(image.headers()['content-type']).toBe('image/png');
+      expect((await image.body()).length).toBeGreaterThan(5_000);
+    });
+  }
+
+  test('a note that does not exist has no picture', async ({ request }) => {
+    expect((await request.get('/who-knew/no-such-note/image')).status()).toBe(404);
+    expect((await request.get('/notes/no-such-note/image')).status()).toBe(404);
+  });
+});

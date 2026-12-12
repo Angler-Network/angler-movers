@@ -12,7 +12,10 @@ import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
-import { CAUSE_TEXT, causeOf, evidenceById, formatTime, loadConfig, toPlainText } from '@/src/core';
+
+import { CAUSE_TEXT, causeOf, evidenceById, formatTime, loadConfig } from '@/src/core';
+import { moveShare } from '@/src/note-share';
+
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
 
@@ -24,12 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const config = loadConfig();
   const note = await getNote(config, (await params).id);
   if (!note) return {};
-  const byId = evidenceById(note.evidence);
-  const title = toPlainText(note.draft.headline, byId);
-  const [lead] = note.draft.sentences;
+  const { title, description } = moveShare(note, config);
   return {
     title,
-    ...shareMetadata(title, lead ? toPlainText(lead.text, byId) : title, config.noteBaseUrl),
+    ...shareMetadata(title, description, config.noteBaseUrl, `/notes/${note.id}/image`),
   };
 }
 
