@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
-import { causeOf } from './cause.ts';
+import { causeLabel, causeOf } from './cause.ts';
 import { PRICE_CHANGE_LABEL } from './coingecko-items.ts';
 import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
 
@@ -53,5 +53,18 @@ describe('the cause label of a move', () => {
     ['nothing in the data', 18, [own(18)], 'unknown'],
   ])('%s', (_, changePct, evidence, cause) => {
     expect(causeOf({ changePct }, evidence, rules)).toBe(cause);
+  });
+});
+
+describe('the words of a cause label', () => {
+  it.each([
+    ['with-the-market', 'Seen with the market'],
+    ['with-the-category', 'Seen with its category'],
+    ['news', 'Seen with news'],
+    ['new-pool', 'Seen with a new pool'],
+    ['large-trades', 'Seen with large trades'],
+    ['unknown', 'Cause not known'],
+  ] as const)('%s reads as what the data shows, not as a claim of why', (cause, text) => {
+    expect(causeLabel(cause)).toBe(text);
   });
 });

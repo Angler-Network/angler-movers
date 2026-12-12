@@ -1,7 +1,7 @@
 import type { Config, Evidence, Note, WhoKnewNote } from '@angler-movers/core';
 import {
-  CAUSE_TEXT,
   cardFigures,
+  causeLabel,
   causeOf,
   evidenceById,
   formatValue,
@@ -65,7 +65,7 @@ export function moveShare(note: Note, config: Config): Share {
   const byId = evidenceById(note.evidence);
   const { move } = note;
   const change = formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' });
-  const cause = CAUSE_TEXT[causeOf(move, note.evidence, config.evidence)];
+  const cause = causeLabel(causeOf(move, note.evidence, config.evidence));
   const [lead] = note.draft.sentences;
   const { volume, liquidity } = cardFigures(note.evidence);
   const tiles = [
@@ -73,9 +73,9 @@ export function moveShare(note: Note, config: Config): Share {
     { label: POOL_LIQUIDITY_NAME, item: liquidity },
   ].flatMap(({ label, item }) => (item ? [{ label, value: formatValue(item) }] : []));
   return {
-    title: `${move.token.symbol} ${change} in ${move.window}. Cause: ${cause}`,
+    title: `${move.token.symbol} ${change} in ${move.window}. ${cause}`,
     description: lead ? toPlainText(lead.text, byId) : toPlainText(note.draft.headline, byId),
-    label: `Cause: ${cause}`,
+    label: cause,
     tone: move.changePct >= 0 ? 'up' : 'down',
     tiles,
   };
