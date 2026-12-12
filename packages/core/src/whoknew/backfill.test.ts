@@ -92,8 +92,20 @@ describe('backfillWhoKnew', () => {
       written: 2,
       calls: 21,
       stoppedByBudget: false,
-      skipped: { 'no pool of AAA holds trades that could be read': 1 },
+      alreadyStored: 0,
+      unwritten: [
+        { newsId: 2, symbol: 'AAA', reason: 'no pool of AAA holds trades that could be read' },
+      ],
     });
+  });
+
+  it('counts the events whose note is already stored, so every event is either written, stored or listed', async () => {
+    const h = harness();
+    await h.deps.store.save({ id: '1-MintA' } as WhoKnewNote);
+    const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
+    expect(h.analysed).toEqual([2, 3]);
+    expect(result).toMatchObject({ events: 3, written: 1, alreadyStored: 1 });
+    expect(result.unwritten).toHaveLength(1);
   });
 
   it('stops at the call limit, and a rerun goes on after the last item it finished and reads nothing twice', async () => {
