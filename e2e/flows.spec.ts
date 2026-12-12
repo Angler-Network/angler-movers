@@ -316,7 +316,10 @@ test('the token field filters the Who knew list in the browser', async ({ page }
   expect(await rows.filter({ visible: true }).count()).toBeGreaterThan(0);
   await field.fill('zzz-no-such-token');
   await expect(rows.filter({ visible: true })).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('No token matches “zzz-no-such-token”.');
+  await expect(page.getByRole('status')).toContainText('No note about “zzz-no-such-token”.');
+  await page.getByRole('button', { name: 'Clear the filter' }).click();
+  await expect(field).toHaveValue('');
+  await expect(rows.filter({ visible: true })).toHaveCount(before);
   await field.fill('');
   await expect(rows.filter({ visible: true })).toHaveCount(before);
 });
@@ -340,7 +343,7 @@ test('the token field filters within the chosen chip of followed tokens', async 
   await page.getByRole('button', { name: /^Followed tokens \(1\)$/ }).click();
   await expect(rows).toHaveCount(1);
   await field.fill('zzz-no-such-token');
-  await expect(page.getByRole('status')).toContainText('No token matches');
+  await expect(page.getByRole('status')).toContainText('No note about');
   await field.fill(whoKnew.symbol);
   await expect(rows).toHaveCount(1);
 
@@ -479,4 +482,26 @@ test('the token page names a token once when its ticker and its name are the sam
   const text = (await head.textContent()) ?? '';
   const count = (text.match(new RegExp(whoKnew.symbol, 'g')) ?? []).length;
   expect(count, 'the ticker in the header of the page').toBe(1);
+});
+
+test('no page names an earlier version of the agent', async ({ page }) => {
+  for (const path of [
+    '/',
+    '/who-knew',
+    '/who-knew/buyers',
+    '/who-knew/active',
+    '/grades',
+    '/grades/method',
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('main'), path).not.toContainText(/earlier version/i);
+  }
+});
+
+test('a move card says what it is from one line of stored figures', async ({ page }) => {
+  await page.goto('/');
+  for (const card of await page.locator('ul.grid > li[data-mint]').all()) {
+    const body = await card.locator('p').first().textContent();
+    expect((body ?? '').length, body ?? '').toBeLessThan(120);
+  }
 });

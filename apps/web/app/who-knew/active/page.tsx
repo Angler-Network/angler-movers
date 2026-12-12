@@ -3,11 +3,9 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
-import { OlderNotes } from '@/components/older-notes';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 import {
-  countOlder,
   EARLIER_NOTE,
   EARLY_INTRO,
   EARLY_LIMITS,
@@ -24,9 +22,8 @@ export const metadata = { title: 'Early buyers are active' };
 
 export default async function EarlyBuyersActive() {
   const config = loadConfig();
-  const [{ notes, watched }, older, whoKnew] = await Promise.all([
+  const [{ notes, watched }, whoKnew] = await Promise.all([
     earlyActiveReport(config),
-    countOlder(config),
     listWhoKnew(config),
   ]);
   const shownIds = new Set(whoKnew.map((note) => note.id));
@@ -93,7 +90,6 @@ export default async function EarlyBuyersActive() {
         )}
       </div>
 
-      <OlderNotes count={older.early} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );

@@ -12,7 +12,7 @@ export function ShowMore({
 }) {
   if (remaining <= 0) return null;
   return (
-    <p className="mt-4 text-center text-body">
+    <p data-hide-when-empty className="mt-4 text-center text-body">
       <Link href={href} className="font-medium underline">
         Show {Math.min(size, remaining)} more
       </Link>{' '}

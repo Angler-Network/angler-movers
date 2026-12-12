@@ -3,15 +3,12 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { Card, FoldCard } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
-import { OlderNotes } from '@/components/older-notes';
 import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
 import {
-  countOlder,
   EARLIER_NOTE,
   formatPeriod,
   formatTime,
   loadConfig,
-  olderNotRead,
   plural,
   REPEAT_EMPTY,
   REPEAT_INTRO,
@@ -33,10 +30,9 @@ const COINGECKO_LINE_NOTE =
 
 export default async function RepeatEarlyBuyers() {
   const config = loadConfig();
-  const [{ report, lines }, notes, older] = await Promise.all([
+  const [{ report, lines }, notes] = await Promise.all([
     repeatBuyersView(config),
     listWhoKnew(config),
-    countOlder(config),
   ]);
   const { buyers, windows } = report;
   const covered = windows.filter((read) => read.covered).length;
@@ -99,7 +95,6 @@ export default async function RepeatEarlyBuyers() {
         </FoldCard>
       </div>
 
-      <OlderNotes count={olderNotRead(report, older.whoKnew)} />
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>
   );

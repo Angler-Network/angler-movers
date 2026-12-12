@@ -7,10 +7,8 @@ import { Method } from '@/components/grade-method';
 import { GradeProgressList } from '@/components/grade-progress';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
-import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
 import {
-  countOlder,
   formatTime,
   gradeProgress,
   headlineCall,
@@ -39,7 +37,6 @@ export default async function MethodPage({
 }) {
   const page = pageOf((await searchParams).page);
   const config = loadConfig();
-  const older = await countOlder(config);
   const { notes, noteIds, grades, momentum, calls } = await loadGrades(config);
   const summary = summarizeGrades(momentum);
   const progress = gradeProgress(notes, grades, config.grade, new Date());
@@ -183,7 +180,6 @@ export default async function MethodPage({
         remaining={remaining}
         size={config.gradesPageSize}
       />
-      <OlderNotes count={older.notes} />
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
   );

@@ -112,7 +112,7 @@ export function GradeRow({
           </Link>
         ) : (
           <span className="text-app-muted">
-            The note text is from an earlier version and is hidden.
+            The note text is hidden: the rules for notes changed after it was written.
           </span>
         )}
         <ExternalAnchor

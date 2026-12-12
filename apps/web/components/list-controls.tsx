@@ -6,6 +6,8 @@ import { readFollowed, watchFollowed } from '@/src/followed-store';
 type Choice = 'all' | 'followed';
 
 const ITEM = '[data-mint]';
+/** What a list marks to go while no row matches the filter: its "Show more" link, which would offer rows the filter hides. */
+const HIDE_WHEN_EMPTY = '[data-hide-when-empty]';
 
 /**
  * The controls over a server-rendered list whose items carry `data-mint` and `data-search`: a field
@@ -13,7 +15,16 @@ const ITEM = '[data-mint]';
  * and "Followed tokens". The followed tokens come first. The field filters within the chosen chip, and
  * the message counts only the rows that stay. A visitor who does nothing sees the page as it is.
  */
-export function ListControls({ label, placeholder }: { label: string; placeholder: string }) {
+export function ListControls({
+  label,
+  placeholder,
+  noun,
+}: {
+  label: string;
+  placeholder: string;
+  /** What the rows are, singular: "note", "move". */
+  noun: string;
+}) {
   const [mints, setMints] = useState<string[]>([]);
   const [choice, setChoice] = useState<Choice>('all');
   const [query, setQuery] = useState('');
@@ -38,6 +49,9 @@ export function ListControls({ label, placeholder }: { label: string; placeholde
       if (stays) visible += 1;
     }
     setShown(visible);
+    for (const element of document.querySelectorAll<HTMLElement>(HIDE_WHEN_EMPTY)) {
+      element.hidden = visible === 0;
+    }
   }, [mints, choice, query]);
 
   const chip = (value: Choice, text: string) => (
@@ -78,9 +92,20 @@ export function ListControls({ label, placeholder }: { label: string; placeholde
       )}
       {shown === 0 && (
         <p role="status" className="text-body text-app-muted">
-          {query.trim() === ''
-            ? 'None of the followed tokens appears here.'
-            : `No token matches “${query.trim()}”.`}
+          {query.trim() === '' ? (
+            'None of the followed tokens appears here.'
+          ) : (
+            <>
+              No {noun} about “{query.trim()}”.{' '}
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                className="min-h-11 font-medium underline"
+              >
+                Clear the filter
+              </button>
+            </>
+          )}
         </p>
       )}
     </div>

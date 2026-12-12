@@ -8,11 +8,11 @@ import { buyersLine, loadConfig, windowText } from '@/src/core';
 import { shown } from '@/src/shown';
 import { windowCoverage } from '@/src/who-knew';
 
-/** Said for a stored note whose version is not the current one; the lists say the same. */
-const HIDDEN = 'This note was written by an earlier version and is not shown.';
+/** Said for a stored note written under rules that have changed. */
+const HIDDEN = 'This note is no longer shown: the rules for notes changed after it was written.';
 
 /**
- * The page of a note an earlier version wrote. Its text is hidden, because the wording rules changed
+ * The page of a note written under earlier rules. Its text is hidden, because the wording rules changed
  * since; the page says so and gives the news and, when the stored note passes today's grounding
  * check, the summary line of its figures.
  */
