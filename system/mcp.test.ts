@@ -55,8 +55,11 @@ describe('movers mcp, over stdio', () => {
       'early_buyers_active',
       'explain_token',
       'get_evidence',
+      'get_move_note',
       'get_note',
+      'list_move_notes',
       'list_notes',
+      'list_who_knew',
       'repeat_early_buyers',
       'who_knew',
     ]);
@@ -119,13 +122,16 @@ describe('movers mcp, over stdio', () => {
     });
     expect(textOf(active)).toContain('Only pools that the agent buffers are read');
 
-    const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
+    const listed = await mcp.callTool({ name: 'list_move_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);
 
-    const read = await mcp.callTool({ name: 'get_note', arguments: { id: note.id } });
-    expect(structured<{ note: Note }>(read).note).toEqual(note);
+    const read = await mcp.callTool({ name: 'get_move_note', arguments: { id: note.id } });
+    expect(structured<{ note: Note }>(read).note).toEqual({ ...note, path: `/notes/${note.id}` });
 
-    const missing = await mcp.callTool({ name: 'get_note', arguments: { id: 'no-such-note' } });
+    const missing = await mcp.callTool({
+      name: 'get_move_note',
+      arguments: { id: 'no-such-note' },
+    });
     expect(missing.isError).toBe(true);
     expect(textOf(missing).split('\n')).toHaveLength(1);
 
