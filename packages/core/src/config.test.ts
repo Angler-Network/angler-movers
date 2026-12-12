@@ -23,10 +23,18 @@ describe('loadConfig', () => {
       { COINGECKO_API_KEY: ' ', LLM_API_KEY: 'x', LLM_MODEL: 'm' },
       'COINGECKO_API_KEY',
     ],
-    ['no LLM key and no model', { COINGECKO_API_KEY: 'k' }, 'LLM_API_KEY, LLM_MODEL'],
-    ['no model', { COINGECKO_API_KEY: 'k', LLM_API_KEY: 'x' }, 'LLM_MODEL'],
   ])('refuses live mode with %s, and names what is missing', (_name, env, missing) => {
     expect(() => loadConfig({ DEMO_MODE: 'FALSE', ...env })).toThrow(
+      new RegExp(`DEMO_MODE=false needs: ${missing}$`),
+    );
+  });
+
+  it.each([
+    ['no LLM key and no model', { COINGECKO_API_KEY: 'k' }, 'LLM_API_KEY, LLM_MODEL'],
+    ['no model', { COINGECKO_API_KEY: 'k', LLM_API_KEY: 'x' }, 'LLM_MODEL'],
+  ])('asks for the language model only where a note is written: %s', (_name, env, missing) => {
+    expect(() => loadConfig({ DEMO_MODE: 'false', ...env })).not.toThrow();
+    expect(() => loadConfig({ DEMO_MODE: 'false', ...env }, { writesNotes: true })).toThrow(
       new RegExp(`DEMO_MODE=false needs: ${missing}$`),
     );
   });
