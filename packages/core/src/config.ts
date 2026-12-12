@@ -98,15 +98,15 @@ const envSchema = z
     LLM_MODEL: z.string().optional(),
     LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
     LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
-    // Stream the reply: the answer starts at once, so a slow reply is not cut by the wait for its first
-    // byte, and a proxy does not drop a connection that sits idle. LLM_TIMEOUT_MS is then the longest
-    // gap between two parts of the reply.
+    // OpenAI-compatible servers only: stream the reply, so a slow reply is not cut by the wait for its
+    // first byte and a proxy does not drop an idle connection. LLM_TIMEOUT_MS is then the longest gap
+    // between two parts. Off by default: turn it on for a server whose long replies fail to connect.
     LLM_STREAM: z
       .string()
       .transform((v) => v.toLowerCase())
       .pipe(z.enum(['true', 'false', '1', '0']))
       .transform((v) => v === 'true' || v === '1')
-      .default(true),
+      .default(false),
     // A call that could not reach the model (no answer, a dropped connection) is made again this many
     // times, after LLM_RETRY_BACKOFF_MS, then twice that.
     LLM_CONNECT_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
