@@ -5,22 +5,8 @@ import { fetchNewsPage } from '../sources/angler/live.ts';
 import { countCalls, createCoingeckoSource, liveTransport } from '../sources/coingecko/index.ts';
 import { createAnalyzer } from './analyzer.ts';
 import { type BackfillResult, backfillWhoKnew } from './backfill.ts';
+import { once } from './once.ts';
 import { createWhoKnewStore } from './store.ts';
-
-/** The answers of `read`, by its argument, kept for the run. A failure is not kept. */
-function once<A extends string, R>(read: (arg: A) => Promise<R>): (arg: A) => Promise<R> {
-  const answers = new Map<A, Promise<R>>();
-  return (arg) => {
-    const known = answers.get(arg);
-    if (known) return known;
-    const next = read(arg).catch((error: unknown) => {
-      answers.delete(arg);
-      throw error;
-    });
-    answers.set(arg, next);
-    return next;
-  };
-}
 
 export interface BackfillOptions {
   /** Days of news to read; `WHOKNEW_BACKFILL_DAYS` when absent. */
@@ -49,9 +35,9 @@ export function runBackfill(
   // The same coin and the same token's pools come up for each of its news items: ask once per run.
   const source = {
     ...live,
-    search: once(live.search),
-    coin: once(live.coin),
-    tokenPools: once(live.tokenPools),
+    search: once(live.search, (symbol) => symbol),
+    coin: once(live.coin, (id) => id),
+    tokenPools: once(live.tokenPools, (mint, options) => `${mint}:${options?.withToken === true}`),
   };
   // One line for each kind of failure: the same refusal comes back for every note of a run.
   const printed = new Set<string>();

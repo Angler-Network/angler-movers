@@ -799,7 +799,8 @@
         "address": "8TiMkgvsrat9tM2esko8zVTt99LZLpefUM4SnZaziXaQ",
         "name": "Quantum Inu",
         "symbol": "QI",
-        "coingecko_coin_id": "quantum-inu-2"
+        "coingecko_coin_id": "quantum-inu-2",
+        "image_url": "https://coin-images.coingecko.com/coins/images/102179372/large/04a7hhafp6m3mhze5s59jiq5w9i2.?1791614028"
       }
     },
     {
@@ -809,7 +810,8 @@
         "address": "7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
         "name": "pqc.market",
         "symbol": "PQC",
-        "coingecko_coin_id": "pqc-market"
+        "coingecko_coin_id": "pqc-market",
+        "image_url": "https://coin-images.coingecko.com/coins/images/102179350/large/un2nr7zfodojkm1rxzfkbksmdfmc.?1791529834"
       }
     },
     {
@@ -949,7 +951,8 @@
         "address": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
         "name": "The Black Bull",
         "symbol": "ANSEM",
-        "coingecko_coin_id": "the-black-bull"
+        "coingecko_coin_id": "the-black-bull",
+        "image_url": "https://coin-images.coingecko.com/coins/images/102174035/large/IMG_9497.jpeg?1782005339"
       }
     },
     {

@@ -228,7 +228,8 @@
     "total_volume": 57118621,
     "price_change_percentage_1h_in_currency": 1.8677,
     "price_change_percentage_24h_in_currency": 2.42207,
-    "last_updated": "2026-12-08T11:05:50.000Z"
+    "last_updated": "2026-12-08T11:05:50.000Z",
+    "image": "https://coin-images.coingecko.com/coins/images/67164/large/pump.jpg?1751949376"
   },
   {
     "id": "wrapped-solana",
