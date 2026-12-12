@@ -102,7 +102,7 @@ export const {
   leadPool,
   verdictOf,
   movingNow,
-  CAUSE_TEXT,
+  causeLabel,
   causeOf,
   createMoveCardStore,
   readStatus,
