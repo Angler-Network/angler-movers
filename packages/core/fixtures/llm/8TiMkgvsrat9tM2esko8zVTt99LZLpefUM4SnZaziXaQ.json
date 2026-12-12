@@ -310,6 +310,19 @@
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e23"
+    },
+    {
+      "id": "e24",
+      "kind": "market_cap",
+      "label": "Market cap change of the category over 24 hours: Meme",
+      "value": -0.3136096994900028,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/categories",
+        "endpoint": "/coins/categories",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      }
     }
   ],
   "draft": {

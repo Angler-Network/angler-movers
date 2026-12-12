@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
 import { causeOf } from './cause.ts';
 import { PRICE_CHANGE_LABEL } from './coingecko-items.ts';
-import { MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
+import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
 
 const item = (kind: Evidence['kind'], label: string, value: number | string) =>
   ({ id: 'e1', kind, label, value, unit: 'pct', source: {} }) as Evidence;
 
 const own = (pct: number) => item('price_change', PRICE_CHANGE_LABEL, pct);
 const sol = (pct: number) => item('price_change', MARKET_CHANGE_LABEL, pct);
+const category = (pct: number) => item('market_cap', `${CATEGORY_CHANGE_LABEL}: Launchpad`, pct);
 const news = item('news', 'News headline', 'x');
 const rules = { marketShare: 0.5 };
 
@@ -26,6 +27,19 @@ describe('the cause label of a move', () => {
       'the market and the news both fit: the market comes first',
       25,
       [own(25), sol(20), news],
+      'with-the-market',
+    ],
+    [
+      'SOL is flat and the category fell with the token: with its category',
+      -20,
+      [own(-20), sol(-1), category(-11)],
+      'with-the-category',
+    ],
+    ['the category moved the other way', -20, [own(-20), category(+9), news], 'news'],
+    [
+      'the market and the category both fit: the market comes first',
+      -20,
+      [own(-20), sol(-12), category(-15)],
       'with-the-market',
     ],
     ['no SOL figure (a 6 hour window) and a news item', 18, [own(18), news], 'news'],

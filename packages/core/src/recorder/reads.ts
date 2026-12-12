@@ -31,6 +31,7 @@ export function recordReads(source: CoingeckoSource): {
     source: {
       markets: keep(source.markets),
       categoryMarkets: keep(source.categoryMarkets),
+      categories: keep(source.categories),
       stablecoins: keep(source.stablecoins),
       trendingPools: keep(source.trendingPools),
       token: keep(source.token),

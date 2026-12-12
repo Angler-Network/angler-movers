@@ -466,6 +466,19 @@
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e35"
+    },
+    {
+      "id": "e36",
+      "kind": "market_cap",
+      "label": "Market cap change of the category over 24 hours: SocialFi",
+      "value": 4.066183736344194,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/categories",
+        "endpoint": "/coins/categories",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      }
     }
   ],
   "draft": {
