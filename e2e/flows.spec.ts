@@ -120,7 +120,7 @@ test('the news id alone opens the Who knew note of that news item', async ({ pag
   await expect(page.locator('main header')).toContainText(whoKnew.symbol);
 });
 
-test('the home page leads with the Who knew note; the wallet field is open below it', async ({
+test('the home page leads with the Who knew note; the wallet field is open after the moves', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
@@ -129,7 +129,11 @@ test('the home page leads with the Who knew note; the wallet field is open below
   await expect(lead).toContainText(whoKnew.symbol);
   const [leadBox, moveBox] = [await lead.boundingBox(), await firstMove.boundingBox()];
   expect(leadBox?.y, 'the Who knew note sits above the moves').toBeLessThan(moveBox?.y ?? 0);
-  await expect(page.getByLabel('Wallet address')).toBeVisible();
+  const wallet = page.getByLabel('Wallet address');
+  await expect(wallet).toBeVisible();
+  expect((await wallet.boundingBox())?.y, 'the wallet panel is after the moves').toBeGreaterThan(
+    moveBox?.y ?? Infinity,
+  );
   await shot(page, testInfo, 'home-first-screen');
 });
 
@@ -415,4 +419,12 @@ test('the data table of a move note is closed, with its count, until the reader 
   await fold.locator('summary').first().click();
   await expect(fold).toHaveAttribute('open', '');
   await expect(fold.locator('a').first()).toBeVisible();
+});
+
+test('in demo mode the home page says "Demo data" once, in the header, and not on every card', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.getByText('Demo data', { exact: true })).toHaveCount(1);
+  await expect(page.getByText('Recorded data', { exact: true })).toHaveCount(0);
 });
