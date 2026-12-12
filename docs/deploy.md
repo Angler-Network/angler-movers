@@ -178,7 +178,7 @@ LLM_API_KEY=<key of the gateway>
 LLM_MODEL=<model name that the gateway serves>
 ```
 
-Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` to use the Anthropic API. `LLM_TIMEOUT_MS` (default 60000) sets how long the watcher waits for the model.
+Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` to use the Anthropic API. `LLM_TIMEOUT_MS` (default 60000) sets how long the watcher waits for the model: with `LLM_STREAM=true` (the default), the longest gap between two parts of the reply. Each process (web view, watcher, Who knew watcher) runs at most `LLM_MAX_CONCURRENCY` model calls at once (default 2); a call over the limit waits. A connection failure is tried again `LLM_CONNECT_RETRIES` times (default 2), and the log line names its cause (for example `UND_ERR_SOCKET: other side closed`) and how long the call ran.
 
 ## What the lead must provide
 

@@ -6,6 +6,32 @@ export type ApiRequest = { method: string; path: string; headers: IncomingMessag
 
 type Handler = (url: URL, body: string) => Promise<unknown>;
 
+/** A chat request that asks for the reply in parts, as the model client does by default. */
+const wantsStream = (body: string) => {
+  try {
+    return (JSON.parse(body) as { stream?: unknown }).stream === true;
+  } catch {
+    return false;
+  }
+};
+
+/** A whole chat completion as the events of a stream: the content in one part, then the finish. */
+function asEvents(payload: unknown): string {
+  const { choices = [] } = payload as {
+    choices?: { message?: { content?: string }; finish_reason?: string }[];
+  };
+  const [choice] = choices;
+  const events = [
+    {
+      choices: [
+        { index: 0, delta: { content: choice?.message?.content ?? '' }, finish_reason: null },
+      ],
+    },
+    { choices: [{ index: 0, delta: {}, finish_reason: choice?.finish_reason ?? 'stop' }] },
+  ];
+  return `${events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('')}data: [DONE]\n\n`;
+}
+
 class NotFound extends Error {}
 
 const ONCHAIN = '/onchain/networks/solana';
@@ -119,6 +145,10 @@ export async function fakeApis(fixtures: string) {
     requests.push({ method: request.method ?? '', path: url.pathname, headers: request.headers });
     try {
       const payload = await payloadFor(url, body);
+      if (wantsStream(body)) {
+        response.writeHead(200, { 'content-type': 'text/event-stream' }).end(asEvents(payload));
+        return;
+      }
       response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(payload));
     } catch (error) {
       const missing = error instanceof NotFound;

@@ -26,10 +26,20 @@ export class UnreachableError extends Error {
   readonly service: Service;
   /** The call ran into its time limit, as against a host that is down. */
   readonly timedOut: boolean;
-  constructor(service: Service, timedOut = false) {
+  /** What the network said, for the log: an error code and its message, never a URL or a key. */
+  readonly detail: string | undefined;
+  /** How long the call ran before it failed, ms. */
+  readonly elapsedMs: number | undefined;
+  constructor(
+    service: Service,
+    timedOut = false,
+    { detail, elapsedMs }: { detail?: string; elapsedMs?: number } = {},
+  ) {
     super(`${service} could not be reached`);
     this.service = service;
     this.timedOut = timedOut;
+    this.detail = detail;
+    this.elapsedMs = elapsedMs;
   }
 }
 
