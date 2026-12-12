@@ -1,29 +1,12 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { Badge } from '@/components/badge';
-import { BuyersBadge } from '@/components/buyers-badge';
-import { CoverageBadge } from '@/components/coverage-badge';
-import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
-import { ListCard, NoteRow } from '@/components/list-card';
 import { ListControls } from '@/components/list-controls';
-import { NetFlowBar } from '@/components/net-flow-bar';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
-import { TokenAvatar } from '@/components/token-avatar';
-import { VerdictLine, VerdictPill } from '@/components/verdict';
-import {
-  countOlder,
-  evidenceById,
-  formatTime,
-  hasFlow,
-  loadConfig,
-  noFlowLine,
-  WHOKNEW_EMPTY,
-} from '@/src/core';
-import { searchText } from '@/src/format';
+import { WhoKnewRows } from '@/components/who-knew-rows';
+import { countOlder, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
 import { paged, pageOf } from '@/src/paging';
-import { noteVerdict } from '@/src/verdict';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -62,44 +45,7 @@ export default async function WhoKnewList({
           </ExternalAnchor>
         </p>
       ) : (
-        <ListCard>
-          {notes.map((note) => {
-            const verdict = noteVerdict(note, config);
-            return (
-              <NoteRow
-                key={note.id}
-                href={`/who-knew/${note.id}`}
-                mint={note.token.mint}
-                search={searchText(note.token)}
-                avatar={<TokenAvatar symbol={note.token.symbol} image={note.token.image} />}
-                heading={<span className="text-body font-semibold">{note.token.symbol}</span>}
-                badges={
-                  <>
-                    {hasFlow(note) ? (
-                      <>
-                        {verdict && <VerdictPill verdict={verdict} />}
-                        <BuyersBadge note={note} />
-                        <CoverageBadge note={note} />
-                      </>
-                    ) : (
-                      <Badge tone="muted">{noFlowLine(note)}</Badge>
-                    )}
-                    {note.demo && <DemoBadge />}
-                  </>
-                }
-                time={
-                  <time dateTime={note.news.publishedAt}>
-                    Published {formatTime(note.news.publishedAt)}
-                  </time>
-                }
-              >
-                <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
-                {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
-                <NetFlowBar note={note} />
-              </NoteRow>
-            );
-          })}
-        </ListCard>
+        <WhoKnewRows notes={notes} config={config} />
       )}
       <ShowMore
         href={`/who-knew?page=${page + 1}`}
