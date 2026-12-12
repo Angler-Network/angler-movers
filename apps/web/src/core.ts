@@ -117,4 +117,11 @@ export const {
   createMoveCardStore,
   readStatus,
   pausedParts,
+  queryWhoKnew,
+  whoKnewQuerySchema,
+  whoKnewView,
+  moveSummary,
+  moveView,
+  pageQuerySchema,
+  openApi,
 } = core;

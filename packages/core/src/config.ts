@@ -129,6 +129,9 @@ const envSchema = z
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
     // A list card keeps this many characters of Angler's English summary of a post that is not in English; the note page holds the whole text.
     WEB_CARD_SUMMARY_CHARS: z.coerce.number().int().min(40).max(1_000).default(120),
+    // The JSON routes under /api: seconds a client or a cache may keep an answer, and requests one address may make in a minute.
+    WEB_API_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(60),
+    WEB_API_RATE_PER_MIN: z.coerce.number().int().min(1).max(10_000).default(60),
     // Graded notes the track record page lists; the hit rate counts every graded note.
     GRADES_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(50),
 
@@ -252,6 +255,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
     webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
+    webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
     gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
     channelUrl: env.WEB_CHANNEL_URL,

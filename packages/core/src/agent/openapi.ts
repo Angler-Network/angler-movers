@@ -1,0 +1,133 @@
+import { z } from 'zod';
+import { gradeSchema } from '../grade/grade-schema.ts';
+import { noteSchema } from '../model.ts';
+import { repeatReportSchema } from '../whoknew/repeat.ts';
+import {
+  moveSummarySchema,
+  whoKnewPageSchema,
+  whoKnewQuerySchema,
+  whoKnewViewSchema,
+} from './views.ts';
+
+/** What every JSON item adds to its view: the address of its own JSON. */
+const selfField = { self: z.string().describe('The JSON of this item, from the root') };
+
+export const apiWhoKnewPageSchema = whoKnewPageSchema.extend({
+  notes: z.array(whoKnewPageSchema.shape.notes.element.extend(selfField)),
+  next: z.string().optional().describe('The JSON of the next page; absent on the last page'),
+});
+export const apiWhoKnewNoteSchema = whoKnewViewSchema.extend(selfField);
+export const apiMovesPageSchema = z.object({
+  notes: z.array(moveSummarySchema.extend(selfField)),
+  total: z.number().int(),
+  nextOffset: z.number().int().optional(),
+  next: z.string().optional(),
+});
+export const apiMoveNoteSchema = noteSchema.extend({
+  path: z.string(),
+  url: z.url({ protocol: /^https?$/ }).optional(),
+  ...selfField,
+});
+export const apiWalletsSchema = z.object({ report: repeatReportSchema });
+export const apiGradesSchema = z.object({ grades: z.array(gradeSchema) });
+
+export const pageQuerySchema = whoKnewQuerySchema.pick({ limit: true, offset: true });
+
+const errorSchema = z.object({ error: z.string() });
+
+type Schema = z.ZodType;
+
+const body = (schema: Schema, description: string) => ({
+  description,
+  content: {
+    'application/json': {
+      schema: z.toJSONSchema(schema, { io: 'output', unrepresentable: 'any' }),
+    },
+  },
+});
+
+/** The query parameters of a route, from the zod object that parses them. */
+function parameters(schema: z.ZodObject) {
+  return Object.entries(schema.shape).map(([name, field]) => ({
+    name,
+    in: 'query',
+    required: false,
+    description: (field as Schema).description,
+    schema: z.toJSONSchema(field as Schema, { io: 'input', unrepresentable: 'any' }),
+  }));
+}
+
+const idParameter = (description: string) => ({
+  name: 'id',
+  in: 'path',
+  required: true,
+  description,
+  schema: { type: 'string' },
+});
+
+const READS =
+  'Reads the stored notes only: no route calls CoinGecko, Angler, Solana or the language model.';
+
+/**
+ * The OpenAPI 3.1 document of the read-only JSON routes, built from the same zod schemas that the
+ * routes and the MCP tools parse with, so the document cannot drift from the data.
+ */
+export function openApi(base: string | undefined, version: string) {
+  const notFound = { 404: body(errorSchema, 'No such note') };
+  const limited = {
+    429: body(errorSchema, 'Too many requests from this address; see Retry-After'),
+  };
+  return {
+    openapi: '3.1.0',
+    info: {
+      title: 'Angler Movers data',
+      version,
+      description: `What traded in a Solana token's pools before a news item about it, and why tokens moved. Every figure is a stored item with its source. The notes describe buyers before publication; they never say why anyone traded. ${READS}`,
+    },
+    ...(base && { servers: [{ url: base }] }),
+    paths: {
+      '/api/who-knew': {
+        get: {
+          summary: 'Who knew notes, ranked or newest first, with their verdicts',
+          parameters: parameters(whoKnewQuerySchema),
+          responses: { 200: body(apiWhoKnewPageSchema, 'A page of notes'), ...limited },
+        },
+      },
+      '/api/who-knew/{id}': {
+        get: {
+          summary:
+            'One Who knew note: verdict, figures, evidence with sources, buyers, chart, trades',
+          parameters: [idParameter('`<news id>-<mint>`, as in the page address')],
+          responses: { 200: body(apiWhoKnewNoteSchema, 'The note'), ...notFound, ...limited },
+        },
+      },
+      '/api/moves': {
+        get: {
+          summary: 'Move notes, newest first',
+          parameters: parameters(pageQuerySchema),
+          responses: { 200: body(apiMovesPageSchema, 'A page of move notes'), ...limited },
+        },
+      },
+      '/api/moves/{id}': {
+        get: {
+          summary: 'One move note with its evidence and sources',
+          parameters: [idParameter('The note id, as in the page address')],
+          responses: { 200: body(apiMoveNoteSchema, 'The note'), ...notFound, ...limited },
+        },
+      },
+      '/api/wallets': {
+        get: {
+          summary:
+            'Repeat early buyers: wallets among the largest buyers before more than one news item',
+          responses: { 200: body(apiWalletsSchema, 'The list and the notes it reads'), ...limited },
+        },
+      },
+      '/api/grades': {
+        get: {
+          summary: 'The track record: each graded call of a move note',
+          responses: { 200: body(apiGradesSchema, 'The grades'), ...limited },
+        },
+      },
+    },
+  };
+}
