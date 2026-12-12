@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type TestInfo } from '@playwright/test';
@@ -22,6 +22,31 @@ export const manifest = read('manifest.json') as Manifest;
 export const whoKnew = (() => {
   if (!manifest.whoknew) throw new Error('The recorded set has no Who knew event.');
   return { ...manifest.whoknew, id: `${manifest.whoknew.newsId}-${manifest.whoknew.mint}` };
+})();
+/**
+ * A coin with a recorded CoinGecko page and search, a Solana address, and no note: the demo can
+ * resolve its symbol only through the search, not through the notes.
+ */
+export const searchOnlyToken = (() => {
+  const noted = new Set([...manifest.tokens.map((token) => token.mint), manifest.whoknew?.mint]);
+  const searches = new Set(readdirSync(join(FIXTURES, 'coingecko/search')));
+  for (const file of readdirSync(join(FIXTURES, 'coingecko/coins'))) {
+    const coin = read(`coingecko/coins/${file}`) as {
+      symbol: string;
+      market_cap_rank: number | null;
+      platforms: Record<string, string | undefined>;
+    };
+    const mint = coin.platforms.solana;
+    if (
+      mint &&
+      coin.market_cap_rank !== null &&
+      !noted.has(mint) &&
+      searches.has(`${coin.symbol}.json`)
+    ) {
+      return { symbol: coin.symbol.toUpperCase(), mint };
+    }
+  }
+  throw new Error('The recorded set has no coin that only the search can resolve.');
 })();
 export const recordedNote = (mint: string) => read(`llm/${mint}.json`) as RecordedNote;
 export const hasNews = (mint: string) =>

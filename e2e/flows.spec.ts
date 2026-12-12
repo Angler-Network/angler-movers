@@ -5,6 +5,7 @@ import {
   expectNoSidewaysScroll,
   manifest,
   recordedNote,
+  searchOnlyToken,
   shot,
   whoKnew,
 } from './support.ts';
@@ -377,12 +378,34 @@ test.describe('the token field in the header', () => {
     await page.getByLabel('Token or mint').fill(unknown);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${unknown}`);
-    await expect(page.locator('main')).toContainText(/No Who knew note for this token yet\./);
+    await expect(page.locator('main')).toContainText(
+      /No Who knew note yet\. The agent reads news about .* as it arrives\./,
+    );
   });
 
   test('a symbol the agent knows nothing about is answered, not guessed', async ({ page }) => {
-    await page.goto('/token?q=zzz');
-    await expect(page.locator('main')).toContainText('No token with the symbol zzz in the notes.');
+    await page.goto('/token?q=zzzzqq');
+    await expect(page.locator('main')).toContainText('Demo mode searches the notes only');
+    await expect(page.locator('main')).toContainText('CoinGecko');
+  });
+
+  test('a symbol with no note is resolved through the CoinGecko search to its token page', async ({
+    page,
+  }) => {
+    await page.goto(`/token?q=${searchOnlyToken.symbol.toLowerCase()}`);
+    await expect(page).toHaveURL(`/token/${searchOnlyToken.mint}`);
+  });
+
+  test('suggests tokens as you type and works with the keyboard only', async ({ page }) => {
+    await page.goto('/token');
+    const field = page.getByRole('combobox', { name: 'Token or mint' });
+    await field.fill(whoKnew.symbol.slice(0, 2));
+    await expect(page.getByRole('option').first()).toContainText(whoKnew.symbol);
+    await expectNoSeriousViolation(page);
+    await page.keyboard.press('ArrowDown');
+    await expect(field).toHaveAttribute('aria-activedescendant', /.+/);
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(`/token/${whoKnew.mint}`);
   });
 
   test('a text that is not a mint is not a page', async ({ page }) => {
