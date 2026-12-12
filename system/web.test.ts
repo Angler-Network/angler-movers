@@ -312,6 +312,27 @@ describe('next start on the production build, with no key in the environment', (
     await client.close();
   });
 
+  it('shows the steps of the agent: in demo mode, those of the latest recorded note', async () => {
+    const response = await fetch(`${base}/api/agent`);
+    expect(response.status).toBe(200);
+    const view = (await response.json()) as {
+      fromNotes: boolean;
+      demo: boolean;
+      finished: { steps: { key: string }[] }[];
+    };
+    expect(view).toMatchObject({ fromNotes: true, demo: true });
+    expect(view.finished[0]?.steps.map((step) => step.key)).toEqual([
+      'found',
+      'news',
+      'evidence',
+      'note',
+      'grade',
+    ]);
+    const { html } = await page('/');
+    expect(html).toContain('The agent now');
+    expect(html).toContain('Demo mode: no agent runs here.');
+  });
+
   it('answers 404 for a note that does not exist', async () => {
     expect((await page('/notes/no-such-note')).status).toBe(404);
     expect((await page('/who-knew/no-such-note')).status).toBe(404);

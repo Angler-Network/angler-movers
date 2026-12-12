@@ -19,6 +19,7 @@ export * from './moving/index.ts';
 export * from './note/index.ts';
 export { countOlder, type OlderCounts } from './older.ts';
 export * from './prenews/index.ts';
+export * from './run/index.ts';
 export * from './silent/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
 export * from './sources/coingecko/index.ts';

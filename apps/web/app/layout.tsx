@@ -48,7 +48,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <MainNav />
           </div>
         </header>
-        <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
+        <main id="main" className="mx-auto max-w-3xl px-4 py-6">
+          {children}
+        </main>
         <footer className="mx-auto max-w-3xl space-y-1 px-4 pb-8 text-center text-label text-app-muted">
           {channelUrl && (
             <p>

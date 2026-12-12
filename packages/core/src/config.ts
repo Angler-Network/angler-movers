@@ -140,6 +140,8 @@ const envSchema = z
     // The token search lists at most this many coins, and reads at most WEB_TOKEN_SEARCH_LOOKUPS coin pages of CoinGecko to find which have a Solana address.
     WEB_TOKEN_SEARCH_MAX: z.coerce.number().int().min(1).max(20).default(5),
     WEB_TOKEN_SEARCH_LOOKUPS: z.coerce.number().int().min(1).max(50).default(10),
+    // Seconds between two reads of the agent's live steps on the home page.
+    WEB_AGENT_REFRESH_SEC: z.coerce.number().int().min(2).max(300).default(10),
     // Graded notes the track record page lists; the hit rate counts every graded note.
     GRADES_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(50),
 
@@ -303,6 +305,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     backtestModel: buildBacktestModelConfig(env),
     ...buildSolanaConfig(env),
     status: buildStatusConfig(env),
+    /** The steps of the move watcher for the home page: the file, and the finished runs it keeps. */
+    run: { file: 'agent-run.json', keep: 5, refreshSec: env.WEB_AGENT_REFRESH_SEC } as const,
     recorder: buildRecorderConfig(env),
   } as const;
 }
