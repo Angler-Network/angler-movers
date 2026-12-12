@@ -26,4 +26,26 @@ describe('the head of a shared link', () => {
     }
     expect(twitter).toMatchObject({ card: 'summary' });
   });
+
+  it('names the address of a note page as its canonical link, and a published article as an article', () => {
+    const page = { path: '/who-knew/1-abc', publishedTime: '2026-12-12T00:47:00.000Z' };
+    const meta = shareMetadata(
+      'PYTH: trades before the news',
+      'PYTH.',
+      'https://movers.example.com',
+      '/who-knew/1-abc/image',
+      page,
+    );
+    expect(meta.alternates?.canonical).toBe('https://movers.example.com/who-knew/1-abc');
+    expect(meta.openGraph).toMatchObject({
+      type: 'article',
+      publishedTime: '2026-12-12T00:47:00.000Z',
+    });
+  });
+
+  it('names no canonical link without the address of the web view, rather than one on localhost', () => {
+    const meta = shareMetadata('t', 'd', undefined, undefined, { path: '/notes/1' });
+    expect(meta.alternates).toBeUndefined();
+    expect(meta.openGraph).toMatchObject({ type: 'website' });
+  });
 });

@@ -35,11 +35,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await getNote(config, (await params).id);
   if (!note) return {};
   const { title, description } = moveShare(note, config);
+  const share = shareMetadata(title, description, config.noteBaseUrl, `/notes/${note.id}/image`, {
+    path: `/notes/${note.id}`,
+  });
   return {
     title,
-    ...shareMetadata(title, description, config.noteBaseUrl, `/notes/${note.id}/image`),
+    ...share,
     // The same note as JSON, for an agent or a script.
-    alternates: { types: { 'application/json': `/api/moves/${note.id}` } },
+    alternates: { ...share.alternates, types: { 'application/json': `/api/moves/${note.id}` } },
   };
 }
 

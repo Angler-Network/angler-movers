@@ -4,7 +4,9 @@ import {
   causeLabel,
   causeOf,
   evidenceById,
+  formatTime,
   formatValue,
+  isFlatChange,
   noFlowLine,
   POOL_LIQUIDITY_NAME,
   poolVolumeName,
@@ -20,7 +22,9 @@ export interface Share {
   /** The label, drawn in the colour of what it says. */
   label: string;
   tone: 'up' | 'down' | 'muted';
-  tiles: { label: string; value: string }[];
+  tiles: { label: string; value: string; tone?: 'up' | 'down' }[];
+  /** When the news came out, for the image: "00:47 UTC, 12 Dec 2026". */
+  published?: string;
 }
 
 const hostOf = (url: string) => new URL(url).host;
@@ -37,6 +41,18 @@ const TONE = {
   'not-enough-data': 'muted',
 } as const;
 
+/** The title of a link by the label of the verdict: the label as a phrase that ends the sentence "SYMBOL: ... the news". */
+const TITLE_PHRASE = {
+  'unusual-buying': 'unusual buying before the news',
+  'unusual-selling': 'unusual selling before the news',
+  'nothing-unusual': 'nothing unusual before the news',
+  'not-enough-data': 'trades before the news',
+} as const;
+
+/** The four figures of the image, in this order, by the label of the verdict tile. */
+const IMAGE_TILES = ['Bought', 'Sold', 'Wallets', 'Price after'] as const;
+const PRICE_AFTER = 'Price after';
+
 /** The finding of a Who knew note, from the same verdict the page shows. */
 export function whoKnewShare(note: WhoKnewNote, config: Config): Share {
   const byId = evidenceById(note.evidence);
@@ -49,14 +65,27 @@ export function whoKnewShare(note: WhoKnewNote, config: Config): Share {
       label: 'No trade in the data',
       tone: 'muted',
       tiles: [],
+      published: formatTime(note.news.publishedAt),
     };
   }
   return {
-    title: `${note.token.symbol}: ${VERDICT_TEXT[verdict.label].toLowerCase()} the news`,
+    title: `${note.token.symbol}: ${TITLE_PHRASE[verdict.label]}`,
     description: `${toPlainText(verdict.text, byId)} ${source}`,
     label: VERDICT_TEXT[verdict.label],
     tone: TONE[verdict.label],
-    tiles: verdict.tiles.map(({ label, id }) => ({ label, value: figure(byId, id) })),
+    tiles: IMAGE_TILES.flatMap((name) => {
+      const tile = verdict.tiles.find(({ label }) => label === name);
+      if (!tile) return [];
+      const item = byId.get(tile.id);
+      const change = name === PRICE_AFTER && typeof item?.value === 'number' ? item.value : 0;
+      const tone = isFlatChange(change)
+        ? undefined
+        : change > 0
+          ? ('up' as const)
+          : ('down' as const);
+      return [{ label: name, value: figure(byId, tile.id), ...(tone && { tone }) }];
+    }),
+    published: formatTime(note.news.publishedAt),
   };
 }
 
