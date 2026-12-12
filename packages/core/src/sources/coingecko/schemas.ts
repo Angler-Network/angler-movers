@@ -9,6 +9,15 @@ const decimal = z
   .transform(Number)
   .pipe(z.number().finite());
 
+/**
+ * A picture CoinGecko names, when it names a usable one. The routes answer a bare file name
+ * ("missing_large.png") for a token with no picture: that drops the picture, not the response.
+ */
+const picture = z
+  .unknown()
+  .transform((value) => z.httpUrl().safeParse(value).data)
+  .optional();
+
 /** What the onchain routes say about a token, wherever they embed it. */
 const tokenIdentity = {
   address: z.string(),
@@ -16,7 +25,7 @@ const tokenIdentity = {
   symbol: z.string(),
   coingecko_coin_id: z.string().nullable(),
   /** The token's picture, for the avatar of a note. */
-  image_url: z.httpUrl().nullable().optional(),
+  image_url: picture,
 };
 
 /** What `/coins/{id}` and `/search` both say about a coin. */
@@ -35,7 +44,7 @@ export const marketsSchema = z.array(
     id: z.string(),
     symbol: z.string(),
     name: z.string(),
-    image: z.httpUrl().nullable().optional(),
+    image: picture,
     current_price: z.number().nullable(),
     market_cap: z.number().nullable(),
     total_volume: z.number().nullable(),

@@ -19,6 +19,7 @@ import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { SITE_TITLE } from '@/src/share';
 import { listWhoKnew } from '@/src/who-knew';
+import { strongestRecent } from '@/src/who-knew-view';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,7 +34,8 @@ export default async function NoteList({
   const moving = await listMoving(config, all);
   const movingPage = paged(moving, page, config.webPageSize);
   const status = await readStatus(config);
-  const leadWhoKnew = leadNote(whoKnew);
+  const strongest = strongestRecent(whoKnew, config, Date.now());
+  const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
   const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
   const footAttributes = shown.some(showsCoingecko);
@@ -50,7 +52,12 @@ export default async function NoteList({
         </p>
       </section>
       {leadWhoKnew ? (
-        <WhoKnewLead note={leadWhoKnew} total={whoKnew.length} config={config} />
+        <WhoKnewLead
+          note={leadWhoKnew}
+          total={whoKnew.length}
+          config={config}
+          strongest={strongest !== undefined}
+        />
       ) : (
         <p className="mb-6 text-body">
           <Link href="/who-knew" className="font-medium underline">
