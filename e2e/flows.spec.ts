@@ -324,6 +324,13 @@ test('the token field filters within the chosen chip of followed tokens', async 
   await expect(page.getByRole('status')).toContainText('None of the followed tokens appears here.');
 });
 
+test('a 404 page has a token field that opens the page of the token', async ({ page }) => {
+  await page.goto('/who-knew/no-such-note');
+  await page.getByLabel('Find a token by symbol or mint').fill(whoKnew.symbol.toLowerCase());
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(`/token/${whoKnew.mint}`);
+});
+
 test.describe('the token field in the header', () => {
   test('a symbol opens the page of the token, with its events', async ({ page }) => {
     await page.goto('/');

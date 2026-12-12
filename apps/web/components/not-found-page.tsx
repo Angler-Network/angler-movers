@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { TokenSearch } from '@/components/token-search';
 import { loadConfig } from '@/src/core';
 
 const LINKS = [
@@ -25,6 +26,11 @@ export function NotFoundPage({ message }: { message: string }) {
             </Link>
           ))}
         </nav>
+        <TokenSearch
+          id="not-found-token-search"
+          label="Find a token by symbol or mint"
+          className="mt-4 flex justify-center"
+        />
       </div>
       <CoingeckoAttribution url={loadConfig().attribution.coingeckoUrl} always />
     </>
