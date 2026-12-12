@@ -68,4 +68,35 @@ describe('the committed Who knew demo event', () => {
     expect(lines.slice(0, sourcesAt).join('\n')).not.toMatch(/https?:\/\//);
     expect(text.length).toBeLessThan(2_500);
   });
+
+  it('cites the wallet a row names, labels the signer and the transaction, and says which pool a row is from', async () => {
+    const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
+    const text = note
+      ? terminalNote(
+          note,
+          { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
+          { coingeckoUrl: config.attribution.coingeckoUrl },
+        )
+      : '';
+    const byId = new Map(note?.evidence.map((item) => [item.id, item]));
+    const sources = new Map(
+      [...text.matchAll(/^ {2}\[(\d+)\] (.+?): (\S+)$/gm)].map(([, n, name, url]) => [
+        `[${n}]`,
+        { name: name ?? '', url: url ?? '' },
+      ]),
+    );
+    const pools = (note?.summary ?? []).filter((pool) => pool.buyers.length > 0);
+    expect(text).toMatch(/\n {2}Pool +Wallet /);
+    for (const buyer of pools.flatMap((pool) => pool.buyers)) {
+      const holder = byId.get(buyer.receiver ?? buyer.wallet);
+      const wallet = [...sources.values()].find((source) => source.url === holder?.source.url);
+      expect(wallet?.name).toMatch(/^Wallet /);
+      const signer = byId.get(buyer.wallet);
+      if (signer?.value !== holder?.value) {
+        const named = [...sources.values()].find((source) => source.url === signer?.source.url);
+        expect(named?.name).toMatch(/^Signer /);
+      }
+    }
+    expect([...sources.values()].some((source) => /^Transaction /.test(source.name))).toBe(true);
+  });
 });

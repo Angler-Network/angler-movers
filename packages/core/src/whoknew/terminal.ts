@@ -1,11 +1,11 @@
 import type { Evidence } from '../model.ts';
 import { ATTRIBUTION_TEXT, citedSources } from '../note/cited.ts';
-import { formatTime, formatValue } from '../note/format.ts';
+import { formatAddress, formatTime, formatValue } from '../note/format.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { noFlowLine } from './no-flow.ts';
 import { LIMITS_SENTENCE } from './sentences.ts';
-import { VERDICT_TEXT, type VerdictRules, verdictOf } from './verdict.ts';
+import { leadPool, VERDICT_TEXT, type VerdictRules, verdictOf } from './verdict.ts';
 
 /** News text comes from third parties: a control character in a title must not reach a terminal. */
 const clean = (text: string) => text.replace(/\p{Cc}/gu, ' ');
@@ -24,6 +24,16 @@ function sourceBook(byId: ReadonlyMap<string, Evidence>) {
         return `[${at + 1}]`;
       });
       return marks.length > 0 ? ` ${marks.join('')}` : '';
+    },
+    /** One page under a name that says what it is: a wallet, its signer, a transaction, a pool. */
+    citeAs(id: string | undefined, name: string): string {
+      const source = id === undefined ? undefined : byId.get(id)?.source;
+      if (!source) return '';
+      const at = urls.findIndex((known) => known.url === source.url);
+      if (at < 0) return ` [${urls.push({ url: source.url, name })}]`;
+      const known = urls[at];
+      if (known) known.name = name;
+      return ` [${at + 1}]`;
     },
     list: () => urls.map(({ url, name }, at) => `  [${at + 1}] ${name}: ${url}`),
   };
@@ -46,6 +56,12 @@ function shownFrom(byId: ReadonlyMap<string, Evidence>) {
     return item.value === 0 && item.unit === 'usd' ? 'none' : formatValue(item);
   };
 }
+
+/** The short form of an address item, for a source name. */
+const shortOf = (byId: ReadonlyMap<string, Evidence>, id: string) => {
+  const value = byId.get(id)?.value;
+  return typeof value === 'string' ? formatAddress(value) : id;
+};
 
 /** Who received the token in a buyer's largest purchase, as the web view says it. */
 function role(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>): string {
@@ -84,21 +100,35 @@ export function terminalNote(
       ),
     );
   }
-  const buyers = (note.summary ?? []).flatMap(({ buyers: listed }) => listed);
-  if (buyers.length > 0) {
+  const pools = (note.summary ?? []).filter((pool) => pool.buyers.length > 0);
+  if (pools.length > 0) {
+    const several = pools.length > 1;
     lines.push('', 'Buyers before publication');
     lines.push(
       ...table(
-        ['Wallet', 'Bought', 'Sold', 'Largest buy', 'Role'],
-        buyers.map((buyer) => [
-          `${shown(buyer.receiver && byId.get(buyer.receiver) ? buyer.receiver : buyer.wallet)}${book.cite([buyer.wallet, buyer.tx])}`,
-          shown(buyer.usd),
-          buyer.soldUsd ? shown(buyer.soldUsd) : '-',
-          shown(buyer.txUsd ?? buyer.tx),
-          role(buyer, byId),
-        ]),
+        [...(several ? ['Pool'] : []), 'Wallet', 'Bought', 'Sold', 'Largest buy', 'Role'],
+        pools.flatMap((pool) =>
+          pool.buyers.map((buyer) => {
+            const holder =
+              buyer.receiver && byId.get(buyer.receiver) ? buyer.receiver : buyer.wallet;
+            const signed = byId.get(holder)?.value !== byId.get(buyer.wallet)?.value;
+            const poolName = shortOf(byId, pool.pool);
+            return [
+              ...(several ? [`${poolName}${book.citeAs(pool.pool, `Pool ${poolName}`)}`] : []),
+              `${shown(holder)}${book.citeAs(holder, `Wallet ${shortOf(byId, holder)}`)}`,
+              shown(buyer.usd),
+              buyer.soldUsd ? shown(buyer.soldUsd) : '-',
+              `${shown(buyer.txUsd ?? buyer.tx)}${book.citeAs(buyer.tx, `Transaction ${shortOf(byId, buyer.tx)}`)}`,
+              `${role(buyer, byId)}${signed ? book.citeAs(buyer.wallet, `Signer ${shortOf(byId, buyer.wallet)}`) : ''}`,
+            ];
+          }),
+        ),
       ),
     );
+    const lead = leadPool(note.summary ?? [], byId);
+    if (several && lead) {
+      lines.push(`  The verdict above counts the pool ${shortOf(byId, lead.pool)}.`);
+    }
   }
   const covered = (note.summary ?? [])
     .filter((pool) => !pool.empty)
