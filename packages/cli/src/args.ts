@@ -16,6 +16,7 @@ export const USAGE = `Usage: movers <command>
   demo                             the Who knew note of the recorded news item (demo mode, no key)
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
                                    (demo, explain and the whoknew commands print Markdown with --markdown, and when piped)
+  whoknew verify <news-id|token>   compute the hash of a stored note again and compare it with the one on chain
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
   whoknew backfill [--days <n>] [--max-calls <n>]
@@ -34,6 +35,7 @@ export type Command =
   | { name: 'whoknew-backfill'; days?: number; maxCalls?: number }
   | { name: 'whoknew-buyers'; markdown: boolean }
   | { name: 'whoknew-active'; markdown: boolean }
+  | { name: 'whoknew-verify'; query: string }
   | { name: 'whoknew'; query: string; markdown: boolean }
   | { name: 'grade' }
   | { name: 'demo'; markdown: boolean }
@@ -91,6 +93,8 @@ export function parseCommand(argv: string[]): Command {
     case 'watch':
       return { name, once: values.once === true };
     case 'whoknew': {
+      if (args[0] === 'verify')
+        return { name: 'whoknew-verify', query: only(args.slice(1), 'news id, note id or token') };
       const query = only(args, 'news id or token');
       if (query === 'watch') return { name: 'whoknew-watch' };
       if (query === 'backfill') {

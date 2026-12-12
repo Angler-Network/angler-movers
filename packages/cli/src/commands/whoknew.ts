@@ -19,6 +19,7 @@ import {
   runTradePoller,
   type StatusRecorder,
   terminalNote,
+  verifyCommit,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
@@ -109,7 +110,7 @@ export async function whoknewShow(
   for (const note of notes) {
     out(
       terminal
-        ? terminalNote(note, rules, { coingeckoUrl })
+        ? terminalNote(note, rules, { coingeckoUrl, solana: config.solana })
         : renderNote(note, 'markdown', { coingeckoUrl }),
     );
     out(
@@ -171,4 +172,21 @@ export async function whoknewBackfill(
       .filter((line) => line !== undefined)
       .join('\n'),
   );
+}
+
+/** The stored hash of each note of a news id or a token against the hash of the note as it is now. */
+export async function whoknewVerify(config: Config, query: string, out: Out): Promise<void> {
+  for (const note of await createWhoKnew(config).find(query)) {
+    const result = verifyCommit(note);
+    out(
+      !result
+        ? `Note ${note.id}: no record on chain (NOTE_COMMIT_SECRET_KEY was not set when it was stored).`
+        : [
+            `Note ${note.id}: ${result.match ? 'the hash matches' : 'the hash does NOT match'}.`,
+            `  stored on chain  ${result.stored}`,
+            `  computed now     ${result.recomputed}`,
+            `  memo transaction ${note.commit?.signature ?? 'none (the memo was not sent)'}`,
+          ].join('\n'),
+    );
+  }
 }
