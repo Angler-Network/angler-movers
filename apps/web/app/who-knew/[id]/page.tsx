@@ -42,11 +42,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const note = await getWhoKnew(config, id);
   if (!note) return {};
   const { title, description } = whoKnewShare(note, config);
+  const share = shareMetadata(
+    title,
+    description,
+    config.noteBaseUrl,
+    `/who-knew/${note.id}/image`,
+    {
+      path: `/who-knew/${note.id}`,
+      publishedTime: note.news.publishedAt,
+    },
+  );
   return {
     title,
-    ...shareMetadata(title, description, config.noteBaseUrl, `/who-knew/${note.id}/image`),
+    ...share,
     // The same note as JSON, for an agent or a script.
-    alternates: { types: { 'application/json': `/api/who-knew/${note.id}` } },
+    alternates: { ...share.alternates, types: { 'application/json': `/api/who-knew/${note.id}` } },
   };
 }
 
