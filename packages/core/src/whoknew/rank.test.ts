@@ -109,7 +109,7 @@ describe('the score of a Who knew event', () => {
     });
   });
 
-  it('ranks by score, newer first on a tie, and leads with the strongest of the last hours', () => {
+  it('ranks by score, newer first on a tie, and leads with the strongest unusual flow of the last hours', () => {
     const big = note({
       buy: 40_000,
       sell: 4_000,
@@ -135,7 +135,9 @@ describe('the score of a Who knew event', () => {
     const ranked = rankNotes([dull, small, big] as unknown as WhoKnewNote[], RULES);
     expect(ranked.map((r) => r.note)).toEqual([big, small, dull]);
     const now = Date.parse('2026-12-11T14:00:00.000Z');
-    expect(strongest(ranked, 72, now)?.note).toBe(small);
+    // `small` scores through its price move alone: it is not unusual flow, so it never leads.
+    expect(ranked.find((r) => r.note === small)).toMatchObject({ unusual: false, priceMove: true });
+    expect(strongest(ranked, 72, now)).toBeUndefined();
     expect(strongest(ranked, 24 * 5, now)?.note).toBe(big);
     expect(
       strongest(rankNotes([dull] as unknown as WhoKnewNote[], RULES), 72, now),
