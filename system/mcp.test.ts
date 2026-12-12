@@ -72,9 +72,20 @@ describe('movers mcp, over stdio', () => {
     expect(explained.isError).toBeFalsy();
     const note: Note = noteSchema.parse(structured<{ note: unknown }>(explained).note);
     expect(checkGrounding(note.draft, note.evidence)).toEqual({ ok: true });
-    expect(textOf(explained)).toContain('](https://');
+    // The text is the terminal layout; with `markdown` every figure is a link, with no digit outside one.
+    expect(textOf(explained)).not.toContain('](https://');
+    expect(textOf(explained)).toMatch(/\nSources\n {2}\[1\] /);
     expect(textOf(explained)).toContain('Powered by CoinGecko API');
-    expect(withoutLinks(textOf(explained)), 'explain_token text').not.toMatch(/\p{N}/u);
+    const linked = await mcp.callTool({
+      name: 'explain_token',
+      arguments: { token: first.mint, markdown: true },
+    });
+    expect(textOf(linked)).toContain('](https://');
+    // The first line says where the note is stored (its id has digits); the note follows.
+    expect(
+      withoutLinks(textOf(linked).split('\n\n').slice(1).join('\n\n')),
+      'explain_token markdown',
+    ).not.toMatch(/\p{N}/u);
 
     const evidence = await mcp.callTool({ name: 'get_evidence', arguments: { token: first.mint } });
     expect(evidence.isError).toBeFalsy();
@@ -95,7 +106,10 @@ describe('movers mcp, over stdio', () => {
     const repeat = await mcp.callTool({ name: 'repeat_early_buyers', arguments: {} });
     expect(repeat.isError).toBeFalsy();
     expect(structured<{ report: { windows: unknown[] } }>(repeat).report.windows).toHaveLength(1);
-    expect(textOf(repeat)).toContain('does not show who owns a wallet or why it bought');
+    // The finding comes first, then the short limits line and the sources: no method paragraphs, no Markdown.
+    expect(textOf(repeat)).toMatch(/^No wallet is among the largest buyers/);
+    expect(textOf(repeat)).not.toContain('**');
+    expect(textOf(repeat)).toContain('This shows trades, not who owns a wallet or why it bought');
 
     const active = await mcp.callTool({ name: 'early_buyers_active', arguments: {} });
     expect(active.isError).toBeFalsy();
