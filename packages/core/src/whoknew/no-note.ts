@@ -61,6 +61,9 @@ async function lookup(config: Config, source: CoingeckoSource, query: string): P
   };
 }
 
+/** Who reads the answer: the terminal names the subject rule and the commands, a web page says it in plain words. */
+export type Audience = 'terminal' | 'web';
+
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 /**
@@ -75,6 +78,7 @@ export async function noNoteAnswer(
   deps: { coingecko: CoingeckoSource; news: NewsSource },
   query: string,
   now: Date = new Date(),
+  audience: Audience = 'terminal',
 ): Promise<string> {
   const none = `No stored Who knew note for ${query}.`;
   const looked = await lookup(config, deps.coingecko, query);
@@ -100,12 +104,16 @@ export async function noNoteAnswer(
       leftOut.length > 0
         ? ` ${plural(leftOut.length, 'item tags', 'items tag')} it but only mention${leftOut.length === 1 ? 's' : ''} it or ${leftOut.length === 1 ? 'is' : 'are'} about another asset.`
         : '';
-    return `${none} The Angler feed holds no item about ${symbol} in ${window} that passes the subject rule.${mention} A note is written when such an item arrives (movers whoknew watch).`;
+    return audience === 'web'
+      ? `${none} The Angler feed holds no news item in ${window} that is about ${symbol} itself.${mention} Check again later: a note appears when such news arrives.`
+      : `${none} The Angler feed holds no item about ${symbol} in ${window} that passes the subject rule.${mention} A note is written when such an item arrives (movers whoknew watch).`;
   }
   const named = passing
     .slice(0, NAMED_IDS)
     .map((item) => `${item.id} (published ${item.publishedAt})`)
     .join(', ');
   const more = passing.length > NAMED_IDS ? `, and ${passing.length - NAMED_IDS} more` : '';
-  return `${none} The Angler feed holds ${plural(passing.length, 'item', 'items')} about ${symbol} in ${window} that pass the subject rule, none with a stored note: news ${named}${more}. movers whoknew <news-id> analyses one now; movers whoknew watch writes notes as news arrives.`;
+  return audience === 'web'
+    ? `${none} The Angler feed holds ${plural(passing.length, 'news item', 'news items')} about ${symbol} in ${window}, none with a note yet: news ${named}${more}. Check again later: a note appears once the agent has analysed one.`
+    : `${none} The Angler feed holds ${plural(passing.length, 'item', 'items')} about ${symbol} in ${window} that pass the subject rule, none with a stored note: news ${named}${more}. movers whoknew <news-id> analyses one now; movers whoknew watch writes notes as news arrives.`;
 }

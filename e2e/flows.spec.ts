@@ -388,7 +388,7 @@ test.describe('the token field in the header', () => {
 
   test('a symbol the agent knows nothing about is answered, not guessed', async ({ page }) => {
     await page.goto('/token?q=zzz');
-    await expect(page.locator('main')).toContainText('No token named zzz');
+    await expect(page.locator('main')).toContainText('No token with the symbol zzz in the notes.');
   });
 
   test('a text that is not a mint is not a page', async ({ page }) => {
@@ -473,3 +473,13 @@ for (const width of [1280, 390, 320]) {
     }
   });
 }
+
+test('the token page names a token once when its ticker and its name are the same', async ({
+  page,
+}) => {
+  await page.goto(`/token/${whoKnew.mint}`);
+  const head = page.locator('main > div').first();
+  const text = (await head.textContent()) ?? '';
+  const count = (text.match(new RegExp(whoKnew.symbol, 'g')) ?? []).length;
+  expect(count, 'the ticker in the header of the page').toBe(1);
+});

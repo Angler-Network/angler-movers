@@ -18,11 +18,13 @@ interface Flow {
   baseBuy?: number;
   baseSell?: number;
   whole?: boolean;
+  /** The part of the window a cut read holds. */
+  covers?: string;
   after?: { change: number; complete: boolean };
 }
 
 /** One pool with the figures of `flow`, as the note stores them: ids that point to evidence. */
-function note({ buy, sell, baseBuy, baseSell, whole = true, after }: Flow) {
+function note({ buy, sell, baseBuy, baseSell, whole = true, covers, after }: Flow) {
   const evidence = [
     item('e1', buy, 'usd'),
     item('e2', sell, 'usd'),
@@ -36,6 +38,7 @@ function note({ buy, sell, baseBuy, baseSell, whole = true, after }: Flow) {
     item('e10', after?.change ?? 0, 'pct'),
     item('e11', HORIZON, 'period'),
     item('e12', after?.complete ? 'yes' : 'no', 'text'),
+    ...(covers ? [item('e14', covers, 'period')] : []),
   ];
   const pool = {
     pool: 'e13',
@@ -43,6 +46,7 @@ function note({ buy, sell, baseBuy, baseSell, whole = true, after }: Flow) {
     empty: false,
     window: 'e4',
     covered: 'e5',
+    ...(covers && { covers: 'e14' }),
     buyUsd: 'e1',
     sellUsd: 'e2',
     wallets: 'e3',
@@ -145,6 +149,15 @@ describe('the verdict of a Who knew note', () => {
       ),
     ).toBe(true);
     expect(verdict?.text).not.toContain('before that');
+  });
+
+  it('names the part of the window a cut read holds, with its source', () => {
+    const covers = '2026-12-11T13:04:00.000Z to 2026-12-11T13:10:00.000Z';
+    const verdict = verdictOf(note({ buy: 8_850, sell: 684, whole: false, covers }), RULES);
+    expect(verdict?.text).toMatch(
+      /^The trade data covers only part of the 15 minutes before the article \({e14}\)\. In it,/,
+    );
+    expect(verdict?.evidence).toContain('e14');
   });
 
   it.each([

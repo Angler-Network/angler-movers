@@ -76,3 +76,24 @@ describe('Moving now', () => {
     expect(movingNow(input([], [old]))).toEqual([]);
   });
 });
+
+describe('what a card says of its pool', () => {
+  it('keeps the pool and, for a pool younger than the window, its creation time, so a card can say which pool and how new', () => {
+    const young = [
+      ...figures,
+      item('e4', 'pool', 'Top pool', 'PUMP / SOL, the most liquid pool that traded'),
+      item(
+        'e5',
+        'pool',
+        'Creation time of the top pool, which is younger than the window',
+        '2026-12-11T10:30:00.000Z',
+      ),
+    ];
+    const [shown] = movingNow(input([], [card(young)]));
+    expect(shown?.pool?.value).toBe('PUMP / SOL, the most liquid pool that traded');
+    expect(shown?.created?.value).toBe('2026-12-11T10:30:00.000Z');
+    const [plain] = movingNow(input([], [card(figures)]));
+    expect(plain?.pool).toBeUndefined();
+    expect(plain?.created).toBeUndefined();
+  });
+});

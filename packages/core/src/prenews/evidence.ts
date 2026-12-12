@@ -241,6 +241,20 @@ function bothWaysItems(
   });
 }
 
+/** The part of the window that the trade data holds, so a cut read names what it covers and not the window that was asked for. */
+function partOfWindow(
+  coverage: Coverage,
+  windowStart: number,
+  publishedAt: number,
+  item: (key: string, what: string, value: string | null, unit: 'period') => KeyedDraft[],
+): KeyedDraft[] {
+  const from = Math.max(coverage.from, windowStart);
+  const to = Math.min(coverage.to, publishedAt);
+  return to > from
+    ? item('coveredRange', 'Part of the window the trade data covers', range(from, to), 'period')
+    : [];
+}
+
 function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): KeyedDraft[] {
   const { coverage, publishedAt, windowStart, baselineStart } = analysis;
   const item = (
@@ -272,6 +286,7 @@ function coverageItems(analysis: FlowAnalysis, scope: string, source: Source): K
           'text',
         )
       : []),
+    ...(coverage.windowCovered ? [] : partOfWindow(coverage, windowStart, publishedAt, item)),
     ...item('dataStart', 'First moment the trade data covers', iso(coverage.from), 'time'),
     ...item('firstTrade', 'First trade used', time(coverage.firstTradeAt), 'time'),
     ...item('lastTrade', 'Last trade used', time(coverage.lastTradeAt), 'time'),

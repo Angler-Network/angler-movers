@@ -12,7 +12,7 @@ import { newestFirst } from '../store/json-dir.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
 import { stillMapped } from './mapping.ts';
 import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
-import { noNoteAnswer } from './no-note.ts';
+import { type Audience, noNoteAnswer } from './no-note.ts';
 import { openPending } from './pending.ts';
 import { type Ranked, rankNotes, rankRules, strongest } from './rank.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
@@ -37,7 +37,7 @@ export interface WhoKnew {
   /** The highest scoring note of the news of the last `WHOKNEW_LEAD_HOURS` hours, or undefined when none scores. */
   strongest(): Promise<Ranked<WhoKnewNote> | undefined>;
   /** Why a token or a news id has no stored note, as one answer: what CoinGecko and the Angler feed hold for it. Live mode reads both; demo mode says which event it replays. */
-  whyNone(query: string): Promise<string>;
+  whyNone(query: string, audience?: Audience): Promise<string>;
   get(id: string): Promise<WhoKnewNote | undefined>;
   /**
    * The notes of a news id (digits) or of a token (symbol or mint). Stored notes come first. With
@@ -116,10 +116,10 @@ export function createWhoKnew(
    * Live mode tells a token apart by what CoinGecko and the Angler feed hold. Demo mode analyses one
    * recorded event only: it says which, instead of promising any news id.
    */
-  async function notFoundMessage(query: string): Promise<string> {
+  async function notFoundMessage(query: string, audience?: Audience): Promise<string> {
     const found = `No stored Who knew note for ${query}.`;
     if (!config.demoMode && !/^\d+$/.test(query)) {
-      return noNoteAnswer(config, { coingecko: source, news }, query);
+      return noNoteAnswer(config, { coingecko: source, news }, query, new Date(), audience);
     }
     if (!config.demoMode) {
       return `${found} Notes are written as news arrives (movers whoknew watch); movers whoknew <news-id> analyses one news item now.`;

@@ -22,6 +22,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: `Token ${formatAddress((await params).mint)}` };
 }
 
+const sameName = (name: string, symbol: string) =>
+  name.trim().toLowerCase() === symbol.toLowerCase();
+
 /** What the agent holds about one token: its Who knew events and its current move. */
 export default async function TokenPage({ params }: Props) {
   const { mint } = await params;
@@ -42,7 +45,7 @@ export default async function TokenPage({ params }: Props) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <TokenAvatar symbol={symbol} image={mine[0]?.token.image} size="detail" />
         <h1 className="text-section font-semibold">{symbol}</h1>
-        {identity && 'name' in identity && identity.name && (
+        {identity && 'name' in identity && identity.name && !sameName(identity.name, symbol) && (
           <span className="text-body text-app-muted">{identity.name}</span>
         )}
         <span className="inline-flex items-center">

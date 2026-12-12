@@ -139,10 +139,11 @@ export function verdictOf(note: Input, rules: VerdictRules): Verdict | undefined
 
   const wallets = numberOf(byId, pool.wallets);
   const parts = [
-    `${whole ? 'In' : 'The trade data covers only part of'} ${period}${whole ? ',' : '. In it,'} {${pool.wallets}} ${wallets === 1 ? 'wallet' : 'wallets'} traded ${symbol}: ${sides(buy, pool.buyUsd, sell, pool.sellUsd)}.`,
+    `${whole ? 'In' : 'The trade data covers only part of'} ${period}${whole ? ',' : `${pool.covers ? ` ({${pool.covers}})` : ''}. In it,`} {${pool.wallets}} ${wallets === 1 ? 'wallet' : 'wallets'} traded ${symbol}: ${sides(buy, pool.buyUsd, sell, pool.sellUsd)}.`,
   ];
   const evidence = [pool.wallets, pool.buyUsd, pool.sellUsd];
   if (pool.window) evidence.push(pool.window);
+  if (!whole && pool.covers) evidence.push(pool.covers);
   if (baseline && baselineWhole && baseline.buyUsd && baseline.sellUsd) {
     const baseLength = lengthSec(byId, baseline.range);
     const baseWords = baseLength === undefined ? undefined : phrase(baseLength);

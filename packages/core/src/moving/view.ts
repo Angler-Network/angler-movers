@@ -13,6 +13,9 @@ export interface MovingNow {
   change?: Evidence | undefined;
   volume?: Evidence | undefined;
   liquidity?: Evidence | undefined;
+  /** The pool the figures are about, and its creation time when it is younger than the window. Absent in cards stored before they were kept. */
+  pool?: Evidence | undefined;
+  created?: Evidence | undefined;
   news: NewsState;
   cause: Cause;
   at: string;
