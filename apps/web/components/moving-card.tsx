@@ -4,10 +4,9 @@ import { Badge } from '@/components/badge';
 import { SURFACE } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
-import { ExternalAnchor } from '@/components/external-link';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
-import { ageOf } from '@/src/age';
+import { ageOf, spanOf } from '@/src/age';
 import { causeLabel, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
 import { searchText } from '@/src/format';
 
@@ -32,20 +31,20 @@ function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
 
 /**
  * One move, built from the detector's figures. The paragraph is the model's, when it wrote one.
- * `siteDemo` is set when the whole site shows recorded data, which the header already says: a card
+ * With `moves` the card is the newest of several moves of its token. `siteDemo` is set when the whole site shows recorded data, which the header already says: a card
  * then repeats nothing. `writerPaused` is set when the note writer is down: a card without a note says so.
  */
 export function MovingCard({
   item,
   siteDemo = false,
   writerPaused = false,
-  showPool = false,
+  moves,
 }: {
   item: MovingNow;
   siteDemo?: boolean;
   writerPaused?: boolean;
-  /** The token has another card on the page: this one says which pool it is about. */
-  showPool?: boolean;
+  /** The token had more moves in the list than this card, its newest: the card says how many and links to the page that holds them. */
+  moves?: { count: number; since: string };
 }) {
   const { move, note } = item;
   return (
@@ -68,13 +67,6 @@ export function MovingCard({
           </Badge>
         ) : (
           <ChangeBadge move={move} />
-        )}
-        {showPool && item.pool && (
-          <Badge tone="muted">
-            <ExternalAnchor href={item.pool.source.url} className="underline">
-              Pool {String(item.pool.value).split(',')[0]}
-            </ExternalAnchor>
-          </Badge>
         )}
         <Badge>{causeLabel(item.cause)}</Badge>
         {item.cause !== 'news' &&
@@ -104,6 +96,14 @@ export function MovingCard({
       ) : (
         // A paused writer is said once, in the status strip: a card says nothing more of it.
         !writerPaused && <p className="mt-3 text-body text-app-muted">Summary pending</p>
+      )}
+      {moves && moves.count > 1 && (
+        <p className="mt-3 text-body text-app-muted">
+          {moves.count} moves{!item.demo && ` in ${spanOf(moves.since)}`}.{' '}
+          <Link href={`/token/${move.token.mint}`} className="font-medium underline">
+            All moves of {move.token.symbol}
+          </Link>
+        </p>
       )}
     </li>
   );
