@@ -61,6 +61,9 @@ export type NameNewsSettings = Pick<
  * of the read. The coin query keeps its place: these are weaker, and the card and the note say so.
  * A name equal to the symbol is covered by the coin query. A failed call drops the items.
  */
+/** The stories that name the token, and when each was published, by its address. */
+export type NameNews = { drafts: EvidenceDraft[]; published: ReadonlyMap<string, string> };
+
 export async function collectNameNews(
   move: Move,
   source: NewsSource,
@@ -68,9 +71,10 @@ export async function collectNameNews(
   limits: Pick<Config['evidence'], 'newsMaxItems' | 'headlineMaxChars'>,
   tagged: ReadonlySet<string>,
   ctx: Context,
-): Promise<EvidenceDraft[]> {
+): Promise<NameNews> {
   const { name, symbol } = move.token;
-  if (!name || name.toLowerCase() === symbol.toLowerCase()) return [];
+  if (!name || name.toLowerCase() === symbol.toLowerCase())
+    return { drafts: [], published: new Map() };
   const windowMs = WINDOWS[move.window].hours * MS_PER_HOUR;
   const end = Date.parse(move.detectedAt);
   const start = end - windowMs;
@@ -97,7 +101,10 @@ export async function collectNameNews(
     );
   });
   const items = (found ?? []).filter((item) => namesToken(item, name) && !tagged.has(item.url));
-  return newsItems(items, ctx.at, limits, (item) =>
-    nameNewsLabel(placeOf(item.publishedAt, start, end)),
-  );
+  return {
+    drafts: newsItems(items, ctx.at, limits, (item) =>
+      nameNewsLabel(placeOf(item.publishedAt, start, end)),
+    ),
+    published: new Map(items.map((item) => [item.url, item.publishedAt])),
+  };
 }

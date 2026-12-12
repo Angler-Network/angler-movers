@@ -42,8 +42,8 @@ function feed(baseline: NewsItem[], recent: NewsItem[]): NewsSource {
   };
 }
 
-const collect = (source: NewsSource, tagged = new Set<string>(), move = MOVE) =>
-  collectNameNews(move, source, SETTINGS, LIMITS, tagged, ctx);
+const collect = async (source: NewsSource, tagged = new Set<string>(), move = MOVE) =>
+  (await collectNameNews(move, source, SETTINGS, LIMITS, tagged, ctx)).drafts;
 
 describe('news that names the token without a coin tag', () => {
   it('shows a story that names the token inside the move window, labelled as during the move', async () => {

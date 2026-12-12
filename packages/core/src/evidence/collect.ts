@@ -187,7 +187,7 @@ export async function collectEvidence(
     collectCategory(move, sources.coingecko, ctx),
     collectInsights(move, sources.coingecko, ctx, limits),
   ]);
-  const nameItems = options.nameNews
+  const nameNews = options.nameNews
     ? await collectNameNews(
         move,
         sources.news,
@@ -196,14 +196,15 @@ export async function collectEvidence(
         new Set(news.drafts.map((draft) => draft.source.url)),
         ctx,
       )
-    : [];
+    : { drafts: [], published: new Map<string, string>() };
+  const nameItems = nameNews.drafts;
   const splitDrafts = options.split
     ? await collectSplit(
         move,
         sources.coingecko,
         coingecko.top?.attributes.address,
-        news.drafts,
-        news.published,
+        [...news.drafts, ...nameItems],
+        new Map([...news.published, ...nameNews.published]),
         options.split.flatPct,
         ctx,
       )
