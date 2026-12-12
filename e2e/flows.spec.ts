@@ -160,6 +160,19 @@ test('the home field explains a token by its symbol, and says plainly when it ca
   await expectNoSeriousViolation(page);
 });
 
+test('the Who knew note splits the move around the publication, from the minute closes', async ({
+  page,
+}, testInfo) => {
+  await page.goto(`/who-knew/${whoKnew.id}`);
+  const card = page.getByRole('figure').filter({ hasText: 'came before the news' });
+  await expect(card).toContainText(
+    /\d+% of the (rise|drop) came before the news, -?\d+% after it\./,
+  );
+  await expect(card).toContainText('When published');
+  await expectNoSidewaysScroll(page);
+  await shot(page, testInfo, 'who-knew-split');
+});
+
 test('the home page fits a 320 px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/');
