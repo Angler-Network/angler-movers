@@ -47,6 +47,10 @@ export const whoKnewEnvShape = {
   // One page makes this many CoinGecko calls at most (a wallet is one call, a token one more); a line is kept this long before it is read again.
   WHOKNEW_WALLET_LINES_MAX_CALLS: z.coerce.number().int().min(0).max(200).default(30),
   WHOKNEW_WALLET_LINE_TTL_SEC: z.coerce.number().int().min(60).default(3_600),
+  // A token page with no note reads CoinGecko and the Angler feed for the mint: the answer is kept this long for each mint,
+  // and all mints together make this many reads an hour. Past it the page says the token was not read yet.
+  WHOKNEW_TOKEN_ANSWER_TTL_SEC: z.coerce.number().int().min(60).default(900),
+  WHOKNEW_TOKEN_READS_PER_HOUR: z.coerce.number().int().min(0).max(1_000).default(30),
 };
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
@@ -98,6 +102,9 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     walletLinesMaxCalls: env.WHOKNEW_WALLET_LINES_MAX_CALLS,
     walletLineTtlSec: env.WHOKNEW_WALLET_LINE_TTL_SEC,
     walletLinesFile: 'whoknew-wallet-lines.json',
+    tokenAnswerTtlSec: env.WHOKNEW_TOKEN_ANSWER_TTL_SEC,
+    tokenReadsPerHour: env.WHOKNEW_TOKEN_READS_PER_HOUR,
+    tokenAnswersFile: 'whoknew-token-answers.json',
     storeSubdir: 'whoknew',
     pendingFile: 'whoknew-pending.json',
   } as const;

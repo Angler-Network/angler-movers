@@ -36,6 +36,8 @@ export interface WhoKnew {
   ranked(): Promise<Ranked<WhoKnewNote>[]>;
   /** The highest scoring note of the news of the last `WHOKNEW_LEAD_HOURS` hours, or undefined when none scores. */
   strongest(): Promise<Ranked<WhoKnewNote> | undefined>;
+  /** Why a token or a news id has no stored note, as one answer: what CoinGecko and the Angler feed hold for it. Live mode reads both; demo mode says which event it replays. */
+  whyNone(query: string): Promise<string>;
   get(id: string): Promise<WhoKnewNote | undefined>;
   /**
    * The notes of a news id (digits) or of a token (symbol or mint). Stored notes come first. With
@@ -207,6 +209,7 @@ export function createWhoKnew(
         (config.demoMode ? (await demoNotes()).find((n) => n.id === id) : undefined)
       );
     },
+    whyNone: notFoundMessage,
     async find(query, { fetch = true } = {}) {
       const found = (await list()).filter((note) => matches(query, note));
       if (found.length > 0) return found;
