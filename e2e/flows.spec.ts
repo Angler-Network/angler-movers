@@ -416,3 +416,23 @@ test('the data table of a move note is closed, with its count, until the reader 
   await expect(fold).toHaveAttribute('open', '');
   await expect(fold.locator('a').first()).toBeVisible();
 });
+
+test('the buyers on the card of a note add up on the note page', async ({ page }) => {
+  await page.goto('/who-knew');
+  const card = await page
+    .locator(`a[href="/who-knew/${whoKnew.id}"]`)
+    .first()
+    .locator('.rounded-full.border', { hasText: /buyers? before publication/ })
+    .textContent();
+  const onCard = Number(/^(\d+)/.exec(card ?? '')?.[1]);
+  test.skip(Number.isNaN(onCard), 'the card lists no buyer');
+  await page.goto(`/who-knew/${whoKnew.id}`);
+  const line =
+    (await page
+      .getByText(/buyers? in this pool/)
+      .first()
+      .textContent()) ?? '';
+  const inPool = Number(/^(\d+)/.exec(line)?.[1]);
+  const more = Number(/(\d+) more in other pools/.exec(line)?.[1] ?? 0);
+  expect(inPool + more).toBe(onCard);
+});
