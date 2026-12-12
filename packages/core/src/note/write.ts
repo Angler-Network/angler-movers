@@ -4,6 +4,7 @@ import type { Config } from '../config.ts';
 import { type Calls, expectCalls } from '../grade/index.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';
+import { splitSection } from '../split/section.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { callSection } from './call-section.ts';
 import { candleCoverageSentence } from './candle-coverage.ts';
@@ -91,6 +92,7 @@ export async function writeNote(
   const sections = [
     silentSection(source.evidence, { demo: config.demoMode }) ?? unreadSection(source.evidence),
     leftOutSection(source.evidence),
+    splitSection(source.evidence),
     callSection(calls?.expectation, calls?.record, calls?.crash),
   ].filter((section) => section !== undefined);
   const note: Note = {

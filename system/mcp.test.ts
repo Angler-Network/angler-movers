@@ -126,7 +126,11 @@ describe('movers mcp, over stdio', () => {
     expect(textOf(listed)).toContain(note.id);
 
     const read = await mcp.callTool({ name: 'get_move_note', arguments: { id: note.id } });
-    expect(structured<{ note: Note }>(read).note).toEqual({ ...note, path: `/notes/${note.id}` });
+    expect(structured<{ note: Note }>(read).note).toEqual({
+      ...note,
+      path: `/notes/${note.id}`,
+      newsSplit: [],
+    });
 
     const missing = await mcp.callTool({
       name: 'get_move_note',

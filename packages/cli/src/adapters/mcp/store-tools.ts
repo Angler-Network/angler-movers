@@ -4,6 +4,7 @@ import {
   moveSummary,
   moveSummarySchema,
   moveView,
+  moveViewFields,
   type NoteStore,
   noteSchema,
   olderNotRead,
@@ -135,7 +136,7 @@ export function registerStoreTools(
         throw new NoteNotFoundError(`No note with id ${id}. Call list_move_notes for the ids.`);
       const { url } = pageOf(`/notes/${note.id}`, base);
       const text = moveText(note, asMarkdown);
-      return ok({ note: moveView(note, base) }, url ? `${text}\n\nPage: ${url}` : text);
+      return ok({ note: moveView(note, base, config) }, url ? `${text}\n\nPage: ${url}` : text);
     },
   );
   const getMoveSpec = {
@@ -147,6 +148,7 @@ export function registerStoreTools(
       note: noteSchema.extend({
         path: z.string(),
         url: z.url({ protocol: /^https?$/ }).optional(),
+        ...moveViewFields,
       }),
     },
     annotations: { readOnlyHint: true, openWorldHint: false },

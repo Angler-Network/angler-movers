@@ -57,6 +57,7 @@ export const evidenceSchema = z.object({
     'window',
     'pool',
     'track_record',
+    'news_split',
   ]),
   label: z.string(),
   value: z.union([z.number(), z.string()]),

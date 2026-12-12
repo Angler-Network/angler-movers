@@ -16,7 +16,7 @@ export async function GET(
   const note = await getNote(config, id);
   if (!note) return notFoundJson(config, `No move note with id ${id}. GET /api/moves lists them.`);
   return json(config, {
-    ...moveView(note, baseOf(request, config)),
+    ...moveView(note, baseOf(request, config), config),
     self: `/api/moves/${note.id}`,
   });
 }

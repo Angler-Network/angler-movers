@@ -2,6 +2,7 @@ import { type Cause, causeOf } from '../evidence/cause.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
+import { moveSplitViews, type SplitView } from '../split/view.ts';
 import { MS_PER_SEC } from '../time.ts';
 import { cardFigures, type MoveCard, type NewsState, newsState } from './card.ts';
 
@@ -20,6 +21,8 @@ export interface MovingNow {
   cause: Cause;
   at: string;
   demo: boolean;
+  /** How much of the move came before and after its first news item; absent with no split stored. */
+  split?: SplitView;
   /** The note the model wrote for the move; absent while the summary is pending. */
   note?: { id: string; headline: string; paragraph?: string };
 }
@@ -30,6 +33,14 @@ export interface MovingInput {
   windowsSec: Record<Move['window'], number>;
   marketShare: number;
   now: number;
+  /** The flat rule of a split; without it, no split. */
+  flatPct?: number;
+}
+
+/** The split of the move around its first news item, when the evidence holds one. */
+function splitOf(evidence: readonly Evidence[], { flatPct }: MovingInput) {
+  const [split] = flatPct === undefined ? [] : moveSplitViews(evidence, flatPct);
+  return split ? { split } : {};
 }
 
 const sameMove = (a: Move, b: Move) => a.token.mint === b.token.mint && a.window === b.window;
@@ -54,6 +65,7 @@ export function movingNow(input: MovingInput): MovingNow[] {
         ...cardFigures(note.evidence),
         news: newsState(note.evidence),
         cause: causeOf(note.move, note.evidence, input),
+        ...splitOf(note.evidence, input),
         at: note.createdAt,
         demo: note.demo,
         note: {
@@ -77,6 +89,7 @@ export function movingNow(input: MovingInput): MovingNow[] {
         ...cardFigures(card.evidence),
         news: card.news,
         cause: card.cause,
+        ...splitOf(card.evidence, input),
         at: card.createdAt,
         demo: card.demo,
       }),

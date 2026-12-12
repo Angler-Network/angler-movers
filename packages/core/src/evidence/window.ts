@@ -33,6 +33,20 @@ export const WINDOWS = {
 >;
 
 /**
+ * The minute candles the split of a move around its news is read from: fine enough that a news item
+ * falls within a few minutes of a close, few enough for one call (a window of 24 hours is 96 candles
+ * of 15 minutes).
+ */
+export const SPLIT_AGGREGATE: Record<MoveWindow, number> = { '1h': 1, '6h': 5, '24h': 15 };
+
+/** The split candles to ask for: the whole window, plus one before its start and the one still open. */
+export function splitCandles(window: MoveWindow): Candles & { limit: number } {
+  const aggregate = SPLIT_AGGREGATE[window];
+  const count = (WINDOWS[window].hours * SEC_PER_HOUR) / candleSeconds('minute', aggregate);
+  return { timeframe: 'minute', aggregate, limit: count + 2 };
+}
+
+/**
  * Candles to ask for so that the oldest one holds the start of the window: the window plus one
  * candle, because the newest candle is only partly over.
  */

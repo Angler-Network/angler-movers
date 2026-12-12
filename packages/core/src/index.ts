@@ -31,6 +31,7 @@ export {
   recordMint,
   type TokenFacts,
 } from './sources/solana/index.ts';
+export * from './split/index.ts';
 export * from './status/index.ts';
 export * from './store/index.ts';
 export { MS_PER_SEC } from './time.ts';

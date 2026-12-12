@@ -254,6 +254,9 @@ describe('next start on the production build, with no key in the environment', (
     const id = `${event.newsId}-${event.mint}`;
     expect(list.notes.map((note) => note.id)).toContain(id);
     const note = apiWhoKnewNoteSchema.parse(await json(`/api/who-knew/${id}`));
+    // The split of the move around the publication, from the recorded minute closes.
+    expect(note.split).toMatchObject({ kind: 'split' });
+    expect((note.split?.beforePct ?? 0) + (note.split?.afterPct ?? 0)).toBeCloseTo(100, 6);
     expect(note.verdict?.text).not.toMatch(/\{e\d+\}/);
     const moves = apiMovesPageSchema.parse(await json('/api/moves?limit=2'));
     expect(moves.notes).toHaveLength(2);
@@ -301,6 +304,12 @@ describe('next start on the production build, with no key in the environment', (
       arguments: { query: String(event.newsId) },
     });
     expect(one.isError).toBeFalsy();
+    // The MCP note carries the same split figures as the JSON route.
+    const [viaMcp] = (one.structuredContent as { notes: { split?: unknown }[] }).notes;
+    const viaJson = (await (await fetch(`${base}/api/who-knew/${id}`)).json()) as {
+      split?: unknown;
+    };
+    expect(viaMcp?.split).toEqual(viaJson.split);
     const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
     expect(missing.isError).toBeFalsy();
     expect(missing.structuredContent).toEqual({ notes: [] });

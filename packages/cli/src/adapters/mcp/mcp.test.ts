@@ -141,7 +141,9 @@ describe('MCP server over an in-memory transport', () => {
     expect(textOf(listed)).toContain(note.move.token.mint);
 
     const read = await client.callTool({ name: 'get_move_note', arguments: { id: note.id } });
-    expect(read.structuredContent).toEqual({ note: { ...note, path: `/notes/${note.id}` } });
+    expect(read.structuredContent).toEqual({
+      note: { ...note, path: `/notes/${note.id}`, newsSplit: [] },
+    });
     expect(textOf(read)).toBe(textOf(explained));
     const old = await client.callTool({ name: 'get_note', arguments: { id: note.id } });
     expect(old.structuredContent).toEqual(read.structuredContent);

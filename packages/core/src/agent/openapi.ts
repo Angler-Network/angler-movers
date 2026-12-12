@@ -4,6 +4,7 @@ import { noteSchema } from '../model.ts';
 import { repeatReportSchema } from '../whoknew/repeat.ts';
 import {
   moveSummarySchema,
+  moveViewFields,
   whoKnewPageSchema,
   whoKnewQuerySchema,
   whoKnewViewSchema,
@@ -26,6 +27,7 @@ export const apiMovesPageSchema = z.object({
 export const apiMoveNoteSchema = noteSchema.extend({
   path: z.string(),
   url: z.url({ protocol: /^https?$/ }).optional(),
+  ...moveViewFields,
   ...selfField,
 });
 export const apiWalletsSchema = z.object({ report: repeatReportSchema });

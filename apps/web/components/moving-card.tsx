@@ -5,6 +5,7 @@ import { SURFACE } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { FigureLink } from '@/components/figure-link';
+import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf, spanOf } from '@/src/age';
 import { newsNotChecked, summaryLine } from '@/src/card-states';
@@ -107,6 +108,11 @@ export function MovingCard({
         )}
       </div>
       <Body item={item} />
+      {item.split && (
+        <div className="mt-3">
+          <SplitBar split={item.split} compact />
+        </div>
+      )}
       {!note && writer && passIntervalSec !== undefined && (
         <p className="mt-1 text-label text-app-muted">{summaryLine(writer, passIntervalSec)}</p>
       )}
