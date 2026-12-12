@@ -11,10 +11,12 @@ import type {
   tokenPricesSchema,
   tokenSchema,
   topHoldersSchema,
+  topTradersSchema,
   tradesRangeSchema,
   tradesSchema,
   trendingDurationSchema,
   trendingPoolsSchema,
+  walletPnlSchema,
 } from './schemas.ts';
 import type { TradesOptions } from './trades.ts';
 
@@ -58,6 +60,10 @@ export interface CoingeckoSource {
   ): Promise<Sourced<z.infer<typeof tokenPoolsSchema>>>;
   /** The largest holders, as GeckoTerminal lists them. Needs a paid plan. */
   topHolders(mint: string): Promise<Sourced<z.infer<typeof topHoldersSchema>>>;
+  /** The traders of a token ranked by realized profit. Needs a paid plan. */
+  topTraders(mint: string): Promise<Sourced<z.infer<typeof topTradersSchema>>>;
+  /** The realized profit and loss of a wallet over the tokens it traded on the network. Needs a paid plan. */
+  walletPnl(address: string): Promise<Sourced<z.infer<typeof walletPnlSchema>>>;
   ohlcv(pool: string, options: OhlcvOptions): Promise<Sourced<z.infer<typeof ohlcvSchema>>>;
   trades(pool: string, options?: TradesOptions): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   /**

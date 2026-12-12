@@ -216,3 +216,28 @@ export const topHoldersSchema = z.object({
     }),
   }),
 });
+
+/** The wallet's realized profit and loss on one network, from `/onchain/wallets/{address}/pnl`. */
+export const walletPnlSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      wallet_address: z.string(),
+      total_realized_pnl_usd: decimal,
+      total_tokens: z.number().int(),
+    }),
+  }),
+});
+
+/** The traders of a token ranked by realized profit, from `/onchain/networks/{network}/tokens/{mint}/top_traders`. */
+export const topTradersSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      traders: z.array(
+        z.object({
+          address: z.string(),
+          realized_pnl_usd: decimal.nullable(),
+        }),
+      ),
+    }),
+  }),
+});

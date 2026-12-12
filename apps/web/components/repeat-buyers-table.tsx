@@ -1,4 +1,4 @@
-import type { RepeatBuyer } from '@angler-movers/core';
+import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
 import Link from 'next/link';
 import { Badge } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
@@ -31,6 +31,32 @@ function tags(buyer: RepeatBuyer): string[] {
     buyer.events.some((event) => event.largeTradesOnly) && 'Large trades only',
     buyer.events.some((event) => event.demo) && 'Demo data',
   ].filter((tag) => tag !== false);
+}
+
+/** What CoinGecko says about the wallet, each figure a link to its source. Nothing when the line was not read. */
+function CoingeckoLine({ line }: { line: WalletLine }) {
+  const { realizedUsd, tokens, source, topTraderOf } = line;
+  const sign = realizedUsd < 0 ? '-' : '+';
+  return (
+    <p className="text-body text-app-muted [overflow-wrap:anywhere]">
+      CoinGecko: realized PnL on Solana{' '}
+      <ExternalAnchor href={source.url} className="font-semibold underline">
+        {sign}
+        {formatUsd(Math.abs(realizedUsd))}
+      </ExternalAnchor>{' '}
+      over {tokens} {tokens === 1 ? 'token' : 'tokens'}.
+      {topTraderOf.map((trader) => (
+        <span key={trader.mint}>
+          {' '}
+          Top trader of{' '}
+          <ExternalAnchor href={trader.source.url} className="font-semibold underline">
+            {trader.symbol}
+          </ExternalAnchor>
+          , number {trader.rank} in the list.
+        </span>
+      ))}
+    </p>
+  );
 }
 
 function Events({ buyer }: { buyer: RepeatBuyer }) {
@@ -68,7 +94,13 @@ function Events({ buyer }: { buyer: RepeatBuyer }) {
 const HEAD = ['Wallet', 'News items', 'Tokens', 'Bought', 'Sold', 'Net', 'Last seen', 'Tags'];
 
 /** One wallet to a row; its events open on a tap under the row. */
-export function RepeatBuyersTable({ buyers }: { buyers: readonly RepeatBuyer[] }) {
+export function RepeatBuyersTable({
+  buyers,
+  lines,
+}: {
+  buyers: readonly RepeatBuyer[];
+  lines: ReadonlyMap<string, WalletLine>;
+}) {
   return (
     <table className={stacked.table}>
       <thead className={stacked.head}>
@@ -133,6 +165,9 @@ export function RepeatBuyersTable({ buyers }: { buyers: readonly RepeatBuyer[] }
             </tr>
             <tr className="block sm:table-row">
               <td colSpan={HEAD.length} className="block pb-2 sm:table-cell">
+                {lines.has(buyer.wallet) && (
+                  <CoingeckoLine line={lines.get(buyer.wallet) as WalletLine} />
+                )}
                 <details>
                   <summary className="min-h-11 cursor-pointer py-2 text-body font-medium">
                     Events ({buyer.events.length})
