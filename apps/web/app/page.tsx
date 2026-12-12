@@ -1,5 +1,7 @@
+import type { MovingNow, Note } from '@angler-movers/core';
 import Link from 'next/link';
 import { AgentSteps } from '@/components/agent-steps';
+import { type AskExample, AskForm } from '@/components/ask-form';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ListControls } from '@/components/list-controls';
 import { MovingCard } from '@/components/moving-card';
@@ -26,6 +28,40 @@ import { listWhoKnew } from '@/src/who-knew';
 import { strongestRecent } from '@/src/who-knew-view';
 
 export const dynamic = 'force-dynamic';
+
+/**
+ * Three examples for the field, from the move notes on the page: a symbol, the mint of another
+ * token, and the latest mover. A token is used once, and each can be explained (in demo mode, each
+ * has a recording).
+ */
+function askExamples(notes: readonly Note[], moving: readonly MovingNow[]): AskExample[] {
+  const used = new Set<string>();
+  const take = (mint: string | undefined) => {
+    if (!mint || used.has(mint)) return false;
+    used.add(mint);
+    return true;
+  };
+  const symbol = notes.find((note) => take(note.move.token.mint))?.move.token;
+  const mint = notes.find((note) => take(note.move.token.mint))?.move.token;
+  const mover = moving.find((item) => take(item.move.token.mint))?.move.token;
+  return [
+    ...(symbol
+      ? [{ label: symbol.symbol, query: symbol.symbol, title: `By symbol: ${symbol.symbol}` }]
+      : []),
+    ...(mint
+      ? [{ label: `${mint.symbol} by mint`, query: mint.mint, title: `By mint: ${mint.mint}` }]
+      : []),
+    ...(mover
+      ? [
+          {
+            label: `${mover.symbol}, moving now`,
+            query: mover.mint,
+            title: `A recent mover: ${mover.symbol}`,
+          },
+        ]
+      : []),
+  ];
+}
 
 export default async function NoteList({
   searchParams,
@@ -58,6 +94,9 @@ export default async function NoteList({
           links to its source.
         </p>
       </section>
+      <div className="mb-6 rounded-card border border-app-hairline bg-app-card px-card-x py-card-y">
+        <AskForm examples={askExamples(all, moving)} />
+      </div>
       <AgentSteps initial={agent} />
       <WhoKnewResult notes={whoKnew} config={config} className="mb-4" />
       {leadWhoKnew ? (

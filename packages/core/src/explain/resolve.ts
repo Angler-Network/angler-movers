@@ -18,8 +18,22 @@ export class UnknownTokenError extends Error {
 
 type Change = Pick<Move, 'window' | 'changePct'>;
 
+/** One Solana token a symbol may name: what a page lists for the visitor to choose. */
+export interface TokenMatch {
+  name: string;
+  symbol: string;
+  mint: string;
+  /** CoinGecko's market cap rank. */
+  rank: number;
+}
+
 export class AmbiguousTokenError extends Error {
   override name = 'AmbiguousTokenError';
+  readonly matches: readonly TokenMatch[];
+  constructor(message: string, matches: readonly TokenMatch[] = []) {
+    super(message);
+    this.matches = matches;
+  }
 }
 
 /**
@@ -46,6 +60,12 @@ async function tokenFromSymbol(
     const list = found.map(({ coin, mint }) => `${coin.name} (${mint})`).join(', ');
     throw new AmbiguousTokenError(
       `${symbol} matches several Solana tokens: ${list}. Pass the mint.`,
+      found.map(({ coin, mint }) => ({
+        name: coin.name,
+        symbol: coin.symbol.toUpperCase(),
+        mint,
+        rank: coin.market_cap_rank ?? 0,
+      })),
     );
   }
   const [only] = found;

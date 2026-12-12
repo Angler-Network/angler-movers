@@ -56,6 +56,9 @@ function scripted(passes: (Move[] | Error)[], explain: (m: Move) => Promise<Note
       get: async () => undefined,
       exists: async () => false,
     },
+    fresh: async () => {
+      throw new Error('not used');
+    },
     explain: async () => {
       throw new Error('not used');
     },

@@ -18,10 +18,9 @@ function headers(config: Config, extra: Record<string, string> = {}): Record<str
 }
 
 /** The address of the client as the proxy in front of the app gives it; one bucket when it gives none. */
-const clientOf = (request: Request) =>
-  request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-  request.headers.get('x-real-ip') ||
-  'unknown';
+export const clientFrom = (headers: Headers) =>
+  headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown';
+const clientOf = (request: Request) => clientFrom(request.headers);
 
 /** Undefined while the client is under the limit; else the answer 429 with the seconds to wait. */
 export function rateLimited(request: Request, config: Config, now = Date.now()) {

@@ -132,4 +132,7 @@ export const {
   openApi,
   readRunLog,
   runsFromNotes,
+  AmbiguousTokenError,
+  UnknownTokenError,
+  createPipeline,
 } = core;

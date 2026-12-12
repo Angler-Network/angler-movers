@@ -19,7 +19,7 @@ const STEP_LABEL = Object.fromEntries(STEPS.map(({ key, label }) => [key, label]
 >;
 
 /** What the agent does while a step runs, as the headline says it. */
-const DOING: Record<StepKey, string> = {
+export const DOING: Record<StepKey, string> = {
   found: 'finding the move',
   news: 'checking the news and collecting the evidence',
   evidence: 'collecting the evidence',
@@ -39,7 +39,7 @@ const clock = new Intl.DateTimeFormat('en-GB', {
 const utc = (iso: string) => `${clock.format(new Date(iso))} UTC`;
 
 /** "45 s", "1 min 40 s", "52 min", "2 h 5 min". */
-function span(ms: number): string {
+export function span(ms: number): string {
   const sec = Math.max(0, Math.round(ms / MS_PER_SEC));
   if (sec < SEC_PER_MIN) return `${sec} s`;
   const min = Math.floor(sec / SEC_PER_MIN);
@@ -147,8 +147,20 @@ function Step({
   );
 }
 
+/** The five steps of one run, a row on a wide screen and a list on a phone. */
+export function StepList({ run, now }: { run: AgentRun; now: number }) {
+  const byKey = new Map(run.steps.map((step) => [step.key, step]));
+  return (
+    <ol className="mt-3 grid gap-3 md:grid-cols-5 md:gap-2">
+      {STEPS.map(({ key }, index) => (
+        <Step key={key} index={index} keyOf={key} step={byKey.get(key)} now={now} />
+      ))}
+    </ol>
+  );
+}
+
 const signed = (pct: number) => `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
-const moveText = (run: AgentRun) =>
+export const moveText = (run: AgentRun) =>
   `${run.move.token.symbol} ${signed(run.move.changePct)} over ${run.move.window}`;
 
 /** The one sentence a visitor reads first: what the agent does at this moment. */
@@ -199,7 +211,6 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
   }, [offset, view.refreshSec]);
 
   const run = view.current ?? view.finished[0];
-  const byKey = new Map(run?.steps.map((step) => [step.key, step]));
   const history = view.current ? view.finished : view.finished.slice(1);
 
   return (
@@ -231,11 +242,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
               {run.outcome && `. Outcome: ${run.outcome.text}`}.
             </p>
           )}
-          <ol className="mt-3 grid gap-3 md:grid-cols-5 md:gap-2">
-            {STEPS.map(({ key }, index) => (
-              <Step key={key} index={index} keyOf={key} step={byKey.get(key)} now={now} />
-            ))}
-          </ol>
+          <StepList run={run} now={now} />
         </>
       )}
       {history.length > 0 && (
