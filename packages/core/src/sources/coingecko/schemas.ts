@@ -202,6 +202,16 @@ export const categoriesSchema = z.array(
   }),
 );
 
+/** `/insights?coin_id=`: CoinGecko's own short items about a coin, newest first. */
+export const insightsSchema = z.array(
+  z.object({
+    title: z.string(),
+    description: z.string(),
+    related_coin_ids: z.array(z.string()),
+    posted_at: blockTime,
+  }),
+);
+
 /** `/search`: the coins whose name or symbol match a query. */
 export const searchSchema = z.object({
   coins: z.array(z.object(coinIdentity)),

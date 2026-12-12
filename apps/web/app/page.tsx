@@ -11,7 +11,6 @@ import {
   demoWallets,
   leadNote,
   loadConfig,
-  pausedParts,
   readStatus,
   showsCoingecko,
 } from '@/src/core';
@@ -36,7 +35,6 @@ export default async function NoteList({
   const movingPage = paged(moving, page, config.webPageSize);
   const status = await readStatus(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
-  const writerPaused = pausedParts(status).some(({ service }) => service === 'llm');
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
   const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
@@ -68,6 +66,16 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
+      <div className="mb-8">
+        <WalletPanel
+          example={example}
+          attribution={
+            footAttributes
+              ? undefined
+              : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
+          }
+        />
+      </div>
       <h2 className="mb-4 text-section font-semibold">Moving now</h2>
       <ListControls label="Filter the moves by token" />
 
@@ -78,12 +86,7 @@ export default async function NoteList({
       ) : (
         <ul className="grid gap-3">
           {movingPage.rows.map((item) => (
-            <MovingCard
-              key={item.id}
-              item={item}
-              siteDemo={config.demoMode}
-              writerPaused={writerPaused}
-            />
+            <MovingCard key={item.id} item={item} />
           ))}
         </ul>
       )}
@@ -92,16 +95,6 @@ export default async function NoteList({
         remaining={movingPage.remaining}
         size={config.webPageSize}
       />
-      <div className="mt-8">
-        <WalletPanel
-          example={example}
-          attribution={
-            footAttributes
-              ? undefined
-              : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
-          }
-        />
-      </div>
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
     </>
   );

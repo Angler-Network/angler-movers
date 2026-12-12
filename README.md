@@ -361,6 +361,8 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/networks/solana/pools/{pool}/trades` | The latest trades (at most 300): side, USD value, wallet (`tx_from_address`), transaction, time | Buy and sell counts of a move note. The rolling buffer of the "Early buyers are active" notes. |
 | `/onchain/networks/solana/pools/{pool}/trades?trade_volume_in_usd_greater_than=` | Only the large trades. The same cap of 300 then reaches further back. | The large trades of a silent move. The buffer's second call. |
 | `/coins/{id}` | The coin page: contract addresses, categories | Maps a coin to its Solana mint (news tags, markets). Leaves out stablecoins when a wallet is followed. |
+| `/coins/categories` | Every category with its market cap and its 24 hour change | The category change item of a 24 hour move: the most specific category the coin lists that has a figure |
+| `/insights?coin_id=` | CoinGecko's own short items about a coin (paid plan) | Up to `EVIDENCE_INSIGHT_MAX_ITEMS` insights posted inside the window of a move, newest first, stored as evidence and labelled as CoinGecko's. They are no news and no cause. |
 | `/search` | Symbol to coin id | `movers explain <symbol>`, and the mapping of news tags |
 
 `/coins/top_gainers_losers` is not used: it has no filter for one chain, so it cannot give Solana movers only. The `/onchain/.../new_pools` route is not used either: a new pool is found from `pool_created_at` of the token's pools.

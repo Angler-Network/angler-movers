@@ -24,20 +24,8 @@ function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
   );
 }
 
-/**
- * One move, built from the detector's figures. The paragraph is the model's, when it wrote one.
- * `siteDemo` is set when the whole site shows recorded data, which the header already says: a card
- * then repeats nothing. `writerPaused` is set when the note writer is down: a card without a note says so.
- */
-export function MovingCard({
-  item,
-  siteDemo = false,
-  writerPaused = false,
-}: {
-  item: MovingNow;
-  siteDemo?: boolean;
-  writerPaused?: boolean;
-}) {
+/** One move, built from the detector's figures. The paragraph is the model's, when it wrote one. */
+export function MovingCard({ item }: { item: MovingNow }) {
   const { move, note } = item;
   return (
     <li
@@ -54,12 +42,10 @@ export function MovingCard({
         {item.cause !== 'news' && (
           <Badge tone={item.news === 'yes' ? 'neutral' : 'muted'}>{NEWS_TEXT[item.news]}</Badge>
         )}
-        {item.demo && !siteDemo && <DemoBadge />}
-        {!siteDemo && (
-          <time dateTime={item.at} className="ml-auto text-label text-app-muted">
-            {item.demo ? 'Recorded data' : ageOf(item.at)}
-          </time>
-        )}
+        {item.demo && <DemoBadge />}
+        <time dateTime={item.at} className="ml-auto text-label text-app-muted">
+          {item.demo ? 'Recorded data' : ageOf(item.at)}
+        </time>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
         <Figure label={poolVolumeName(move.window)} item={item.volume} />
@@ -73,9 +59,7 @@ export function MovingCard({
           </Link>
         </p>
       ) : (
-        <p className="mt-3 text-body text-app-muted">
-          Summary pending{writerPaused ? '. Note writer paused.' : ''}
-        </p>
+        <p className="mt-3 text-body text-app-muted">Summary pending</p>
       )}
     </li>
   );

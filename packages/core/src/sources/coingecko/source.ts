@@ -5,6 +5,7 @@ import { selectMovers } from './movers.ts';
 import {
   categoriesSchema,
   coinSchema,
+  insightsSchema,
   marketsSchema,
   ohlcvSchema,
   ohlcvTimeframeSchema,
@@ -264,6 +265,18 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           query: COIN_PAGE_QUERY,
           schema: coinSchema,
           fixture: `coins/${id}.json`,
+        },
+        `${siteUrl}${SITE_PAGE_PREFIX}/coins/${id}`,
+      );
+    },
+    async insights(rawCoinId) {
+      const id = segment.coin(rawCoinId);
+      return load(
+        {
+          path: '/insights',
+          query: { coin_id: id },
+          schema: insightsSchema,
+          fixture: `insights/${id}.json`,
         },
         `${siteUrl}${SITE_PAGE_PREFIX}/coins/${id}`,
       );

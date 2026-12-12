@@ -32,6 +32,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   authority: ['authority'],
   news: ['headline', 'article'],
   news_check: [],
+  insight: [],
   new_pool: [],
   large_trades: [],
   holder_concentration: [],

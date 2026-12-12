@@ -66,7 +66,7 @@ export function ListControls({ label }: { label: string }) {
         onChange={(event) => setQuery(event.target.value)}
         autoComplete="off"
         spellCheck={false}
-        placeholder={label}
+        placeholder="Token or mint"
         className="min-h-11 w-full rounded-lg border border-app-hairline-strong bg-app-card px-3 py-2 text-body focus:border-app-focus focus:outline-none"
       />
       {mints.length > 0 && (

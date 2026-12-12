@@ -1,0 +1,82 @@
+[
+  {
+    "title": "Pump.fun Perps Front End Exceeds $3.36 Billion Volume",
+    "description": "Pump.fun's perpetuals front end achieved over $3.36 billion in cumulative trading volume within 76 days, marking it as the fastest Hyperliquid front end.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-12T00:56:36.515989Z"
+  },
+  {
+    "title": "Mixed user feedback on rewards, PUMP drops 8%",
+    "description": "Users testing Pump.fun's callout rewards reported mixed feedback. One tester received $12 in rewards, contrasting with $100-$200 daily gambling. Trading meme coins on the app also led to losses.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-11T13:56:26.523654Z"
+  },
+  {
+    "title": "Study reveals wash trading, PUMP drops 4%",
+    "description": "A study by Carnegie Mellon and ETH Zürich found that at least 17% of trades on Pump.fun were identified as wash trading, impacting market integrity.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-11T10:55:59.501352Z"
+  },
+  {
+    "title": "Pump.fun's Block0 Fee Shifts Bundlers to Block 1",
+    "description": "Pump.fun's block0 fee has led bundlers to shift to block 1, limiting the fee's impact. This change could potentially reduce Pump.fun's future revenue, necessitating further adjustments.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-10T13:56:39.728961Z"
+  },
+  {
+    "title": "Pump.fun Reports Fee Impact, Plans Gradual Fee Hike and Expansion",
+    "description": "Pump.fun's co-founder noted a drop in non-developer first-block buys after fees. The platform plans to gradually raise fees and may extend them to subsequent blocks.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-10T03:56:05.821802Z"
+  },
+  {
+    "title": "Pump.fun $1M Christmas Competition, PUMP rises 6%",
+    "description": "Pump.fun launched a $1M Christmas spot-trading competition from December 10-24. It offers up to $10,000 balance per trader, with prizes for the top 30 by PnL.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-09T16:56:20.271800Z"
+  },
+  {
+    "title": "Pump.fun Allocates 50% Revenue to PUMP Buybacks and Burns",
+    "description": "Pump.fun's policy allocates 50% of its revenue towards PUMP token buybacks and subsequent burning, impacting the token supply.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-08T17:56:21.631172Z"
+  },
+  {
+    "title": "Pump.fun Achieves $2 Billion Cumulative Perps Volume on Hyperliquid",
+    "description": "Pump.fun processed $2 billion in cumulative perpetuals volume via Hyperliquid, ranking third among apps routing trades in the last seven days.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-08T17:56:21.611720Z"
+  },
+  {
+    "title": "Pump.fun Reports $3.1M PUMP Buybacks, 31.25% Circulating Supply Burned",
+    "description": "Pump.fun reported $3.101 million in PUMP token buybacks and burns over the past seven days. Cumulative buybacks now total $519 million, representing 31.253% of circulating supply.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-08T02:56:20.367449Z"
+  },
+  {
+    "title": "Pump.fun Integrates New Trading Features into Perps App",
+    "description": "Pump.fun's perps app now supports limit orders, adjustable take-profits, and TWAPs. These enhancements include up to 20 limit orders and liquidation-price previews.",
+    "related_coin_ids": [
+      "pump-fun"
+    ],
+    "posted_at": "2026-12-07T22:56:56.260825Z"
+  }
+]

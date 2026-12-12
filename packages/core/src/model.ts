@@ -50,6 +50,7 @@ export const evidenceSchema = z.object({
     'authority',
     'news',
     'news_check',
+    'insight',
     'new_pool',
     'large_trades',
     'holder_concentration',

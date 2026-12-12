@@ -2,6 +2,7 @@ import type { Config } from '../config.ts';
 import { MARKET_FIELD } from '../detect/candidates.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
+import { MS_PER_HOUR } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import {
   ohlcvItems,
@@ -100,6 +101,46 @@ export async function collectCategory(
         sourceOf(list, ctx.at),
       )
     : [];
+}
+
+const INSIGHT_LABEL = 'CoinGecko insight posted at';
+const ELLIPSIS = '...';
+
+/**
+ * CoinGecko's own insights about the coin, posted inside the window of the move, newest first, at
+ * most `insightMaxItems`. They are not news: the label says whose they are and when they were
+ * posted. A token with no CoinGecko coin, or a plan without the route, has none.
+ */
+export async function collectInsights(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+  limits: Pick<Config['evidence'], 'insightMaxItems' | 'headlineMaxChars'>,
+): Promise<EvidenceDraft[]> {
+  const id = move.token.coingeckoId;
+  if (!id || limits.insightMaxItems === 0) return [];
+  const response = await attempt('coingecko', 'insights', ctx, () => source.insights(id));
+  if (!response) return [];
+  const to = Date.parse(move.detectedAt);
+  const from = to - WINDOWS[move.window].hours * MS_PER_HOUR;
+  return response.data
+    .filter((item) => {
+      const at = Date.parse(item.posted_at);
+      return at >= from && at <= to;
+    })
+    .sort((a, b) => b.posted_at.localeCompare(a.posted_at))
+    .slice(0, limits.insightMaxItems)
+    .flatMap((item) => {
+      const line = item.title.split('\n')[0]?.trim() ?? '';
+      const title =
+        line.length <= limits.headlineMaxChars
+          ? line
+          : `${line.slice(0, limits.headlineMaxChars - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
+      const posted = `${new Date(item.posted_at).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+      return title
+        ? entry('insight', `${INSIGHT_LABEL} ${posted}`, title, 'text', sourceOf(response, ctx.at))
+        : [];
+    });
 }
 
 type PoolPart = {
