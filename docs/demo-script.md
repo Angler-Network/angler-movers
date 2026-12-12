@@ -56,7 +56,7 @@ The live site has no move note of the current version at the time of writing: it
 ## What can go wrong
 
 - **A note states a direction.** The model file may have a threshold now. Read the "Direction" line of the note and the direction card of `/grades` again, and say what they say. Do not say that the direction is never stated.
-- **The home page does not lead with HUMA.** The lead is the newest note that lists a buyer. Open the HUMA note by its link (tab 2), or choose a card that says "1 buyer before publication", and read its figures again.
+- **The home page does not lead with HUMA.** The lead is the strongest note of the last `WHOKNEW_LEAD_HOURS` hours, else the newest note that lists a buyer. Open the HUMA note by its link (tab 2), or choose a card that says "1 buyer before publication", and read its figures again.
 - **The live data changed.** Read the figures on the pages again, and change the figures in the voice lines. Do not say a figure that you do not see on the screen.
 - **A page shows "Partial data" or "No trades in the window".**  Say it. A note must state what its window covers. Do not say that the data is complete.
 - **The repeat early buyers page lists a wallet.** Say how many news items it was among the largest buyers before, and click the transaction link. Use the wording "repeat early buyer", never a claim about the owner.
