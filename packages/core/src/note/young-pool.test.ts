@@ -6,6 +6,7 @@ import {
   FIRST_CANDLE_GAP_LABEL,
   FIRST_CANDLE_OPEN_LABEL,
   FIRST_CANDLE_START_LABEL,
+  LOW_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
@@ -90,7 +91,7 @@ describe('a note of a pool younger than its window', () => {
       'AU79: +186.25% since its pool opened at 22:26 UTC, 8 Dec 2026',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toBe(
-      'The top pool was created at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The change runs from the open of the first candle of the pool, the one that holds its creation, $0.0002911, to the close of its latest candle, $0.0008330, over 22:27 to 22:57 UTC, 8 Dec 2026.',
+      'The top pool opened at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The price went from the open of its first candle, $0.0002911, to $0.0008330 (+186.25%) over 22:27 to 22:57 UTC, 8 Dec 2026.',
     );
     expect(draft?.sentences[0]?.evidence).toEqual(expect.arrayContaining(['e5', 'e6']));
     expect(model.draft).toHaveBeenCalledTimes(1);
@@ -106,8 +107,29 @@ describe('a note of a pool younger than its window', () => {
       'AU79: +186.25% since 22:27 UTC, 8 Dec 2026, 1 min after its pool opened',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toContain(
-      'The pool had no trade in the minute of its creation, so its first candle starts at 22:27 UTC, 8 Dec 2026. The change runs from the open of that candle, $0.0002911,',
+      'The pool had no trade in the minute of its creation, so its first candle starts at 22:27 UTC, 8 Dec 2026. The price went from the open of that candle, $0.0002911,',
     );
+  });
+
+  it('rejects a draft that states the creation, the open or the lowest price that is the open again', async () => {
+    const withLow = [...computed, item('e8', 'ohlcv', LOW_LABEL, 0.0002911, 'usd')];
+    const again = draftOf(
+      'The pool was created at {e4}, and its price went from {e5} to {e6}; the lowest price was {e8}.',
+      ['e4', 'e5', 'e6', 'e8'],
+    );
+    const right = draftOf('The price rose {e2}.', ['e2']);
+    const model: NoteModel = {
+      draft: vi.fn().mockResolvedValueOnce(again).mockResolvedValue(right),
+    };
+    await writeDraft(move, withLow, model);
+    const problems = vi
+      .mocked(model.draft)
+      .mock.calls[1]?.[2]?.issues.map((issue) => issue.problem)
+      .join('\n');
+    expect(problems).toMatch(/creation time of the pool \(\{e4\}\) again/);
+    expect(problems).toMatch(/open price of the pool \(\{e5\}\) again/);
+    expect(problems).toMatch(/latest close \(\{e6\}\) again/);
+    expect(problems).toMatch(/lowest price, which is the open price \(\{e8\}\) again/);
   });
 
   it("never calls CoinGecko's figure for the window a change since the pool opened", async () => {

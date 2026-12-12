@@ -82,6 +82,13 @@ describe('Moving now', () => {
     expect(only?.news).toBe('yes');
   });
 
+  it('gives a card of a pool that opened lately the headline only, not the first sentence of the note', () => {
+    const opened = { ...note('2026-12-11T11:40:00.000Z'), move: { ...move, sinceOpen: true } };
+    const [only] = movingNow(input([opened as Note]));
+    expect(only?.note?.paragraph).toBeUndefined();
+    expect(only?.note?.headline).toBe('JUP: up 21%');
+  });
+
   it('drops a move whose own window has passed', () => {
     const old = card(figures, '2026-12-11T09:00:00.000Z');
     expect(movingNow(input([], [old]))).toEqual([]);

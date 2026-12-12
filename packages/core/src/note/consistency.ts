@@ -10,7 +10,7 @@ import type { Evidence, NoteDraft } from '../model.ts';
 import { isFlatChange } from './format.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
 import { rangeIssues } from './range-check.ts';
-import { poolCreated, youngPoolIssues } from './young-pool.ts';
+import { poolCreated, youngPoolIssues, youngPoolRepeatIssues } from './young-pool.ts';
 import { zeroCountIssues } from './zero-check.ts';
 
 type Where = GroundingIssue['where'];
@@ -229,6 +229,7 @@ export function checkConsistency(
   return [
     ...windowIssues(texts, evidence),
     ...youngPoolIssues(texts, evidence),
+    ...youngPoolRepeatIssues(texts, evidence),
     ...poolIssues(texts, evidence),
     ...tradesIssues(texts, evidence),
     ...directionIssues(texts, evidence),
