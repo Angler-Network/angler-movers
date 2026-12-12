@@ -140,7 +140,7 @@ export async function finish(
     lead && leadId ? { pool: leadId, ...lead.chart } : undefined,
     ordered.flatMap(({ pool, trades }) => {
       const id = ids.get(`${pool}.address`);
-      return id ? [{ pool: id, trades }] : [];
+      return id ? [{ pool: id, ...trades }] : [];
     }),
   );
 }

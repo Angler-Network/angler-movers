@@ -44,7 +44,10 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
   }, [open]);
 
   const figure = open ? details.figures[open] : undefined;
-  const trades = figure?.set ? (details.sets[figure.set] ?? []) : [];
+  const trades = (figure?.set ? (details.sets[figure.set] ?? []) : []).flatMap((index) => {
+    const trade = details.trades[index];
+    return trade ? [trade] : [];
+  });
   const sum = trades.reduce((total, trade) => total + trade.usd, 0);
   const wallets = new Set(trades.flatMap((trade) => (trade.wallet ? [trade.wallet] : []))).size;
   const total =
@@ -55,8 +58,11 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
         : noun(trades.length, 'transaction');
 
   return (
+    // A dialog closes on Escape by itself; a click on the backdrop is the pointer's way to the same end.
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape is handled by the dialog element
     <dialog
       ref={dialog}
+      onClick={(event) => event.target === dialog.current && dialog.current?.close()}
       onClose={() => setOpen(undefined)}
       aria-labelledby="figure-sheet-title"
       className="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-app-hairline-strong bg-app-card p-0 text-app-ink backdrop:bg-black/60 sm:m-auto sm:max-w-xl sm:rounded-2xl"
@@ -88,6 +94,21 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
             {trades.length > 0 ? (
               <>
                 <p className="mb-2 text-body font-semibold">{total}</p>
+                {figure.receiver && (
+                  <p className="mb-2 text-label text-app-muted">
+                    These are the trades of the signer. The wallet that received the token is{' '}
+                    <a
+                      href={`${details.explorer.account}${figure.receiver}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono underline"
+                      title={figure.receiver}
+                    >
+                      {shorten(figure.receiver)}
+                    </a>
+                    .
+                  </p>
+                )}
                 <table className="w-full text-left text-label">
                   <thead className="sr-only">
                     <tr>
@@ -99,8 +120,10 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-app-hairline">
-                    {trades.map((trade) => (
-                      <tr key={`${trade.tx}:${trade.at}:${trade.kind}:${trade.usd}`}>
+                    {trades.map((trade, index) => (
+                      // The list is fixed for as long as the sheet shows it, and two equal swaps can share a transaction.
+                      // biome-ignore lint/suspicious/noArrayIndexKey: see above
+                      <tr key={index}>
                         <td className="py-1.5 pr-2 tabular-nums text-app-muted">
                           {clock(trade.at)}
                         </td>

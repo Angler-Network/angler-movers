@@ -225,7 +225,12 @@ export async function poolEvidence(
       receivers: receivers.byBuyer,
       after: { candles: after.candles, complete: after.complete, read: after.read },
       chart,
-      trades: storedTrades(series.trades, flow.analysis.baselineStart, publishedAt),
+      trades: storedTrades(
+        series.trades,
+        flow.analysis.baselineStart,
+        publishedAt,
+        deps.config.whoKnew.storedTradesMax,
+      ),
     },
     items: [
       keyed(`${pool}.address`, {

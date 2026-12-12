@@ -75,8 +75,10 @@ const config = {
   },
 };
 
+const listed = (set: string | undefined, details: ReturnType<typeof figureDetails>) =>
+  (details.sets[set ?? ''] ?? []).flatMap((index) => details.trades[index] ?? []);
 const sum = (set: string | undefined, details: ReturnType<typeof figureDetails>) =>
-  (details.sets[set ?? ''] ?? []).reduce((total, t) => total + t.usd, 0);
+  listed(set, details).reduce((total, t) => total + t.usd, 0);
 
 describe('figureDetails', () => {
   const details = figureDetails(note, config as never);
@@ -90,16 +92,26 @@ describe('figureDetails', () => {
     ] as const) {
       expect(sum(details.figures[id]?.set, details), id).toBe(value);
     }
-    expect(details.sets[details.figures.e3?.set ?? '']).toHaveLength(3);
-    expect(
-      Object.values(details.sets)
-        .flat()
-        .some((t) => t.tx === 'late'),
-    ).toBe(false);
+    expect(listed(details.figures.e3?.set, details)).toHaveLength(3);
+    const used = Object.values(details.sets)
+      .flat()
+      .map((index) => details.trades[index]?.tx);
+    expect(used).not.toContain('late');
   });
 
   it('ties a largest transaction to that one transaction', () => {
-    expect(details.sets[details.figures.e8?.set ?? '']?.map((t) => t.tx)).toEqual(['tx1']);
+    expect(listed(details.figures.e8?.set, details).map((t) => t.tx)).toEqual(['tx1']);
+  });
+
+  it('sends each trade once, and none for a pool whose trades were cut', () => {
+    expect(details.trades).toHaveLength(trades.length);
+    const cut = figureDetails(
+      { ...note, trades: [{ pool: 'e0', trades, cut: true }] } as unknown as WhoKnewNote,
+      config as never,
+    );
+    expect(cut.trades).toEqual([]);
+    expect(cut.figures.e2?.set).toBeUndefined();
+    expect(cut.figures.e2?.endpoint).toBe('/onchain/trades');
   });
 
   it('keeps the value and the API call of a figure that is not a sum of trades', () => {
