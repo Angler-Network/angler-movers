@@ -381,3 +381,15 @@ test('the Who knew list can be put in order and filtered, and says so when no no
     await expect(note.first()).toBeVisible();
   }
 });
+
+test('the data table of a move note is closed, with its count, until the reader opens it', async ({
+  page,
+}) => {
+  await page.goto(`/notes/${first.mint}`);
+  const fold = page.locator('details', { hasText: 'Data behind the note' });
+  await expect(fold.locator('summary').first()).toContainText(/\(\d+ figures\)/);
+  await expect(fold).not.toHaveAttribute('open', '');
+  await fold.locator('summary').first().click();
+  await expect(fold).toHaveAttribute('open', '');
+  await expect(fold.locator('a').first()).toBeVisible();
+});

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { Badge } from '@/components/badge';
-import { Card } from '@/components/card';
+import { Card, FoldCard } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
@@ -94,9 +94,9 @@ export default async function NotePage({ params }: Props) {
           </Card>
         )}
 
-        <Card title="Data behind the note">
+        <FoldCard title="Data behind the note" hint={`${evidence.length} figures`}>
           <EvidenceTable evidence={evidence} />
-        </Card>
+        </FoldCard>
       </div>
 
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />
