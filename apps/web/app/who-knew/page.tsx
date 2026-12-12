@@ -46,7 +46,7 @@ export default async function WhoKnewList({
         </Link>
       </nav>
       <WhoKnewViewChips view={view} />
-      <ListControls label="Filter the notes by token" />
+      <ListControls label="Filter the notes by token" placeholder="Filter these notes" />
       {notes.length === 0 ? (
         listed.length > 0 ? (
           <p className="text-app-muted">
