@@ -36,14 +36,27 @@ export type AskAnswer =
 const MS_PER_SEC = 1_000;
 const QUERY = /^[A-Za-z0-9.$_-]{1,64}$/;
 
-let pipeline: Pipeline | undefined;
+/**
+ * The runs of this process. The page that starts a run and the route that reports it are built as
+ * separate bundles, each with its own copy of this module, so the state lives on `globalThis`, which
+ * the whole process shares.
+ */
+type AskState = {
+  pipeline?: Pipeline;
+  jobs: Map<string, AskJob>;
+  lastStart: Map<string, number>;
+};
+const STATE_KEY = Symbol.for('angler-movers.ask');
+const shared = globalThis as Record<symbol, AskState | undefined>;
+const state: AskState = shared[STATE_KEY] ?? { jobs: new Map(), lastStart: new Map() };
+shared[STATE_KEY] = state;
+const { jobs, lastStart } = state;
+
 /** One pipeline for the process: its CoinGecko source keeps a cache. */
 function pipelineOf(config: Config): Pipeline {
-  if (!pipeline) pipeline = createPipeline(config);
-  return pipeline;
+  if (!state.pipeline) state.pipeline = createPipeline(config);
+  return state.pipeline;
 }
-const jobs = new Map<string, AskJob>();
-const lastStart = new Map<string, number>();
 
 const iso = () => new Date().toISOString();
 const running = () => [...jobs.values()].filter((job) => job.state === 'running');
