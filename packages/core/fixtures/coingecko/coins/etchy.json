@@ -1,0 +1,20 @@
+{
+  "id": "etchy",
+  "symbol": "etchy",
+  "name": "Etchy",
+  "market_cap_rank": 1609,
+  "asset_platform_id": "solana",
+  "categories": [
+    "Solana Ecosystem",
+    "Launchpad"
+  ],
+  "platforms": {
+    "solana": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH"
+  },
+  "links": {
+    "homepage": [
+      "https://etchy.fun"
+    ],
+    "twitter_screen_name": "EtchydotFun"
+  }
+}

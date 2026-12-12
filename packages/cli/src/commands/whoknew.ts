@@ -111,7 +111,7 @@ export async function whoknewShow(
         : renderNote(note, 'markdown', { coingeckoUrl }),
     );
     out(
-      `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data, not a complete window)' : ''}. ${priceAfterUpdated(note)}`.trimEnd(),
+      `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data)' : ''}. ${priceAfterUpdated(note)}`.trimEnd(),
     );
   }
 }

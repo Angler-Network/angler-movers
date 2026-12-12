@@ -61,8 +61,9 @@ function buyerSentences(key: Key, flow: SeriesFlow, receivers: Receivers, ids: I
       buyer.signs && buyer.signs.length > 0
         ? ` The trades of the signer show: [[${name('signs')}]], in [[${name('trades')}]] trades in the window. The note lists it after the others.`
         : '';
+    // A short post keeps the largest buyer of a pool; the others are in the full note.
     const options = {
-      brief: true,
+      brief: index === 0,
       cite: [name('soldUsd'), name('soldCount')],
     };
     const receiver = receivers[index];
@@ -422,7 +423,11 @@ export function buildDraft(parts: DraftParts, ids: Ids): BuiltDraft | undefined 
     ),
     say(ids, 'Angler ingested it at [[news.ingested]].'),
     whySentence(parts.match, ids.has('news.coin'), ids),
-    ...parts.pools.flatMap((chosen) => poolSentences(chosen, { anyFlow }, ids)),
+    // A short post is about the pool the note leads with; the other pools are in the full note.
+    ...parts.pools.flatMap((chosen, index) => {
+      const sentences = poolSentences(chosen, { anyFlow }, ids);
+      return index === 0 ? sentences : sentences.map((tagged) => ({ ...tagged, brief: false }));
+    }),
     say(ids, LIMITS_SENTENCE, { cite: tradesRanges(parts.pools), brief: true }),
     say(ids, signerSentence(parts.pools), { cite: tradesRanges(parts.pools), brief: true }),
   ]);
