@@ -513,35 +513,36 @@
       {
         "text": "PUMP rose {e5} in {e9} over the last {e6}.",
         "evidence": [
-          "e1",
           "e5",
           "e9",
           "e6"
         ]
       },
       {
-        "text": "The pool’s price ranged from a low of {e11} to a high of {e10} over {e12}.",
+        "text": "Over {e12}, the lowest price was {e11} and the highest was {e10}.",
         "evidence": [
-          "e9",
+          "e12",
           "e11",
-          "e10",
-          "e12"
+          "e10"
         ]
       },
       {
-        "text": "The pool’s trade sample recorded {e13} buys and {e14} sells over {e16}.",
+        "text": "Trading volume was {e3}.",
+        "evidence": [
+          "e3"
+        ]
+      },
+      {
+        "text": "Liquidity in {e9} was {e7}.",
         "evidence": [
           "e9",
-          "e13",
-          "e14",
-          "e16"
+          "e7"
         ]
       },
       {
-        "text": "Onchain candidates are listed in the separate section.",
+        "text": "Onchain candidates for {e1} are listed in a separate section.",
         "evidence": [
-          "e17",
-          "e18"
+          "e1"
         ]
       }
     ]
