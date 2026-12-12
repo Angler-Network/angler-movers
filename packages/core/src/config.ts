@@ -98,6 +98,22 @@ const envSchema = z
     LLM_MODEL: z.string().optional(),
     LLM_TIMEOUT_MS: z.coerce.number().int().positive().default(60_000),
     LLM_MAX_TOKENS: z.coerce.number().int().positive().default(1024),
+    // Stream the reply: the answer starts at once, so a slow reply is not cut by the wait for its first
+    // byte, and a proxy does not drop a connection that sits idle. LLM_TIMEOUT_MS is then the longest
+    // gap between two parts of the reply.
+    LLM_STREAM: z
+      .string()
+      .transform((v) => v.toLowerCase())
+      .pipe(z.enum(['true', 'false', '1', '0']))
+      .transform((v) => v === 'true' || v === '1')
+      .default(true),
+    // A call that could not reach the model (no answer, a dropped connection) is made again this many
+    // times, after LLM_RETRY_BACKOFF_MS, then twice that.
+    LLM_CONNECT_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
+    LLM_RETRY_BACKOFF_MS: z.coerce.number().int().min(0).max(60_000).default(2_000),
+    // Model calls that run at once in one process (the watcher, the Who knew watcher, the CLI or the
+    // web view). More wait for a free place; they do not fail.
+    LLM_MAX_CONCURRENCY: z.coerce.number().int().min(1).max(3).default(2),
 
     COINGECKO_SITE_URL: z.url().default('https://www.coingecko.com'),
     // The reference page of a route that has no public page to show its figure, such as a wallet's profit and loss.
@@ -258,6 +274,10 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       model: env.LLM_MODEL,
       timeoutMs: env.LLM_TIMEOUT_MS,
       maxTokens: env.LLM_MAX_TOKENS,
+      stream: env.LLM_STREAM,
+      connectRetries: env.LLM_CONNECT_RETRIES,
+      retryBackoffMs: env.LLM_RETRY_BACKOFF_MS,
+      maxConcurrency: env.LLM_MAX_CONCURRENCY,
     },
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,

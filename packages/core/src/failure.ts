@@ -66,6 +66,16 @@ function statusLine(error: HttpError, fix: boolean): string {
   return `${name} answered HTTP ${status}${why}.`;
 }
 
+const MS_PER_SEC = 1_000;
+
+/** " (ECONNRESET: socket hang up, after 61.2 s)": what the network said and how long the call ran. */
+function causeText({ detail, elapsedMs }: UnreachableError): string {
+  const after =
+    elapsedMs === undefined ? undefined : `after ${(elapsedMs / MS_PER_SEC).toFixed(1)} s`;
+  const parts = [detail, after].filter(Boolean);
+  return parts.length > 0 ? ` (${parts.join(', ')})` : '';
+}
+
 /**
  * The one line a user reads when a service call fails: the service, what went wrong and which
  * setting to check. Never a route, a query or a key. `fix: false` leaves the setting out, for a
@@ -82,8 +92,9 @@ export function failureLine(
   }
   if (error instanceof UnreachableError) {
     const { name, reach, slow } = SERVICES[error.service];
-    if (error.timedOut) return `${name} did not answer in time.${fix ? ` ${slow}` : ''}`;
-    return `${name} could not be reached.${fix ? ` Check ${reach}.` : ''}`;
+    const cause = causeText(error);
+    if (error.timedOut) return `${name} did not answer in time${cause}.${fix ? ` ${slow}` : ''}`;
+    return `${name} could not be reached${cause}.${fix ? ` Check ${reach}.` : ''}`;
   }
   return undefined;
 }

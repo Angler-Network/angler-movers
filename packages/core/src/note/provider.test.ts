@@ -10,7 +10,11 @@ const draft = {
 };
 const feedback = { previous: draft, issues: [{ where: 'headline' as const, problem: 'bad.' }] };
 
-function llmConfig(provider: 'openai' | 'anthropic', baseUrl?: string) {
+function llmConfig(
+  provider: 'openai' | 'anthropic',
+  baseUrl?: string,
+  extra: Record<string, string> = {},
+) {
   return loadConfig({
     DEMO_MODE: 'false',
     COINGECKO_API_KEY: 'cg-test',
@@ -18,7 +22,29 @@ function llmConfig(provider: 'openai' | 'anthropic', baseUrl?: string) {
     LLM_API_KEY: 'key-test',
     LLM_MODEL: 'model-test',
     ...(baseUrl ? { LLM_BASE_URL: baseUrl } : {}),
+    ...extra,
   }).llm;
+}
+const noStream = { LLM_STREAM: 'false' };
+/** A retry waits for nothing in a test. */
+const sleep = async () => undefined;
+
+/** A streamed OpenAI-compatible answer: the content in parts, one server-sent event each. */
+function sseFetch(parts: readonly string[], finish = 'stop') {
+  const events = [
+    ...parts.map((content) => ({
+      choices: [{ index: 0, delta: { content }, finish_reason: null }],
+    })),
+    { choices: [{ index: 0, delta: {}, finish_reason: finish }] },
+  ];
+  const body = `${events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('')}data: [DONE]\n\n`;
+  const fetchMock = vi.fn<typeof fetch>(
+    async () => new Response(body, { headers: { 'content-type': 'text/event-stream' } }),
+  );
+  return {
+    fetch: fetchMock,
+    lastBody: () => JSON.parse(String(fetchMock.mock.calls[0]?.[1]?.body)),
+  };
 }
 
 /** Stands in for the network: records the request, answers with a canned body. */
@@ -32,6 +58,23 @@ function stubFetch(body: unknown) {
 }
 
 describe('createNoteModel', () => {
+  it('streams the reply by default and joins its parts into the draft', async () => {
+    const text = JSON.stringify(draft);
+    const stub = sseFetch([text.slice(0, 20), text.slice(20)]);
+    const model = createNoteModel(llmConfig('openai', 'https://llm.example.com/v1'), {
+      fetch: stub.fetch,
+      sleep,
+    });
+    expect(await model.draft(MOVE, EVIDENCE)).toEqual(draft);
+    expect(stub.lastBody().stream).toBe(true);
+    await expect(
+      createNoteModel(llmConfig('openai'), {
+        fetch: sseFetch(['{"head'], 'length').fetch,
+        sleep,
+      }).draft(MOVE, EVIDENCE),
+    ).rejects.toBeInstanceOf(LlmTruncatedError);
+  });
+
   it('asks an OpenAI-compatible endpoint for a strict JSON Schema reply and returns the parsed draft', async () => {
     const stub = stubFetch({
       choices: [
@@ -42,7 +85,7 @@ describe('createNoteModel', () => {
         },
       ],
     });
-    const model = createNoteModel(llmConfig('openai', 'https://llm.example.com/v1'), {
+    const model = createNoteModel(llmConfig('openai', 'https://llm.example.com/v1', noStream), {
       fetch: stub.fetch,
     });
     expect(await model.draft(MOVE, EVIDENCE, feedback)).toEqual(draft);
@@ -92,15 +135,23 @@ describe('createNoteModel', () => {
       });
       const lines = await Promise.all(
         [rejected, refused].map((fetchMock) =>
-          createNoteModel(llmConfig(provider, 'https://llm.example.com'), { fetch: fetchMock })
+          createNoteModel(llmConfig(provider, 'https://llm.example.com'), {
+            fetch: fetchMock,
+            sleep,
+          })
             .draft(MOVE, EVIDENCE)
             .catch(failureLine),
         ),
       );
-      expect(lines).toEqual([
+      expect(lines[0]).toBe(
         'The language model rejected the key (HTTP 401). Check LLM_API_KEY, LLM_MODEL and LLM_BASE_URL (most servers need the path /v1).',
-        'The language model could not be reached. Check LLM_BASE_URL.',
-      ]);
+      );
+      // The cause and the time are named; the rejected key is not tried again, the refused call twice more.
+      expect(lines[1]).toMatch(
+        /^The language model could not be reached \(fetch failed, after \d+\.\d s\)\. Check LLM_BASE_URL\.$/,
+      );
+      expect(rejected).toHaveBeenCalledTimes(1);
+      expect(refused).toHaveBeenCalledTimes(3);
     },
   );
 
@@ -156,7 +207,10 @@ describe('createNoteModel', () => {
       ],
     });
     await expect(
-      createNoteModel(llmConfig('openai'), { fetch: openai.fetch }).draft(MOVE, EVIDENCE),
+      createNoteModel(llmConfig('openai', undefined, noStream), { fetch: openai.fetch }).draft(
+        MOVE,
+        EVIDENCE,
+      ),
     ).rejects.toBeInstanceOf(LlmTruncatedError);
     const anthropic = stubFetch({
       id: 'msg_1',
@@ -181,4 +235,31 @@ describe('createNoteModel', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     },
   );
+
+  it('ends a stream that stops sending as a timeout, tries it again, and says so', async () => {
+    // Headers at once, then nothing: the stream sits idle.
+    const stalled = vi.fn<typeof fetch>(
+      async (_input, init) =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              init?.signal?.addEventListener('abort', () =>
+                controller.error(new DOMException('aborted', 'AbortError')),
+              );
+            },
+          }),
+          { headers: { 'content-type': 'text/event-stream' } },
+        ),
+    );
+    const line = await createNoteModel(
+      llmConfig('openai', 'https://llm.example.com', { LLM_TIMEOUT_MS: '50' }),
+      { fetch: stalled, sleep },
+    )
+      .draft(MOVE, EVIDENCE)
+      .catch(failureLine);
+    expect(line).toMatch(
+      /^The language model did not answer in time \(no part of the reply for 50 ms, after/,
+    );
+    expect(stalled).toHaveBeenCalledTimes(3);
+  });
 });
