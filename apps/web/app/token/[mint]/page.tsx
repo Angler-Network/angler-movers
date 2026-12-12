@@ -11,7 +11,7 @@ import { WhoKnewRows } from '@/components/who-knew-rows';
 import { base58Address, formatAddress, loadConfig } from '@/src/core';
 import { listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
-import { noNoteReason, tokenIdentity } from '@/src/tokens';
+import { noNoteAnswer } from '@/src/tokens';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -31,9 +31,9 @@ export default async function TokenPage({ params }: Props) {
   const mine = events.filter((note) => note.token.mint === mint);
   const moving = (await listMoving(config, moves)).filter((item) => item.move.token.mint === mint);
   const known = mine[0]?.token ?? moving[0]?.move.token;
-  const identity = known ?? (await tokenIdentity(config, mint));
+  const answer = mine.length === 0 ? await noNoteAnswer(config, mint) : undefined;
+  const identity = known ?? answer?.identity;
   const symbol = identity?.symbol ?? 'Token';
-  const reason = mine.length === 0 ? await noNoteReason(config, mint) : '';
   const { explorerUrl, explorerAccountPath } = config.solana;
 
   return (
@@ -74,7 +74,7 @@ export default async function TokenPage({ params }: Props) {
           <div className="space-y-2 text-body">
             <p>No Who knew note for {identity ? symbol : 'this token'} yet.</p>
             <p className="text-app-muted">
-              {reason}{' '}
+              {answer?.text}{' '}
               <Link href="/who-knew" className="underline">
                 See all Who knew notes
               </Link>

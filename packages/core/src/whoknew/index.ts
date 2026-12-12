@@ -54,6 +54,7 @@ export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts'
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';
 export { terminalNote } from './terminal.ts';
+export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './token-answer.ts';
 export { priceAfterUpdated } from './updated.ts';
 export {
   leadPool,

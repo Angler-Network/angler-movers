@@ -1,5 +1,5 @@
-import type { Config } from '@angler-movers/core';
-import { base58Address, coingeckoSource, createWhoKnew } from './core.ts';
+import type { Config, TokenAnswer } from '@angler-movers/core';
+import { base58Address, boundedAnswer, coingeckoSource, createWhoKnew } from './core.ts';
 import { listNotes } from './notes.ts';
 import { listWhoKnew } from './who-knew.ts';
 
@@ -43,10 +43,10 @@ export function matchQuery(tokens: readonly KnownToken[], query: string): Match 
 }
 
 /** The symbol and the name CoinGecko gives for a mint; undefined when it lists none or cannot be read (no key, demo mode without a recording). */
-export async function tokenIdentity(config: Config, mint: string): Promise<KnownToken | undefined> {
+async function tokenIdentity(config: Config, mint: string): Promise<TokenAnswer['identity']> {
   try {
     const { symbol, name } = (await coingeckoSource(config).token(mint)).data.data.attributes;
-    return { mint, symbol: symbol.toUpperCase(), name };
+    return { symbol: symbol.toUpperCase(), name };
   } catch {
     return undefined;
   }
@@ -55,17 +55,23 @@ export async function tokenIdentity(config: Config, mint: string): Promise<Known
 const NONE_PREFIX = /^No stored Who knew note for \S+\.\s*/;
 
 /**
- * What the agent knows about why a token has no note, as the CLI says it: live mode reads CoinGecko
- * and the Angler feed for the token. Demo mode reads no feed and says so. A read that fails says that,
- * so "no news" is never written for a feed that was not read.
+ * What the agent knows about a token with no note: its symbol and name from CoinGecko, and why it has
+ * no note, as the CLI says it. Live mode reads CoinGecko and the Angler feed, a bounded number of times
+ * (`boundedAnswer`). Demo mode reads no feed and says so. A read that fails says that, so "no news" is
+ * never written for a feed that was not read.
  */
-export async function noNoteReason(config: Config, mint: string): Promise<string> {
+export async function noNoteAnswer(config: Config, mint: string): Promise<TokenAnswer> {
   if (config.demoMode) {
-    return 'Demo mode has not read the Angler feed: it replays one recorded news event.';
+    return {
+      text: 'Demo mode has not read the Angler feed: it replays one recorded news event.',
+      ...optional('identity', await tokenIdentity(config, mint)),
+    };
   }
-  try {
-    return (await createWhoKnew(config).whyNone(mint)).replace(NONE_PREFIX, '');
-  } catch {
-    return 'The Angler feed could not be checked just now, so the news for this token is not known.';
-  }
+  return boundedAnswer(config, mint, async () => {
+    const text = (await createWhoKnew(config).whyNone(mint)).replace(NONE_PREFIX, '');
+    return { text, ...optional('identity', await tokenIdentity(config, mint)) };
+  });
 }
+
+const optional = <K extends string, V>(key: K, value: V | undefined) =>
+  value === undefined ? {} : ({ [key]: value } as Record<K, V>);
