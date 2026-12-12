@@ -1,0 +1,10 @@
+import { loadConfig } from '@/src/core';
+import { suggest } from '@/src/token-suggest';
+
+export const dynamic = 'force-dynamic';
+
+/** The suggestions under the token field while a visitor types: a list of tokens, each with the address it opens. */
+export async function GET(request: Request): Promise<Response> {
+  const text = new URL(request.url).searchParams.get('q') ?? '';
+  return Response.json(await suggest(loadConfig(), text));
+}

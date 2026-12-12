@@ -132,6 +132,9 @@ const envSchema = z
     // The JSON routes under /api: seconds a client or a cache may keep an answer, and requests one address may make in a minute.
     WEB_API_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(60),
     WEB_API_RATE_PER_MIN: z.coerce.number().int().min(1).max(10_000).default(60),
+    // The token search lists at most this many coins, and reads at most WEB_TOKEN_SEARCH_LOOKUPS coin pages of CoinGecko to find which have a Solana address.
+    WEB_TOKEN_SEARCH_MAX: z.coerce.number().int().min(1).max(20).default(5),
+    WEB_TOKEN_SEARCH_LOOKUPS: z.coerce.number().int().min(1).max(50).default(10),
     // Graded notes the track record page lists; the hit rate counts every graded note.
     GRADES_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(50),
 
@@ -256,6 +259,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     webPageSize: env.WEB_PAGE_SIZE,
     webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
     webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
+    webTokenSearch: { max: env.WEB_TOKEN_SEARCH_MAX, lookups: env.WEB_TOKEN_SEARCH_LOOKUPS },
     gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
     channelUrl: env.WEB_CHANNEL_URL,

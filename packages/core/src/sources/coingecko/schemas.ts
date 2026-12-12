@@ -214,7 +214,8 @@ export const insightsSchema = z.array(
 
 /** `/search`: the coins whose name or symbol match a query. */
 export const searchSchema = z.object({
-  coins: z.array(z.object(coinIdentity)),
+  /** `thumb` is the coin's small picture; a recorded fixture holds none. */
+  coins: z.array(z.object({ ...coinIdentity, thumb: picture })),
 });
 
 const percent = decimal.pipe(z.number().min(0).max(100));

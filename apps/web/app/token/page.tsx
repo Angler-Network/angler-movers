@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { TokenAvatar } from '@/components/token-avatar';
+import { TokenRows } from '@/components/token-rows';
 import { TokenSearch as TokenSearchField } from '@/components/token-search';
-import { formatAddress, loadConfig } from '@/src/core';
+import { loadConfig } from '@/src/core';
+import { resolveSymbol } from '@/src/token-resolve';
 import { knownTokens, matchQuery } from '@/src/tokens';
 
 export const dynamic = 'force-dynamic';
@@ -24,6 +24,10 @@ export default async function TokenSearch({
   if (match?.kind === 'tokens' && match.tokens.length === 1 && match.tokens[0]) {
     redirect(`/token/${match.tokens[0].mint}`);
   }
+  const noNote = match?.kind === 'tokens' && match.tokens.length === 0;
+  const found = noNote ? await resolveSymbol(config, query) : undefined;
+  if (found?.kind === 'one') redirect(`/token/${found.coin.mint}`);
+  const symbol = query.toUpperCase();
 
   return (
     <>
@@ -34,29 +38,31 @@ export default async function TokenSearch({
       ) : match.kind === 'tokens' && match.tokens.length > 1 ? (
         <>
           <p className="mt-1 text-body text-app-muted">
-            More than one token has the symbol {query}. Pick the one you mean by its mint address.
+            More than one token has the symbol {query}. Pick the one you mean.
           </p>
-          <ul className="mt-3 divide-y divide-app-hairline rounded-card border border-app-hairline bg-app-card">
-            {match.tokens.map((token) => (
-              <li key={token.mint}>
-                <Link
-                  href={`/token/${token.mint}`}
-                  className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-app-chip"
-                >
-                  <TokenAvatar symbol={token.symbol} />
-                  <span className="font-semibold">{token.symbol}</span>
-                  <span className="font-mono text-body text-app-muted">
-                    {formatAddress(token.mint)}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <TokenRows tokens={match.tokens} />
+        </>
+      ) : found?.kind === 'many' ? (
+        <>
+          <p className="mt-1 text-body text-app-muted">
+            CoinGecko lists more than one Solana token named {symbol}. Pick the one you mean.
+          </p>
+          <TokenRows tokens={found.coins} />
+        </>
+      ) : found?.kind === 'none' ? (
+        <>
+          <p className="mt-1 text-body">No Solana token named {symbol} on CoinGecko.</p>
+          {found.near.length > 0 ? (
+            <>
+              <p className="mt-2 text-body text-app-muted">Close matches:</p>
+              <TokenRows tokens={found.near} />
+            </>
+          ) : (
+            <p className="mt-1 text-body text-app-muted">CoinGecko has no close match either.</p>
+          )}
         </>
       ) : (
-        <p className="mt-1 text-body">
-          No token with the symbol {query} in the notes. Paste its mint to look it up.
-        </p>
+        found?.kind === 'unavailable' && <p className="mt-1 text-body">{found.text}</p>
       )}
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>

@@ -6,7 +6,12 @@ import type { CoingeckoSource } from './types.ts';
 
 export { fixtureDirs } from './fixture-dirs.ts';
 export { InvalidIdError, tokenSymbol } from './ids.ts';
-export { lookupMint } from './lookup.ts';
+export {
+  lookupMint,
+  type SolanaCoin,
+  type SolanaCoinSearch,
+  searchSolanaCoins,
+} from './lookup.ts';
 export { isMissing } from './missing.ts';
 export {
   type RecordedFile,

@@ -15,38 +15,4 @@ export function TokenSearchLink() {
   );
 }
 
-/** The token search field: a symbol or a mint opens the token page; a symbol two tokens share lists both. */
-export function TokenSearch({
-  id = 'token-search',
-  label = 'Token or mint',
-  className = 'w-full max-w-sm',
-}: {
-  id?: string;
-  label?: string;
-  className?: string;
-}) {
-  return (
-    <search className={className}>
-      <form action="/token" className="flex w-full items-center">
-        <label className="sr-only" htmlFor={id}>
-          {label}
-        </label>
-        <div className="relative w-full">
-          <Search
-            className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-app-faint"
-            aria-hidden
-          />
-          <input
-            id={id}
-            name="q"
-            type="search"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="Token or mint"
-            className="min-h-11 w-full rounded-lg border border-app-hairline-strong bg-app-card py-2 pl-8 pr-3 text-body focus:border-app-focus focus:outline-none"
-          />
-        </div>
-      </form>
-    </search>
-  );
-}
+export { TokenSearchField as TokenSearch } from '@/components/token-search-field';

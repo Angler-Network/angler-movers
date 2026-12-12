@@ -75,7 +75,10 @@ export default async function TokenPage({ params }: Props) {
         <h2 className="mb-3 text-title font-semibold">Before the news</h2>
         {mine.length === 0 ? (
           <div className="space-y-2 text-body">
-            <p>No Who knew note for {identity ? symbol : 'this token'} yet.</p>
+            <p>
+              No Who knew note yet. The agent reads news about {identity ? symbol : 'this token'} as
+              it arrives.
+            </p>
             <p className="text-app-muted">
               {answer?.text}{' '}
               <Link href="/who-knew" className="underline">
