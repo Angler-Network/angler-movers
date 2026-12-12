@@ -26,6 +26,7 @@ function llmConfig(
   }).llm;
 }
 const noStream = { LLM_STREAM: 'false' };
+const stream = { LLM_STREAM: 'true' };
 /** A retry waits for nothing in a test. */
 const sleep = async () => undefined;
 
@@ -58,17 +59,17 @@ function stubFetch(body: unknown) {
 }
 
 describe('createNoteModel', () => {
-  it('streams the reply by default and joins its parts into the draft', async () => {
+  it('streams the reply when asked and joins its parts into the draft', async () => {
     const text = JSON.stringify(draft);
     const stub = sseFetch([text.slice(0, 20), text.slice(20)]);
-    const model = createNoteModel(llmConfig('openai', 'https://llm.example.com/v1'), {
+    const model = createNoteModel(llmConfig('openai', 'https://llm.example.com/v1', stream), {
       fetch: stub.fetch,
       sleep,
     });
     expect(await model.draft(MOVE, EVIDENCE)).toEqual(draft);
     expect(stub.lastBody().stream).toBe(true);
     await expect(
-      createNoteModel(llmConfig('openai'), {
+      createNoteModel(llmConfig('openai', undefined, stream), {
         fetch: sseFetch(['{"head'], 'length').fetch,
         sleep,
       }).draft(MOVE, EVIDENCE),
@@ -252,7 +253,7 @@ describe('createNoteModel', () => {
         ),
     );
     const line = await createNoteModel(
-      llmConfig('openai', 'https://llm.example.com', { LLM_TIMEOUT_MS: '50' }),
+      llmConfig('openai', 'https://llm.example.com', { ...stream, LLM_TIMEOUT_MS: '50' }),
       { fetch: stalled, sleep },
     )
       .draft(MOVE, EVIDENCE)
