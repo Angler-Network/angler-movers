@@ -12,7 +12,8 @@ const TONES = {
 export type BadgeTone = keyof typeof TONES;
 
 /** The pill of a badge, for an element that is not a span (a link that looks like a badge). */
-export const pillClass = (tone: BadgeTone) => `rounded-full border px-2 text-label ${TONES[tone]}`;
+export const pillClass = (tone: BadgeTone) =>
+  `whitespace-nowrap rounded-full border px-2 text-label ${TONES[tone]}`;
 
 export function Badge({
   tone = 'muted',

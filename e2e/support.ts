@@ -32,6 +32,20 @@ export async function shot(page: Page, testInfo: TestInfo, name: string) {
   await page.screenshot({ path: testInfo.outputPath(`${name}.png`), fullPage: true });
 }
 
+/** The two screens a look is kept at: a phone and a desktop. */
+export const SCREENS = [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+] as const;
+
+/** A screenshot at each of `SCREENS`, named by its width; the page keeps the last size. */
+export async function shotOnScreens(page: Page, testInfo: TestInfo, name: string) {
+  for (const screen of SCREENS) {
+    await page.setViewportSize(screen);
+    await shot(page, testInfo, `${name}-${screen.width}`);
+  }
+}
+
 /** The page does not scroll sideways: its content, and the body, fit the width of the screen. */
 export async function expectNoSidewaysScroll(page: Page) {
   const { scroll, width } = await page.evaluate(() => ({
