@@ -1,24 +1,18 @@
 import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
-import Link from 'next/link';
+import { ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
-import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
-import { stacked } from '@/components/stacked-table';
-import {
-  amountQualifier,
-  EARLIER_NOTE,
-  formatAddress,
-  formatPeriod,
-  formatUsd,
-  hasNoPnlRecord,
-  pnlText,
-  soldText,
-  windowText,
-} from '@/src/core';
+import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
+import { formatAddress, formatUsd, isBotLike } from '@/src/core';
+import type { PnlRules } from '@/src/wallet-profile';
 
-type PnlRules = Parameters<typeof pnlText>[2];
+/** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
+type Tag = { label: string; title: string };
+
+const BOT_TITLE =
+  "CoinGecko's profit and loss line for the whole wallet reads like a router or a bot: mostly stablecoin, or far above what the wallet bought before these news items. A hint, not a finding.";
 
 /** What the wallet sold over its events; absent when an event does not say, so a sum never hides a gap. */
 function soldOf(buyer: RepeatBuyer): number | undefined {
@@ -28,12 +22,10 @@ function soldOf(buyer: RepeatBuyer): number | undefined {
     : undefined;
 }
 
-type Tag = { label: string; title: string };
-
-/** What the list says a wallet may be, from the events it rests on. A label is short enough to stay on one line. */
-function tags(buyer: RepeatBuyer): Tag[] {
+function tags(buyer: RepeatBuyer, bot: boolean): Tag[] {
   const some = (test: (event: RepeatBuyer['events'][number]) => boolean) => buyer.events.some(test);
   return [
+    bot && { label: 'Likely bot', title: BOT_TITLE },
     some((event) => event.signerOnly) && {
       label: 'Signer only',
       title: 'The wallet signed the transaction; who received the token was not read',
@@ -50,102 +42,15 @@ function tags(buyer: RepeatBuyer): Tag[] {
   ].filter((tag) => tag !== false);
 }
 
-/** What CoinGecko says about the wallet, each figure a link to its source. Nothing when the line was not read. */
-function CoingeckoLine({
-  line,
-  bought,
-  rules,
-}: {
-  line: WalletLine;
-  bought: number;
-  rules: PnlRules;
-}) {
-  const { source, topTraderOf } = line;
-  const pnl = pnlText(line, bought, rules);
-  const signed = (usd: number) => `${usd < 0 ? '-' : '+'}${formatUsd(Math.abs(usd))}`;
-  const figure = (usd: number) => (
-    <ExternalAnchor href={source.url} className="font-semibold underline">
-      {signed(usd)}
-    </ExternalAnchor>
-  );
-  return (
-    <div className="space-y-1 text-body text-app-muted [overflow-wrap:anywhere]">
-      {hasNoPnlRecord(line) && <p>CoinGecko has no profit and loss record for this wallet.</p>}
-      {pnl && (
-        <p>
-          CoinGecko, for the whole wallet on Solana and not for these trades: realized PnL{' '}
-          {figure(pnl.realizedUsd)} and unrealized PnL {figure(pnl.unrealizedUsd)} over {pnl.tokens}{' '}
-          {pnl.tokens === 1 ? 'token' : 'tokens'}.
-          {pnl.stableShare !== undefined && (
-            <>
-              {' '}
-              {Math.round(pnl.stableShare * 100)}% of the realized figure is stablecoin, the flow of
-              a router or a market maker more than a trader's profit.
-            </>
-          )}
-          {pnl.outsized && (
-            <>
-              {' '}
-              The figure is far above what the wallet bought in these events: read it as a hint that
-              the wallet may be a router or a bot, not as a result.
-            </>
-          )}
-        </p>
-      )}
-      {topTraderOf.length > 0 && (
-        <p>
-          {topTraderOf.map((trader) => (
-            <span key={trader.mint}>
-              Top trader of{' '}
-              <ExternalAnchor href={trader.source.url} className="font-semibold underline">
-                {trader.symbol}
-              </ExternalAnchor>
-              , number {trader.rank} in the list.{' '}
-            </span>
-          ))}
-        </p>
-      )}
-    </div>
-  );
-}
+const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Net', 'Wallet profile', 'Last seen'] as const;
 
-function Events({ buyer }: { buyer: RepeatBuyer }) {
-  return (
-    <ul className="divide-y divide-app-hairline">
-      {buyer.events.map((event) => (
-        <li key={event.noteId} className="py-2.5 text-body [overflow-wrap:anywhere]">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold">{event.symbol}</span>
-            <ExternalAnchor href={event.newsUrl} className="underline">
-              {event.newsTitle}
-            </ExternalAnchor>
-            <LanguageTag language={event.newsLanguage} />
-          </div>
-          <EnglishSummary summary={event.newsSummary} />
-          <p className="mt-0.5 text-app-muted">
-            <RelativeTime iso={event.publishedAt} />. Bought{' '}
-            <Link href={`/who-knew/${event.noteId}`} className="font-semibold underline">
-              {formatUsd(event.usd)}
-            </Link>
-            {amountQualifier(event)}. Largest transaction {formatUsd(event.txUsd)},{' '}
-            <ExternalAnchor href={event.txUrl} className="underline">
-              {formatAddress(event.tx)}
-            </ExternalAnchor>
-            . <span className="first-letter:uppercase">{soldText(event)}</span>.
-          </p>
-          <p className="text-app-muted">
-            Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-            {event.earlier && <span className="first-letter:uppercase">{EARLIER_NOTE}. </span>}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+const DESKTOP_CELL = 'hidden whitespace-nowrap tabular-nums sm:table-cell sm:py-2 sm:pr-2';
 
-const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Sold', 'Net', 'Last seen'];
-
-/** One wallet to a row; its events open on a tap under the row. */
+/**
+ * One wallet to a row. On a phone a row is two lines: the address, the tags and the last time it was
+ * seen, then the counts and the net, which is the control that opens the rest (what it sold, CoinGecko's line for the
+ * wallet and the events). From the `sm` width the row is a table row with a column for each figure.
+ */
 export function RepeatBuyersTable({
   buyers,
   lines,
@@ -156,11 +61,11 @@ export function RepeatBuyersTable({
   rules: PnlRules;
 }) {
   return (
-    <table className={stacked.table}>
-      <thead className={stacked.head}>
+    <table className="block w-full text-left text-body sm:table">
+      <thead className="sr-only text-label uppercase tracking-wide text-app-faint sm:not-sr-only sm:table-header-group">
         <tr>
           {HEAD.map((title) => (
-            <th key={title} className="whitespace-nowrap py-1 pr-3 font-medium">
+            <th key={title} scope="col" className="whitespace-nowrap py-1 pr-3 font-medium">
               {title}
             </th>
           ))}
@@ -168,72 +73,73 @@ export function RepeatBuyersTable({
       </thead>
       {buyers.map((buyer) => {
         const sold = soldOf(buyer);
+        const line = lines.get(buyer.wallet);
+        const bot = isBotLike(line, buyer.totalUsd, rules);
+        const net =
+          sold === undefined
+            ? undefined
+            : `${buyer.totalUsd >= sold ? '+' : '-'}${formatUsd(Math.abs(buyer.totalUsd - sold))}`;
+        const soldText = sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold);
         const [last] = buyer.events;
-        const cells = [
-          ['News', buyer.newsCount],
-          ['Tokens', buyer.tokenCount],
-          ['Bought', formatUsd(buyer.totalUsd)],
-          ['Sold', sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold)],
-          [
-            'Net',
-            sold === undefined
-              ? '-'
-              : `${buyer.totalUsd >= sold ? '+' : '-'}${formatUsd(Math.abs(buyer.totalUsd - sold))}`,
-          ],
-        ] as const;
         return (
-          <tbody key={buyer.wallet} className={`${stacked.body} border-t border-app-hairline`}>
-            <tr className={stacked.row}>
-              <td data-label="Wallet" className={stacked.cell}>
+          <tbody
+            key={buyer.wallet}
+            className="block border-t border-app-hairline first:border-t-0 sm:table-row-group"
+          >
+            <tr className="flex flex-wrap items-center gap-x-2 sm:table-row">
+              <td className="flex min-w-0 flex-1 flex-wrap items-center gap-y-1 sm:table-cell sm:py-2 sm:pr-3">
                 <span className="inline-flex items-center whitespace-nowrap">
-                  <ExternalAnchor
-                    href={buyer.walletUrl}
-                    title={buyer.wallet}
-                    className="whitespace-nowrap font-mono underline"
-                  >
+                  <span title={buyer.wallet} className="font-mono">
                     {formatAddress(buyer.wallet)}
-                  </ExternalAnchor>
+                  </span>
                   <CopyButton
                     value={buyer.wallet}
                     label={`Copy address ${formatAddress(buyer.wallet)}`}
                   />
+                  <ExternalAnchor
+                    href={buyer.walletUrl}
+                    aria-label={`Open ${formatAddress(buyer.wallet)} in the explorer, new tab`}
+                    className="inline-flex size-11 items-center justify-center rounded-md text-app-muted hover:text-app-ink sm:size-7"
+                  >
+                    <ExternalLink className="size-4" aria-hidden />
+                  </ExternalAnchor>
                 </span>
-                {tags(buyer).length > 0 && (
-                  <span className="mt-1 flex flex-wrap gap-1">
-                    {tags(buyer).map(({ label, title }) => (
-                      <Badge key={label} tone="warn" title={title} className="whitespace-nowrap">
-                        {label}
-                      </Badge>
-                    ))}
-                  </span>
-                )}
+                {tags(buyer, bot).map(({ label, title }) => (
+                  <Badge key={label} tone="warn" title={title} className="mr-1">
+                    {label}
+                  </Badge>
+                ))}
               </td>
-              {cells.map(([label, shown]) => (
-                <td
-                  key={label}
-                  data-label={label}
-                  className={`${stacked.cell} whitespace-nowrap tabular-nums`}
-                >
-                  {shown}
-                </td>
-              ))}
-              <td data-label="Last seen" className={`${stacked.cell} whitespace-nowrap`}>
-                {last && <RelativeTime iso={last.publishedAt} />}
+              <td className={DESKTOP_CELL}>{buyer.newsCount}</td>
+              <td className={DESKTOP_CELL}>{buyer.tokenCount}</td>
+              <td className={DESKTOP_CELL}>{formatUsd(buyer.totalUsd)}</td>
+              <td className={DESKTOP_CELL}>{net ?? '-'}</td>
+              <td className="hidden sm:table-cell sm:py-2 sm:pr-2">
+                <WalletProfile line={line} bought={buyer.totalUsd} rules={rules} />
+              </td>
+              <td className="whitespace-nowrap text-label text-app-muted sm:table-cell sm:py-2 sm:text-body">
+                {last && <RelativeTime iso={last.publishedAt} short />}
               </td>
             </tr>
             <tr className="block sm:table-row">
-              <td colSpan={HEAD.length} className="block pb-2 sm:table-cell">
-                {lines.has(buyer.wallet) && (
-                  <CoingeckoLine
-                    line={lines.get(buyer.wallet) as WalletLine}
-                    bought={buyer.totalUsd}
-                    rules={rules}
-                  />
-                )}
+              <td colSpan={HEAD.length} className="block pb-1 sm:table-cell sm:pb-2">
                 <details>
-                  <summary className="min-h-11 cursor-pointer py-2 text-body font-medium">
-                    Events ({buyer.events.length})
+                  <summary className="flex min-h-11 cursor-pointer items-center py-0.5 text-body tabular-nums sm:py-2">
+                    <span className="sm:hidden">
+                      {buyer.newsCount} news · {buyer.tokenCount} tokens · Bought{' '}
+                      {formatUsd(buyer.totalUsd)}
+                      {net && ` · Net ${net}`}
+                    </span>
+                    <span className="hidden font-medium sm:inline">
+                      Events ({buyer.events.length})
+                    </span>
                   </summary>
+                  <p className="mb-2 text-body text-app-muted">Sold in these events: {soldText}.</p>
+                  {line && (
+                    <div className="mb-2">
+                      <CoingeckoLine line={line} bought={buyer.totalUsd} rules={rules} />
+                    </div>
+                  )}
                   <Events buyer={buyer} />
                 </details>
               </td>

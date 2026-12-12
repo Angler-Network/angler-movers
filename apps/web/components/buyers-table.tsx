@@ -1,9 +1,10 @@
-import type { Evidence, PoolSummary } from '@angler-movers/core';
+import type { Evidence, PoolSummary, WalletLine } from '@angler-movers/core';
 import { AddressLine } from '@/components/address-line';
 import { Badge } from '@/components/badge';
 import { FigureLink, TransactionLink } from '@/components/figure-link';
 import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
-import { formatAddress, formatUsd, plural } from '@/src/core';
+import { formatAddress, formatUsd, isBotLike, plural } from '@/src/core';
+import type { PnlRules } from '@/src/wallet-profile';
 
 type ById = ReadonlyMap<string, Evidence>;
 
@@ -62,6 +63,15 @@ function Signers({ row, byId }: { row: BuyerRow; byId: ById }) {
   );
 }
 
+/** What the page can say of every wallet it lists: CoinGecko's line kept in the data folder, and the rules that read it. */
+export interface WalletLines {
+  lines: ReadonlyMap<string, WalletLine>;
+  rules: PnlRules;
+}
+
+const BOT_TITLE =
+  "CoinGecko's profit and loss line for the whole wallet reads like a router or a bot: mostly stablecoin, or far above what the wallet bought before this news. A hint, not a finding.";
+
 /** The tag the note gives a wallet whose signer's trades read as automated, with the reason as the note states it. */
 function Tag({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const reason = value(byId, buyer.signs);
@@ -92,9 +102,24 @@ function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   );
 }
 
-function Row({ row, byId, signers }: { row: BuyerRow; byId: ById; signers: boolean }) {
+function Row({
+  row,
+  byId,
+  signers,
+  wallets,
+}: {
+  row: BuyerRow;
+  byId: ById;
+  signers: boolean;
+  wallets: WalletLines | undefined;
+}) {
   const { buyer } = row;
   const receiver = buyer.receiver ?? buyer.wallet;
+  const bought = value(byId, buyer.usd);
+  const bot =
+    wallets !== undefined &&
+    typeof bought === 'number' &&
+    isBotLike(wallets.lines.get(String(value(byId, receiver))), bought, wallets.rules);
   const soldNothing = value(byId, buyer.soldUsd) === 0;
   const several = signerCount(row, byId) > 1;
   return (
@@ -102,6 +127,11 @@ function Row({ row, byId, signers }: { row: BuyerRow; byId: ById; signers: boole
       <td className={`${CELL} basis-full`}>
         <Wallet id={receiver} byId={byId} />
         <Tag buyer={buyer} byId={byId} />
+        {bot && (
+          <Badge tone="warn" title={BOT_TITLE} className="ml-1 align-middle">
+            Likely bot
+          </Badge>
+        )}
         {(several || hasOtherSigner(row, byId)) && (
           <span className="block text-label text-app-muted md:hidden">
             {several ? (
@@ -172,7 +202,15 @@ function Head({ signers }: { signers: boolean }) {
  * The buyers before publication of one pool: one row for each receiver, the automated-looking
  * wallets last and tagged, as the note orders them. The smaller ones fold.
  */
-export function BuyersTable({ buyers, byId }: { buyers: PoolSummary['buyers']; byId: ById }) {
+export function BuyersTable({
+  buyers,
+  byId,
+  wallets,
+}: {
+  buyers: PoolSummary['buyers'];
+  byId: ById;
+  wallets?: WalletLines;
+}) {
   const rows = rowsByReceiver(buyers, byId);
   if (rows.length === 0) return null;
   const signers = rows.some((row) => signerCount(row, byId) > 1 || hasOtherSigner(row, byId));
@@ -186,6 +224,7 @@ export function BuyersTable({ buyers, byId }: { buyers: PoolSummary['buyers']; b
             row={row}
             byId={byId}
             signers={signers}
+            wallets={wallets}
           />
         ))}
       </tbody>

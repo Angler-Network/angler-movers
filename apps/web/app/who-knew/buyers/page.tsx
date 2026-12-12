@@ -18,6 +18,7 @@ import {
   REPEAT_LIMITS,
   REPEAT_LIMITS_SHORT,
   REPEAT_TOTAL,
+  splitBotLike,
   windowsNote,
   windowText,
 } from '@/src/core';
@@ -25,6 +26,10 @@ import { listWhoKnew, repeatBuyersView } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };
+
+/** Said once, here: the profit and loss figures of a wallet are CoinGecko's, for the whole wallet. */
+const COINGECKO_LINE_NOTE =
+  "The profit and loss figures are CoinGecko's, for the whole wallet on Solana and not for these trades.";
 
 export default async function RepeatEarlyBuyers() {
   const config = loadConfig();
@@ -35,6 +40,7 @@ export default async function RepeatEarlyBuyers() {
   ]);
   const { buyers, windows } = report;
   const covered = windows.filter((read) => read.covered).length;
+  const { traders, bots } = splitBotLike(buyers, lines, (buyer) => buyer.totalUsd, config.whoKnew);
 
   return (
     <>
@@ -43,7 +49,9 @@ export default async function RepeatEarlyBuyers() {
         <h1 className="text-section font-semibold">Repeat early buyers</h1>
         {report.demo && <DemoBadge />}
       </div>
-      <p className="mb-4 mt-1 text-body text-app-muted">{REPEAT_LIMITS_SHORT}</p>
+      <p className="mb-4 mt-1 text-body text-app-muted">
+        {REPEAT_LIMITS_SHORT} {COINGECKO_LINE_NOTE}
+      </p>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {buyers.length === 0 ? (
@@ -52,9 +60,16 @@ export default async function RepeatEarlyBuyers() {
           </Card>
         ) : (
           <>
-            <Card>
-              <RepeatBuyersTable buyers={buyers} lines={lines} rules={config.whoKnew} />
-            </Card>
+            {traders.length > 0 && (
+              <Card>
+                <RepeatBuyersTable buyers={traders} lines={lines} rules={config.whoKnew} />
+              </Card>
+            )}
+            {bots.length > 0 && (
+              <FoldCard title={`Likely routers and bots (${bots.length})`}>
+                <RepeatBuyersTable buyers={bots} lines={lines} rules={config.whoKnew} />
+              </FoldCard>
+            )}
             <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
           </>
         )}
