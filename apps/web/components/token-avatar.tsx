@@ -1,7 +1,12 @@
 import { AvatarImage } from '@/components/avatar-image';
 
-const AVATAR_SIZE = { list: 'size-avatar-list', detail: 'size-avatar-detail' } as const;
-const AVATAR_LETTERS = 3;
+const AVATAR_SIZE = {
+  card: 'size-avatar-card',
+  list: 'size-avatar-list',
+  detail: 'size-avatar-detail',
+} as const;
+/** The letters that fit the circle: a 24 px mark holds two at the smallest type size. */
+const AVATAR_LETTERS = { card: 2, list: 3, detail: 3 } as const;
 
 /** A round mark: the token's picture from CoinGecko, and the first letters of the ticker where it has none or does not load. */
 export function TokenAvatar({
@@ -13,7 +18,7 @@ export function TokenAvatar({
   image?: string | undefined;
   size?: keyof typeof AVATAR_SIZE;
 }) {
-  const letters = symbol.slice(0, AVATAR_LETTERS).toUpperCase();
+  const letters = symbol.slice(0, AVATAR_LETTERS[size]).toUpperCase();
   return (
     <span
       aria-hidden

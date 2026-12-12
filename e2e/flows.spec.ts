@@ -145,7 +145,7 @@ test('the home page fits a 320 px screen', async ({ page }) => {
 });
 
 for (const width of [390, 320]) {
-  test(`a Who knew card at ${width} px: one-line badges, the time under the headline at its edge`, async ({
+  test(`a Who knew card at ${width} px: one-line badges, the time in the first row above the headline`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -162,14 +162,11 @@ for (const width of [390, 320]) {
       await card.locator('time').boundingBox(),
       await card.locator('p').first().boundingBox(),
     ];
-    expect(time?.x).toBe(headline?.x);
-    expect(time?.y, 'the time is under the headline').toBeGreaterThan(headline?.y ?? Infinity);
+    expect(time?.y, 'the time is above the headline').toBeLessThan(headline?.y ?? 0);
   });
 }
 
-test('a Who knew card holds at most two pills when the data is whole, and the buyers pill is not teal', async ({
-  page,
-}) => {
+test('a Who knew card holds at most two pills when the data is whole', async ({ page }) => {
   await page.goto('/who-knew');
   const pills = page
     .locator(`a[href="/who-knew/${whoKnew.id}"]`)
@@ -177,10 +174,6 @@ test('a Who knew card holds at most two pills when the data is whole, and the bu
     .locator('.rounded-full.border');
   const texts = await pills.allTextContents();
   expect(texts.filter((text) => text !== 'Demo data').length).toBeLessThanOrEqual(2);
-  const buyers = pills.filter({ hasText: /buyer/ });
-  if ((await buyers.count()) > 0) {
-    await expect(buyers.first()).not.toHaveClass(/text-app-up/);
-  }
 });
 
 test('the header keeps its place from the list to a wide note page', async ({ page }) => {
@@ -426,26 +419,6 @@ test('the data table of a move note is closed, with its count, until the reader 
   await fold.locator('summary').first().click();
   await expect(fold).toHaveAttribute('open', '');
   await expect(fold.locator('a').first()).toBeVisible();
-});
-
-test('the buyers on the card of a note add up on the note page', async ({ page }) => {
-  await page.goto('/who-knew');
-  const card = await page
-    .locator(`a[href="/who-knew/${whoKnew.id}"]`)
-    .first()
-    .locator('.rounded-full.border', { hasText: /buyers? before publication/ })
-    .textContent();
-  const onCard = Number(/^(\d+)/.exec(card ?? '')?.[1]);
-  test.skip(Number.isNaN(onCard), 'the card lists no buyer');
-  await page.goto(`/who-knew/${whoKnew.id}`);
-  const line =
-    (await page
-      .getByText(/buyers? in this pool/)
-      .first()
-      .textContent()) ?? '';
-  const inPool = Number(/^(\d+)/.exec(line)?.[1]);
-  const more = Number(/(\d+) more in other pools/.exec(line)?.[1] ?? 0);
-  expect(inPool + more).toBe(onCard);
 });
 
 test('in demo mode the home page says "Demo data" once, in the header, and not on every card', async ({

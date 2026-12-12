@@ -7,15 +7,13 @@ export interface NetFlow {
   share: number;
   buyUsd: number;
   sellUsd: number;
-  /** The pool price change after the news, in percent, from the stored candles. */
-  after?: number;
 }
 
 type Listed = Pick<WhoKnewNote, 'summary'> & {
   evidence: readonly Pick<WhoKnewNote['evidence'][number], 'id' | 'value'>[];
 };
 
-/** What a list row draws: the larger side of the lead pool, and the price after of that pool. Undefined when no pool holds one. */
+/** What a list row draws: the larger side of the lead pool. Undefined when no pool holds one. */
 export function netFlow({ summary, evidence }: Listed): NetFlow | undefined {
   const byId = new Map(evidence.map((item) => [item.id, item]));
   const number = (id: string | undefined) => {
@@ -28,12 +26,10 @@ export function netFlow({ summary, evidence }: Listed): NetFlow | undefined {
   if (!pool || buyUsd === undefined || sellUsd === undefined || buyUsd + sellUsd <= 0) {
     return undefined;
   }
-  const after = number(pool.after?.change);
   return {
     side: buyUsd >= sellUsd ? 'buy' : 'sell',
     share: Math.abs(buyUsd - sellUsd) / (buyUsd + sellUsd),
     buyUsd,
     sellUsd,
-    ...(after !== undefined && { after }),
   };
 }
