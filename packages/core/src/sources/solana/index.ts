@@ -7,6 +7,7 @@ import type { TransferSource } from './transfer.ts';
 import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
 
 export { buildFacts, explorerPageUrl } from './facts.ts';
+export { receiverFailure } from './failure.ts';
 export { chainFixturePath } from './fixtures.ts';
 export {
   createMemoSender,

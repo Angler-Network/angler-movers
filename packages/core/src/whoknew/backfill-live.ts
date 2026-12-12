@@ -39,7 +39,13 @@ export function runBackfill(
     coin: once(live.coin, (id) => id),
     tokenPools: once(live.tokenPools, (mint, options) => `${mint}:${options?.withToken === true}`),
   };
-  const warn = (message: string) => log.warn(message);
+  // One line for each kind of failure: the same refusal comes back for every note of a run.
+  const printed = new Set<string>();
+  const warn = (message: string) => {
+    if (printed.has(message)) return;
+    printed.add(message);
+    log.warn(message);
+  };
   return newsEventReader(config, log, source).then((readEvents) =>
     backfillWhoKnew(
       {

@@ -160,14 +160,16 @@ export async function whoknewBackfill(
     { info: log.warn, warn: log.warn, debug: () => undefined },
     options,
   );
-  const skipped = Object.entries(result.skipped)
-    .sort((a, b) => b[1] - a[1])
-    .map(([reason, count]) => `${count} ${reason}`)
-    .join('; ');
+  const stored = result.alreadyStored;
   out(
     [
       `Backfill: ${result.items} news items (${result.alreadyDone} read in an earlier run), ${result.events} events, ${result.written} notes written.`,
-      skipped ? `No note for: ${skipped}.` : undefined,
+      stored > 0
+        ? `${stored} ${stored === 1 ? 'event already had' : 'events already had'} a note.`
+        : undefined,
+      ...result.unwritten.map(
+        ({ newsId, symbol, reason }) => `No note for news ${newsId} ${symbol}: ${reason}.`,
+      ),
       `CoinGecko calls: ${result.calls}.${result.stoppedByBudget ? ' Stopped at the call limit: run it again to go on.' : ''}`,
     ]
       .filter((line) => line !== undefined)
