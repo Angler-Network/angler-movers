@@ -2,6 +2,8 @@ export { type Analyzer, createAnalyzer } from './analyzer.ts';
 export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './backfill.ts';
 export { type BackfillOptions, runBackfill } from './backfill-live.ts';
 export { buyersLine, leadNote, listedBuyers } from './buyers.ts';
+export { committedPayload, memoText, noteHash } from './commit.ts';
+export { type CommitView, commitView, type Verification, verifyCommit } from './commit-text.ts';
 export type { FlowChart } from './flow-chart.ts';
 export {
   hasFlow,

@@ -1,4 +1,3 @@
-import { errorName } from '../error-name.ts';
 import { entry } from '../evidence/draft.ts';
 import { explorerSource } from '../evidence/source.ts';
 import { type Buyer, buyerRank, type KeyedDraft, type SeriesFlow } from '../prenews/index.ts';
@@ -6,6 +5,7 @@ import {
   explorerPageUrl,
   type Receiver,
   RpcUnavailableError,
+  receiverFailure,
   receiverOf,
   type TransferSource,
 } from '../sources/solana/index.ts';
@@ -43,7 +43,7 @@ export async function readReceivers(
     try {
       byBuyer.push(receiverOf(await ctx.transfers.transfer(buyer.txHash, ctx.mint), buyer.wallet));
     } catch (error) {
-      ctx.warn(`whoknew: receiver of a transaction not read (${errorName(error)})`);
+      ctx.warn(`whoknew: ${receiverFailure(error)}`);
       // The node limits the calls: the rest of the note would only wait for the same refusal.
       if (error instanceof RpcUnavailableError) ctx.budget.left = 0;
       byBuyer.push(undefined);

@@ -7,7 +7,19 @@ import type { TransferSource } from './transfer.ts';
 import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
 
 export { buildFacts, explorerPageUrl } from './facts.ts';
+export { receiverFailure } from './failure.ts';
 export { chainFixturePath } from './fixtures.ts';
+export {
+  createMemoSender,
+  type MemoKey,
+  type MemoOnChain,
+  type MemoSender,
+  type MemoSent,
+  MemoUnconfirmedError,
+  parseSecretKey,
+  readMemo,
+  signMemoTransaction,
+} from './memo.ts';
 export { recordMint } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
 export type { ChainSource, Fact, RawMint, TokenFacts } from './schema.ts';

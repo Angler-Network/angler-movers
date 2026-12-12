@@ -66,7 +66,7 @@ export function registerTools(server: McpServer, ctx: ToolContext): void {
     terminalNote(
       note,
       { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
-      { coingeckoUrl: config.attribution.coingeckoUrl },
+      { coingeckoUrl: config.attribution.coingeckoUrl, solana: config.solana },
     );
   const markdownNote = (note: Parameters<typeof renderNote>[0]) =>
     renderNote(note, 'markdown', { coingeckoUrl: config.attribution.coingeckoUrl });
