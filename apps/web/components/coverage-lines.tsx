@@ -18,6 +18,11 @@ export function CoverageLine({ summary, byId }: Props) {
           , <FigureLink id={summary.window} byId={byId} />
         </>
       )}
+      {!whole && summary.covers && (
+        <>
+          ; it covers <FigureLink id={summary.covers} byId={byId} />
+        </>
+      )}
       {large && (
         <>
           , trades above <FigureLink id={summary.minTrade} byId={byId} /> only

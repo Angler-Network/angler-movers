@@ -22,7 +22,9 @@ function coverageSentence(key: Key, flow: SeriesFlow, ids: Ids) {
     ids,
     flow.analysis.coverage.windowCovered
       ? 'The trade data covers the whole window.'
-      : `These trades do not cover the whole window, so the figures describe part of it.${endReason(key, ids)}`,
+      : ids.has(key('coveredRange'))
+        ? `These trades cover only part of the window, [[${key('coveredRange')}]], so the figures describe that part of it.${endReason(key, ids)}`
+        : `These trades do not cover the whole window, so the figures describe part of it.${endReason(key, ids)}`,
     options,
   );
 }
@@ -239,6 +241,7 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
     ...(dataStart && { dataStart }),
     ...(dataEnd && { dataEnd }),
     window: id(key('windowRange')),
+    ...optionalId('covers', id(key('coveredRange'))),
     covered: id(key('windowCovered')),
     buyUsd: id(key('window.buyUsd')),
     buyCount: id(key('window.buyCount')),
