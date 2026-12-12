@@ -16,7 +16,10 @@ import {
   noteFixtureSchema,
   splitPlaceholders,
   toPlainText,
+  whoKnewPageSchema,
 } from '@angler-movers/core';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   cleanEnv,
@@ -271,9 +274,42 @@ describe('next start on the production build, with no key in the environment', (
     expect(llmsText).toMatch(/^# Angler Movers/);
     expect(llmsText).toContain('/api/openapi.json');
     expect(llmsText).toContain('docs/agents.md');
+    expect(llmsText).toMatch(/https?:\/\/\S+\/mcp \(Streamable HTTP\)/);
     expect(html).toContain('For agents:');
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
+  });
+
+  it('serves only the read-only MCP tools over HTTP, each valid against its output schema', async () => {
+    const client = new Client({ name: 'system-test', version: '0.0.0' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual([
+      'get_move_note',
+      'list_move_notes',
+      'list_who_knew',
+      'repeat_early_buyers',
+      'who_knew',
+    ]);
+    const id = `${event.newsId}-${event.mint}`;
+    const listed = await client.callTool({ name: 'list_who_knew', arguments: { limit: 3 } });
+    expect(listed.isError).toBeFalsy();
+    expect(whoKnewPageSchema.parse(listed.structuredContent).notes.map((n) => n.id)).toContain(id);
+    const one = await client.callTool({
+      name: 'who_knew',
+      arguments: { query: String(event.newsId) },
+    });
+    expect(one.isError).toBeFalsy();
+    const missing = await client.callTool({ name: 'who_knew', arguments: { query: '1' } });
+    expect(missing.isError).toBeFalsy();
+    expect(missing.structuredContent).toEqual({ notes: [] });
+    const moves = await client.callTool({ name: 'list_move_notes', arguments: {} });
+    const [first] = (moves.structuredContent as { notes: { id: string }[] }).notes;
+    const read = await client.callTool({ name: 'get_move_note', arguments: { id: first?.id } });
+    expect(read.isError).toBeFalsy();
+    const buyers = await client.callTool({ name: 'repeat_early_buyers', arguments: {} });
+    expect(buyers.isError).toBeFalsy();
+    await client.close();
   });
 
   it('answers 404 for a note that does not exist', async () => {

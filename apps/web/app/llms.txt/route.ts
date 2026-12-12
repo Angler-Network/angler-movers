@@ -31,6 +31,7 @@ All routes are read-only, read the stored notes only and allow ${config.webApi.r
 ## Docs
 
 - [Guide for agents](${config.agentsDocsUrl}): MCP tools, JSON routes with examples, how to cite, limits.
+- MCP over HTTP, read-only, the live data: ${base}/mcp (Streamable HTTP). Claude Code: \`claude mcp add --transport http angler-movers ${base}/mcp\`. Tools: list_who_knew, who_knew, list_move_notes, get_move_note, repeat_early_buyers.
 - MCP over stdio from a clone: \`node packages/cli/src/main.ts mcp\` (DEMO_MODE=true needs no key).
 
 ## Attribution

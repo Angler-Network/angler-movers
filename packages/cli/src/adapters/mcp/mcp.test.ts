@@ -22,7 +22,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { guard } from './result.ts';
-import { createMcpServer } from './server.ts';
+import { createMcpServer, createReadOnlyMcpServer } from './server.ts';
 
 const MAIN = join(import.meta.dirname, '..', '..', 'main.ts');
 
@@ -241,6 +241,45 @@ describe('guard', () => {
       content: [{ type: 'text', text: 'movers: call with key [redacted] failed' }],
       isError: true,
     });
+  });
+});
+
+describe('the read-only MCP server of the HTTP endpoint', () => {
+  it('lists only the store tools and calls no outside service, also in live mode for a token with no note', async () => {
+    const outside = vi.fn(async () => {
+      throw new Error('no outside call is allowed');
+    });
+    vi.stubGlobal('fetch', outside);
+    const config = loadConfig({
+      MOVERS_DATA_DIR: dataDir,
+      DEMO_MODE: 'false',
+      COINGECKO_API_KEY: 'test-key',
+      ANGLER_API_KEY: 'test-key',
+      LLM_API_KEY: 'test-key',
+      LLM_MODEL: 'test-model',
+    });
+    const server = createReadOnlyMcpServer(config, undefined, () => undefined);
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const client = new Client({ name: 'test', version: '0.0.0' });
+    await Promise.all([server.connect(serverSide), client.connect(clientSide)]);
+
+    const { tools } = await client.listTools();
+    expect(tools.map((tool) => tool.name).sort()).toEqual([
+      'get_move_note',
+      'list_move_notes',
+      'list_who_knew',
+      'repeat_early_buyers',
+      'who_knew',
+    ]);
+    for (const query of ['BONK', '1335965']) {
+      const result = await client.callTool({ name: 'who_knew', arguments: { query } });
+      expect(result.isError).toBeFalsy();
+      expect(textOf(result)).toBe(`No stored Who knew note for ${query}.`);
+    }
+    await client.callTool({ name: 'list_who_knew', arguments: {} });
+    await client.callTool({ name: 'list_move_notes', arguments: {} });
+    await client.callTool({ name: 'repeat_early_buyers', arguments: {} });
+    expect(outside).not.toHaveBeenCalled();
   });
 });
 

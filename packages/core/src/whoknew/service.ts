@@ -42,7 +42,8 @@ export interface WhoKnew {
   /**
    * The notes of a news id (digits) or of a token (symbol or mint). Stored notes come first. With
    * `fetch` (the default), a news id that has none is read from Angler, analysed now and stored,
-   * which costs calls; without it nothing is read or written. Throws when nothing matches.
+   * which costs calls; without it nothing outside the store is read or written, and the error names
+   * no reason. Throws when nothing matches.
    */
   find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
   /**
@@ -216,6 +217,8 @@ export function createWhoKnew(
       const fetched =
         fetch && !config.demoMode && /^\d+$/.test(query) ? await fromAngler(Number(query)) : [];
       if (fetched.length > 0) return fetched;
+      // Without fetch nothing outside the store is read, also not to say why no note exists.
+      if (!fetch) throw new WhoKnewNotFoundError(`No stored Who knew note for ${query}.`);
       throw new WhoKnewNotFoundError(await notFoundMessage(query));
     },
     async watcher(options) {
