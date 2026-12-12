@@ -491,7 +491,10 @@ describe('Who knew note', () => {
     expect(figures?.length).toBeGreaterThan(0);
     for (const item of figures ?? []) expect(item.label).toContain('partial: data from');
     expect(n?.summary?.[0]).toMatchObject({ empty: false, dataFor: 'none' });
-    expect(text(n)).toContain('do not cover the whole window');
+    expect(text(n)).toMatch(
+      /cover only part of the window, .+ UTC.*so the figures describe that part of it/,
+    );
+    expect(n?.summary?.[0]?.covers).toBeDefined();
     expect(text(n)).toContain('is not compared with the flow before it');
   });
 
@@ -526,7 +529,7 @@ describe('Who knew note: trades the route has not indexed yet (issue 247)', () =
     const ends = '11:59:40 UTC, 20 s';
     const n = await note(liveConfig, covered, event, undefined, creditsSigner, T + 10 * SEC);
     expect(text(n)).toContain(
-      `do not cover the whole window, so the figures describe part of it. The data ends at ${ends} before publication.`,
+      `cover only part of the window, 11:50 to 11:59 UTC, 8 Dec 2026, so the figures describe that part of it. The data ends at ${ends} before publication.`,
     );
     const end = n?.evidence.find((i) => i.id === n.summary?.[0]?.dataEnd);
     expect(end?.value).toBe(`at ${ends} before publication`);

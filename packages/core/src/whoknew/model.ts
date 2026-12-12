@@ -25,6 +25,8 @@ const poolSummarySchema = z.object({
   /** Why a window the data starts before is still not covered: the data ends before the publication. */
   dataEnd: evidenceId.optional(),
   window: evidenceId.optional(),
+  /** The part of the window the trade data holds, when it holds only part of it. Absent when the window is covered, when no part is, and in notes stored before it was kept. */
+  covers: evidenceId.optional(),
   covered: evidenceId.optional(),
   buyUsd: evidenceId.optional(),
   buyCount: evidenceId.optional(),

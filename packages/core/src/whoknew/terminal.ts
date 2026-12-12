@@ -25,6 +25,17 @@ const shortOf = (byId: ReadonlyMap<string, Evidence>, id: string) => {
   return typeof value === 'string' ? formatAddress(value) : id;
 };
 
+/** What a cut read holds: the range it covers, named so a reader does not take the whole window for it. */
+function partialLine(note: WhoKnewNote, byId: ReadonlyMap<string, Evidence>): string {
+  const ranges = (note.summary ?? []).flatMap((pool) => {
+    const covers = pool.covers === undefined ? undefined : byId.get(pool.covers);
+    return covers ? [formatValue(covers)] : [];
+  });
+  return ranges.length > 0
+    ? `The trade data does not cover the whole period: it covers ${[...new Set(ranges)].join('; ')}.`
+    : 'The trade data does not cover the whole period.';
+}
+
 /** Who received the token in a buyer's largest purchase, as the web view says it. */
 function role(buyer: PoolSummary['buyers'][number], byId: ReadonlyMap<string, Evidence>): string {
   const receiver = buyer.receiver === undefined ? undefined : byId.get(buyer.receiver);
@@ -104,9 +115,7 @@ export function terminalNote(
     .every((pool) => pool.covered !== undefined && byId.get(pool.covered)?.value === 'yes');
   lines.push(
     '',
-    covered
-      ? 'The trade data covers the whole period.'
-      : 'The trade data does not cover the whole period.',
+    covered ? 'The trade data covers the whole period.' : partialLine(note, byId),
     LIMITS_SENTENCE,
     '',
     'Sources',
