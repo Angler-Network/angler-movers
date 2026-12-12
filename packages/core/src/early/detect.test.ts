@@ -225,7 +225,7 @@ describe('the early buyers pass', () => {
     );
     expect(plain).toContain('It does not cover the whole look-back window');
     expect(plain).toContain('2 buys of at least 100 each');
-    expect(plain).toContain('CoinGecko has no wallet stream');
+    expect(plain).toContain('covers only the pools that the agent buffers');
     expect(plain).toContain('does not show who owns the wallets or why they traded');
     expect(plain).toContain('Old news 1');
     expect(plain).toContain('Old news 2');

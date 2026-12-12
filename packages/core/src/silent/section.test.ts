@@ -93,10 +93,10 @@ describe('silentSection causes', () => {
     expect(text).not.toMatch(/increased|decreased|dropped|rose|fell|removed|added liquidity/i);
   });
 
-  it('says what the trades route covers and whether it covers the window', () => {
-    expect(textOf({}).join('\n')).toMatch(
-      /only recent trades.*These trades do not cover the whole window of the move\./,
-    );
+  it('says whether the trades cover the window, and states no limit of the API', () => {
+    const uncovered = textOf({}).join('\n');
+    expect(uncovered).toMatch(/These trades do not cover the whole window of the move/);
+    expect(uncovered).not.toMatch(/only recent trades|no wallet stream/);
     expect(textOf({ covers: true }).join('\n')).toMatch(
       /These trades cover the whole window of the move\./,
     );

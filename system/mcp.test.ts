@@ -117,7 +117,7 @@ describe('movers mcp, over stdio', () => {
       notes: [],
       watched: 0,
     });
-    expect(textOf(active)).toContain('CoinGecko has no wallet stream');
+    expect(textOf(active)).toContain('Only pools that the agent buffers are read');
 
     const listed = await mcp.callTool({ name: 'list_notes', arguments: {} });
     expect(textOf(listed)).toContain(note.id);

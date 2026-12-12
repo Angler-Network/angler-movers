@@ -54,7 +54,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   '/who-knew/active': () => [
     'Early buyers are active',
     'Watched wallets: 0',
-    'CoinGecko has no wallet stream',
+    'Only pools that the agent buffers are read',
     'does not show who owns a wallet or why it traded',
     'keeps no trade buffer',
     ATTRIBUTION,
