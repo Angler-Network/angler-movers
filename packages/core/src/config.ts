@@ -349,8 +349,16 @@ function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   return out;
 }
 
-/** Live mode needs the CoinGecko key and an LLM; demo mode runs on fixtures with no key. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/**
+ * Live mode needs the CoinGecko key; demo mode runs on fixtures with no key. A command that writes a
+ * move note (`explain`, `watch`) also needs the language model (`writesNotes`): the Who knew notes,
+ * the lists, the follow and the grading use fixed rules and never call one. Where a note is written
+ * without it, `createNoteModel` says what is missing.
+ */
+export function loadConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  { writesNotes = false }: { writesNotes?: boolean } = {},
+): Config {
   const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {
     throw new ConfigError(`Invalid environment: ${issueLines(parsed.error)}`);
@@ -359,8 +367,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!config.demoMode) {
     const missing = [
       ['COINGECKO_API_KEY', config.coingecko.apiKey],
-      ['LLM_API_KEY', config.llm.apiKey],
-      ['LLM_MODEL', config.llm.model],
+      ...(writesNotes
+        ? [
+            ['LLM_API_KEY', config.llm.apiKey],
+            ['LLM_MODEL', config.llm.model],
+          ]
+        : []),
     ]
       .filter(([, value]) => !value)
       .map(([name]) => name);

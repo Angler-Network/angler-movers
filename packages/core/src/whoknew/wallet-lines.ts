@@ -181,12 +181,18 @@ export interface PnlText {
  * figure: the realized figure alone would read as the whole result, so neither is shown. The figures
  * cover the whole wallet on Solana, not the trades of the events.
  */
+/** CoinGecko holds no profit and loss record for the wallet: no token, and nothing realized or unrealized. A line of zeros would read as "it made nothing". */
+export const hasNoPnlRecord = (line: WalletLine): boolean =>
+  line.tokens === 0 && line.realizedUsd === 0 && (line.unrealizedUsd ?? 0) === 0;
+
 export function pnlText(
   line: WalletLine,
   boughtUsd: number,
   rules: Pick<Config['whoKnew'], 'stableShare' | 'pnlOutsizedRatio'>,
 ): PnlText | undefined {
-  if (line.unrealizedUsd === null || line.unrealizedUsd === undefined) return undefined;
+  if (line.unrealizedUsd === null || line.unrealizedUsd === undefined || hasNoPnlRecord(line)) {
+    return undefined;
+  }
   const share =
     line.stableRealizedUsd !== undefined && line.realizedUsd !== 0
       ? line.stableRealizedUsd / line.realizedUsd

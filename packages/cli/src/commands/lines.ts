@@ -117,7 +117,18 @@ export function runLine(
   hidden: number,
 ): string {
   const fresh = earlier > 0 ? ` (${grades.length} new)` : '';
-  return `grade: ${grades.length + earlier} graded${fresh}, ${waiting} waiting, ${deferred} deferred, ${skipped} without candles, ${failed} failed, ${noExpectation} without an expectation, ${hidden} hidden`;
+  // Only the counts above zero: a zero in the line would read as a finding.
+  const counts: [number, string][] = [
+    [grades.length + earlier, `graded${fresh}`],
+    [waiting, 'waiting'],
+    [deferred, 'deferred'],
+    [skipped, 'without candles'],
+    [failed, 'failed'],
+    [noExpectation, 'without an expectation'],
+    [hidden, 'hidden'],
+  ];
+  const shown = counts.filter(([count]) => count > 0).map(([count, what]) => `${count} ${what}`);
+  return `grade: ${shown.length > 0 ? shown.join(', ') : 'no stored note to grade'}`;
 }
 
 export function noteLine(note: Note): string {

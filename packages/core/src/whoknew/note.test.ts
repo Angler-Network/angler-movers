@@ -509,7 +509,8 @@ describe('Who knew note', () => {
     expect(out).toContain('the data holds 1 buy trade worth');
     expect(out).toContain('0 sell trades');
     expect(out).toContain('made by 1 wallet.');
-    expect(out).toContain('made by 0 wallets.');
+    expect(out).toContain('before it, there were no trades.');
+    expect(out).not.toContain('made by 0 wallets');
   });
 
   it('writes no note when no pool has trade data, and says why', async () => {

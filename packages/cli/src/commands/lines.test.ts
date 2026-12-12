@@ -65,14 +65,18 @@ describe('runLine', () => {
   it('puts every stored note in one count: the earlier grades, the notes with no expectation and the hidden ones too', () => {
     expect(
       runLine({ ...run, grades: [{}], earlier: 1, waiting: 2, noExpectation: 1 } as never, 3),
-    ).toBe(
-      'grade: 2 graded (1 new), 2 waiting, 0 deferred, 0 without candles, 0 failed, 1 without an expectation, 3 hidden',
-    );
+    ).toBe('grade: 2 graded (1 new), 2 waiting, 1 without an expectation, 3 hidden');
   });
 
   it('does not split graded when every grade is new', () => {
-    expect(runLine({ ...run, grades: [{}], earlier: 0, noExpectation: 1 } as never, 0)).toMatch(
-      /^grade: 1 graded, .*, 1 without an expectation, 0 hidden$/,
+    expect(runLine({ ...run, grades: [{}], earlier: 0, noExpectation: 1 } as never, 0)).toBe(
+      'grade: 1 graded, 1 without an expectation',
+    );
+  });
+
+  it('prints no zero as a finding: only the counts above zero, or that nothing is stored', () => {
+    expect(runLine({ ...run, earlier: 0, noExpectation: 0 } as never, 0)).toBe(
+      'grade: no stored note to grade',
     );
   });
 });

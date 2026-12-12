@@ -12,6 +12,7 @@ import {
   formatAddress,
   formatPeriod,
   formatUsd,
+  hasNoPnlRecord,
   pnlText,
   soldText,
   windowText,
@@ -69,6 +70,7 @@ function CoingeckoLine({
   );
   return (
     <div className="space-y-1 text-body text-app-muted [overflow-wrap:anywhere]">
+      {hasNoPnlRecord(line) && <p>CoinGecko has no profit and loss record for this wallet.</p>}
       {pnl && (
         <p>
           CoinGecko, for the whole wallet on Solana and not for these trades: realized PnL{' '}
