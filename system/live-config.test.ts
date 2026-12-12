@@ -22,8 +22,10 @@ describe('live mode with a key missing', () => {
     const result = await movers(argv, env);
 
     expect(result.code).toBe(1);
+    // Only the commands that write a move note need the language model as well.
+    const writesNotes = argv[0] === 'explain' || argv[0] === 'watch';
     expect(result.stderr.trim()).toBe(
-      'movers: DEMO_MODE=false needs: COINGECKO_API_KEY, LLM_API_KEY, LLM_MODEL',
+      `movers: DEMO_MODE=false needs: COINGECKO_API_KEY${writesNotes ? ', LLM_API_KEY, LLM_MODEL' : ''}`,
     );
     expect(result.stdout).toBe('');
   });

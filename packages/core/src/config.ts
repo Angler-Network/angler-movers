@@ -122,6 +122,8 @@ const envSchema = z
       .optional(),
     // Rows of a list in the web view; "Show more" adds this many. A long list is slow and long on a phone.
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
+    // A list card keeps this many characters of Angler's English summary of a post that is not in English; the note page holds the whole text.
+    WEB_CARD_SUMMARY_CHARS: z.coerce.number().int().min(40).max(1_000).default(120),
     // Graded notes the track record page lists; the hit rate counts every graded note.
     GRADES_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(50),
 
@@ -241,6 +243,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
+    webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
     gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
     channelUrl: env.WEB_CHANNEL_URL,
@@ -349,8 +352,16 @@ function withoutBlanks(env: NodeJS.ProcessEnv): Record<string, string> {
   return out;
 }
 
-/** Live mode needs the CoinGecko key and an LLM; demo mode runs on fixtures with no key. */
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+/**
+ * Live mode needs the CoinGecko key; demo mode runs on fixtures with no key. A command that writes a
+ * move note (`explain`, `watch`) also needs the language model (`writesNotes`): the Who knew notes,
+ * the lists, the follow and the grading use fixed rules and never call one. Where a note is written
+ * without it, `createNoteModel` says what is missing.
+ */
+export function loadConfig(
+  env: NodeJS.ProcessEnv = process.env,
+  { writesNotes = false }: { writesNotes?: boolean } = {},
+): Config {
   const parsed = envSchema.safeParse(withoutBlanks(env));
   if (!parsed.success) {
     throw new ConfigError(`Invalid environment: ${issueLines(parsed.error)}`);
@@ -359,8 +370,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!config.demoMode) {
     const missing = [
       ['COINGECKO_API_KEY', config.coingecko.apiKey],
-      ['LLM_API_KEY', config.llm.apiKey],
-      ['LLM_MODEL', config.llm.model],
+      ...(writesNotes
+        ? [
+            ['LLM_API_KEY', config.llm.apiKey],
+            ['LLM_MODEL', config.llm.model],
+          ]
+        : []),
     ]
       .filter(([, value]) => !value)
       .map(([name]) => name);
