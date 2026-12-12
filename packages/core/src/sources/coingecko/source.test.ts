@@ -4,7 +4,13 @@ import { errorName } from '../../error-name.ts';
 import { FixtureError } from '../../fixtures.ts';
 import { SchemaError } from '../../http.ts';
 import { coingeckoSource, createCoingeckoSource, InvalidIdError, liveTransport } from './index.ts';
-import { marketsSchema, tokenInfoSchema, tokenPoolsSchema, tokenSchema } from './schemas.ts';
+import {
+  marketsSchema,
+  tokenInfoSchema,
+  tokenPoolsSchema,
+  tokenSchema,
+  trendingPoolsSchema,
+} from './schemas.ts';
 
 const demo = loadConfig({});
 
@@ -61,6 +67,58 @@ describe('token', () => {
     expect(error.message).toContain('data.attributes.decimals');
     expect(error.message).not.toContain('\n');
     expect(errorName(error)).toBe('SchemaError at data.attributes.decimals');
+  });
+});
+
+describe('the picture of a token', () => {
+  // CoinGecko answers a bare file name for a token that has no picture.
+  const bare = 'missing_large.png';
+  const token = (image: unknown) => ({
+    id: 'solana_x',
+    type: 'token',
+    attributes: {
+      address: 'x',
+      name: 'x',
+      symbol: 'x',
+      coingecko_coin_id: null,
+      ...(image !== undefined && { image_url: image }),
+    },
+  });
+  const trending = (image: unknown) => ({
+    data: [],
+    included: [token('https://assets.geckoterminal.com/a'), token(image)],
+  });
+
+  it.each([
+    ['a bare file name', bare],
+    ['null', null],
+    ['a number', 3],
+    ['an absent key', undefined],
+  ])('drops only the picture, not the response, for %s', (_name, image) => {
+    const parsed = trendingPoolsSchema.safeParse(trending(image));
+    expect(parsed.success).toBe(true);
+    const [kept, dropped] = parsed.data?.included ?? [];
+    expect(kept?.attributes.image_url).toBe('https://assets.geckoterminal.com/a');
+    expect(dropped?.attributes.image_url).toBeUndefined();
+    expect(dropped?.attributes.symbol).toBe('x');
+  });
+
+  it('drops a bare file name in the markets list as well', () => {
+    const row = {
+      id: 'a',
+      symbol: 'a',
+      name: 'a',
+      image: bare,
+      current_price: null,
+      market_cap: null,
+      total_volume: null,
+      price_change_percentage_1h_in_currency: null,
+      price_change_percentage_24h_in_currency: null,
+      last_updated: '2026-12-08T10:00:00.000Z',
+    };
+    const parsed = marketsSchema.safeParse([row]);
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.[0]?.image).toBeUndefined();
   });
 });
 
