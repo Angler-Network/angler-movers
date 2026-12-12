@@ -94,7 +94,9 @@ export async function run(argv: string[], io: Io, signal: AbortSignal): Promise<
       io.out(USAGE);
       return 0;
     }
-    const config = loadConfig();
+    const config = loadConfig(process.env, {
+      writesNotes: command.name === 'explain' || command.name === 'watch',
+    });
     secrets = secretsOf(config);
     if (POSTING.has(command.name)) assertChannelUrls(config);
     await execute(command, config, createPipeline(config), io, signal);
