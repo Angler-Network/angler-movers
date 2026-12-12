@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
+import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
 import { hostOf } from '@/src/format';
@@ -23,6 +24,7 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
           ) : (
             <span className="text-title font-semibold">{token.symbol}</span>
           )}
+          <LanguageTag language={news.language} />
           <CoverageBadge note={note} />
           {note.demo && <DemoBadge />}
         </div>
@@ -33,6 +35,7 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
           <ExternalLink className="mt-1.5 size-4 shrink-0 text-app-faint" aria-hidden />
         </ExternalAnchor>
       </h1>
+      <EnglishSummary summary={news.summary} />
       <p className="mt-1 text-body text-app-muted">
         Published <RelativeTime iso={news.publishedAt} />, {hostOf(news.url)}
       </p>

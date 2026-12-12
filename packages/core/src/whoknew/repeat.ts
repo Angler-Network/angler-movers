@@ -10,6 +10,10 @@ const repeatEventSchema = z.object({
   noteId: z.string(),
   newsId: z.number().int(),
   newsTitle: z.string(),
+  /** The language of a title that stays in the post's own language. */
+  newsLanguage: z.string().optional(),
+  /** Angler's English summary of that post. */
+  newsSummary: z.string().optional(),
   newsUrl: z.httpUrl(),
   symbol: z.string(),
   mint: z.string(),
@@ -191,6 +195,8 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     noteId: note.id,
     newsId: note.news.id,
     newsTitle: note.news.title,
+    ...(note.news.language && { newsLanguage: note.news.language }),
+    ...(note.news.summary && { newsSummary: note.news.summary }),
     newsUrl: note.news.url,
     symbol: note.token.symbol,
     mint: note.token.mint,
