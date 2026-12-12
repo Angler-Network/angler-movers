@@ -4,6 +4,7 @@ import { ExternalAnchor } from '@/components/external-link';
 import { ListControls } from '@/components/list-controls';
 import { OlderNotes } from '@/components/older-notes';
 import { ShowMore } from '@/components/show-more';
+import { WhoKnewResult } from '@/components/who-knew-result';
 import { WhoKnewRows } from '@/components/who-knew-rows';
 import { WhoKnewViewChips } from '@/components/who-knew-view-chips';
 import { countOlder, loadConfig, WHOKNEW_EMPTY } from '@/src/core';
@@ -45,6 +46,7 @@ export default async function WhoKnewList({
           Repeat early buyers
         </Link>
       </nav>
+      <WhoKnewResult notes={listed} config={config} current={view.show} className="mb-4" />
       <WhoKnewViewChips view={view} />
       <ListControls label="Filter the notes by token" placeholder="Filter these notes" />
       {notes.length === 0 ? (

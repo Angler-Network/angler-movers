@@ -11,8 +11,16 @@ export const SHOWS = [
   { key: 'move', label: 'With a price move' },
 ] as const;
 
+/** Filters by the verdict: the result line links each count to them. They have no chip. */
+export const VERDICT_SHOWS = [
+  { key: 'buying', label: 'Unusual buying before', verdict: ['unusual-buying'] },
+  { key: 'selling', label: 'Unusual selling before', verdict: ['unusual-selling'] },
+  { key: 'nothing', label: 'Nothing unusual', verdict: ['nothing-unusual'] },
+  { key: 'unrated', label: 'Too little data to rate', verdict: ['not-enough-data', undefined] },
+] as const;
+
 export type Order = (typeof ORDERS)[number]['key'];
-export type Show = (typeof SHOWS)[number]['key'];
+export type Show = (typeof SHOWS)[number]['key'] | (typeof VERDICT_SHOWS)[number]['key'];
 export interface WhoKnewView {
   order: Order;
   show: Show;
@@ -25,7 +33,7 @@ const oneOf = <T extends string>(options: readonly { key: T }[], param: unknown,
 export function viewOf(params: { order?: unknown; show?: unknown }): WhoKnewView {
   return {
     order: oneOf(ORDERS, params.order, 'newest'),
-    show: oneOf(SHOWS, params.show, 'all'),
+    show: oneOf<Show>([...SHOWS, ...VERDICT_SHOWS], params.show, 'all'),
   };
 }
 
@@ -49,8 +57,15 @@ export function arranged<T extends WhoKnewNote>(
   { order, show }: WhoKnewView,
 ): T[] {
   const ranked = rankNotes(notes, rankRules(config));
-  const kept = ranked.filter(({ unusual, priceMove }) =>
-    show === 'unusual' ? unusual : show === 'move' ? priceMove : true,
+  const verdict = VERDICT_SHOWS.find(({ key }) => key === show)?.verdict;
+  const kept = ranked.filter(({ unusual, priceMove, label }) =>
+    verdict
+      ? (verdict as readonly (string | undefined)[]).includes(label)
+      : show === 'unusual'
+        ? unusual
+        : show === 'move'
+          ? priceMove
+          : true,
   );
   if (order === 'strongest') return kept.map(({ note }) => note);
   const keptNotes = new Set(kept.map(({ note }) => note));

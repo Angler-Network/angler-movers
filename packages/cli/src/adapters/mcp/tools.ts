@@ -12,12 +12,16 @@ import {
   olderNotRead,
   type Pipeline,
   priceAfterUpdated,
+  rankNotes,
+  rankRules,
   recordedMoves,
   recordedSymbols,
   renderNote,
   repeatMarkdown,
   repeatReportSchema,
   repeatTerminal,
+  resultAcross,
+  resultText,
   terminalMoveNote,
   terminalNote,
   type WhoKnew,
@@ -170,14 +174,22 @@ ${moveText(note, asMarkdown)}`
     'list_notes',
     {
       title: 'List notes',
-      description: 'The stored notes, newest first: id, token, change and headline.',
-      outputSchema: { notes: z.array(noteSummarySchema) },
+      description:
+        'The stored move notes, newest first: id, token, change and headline. `whoKnewResult` is one line across all stored Who knew notes: the news range, how many showed unusual buying or selling before the news, how many could not be rated, and the median price change after each unusual group.',
+      outputSchema: { notes: z.array(noteSummarySchema), whoKnewResult: z.string() },
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     guard(secrets, async () => {
       const notes = (await pipeline.store.list()).map(noteSummary);
       const older = await pipeline.store.olderCount();
-      return ok({ notes }, withOlder(attributed(notesMarkdown(notes), config), older));
+      const whoKnewResult = resultText(
+        resultAcross(rankNotes(await whoKnew.list(), rankRules(config))),
+        config.whoKnew.afterHorizonSec,
+      );
+      return ok(
+        { notes, whoKnewResult },
+        withOlder(attributed(`${whoKnewResult}\n\n${notesMarkdown(notes)}`, config), older),
+      );
     }),
   );
 
