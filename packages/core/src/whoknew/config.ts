@@ -26,6 +26,17 @@ export const whoKnewEnvShape = {
   WHOKNEW_BOT_TRADES_PER_MIN: z.coerce.number().positive().default(10),
   WHOKNEW_BOT_SIDE_TRADES: z.coerce.number().int().min(1).default(3),
   WHOKNEW_BOT_EQUAL_AMOUNTS: z.coerce.number().int().min(2).default(5),
+  // The score of an event: its flow before the news (how many times the period before it was traded,
+  // weighed by how one-sided the trading was) plus this many points for each percent of price change
+  // after it. A price change of at least WHOKNEW_PRICE_MOVE_PCT percent is a price move. The home
+  // page leads with the highest score of the last WHOKNEW_LEAD_HOURS hours.
+  WHOKNEW_SCORE_PRICE_WEIGHT: z.coerce.number().min(0).default(0.5),
+  WHOKNEW_PRICE_MOVE_PCT: z.coerce.number().positive().default(3),
+  WHOKNEW_LEAD_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  // `movers whoknew backfill` reads the news of this many days, and stops once it has made this many
+  // CoinGecko calls (a rerun goes on where it stopped).
+  WHOKNEW_BACKFILL_DAYS: z.coerce.number().int().min(1).max(30).default(30),
+  WHOKNEW_BACKFILL_MAX_CALLS: z.coerce.number().int().min(1).default(3_000),
   // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
   WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
   // The repeat early buyers views list the windows of this many notes, newest first.
@@ -67,6 +78,14 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     },
     unusualRatio: env.WHOKNEW_UNUSUAL_RATIO,
     unusualMinUsd: env.WHOKNEW_UNUSUAL_MIN_USD,
+    priceWeight: env.WHOKNEW_SCORE_PRICE_WEIGHT,
+    priceMovePct: env.WHOKNEW_PRICE_MOVE_PCT,
+    leadHours: env.WHOKNEW_LEAD_HOURS,
+    backfillDays: env.WHOKNEW_BACKFILL_DAYS,
+    backfillFile: 'whoknew-backfill.json',
+    /** The news of a coin is read in slices of this many days: one read returns the newest items only, so a long window would reach no further back than its newest items. */
+    backfillSliceDays: 3,
+    backfillMaxCalls: env.WHOKNEW_BACKFILL_MAX_CALLS,
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     storeSubdir: 'whoknew',

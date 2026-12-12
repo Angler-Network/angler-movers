@@ -30,6 +30,9 @@ const poolSummarySchema = z.object({
   sellUsd: evidenceId.optional(),
   sellCount: evidenceId.optional(),
   wallets: evidenceId.optional(),
+  /** Buys minus sells in the window, and the volume of the window against the period before it (a ratio): the figures of the verdict tiles. Absent in notes stored before they were kept; `against` is absent when the data does not hold both periods. */
+  net: evidenceId.optional(),
+  against: evidenceId.optional(),
   /** The same figures for the period before the window: what the verdict compares with. Absent when the data does not cover it, and in notes stored before it was kept. */
   baseline: z
     .object({
@@ -37,6 +40,7 @@ const poolSummarySchema = z.object({
       covered: evidenceId,
       buyUsd: evidenceId.optional(),
       sellUsd: evidenceId.optional(),
+      net: evidenceId.optional(),
     })
     .optional(),
   buyers: z.array(
