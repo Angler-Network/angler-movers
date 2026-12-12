@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { AgentSteps } from '@/components/agent-steps';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ListControls } from '@/components/list-controls';
 import { MovingCard } from '@/components/moving-card';
@@ -7,6 +8,7 @@ import { StatusStrip } from '@/components/status-strip';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
+import { agentView } from '@/src/agent-run';
 import {
   ATTRIBUTION_TEXT,
   demoWallets,
@@ -37,6 +39,7 @@ export default async function NoteList({
   const perToken = groupByToken(moving);
   const movingPage = paged(perToken, page, config.webPageSize);
   const status = await readStatus(config);
+  const agent = await agentView(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
   const writerPaused = pausedParts(status).some(({ service }) => service === 'llm');
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
@@ -55,6 +58,7 @@ export default async function NoteList({
           links to its source.
         </p>
       </section>
+      <AgentSteps initial={agent} />
       <WhoKnewResult notes={whoKnew} config={config} className="mb-4" />
       {leadWhoKnew ? (
         <WhoKnewLead

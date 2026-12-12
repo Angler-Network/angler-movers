@@ -6,6 +6,7 @@ import { expectCalls } from '../grade/index.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { createMoveCardStore, moveCardOf } from '../moving/index.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
+import { newsWords, type RunProgress } from '../run/index.ts';
 import { silentSettings } from '../silent/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
@@ -42,7 +43,7 @@ export interface Pipeline {
    * when a note of the token and the window is younger than its window (`explain` wrote it, or an
    * earlier pass did): no model call is made.
    */
-  explainMove(move: Move): Promise<Note | null>;
+  explainMove(move: Move, progress?: RunProgress): Promise<Note | null>;
   /** The numbered evidence for a symbol or a mint. Demo mode returns the recorded evidence a note cites. */
   evidence(query: string, window?: Move['window']): Promise<{ move: Move; evidence: Evidence[] }>;
 }
@@ -77,9 +78,14 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     });
 
   /** `checked`: a move the detector found must be shown by its evidence; one a user asked for is explained as it is. */
-  async function explainWith(move: Move, checked: boolean): Promise<Note | null> {
+  async function explainWith(
+    move: Move,
+    checked: boolean,
+    progress?: RunProgress,
+  ): Promise<Note | null> {
     // Demo mode shows the recorded evidence, so collecting it would be wasted calls.
     const evidence = config.demoMode ? [] : await collectFor(move);
+    await progress?.collected(newsWords(evidence), evidence.length);
     const noted =
       checked && !config.demoMode
         ? noteMove(move, evidence, config.detector.thresholdPct)
@@ -95,6 +101,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
         }),
       );
     }
+    await progress?.writing();
     const note = await writeNote(config, noted.move, evidence, model, coingecko);
     if (note) await store.save(note);
     return note;
@@ -115,14 +122,14 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
 
   return {
     store,
-    explainMove: async (move) => {
+    explainMove: async (move, progress) => {
       const recent = await recentNote(move.token.mint, move.window);
       if (recent) {
         throw new MoveSkippedError(
           `already explained in note ${recent.id}, its window is not over`,
         );
       }
-      return explainWith(move, true);
+      return explainWith(move, true, progress);
     },
     evidence: (query, window) =>
       demoOnly(config, query, async () => {

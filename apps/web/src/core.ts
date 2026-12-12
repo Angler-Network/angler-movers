@@ -130,4 +130,6 @@ export const {
   moveView,
   pageQuerySchema,
   openApi,
+  readRunLog,
+  runsFromNotes,
 } = core;

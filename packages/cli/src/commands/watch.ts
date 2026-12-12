@@ -6,6 +6,7 @@ import {
   MoveSkippedError,
   MS_PER_SEC,
   type Pipeline,
+  type RunRecorder,
   type StatusRecorder,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
@@ -20,9 +21,12 @@ class WatchFailedError extends Error {
 /** The symbols of the moves that failed, by the cause in words: one cause is reported once per pass. */
 type Failures = Map<string, string[]>;
 
+type Outcome = Parameters<RunRecorder['end']>[0];
+
 /**
- * True when the move is done: it has a stored note, or demo mode has nothing recorded for it (its
- * symbol goes to `unrecorded`, reported once per pass). A failure goes to `failures`.
+ * Whether the move is done (it has a stored note, or demo mode has nothing recorded for it: its
+ * symbol goes to `unrecorded`, reported once per pass), and the outcome of its run in words. A
+ * failure goes to `failures`.
  */
 async function explainOne(
   config: Config,
@@ -31,27 +35,39 @@ async function explainOne(
   log: Log,
   unrecorded: string[],
   failures: Failures,
+  runs: RunRecorder | undefined,
 ): Promise<boolean> {
+  const progress = await runs?.start(move);
+  const end = (outcome: Outcome, gradeAt?: string) => runs?.end(outcome, gradeAt);
   try {
-    const note = await pipeline.explainMove(move);
+    const note = await pipeline.explainMove(move, progress);
     if (!note) {
       log.warn(`watch: no grounded note for ${move.token.symbol}`);
+      await end({
+        kind: 'no-note',
+        text: 'the model gave no draft that passed the grounding check; tried again next pass',
+      });
       return false;
     }
     log.out(noteLine(note));
+    const gradeAt = new Date(Date.parse(note.createdAt) + config.grade.delaySec * MS_PER_SEC);
+    await end({ kind: 'note', text: 'note written', noteId: note.id }, gradeAt.toISOString());
     await deliver(config, note, (text) => log.warn(`watch: ${text}`));
     return true;
   } catch (error) {
     if (error instanceof MoveSkippedError) {
       log.warn(`watch: skipped ${move.token.symbol}: ${error.message}`);
+      await end({ kind: 'skipped', text: `skipped: ${error.message}` });
       return true;
     }
     if (error instanceof DemoFixtureError) {
       unrecorded.push(move.token.symbol);
+      await end({ kind: 'skipped', text: 'skipped: nothing recorded for it in demo mode' });
       return true;
     }
     const cause = errorText(error, secretsOf(config));
     failures.set(cause, [...(failures.get(cause) ?? []), move.token.symbol]);
+    await end({ kind: 'failed', text: `failed: ${cause}; tried again next pass` });
     return false;
   }
 }
@@ -62,13 +78,15 @@ async function pass(
   config: Config,
   pipeline: Pipeline,
   log: Log,
+  runs: RunRecorder | undefined,
 ): Promise<{ failed: number; scanned: number }> {
+  await runs?.scanning();
   const detection = await pipeline.detect(log.warn);
   let failed = 0;
   const unrecorded: string[] = [];
   const failures: Failures = new Map();
   for (const move of detection.moves) {
-    if (await explainOne(config, pipeline, move, log, unrecorded, failures)) {
+    if (await explainOne(config, pipeline, move, log, unrecorded, failures, runs)) {
       await detection.commit(move);
     } else failed++;
   }
@@ -102,19 +120,22 @@ export async function watch(
     signal,
     grade,
     status,
+    runs,
   }: {
     once: boolean;
     signal: AbortSignal;
     grade?: (signal: AbortSignal) => Promise<void>;
     /** Told at the end of each pass, so the web view can say when the agent last checked. */
     status?: StatusRecorder;
+    /** Told of each step of each move, so the web view can show the agent at work. */
+    runs?: RunRecorder;
   },
 ): Promise<void> {
   const delayMs = config.detector.intervalSec * MS_PER_SEC;
   do {
     let failed = 0;
     try {
-      const done = await pass(config, pipeline, log);
+      const done = await pass(config, pipeline, log, runs);
       failed = done.failed;
       await status?.pass(done.scanned);
     } catch (error) {
@@ -126,6 +147,7 @@ export async function watch(
       if (failed > 0) throw new WatchFailedError(`${failed} move(s) could not be explained.`);
       return;
     }
+    await runs?.idle(new Date(Date.now() + delayMs).toISOString()).catch(() => undefined);
     await sleep(delayMs, undefined, { signal }).catch(() => undefined);
   } while (!signal.aborted);
 }

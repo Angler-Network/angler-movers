@@ -5,6 +5,7 @@ import {
   createPipeline,
   loadConfig,
   type Pipeline,
+  recordRuns,
   recordStatus,
 } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
@@ -80,6 +81,7 @@ function execute(
         signal,
         grade: (stop) => gradingPass(grader, log, stop),
         status: recordStatus(config, 'watch'),
+        ...(!config.demoMode && { runs: recordRuns(config) }),
       });
     }
   }
