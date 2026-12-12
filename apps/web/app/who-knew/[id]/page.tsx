@@ -137,12 +137,9 @@ export default async function WhoKnewPage({ params }: Props) {
 
   return (
     <>
-      <div
-        data-wide
-        className="min-[1100px]:relative min-[1100px]:left-1/2 min-[1100px]:w-[75rem] min-[1100px]:max-w-[calc(100vw-2rem)] min-[1100px]:-translate-x-1/2"
-      >
-        <BackLink href="/who-knew">All Who knew notes</BackLink>
-        <NoteHeader note={note} />
+      <BackLink href="/who-knew">All Who knew notes</BackLink>
+      <NoteHeader note={note} />
+      <div className="min-[1100px]:relative min-[1100px]:left-1/2 min-[1100px]:w-[75rem] min-[1100px]:max-w-[calc(100vw-2rem)] min-[1100px]:-translate-x-1/2">
         <div className="grid gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_22.5rem] min-[1100px]:items-start">
           {main}
           {lead && (
