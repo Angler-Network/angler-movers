@@ -1,6 +1,7 @@
 import type { WhoKnewNote } from '@angler-movers/core';
 import { Card } from '@/components/card';
 import { FlowChart } from '@/components/flow-chart';
+import { formatUsd } from '@/src/core';
 import { flowChartData } from '@/src/flow-chart-data';
 
 /** The text of the chart for a reader who does not see it: what it draws, with no figure that is not in the note. */
@@ -10,9 +11,14 @@ const CHART_LABEL =
 export function FlowChartCard({ note }: { note: Pick<WhoKnewNote, 'chart' | 'news'> }) {
   const data = note.chart && flowChartData(note.chart, Date.parse(note.news.publishedAt));
   if (!data) return null;
+  const tallest = Math.max(0, ...[...data.buys, ...data.sells].map(({ value }) => Math.abs(value)));
   return (
     <Card title="Flow around the news">
-      <FlowChart data={data} label={CHART_LABEL} />
+      <FlowChart
+        data={data}
+        label={CHART_LABEL}
+        tallest={tallest > 0 ? formatUsd(tallest) : undefined}
+      />
     </Card>
   );
 }
