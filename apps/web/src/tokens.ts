@@ -68,7 +68,7 @@ export async function noNoteAnswer(config: Config, mint: string): Promise<TokenA
     };
   }
   return boundedAnswer(config, mint, async () => {
-    const text = (await createWhoKnew(config).whyNone(mint)).replace(NONE_PREFIX, '');
+    const text = (await createWhoKnew(config).whyNone(mint, 'web')).replace(NONE_PREFIX, '');
     return { text, ...optional('identity', await tokenIdentity(config, mint)) };
   });
 }

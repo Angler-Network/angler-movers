@@ -40,7 +40,12 @@ const item = (id: number, title: string, role: 'primary' | 'mentioned'): NewsIte
 const horoscope = item(1251959, 'Virgo horoscope: a new friendship is possible', 'mentioned');
 const real = item(1210680, 'JUP regains Solana aggregator dominance', 'primary');
 
-const answer = (ranked: boolean, feed: NewsFeed | Error, query = 'JUP') =>
+const answer = (
+  ranked: boolean,
+  feed: NewsFeed | Error,
+  query = 'JUP',
+  audience: 'terminal' | 'web' = 'terminal',
+) =>
   noNoteAnswer(
     config,
     {
@@ -55,11 +60,31 @@ const answer = (ranked: boolean, feed: NewsFeed | Error, query = 'JUP') =>
     },
     query,
     NOW,
+    audience,
   );
 const feedOf = (items: NewsItem[]): NewsFeed => ({
   items,
   unlinked: [],
   published: items.map((i) => i.publishedAt),
+});
+
+describe('noNoteAnswer for a web page: plain words, no command and no rule name', () => {
+  it.each([
+    [
+      'no item in the feed',
+      feedOf([]),
+      /no news item in the last 24 hours that is about JUP itself\. Check again later/,
+    ],
+    [
+      'an item that passes and no note',
+      feedOf([real]),
+      /holds 1 news item about JUP .* none with a note yet: news 1210680 .*Check again later/,
+    ],
+  ] as const)('%s', async (_name, feed, expected) => {
+    const text = await answer(true, feed, 'JUP', 'web');
+    expect(text).toMatch(expected);
+    expect(text).not.toMatch(/subject rule|movers whoknew/);
+  });
 });
 
 describe('noNoteAnswer: why a token has no stored note', () => {

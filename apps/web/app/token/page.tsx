@@ -55,8 +55,7 @@ export default async function TokenSearch({
         </>
       ) : (
         <p className="mt-1 text-body">
-          No token named {query} in the notes the agent holds. Paste its mint address to open its
-          page: a page for a mint says plainly when there is no news about it.
+          No token with the symbol {query} in the notes. Paste its mint to look it up.
         </p>
       )}
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
