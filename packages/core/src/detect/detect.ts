@@ -169,6 +169,11 @@ export async function scanMoves(
   const selected = selectMoves(candidates, select);
   const { moves, skipped } = await noteMoves(source, selected, {
     thresholdPct: detector.thresholdPct,
+    usual: {
+      multiple: detector.usualMultiple,
+      days: detector.usualDays,
+      windowsSec: detector.windowsSec,
+    },
     floors: config.evidence,
     concurrency: detector.lookupConcurrency,
     warn,

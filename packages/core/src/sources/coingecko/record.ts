@@ -32,6 +32,7 @@ export async function recordMarketData(
   const responses = await Promise.all([
     source.categoryMarkets(),
     source.stablecoins(),
+    source.categories(),
     source.trendingPools(trendingDuration),
   ]);
   return responses.map((r) => ({ path: r.fixture, json: r.data }));

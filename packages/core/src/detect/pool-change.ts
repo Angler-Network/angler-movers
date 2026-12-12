@@ -14,7 +14,9 @@ import { youngPoolCandles } from '../evidence/window.ts';
 import { FixtureMissingError } from '../fixtures.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { SEC_PER_HOUR } from '../time.ts';
 import { mapLimit } from './concurrency.ts';
+import { usualRange } from './usual-range.ts';
 
 /** No pool of the token holds the reserve a price change needs to mean anything. */
 export class NoLiquidPoolError extends Error {
@@ -65,7 +67,7 @@ async function poolEvidence(
   at: string,
   floors: PoolFloors,
   warn: (message: string) => void,
-): Promise<Evidence[] | NoPool | undefined> {
+): Promise<{ evidence: Evidence[]; pool: string } | NoPool | undefined> {
   try {
     const response = await source.tokenPools(move.token.mint);
     const pools = response.data.data;
@@ -82,7 +84,10 @@ async function poolEvidence(
       poolItems(pool, response, source.poolPageUrl(address), move.window, at),
       candles,
     );
-    return drafts.map((item, index) => ({ ...item, id: `e${index + 1}` }));
+    return {
+      evidence: drafts.map((item, index) => ({ ...item, id: `e${index + 1}` })),
+      pool: address,
+    };
   } catch (error) {
     // Demo mode: a mover that was not recorded has no pools file, and the watcher says so once.
     if (error instanceof FixtureMissingError) return undefined;
@@ -105,7 +110,7 @@ export async function withPoolChange(
   if (typeof evidence === 'string') {
     throw new NoLiquidPoolError(move.token.symbol, floors.poolMinReserveUsd, evidence);
   }
-  return evidence ? withNoteChange(move, evidence) : move;
+  return evidence ? withNoteChange(move, evidence.evidence) : move;
 }
 
 export interface NotedMoves {
@@ -124,6 +129,8 @@ export async function noteMoves(
   moves: readonly Move[],
   options: {
     thresholdPct: number;
+    /** A move must also be at least `multiple` times the usual change of the token over its window, read from `days` days of hour candles. */
+    usual: { multiple: number; days: number; windowsSec: Record<Move['window'], number> };
     floors: PoolFloors;
     concurrency: number;
     warn: (message: string) => void;
@@ -144,7 +151,21 @@ export async function noteMoves(
           : `no pool of the token holds at least ${options.floors.poolMinReserveUsd} USD in reserve`;
       return { move, result: { skip: reason } };
     }
-    return { move, result: evidence ? noteMove(move, evidence, options.thresholdPct) : { move } };
+    if (!evidence) return { move, result: { move } };
+    const noted = noteMove(move, evidence.evidence, options.thresholdPct);
+    if ('skip' in noted) return { move, result: noted };
+    const { multiple, days, windowsSec } = options.usual;
+    const hours = windowsSec[move.window] / SEC_PER_HOUR;
+    const usual = await usualRange(source, evidence.pool, hours, days, options.warn);
+    return {
+      move,
+      result:
+        usual !== undefined && Math.abs(noted.move.changePct) < multiple * usual
+          ? {
+              skip: `the top pool moved ${noted.move.changePct}% over ${move.window}, within its usual range: the median change over ${move.window} is ${usual.toFixed(2)}% and a move is at least ${multiple} times that`,
+            }
+          : noted,
+    };
   });
   const out: NotedMoves = { moves: [], skipped: [] };
   for (const { move, result } of checked) {

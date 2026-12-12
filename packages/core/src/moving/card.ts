@@ -42,7 +42,7 @@ const moveCardSchema = z.object({
   evidence: z.array(evidenceSchema),
   news: z.enum(['yes', 'no', 'not-checked']),
   cause: z
-    .enum(['with-the-market', 'news', 'new-pool', 'large-trades', 'unknown'])
+    .enum(['with-the-market', 'with-the-category', 'news', 'new-pool', 'large-trades', 'unknown'])
     .default('unknown'),
   createdAt: z.iso.datetime(),
   format: z.number().int().default(0),

@@ -420,6 +420,48 @@ describe('detectMoves on the recorded fixtures', () => {
     expect(move).toMatchObject({ changePct: -60, sinceOpen: true });
   });
 
+  it.each([
+    ['a token that climbs 12% every hour is not moved by 30% in an hour', 12, false],
+    ['a token that climbs 1% every hour is', 1, true],
+  ])('holds a move to the usual range of its token: %s', async (_name, swing, listed) => {
+    const [mint] = await listFixtureIds(root, 'tokens');
+    if (!mint) throw new Error('fixtures are empty');
+    const config = configFor({ MOVE_THRESHOLD_PCT: '15' });
+    const hours = Array.from({ length: 168 }, (_, i) => {
+      const open = 100 * (1 + swing / 100) ** i;
+      const close = open * (1 + swing / 100);
+      return [i * 3600, open, close, open, close, 1] as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+    });
+    const base = withPoolH1(
+      withMarkets(config, [marketRow('coin-a', 30)], coinPages({ 'coin-a': mint })),
+      mint,
+      30,
+    );
+    const source = {
+      ...base,
+      ohlcv: async (pool: string, options: Parameters<typeof base.ohlcv>[1]) =>
+        options.timeframe === 'hour' && options.limit === 168
+          ? {
+              data: { data: { attributes: { ohlcv_list: hours } } },
+              endpoint: `/onchain/networks/solana/pools/${pool}/ohlcv/hour`,
+              pageUrl: 'https://example.com',
+              fixture: 'ohlcv/usual.json',
+            }
+          : base.ohlcv(pool, options),
+    };
+    const lines: string[] = [];
+    const moves = await detectMoves(config, source, { now: NOW, warn: (m) => lines.push(m) });
+    expect(moves.length > 0).toBe(listed);
+    if (!listed) expect(lines.join('\n')).toContain('within its usual range');
+  });
+
   it('refuses to explain a token whose only pool is drained, naming the floor', async () => {
     const [mint] = await listFixtureIds(root, 'tokens');
     if (!mint) throw new Error('fixtures are empty');

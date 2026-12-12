@@ -183,6 +183,16 @@ export const coinSchema = z.object({
   }),
 });
 
+/** `/coins/categories`: each category with its market cap and the change of it over 24 hours; both are null for a category CoinGecko has no figure for. */
+export const categoriesSchema = z.array(
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    market_cap: z.number().nullable(),
+    market_cap_change_24h: z.number().nullable(),
+  }),
+);
+
 /** `/search`: the coins whose name or symbol match a query. */
 export const searchSchema = z.object({
   coins: z.array(z.object(coinIdentity)),

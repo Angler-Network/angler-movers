@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type {
+  categoriesSchema,
   coinSchema,
   marketsSchema,
   ohlcvSchema,
@@ -75,6 +76,8 @@ export interface CoingeckoSource {
     options?: TradesOptions,
   ): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
+  /** Every CoinGecko category with its market cap and its change over 24 hours. */
+  categories(): Promise<Sourced<z.infer<typeof categoriesSchema>>>;
   /** Coins that match a symbol or a name, as CoinGecko ranks them. */
   search(symbol: string): Promise<Sourced<z.infer<typeof searchSchema>>>;
   /** Public page of one pool, where a reader can check what the pool reports. */

@@ -122,6 +122,10 @@ const envSchema = z
     HTTP_TIMEOUT_MS: z.coerce.number().int().positive().default(15_000),
 
     MOVE_THRESHOLD_PCT: z.coerce.number().positive().default(15),
+    // A move must also be at least this many times the usual change of the token over its window (the
+    // median over MOVE_USUAL_DAYS days of hour candles), so a volatile token's ordinary swing is no move.
+    MOVE_USUAL_MULTIPLE: z.coerce.number().min(0).default(3),
+    MOVE_USUAL_DAYS: z.coerce.number().int().min(2).max(41).default(7),
     WATCH_INTERVAL_SEC: z.coerce.number().int().positive().default(300),
     FOLLOWED_TOKENS: csvList('').pipe(z.array(base58Address)),
     MOVE_LOOKUP_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(4),
@@ -239,6 +243,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
     detector: {
       thresholdPct: env.MOVE_THRESHOLD_PCT,
+      usualMultiple: env.MOVE_USUAL_MULTIPLE,
+      usualDays: env.MOVE_USUAL_DAYS,
       intervalSec: env.WATCH_INTERVAL_SEC,
       followedTokens: env.FOLLOWED_TOKENS,
       lookupConcurrency: env.MOVE_LOOKUP_CONCURRENCY,
