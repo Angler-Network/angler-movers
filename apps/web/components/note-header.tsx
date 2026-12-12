@@ -36,7 +36,7 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
         </ExternalAnchor>
       </h1>
       <EnglishSummary summary={news.summary} />
-      <p className="mt-1 text-body text-app-muted">
+      <p className="mt-1 text-body text-app-muted min-[1100px]:hidden">
         Published <RelativeTime iso={news.publishedAt} />, {hostOf(news.url)}
       </p>
     </header>

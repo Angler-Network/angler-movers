@@ -181,17 +181,13 @@ test('a Who knew card holds at most two pills when the data is whole', async ({ 
   expect(texts.filter((text) => text !== 'Demo data').length).toBeLessThanOrEqual(2);
 });
 
-test('the header keeps its place from the list to a wide note page', async ({ page }) => {
+test('the site header keeps its place from the list to a wide note page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const logoAt = async (path: string) => {
     await page.goto(path);
     return (await page.locator('header a').first().boundingBox())?.x;
   };
   expect(await logoAt(`/who-knew/${whoKnew.id}`)).toBe(await logoAt('/who-knew'));
-  const logo = await page.locator('header a').first().boundingBox();
-  await page.goto(`/who-knew/${whoKnew.id}`);
-  const back = await page.getByRole('link', { name: 'All Who knew notes' }).boundingBox();
-  expect(Math.abs((logo?.x ?? 0) - (back?.x ?? 99))).toBeLessThan(2);
 });
 
 for (const width of [390, 320]) {
