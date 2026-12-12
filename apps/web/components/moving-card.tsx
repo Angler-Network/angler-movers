@@ -10,7 +10,11 @@ import { ageOf } from '@/src/age';
 import { causeLabel, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
 import { searchText } from '@/src/format';
 
-const NEWS_TEXT = { yes: 'News found', no: 'No news found', 'not-checked': 'News not checked' };
+const NEWS_TEXT = {
+  yes: 'News in the Angler feed',
+  no: 'No news in the Angler feed',
+  'not-checked': 'News not checked',
+};
 
 function Figure({ label, item }: { label: string; item: MovingNow['volume'] }) {
   if (!item) return null;

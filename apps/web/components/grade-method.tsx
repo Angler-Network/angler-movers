@@ -85,7 +85,7 @@ export function Method({
   return (
     <div className="grid gap-2 text-body leading-relaxed text-app-muted">
       <p>
-        Each note states three calls about the next hour, from small models fitted on past moves.
+        Each note states three calls about the next hour, from small models trained on past moves.
         Size: will the hour be flat, small or large. Risk: will the lowest price of the hour be a
         sharp drop under the price of the note. Direction: does the move go on or turn. The
         direction is stated only when the model is strong on it; otherwise the note says the
@@ -94,13 +94,13 @@ export function Method({
         the models read figures of the pool.
       </p>
       <p>
-        Each call is graded on its own against three baselines. The first always calls the most
-        common class of the rows the model was fitted on. The second always calls the most common
-        class of the rows it is tested on. The third is a coin flip between the classes the call
-        chooses between. A call is worth something only above the highest of the three. The models
-        were fitted on the earlier moves and tested once on later ones; the page shows only that
-        held-out test and the live grades, never a rate on the moves a model was fitted on. The
-        held-out moves are many pools on few days, so they are not independent. The sample is the
+        Each call is graded on its own against three simple guesses. The first always gives the most
+        common answer of the moves the model learned from. The second always gives the most common
+        answer of the moves it is tested on. The third is a coin flip between the answers the call
+        chooses from. A call is worth something only above the best of the three. The models learned
+        from the earlier moves and were tested once on later ones; the page shows only that test on
+        moves they had not seen and the live grades, never a rate on the moves a model learned from.
+        The tested moves are many pools on few days, so they are not independent. The sample is the
         pools that CoinGecko lists today; pools that died are under-represented.
       </p>
       <p>

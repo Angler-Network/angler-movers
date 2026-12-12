@@ -45,13 +45,13 @@ describe('expectCalls', () => {
       const found = calls?.evidence.find((item) => item.label === label);
       return found && formatValue(found);
     };
-    expect(shown('Held-out hit rate of the size call')).toBe('57.6%');
-    expect(shown('Best baseline of the size call on the held-out moves')).toBe('46.3%');
-    expect(shown('Held-out hit rate of the risk call')).toBe('88.6%');
-    expect(shown('Best baseline of the risk call on the held-out moves')).toBe('85%');
+    expect(shown('Hit rate of the size call on moves it had not seen')).toBe('57.6%');
+    expect(shown('Best blind guess for the size call on the same moves')).toBe('46.3%');
+    expect(shown('Hit rate of the risk call on moves it had not seen')).toBe('88.6%');
+    expect(shown('Best blind guess for the risk call on the same moves')).toBe('85%');
     // The direction was never stated on the held-out moves: the note says so, and has no rate for it.
-    expect(shown('Held-out moves with a stated direction')).toBe('0');
-    expect(shown('Held-out hit rate of the direction call')).toBeUndefined();
+    expect(shown('Moves with a stated direction among those it had not seen')).toBe('0');
+    expect(shown('Hit rate of the direction call on moves it had not seen')).toBeUndefined();
     const record = calls?.evidence.filter((item) => item.kind === 'track_record') ?? [];
     expect(new Set(record.map((item) => item.source.provider))).toEqual(new Set(['backtest']));
     expect(record[0]?.source.url).toBe(config.grade.resultsUrl);

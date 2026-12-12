@@ -38,7 +38,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     ATTRIBUTION,
   ],
   '/grades': () => ['Track record', 'We grade every call', 'Direction: not stated'],
-  '/grades/method': () => ['Method', 'Held-out test'],
+  '/grades/method': () => ['Method', 'Test on moves the model had not seen'],
   '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],
   '/token/[mint]': () => [event.symbol, 'Before the news', ATTRIBUTION],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],

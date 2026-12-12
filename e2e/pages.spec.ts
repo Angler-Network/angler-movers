@@ -50,9 +50,9 @@ const visits: Visit[] = [
     status: 200,
     shows: [
       'Method',
-      'Held-out test',
+      'Test on moves the model had not seen',
       'Never stated',
-      'written by this version',
+      'Where the notes stand',
       'Demo mode: the candles are recorded',
     ],
   },

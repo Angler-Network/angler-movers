@@ -76,9 +76,9 @@ export function baselineLine(
   minRated: number,
 ): string {
   if (report.n < minRated) {
-    return `Baselines are not shown: ${report.n} ${plural(report.n, 'move')} counted is too small a sample for them to mean anything.`;
+    return `The simple guesses are not shown: ${report.n} ${plural(report.n, 'move')} counted is too small a sample for them to mean anything.`;
   }
-  return `Baselines: always calling the most common class of the earlier moves, ${percent(report.trainMajority)}; of these moves, ${percent(report.heldOutMajority)}; a coin flip, ${percent(report.coinFlip)}. The gain is measured against the highest. Moves counted: ${report.n}.`;
+  return `Simple guesses to beat: always the most common answer of the earlier moves, ${percent(report.trainMajority)}; always the most common answer of these moves, ${percent(report.heldOutMajority)}; a coin flip, ${percent(report.coinFlip)}. The gain is measured against the best of them. Moves counted: ${report.n}.`;
 }
 
 const points = (share: number) => Math.round(Math.abs(share) * 100);
@@ -87,22 +87,22 @@ const points = (share: number) => Math.round(Math.abs(share) * 100);
 export function gainLine(gain: number | null): string {
   if (gain === null) return 'no call stated yet';
   const size = points(gain);
-  if (size === 0) return 'level with the better baseline';
-  return `${size} ${size === 1 ? 'point' : 'points'} ${gain > 0 ? 'above' : 'below'} the better baseline`;
+  if (size === 0) return 'level with the best simple guess';
+  return `${size} ${size === 1 ? 'point' : 'points'} ${gain > 0 ? 'above' : 'below'} the best simple guess`;
 }
 
-/** The one line that leads the held-out card: the call with the largest gain, said plainly when the gain is none. */
+/** The one line that leads the card of the test on unseen moves: the call with the largest gain, said plainly when the gain is none. */
 export function headlineLine(
   report: Pick<CallReport, 'kind' | 'rate' | 'gain'> | undefined,
 ): string {
   if (!report || report.rate === null || report.gain === null) {
-    return 'No call has been tested on held-out moves yet.';
+    return 'No call has been tested on moves the model had not seen yet.';
   }
   const call = CALL_TITLES[report.kind].toLowerCase();
   if (report.gain <= 0) {
-    return `No call beats its baselines. The best is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
+    return `No call beats the best simple guess. The best is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
   }
-  return `The call that gains most over its baseline is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
+  return `The call that gains most over the best simple guess is ${call}: right in ${percent(report.rate)} of its calls, ${gainLine(report.gain)}.`;
 }
 
 /**
@@ -111,7 +111,7 @@ export function headlineLine(
  */
 export function directionRule(threshold: number | null): string {
   return threshold === null
-    ? 'No confidence chosen on the earlier moves made the direction beat its baselines, so no direction is stated and every note says it is unclear.'
+    ? 'No confidence chosen on the earlier moves made the direction beat the simple guesses, so no direction is stated and every note says it is unclear.'
     : `The direction is stated when the model gives continuing or turning a probability of at least ${percent(threshold)}.`;
 }
 

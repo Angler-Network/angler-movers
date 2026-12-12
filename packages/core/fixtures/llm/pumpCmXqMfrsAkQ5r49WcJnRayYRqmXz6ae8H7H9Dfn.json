@@ -527,7 +527,7 @@
         ]
       },
       {
-        "text": "Over {e16}, the latest trades were all buys, with {e13} buys and {e14} sells among {e15} trades.",
+        "text": "Over {e16}, the latest trades were all buys, with {e13} buys and no sells among {e15} trades.",
         "evidence": [
           "e13",
           "e14",
