@@ -13,6 +13,7 @@ import { searchText } from '@/src/format';
 
 const NEWS_TEXT = {
   yes: 'News in the Angler feed',
+  name: 'News about the name',
   no: 'No news in the Angler feed',
   'not-checked': 'News not checked',
 };
@@ -76,9 +77,12 @@ export function MovingCard({
           </Badge>
         )}
         <Badge>{causeLabel(item.cause)}</Badge>
-        {item.cause !== 'news' && (
-          <Badge tone={item.news === 'yes' ? 'neutral' : 'muted'}>{NEWS_TEXT[item.news]}</Badge>
-        )}
+        {item.cause !== 'news' &&
+          (item.news === 'yes' || item.news === 'name' ? (
+            <Badge>{NEWS_TEXT[item.news]}</Badge>
+          ) : (
+            <span className="text-label text-app-faint">{NEWS_TEXT[item.news]}</span>
+          ))}
         {item.demo && !siteDemo && <DemoBadge />}
         {!siteDemo && (
           <time dateTime={item.at} className="ml-auto text-label text-app-muted">

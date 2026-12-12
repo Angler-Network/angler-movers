@@ -109,6 +109,7 @@ export const {
   movingNow,
   causeLabel,
   causeOf,
+  NAME_NEWS_PREFIX,
   createMoveCardStore,
   readStatus,
   pausedParts,

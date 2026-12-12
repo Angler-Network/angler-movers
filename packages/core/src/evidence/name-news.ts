@@ -1,0 +1,103 @@
+import type { Config } from '../config.ts';
+import type { Move } from '../model.ts';
+import type { NewsItem, NewsSource } from '../sources/angler/index.ts';
+import { MS_PER_DAY, MS_PER_HOUR } from '../time.ts';
+import { attempt, type Context } from './attempt.ts';
+import type { EvidenceDraft } from './draft.ts';
+import { newsItems } from './news-items.ts';
+import { WINDOWS } from './window.ts';
+
+/** The start of every label of a story that names the token and carries no coin tag. */
+export const NAME_NEWS_PREFIX = 'News about the name';
+
+export type NamePlace = 'before' | 'during' | 'after';
+
+const PLACE_TEXT: Record<NamePlace, string> = {
+  before: 'published before the move started',
+  during: 'published during the move',
+  after: 'published after the move',
+};
+
+export const nameNewsLabel = (place: NamePlace): string =>
+  `${NAME_NEWS_PREFIX}, ${PLACE_TEXT[place]}`;
+
+/** Where a story stands against the move: before its window starts, inside it, or after it ends. */
+export function placeOf(publishedAt: string, from: number, to: number): NamePlace {
+  const at = Date.parse(publishedAt);
+  if (at < from) return 'before';
+  return at <= to ? 'during' : 'after';
+}
+
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The text search also matches a body: only a story that names the token in its title or summary counts. */
+export function namesToken(item: Pick<NewsItem, 'title' | 'summary'>, name: string): boolean {
+  const pattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(name)}(?![\\p{L}\\p{N}])`, 'iu');
+  return pattern.test(`${item.title}\n${item.summary ?? ''}`);
+}
+
+/**
+ * A name the feed names often is noise: the hits over the days before the move, counted from the
+ * stories that name it in their title or summary. A page that reached its limit is common whatever
+ * it holds, because the count then stops at the limit.
+ */
+export function isCommonName(
+  baseline: readonly NewsItem[],
+  name: string,
+  { limit, hits }: { limit: number; hits: number },
+): boolean {
+  return (
+    baseline.length >= limit || baseline.filter((item) => namesToken(item, name)).length >= hits
+  );
+}
+
+export type NameNewsSettings = Pick<
+  Config['angler'],
+  'newsLimit' | 'nameBaselineDays' | 'nameBaselineLimit' | 'nameCommonHits'
+>;
+
+/**
+ * Stories that name the token with no coin tag, from one window before the move starts to the time
+ * of the read. The coin query keeps its place: these are weaker, and the card and the note say so.
+ * A name equal to the symbol is covered by the coin query. A failed call drops the items.
+ */
+export async function collectNameNews(
+  move: Move,
+  source: NewsSource,
+  settings: NameNewsSettings,
+  limits: Pick<Config['evidence'], 'newsMaxItems' | 'headlineMaxChars'>,
+  tagged: ReadonlySet<string>,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const { name, symbol } = move.token;
+  if (!name || name.toLowerCase() === symbol.toLowerCase()) return [];
+  const windowMs = WINDOWS[move.window].hours * MS_PER_HOUR;
+  const end = Date.parse(move.detectedAt);
+  const start = end - windowMs;
+  const found = await attempt('angler', 'news_by_name', ctx, async () => {
+    const baseline = await source.newsByName(
+      name,
+      new Date(start - settings.nameBaselineDays * MS_PER_DAY),
+      new Date(start),
+      settings.nameBaselineLimit,
+    );
+    if (
+      isCommonName(baseline, name, {
+        limit: settings.nameBaselineLimit,
+        hits: settings.nameCommonHits,
+      })
+    ) {
+      return [];
+    }
+    return source.newsByName(
+      name,
+      new Date(start - windowMs),
+      new Date(Date.parse(ctx.at)),
+      settings.newsLimit,
+    );
+  });
+  const items = (found ?? []).filter((item) => namesToken(item, name) && !tagged.has(item.url));
+  return newsItems(items, ctx.at, limits, (item) =>
+    nameNewsLabel(placeOf(item.publishedAt, start, end)),
+  );
+}

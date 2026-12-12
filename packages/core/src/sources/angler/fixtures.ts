@@ -50,5 +50,9 @@ export function createFixtureNewsSource(fixturesRoot?: string): NewsSource {
     async newsFeed(symbol: string): Promise<NewsFeed> {
       return toNewsFeed(await readPage(dir, symbol));
     },
+    // A recording holds the page of a coin, not a text search: demo notes have no name match.
+    async newsByName(): Promise<NewsItem[]> {
+      return [];
+    },
   };
 }

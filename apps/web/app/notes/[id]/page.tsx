@@ -13,7 +13,14 @@ import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 
-import { causeLabel, causeOf, evidenceById, formatTime, loadConfig } from '@/src/core';
+import {
+  causeLabel,
+  causeOf,
+  evidenceById,
+  formatTime,
+  loadConfig,
+  NAME_NEWS_PREFIX,
+} from '@/src/core';
 import { moveShare } from '@/src/note-share';
 
 import { getNote } from '@/src/notes';
@@ -89,6 +96,7 @@ export default async function NotePage({ params }: Props) {
                 url={item.source.url}
                 title={String(item.value)}
                 publishedAt={item.source.publishedAt}
+                tag={item.label.startsWith(NAME_NEWS_PREFIX) ? item.label : undefined}
               />
             ))}
           </Card>

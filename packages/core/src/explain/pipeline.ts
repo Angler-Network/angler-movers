@@ -72,6 +72,7 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
   const collectFor = (move: Move) =>
     collectEvidence(move, sources, config.evidence, {
       silent: silentSettings(config),
+      nameNews: config.angler,
       subjectFields: config.arrival.subjectFields,
     });
 

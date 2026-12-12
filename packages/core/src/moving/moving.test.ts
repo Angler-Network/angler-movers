@@ -30,6 +30,11 @@ const figures = [
 ];
 const withNews = [...figures, item('e4', 'news', 'News headline', 'JUP ships')];
 
+const withNameNews = [
+  ...figures,
+  item('e4', 'news', 'News about the name, published during the move', 'Trump Accounts boost'),
+];
+
 const card = (evidence: Evidence[], createdAt = '2026-12-11T11:31:00.000Z') =>
   moveCardOf(move, evidence, { at: createdAt, demo: false, marketShare: 0.5 });
 const note = (createdAt: string) =>
@@ -62,6 +67,12 @@ describe('Moving now', () => {
       21, 125_000, 900_000,
     ]);
     expect(only?.news).toBe('no');
+  });
+
+  it('says news about the name, not news, when only a story with no coin tag names the token', () => {
+    const only = card(withNameNews);
+    expect(only.news).toBe('name');
+    expect(only.cause).toBe('unknown');
   });
 
   it('replaces the card by the note of the same token and window, with the model paragraph in plain text', () => {

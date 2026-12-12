@@ -25,16 +25,20 @@ function uniqueByUrl(items: readonly NewsItem[]): NewsItem[] {
   return items.filter((item) => !seen.has(item.url) && seen.add(item.url));
 }
 
+/** The label of a news item that carries the coin tag: the only news a move can be seen with. */
+export const NEWS_HEADLINE_LABEL = 'News headline';
+
 export function newsItems(
   items: readonly NewsItem[],
   at: string,
   limits: Pick<Config['evidence'], 'newsMaxItems' | 'headlineMaxChars'>,
+  labelOf: (item: NewsItem) => string = () => NEWS_HEADLINE_LABEL,
 ): EvidenceDraft[] {
   return uniqueByUrl([...items].sort(byImportance))
     .flatMap((item) => {
       const title = headline(item, limits.headlineMaxChars);
       if (!title) return [];
-      return entry('news', 'News headline', title, 'text', anglerSource(item.url, at));
+      return entry('news', labelOf(item), title, 'text', anglerSource(item.url, at));
     })
     .slice(0, limits.newsMaxItems);
 }
