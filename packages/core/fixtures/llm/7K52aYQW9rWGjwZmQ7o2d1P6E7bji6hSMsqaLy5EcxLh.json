@@ -316,41 +316,45 @@
     "headline": "{e1}: {e5} over the last {e6}",
     "sentences": [
       {
-        "text": "PQC fell {e5} in {e9} over the last {e6}.",
+        "text": "PQC fell {e5} over the last {e6} in {e9}.",
         "evidence": [
-          "e1",
           "e5",
+          "e6",
+          "e9"
+        ]
+      },
+      {
+        "text": "Trading volume was {e3} and market cap was {e4}.",
+        "evidence": [
+          "e3",
+          "e4"
+        ]
+      },
+      {
+        "text": "The top pool {e9} held {e7} in liquidity and traded {e8} over {e6}.",
+        "evidence": [
           "e9",
+          "e7",
+          "e8",
           "e6"
         ]
       },
       {
-        "text": "The price ranged from a low of {e11} to a high of {e10} over {e12}.",
+        "text": "Over {e12}, the highest price was {e10} and the lowest was {e11}.",
         "evidence": [
-          "e11",
+          "e12",
           "e10",
-          "e12"
+          "e11"
         ]
       },
       {
-        "text": "The top pool recorded {e13} buys and {e14} sells over {e16}.",
+        "text": "The largest {e17} holders held {e18} of the supply of {e19}, while mint authority was {e20} and freeze authority was {e21}.",
         "evidence": [
-          "e9",
-          "e13",
-          "e14",
-          "e16"
-        ]
-      },
-      {
-        "text": "The evidence does not explain the decline.",
-        "evidence": [
-          "e5",
-          "e10",
-          "e11",
-          "e13",
-          "e14",
-          "e22",
-          "e23"
+          "e17",
+          "e18",
+          "e19",
+          "e20",
+          "e21"
         ]
       }
     ]

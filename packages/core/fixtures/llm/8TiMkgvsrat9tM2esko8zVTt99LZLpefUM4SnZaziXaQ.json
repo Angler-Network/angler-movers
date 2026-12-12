@@ -333,36 +333,38 @@
         "evidence": [
           "e1",
           "e5",
-          "e9",
-          "e6"
+          "e6",
+          "e9"
         ]
       },
       {
-        "text": "Over {e12}, the low was {e11} and the high was {e10}.",
+        "text": "Over {e12}, the price ranged from {e11} to {e10}.",
         "evidence": [
-          "e12",
+          "e10",
           "e11",
-          "e10"
+          "e12"
         ]
       },
       {
-        "text": "The pool recorded {e13} buys and {e14} sells over {e16}.",
+        "text": "Trading volume was {e3}.",
+        "evidence": [
+          "e3"
+        ]
+      },
+      {
+        "text": "Over {e16}, the top pool saw {e13} buys and {e14} sells, with {e15} trades in total.",
         "evidence": [
           "e9",
           "e13",
           "e14",
+          "e15",
           "e16"
         ]
       },
       {
-        "text": "The evidence does not explain why QI fell.",
+        "text": "A news headline read: {e22}.",
         "evidence": [
-          "e5",
-          "e13",
-          "e14",
-          "e22",
-          "e23",
-          "e24"
+          "e22"
         ]
       }
     ]
