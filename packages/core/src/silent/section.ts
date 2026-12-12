@@ -11,7 +11,9 @@ function coverage(covers: Evidence | undefined): Sentence[] {
   const covered = covers.value === 'yes';
   return [
     {
-      text: `The CoinGecko trades route returns only recent trades, so older large trades are not counted. These trades ${covered ? 'cover' : 'do not cover'} the whole window of the move.`,
+      text: covered
+        ? 'These trades cover the whole window of the move.'
+        : 'These trades do not cover the whole window of the move: the read reached only the range stated above, so large trades outside it are not counted.',
       evidence: [covers.id],
     },
   ];

@@ -104,7 +104,7 @@ describe('movers whoknew active', () => {
     );
     expect(result.code, result.stderr).toBe(0);
     expect(result.stdout).toContain('Watched wallets: 0.');
-    expect(result.stdout).toContain('CoinGecko has no wallet stream');
+    expect(result.stdout).toContain('Only pools that the agent buffers are read');
     expect(result.stdout).toContain('so no wallet is watched');
     expect(result.stdout).toContain('Powered by CoinGecko API');
   });

@@ -266,7 +266,7 @@ ${moveText(note, asMarkdown)}`
     {
       title: 'Early buyers are active',
       description:
-        'Stored notes about wallets that were among the largest buyers before more than one news item and are buying a token now while the Angler feed holds no item for it. Each note has the purchases (USD, transaction, time), the earlier events, the Angler check and the buffered window covered. Only pools the agent buffers are read: CoinGecko has no wallet stream. It shows what the data holds, not who owns a wallet or why it traded. Also returns how many wallets are watched. The text is the result first, then each note with numbered sources (`markdown: true` gives the Markdown with links).',
+        'Stored notes about wallets that were among the largest buyers before more than one news item and are buying a token now while the Angler feed holds no item for it. Each note has the purchases (USD, transaction, time), the earlier events, the Angler check and the buffered window covered. Only pools the agent buffers are read. It shows what the data holds, not who owns a wallet or why it traded. Also returns how many wallets are watched. The text is the result first, then each note with numbered sources (`markdown: true` gives the Markdown with links).',
       inputSchema: { markdown },
       outputSchema: { notes: z.array(earlyActiveNoteSchema), watched: z.number().int() },
       annotations: { readOnlyHint: true, openWorldHint: false },
