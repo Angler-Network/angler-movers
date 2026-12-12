@@ -6,12 +6,14 @@ import {
   createNewsArrival,
   createWhoKnew,
   earlyActiveMarkdown,
+  earlyActiveTerminal,
   errorName,
   followedList,
   olderNotRead,
   priceAfterUpdated,
   renderNote,
   repeatMarkdown,
+  repeatTerminal,
   resolveScope,
   runBackfill,
   runTradePoller,
@@ -117,22 +119,26 @@ export async function whoknewShow(
 }
 
 /** The wallets among the largest buyers before more than one news item, with the windows read. */
-export async function whoknewBuyers(config: Config, out: Out): Promise<void> {
+export async function whoknewBuyers(config: Config, out: Out, terminal = false): Promise<void> {
   const report = await createWhoKnew(config).repeatBuyers();
   const { whoKnew } = await countOlder(config);
+  const { coingeckoUrl } = config.attribution;
   out(
     withOlder(
-      repeatMarkdown(report, { coingeckoUrl: config.attribution.coingeckoUrl }),
+      terminal
+        ? repeatTerminal(report, { coingeckoUrl })
+        : repeatMarkdown(report, { coingeckoUrl }),
       olderNotRead(report, whoKnew),
     ),
   );
 }
 
 /** The notes of watched wallets buying a token with no news in the Angler feed, and how many wallets are watched. */
-export async function whoknewActive(config: Config, out: Out): Promise<void> {
+export async function whoknewActive(config: Config, out: Out, terminal = false): Promise<void> {
   const whoKnew = createWhoKnew(config);
   const early = createEarlyActive(config, whoKnew);
-  const text = earlyActiveMarkdown(await early.list(), {
+  const render = terminal ? earlyActiveTerminal : earlyActiveMarkdown;
+  const text = render(await early.list(), {
     coingeckoUrl: config.attribution.coingeckoUrl,
     watched: await early.watched(),
     demo: config.demoMode,

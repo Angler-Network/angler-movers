@@ -15,7 +15,7 @@ export const USAGE = `Usage: movers <command>
   grade                            grade the notes whose hour is over against the pool price
   demo                             the Who knew note of the recorded news item (demo mode, no key)
   whoknew <news-id|token>          what traded before a news item, for a news id or a token
-                                   (demo and whoknew print Markdown with --markdown, and when piped)
+                                   (demo, explain and the whoknew commands print Markdown with --markdown, and when piped)
   whoknew buyers                   wallets among the largest buyers before more than one news item
   whoknew active                   watched wallets buying a token with no news in the Angler feed
   whoknew backfill [--days <n>] [--max-calls <n>]
@@ -28,12 +28,12 @@ export const USAGE = `Usage: movers <command>
   help                             show this text`;
 
 export type Command =
-  | { name: 'explain'; query: string; window?: Move['window']; force?: true }
+  | { name: 'explain'; query: string; window?: Move['window']; force?: true; markdown?: true }
   | { name: 'watch'; once: boolean }
   | { name: 'whoknew-watch' }
   | { name: 'whoknew-backfill'; days?: number; maxCalls?: number }
-  | { name: 'whoknew-buyers' }
-  | { name: 'whoknew-active' }
+  | { name: 'whoknew-buyers'; markdown: boolean }
+  | { name: 'whoknew-active'; markdown: boolean }
   | { name: 'whoknew'; query: string; markdown: boolean }
   | { name: 'grade' }
   | { name: 'demo'; markdown: boolean }
@@ -77,7 +77,10 @@ export function parseCommand(argv: string[]): Command {
   switch (name) {
     case 'explain': {
       const query = only(args, 'symbol or mint');
-      const force = values.force === true ? { force: true as const } : {};
+      const force = {
+        ...(values.force === true && { force: true as const }),
+        ...(values.markdown === true && { markdown: true as const }),
+      };
       if (values.window === undefined) return { name, query, ...force };
       const window = moveSchema.shape.window.safeParse(values.window);
       if (!window.success) throw new UsageError('--window must be one of: 1h, 6h, 24h.');
@@ -99,9 +102,9 @@ export function parseCommand(argv: string[]): Command {
           }),
         };
       }
-      if (query === 'buyers') return { name: 'whoknew-buyers' };
+      if (query === 'buyers') return { name: 'whoknew-buyers', markdown: values.markdown === true };
       return query === 'active'
-        ? { name: 'whoknew-active' }
+        ? { name: 'whoknew-active', markdown: values.markdown === true }
         : { name, query, markdown: values.markdown === true };
     }
     case 'demo':

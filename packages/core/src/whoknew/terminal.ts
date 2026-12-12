@@ -1,52 +1,12 @@
 import type { Evidence } from '../model.ts';
-import { ATTRIBUTION_TEXT, citedSources } from '../note/cited.ts';
+import { ATTRIBUTION_TEXT } from '../note/cited.ts';
 import { formatAddress, formatTime, formatValue } from '../note/format.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
+import { clean, sourceBook, table } from '../note/terminal-text.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { noFlowLine } from './no-flow.ts';
 import { LIMITS_SENTENCE } from './sentences.ts';
 import { leadPool, VERDICT_TEXT, type VerdictRules, verdictOf } from './verdict.ts';
-
-/** News text comes from third parties: a control character in a title must not reach a terminal. */
-const clean = (text: string) => text.replace(/\p{Cc}/gu, ' ');
-
-/** Sources in the order they are first cited; a figure line ends with `[n]` for each page it rests on. */
-function sourceBook(byId: ReadonlyMap<string, Evidence>) {
-  const urls: { url: string; name: string }[] = [];
-  return {
-    cite(ids: readonly (string | undefined)[]): string {
-      const marks = citedSources(
-        ids.filter((id) => id !== undefined),
-        byId,
-      ).map(({ url, name }) => {
-        let at = urls.findIndex((known) => known.url === url);
-        if (at < 0) at = urls.push({ url, name }) - 1;
-        return `[${at + 1}]`;
-      });
-      return marks.length > 0 ? ` ${marks.join('')}` : '';
-    },
-    /** One page under a name that says what it is: a wallet, its signer, a transaction, a pool. */
-    citeAs(id: string | undefined, name: string): string {
-      const source = id === undefined ? undefined : byId.get(id)?.source;
-      if (!source) return '';
-      const at = urls.findIndex((known) => known.url === source.url);
-      if (at < 0) return ` [${urls.push({ url: source.url, name })}]`;
-      const known = urls[at];
-      if (known) known.name = name;
-      return ` [${at + 1}]`;
-    },
-    list: () => urls.map(({ url, name }, at) => `  [${at + 1}] ${name}: ${url}`),
-  };
-}
-
-function table(head: readonly string[], rows: readonly (readonly string[])[]): string[] {
-  const widths = head.map((title, at) =>
-    Math.max(title.length, ...rows.map((row) => row[at]?.length ?? 0)),
-  );
-  const line = (cells: readonly string[]) =>
-    `  ${cells.map((cell, at) => cell.padEnd(widths[at] ?? 0)).join('  ')}`.trimEnd();
-  return [line(head), ...rows.map(line)];
-}
 
 /** A figure as the note shows it; a zero amount is "none", never "$0.00". */
 function shownFrom(byId: ReadonlyMap<string, Evidence>) {
