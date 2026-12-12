@@ -4,6 +4,8 @@ import type { Config } from '../config.ts';
 import { causeOf } from '../evidence/cause.ts';
 import {
   LIQUIDITY_LABEL,
+  POOL_CHOICE_LABEL,
+  POOL_CREATED_LABEL,
   POOL_VOLUME_LABEL,
   PRICE_CHANGE_LABEL,
 } from '../evidence/coingecko-items.ts';
@@ -28,6 +30,9 @@ export function cardFigures(evidence: readonly Evidence[]) {
     change: noteChangeItem(evidence) ?? labelled('price_change', PRICE_CHANGE_LABEL),
     volume: labelled('volume', POOL_VOLUME_LABEL),
     liquidity: labelled('liquidity', LIQUIDITY_LABEL),
+    /** The pool the figures are about, and when it was created when it is younger than the window. */
+    pool: labelled('pool', POOL_CHOICE_LABEL),
+    created: labelled('pool', POOL_CREATED_LABEL),
   };
 }
 
@@ -62,11 +67,11 @@ export function moveCardOf(
   evidence: readonly Evidence[],
   { at, demo, marketShare }: { at: string; demo: boolean; marketShare: number },
 ): MoveCard {
-  const { change, volume, liquidity } = cardFigures(evidence);
+  const { change, volume, liquidity, pool, created } = cardFigures(evidence);
   return {
     id: moveCardId(move),
     move,
-    evidence: [change, volume, liquidity].filter((item) => item !== undefined),
+    evidence: [change, volume, liquidity, pool, created].filter((item) => item !== undefined),
     news: newsState(evidence),
     cause: causeOf(move, evidence, { marketShare }),
     createdAt: at,

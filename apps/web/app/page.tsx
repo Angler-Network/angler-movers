@@ -36,6 +36,13 @@ export default async function NoteList({
   const movingPage = paged(moving, page, config.webPageSize);
   const status = await readStatus(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
+  const mintCounts = moving.reduce((counts, { move }) => {
+    counts.set(move.token.mint, (counts.get(move.token.mint) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
+  const repeatedMints = new Set(
+    [...mintCounts].filter(([, count]) => count > 1).map(([mint]) => mint),
+  );
   const writerPaused = pausedParts(status).some(({ service }) => service === 'llm');
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
@@ -68,7 +75,8 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
-      <h2 className="mb-4 text-section font-semibold">Moving now</h2>
+      <h2 className="text-section font-semibold">Moving now</h2>
+      <p className="mb-4 text-body text-app-muted">Newest first.</p>
       <ListControls label="Filter the moves by token" placeholder="Filter these moves" />
 
       {moving.length === 0 ? (
@@ -83,6 +91,7 @@ export default async function NoteList({
               item={item}
               siteDemo={config.demoMode}
               writerPaused={writerPaused}
+              showPool={repeatedMints.has(item.move.token.mint)}
             />
           ))}
         </ul>
