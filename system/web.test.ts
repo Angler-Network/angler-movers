@@ -39,6 +39,8 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/grades': () => ['Track record', 'We grade every call', 'Direction: not stated'],
   '/grades/method': () => ['Method', 'Held-out test'],
+  '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],
+  '/token/[mint]': () => [event.symbol, 'Before the news', ATTRIBUTION],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
   '/who-knew/buyers': () => [
     'Repeat early buyers',
@@ -186,14 +188,16 @@ describe('next start on the production build, with no key in the environment', (
       const visits =
         route === '/who-knew/[id]'
           ? [{ path: `/who-knew/${event.newsId}-${event.mint}`, note: undefined }]
-          : route.includes('[id]')
-            ? await Promise.all(
-                tokens.map(async ({ mint }) => ({
-                  path: route.replace('[id]', mint),
-                  note: await recordedNote(mint),
-                })),
-              )
-            : [{ path: route, note: undefined }];
+          : route === '/token/[mint]'
+            ? [{ path: `/token/${event.mint}`, note: undefined }]
+            : route.includes('[id]')
+              ? await Promise.all(
+                  tokens.map(async ({ mint }) => ({
+                    path: route.replace('[id]', mint),
+                    note: await recordedNote(mint),
+                  })),
+                )
+              : [{ path: route, note: undefined }];
       for (const { path, note } of visits) {
         const { status, html } = await page(path);
         expect(status, path).toBe(200);
