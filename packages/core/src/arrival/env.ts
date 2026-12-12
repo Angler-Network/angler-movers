@@ -25,6 +25,8 @@ export const arrivalEnvSchema = z.object({
   // within this many seconds of the first is the same story: it is merged into the first event.
   WHOKNEW_DUPLICATE_WINDOW_SEC: z.coerce.number().int().min(0).max(86_400).default(1_800),
   WHOKNEW_SEEN_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(72),
+  // The status line and /api/health count what the watcher did in this many past hours (at most the seen TTL).
+  WHOKNEW_ACTIVITY_HOURS: z.coerce.number().int().min(1).max(72).default(24),
   // The text where the coin's name or symbol must appear as a whole word for the coin to be the
   // subject of the news. `none` turns the rule off.
   WHOKNEW_SUBJECT_FIELDS: csvList('title,summary').pipe(
@@ -78,6 +80,8 @@ export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
     duplicateWindowSec: env.WHOKNEW_DUPLICATE_WINDOW_SEC,
     titleRules,
     seenFile: 'whoknew-seen.json',
+    activityFile: 'whoknew-activity.json',
+    activityHours: env.WHOKNEW_ACTIVITY_HOURS,
     subjectFields: env.WHOKNEW_SUBJECT_FIELDS.filter((field) => field !== 'none'),
   } as const;
 }

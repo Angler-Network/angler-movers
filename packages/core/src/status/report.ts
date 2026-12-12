@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { type ActivityReport, readActivity } from '../arrival/activity.ts';
 import type { Config } from '../config.ts';
 import { isMissingFile } from '../fs-error.ts';
 import type { Service } from '../http.ts';
@@ -26,6 +27,8 @@ export interface StatusReport {
   poolsWatched: number;
   newsAnalysed: number;
   newsHours: number;
+  /** What the Who knew watcher did with the news lately: the last note and what it read and skipped. */
+  whoKnew: ActivityReport;
 }
 
 const latest = (a: string | undefined, b: string | undefined) =>
@@ -107,6 +110,7 @@ export async function readStatus(config: Config, now: number = Date.now()): Prom
     poolsWatched: Object.keys(buffer.pools).length,
     newsAnalysed: await newsAnalysed(config),
     newsHours: config.arrival.seenTtlHours,
+    whoKnew: await readActivity(config, now),
   };
 }
 
