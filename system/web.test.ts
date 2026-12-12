@@ -274,7 +274,7 @@ describe('next start on the production build, with no key in the environment', (
     expect(llmsText).toMatch(/^# Angler Movers/);
     expect(llmsText).toContain('/api/openapi.json');
     expect(llmsText).toContain('docs/agents.md');
-    expect(llmsText).toContain(`${base}/mcp`);
+    expect(llmsText).toMatch(/https?:\/\/\S+\/mcp \(Streamable HTTP\)/);
     expect(html).toContain('For agents:');
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
