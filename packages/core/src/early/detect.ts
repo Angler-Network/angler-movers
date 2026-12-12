@@ -8,7 +8,12 @@ import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
 import { type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { RpcUnavailableError, receiverOf, type TransferSource } from '../sources/solana/index.ts';
+import {
+  RpcUnavailableError,
+  receiverFailure,
+  receiverOf,
+  type TransferSource,
+} from '../sources/solana/index.ts';
 import { MS_PER_SEC } from '../time.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { repeatEarlyBuyers } from '../whoknew/repeat.ts';
@@ -145,7 +150,7 @@ export function createDetector(deps: DetectorDeps): Detector {
         .transfer(buy.txHash, candidate.mint)
         .then((raw) => receiverOf(raw, buy.wallet))
         .catch((error: unknown) => {
-          warn(`early: receiver of a transaction not read (${errorName(error)})`);
+          warn(`early: ${receiverFailure(error)}`);
           // The node limits the calls: the rest of the pass would only wait for the same refusal.
           if (error instanceof RpcUnavailableError) budget.left = 0;
           return undefined;

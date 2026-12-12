@@ -4,6 +4,7 @@ import {
   countOlder,
   createEarlyActive,
   createNewsArrival,
+  createRpc,
   createWhoKnew,
   earlyActiveMarkdown,
   earlyActiveTerminal,
@@ -19,6 +20,7 @@ import {
   runTradePoller,
   type StatusRecorder,
   terminalNote,
+  verifyCommit,
 } from '@angler-movers/core';
 import { deliver } from '../adapters/index.ts';
 import type { Log, Out } from '../log.ts';
@@ -109,7 +111,7 @@ export async function whoknewShow(
   for (const note of notes) {
     out(
       terminal
-        ? terminalNote(note, rules, { coingeckoUrl })
+        ? terminalNote(note, rules, { coingeckoUrl, solana: config.solana })
         : renderNote(note, 'markdown', { coingeckoUrl }),
     );
     out(
@@ -158,17 +160,55 @@ export async function whoknewBackfill(
     { info: log.warn, warn: log.warn, debug: () => undefined },
     options,
   );
-  const skipped = Object.entries(result.skipped)
-    .sort((a, b) => b[1] - a[1])
-    .map(([reason, count]) => `${count} ${reason}`)
-    .join('; ');
+  const stored = result.alreadyStored;
   out(
     [
       `Backfill: ${result.items} news items (${result.alreadyDone} read in an earlier run), ${result.events} events, ${result.written} notes written.`,
-      skipped ? `No note for: ${skipped}.` : undefined,
+      stored > 0
+        ? `${stored} ${stored === 1 ? 'event already had' : 'events already had'} a note.`
+        : undefined,
+      ...result.unwritten.map(
+        ({ newsId, symbol, reason }) => `No note for news ${newsId} ${symbol}: ${reason}.`,
+      ),
       `CoinGecko calls: ${result.calls}.${result.stoppedByBudget ? ' Stopped at the call limit: run it again to go on.' : ''}`,
     ]
       .filter((line) => line !== undefined)
       .join('\n'),
   );
+}
+
+/** The hash of each note of a news id or a token as it is now, against the hash in the memo that the chain holds. */
+export async function whoknewVerify(config: Config, query: string, out: Out): Promise<void> {
+  const rpc = createRpc(config.noteCommit.rpcUrl, config.httpTimeoutMs);
+  for (const note of await createWhoKnew(config).find(query)) {
+    const result = await verifyCommit(note, rpc);
+    switch (result.kind) {
+      case 'no-commit':
+        out(
+          `Note ${note.id}: no record on chain (NOTE_COMMIT_SECRET_KEY was not set when it was stored).`,
+        );
+        break;
+      case 'no-record':
+        out(
+          `Note ${note.id}: nothing to verify, the memo was not ${result.status === 'skipped' ? 'sent (the hourly limit was reached)' : 'sent (the send failed)'}.`,
+        );
+        break;
+      case 'not-found':
+        out(
+          `Note ${note.id}: the node does not hold the transaction ${result.signature}. It may not be confirmed yet, or NOTE_COMMIT_RPC_URL names another cluster.`,
+        );
+        break;
+      case 'checked':
+        out(
+          [
+            `Note ${note.id}: ${result.match ? 'the hash matches' : 'the hash does NOT match'}.`,
+            `  memo on chain    ${result.onChain ?? 'not a memo of this agent'}`,
+            `  stored in note   ${result.stored}`,
+            `  computed now     ${result.recomputed}`,
+            `  transaction      ${result.signature}${result.blockTime ? ` (block time ${result.blockTime})` : ''}`,
+          ].join('\n'),
+        );
+        break;
+    }
+  }
 }

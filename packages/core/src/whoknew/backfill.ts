@@ -43,8 +43,10 @@ export interface BackfillResult {
   alreadyDone: number;
   events: number;
   written: number;
-  /** Why an event got no note, with how many. */
-  skipped: Record<string, number>;
+  /** Events whose note was stored before: by an earlier run or by the watcher. */
+  alreadyStored: number;
+  /** Each event that got no note, with the reason. */
+  unwritten: { newsId: number; symbol: string; reason: string }[];
   calls: number;
   stoppedByBudget: boolean;
 }
@@ -98,12 +100,10 @@ export async function backfillWhoKnew(
     alreadyDone: items.filter((news) => done.has(news.id)).length,
     events: 0,
     written: 0,
-    skipped: {},
+    alreadyStored: 0,
+    unwritten: [],
     calls: 0,
     stoppedByBudget: false,
-  };
-  const skip = (reason: string) => {
-    result.skipped[reason] = (result.skipped[reason] ?? 0) + 1;
   };
 
   for (const news of items) {
@@ -120,12 +120,17 @@ export async function backfillWhoKnew(
     let complete = true;
     for (const event of events) {
       result.events++;
-      if (await store.get(whoKnewNoteId(event.newsId, event.mint))) continue;
+      if (await store.get(whoKnewNoteId(event.newsId, event.mint))) {
+        result.alreadyStored++;
+        continue;
+      }
       if (deps.calls() >= maxCalls) {
         result.stoppedByBudget = true;
         complete = false;
         break;
       }
+      const skip = (reason: string) =>
+        result.unwritten.push({ newsId: event.newsId, symbol: event.symbol, reason });
       try {
         const note = await analyzer.analyze(event, skip);
         if (note) {
@@ -136,7 +141,7 @@ export async function backfillWhoKnew(
         log.warn(
           `backfill: ${event.symbol} news ${event.newsId} not written (${errorName(error)})`,
         );
-        skip('an error');
+        skip(`the analysis failed (${errorName(error)})`);
       }
     }
     if (!complete) break;

@@ -4,6 +4,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { BuyersTable } from '@/components/buyers-table';
 import { Card, FoldCard } from '@/components/card';
+import { CommitLine } from '@/components/commit-line';
 import { CoverageLine, LimitsLine } from '@/components/coverage-lines';
 import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
@@ -95,6 +96,7 @@ export default async function WhoKnewPage({ params }: Props) {
       <div className="space-y-1 px-1">
         {lead && <CoverageLine summary={lead} byId={byId} />}
         <LimitsLine />
+        <CommitLine note={note} />
       </div>
       <div className="grid gap-3">
         {note.why && (
