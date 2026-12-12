@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { evidenceSchema, noteDraftSchema } from '../model.ts';
 import { formatSchema } from '../store/format.ts';
 import { flowChartSchema } from './flow-chart.ts';
+import { poolTradesSchema } from './stored-trades.ts';
 
 /** An evidence id: every cell of a summary table is a stored item, never a computed value. */
 const evidenceId = z.string().regex(/^e\d+$/);
@@ -116,6 +117,8 @@ export const whoKnewNoteSchema = z.object({
   summary: z.array(poolSummarySchema).optional(),
   /** The minute-by-minute flow and price of the pool the note leads with. Absent in notes stored before it was kept, and when no pool has trades. */
   chart: flowChartSchema.optional(),
+  /** The trades the figures of each pool add up, so a reader can see what a figure is the sum of. Absent in notes stored before they were kept. */
+  trades: z.array(poolTradesSchema).optional(),
   /** Why the news is linked to the token: the tag Angler gave, the coin it names, and where the symbol or name stands in the news. Absent when the subject rule was off. */
   why: z.object({ tag: evidenceId, coin: evidenceId.optional(), match: evidenceId }).optional(),
   /** Indexes of the sentences a short post keeps: the coverage and the limits. */

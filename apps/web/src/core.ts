@@ -47,6 +47,7 @@ export const {
   formatPeriod,
   formatTime,
   formatUsd,
+  explorerPageUrl,
   formatValue,
   isFlatChange,
   moveSpan,

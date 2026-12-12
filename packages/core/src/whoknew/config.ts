@@ -39,6 +39,8 @@ export const whoKnewEnvShape = {
   WHOKNEW_BACKFILL_MAX_CALLS: z.coerce.number().int().min(1).default(3_000),
   // Each listed buyer costs one Solana RPC call, to read who received the token. Past this many in a note, a buyer is listed as a signer.
   WHOKNEW_RECEIVER_MAX_CALLS: z.coerce.number().int().min(0).max(100).default(10),
+  // A note keeps the trades its figures add up, for the sheet that opens on a figure. A pool with more keeps the largest this many and says so.
+  WHOKNEW_STORED_TRADES_MAX: z.coerce.number().int().min(1).max(5_000).default(500),
   // The repeat early buyers views list the windows of this many notes, newest first.
   WHOKNEW_REPEAT_MAX_WINDOWS: z.coerce.number().int().min(1).max(500).default(20),
 };
@@ -87,6 +89,7 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     backfillSliceDays: 3,
     backfillMaxCalls: env.WHOKNEW_BACKFILL_MAX_CALLS,
     receiverMaxCalls: env.WHOKNEW_RECEIVER_MAX_CALLS,
+    storedTradesMax: env.WHOKNEW_STORED_TRADES_MAX,
     repeatMaxWindows: env.WHOKNEW_REPEAT_MAX_WINDOWS,
     storeSubdir: 'whoknew',
     pendingFile: 'whoknew-pending.json',

@@ -8,6 +8,7 @@ import { CoverageLine, LimitsLine } from '@/components/coverage-lines';
 import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
+import { FigureSheet } from '@/components/figure-sheet';
 import { FlowChartCard } from '@/components/flow-chart-card';
 import { KeyFacts } from '@/components/key-facts';
 import { NoteHeader } from '@/components/note-header';
@@ -17,6 +18,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
 import { evidenceById, leadPool, loadConfig, priceAfterUpdated } from '@/src/core';
+import { figureDetails } from '@/src/figure-details';
 import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
 import { noteVerdict } from '@/src/verdict';
@@ -130,6 +132,7 @@ export default async function WhoKnewPage({ params }: Props) {
         </div>
       </div>
 
+      <FigureSheet details={figureDetails(note, config)} />
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />
     </>
   );

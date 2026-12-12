@@ -8,6 +8,7 @@ import type { After } from './after.ts';
 import type { ChartSeries } from './flow-chart.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { type Ids, present, say, type Tagged } from './say.ts';
+import type { PoolTrades } from './stored-trades.ts';
 
 type Key = (name: string) => string;
 
@@ -338,6 +339,7 @@ export interface Chosen {
   receivers: Receivers;
   after: Pick<After, 'candles' | 'complete' | 'read'>;
   chart: ChartSeries;
+  trades: Omit<PoolTrades, 'pool'>;
 }
 
 export interface DraftParts {
