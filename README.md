@@ -25,6 +25,7 @@ The command needs Node.js 26 and no key. It prints the Who knew note of a record
 | Honest results | Grades every call against candles. The direction call is not stated because it did not beat chance | The `/grades` page of the web view |
 | Runs with no key | Demo mode replays recorded data in this repository | [Run the demo](#run-the-demo) |
 | Survives a failing service | The home page names the paused part and keeps the data cards; `/api/health` reports each service | `/api/health` |
+| Readable by agents | MCP tools with a verdict and a page on each result; read-only JSON routes with OpenAPI; `/llms.txt` | [docs/agents.md](docs/agents.md) |
 
 ## Who knew?
 

@@ -108,6 +108,11 @@ const envSchema = z
       .url()
       .default('https://github.com/Angler-Network/angler-movers#who-knew-watcher'),
 
+    // The page for agents (MCP, JSON routes, how to cite): the foot of every page and /llms.txt link it.
+    WEB_AGENTS_DOCS_URL: z
+      .url()
+      .default('https://github.com/Angler-Network/angler-movers/blob/main/docs/agents.md'),
+
     // A public channel where the agent posts: the foot of the web view links it when it is set.
     WEB_CHANNEL_URL: z.url().optional(),
 
@@ -258,6 +263,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
     gradesPageSize: env.GRADES_PAGE_SIZE,
     whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
+    agentsDocsUrl: env.WEB_AGENTS_DOCS_URL,
     channelUrl: env.WEB_CHANNEL_URL,
     telegram: {
       botToken: env.TELEGRAM_BOT_TOKEN,

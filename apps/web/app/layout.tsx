@@ -28,7 +28,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const { channelUrl } = loadConfig();
+  const { channelUrl, agentsDocsUrl } = loadConfig();
   return (
     <html lang="en" className={sora.variable}>
       <body className="font-sans text-app-ink antialiased">
@@ -49,15 +49,29 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
-        {channelUrl && (
-          <footer className="mx-auto max-w-3xl px-4 pb-8 text-body text-app-muted">
-            The agent posts its notes in a public channel:{' '}
-            <a href={channelUrl} className="underline" target="_blank" rel="noopener noreferrer">
-              open the channel
+        <footer className="mx-auto max-w-3xl space-y-1 px-4 pb-8 text-center text-label text-app-muted">
+          {channelUrl && (
+            <p>
+              The agent posts its notes in a public channel:{' '}
+              <a href={channelUrl} className="underline" target="_blank" rel="noopener noreferrer">
+                open the channel
+              </a>
+              .
+            </p>
+          )}
+          <nav aria-label="For agents" className="flex flex-wrap justify-center gap-x-4">
+            <span>For agents:</span>
+            <a href={agentsDocsUrl} className="underline" target="_blank" rel="noopener noreferrer">
+              MCP and JSON guide
             </a>
-            .
-          </footer>
-        )}
+            <a href="/llms.txt" className="underline">
+              llms.txt
+            </a>
+            <a href="/api/openapi.json" className="underline">
+              OpenAPI
+            </a>
+          </nav>
+        </footer>
       </body>
     </html>
   );
