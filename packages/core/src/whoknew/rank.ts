@@ -88,12 +88,14 @@ export function rankNotes<T extends Scored & Pick<WhoKnewNote, 'news'>>(
     .sort((a, b) => b.score - a.score || publishedAt(b.note) - publishedAt(a.note));
 }
 
-/** The highest scoring note of the news published in the last `hours` before `nowMs`, if any scores above zero. */
+/** The highest scoring note of the news published in the last `hours` before `nowMs` whose flow the verdict calls unusual, if there is one. A price move alone does not lead. */
 export function strongest<T extends Scored & Pick<WhoKnewNote, 'news'>>(
   ranked: readonly Ranked<T>[],
   hours: number,
   nowMs: number,
 ): Ranked<T> | undefined {
   const since = nowMs - hours * MS_PER_HOUR;
-  return ranked.find(({ note, score }) => score > 0 && publishedAt(note) >= since);
+  return ranked.find(
+    ({ note, score, unusual }) => unusual && score > 0 && publishedAt(note) >= since,
+  );
 }

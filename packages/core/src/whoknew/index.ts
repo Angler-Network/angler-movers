@@ -18,6 +18,7 @@ export {
   type Ranked,
   type RankRules,
   rankNotes,
+  rankRules,
   strongest,
 } from './rank.ts';
 export {

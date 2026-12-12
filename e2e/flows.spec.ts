@@ -361,3 +361,23 @@ test.describe('the token field in the header', () => {
     expect((await page.goto('/token/not-a-mint'))?.status()).toBe(404);
   });
 });
+
+test('the Who knew list can be put in order and filtered, and says so when no note matches', async ({
+  page,
+}) => {
+  await page.goto('/who-knew?order=strongest');
+  await expect(page.getByRole('link', { name: 'Strongest first' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await expect(page.locator(`a[href="/who-knew/${whoKnew.id}"]`).first()).toBeVisible();
+
+  await page.getByRole('link', { name: 'With a price move' }).click();
+  await expect(page).toHaveURL(/show=move/);
+  const note = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
+  if ((await note.count()) === 0) {
+    await expect(page.locator('main')).toContainText('No note matches this filter.');
+    await page.getByRole('link', { name: 'Show all notes' }).click();
+    await expect(note.first()).toBeVisible();
+  }
+});

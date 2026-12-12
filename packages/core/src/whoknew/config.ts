@@ -29,7 +29,7 @@ export const whoKnewEnvShape = {
   // The score of an event: its flow before the news (how many times the period before it was traded,
   // weighed by how one-sided the trading was) plus this many points for each percent of price change
   // after it. A price change of at least WHOKNEW_PRICE_MOVE_PCT percent is a price move. The home
-  // page leads with the highest score of the last WHOKNEW_LEAD_HOURS hours.
+  // page leads with the highest score, among the events flagged unusual, of the last WHOKNEW_LEAD_HOURS hours.
   WHOKNEW_SCORE_PRICE_WEIGHT: z.coerce.number().min(0).default(0.5),
   WHOKNEW_PRICE_MOVE_PCT: z.coerce.number().positive().default(3),
   WHOKNEW_LEAD_HOURS: z.coerce.number().int().min(1).max(720).default(72),
