@@ -1,10 +1,13 @@
 import type { Config, Evidence, Note, WhoKnewNote } from '@angler-movers/core';
 import {
   CAUSE_TEXT,
+  cardFigures,
   causeOf,
   evidenceById,
   formatValue,
   noFlowLine,
+  POOL_LIQUIDITY_NAME,
+  poolVolumeName,
   toPlainText,
   VERDICT_TEXT,
 } from './core.ts';
@@ -64,10 +67,10 @@ export function moveShare(note: Note, config: Config): Share {
   const change = formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' });
   const cause = CAUSE_TEXT[causeOf(move, note.evidence, config.evidence)];
   const [lead] = note.draft.sentences;
-  const own = (kind: Evidence['kind']) => note.evidence.find((item) => item.kind === kind);
+  const { volume, liquidity } = cardFigures(note.evidence);
   const tiles = [
-    { label: 'Volume', item: own('volume') },
-    { label: 'Liquidity', item: own('liquidity') },
+    { label: poolVolumeName(move.window), item: volume },
+    { label: POOL_LIQUIDITY_NAME, item: liquidity },
   ].flatMap(({ label, item }) => (item ? [{ label, value: formatValue(item) }] : []));
   return {
     title: `${move.token.symbol} ${change} in ${move.window}. Cause: ${cause}`,

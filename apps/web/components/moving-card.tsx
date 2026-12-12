@@ -7,7 +7,7 @@ import { DemoBadge } from '@/components/demo-badge';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf } from '@/src/age';
-import { CAUSE_TEXT } from '@/src/core';
+import { CAUSE_TEXT, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
 import { searchText } from '@/src/format';
 
 const NEWS_TEXT = { yes: 'News found', no: 'No news found', 'not-checked': 'News not checked' };
@@ -46,8 +46,8 @@ export function MovingCard({ item }: { item: MovingNow }) {
         </time>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
-        <Figure label="Volume" item={item.volume} />
-        <Figure label="Liquidity" item={item.liquidity} />
+        <Figure label={poolVolumeName(move.window)} item={item.volume} />
+        <Figure label={POOL_LIQUIDITY_NAME} item={item.liquidity} />
       </dl>
       {note ? (
         <p className="mt-3 text-body leading-relaxed">

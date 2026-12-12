@@ -11,6 +11,9 @@ const core: typeof import('@angler-movers/core') = await import(
 
 export const {
   ATTRIBUTION_TEXT,
+  cardFigures,
+  POOL_LIQUIDITY_NAME,
+  poolVolumeName,
   coingeckoSource,
   walletLines,
   amountQualifier,

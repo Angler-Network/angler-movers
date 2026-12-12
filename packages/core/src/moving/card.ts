@@ -31,6 +31,10 @@ export function cardFigures(evidence: readonly Evidence[]) {
   };
 }
 
+/** What a card, a share picture and a post call the two figures: the same words wherever they are shown. */
+export const poolVolumeName = (window: Move['window']) => `Pool volume, ${window}`;
+export const POOL_LIQUIDITY_NAME = 'Pool liquidity';
+
 /**
  * A move the detector found and the agent collected the evidence for, kept before the model writes
  * its note. It holds only the items the card shows, so a page can show the move when the model is
