@@ -7,7 +7,7 @@ import { FixtureMissingError } from '../fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { topTradersSchema, walletPnlSchema } from '../sources/coingecko/schemas.ts';
 import type { RepeatBuyer } from './repeat.ts';
-import { pnlText, walletLines } from './wallet-lines.ts';
+import { hasNoPnlRecord, pnlText, walletLines } from './wallet-lines.ts';
 
 const NOW = new Date('2026-12-12T12:00:00Z');
 const MINT_A = 'A'.repeat(43);
@@ -187,5 +187,17 @@ describe('the profit text of a wallet', () => {
     expect(
       pnlText(line({ realizedUsd: 900, unrealizedUsd: 50, stableRealizedUsd: 10 }), 6_610, rules),
     ).toMatchObject({ stableShare: undefined, outsized: false });
+  });
+
+  it('has no profit text for a wallet CoinGecko holds no record of, and says so', () => {
+    const empty = line({
+      tokens: 0,
+      realizedUsd: 0,
+      unrealizedUsd: 0,
+      stableRealizedUsd: undefined,
+    });
+    expect(hasNoPnlRecord(empty)).toBe(true);
+    expect(pnlText(empty, 6_610, rules)).toBeUndefined();
+    expect(hasNoPnlRecord(line({}))).toBe(false);
   });
 });
