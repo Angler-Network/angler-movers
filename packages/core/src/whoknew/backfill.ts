@@ -22,7 +22,17 @@ const progressSchema = z.object({
   news: z.array(z.number().int()),
   /** The note format those items were decided under: a later format decides them again. */
   format: formatSchema,
+  /** The linking rules they were decided under: see `LINK_RULES`. */
+  rules: z.number().int().nonnegative().default(0),
 });
+
+/**
+ * The version of the rules that link a news item to a token, for the backfill only. A change that
+ * links more items (a name matched whatever joins its parts) raises it: the items are read again,
+ * and an event whose note is stored is skipped at the cost of one store read, so the notes already
+ * written stay. A change of what a note says raises `NOTE_FORMATS.whoknew` instead.
+ */
+const LINK_RULES = 1;
 
 export interface BackfillDeps {
   config: Config;
@@ -57,7 +67,9 @@ export interface BackfillResult {
 async function readProgress(path: string): Promise<Set<number>> {
   try {
     const progress = progressSchema.parse(JSON.parse(await readFile(path, 'utf8')));
-    return progress.format === NOTE_FORMATS.whoknew ? new Set(progress.news) : new Set();
+    return progress.format === NOTE_FORMATS.whoknew && progress.rules === LINK_RULES
+      ? new Set(progress.news)
+      : new Set();
   } catch (error) {
     if (!isMissingFile(error)) throw error;
     return new Set();
@@ -153,7 +165,7 @@ export async function backfillWhoKnew(
     done.add(news.id);
     await writeFileAtomic(
       progressPath,
-      `${JSON.stringify({ news: [...done], format: NOTE_FORMATS.whoknew })}\n`,
+      `${JSON.stringify({ news: [...done], format: NOTE_FORMATS.whoknew, rules: LINK_RULES })}\n`,
     );
   }
   result.calls = deps.calls();
