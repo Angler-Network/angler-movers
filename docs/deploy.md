@@ -129,7 +129,7 @@ No key is needed. This prints a note from the recorded fixtures:
 docker run --rm -v movers-data:/data ghcr.io/angler-network/angler-movers:main movers explain <symbol>
 ```
 
-The recorded symbols are in `packages/core/fixtures/manifest.json` (see the Quick start of the README). Then open `http://localhost:3000`. The web view lists the stored note.
+The recorded symbols are in `packages/core/fixtures/manifest.json` (see the "Run the demo" section of the README). Then open `http://localhost:3000`. The web view lists the stored note.
 
 ### Run the MCP server
 
