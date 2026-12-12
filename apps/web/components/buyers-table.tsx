@@ -12,8 +12,11 @@ type Buyer = PoolSummary['buyers'][number];
 /** Buyers listed before the rest fold into one line. The note orders them: automated-looking wallets last. */
 const BUYERS_SHOWN = 5;
 
-const CELL = 'py-0.5 md:table-cell md:py-2 md:pr-3';
-const SECOND = `${CELL} text-label text-app-muted before:mr-1 before:text-app-faint before:content-[attr(data-label)] md:text-body md:before:hidden`;
+const CELL = 'whitespace-nowrap md:table-cell md:py-2 md:pr-3';
+const LABEL =
+  'before:mr-1.5 before:text-app-faint before:content-[attr(data-label)] md:before:hidden';
+const FIGURE = `${CELL} text-label md:text-body ${LABEL}`;
+const SECOND = `${FIGURE} text-app-muted`;
 
 const value = (byId: ById, id: string | undefined) => (id ? byId.get(id)?.value : undefined);
 
@@ -23,7 +26,7 @@ function Wallet({ id, byId }: { id: string; byId: ById }) {
   const address = String(item.value);
   return (
     <span className="inline-flex items-center">
-      <span title={address} className="font-mono text-body">
+      <span title={address} className="whitespace-nowrap font-mono text-body">
         {formatAddress(address)}
       </span>
       <CopyButton value={address} label={`Copy address ${formatAddress(address)}`} />
@@ -55,7 +58,7 @@ function Tag({ buyer, byId }: { buyer: Buyer; byId: ById }) {
 function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const bought = value(byId, buyer.usd);
   const sold = value(byId, buyer.soldUsd);
-  if (typeof bought !== 'number' || typeof sold !== 'number') return <>-</>;
+  if (typeof bought !== 'number' || typeof sold !== 'number' || sold === 0) return <>-</>;
   const net = bought - sold;
   return (
     <span
@@ -72,9 +75,10 @@ function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: bool
   const receiver = buyer.receiver ?? buyer.wallet;
   const signer = buyer.receiver && value(byId, buyer.receiver) !== value(byId, buyer.wallet);
   const count = value(byId, buyer.signers);
+  const soldNothing = value(byId, buyer.soldUsd) === 0;
   return (
-    <tr className="grid grid-cols-3 gap-x-2 py-2 md:table-row md:py-0">
-      <td className={`${CELL} col-span-2 min-w-0`}>
+    <tr className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2 md:table-row md:py-0">
+      <td className={`${CELL} basis-full`}>
         <Wallet id={receiver} byId={byId} />
         <Tag buyer={buyer} byId={byId} />
         {signer && (
@@ -97,16 +101,16 @@ function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: bool
           )}
         </td>
       )}
-      <td className={`${CELL} text-right md:text-left`}>
+      <td className={FIGURE} data-label="Bought">
         <FigureLink id={buyer.usd} byId={byId} />
       </td>
       <td className={SECOND} data-label="Sold">
-        {value(byId, buyer.soldUsd) === 0 ? 'none' : <FigureLink id={buyer.soldUsd} byId={byId} />}
+        {soldNothing ? 'none' : <FigureLink id={buyer.soldUsd} byId={byId} />}
       </td>
-      <td className={SECOND} data-label="Diff">
+      <td className={`${SECOND}${soldNothing ? ' max-md:hidden' : ''}`} data-label="Net">
         <Difference buyer={buyer} byId={byId} />
       </td>
-      <td className={SECOND} data-label="Tx">
+      <td className={SECOND} data-label="Largest transaction">
         <FigureLink id={buyer.tx} byId={byId} />
         {buyer.txUsd && (
           <span className="hidden md:inline">
@@ -128,7 +132,7 @@ function Head({ signers }: { signers: boolean }) {
         <th className="py-1 pr-3 text-left font-medium">Bought</th>
         <th className="py-1 pr-3 text-left font-medium">Sold</th>
         <th className="py-1 pr-3 text-left font-medium" title="Bought minus sold">
-          Difference
+          Net
         </th>
         <th className="py-1 text-left font-medium">Largest transaction</th>
       </tr>

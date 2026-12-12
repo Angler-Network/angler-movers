@@ -26,7 +26,16 @@ type State = 'drawing' | 'ready' | 'unavailable';
  * Buys up and sells down for each minute, the pool price as a line, the publication as a vertical
  * line and the 15 minutes before it shaded. The library draws on the GPU, in the browser only.
  */
-export function FlowChart({ data, label }: { data: FlowChartData; label: string }) {
+export function FlowChart({
+  data,
+  label,
+  tallest,
+}: {
+  data: FlowChartData;
+  label: string;
+  /** The largest bar in USD, formatted by the page: the scale the chart axis leaves unnamed. */
+  tallest?: string | undefined;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<State>('drawing');
   const windowMinutes = Math.round((data.publishedAt - data.windowStart) / MS_PER_MIN);
@@ -107,14 +116,6 @@ export function FlowChart({ data, label }: { data: FlowChartData; label: string 
             style: { color: color.ink, width: 2, dashed: true },
             locked: true,
           },
-          {
-            id: 'published-label',
-            type: 'text',
-            text: 'Published',
-            points: [{ time: data.publishedAt, price: high }],
-            style: { color: color.ink, width: 1 },
-            locked: true,
-          },
         ]);
         chart.fit();
         setState('ready');
@@ -144,8 +145,9 @@ export function FlowChart({ data, label }: { data: FlowChartData; label: string 
         </p>
       )}
       <figcaption className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-label text-app-muted">
-        <span className="text-app-up">Bought, per minute</span>
-        <span className="text-app-down">Sold, per minute</span>
+        <span className="text-app-up">Bought, USD per minute</span>
+        <span className="text-app-down">Sold, USD per minute</span>
+        {tallest && <span>The scale of the bars is in US dollars; the tallest is {tallest}.</span>}
         <span>Dashed line: publication. Shaded: the {windowMinutes} minutes before it.</span>
         {data.coverage === 'before' && (
           <span>
