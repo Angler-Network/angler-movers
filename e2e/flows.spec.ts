@@ -154,6 +154,15 @@ for (const width of [390, 320]) {
   });
 }
 
+test('the first note of the Who knew list starts on the first screen of a 320 px phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/who-knew');
+  const card = page.locator(`a[href="/who-knew/${whoKnew.id}"]`).first();
+  expect((await card.boundingBox())?.y ?? Infinity).toBeLessThan(640);
+});
+
 test.describe('the wallet field', () => {
   const field = (page: import('@playwright/test').Page) => page.getByLabel('Wallet address');
   const submit = async (page: import('@playwright/test').Page, address: string) => {

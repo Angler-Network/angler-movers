@@ -8,7 +8,7 @@ import { MAPPING_RULES_FORMAT, NOTE_FORMATS } from '../store/format.ts';
 import { stillMapped } from './mapping.ts';
 import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
-import { repeatMarkdown } from './repeat-text.ts';
+import { repeatMarkdown, soldText } from './repeat-text.ts';
 import { createWhoKnew } from './service.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
@@ -510,5 +510,18 @@ describe('repeat early buyers across note formats', () => {
     const report = await whoKnew.repeatBuyers();
     expect(report.buyers.map((b) => b.wallet)).toEqual(['W']);
     expect(report.earlierRead).toBe(1);
+  });
+});
+
+describe('soldText', () => {
+  it.each([
+    [
+      { soldUsd: 279.26, soldCount: 2 },
+      'the same wallet sold $279.26 in 2 sell trades in the window',
+    ],
+    [{ soldUsd: 0, soldCount: 0 }, 'the same wallet made no sell in the window'],
+    [{}, 'the note holds no figure for what it sold in the window'],
+  ])('says what the wallet sold in plain words: %j', (event, text) => {
+    expect(soldText(event)).toBe(text);
   });
 });

@@ -36,10 +36,10 @@ function External({ href, children }: { href: string; children: React.ReactNode 
   return (
     <ExternalAnchor
       href={href}
-      className="inline-flex items-center gap-1 font-semibold underline decoration-app-hairline-strong underline-offset-2 hover:decoration-app-focus"
+      className="font-semibold underline decoration-app-hairline-strong underline-offset-2 hover:decoration-app-focus"
     >
       {children}
-      <ExternalLink className="size-3 text-app-faint" aria-hidden />
+      <ExternalLink className="ml-0.5 inline size-3 align-[-0.1em] text-app-faint" aria-hidden />
     </ExternalAnchor>
   );
 }
@@ -104,8 +104,8 @@ export default async function RepeatEarlyBuyers() {
                           </span>
                         ))}
                         . Largest transaction {formatUsd(event.txUsd)},{' '}
-                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>. In that
-                        window, {soldText(event)}.
+                        <External href={event.txUrl}>{formatAddress(event.tx)}</External>.{' '}
+                        <span className="first-letter:uppercase">{soldText(event)}</span>.
                       </p>
                       <p className="text-app-muted">
                         Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
