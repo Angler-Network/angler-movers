@@ -54,7 +54,7 @@ export function WhoKnewLead({
           }
         >
           <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
-          <EnglishSummary summary={note.news.summary} />
+          <EnglishSummary summary={note.news.summary} short />
           <p className="text-label text-app-muted">
             <time dateTime={note.news.publishedAt}>
               Published {formatTime(note.news.publishedAt)}
