@@ -25,6 +25,7 @@ import {
   loadConfig,
   plural,
   priceAfterUpdated,
+  storedWalletLines,
 } from '@/src/core';
 import { figureDetails } from '@/src/figure-details';
 import { whoKnewShare } from '@/src/note-share';
@@ -76,6 +77,7 @@ export default async function WhoKnewPage({ params }: Props) {
   }
 
   const { draft, evidence } = note;
+  const wallets = { lines: await storedWalletLines(config), rules: config.whoKnew };
   const byId = evidenceById(evidence);
   const verdict = noteVerdict(note, config);
   const pools = note.summary ?? [];
@@ -98,7 +100,7 @@ export default async function WhoKnewPage({ params }: Props) {
             </p>
           )}
           {lead.buyers.length > 0 ? (
-            <BuyersTable buyers={lead.buyers} byId={byId} />
+            <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} />
           ) : (
             <p className="text-body text-app-muted">No buyer is listed for this pool.</p>
           )}
