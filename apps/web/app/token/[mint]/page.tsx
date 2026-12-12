@@ -8,9 +8,10 @@ import { ExternalAnchor } from '@/components/external-link';
 import { MovingCard } from '@/components/moving-card';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhoKnewRows } from '@/components/who-knew-rows';
-import { base58Address, formatAddress, loadConfig, plural } from '@/src/core';
+import { base58Address, formatAddress, loadConfig } from '@/src/core';
 import { listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
+import { noNoteReason, tokenIdentity } from '@/src/tokens';
 import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
@@ -29,9 +30,11 @@ export default async function TokenPage({ params }: Props) {
   const [events, moves] = await Promise.all([listWhoKnew(config), listNotes(config)]);
   const mine = events.filter((note) => note.token.mint === mint);
   const moving = (await listMoving(config, moves)).filter((item) => item.move.token.mint === mint);
-  const symbol = mine[0]?.token.symbol ?? moving[0]?.move.token.symbol ?? formatAddress(mint);
+  const known = mine[0]?.token ?? moving[0]?.move.token;
+  const identity = known ?? (await tokenIdentity(config, mint));
+  const symbol = identity?.symbol ?? 'Token';
+  const reason = mine.length === 0 ? await noNoteReason(config, mint) : '';
   const { explorerUrl, explorerAccountPath } = config.solana;
-  const days = config.whoKnew.backfillDays;
 
   return (
     <>
@@ -39,6 +42,9 @@ export default async function TokenPage({ params }: Props) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <TokenAvatar symbol={symbol} image={mine[0]?.token.image} size="detail" />
         <h1 className="text-section font-semibold">{symbol}</h1>
+        {identity && 'name' in identity && identity.name && (
+          <span className="text-body text-app-muted">{identity.name}</span>
+        )}
         <span className="inline-flex items-center">
           <ExternalAnchor
             href={`${explorerUrl}${explorerAccountPath}${mint}`}
@@ -66,13 +72,9 @@ export default async function TokenPage({ params }: Props) {
         <h2 className="mb-3 text-title font-semibold">Before the news</h2>
         {mine.length === 0 ? (
           <div className="space-y-2 text-body">
-            <p>
-              No news about {symbol} in the Angler feed in the last {days} {plural(days, 'day')}.
-            </p>
+            <p>No Who knew note for {identity ? symbol : 'this token'} yet.</p>
             <p className="text-app-muted">
-              The agent reads the news of the last {days} {plural(days, 'day')} and every new item.
-              It writes a note when the news names this token and the trade data holds the 15
-              minutes before it.{' '}
+              {reason}{' '}
               <Link href="/who-knew" className="underline">
                 See all Who knew notes
               </Link>
