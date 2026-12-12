@@ -7,7 +7,14 @@ import type { Config } from '@angler-movers/core';
  */
 
 const MS_PER_MIN = 60_000;
-const hits = new Map<string, { windowStart: number; count: number }>();
+// One count for every route of the process: each route is its own bundle with its own copy of this module.
+const HITS_KEY = Symbol.for('angler-movers.api-hits');
+const sharedHits = globalThis as Record<
+  symbol,
+  Map<string, { windowStart: number; count: number }> | undefined
+>;
+const hits = sharedHits[HITS_KEY] ?? new Map<string, { windowStart: number; count: number }>();
+sharedHits[HITS_KEY] = hits;
 
 function headers(config: Config, extra: Record<string, string> = {}): Record<string, string> {
   return {
