@@ -11,6 +11,7 @@ export {
   whoKnewNoteSchema,
 } from './model.ts';
 export { NO_DATA_TEXT, type NoFlow, noFlowKind, noFlowLine } from './no-flow.ts';
+export { whoKnewCard } from './post-card.ts';
 export {
   type EventScore,
   eventScore,

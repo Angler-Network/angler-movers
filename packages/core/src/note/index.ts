@@ -39,6 +39,7 @@ export {
   toPlainText,
   UngroundedNoteError,
 } from './placeholders.ts';
+export { firstSentences, type PostCard, shownFigure } from './post-card.ts';
 export { createNoteModel, LlmConfigError, LlmTruncatedError, type NoteModel } from './provider.ts';
 export { recordNoteFixture, saveNoteFixture } from './record.ts';
 export {

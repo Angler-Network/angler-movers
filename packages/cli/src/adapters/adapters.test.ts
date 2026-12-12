@@ -6,6 +6,7 @@ import {
   SHORT_POST_TEXT,
 } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CARD_TEXT_LIMIT, withCard } from './card.ts';
 import {
   DISCORD_CONTENT_LIMIT,
   DISCORD_EMBED_DESCRIPTION_LIMIT,
@@ -347,5 +348,75 @@ describe('the demo marker of a post', () => {
   ])('%s: a post of a live note has no demo marker', async (_name, channel) => {
     await channel().send({ ...buildNote(), demo: false });
     expect(posted()).not.toContain(DEMO_POST_TEXT);
+  });
+});
+
+describe('the card post of a note', () => {
+  const NOTE_BASE = 'https://movers.example.com';
+  const demo = loadConfig({ DEMO_MODE: 'true' });
+  const whoKnew = async () => {
+    const [note] = await createWhoKnew(demo).list();
+    if (!note) throw new Error('the demo set holds no Who knew note');
+    return { ...note, page: 'who-knew' };
+  };
+  const visible = (html: string) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
+
+  it('posts to Discord with a colour, the finding first, three inline fields, a linked title and the attribution in the footer', async () => {
+    reply = { status: 204, body: {} };
+    const note = withCard(configFor({ NOTE_BASE_URL: NOTE_BASE }), await whoKnew());
+    expect(await discord({ NOTE_BASE_URL: NOTE_BASE }).send(note)).toEqual({ ok: true });
+    const embed = sentEmbed() as SentEmbed & {
+      color: number;
+      fields: { name: string; inline: boolean }[];
+    };
+    expect(embed.title).toMatch(
+      /^\w+: (Unusual (buying|selling) before|Nothing unusual|Not enough data)$/,
+    );
+    expect(embed.url).toBe(`${NOTE_BASE}/who-knew/${note.id}`);
+    expect(embed.color).toBeGreaterThan(0);
+    expect(embed.fields.map((field) => field.name)).toEqual(['Bought', 'Sold', 'Price after']);
+    expect(embed.fields.every((field) => field.inline)).toBe(true);
+    expect(embed.footer?.text).toBe('Powered by CoinGecko API');
+    // The finding comes first; the demo marker comes last.
+    expect(embed.description).toMatch(/^In the /);
+    expect(embed.description.endsWith(DEMO_POST_TEXT)).toBe(true);
+    expect(embed.description).toContain(`[Full note](<${NOTE_BASE}/who-knew/${note.id}>)`);
+    expect(embed.description.replace(/\(<[^>]*>\)/g, '').length).toBeLessThanOrEqual(
+      CARD_TEXT_LIMIT,
+    );
+  });
+
+  it('posts to Telegram in the same order and length', async () => {
+    const note = withCard(configFor({ NOTE_BASE_URL: NOTE_BASE }), await whoKnew());
+    const config = configFor({
+      TELEGRAM_BOT_TOKEN: BOT_TOKEN,
+      TELEGRAM_CHAT_ID: '-1001',
+      TELEGRAM_API_BASE_URL: origin,
+      NOTE_BASE_URL: NOTE_BASE,
+    });
+    const channel = enabledChannels(config)[0];
+    expect(await channel?.send(note)).toEqual({ ok: true });
+    const text = String(seen[0]?.body.text);
+    const lines = visible(text).split('\n');
+    expect(lines[0]).toMatch(/^\w+: /);
+    expect(lines[2]).toMatch(/^Bought: .* \| Sold: .* \| Price after: /);
+    expect(text).toContain(`<a href="${NOTE_BASE}/who-knew/${note.id}">Full note</a>`);
+    expect(lines.at(-1)).toContain('Powered by CoinGecko API');
+    expect(visible(text).length).toBeLessThanOrEqual(CARD_TEXT_LIMIT);
+  });
+
+  it('gives a move note the token, the change and its period, the cause label and the first sentence', () => {
+    const { card } = withCard(configFor({}), buildNote());
+    expect(card).toMatchObject({
+      title: 'EXMPL +23.4% in 24h. Cause: Unknown',
+      tone: 'up',
+      verdict: 'The price changed +23.4% in a day.',
+    });
+    expect(card?.fields.map((field) => field.name)).toEqual(['Change']);
+  });
+
+  it('leaves a note with no card to the full render', () => {
+    const { move: _move, ...early } = buildNote();
+    expect(withCard(configFor({}), early)).toBe(early);
   });
 });

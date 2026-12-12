@@ -1,4 +1,4 @@
-import { ATTRIBUTION_TEXT, type Config, plainHeadline } from '@angler-movers/core';
+import { ATTRIBUTION_TEXT, type Config, DEMO_POST_TEXT, plainHeadline } from '@angler-movers/core';
 import { z } from 'zod';
 import {
   type Channel,
@@ -24,8 +24,41 @@ type Embed = {
   title: string;
   url?: string;
   description: string;
+  color?: number;
+  fields?: { name: string; value: string; inline: boolean }[];
   footer?: { text: string };
 };
+
+/** The teal and the red of the web view, and a grey for a flow with nothing to say. */
+const COLOR = { up: 0x26a69a, down: 0xef5350, neutral: 0x9aa6b6 } as const;
+
+const FULL_NOTE_TEXT = 'Full note';
+
+/**
+ * The card as an embed: the finding is the title (a link to the full note when the web address is
+ * set) and the description, three figures are inline fields, the sources and the CoinGecko
+ * attribution are the footer. The demo marker comes last, so the finding is the first line.
+ */
+function cardEmbed(config: Config, note: Postable): Embed | undefined {
+  const { card } = note;
+  if (!card) return undefined;
+  const url = noteUrlOf(config, note);
+  const sources = card.sources.map(({ name, url: href }) => `[${name}](<${href}>)`).join(' · ');
+  const description = [
+    card.verdict,
+    ...(sources ? [`Sources: ${sources}`] : []),
+    ...(url ? [`[${FULL_NOTE_TEXT}](<${url}>)`] : []),
+    ...(note.demo ? [DEMO_POST_TEXT] : []),
+  ].join('\n\n');
+  return {
+    title: card.title,
+    ...(url && { url }),
+    description,
+    color: COLOR[card.tone],
+    fields: card.fields.map((field) => ({ ...field, inline: true })),
+    footer: { text: ATTRIBUTION_TEXT },
+  };
+}
 
 /**
  * The note as an embed: the headline is the title (a link to the full note when the web address is
@@ -83,6 +116,18 @@ export function discordChannel(config: Config): Channel | undefined {
   return {
     name: 'discord',
     async send(note) {
+      const card = cardEmbed(config, note);
+      if (card) {
+        return postJson(
+          webhookUrl,
+          { embeds: [card], allowed_mentions: { parse: [] } },
+          {
+            timeoutMs: config.httpTimeoutMs,
+            secrets,
+            reason: (body) => errorBody.safeParse(body).data?.message,
+          },
+        );
+      }
       let embedded: ReturnType<typeof embedOf>;
       let posted: ReturnType<typeof fitting> | undefined;
       try {
