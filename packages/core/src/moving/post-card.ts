@@ -4,7 +4,7 @@ import { citedSources } from '../note/cited.ts';
 import { formatValue } from '../note/format.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import { firstSentences, type PostCard, shownFigure } from '../note/post-card.ts';
-import { cardFigures } from './card.ts';
+import { cardFigures, POOL_LIQUIDITY_NAME, poolVolumeName } from './card.ts';
 
 /** The post of a move note: the token, the change and its period, the cause label, then the first sentence of the note. */
 export function moveCard(note: Note, rules: { marketShare: number }): PostCard {
@@ -18,8 +18,8 @@ export function moveCard(note: Note, rules: { marketShare: number }): PostCard {
       name: 'Change',
       value: formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' }),
     },
-    { name: 'Volume', value: shownFigure(byId, volume?.id) },
-    { name: 'Liquidity', value: shownFigure(byId, liquidity?.id) },
+    { name: poolVolumeName(move.window), value: shownFigure(byId, volume?.id) },
+    { name: POOL_LIQUIDITY_NAME, value: shownFigure(byId, liquidity?.id) },
   ].flatMap(({ name, value }) => (value === undefined ? [] : [{ name, value }]));
   return {
     title: `${move.token.symbol} ${formatValue({ kind: 'price_change', value: move.changePct, unit: 'pct' })} in ${move.window}. Cause: ${cause}`,
