@@ -236,6 +236,8 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
     sellUsd: id(key('window.sellUsd')),
     sellCount: id(key('window.sellCount')),
     wallets: id(key('window.wallets')),
+    ...optionalId('net', id(key('window.net'))),
+    ...optionalId('against', id(key('window.against'))),
     ...baselineSummary(key, ids),
     buyers: largestBuyers.flatMap((_, index) => {
       const wallet = id(key(`buyer.${index}.wallet`));
@@ -276,6 +278,10 @@ function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | unde
   };
 }
 
+/** `{ name: id }` when the item exists, nothing otherwise. */
+const optionalId = <K extends string>(name: K, id: string | undefined) =>
+  id === undefined ? {} : ({ [name]: id } as Record<K, string>);
+
 /** The ids of the baseline items of one series, when the data holds its period. */
 function baselineSummary(key: Key, ids: Ids): Pick<PoolSummary, 'baseline'> {
   const range = ids.get(key('baselineRange'));
@@ -283,7 +289,16 @@ function baselineSummary(key: Key, ids: Ids): Pick<PoolSummary, 'baseline'> {
   if (!range || !covered) return {};
   const buyUsd = ids.get(key('baseline.buyUsd'));
   const sellUsd = ids.get(key('baseline.sellUsd'));
-  return { baseline: { range, covered, ...(buyUsd && { buyUsd }), ...(sellUsd && { sellUsd }) } };
+  const net = ids.get(key('baseline.net'));
+  return {
+    baseline: {
+      range,
+      covered,
+      ...(buyUsd && { buyUsd }),
+      ...(sellUsd && { sellUsd }),
+      ...(net && { net }),
+    },
+  };
 }
 
 /** The ids of the price-after items of one pool, when it has a change to show. */

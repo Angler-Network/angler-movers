@@ -14,6 +14,7 @@ import { stillMapped } from './mapping.ts';
 import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
 import { noNoteAnswer } from './no-note.ts';
 import { openPending } from './pending.ts';
+import { type Ranked, rankNotes, rankRules, strongest } from './rank.ts';
 import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
 import { createRetitle } from './retitle.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
@@ -27,6 +28,14 @@ export interface WhoKnew {
   store: WhoKnewStore;
   /** Notes with flow first, newest publication first within each group. Demo mode adds the notes of the recorded news event. */
   list(): Promise<WhoKnewNote[]>;
+  /**
+   * The notes of `list` with their scores, the highest first: how far the flow before the news was
+   * from normal and what the price did after. The "Unusual flow" and "With a price move" filters
+   * read `unusual` and `priceMove` of each entry.
+   */
+  ranked(): Promise<Ranked<WhoKnewNote>[]>;
+  /** The highest scoring note of the news of the last `WHOKNEW_LEAD_HOURS` hours, or undefined when none scores. */
+  strongest(): Promise<Ranked<WhoKnewNote> | undefined>;
   get(id: string): Promise<WhoKnewNote | undefined>;
   /**
    * The notes of a news id (digits) or of a token (symbol or mint). Stored notes come first. With
@@ -183,6 +192,13 @@ export function createWhoKnew(
         maxWindows: config.whoKnew.repeatMaxWindows,
         minBuyUsd: config.whoKnew.minBuyUsd,
       });
+    },
+
+    async ranked() {
+      return rankNotes(await list(), rankRules(config));
+    },
+    async strongest() {
+      return strongest(await this.ranked(), config.whoKnew.leadHours, Date.now());
     },
 
     async get(id) {

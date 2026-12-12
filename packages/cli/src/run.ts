@@ -16,7 +16,13 @@ import { mcp } from './commands/mcp.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
-import { whoknewActive, whoknewBuyers, whoknewShow, whoknewWatch } from './commands/whoknew.ts';
+import {
+  whoknewActive,
+  whoknewBackfill,
+  whoknewBuyers,
+  whoknewShow,
+  whoknewWatch,
+} from './commands/whoknew.ts';
 import { errorLine, secretsOf } from './errors.ts';
 import { type Io, logOf } from './log.ts';
 
@@ -52,6 +58,8 @@ function execute(
       return post(config, pipeline, command.noteId, command.to, io.out);
     case 'whoknew-watch':
       return whoknewWatch(config, logOf(io), signal, recordStatus(config, 'whoknew'));
+    case 'whoknew-backfill':
+      return whoknewBackfill(config, logOf(io), command, io.out);
     case 'whoknew-buyers':
       return whoknewBuyers(config, io.out);
     case 'whoknew-active':

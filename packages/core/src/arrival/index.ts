@@ -151,3 +151,27 @@ export async function eventsOfNews(
   await process(news);
   return events;
 }
+
+/**
+ * Reads many items one after the other with the rules of `eventsOfNews` and one memory of the
+ * stories it has seen, so a second item of a story is merged into the first. Feed it the items
+ * oldest first.
+ */
+export async function newsEventReader(
+  config: Config,
+  log: NewsLog,
+  source: CoingeckoSource = coingeckoSource(config),
+): Promise<(news: ArrivedNews) => Promise<NewsEvent[]>> {
+  let events: NewsEvent[] = [];
+  const process = createProcessor({
+    ...rulesOf(config, source),
+    seen: await openSeenStore(undefined, config.arrival.seenTtlHours, log),
+    emit: (event) => void events.push(event),
+    log,
+  });
+  return async (news) => {
+    events = [];
+    await process(news);
+    return events;
+  };
+}

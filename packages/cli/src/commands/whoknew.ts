@@ -13,6 +13,7 @@ import {
   renderNote,
   repeatMarkdown,
   resolveScope,
+  runBackfill,
   runTradePoller,
   type StatusRecorder,
   terminalNote,
@@ -137,4 +138,31 @@ export async function whoknewActive(config: Config, out: Out): Promise<void> {
     demo: config.demoMode,
   });
   out(withOlder(text, (await countOlder(config)).early));
+}
+
+/** Writes the Who knew notes of the last days of news and prints what it read, wrote, skipped and cost. */
+export async function whoknewBackfill(
+  config: Config,
+  log: Log,
+  options: { days?: number | undefined; maxCalls?: number | undefined },
+  out: Out,
+): Promise<void> {
+  const result = await runBackfill(
+    config,
+    { info: log.warn, warn: log.warn, debug: () => undefined },
+    options,
+  );
+  const skipped = Object.entries(result.skipped)
+    .sort((a, b) => b[1] - a[1])
+    .map(([reason, count]) => `${count} ${reason}`)
+    .join('; ');
+  out(
+    [
+      `Backfill: ${result.items} news items (${result.alreadyDone} read in an earlier run), ${result.events} events, ${result.written} notes written.`,
+      skipped ? `No note for: ${skipped}.` : undefined,
+      `CoinGecko calls: ${result.calls}.${result.stoppedByBudget ? ' Stopped at the call limit: run it again to go on.' : ''}`,
+    ]
+      .filter((line) => line !== undefined)
+      .join('\n'),
+  );
 }
