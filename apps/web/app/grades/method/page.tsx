@@ -65,16 +65,16 @@ export default async function MethodPage({
         Each note states three calls about the next hour: the size of the move, the risk of a sharp
         drop, and whether the move goes on or turns. After {formatDuration(config.grade.delaySec)}{' '}
         the agent grades each call on its own against the CoinGecko candles. A call counts only
-        above its baselines.
+        above the best simple guess.
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <Card title="Held-out test">
+        <Card title="Test on moves the model had not seen">
           <p className="text-title font-semibold">{headlineLine(headlineCall(held))}</p>
           <p className="mt-1 text-body text-app-muted">
             Measured on {results.test.rows} moves over {results.test.distinctDays} days, from{' '}
             {formatTime(results.test.from)} to {formatTime(results.test.to)}, all later than the
-            moves the models were fitted on. A rate on the fitted moves is never shown. The moves of
-            one day are not independent, so the interval is wider than it looks.
+            moves the models learned from. A rate on the moves a model learned from is never shown.
+            The moves of one day are not independent, so the interval is wider than it looks.
           </p>
           <CallReports
             reports={held}
@@ -91,7 +91,7 @@ export default async function MethodPage({
               </p>
             )}
             <p className="text-body text-app-muted">
-              Notes of the agent graded after their hour, per call, against the same baselines.
+              Notes of the agent graded after their hour, per call, against the same simple guesses.
             </p>
             <CallReports
               reports={live}
@@ -102,7 +102,7 @@ export default async function MethodPage({
         )}
 
         {progress.notes > 0 && (
-          <Card title="Notes written by this version">
+          <Card title="Where the notes stand">
             <GradeProgressList progress={progress} delaySec={config.grade.delaySec} />
           </Card>
         )}

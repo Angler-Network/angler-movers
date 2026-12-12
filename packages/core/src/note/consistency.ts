@@ -11,6 +11,7 @@ import { isFlatChange } from './format.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
 import { rangeIssues } from './range-check.ts';
 import { poolCreated, youngPoolIssues } from './young-pool.ts';
+import { zeroCountIssues } from './zero-check.ts';
 
 type Where = GroundingIssue['where'];
 type Text = { where: Where; text: string };
@@ -234,5 +235,6 @@ export function checkConsistency(
     ...subjectIssues(texts),
     ...pairIssues(texts, evidence),
     ...rangeIssues(texts, evidence),
+    ...zeroCountIssues(texts, evidence),
   ];
 }

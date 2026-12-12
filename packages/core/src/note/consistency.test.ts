@@ -127,6 +127,16 @@ describe('checkConsistency', () => {
       ]),
       problem: 'writes a "from X to Y" pair of prices',
     },
+    {
+      name: 'a count of zero written as a figure',
+      note: draft(
+        GOOD_HEADLINE,
+        ['The price fell {e1} over the last {e2}.', ['e1', 'e2']],
+        ['Over {e8}, buys were {e5} and sells were {e6}.', ['e5', 'e6', 'e8']],
+      ),
+      evidence: evidence.map((entry) => (entry.id === 'e6' ? { ...entry, value: 0 } : entry)),
+      problem: 'whose value is zero',
+    },
   ])('rejects $name', ({ note, problem, ...rest }) => {
     const issues = checkConsistency(note, 'evidence' in rest ? rest.evidence : evidence);
     expect(issues.map((issue) => issue.problem).join('\n')).toContain(problem);

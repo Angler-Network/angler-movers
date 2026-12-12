@@ -28,10 +28,16 @@ const bestBaseline = ({ majority, coinFlip }: CallReport) => Math.max(majority, 
 function rated(report: CallReport, store: Store): { rate: string; baseline: string } | undefined {
   if (report.rate === null) return undefined;
   return {
-    rate: store(item(`Held-out hit rate of the ${report.kind} call`, percent(report.rate), 'pct')),
+    rate: store(
+      item(
+        `Hit rate of the ${report.kind} call on moves it had not seen`,
+        percent(report.rate),
+        'pct',
+      ),
+    ),
     baseline: store(
       item(
-        `Best baseline of the ${report.kind} call on the held-out moves`,
+        `Best blind guess for the ${report.kind} call on the same moves`,
         percent(bestBaseline(report)),
         'pct',
       ),
@@ -41,7 +47,7 @@ function rated(report: CallReport, store: Store): { rate: string; baseline: stri
 
 /**
  * The two lines that close the calls of a note: how often each call was right on the moves that were
- * held out from the fitting, beside its better baseline, and what the model is. Every figure is a
+ * tested on moves it had not seen, beside the best blind guess, and what the model is. Every figure is a
  * stored item read from the results file, so the note says no more than the file does. A direction
  * the model never stated on those moves says so, with its count.
  */
@@ -52,25 +58,31 @@ export function recordSentences(
 ): Sentence[] {
   const store = stores.record;
   const reports = heldOutReports(results);
-  const held = store(item('Past moves held out from the fitting', results.test.rows, 'count'));
+  const held = store(item('Past moves the model had not seen', results.test.rows, 'count'));
   const evidence = [held];
   const parts: string[] = [];
   for (const report of reports) {
     const figures = rated(report, store);
     if (figures) {
       parts.push(
-        `the ${report.kind} call was right {${figures.rate}} of the time against {${figures.baseline}} for its best baseline`,
+        `the ${report.kind} call was right {${figures.rate}} of the time, the best blind guess {${figures.baseline}}`,
       );
       evidence.push(figures.rate, figures.baseline);
     } else if (report.kind === 'direction') {
-      const stated = store(item('Held-out moves with a stated direction', report.called, 'count'));
-      parts.push(`the model stated a direction on {${stated}} of them`);
+      const stated = store(
+        item('Moves with a stated direction among those it had not seen', report.called, 'count'),
+      );
+      if (report.called === 0) {
+        parts.push('the model stated no direction on any of them');
+      } else {
+        parts.push(`the model stated a direction on {${stated}} of them`);
+      }
       evidence.push(stated);
     }
   }
   const fitted = store(
     item(
-      'Period of the past moves the model was fitted and measured on',
+      'Period of the past moves the model learned from and was tested on',
       `${results.train.from}${PERIOD_SEPARATOR}${results.test.to}`,
       'period',
     ),
@@ -80,11 +92,11 @@ export function recordSentences(
   );
   return [
     {
-      text: `Held out from the fitting, on {${held}} past moves: ${parts.join(', ')}.`,
+      text: `Tested on {${held}} past moves it had not seen: ${parts.join(', ')}.`,
       evidence,
     },
     {
-      text: `The model was fitted on the past moves of {${fitted}}, one market regime. It reads the candles of the pool of {${candles}} and is not advice.`,
+      text: `The model learned from the past moves of {${fitted}}, one market regime. It reads the candles of the pool of {${candles}} and is not advice.`,
       evidence: [fitted, candles],
     },
   ];

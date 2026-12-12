@@ -11,14 +11,15 @@ function headline({ status, demo }: Props): string {
   const checked = `Last check ${ageOf(status.lastCheckAt)}.`;
   if (!status.running) return `Agent not running. ${checked}`;
   const watched = [
-    status.tokensWatched === undefined
-      ? undefined
-      : `${status.tokensWatched} ${plural(status.tokensWatched, 'token')}`,
-    `${status.poolsWatched} ${plural(status.poolsWatched, 'pool')}`,
+    status.tokensWatched ? `${status.tokensWatched} ${plural(status.tokensWatched, 'token')}` : '',
+    status.poolsWatched ? `${status.poolsWatched} ${plural(status.poolsWatched, 'pool')}` : '',
   ]
-    .filter((part) => part !== undefined)
+    .filter(Boolean)
     .join(' and ');
-  return `Agent live. ${checked} ${watched} watched. ${status.newsAnalysed} news ${plural(status.newsAnalysed, 'item')} analysed in ${status.newsHours} h.`;
+  const news = status.newsAnalysed
+    ? `The news watcher analysed ${status.newsAnalysed} news ${plural(status.newsAnalysed, 'item')} in the last ${status.newsHours} h.`
+    : '';
+  return ['Agent live.', checked, watched && `${watched} watched.`, news].filter(Boolean).join(' ');
 }
 
 export function StatusStrip({ status, demo }: Props) {

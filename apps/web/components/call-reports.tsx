@@ -11,9 +11,9 @@ import {
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /**
- * One block per call: its rate, the three baselines it has to beat and its sample size. A call is
+ * One block per call: its rate, the three simple guesses it has to beat and its sample size. A call is
  * worth something only above the highest baseline, so the gain is the line that matters. A rate under
- * `minRated` calls is not shown as a rate, and baselines under `minRated` moves are not shown at all:
+ * `minRated` calls is not shown as a rate, and the simple guesses under `minRated` moves are not shown at all:
  * 0% and 100% from two notes would read as a finding.
  */
 export function CallReports({
@@ -46,7 +46,7 @@ export function CallReports({
               <p className="text-body text-app-muted">
                 right in {report.hits} of {callCount(report.kind, report.called)}
                 {report.interval &&
-                  ` (95% interval ${percent(report.interval.low)} to ${percent(report.interval.high)})`}
+                  ` (the true rate is probably between ${percent(report.interval.low)} and ${percent(report.interval.high)})`}
                 ; {gainLine(report.gain)}.
               </p>
             </>

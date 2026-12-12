@@ -67,16 +67,16 @@ describe('the first card of the track record', () => {
 
 describe('the held-out headline', () => {
   it.each([
-    ['no call tested', undefined, 'No call has been tested on held-out moves yet.'],
+    ['no call tested', undefined, 'No call has been tested on moves the model had not seen yet.'],
     [
       'a call above its baselines',
       { kind: 'size', rate: 0.66, gain: 0.18 },
-      'The call that gains most over its baseline is size: right in 66% of its calls, 18 points above the better baseline.',
+      'The call that gains most over the best simple guess is size: right in 66% of its calls, 18 points above the best simple guess.',
     ],
     [
       'a best call that still does not beat its baselines',
       { kind: 'risk', rate: 0.9, gain: -0.04 },
-      'No call beats its baselines. The best is risk: right in 90% of its calls, 4 points below the better baseline.',
+      'No call beats the best simple guess. The best is risk: right in 90% of its calls, 4 points below the best simple guess.',
     ],
   ] as const)('says %s plainly', (_, report, line) => {
     expect(headlineLine(report)).toBe(line);
@@ -109,11 +109,11 @@ describe('the live record of the calls', () => {
   it.each([
     [
       2,
-      'Baselines are not shown: 2 moves counted is too small a sample for them to mean anything.',
+      'The simple guesses are not shown: 2 moves counted is too small a sample for them to mean anything.',
     ],
     [
       989,
-      'Baselines: always calling the most common class of the earlier moves, 30%; of these moves, 46%; a coin flip, 33%. The gain is measured against the highest. Moves counted: 989.',
+      'Simple guesses to beat: always the most common answer of the earlier moves, 30%; always the most common answer of these moves, 46%; a coin flip, 33%. The gain is measured against the best of them. Moves counted: 989.',
     ],
   ])('shows the baselines only from the moves a rate needs: %i moves', (n, line) => {
     const shares = { trainMajority: 0.299, heldOutMajority: 0.463, coinFlip: 1 / 3 };
@@ -133,7 +133,7 @@ describe('the direction line of the track record', () => {
       'a stated direction that beats its baseline',
       { rate: 0.62, gain: 0.07 },
       0.7,
-      'Direction: right in 62% of the calls it stated, 7 points above the better baseline.',
+      'Direction: right in 62% of the calls it stated, 7 points above the best simple guess.',
     ],
   ])('says it for %s', (_, report, threshold, line) => {
     expect(directionLine(report, threshold)).toBe(line);
