@@ -13,6 +13,8 @@ export interface BackfillOptions {
   days?: number | undefined;
   /** CoinGecko calls after which the run stops; `WHOKNEW_BACKFILL_MAX_CALLS` when absent. */
   maxCalls?: number | undefined;
+  /** Stops the run between two news items. */
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -25,6 +27,7 @@ export function runBackfill(
   {
     days = config.whoKnew.backfillDays,
     maxCalls = config.whoKnew.backfillMaxCalls,
+    signal,
   }: BackfillOptions = {},
 ): Promise<BackfillResult> {
   if (config.demoMode) throw new ConfigError('The backfill reads live data: set DEMO_MODE=false');
@@ -66,7 +69,7 @@ export function runBackfill(
         log,
         now: Date.now,
       },
-      { days, maxCalls },
+      { days, maxCalls, signal },
     ),
   );
 }

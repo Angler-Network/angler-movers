@@ -94,8 +94,21 @@ export async function whoknewWatch(
           }
         },
       );
+  // The notes of the last days are written (again) in the background; the live news does not wait for them.
+  if (!config.demoMode && config.whoKnew.backfillOnStart) void runDayBackfill();
   await Promise.all([stopOnFailure(arrival.run(signal)), stopOnFailure(poller)]);
   await watcher.idle();
+
+  async function runDayBackfill(): Promise<void> {
+    const result = await runBackfill(config, newsLog, { signal }).catch((error: unknown) => {
+      log.warn(`whoknew: backfill of the last days failed: ${errorName(error)}`);
+      return undefined;
+    });
+    if (result)
+      log.warn(
+        `whoknew: backfill of the last days: ${result.items} news items, ${result.written} notes written, ${result.calls} CoinGecko calls${result.stoppedByBudget ? ', stopped at the call limit (it goes on at the next start)' : ''}.`,
+      );
+  }
 }
 
 /** The Who knew notes of a news id or a token, as Markdown. */

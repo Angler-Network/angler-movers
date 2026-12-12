@@ -68,7 +68,7 @@ The grades and the repeat early buyers list (and the list of watched wallets bui
 After a deploy that raises a number of `NOTE_FORMATS`, the stored notes of that kind written by the earlier build vanish from the views; the other kind stays. To fill them again:
 
 - Move notes: the watcher writes new ones. `movers explain <symbol>` writes one now.
-- Who knew notes: `movers whoknew <news id>` writes the note again over the file of the same id.
+- Who knew notes: the Who knew watcher writes them again on start (`WHOKNEW_BACKFILL_ON_START`, the last `WHOKNEW_BACKFILL_DAYS` days, at most `WHOKNEW_BACKFILL_MAX_CALLS` CoinGecko calls a start; it keeps its progress per note format, so a new format is read again). `movers whoknew backfill` does the same by hand, and `movers whoknew <news id>` writes one note again over the file of the same id.
 - A note you have read and still trust: add `"format": <current number of its kind>` to its file.
 
 ## Run it

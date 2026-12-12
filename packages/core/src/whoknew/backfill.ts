@@ -9,6 +9,7 @@ import { isMissingFile } from '../fs-error.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { formatSchema, NOTE_FORMATS } from '../store/format.ts';
 import { MS_PER_HOUR } from '../time.ts';
 import type { Analyzer } from './analyzer.ts';
 import { whoKnewNoteId } from './model.ts';
@@ -19,6 +20,8 @@ const HOURS_PER_DAY = 24;
 const progressSchema = z.object({
   /** News items whose events were read and analysed. */
   news: z.array(z.number().int()),
+  /** The note format those items were decided under: a later format decides them again. */
+  format: formatSchema,
 });
 
 export interface BackfillDeps {
@@ -53,7 +56,8 @@ export interface BackfillResult {
 
 async function readProgress(path: string): Promise<Set<number>> {
   try {
-    return new Set(progressSchema.parse(JSON.parse(await readFile(path, 'utf8'))).news);
+    const progress = progressSchema.parse(JSON.parse(await readFile(path, 'utf8')));
+    return progress.format === NOTE_FORMATS.whoknew ? new Set(progress.news) : new Set();
   } catch (error) {
     if (!isMissingFile(error)) throw error;
     return new Set();
@@ -68,7 +72,7 @@ async function readProgress(path: string): Promise<Set<number>> {
  */
 export async function backfillWhoKnew(
   deps: BackfillDeps,
-  { days, maxCalls }: { days: number; maxCalls: number },
+  { days, maxCalls, signal }: { days: number; maxCalls: number; signal?: AbortSignal | undefined },
 ): Promise<BackfillResult> {
   const { config, source, analyzer, store, log } = deps;
   const progressPath = join(config.dataDir, config.whoKnew.backfillFile);
@@ -107,6 +111,7 @@ export async function backfillWhoKnew(
   };
 
   for (const news of items) {
+    if (signal?.aborted) break;
     if (done.has(news.id)) continue;
     if (deps.calls() >= maxCalls) {
       result.stoppedByBudget = true;
@@ -146,7 +151,10 @@ export async function backfillWhoKnew(
     }
     if (!complete) break;
     done.add(news.id);
-    await writeFileAtomic(progressPath, `${JSON.stringify({ news: [...done] })}\n`);
+    await writeFileAtomic(
+      progressPath,
+      `${JSON.stringify({ news: [...done], format: NOTE_FORMATS.whoknew })}\n`,
+    );
   }
   result.calls = deps.calls();
   return result;

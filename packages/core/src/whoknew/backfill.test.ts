@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -117,5 +117,25 @@ describe('backfillWhoKnew', () => {
     expect(second).toMatchObject({ alreadyDone: 1, stoppedByBudget: false });
     expect(h.analysed).toEqual([1, 2, 3]);
     expect(h.written).toEqual(['1-MintA', '3-MintA']);
+  });
+
+  it('decides the news items again when its progress was kept under an earlier format', async () => {
+    const h = harness();
+    const file = join(dir, h.deps.config.whoKnew.backfillFile);
+    await writeFile(file, JSON.stringify({ news: [1, 2, 3], format: 7 }));
+    const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
+    expect(result).toMatchObject({ alreadyDone: 0, written: 2 });
+    expect(h.analysed).toEqual([1, 2, 3]);
+  });
+
+  it('stops between two news items when its signal aborts', async () => {
+    const h = harness();
+    const result = await backfillWhoKnew(h.deps, {
+      days: 30,
+      maxCalls: 1_000,
+      signal: AbortSignal.abort(),
+    });
+    expect(h.analysed).toEqual([]);
+    expect(result.written).toBe(0);
   });
 });
