@@ -46,17 +46,17 @@ export function WhoKnewLead({
             <>
               {verdict && <VerdictPill verdict={verdict} />}
               <BuyersBadge note={note} />
-              <CoverageBadge note={note} />
+              <CoverageBadge note={note} quiet />
               {note.demo && <DemoBadge />}
             </>
           }
-          time={
+        >
+          <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
+          <p className="text-label text-app-muted">
             <time dateTime={note.news.publishedAt}>
               Published {formatTime(note.news.publishedAt)}
             </time>
-          }
-        >
-          <p className="mt-0.5 text-title font-semibold leading-snug">{note.news.title}</p>
+          </p>
           {verdict && <VerdictLine verdict={verdict} byId={evidenceById(note.evidence)} />}
           <NetFlowBar note={note} />
         </NoteRow>

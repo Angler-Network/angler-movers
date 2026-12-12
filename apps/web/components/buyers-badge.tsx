@@ -6,5 +6,5 @@ import { buyersLine } from '@/src/core';
 export function BuyersBadge({ note }: { note: Pick<WhoKnewNote, 'evidence' | 'summary'> }) {
   const line = buyersLine(note);
   if (!line) return null;
-  return <Badge tone={line.startsWith('No') ? 'muted' : 'up'}>{line}</Badge>;
+  return <Badge tone={line.startsWith('No') ? 'muted' : 'neutral'}>{line}</Badge>;
 }

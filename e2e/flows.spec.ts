@@ -141,7 +141,7 @@ test('the home page fits a 320 px screen', async ({ page }) => {
 });
 
 for (const width of [390, 320]) {
-  test(`a Who knew card at ${width} px: one-line badges, the time under them at the headline's edge`, async ({
+  test(`a Who knew card at ${width} px: one-line badges, the time under the headline at its edge`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -158,11 +158,34 @@ for (const width of [390, 320]) {
       await card.locator('time').boundingBox(),
       await card.locator('p').first().boundingBox(),
     ];
-    const last = await badges[badges.length - 1]?.boundingBox();
     expect(time?.x).toBe(headline?.x);
-    expect(time?.y, 'the time is under the badges').toBeGreaterThan(last?.y ?? Infinity);
+    expect(time?.y, 'the time is under the headline').toBeGreaterThan(headline?.y ?? Infinity);
   });
 }
+
+test('a Who knew card holds at most two pills when the data is whole, and the buyers pill is not teal', async ({
+  page,
+}) => {
+  await page.goto('/who-knew');
+  const pills = page
+    .locator(`a[href="/who-knew/${whoKnew.id}"]`)
+    .first()
+    .locator('.rounded-full.border');
+  const texts = await pills.allTextContents();
+  expect(texts.filter((text) => text !== 'Demo data').length).toBeLessThanOrEqual(2);
+  const buyers = pills.filter({ hasText: /buyer/ });
+  if ((await buyers.count()) > 0) {
+    await expect(buyers.first()).not.toHaveClass(/text-app-up/);
+  }
+});
+
+test('the header of a wide note page shares the left edge of the note', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/who-knew/${whoKnew.id}`);
+  const logo = await page.locator('header a').first().boundingBox();
+  const back = await page.getByRole('link', { name: 'All Who knew notes' }).boundingBox();
+  expect(Math.abs((logo?.x ?? 0) - (back?.x ?? 99))).toBeLessThan(2);
+});
 
 for (const width of [390, 320]) {
   test(`the Who knew note at ${width} px: no sideways scroll, a buyer in two lines, no serious violation`, async ({
