@@ -183,10 +183,15 @@ test('a Who knew card holds at most two pills when the data is whole, and the bu
   }
 });
 
-test('the header of a wide note page shares the left edge of the note', async ({ page }) => {
+test('the header keeps its place from the list to a wide note page', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(`/who-knew/${whoKnew.id}`);
+  const logoAt = async (path: string) => {
+    await page.goto(path);
+    return (await page.locator('header a').first().boundingBox())?.x;
+  };
+  expect(await logoAt(`/who-knew/${whoKnew.id}`)).toBe(await logoAt('/who-knew'));
   const logo = await page.locator('header a').first().boundingBox();
+  await page.goto(`/who-knew/${whoKnew.id}`);
   const back = await page.getByRole('link', { name: 'All Who knew notes' }).boundingBox();
   expect(Math.abs((logo?.x ?? 0) - (back?.x ?? 99))).toBeLessThan(2);
 });
@@ -451,7 +456,7 @@ test('in demo mode the home page says "Demo data" once, in the header, and not o
   await expect(page.getByText('Recorded data', { exact: true })).toHaveCount(0);
 });
 
-for (const width of [1280, 390]) {
+for (const width of [1280, 390, 320]) {
   test(`at ${width} px the header is one row and each screen holds one text field`, async ({
     page,
   }) => {
@@ -460,7 +465,7 @@ for (const width of [1280, 390]) {
       await page.goto(path);
       const header = await page.locator('header').boundingBox();
       // The logo row (and, on a phone, the nav under it): never a third row.
-      expect(header?.height, `${path} header`).toBeLessThan(width === 1280 ? 70 : 110);
+      expect(header?.height, `${path} header`).toBeLessThan(width === 1280 ? 70 : 105);
       expect(
         await page.locator('main input[type="search"], main input[type="text"]').count(),
         `${path} fields`,
