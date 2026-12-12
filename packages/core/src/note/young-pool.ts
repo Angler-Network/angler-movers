@@ -5,6 +5,7 @@ import {
   FIRST_CANDLE_GAP_LABEL,
   FIRST_CANDLE_OPEN_LABEL,
   FIRST_CANDLE_START_LABEL,
+  LOW_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
@@ -77,19 +78,21 @@ export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | und
   const open = labelled(evidence, 'ohlcv', FIRST_CANDLE_OPEN_LABEL);
   const close = labelled(evidence, 'ohlcv', CLOSE_LATEST_LABEL);
   const range = labelled(evidence, 'window', CANDLES_RANGE_LABEL);
-  if (sinceOpenChange(evidence) && open && close && range) {
+  const change = sinceOpenChange(evidence);
+  if (change && open && close && range) {
     const start = labelled(evidence, 'window', FIRST_CANDLE_START_LABEL);
     const first = start
-      ? `The pool had no trade in the minute of its creation, so its first candle starts at {${start.id}}. The change runs from the open of that candle`
-      : 'The change runs from the open of the first candle of the pool, the one that holds its creation';
+      ? `The pool had no trade in the minute of its creation, so its first candle starts at {${start.id}}. The price went from the open of that candle, {${open.id}},`
+      : `The price went from the open of its first candle, {${open.id}},`;
     return {
-      text: `The top pool was created at {${created.id}}, ${age}. ${first}, {${open.id}}, to the close of its latest candle, {${close.id}}, over {${range.id}}.`,
+      text: `The top pool opened at {${created.id}}, ${age}. ${first} to {${close.id}} ({${change.id}}) over {${range.id}}.`,
       evidence: [
         created.id,
         ...windowIds,
         ...(start ? [start.id] : []),
         open.id,
         close.id,
+        change.id,
         range.id,
       ],
     };
@@ -98,6 +101,44 @@ export function youngPoolSentence(evidence: readonly Evidence[]): Sentence | und
     text: `The top pool was created at {${created.id}}, ${age}, so the change CoinGecko reports for it covers less than the window. No candle after its creation is stored, so the change is not computed from the first trade.`,
     evidence: [created.id, ...windowIds],
   };
+}
+
+/**
+ * The sentence of `youngPoolSentence` states the creation, the open and the close once. A draft
+ * sentence that states them again, or the lowest price when it is the open, repeats the note.
+ */
+export function youngPoolRepeatIssues(
+  texts: readonly { where: GroundingIssue['where']; text: string }[],
+  evidence: readonly Evidence[],
+): GroundingIssue[] {
+  const created = poolCreated(evidence);
+  if (!created) return [];
+  const open = labelled(evidence, 'ohlcv', FIRST_CANDLE_OPEN_LABEL);
+  const close = labelled(evidence, 'ohlcv', CLOSE_LATEST_LABEL);
+  const low = labelled(evidence, 'ohlcv', LOW_LABEL);
+  const stated: [string, string | undefined][] = [
+    ['the creation time of the pool', created.id],
+    ['the open price of the pool', open?.id],
+    ['the latest close', close?.id],
+    [
+      'the lowest price, which is the open price',
+      low && low.value === open?.value ? low.id : undefined,
+    ],
+  ];
+  return texts.flatMap(({ where, text }) => {
+    if (where === 'headline') return [];
+    const ids = placeholderIds(text);
+    return stated.flatMap(([what, id]) =>
+      id !== undefined && ids.includes(id)
+        ? [
+            {
+              where,
+              problem: `states ${what} ({${id}}) again. The agent adds a sentence that states it once. Drop {${id}} from the sentence.`,
+            },
+          ]
+        : [],
+    );
+  });
 }
 
 /**

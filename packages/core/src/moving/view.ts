@@ -59,7 +59,8 @@ export function movingNow(input: MovingInput): MovingNow[] {
         note: {
           id: note.id,
           headline: toPlainText(note.draft.headline, byId),
-          ...(first && { paragraph: toPlainText(first.text, byId) }),
+          // A pool that opened lately has its facts in the headline and in the age badge of its card.
+          ...(first && !note.move.sinceOpen && { paragraph: toPlainText(first.text, byId) }),
         },
       };
     });
