@@ -6,7 +6,19 @@ import { countCalls, createCoingeckoSource, liveTransport } from '../sources/coi
 import { createAnalyzer } from './analyzer.ts';
 import { type BackfillResult, backfillWhoKnew } from './backfill.ts';
 import { once } from './once.ts';
-import { createWhoKnewStore } from './store.ts';
+import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
+
+/** The store, calling `onNote` after each save. */
+function withHook(store: WhoKnewStore, onNote: (() => Promise<void>) | undefined): WhoKnewStore {
+  if (!onNote) return store;
+  return {
+    ...store,
+    save: async (note) => {
+      await store.save(note);
+      await onNote();
+    },
+  };
+}
 
 export interface BackfillOptions {
   /** Days of news to read; `WHOKNEW_BACKFILL_DAYS` when absent. */
@@ -15,6 +27,8 @@ export interface BackfillOptions {
   maxCalls?: number | undefined;
   /** Stops the run between two news items. */
   signal?: AbortSignal | undefined;
+  /** Called after each note is stored. */
+  onNote?: (() => Promise<void>) | undefined;
 }
 
 /**
@@ -28,6 +42,7 @@ export function runBackfill(
     days = config.whoKnew.backfillDays,
     maxCalls = config.whoKnew.backfillMaxCalls,
     signal,
+    onNote,
   }: BackfillOptions = {},
 ): Promise<BackfillResult> {
   if (config.demoMode) throw new ConfigError('The backfill reads live data: set DEMO_MODE=false');
@@ -65,7 +80,7 @@ export function runBackfill(
         fromApiItem,
         readEvents,
         analyzer: createAnalyzer(config, source, warn),
-        store: createWhoKnewStore(config, warn),
+        store: withHook(createWhoKnewStore(config, warn), onNote),
         log,
         now: Date.now,
       },

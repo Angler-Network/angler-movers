@@ -102,7 +102,11 @@ export async function whoknewWatch(
   await watcher.idle();
 
   async function runDayBackfill(): Promise<void> {
-    const result = await runBackfill(config, newsLog, { signal }).catch((error: unknown) => {
+    const activity = openActivity(config);
+    const result = await runBackfill(config, newsLog, {
+      signal,
+      onNote: () => activity.noteWritten(),
+    }).catch((error: unknown) => {
       log.warn(`whoknew: backfill of the last days failed: ${errorName(error)}`);
       return undefined;
     });
