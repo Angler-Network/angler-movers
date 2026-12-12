@@ -14,24 +14,31 @@ const NAMED_IDS = 5;
 
 type Looked = { symbol: string } | { answer: string };
 
-/** The token a query names, or why CoinGecko knows none: a symbol the arrival maps, or a mint CoinGecko lists. */
+/**
+ * The token a query names, or why CoinGecko knows none: a symbol the arrival maps, or a mint CoinGecko
+ * lists. A coin of its own chain (SOL, BTC) has no mint to read, whether it is named by symbol or by
+ * the wrapped mint that CoinGecko lists under the same symbol.
+ */
 async function lookup(config: Config, source: CoingeckoSource, query: string): Promise<Looked> {
-  if (base58Address.safeParse(query).success) {
+  const isMint = base58Address.safeParse(query).success;
+  let symbol: string;
+  if (isMint) {
     try {
-      return { symbol: (await source.token(query)).data.data.attributes.symbol.toUpperCase() };
+      symbol = (await source.token(query)).data.data.attributes.symbol.toUpperCase();
     } catch (error) {
       if (isMissing(error)) {
         return { answer: `CoinGecko lists no Solana token with the mint ${query}.` };
       }
       throw error;
     }
+  } else {
+    if (!tokenSymbol.safeParse(query).success) {
+      throw new UnknownTokenError(
+        `"${query}" is not a token symbol (letters and digits), a Solana mint (base58, 32 to 44 characters) or a news id (digits).`,
+      );
+    }
+    symbol = query.toUpperCase();
   }
-  if (!tokenSymbol.safeParse(query).success) {
-    throw new UnknownTokenError(
-      `"${query}" is not a token symbol (letters and digits), a Solana mint (base58, 32 to 44 characters) or a news id (digits).`,
-    );
-  }
-  const symbol = query.toUpperCase();
   const mapping = await mapSymbol(
     source,
     symbol,
@@ -40,6 +47,12 @@ async function lookup(config: Config, source: CoingeckoSource, query: string): P
     config.detector.lookupConcurrency,
   );
   if ('token' in mapping) return { symbol };
+  if (mapping.kind === 'no Solana mint') {
+    return {
+      answer: `${symbol} is the coin of its own chain and has no Solana mint, so there are no Solana pool trades to read and Who knew cannot write a note for it.`,
+    };
+  }
+  if (isMint) return { symbol };
   return {
     answer:
       mapping.kind === 'no ranked CoinGecko coin'
