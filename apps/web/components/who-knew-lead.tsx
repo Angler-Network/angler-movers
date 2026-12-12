@@ -10,15 +10,21 @@ import { VerdictLine, VerdictPill } from '@/components/verdict';
 import { evidenceById, formatTime } from '@/src/core';
 import { noteVerdict } from '@/src/verdict';
 
+const lastHours = (hours: number) =>
+  hours % 24 === 0 ? `${hours / 24} ${hours === 24 ? 'day' : 'days'}` : `${hours} hours`;
+
 /** The headline feature on the first screen: one Who knew note, and the way to the rest. */
 export function WhoKnewLead({
   note,
   total,
   config,
+  strongest,
 }: {
   note: WhoKnewNote;
   total: number;
   config: Config;
+  /** The note is the strongest of the last `leadHours`; otherwise it is the latest one. */
+  strongest: boolean;
 }) {
   const verdict = noteVerdict(note, config);
   return (
@@ -27,7 +33,9 @@ export function WhoKnewLead({
         Before the news
       </h2>
       <p className="mb-3 mt-1 text-body text-app-muted">
-        The latest note: what traded in a token's pools before a news item about it came out.
+        {strongest
+          ? `The strongest of the last ${lastHours(config.whoKnew.leadHours)}: the flow furthest from normal before a news item, with the price change after it.`
+          : "The latest note: what traded in a token's pools before a news item about it came out."}
       </p>
       <ListCard>
         <NoteRow
