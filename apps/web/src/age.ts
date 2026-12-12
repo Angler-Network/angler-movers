@@ -25,3 +25,9 @@ export function shortAgeOf(iso: string, now: number = Date.now()): string {
   const age = split(iso, now);
   return age ? `${age.count} ${age.short} ago` : 'just now';
 }
+
+/** How long ago, with no "ago": "6 h", "45 min". For "3 moves in 6 h". */
+export function spanOf(iso: string, now: number = Date.now()): string {
+  const age = split(iso, now);
+  return age ? `${age.count} ${age.short}` : 'under a minute';
+}

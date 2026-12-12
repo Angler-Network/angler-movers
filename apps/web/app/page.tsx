@@ -16,7 +16,7 @@ import {
   readStatus,
   showsCoingecko,
 } from '@/src/core';
-import { listMoving } from '@/src/moving';
+import { groupByToken, listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { SITE_TITLE } from '@/src/share';
@@ -34,16 +34,10 @@ export default async function NoteList({
   const page = pageOf((await searchParams).page);
   const [all, whoKnew] = await Promise.all([listNotes(config), listWhoKnew(config)]);
   const moving = await listMoving(config, all);
-  const movingPage = paged(moving, page, config.webPageSize);
+  const perToken = groupByToken(moving);
+  const movingPage = paged(perToken, page, config.webPageSize);
   const status = await readStatus(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
-  const mintCounts = moving.reduce((counts, { move }) => {
-    counts.set(move.token.mint, (counts.get(move.token.mint) ?? 0) + 1);
-    return counts;
-  }, new Map<string, number>());
-  const repeatedMints = new Set(
-    [...mintCounts].filter(([, count]) => count > 1).map(([mint]) => mint),
-  );
   const writerPaused = pausedParts(status).some(({ service }) => service === 'llm');
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
@@ -87,13 +81,13 @@ export default async function NoteList({
         </p>
       ) : (
         <ul className="grid gap-3">
-          {movingPage.rows.map((item) => (
+          {movingPage.rows.map(({ item, count, since }) => (
             <MovingCard
               key={item.id}
               item={item}
               siteDemo={config.demoMode}
               writerPaused={writerPaused}
-              showPool={repeatedMints.has(item.move.token.mint)}
+              moves={{ count, since }}
             />
           ))}
         </ul>
