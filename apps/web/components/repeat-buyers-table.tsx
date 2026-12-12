@@ -27,13 +27,25 @@ function soldOf(buyer: RepeatBuyer): number | undefined {
     : undefined;
 }
 
-/** What the list says a wallet may be, from the events it rests on. */
-function tags(buyer: RepeatBuyer): string[] {
+type Tag = { label: string; title: string };
+
+/** What the list says a wallet may be, from the events it rests on. A label is short enough to stay on one line. */
+function tags(buyer: RepeatBuyer): Tag[] {
+  const some = (test: (event: RepeatBuyer['events'][number]) => boolean) => buyer.events.some(test);
   return [
-    buyer.events.some((event) => event.signerOnly) && 'Signer, receiver not read',
-    buyer.events.some((event) => !event.covered) && 'Partial data',
-    buyer.events.some((event) => event.largeTradesOnly) && 'Large trades only',
-    buyer.events.some((event) => event.demo) && 'Demo data',
+    some((event) => event.signerOnly) && {
+      label: 'Signer only',
+      title: 'The wallet signed the transaction; who received the token was not read',
+    },
+    some((event) => !event.covered) && {
+      label: 'Partial data',
+      title: 'The trade data does not hold the whole window of an event',
+    },
+    some((event) => event.largeTradesOnly) && {
+      label: 'Large trades',
+      title: 'An event is described by its large trades only: the amounts are a lower bound',
+    },
+    some((event) => event.demo) && { label: 'Demo data', title: 'Recorded data, not live data' },
   ].filter((tag) => tag !== false);
 }
 
@@ -129,7 +141,7 @@ function Events({ buyer }: { buyer: RepeatBuyer }) {
   );
 }
 
-const HEAD = ['Wallet', 'News items', 'Tokens', 'Bought', 'Sold', 'Net', 'Last seen', 'Tags'];
+const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Sold', 'Net', 'Last seen'];
 
 /** One wallet to a row; its events open on a tap under the row. */
 export function RepeatBuyersTable({
@@ -146,7 +158,7 @@ export function RepeatBuyersTable({
       <thead className={stacked.head}>
         <tr>
           {HEAD.map((title) => (
-            <th key={title} className="py-1 pr-3 font-medium">
+            <th key={title} className="whitespace-nowrap py-1 pr-3 font-medium">
               {title}
             </th>
           ))}
@@ -156,7 +168,7 @@ export function RepeatBuyersTable({
         const sold = soldOf(buyer);
         const [last] = buyer.events;
         const cells = [
-          ['News items', buyer.newsCount],
+          ['News', buyer.newsCount],
           ['Tokens', buyer.tokenCount],
           ['Bought', formatUsd(buyer.totalUsd)],
           ['Sold', sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold)],
@@ -171,11 +183,11 @@ export function RepeatBuyersTable({
           <tbody key={buyer.wallet} className={`${stacked.body} border-t border-app-hairline`}>
             <tr className={stacked.row}>
               <td data-label="Wallet" className={stacked.cell}>
-                <span className="inline-flex items-center">
+                <span className="inline-flex items-center whitespace-nowrap">
                   <ExternalAnchor
                     href={buyer.walletUrl}
                     title={buyer.wallet}
-                    className="font-mono underline"
+                    className="whitespace-nowrap font-mono underline"
                   >
                     {formatAddress(buyer.wallet)}
                   </ExternalAnchor>
@@ -184,23 +196,27 @@ export function RepeatBuyersTable({
                     label={`Copy address ${formatAddress(buyer.wallet)}`}
                   />
                 </span>
+                {tags(buyer).length > 0 && (
+                  <span className="mt-1 flex flex-wrap gap-1">
+                    {tags(buyer).map(({ label, title }) => (
+                      <Badge key={label} tone="warn" title={title} className="whitespace-nowrap">
+                        {label}
+                      </Badge>
+                    ))}
+                  </span>
+                )}
               </td>
               {cells.map(([label, shown]) => (
-                <td key={label} data-label={label} className={`${stacked.cell} tabular-nums`}>
+                <td
+                  key={label}
+                  data-label={label}
+                  className={`${stacked.cell} whitespace-nowrap tabular-nums`}
+                >
                   {shown}
                 </td>
               ))}
-              <td data-label="Last seen" className={stacked.cell}>
+              <td data-label="Last seen" className={`${stacked.cell} whitespace-nowrap`}>
                 {last && <RelativeTime iso={last.publishedAt} />}
-              </td>
-              <td data-label="Tags" className={stacked.cell}>
-                <span className="inline-flex flex-wrap gap-1">
-                  {tags(buyer).map((tag) => (
-                    <Badge key={tag} tone="warn">
-                      {tag}
-                    </Badge>
-                  ))}
-                </span>
               </td>
             </tr>
             <tr className="block sm:table-row">
