@@ -3,6 +3,7 @@ import type { Config } from '../../config.ts';
 import { InvalidIdError, segment } from './ids.ts';
 import { selectMovers } from './movers.ts';
 import {
+  categoriesSchema,
   coinSchema,
   marketsSchema,
   ohlcvSchema,
@@ -237,6 +238,17 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           fixture: `coins/${id}.json`,
         },
         `${siteUrl}${SITE_PAGE_PREFIX}/coins/${id}`,
+      );
+    },
+    async categories() {
+      return load(
+        {
+          path: '/coins/categories',
+          query: {},
+          schema: categoriesSchema,
+          fixture: 'categories/list.json',
+        },
+        `${siteUrl}${SITE_PAGE_PREFIX}/categories`,
       );
     },
     async search(rawSymbol) {

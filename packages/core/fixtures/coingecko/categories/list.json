@@ -1,0 +1,4712 @@
+[
+  {
+    "id": "smart-contract-platform",
+    "name": "Smart Contract Platform",
+    "market_cap": 1398722100908.3018,
+    "market_cap_change_24h": -0.3978118825176703
+  },
+  {
+    "id": "layer-1",
+    "name": "Layer 1 (L1)",
+    "market_cap": 1377965560358.3555,
+    "market_cap_change_24h": -0.4076521624350497
+  },
+  {
+    "id": "proof-of-work-pow",
+    "name": "Proof of Work (PoW)",
+    "market_cap": 986885472533.4784,
+    "market_cap_change_24h": -0.3367476368184916
+  },
+  {
+    "id": "world-liberty-financial-portfolio",
+    "name": "World Liberty Financial Portfolio",
+    "market_cap": 459387156613.5311,
+    "market_cap_change_24h": -0.35088634602743557
+  },
+  {
+    "id": "proof-of-stake-pos",
+    "name": "Proof of Stake (PoS)",
+    "market_cap": 332820585151.73773,
+    "market_cap_change_24h": -0.5289025205542064
+  },
+  {
+    "id": "stablecoins",
+    "name": "Stablecoins",
+    "market_cap": 278124209135.54584,
+    "market_cap_change_24h": 0.0013996522170458586
+  },
+  {
+    "id": "usd-stablecoin",
+    "name": "USD Stablecoin",
+    "market_cap": 275479181467.77234,
+    "market_cap_change_24h": -0.008887958618395534
+  },
+  {
+    "id": "fiat-backed-stablecoin",
+    "name": "Fiat-backed Stablecoin",
+    "market_cap": 266004701729.0764,
+    "market_cap_change_24h": -0.018316950401103906
+  },
+  {
+    "id": "made-in-usa",
+    "name": "Made in USA",
+    "market_cap": 245353401177.98206,
+    "market_cap_change_24h": -0.25351342018473655
+  },
+  {
+    "id": "exchange-based-tokens",
+    "name": "Exchange-based Tokens",
+    "market_cap": 103004525443.02077,
+    "market_cap_change_24h": 0.152892761916398
+  },
+  {
+    "id": "base-native",
+    "name": "Base Native",
+    "market_cap": 99031820218.79193,
+    "market_cap_change_24h": -0.19270222724580666
+  },
+  {
+    "id": "alleged-sec-securities",
+    "name": "Alleged SEC Securities",
+    "market_cap": 93469357118.50244,
+    "market_cap_change_24h": 0.2949872001009408
+  },
+  {
+    "id": "made-in-china",
+    "name": "Made in China",
+    "market_cap": 92740402155.87305,
+    "market_cap_change_24h": 0.2838926316175611
+  },
+  {
+    "id": "centralized-exchange-token-cex",
+    "name": "Centralized Exchange (CEX) Token",
+    "market_cap": 81331761893.33553,
+    "market_cap_change_24h": 0.3726987156668038
+  },
+  {
+    "id": "genius-act-compliant-stablecoin",
+    "name": "GENIUS Act Compliant Stablecoin",
+    "market_cap": 72184530921.40881,
+    "market_cap_change_24h": -0.22588549563925386
+  },
+  {
+    "id": "mica-compliant-stablecoin",
+    "name": "MiCA-Compliant Stablecoin",
+    "market_cap": 70242393522.93599,
+    "market_cap_change_24h": -0.2169821913029397
+  },
+  {
+    "id": "real-world-assets-rwa",
+    "name": "Real World Assets (RWA)",
+    "market_cap": 69232264661.90909,
+    "market_cap_change_24h": 2.642306445131953
+  },
+  {
+    "id": "tokenized-products",
+    "name": "Tokenized Assets",
+    "market_cap": 52099522116.12313,
+    "market_cap_change_24h": 3.349680490887298
+  },
+  {
+    "id": "decentralized-finance-defi",
+    "name": "Decentralized Finance (DeFi)",
+    "market_cap": 49553816709.84838,
+    "market_cap_change_24h": 2.3760310017941757
+  },
+  {
+    "id": "coinlist-launchpad",
+    "name": "CoinList Launchpad",
+    "market_cap": 41912649051.04932,
+    "market_cap_change_24h": -1.8338667906556658
+  },
+  {
+    "id": "privacy",
+    "name": "Privacy",
+    "market_cap": 33586259208.092236,
+    "market_cap_change_24h": -2.4183755973990566
+  },
+  {
+    "id": "governance",
+    "name": "Governance",
+    "market_cap": 31018977335.81728,
+    "market_cap_change_24h": 3.7529859836549453
+  },
+  {
+    "id": "tokenized-private-credit",
+    "name": "Tokenized Private Credit",
+    "market_cap": 29346682138.173313,
+    "market_cap_change_24h": 4.791848699700864
+  },
+  {
+    "id": "decentralized-exchange",
+    "name": "Decentralized Exchange (DEX)",
+    "market_cap": 22678430793.4277,
+    "market_cap_change_24h": -0.559962794112101
+  },
+  {
+    "id": "quantum-resistant",
+    "name": "Quantum-Resistant",
+    "market_cap": 19843375320.167973,
+    "market_cap_change_24h": -3.5194984385832404
+  },
+  {
+    "id": "privacy-coins",
+    "name": "Privacy Coins",
+    "market_cap": 19146427358.431396,
+    "market_cap_change_24h": -3.9808735210598454
+  },
+  {
+    "id": "decentralized-perpetuals",
+    "name": "Perpetuals",
+    "market_cap": 18034149990.029545,
+    "market_cap_change_24h": -0.8704093434853271
+  },
+  {
+    "id": "meme-token",
+    "name": "Meme",
+    "market_cap": 17200769547.52141,
+    "market_cap_change_24h": -0.3136096994900028
+  },
+  {
+    "id": "infrastructure",
+    "name": "Infrastructure",
+    "market_cap": 16425799637.605598,
+    "market_cap_change_24h": 0.7993911650510933
+  },
+  {
+    "id": "binance-alpha-spotlight",
+    "name": "Binance Alpha Spotlight",
+    "market_cap": 16294074422.05849,
+    "market_cap_change_24h": 9.230448282199397
+  },
+  {
+    "id": "decentralized-derivatives",
+    "name": "Derivatives",
+    "market_cap": 15761766202.940998,
+    "market_cap_change_24h": -0.7840450021318269
+  },
+  {
+    "id": "zero-knowledge-zk",
+    "name": "Zero Knowledge (ZK)",
+    "market_cap": 15186521644.02425,
+    "market_cap_change_24h": -4.254011259514013
+  },
+  {
+    "id": "artificial-intelligence",
+    "name": "Artificial Intelligence (AI)",
+    "market_cap": 14975096721.469131,
+    "market_cap_change_24h": -0.05325143202270892
+  },
+  {
+    "id": "privacy-infrastructure",
+    "name": "Privacy Infrastructure",
+    "market_cap": 11061088477.234215,
+    "market_cap_change_24h": -1.5914637323234564
+  },
+  {
+    "id": "dog-themed-coins",
+    "name": "Dog-Themed",
+    "market_cap": 10245101813.697678,
+    "market_cap_change_24h": 0.011905708448795278
+  },
+  {
+    "id": "4chan-themed",
+    "name": "4chan-Themed",
+    "market_cap": 9583969123.929914,
+    "market_cap_change_24h": -0.7010983941401423
+  },
+  {
+    "id": "chain-abstraction",
+    "name": "Chain Abstraction",
+    "market_cap": 9061733255.692822,
+    "market_cap_change_24h": -1.453326700421648
+  },
+  {
+    "id": "yield-farming",
+    "name": "Yield Farming",
+    "market_cap": 8783977502.33091,
+    "market_cap_change_24h": 16.089282290316227
+  },
+  {
+    "id": "tokenized-treasuries",
+    "name": "Tokenized Treasuries",
+    "market_cap": 8458425360.348187,
+    "market_cap_change_24h": 1.2429524042515332
+  },
+  {
+    "id": "yzi-labs-portfolio",
+    "name": "YZi Labs (Prev. Binance Labs) Portfolio",
+    "market_cap": 7737995537.539751,
+    "market_cap_change_24h": 3.022129433293822
+  },
+  {
+    "id": "elon-musk-inspired-coins",
+    "name": "Elon Musk-Inspired",
+    "market_cap": 7470517905.796532,
+    "market_cap_change_24h": -0.043242191769488326
+  },
+  {
+    "id": "rwa-protocol",
+    "name": "RWA Protocol",
+    "market_cap": 7278895924.06016,
+    "market_cap_change_24h": -0.9681727925350013
+  },
+  {
+    "id": "cross-chain-communication",
+    "name": "Cross-chain Communication",
+    "market_cap": 6817512168.321167,
+    "market_cap_change_24h": -0.49115598044848263
+  },
+  {
+    "id": "synthetic-dollar",
+    "name": "Synthetic Dollar",
+    "market_cap": 6477044043.130073,
+    "market_cap_change_24h": 1.221867140226059
+  },
+  {
+    "id": "depin",
+    "name": "DePIN",
+    "market_cap": 6381217335.921106,
+    "market_cap_change_24h": 1.0186836180160423
+  },
+  {
+    "id": "layer-2",
+    "name": "Layer 2 (L2)",
+    "market_cap": 6271552608.644345,
+    "market_cap_change_24h": 0.4813141636914809
+  },
+  {
+    "id": "oracle",
+    "name": "Oracle",
+    "market_cap": 6254700053.758616,
+    "market_cap_change_24h": 0.3060454285667661
+  },
+  {
+    "id": "x402-ecosystem",
+    "name": "x402 Ecosystem",
+    "market_cap": 6110917020.8348465,
+    "market_cap_change_24h": -0.06768723991471111
+  },
+  {
+    "id": "privacy-blockchain",
+    "name": "Privacy Blockchain",
+    "market_cap": 5427682984.348458,
+    "market_cap_change_24h": -0.4193577176487028
+  },
+  {
+    "id": "tokenized-commodities",
+    "name": "Tokenized Commodities",
+    "market_cap": 5311886431.296358,
+    "market_cap_change_24h": 1.2216931961048627
+  },
+  {
+    "id": "tokenized-gold",
+    "name": "Tokenized Gold",
+    "market_cap": 5124202484.094929,
+    "market_cap_change_24h": 1.2806021032744654
+  },
+  {
+    "id": "binance-launchpool",
+    "name": "Binance Launchpool",
+    "market_cap": 4802267025.7932205,
+    "market_cap_change_24h": 0.9256299957325149
+  },
+  {
+    "id": "automated-market-maker-amm",
+    "name": "Automated Market Maker (AMM)",
+    "market_cap": 4737378371.562754,
+    "market_cap_change_24h": -0.11217928079570597
+  },
+  {
+    "id": "stablecoin-issuer",
+    "name": "Stablecoin Issuer",
+    "market_cap": 4275335040.423014,
+    "market_cap_change_24h": -0.3554688253491388
+  },
+  {
+    "id": "crypto-backed-stablecoin",
+    "name": "Crypto-backed Stablecoin",
+    "market_cap": 4254687505.9718227,
+    "market_cap_change_24h": -1.1385368147042878
+  },
+  {
+    "id": "bitcoin-fork",
+    "name": "Bitcoin Fork",
+    "market_cap": 4159997848.51033,
+    "market_cap_change_24h": 2.3837741282583225
+  },
+  {
+    "id": "defi-pulse-index-dpi",
+    "name": "Index Coop Defi Index",
+    "market_cap": 4084137952.527069,
+    "market_cap_change_24h": -0.2975831384799733
+  },
+  {
+    "id": "data-availability",
+    "name": "Data Availability",
+    "market_cap": 3934833495.6542954,
+    "market_cap_change_24h": -2.603353932515393
+  },
+  {
+    "id": "lending-borrowing",
+    "name": "Lending/Borrowing Protocols",
+    "market_cap": 3351137843.584371,
+    "market_cap_change_24h": 0.6180907352322174
+  },
+  {
+    "id": "non-fungible-tokens-nft",
+    "name": "NFT",
+    "market_cap": 3123607858.540434,
+    "market_cap_change_24h": 3.549302999461226
+  },
+  {
+    "id": "ai-applications",
+    "name": "AI Applications",
+    "market_cap": 3068813595.1824527,
+    "market_cap_change_24h": 0.40580438080143577
+  },
+  {
+    "id": "yield-bearing-stablecoins",
+    "name": "Yield-Bearing Stablecoin",
+    "market_cap": 3050871315.4937925,
+    "market_cap_change_24h": -0.2477936105763684
+  },
+  {
+    "id": "launchpad",
+    "name": "Launchpad",
+    "market_cap": 3031626689.7555065,
+    "market_cap_change_24h": 0.03541142755888266
+  },
+  {
+    "id": "directed-acyclic-graph-dag",
+    "name": "Directed Acyclic Graph (DAG)",
+    "market_cap": 2893346220.7589493,
+    "market_cap_change_24h": -1.1706820405724274
+  },
+  {
+    "id": "tokenized-money-market-fund-mmfs",
+    "name": "Tokenized Money Market Fund (MMFs)",
+    "market_cap": 2889966659.368091,
+    "market_cap_change_24h": 0.15373256193630377
+  },
+  {
+    "id": "yield-bearing-tokens",
+    "name": "Yield-Bearing Tokens",
+    "market_cap": 2801835408.7262063,
+    "market_cap_change_24h": -0.31168511917186553
+  },
+  {
+    "id": "tokenized-stock",
+    "name": "Tokenized Stocks",
+    "market_cap": 2693964954.08857,
+    "market_cap_change_24h": 3.4233445979492787
+  },
+  {
+    "id": "trump-affiliated-tokens",
+    "name": "Trump-Affiliated",
+    "market_cap": 2542284975.3075557,
+    "market_cap_change_24h": -0.4989357219313172
+  },
+  {
+    "id": "gaming",
+    "name": "Gaming (GameFi)",
+    "market_cap": 2475546913.1365027,
+    "market_cap_change_24h": 0.8343406177083469
+  },
+  {
+    "id": "layer-0-l0",
+    "name": "Layer 0 (L0)",
+    "market_cap": 2396543478.794395,
+    "market_cap_change_24h": -0.2955911519359548
+  },
+  {
+    "id": "us-treasury-backed-stablecoin",
+    "name": "US Treasury-backed Stablecoin",
+    "market_cap": 2384547858.1679163,
+    "market_cap_change_24h": 0.38390564279149986
+  },
+  {
+    "id": "securitize-ecosystem",
+    "name": "Securitize Ecosystem",
+    "market_cap": 2373799802.483344,
+    "market_cap_change_24h": -0.1192859773529947
+  },
+  {
+    "id": "ai-agents",
+    "name": "AI Agents",
+    "market_cap": 2355612823.2146297,
+    "market_cap_change_24h": -4.198731361630191
+  },
+  {
+    "id": "crypto-card-issuer",
+    "name": "Crypto Card Issuer",
+    "market_cap": 2309803844.1817236,
+    "market_cap_change_24h": -2.323181071997155
+  },
+  {
+    "id": "frog-themed-coins",
+    "name": "Frog-Themed",
+    "market_cap": 1962974974.838082,
+    "market_cap_change_24h": -1.806960218157936
+  },
+  {
+    "id": "wallets",
+    "name": "Wallets",
+    "market_cap": 1939607766.8856678,
+    "market_cap_change_24h": -0.09372644766195776
+  },
+  {
+    "id": "gambling",
+    "name": "Gambling (GambleFi)",
+    "market_cap": 1926583607.8165512,
+    "market_cap_change_24h": 4.814519182295621
+  },
+  {
+    "id": "the-boy-s-club",
+    "name": "The Boy’s Club",
+    "market_cap": 1910094240.5681705,
+    "market_cap_change_24h": -1.8481137241838248
+  },
+  {
+    "id": "solana-meme-coins",
+    "name": "Solana Meme",
+    "market_cap": 1666878917.366595,
+    "market_cap_change_24h": 0.9874255667409422
+  },
+  {
+    "id": "binance-launchpad",
+    "name": "Binance Launchpad",
+    "market_cap": 1648174679.6893084,
+    "market_cap_change_24h": 1.5613332034370198
+  },
+  {
+    "id": "decentralized-options",
+    "name": "Options",
+    "market_cap": 1629484779.4522216,
+    "market_cap_change_24h": -3.1690318759601577
+  },
+  {
+    "id": "binance-wallet-ido",
+    "name": "Binance Wallet IDO",
+    "market_cap": 1607348783.1885736,
+    "market_cap_change_24h": -0.2858987483162141
+  },
+  {
+    "id": "prediction-markets",
+    "name": "Prediction Markets",
+    "market_cap": 1501169285.8629243,
+    "market_cap_change_24h": 6.494386987251914
+  },
+  {
+    "id": "algorithmic-stablecoin",
+    "name": "Algorithmic Stablecoin",
+    "market_cap": 1476562637.5701337,
+    "market_cap_change_24h": 0.26665709616813393
+  },
+  {
+    "id": "tokenized-credit",
+    "name": "Tokenized Credit",
+    "market_cap": 1476027909.0955336,
+    "market_cap_change_24h": -0.0002913235712797744
+  },
+  {
+    "id": "rollup",
+    "name": "Rollup",
+    "market_cap": 1462090886.0186484,
+    "market_cap_change_24h": -2.2919467100271
+  },
+  {
+    "id": "metaverse",
+    "name": "Metaverse",
+    "market_cap": 1399963828.0247774,
+    "market_cap_change_24h": -0.3572440961282248
+  },
+  {
+    "id": "payment-solutions",
+    "name": "Payment Solutions",
+    "market_cap": 1386821111.4615672,
+    "market_cap_change_24h": 3.0072101243957245
+  },
+  {
+    "id": "binance-hodler-airdrops",
+    "name": "Binance HODLer Airdrops",
+    "market_cap": 1314072102.7522402,
+    "market_cap_change_24h": 2.931427134956838
+  },
+  {
+    "id": "neobank",
+    "name": "Neobank",
+    "market_cap": 1286953425.003307,
+    "market_cap_change_24h": -0.2094420124603078
+  },
+  {
+    "id": "timefi",
+    "name": "TimeFi",
+    "market_cap": 1268361950.0133576,
+    "market_cap_change_24h": 3.84638085708496
+  },
+  {
+    "id": "venice-ecosystem",
+    "name": "Venice Ecosystem",
+    "market_cap": 1189595781.7184038,
+    "market_cap_change_24h": -4.007495471238314
+  },
+  {
+    "id": "storage",
+    "name": "Storage",
+    "market_cap": 1182813643.7881398,
+    "market_cap_change_24h": 1.7546923534948884
+  },
+  {
+    "id": "identity",
+    "name": "Decentralized Identifier (DID)",
+    "market_cap": 1171452279.0793886,
+    "market_cap_change_24h": 4.61795748406858
+  },
+  {
+    "id": "socialfi",
+    "name": "SocialFi",
+    "market_cap": 1154945917.7149234,
+    "market_cap_change_24h": 4.066183736344194
+  },
+  {
+    "id": "bstocks-ecosystem",
+    "name": "bStocks Ecosystem",
+    "market_cap": 1135313199.2395518,
+    "market_cap_change_24h": 6.004468055883075
+  },
+  {
+    "id": "play-to-earn",
+    "name": "Play To Earn",
+    "market_cap": 1070262894.5191417,
+    "market_cap_change_24h": 0.22867346898282967
+  },
+  {
+    "id": "analytics",
+    "name": "Analytics",
+    "market_cap": 1051247051.4575144,
+    "market_cap_change_24h": 0.46998889606403704
+  },
+  {
+    "id": "sidechain",
+    "name": "SideChain",
+    "market_cap": 1010272874.9056219,
+    "market_cap_change_24h": -3.06833651307908
+  },
+  {
+    "id": "masternodes",
+    "name": "Masternodes",
+    "market_cap": 1002261948.8621837,
+    "market_cap_change_24h": 0.9520041861323485
+  },
+  {
+    "id": "ai-framework",
+    "name": "AI Framework",
+    "market_cap": 996888165.5464259,
+    "market_cap_change_24h": 1.4709004603034446
+  },
+  {
+    "id": "xstocks-ecosystem",
+    "name": "BackedFi xStocks Ecosystem",
+    "market_cap": 988594405.5432681,
+    "market_cap_change_24h": 1.5533894155507286
+  },
+  {
+    "id": "ondo-tokenized-assets",
+    "name": "Ondo Tokenized Assets",
+    "market_cap": 980193616.1025282,
+    "market_cap_change_24h": 3.7511589328554877
+  },
+  {
+    "id": "superchain-ecosystem",
+    "name": "Optimism Superchain Ecosystem",
+    "market_cap": 962618663.8609779,
+    "market_cap_change_24h": -0.6373907202638842
+  },
+  {
+    "id": "morpho-ecosystem",
+    "name": "Morpho Ecosystem",
+    "market_cap": 920004641.6702464,
+    "market_cap_change_24h": 0.7761196022733744
+  },
+  {
+    "id": "liquid-staking",
+    "name": "Liquid Staking",
+    "market_cap": 868307533.0572855,
+    "market_cap_change_24h": -0.6058054630927375
+  },
+  {
+    "id": "dex-aggregator",
+    "name": "Dex Aggregator",
+    "market_cap": 835698000.4441615,
+    "market_cap_change_24h": -0.18896922706619793
+  },
+  {
+    "id": "tokenized-exchange-traded-product-etps",
+    "name": "Tokenized Exchange-Traded Product (ETPs)",
+    "market_cap": 832812126.7527989,
+    "market_cap_change_24h": 5.14512832389547
+  },
+  {
+    "id": "tokenized-exchange-traded-funds-etfs",
+    "name": "Tokenized Exchange-Traded Funds (ETFs)",
+    "market_cap": 832759233.3720396,
+    "market_cap_change_24h": 5.145174778219535
+  },
+  {
+    "id": "eur-stablecoin",
+    "name": "EUR Stablecoin",
+    "market_cap": 802649943.1524966,
+    "market_cap_change_24h": 0.07113898109886109
+  },
+  {
+    "id": "bitcoin-layer-2",
+    "name": "Bitcoin Sidechains",
+    "market_cap": 795131695.3801465,
+    "market_cap_change_24h": -3.905464874681661
+  },
+  {
+    "id": "superstate-ecosystem",
+    "name": "Superstate Ecosystem",
+    "market_cap": 755474436.688377,
+    "market_cap_change_24h": -5.511407649506739
+  },
+  {
+    "id": "tradable-ecosystem",
+    "name": "Tradable Ecosystem",
+    "market_cap": 721543840.094195,
+    "market_cap_change_24h": 0
+  },
+  {
+    "id": "restaking",
+    "name": "Restaking",
+    "market_cap": 707209389.4264134,
+    "market_cap_change_24h": 1.4097618224112465
+  },
+  {
+    "id": "pump-fun",
+    "name": "Pump.fun Ecosystem",
+    "market_cap": 694034965.3491999,
+    "market_cap_change_24h": 1.4826212701315222
+  },
+  {
+    "id": "internet-of-things-iot",
+    "name": "Internet of Things (IOT)",
+    "market_cap": 685679482.0235894,
+    "market_cap_change_24h": -2.473230832638489
+  },
+  {
+    "id": "name-service",
+    "name": "Name Service",
+    "market_cap": 681811870.1906122,
+    "market_cap_change_24h": 2.2109135444198293
+  },
+  {
+    "id": "mobile-mining",
+    "name": "Mobile Mining",
+    "market_cap": 671231834.4939883,
+    "market_cap_change_24h": 9.569449469759972
+  },
+  {
+    "id": "gaming-blockchains",
+    "name": "Gaming Blockchains",
+    "market_cap": 666100205.9675659,
+    "market_cap_change_24h": 0.6844787949274342
+  },
+  {
+    "id": "bittensor-subnets",
+    "name": "Bittensor Subnets",
+    "market_cap": 617366872.2116351,
+    "market_cap_change_24h": -0.13395491730074127
+  },
+  {
+    "id": "ai-agent-launchpad",
+    "name": "AI Agent Launchpad",
+    "market_cap": 603751638.6809087,
+    "market_cap_change_24h": -0.6589544073894714
+  },
+  {
+    "id": "four-meme-ecosystem",
+    "name": "Four.meme Ecosystem (BNB Memes)",
+    "market_cap": 580783818.3242261,
+    "market_cap_change_24h": -1.3362838747704424
+  },
+  {
+    "id": "chinese-meme",
+    "name": "Chinese Meme",
+    "market_cap": 571780548.8616871,
+    "market_cap_change_24h": -7.682224544431772
+  },
+  {
+    "id": "vpn",
+    "name": "VPN",
+    "market_cap": 568014213.0209775,
+    "market_cap_change_24h": 2.5668167459734184
+  },
+  {
+    "id": "liquid-staking-governance-tokens",
+    "name": "Liquid Staking Governance Tokens",
+    "market_cap": 542867705.407018,
+    "market_cap_change_24h": -0.25123963068808575
+  },
+  {
+    "id": "liquid-restaking-governance-token",
+    "name": "Liquid Restaking Governance Tokens",
+    "market_cap": 541453124.9723004,
+    "market_cap_change_24h": 1.272293634348704
+  },
+  {
+    "id": "defai",
+    "name": "DeFAI",
+    "market_cap": 522471397.7065126,
+    "market_cap_change_24h": -0.6847965958633297
+  },
+  {
+    "id": "robotics",
+    "name": "Robotics",
+    "market_cap": 510189875.4747913,
+    "market_cap_change_24h": -0.3293997917762992
+  },
+  {
+    "id": "tokenized-non-us-government-securities",
+    "name": "Tokenized Non-US Government Securities",
+    "market_cap": 488527921.76870084,
+    "market_cap_change_24h": 0.9483811308393076
+  },
+  {
+    "id": "parallel-evm",
+    "name": "Parallelized EVM",
+    "market_cap": 466244482.3798476,
+    "market_cap_change_24h": 0.8842538412781582
+  },
+  {
+    "id": "btcfi",
+    "name": "BTCfi Protocol",
+    "market_cap": 419529744.42762554,
+    "market_cap_change_24h": 3.358523664258748
+  },
+  {
+    "id": "gaming-utility-token",
+    "name": "Gaming Utility Token",
+    "market_cap": 396453601.3369214,
+    "market_cap_change_24h": 7.121020807499996
+  },
+  {
+    "id": "modular-blockchain",
+    "name": "Modular Blockchain",
+    "market_cap": 357372844.6113174,
+    "market_cap_change_24h": -2.453826660886077
+  },
+  {
+    "id": "ip-meme",
+    "name": "IP Meme",
+    "market_cap": 355333003.57328796,
+    "market_cap_change_24h": -0.3125890501952915
+  },
+  {
+    "id": "ether-fi-ecosystem",
+    "name": "Ether.fi Ecosystem",
+    "market_cap": 349062343.83927965,
+    "market_cap_change_24h": 1.2794397344706656
+  },
+  {
+    "id": "bridge-governance-tokens",
+    "name": "Bridge Governance Tokens",
+    "market_cap": 344633775.2332226,
+    "market_cap_change_24h": 0.004972256708171778
+  },
+  {
+    "id": "entertainment",
+    "name": "Entertainment",
+    "market_cap": 332070174.51095885,
+    "market_cap_change_24h": 4.152809354374042
+  },
+  {
+    "id": "curve-ecosystem",
+    "name": "Curve Ecosystem",
+    "market_cap": 328518259.34652686,
+    "market_cap_change_24h": 1.1397565451009082
+  },
+  {
+    "id": "airdropped-tokens-by-nft-projects",
+    "name": "Airdropped Tokens by NFT Projects",
+    "market_cap": 326936277.01929426,
+    "market_cap_change_24h": -0.6851904680130967
+  },
+  {
+    "id": "asset-backed-tokens",
+    "name": "Crypto-Backed Tokens",
+    "market_cap": 326710086.65130377,
+    "market_cap_change_24h": 37.0115759527857
+  },
+  {
+    "id": "mev-protection",
+    "name": "MEV Protection",
+    "market_cap": 321927638.4779002,
+    "market_cap_change_24h": -0.49067117205543337
+  },
+  {
+    "id": "cat-themed-coins",
+    "name": "Cat-Themed",
+    "market_cap": 321552470.98511475,
+    "market_cap_change_24h": -8.017709938090027
+  },
+  {
+    "id": "politifi",
+    "name": "PolitiFi",
+    "market_cap": 316697448.47998565,
+    "market_cap_change_24h": 2.9448262211883818
+  },
+  {
+    "id": "telegram_apps",
+    "name": "Telegram Apps",
+    "market_cap": 293604583.37567735,
+    "market_cap_change_24h": 1.3950070715467773
+  },
+  {
+    "id": "bridged-tokens",
+    "name": "Bridged-Tokens",
+    "market_cap": 293399402.92811745,
+    "market_cap_change_24h": -1.7395906601925544
+  },
+  {
+    "id": "cefi",
+    "name": "CeFi",
+    "market_cap": 292325205.0736347,
+    "market_cap_change_24h": -0.6518809815832458
+  },
+  {
+    "id": "murad-picks",
+    "name": "Murad Picks",
+    "market_cap": 290926080.5210864,
+    "market_cap_change_24h": -4.620104076627609
+  },
+  {
+    "id": "ai-meme-coins",
+    "name": "AI Meme",
+    "market_cap": 264527898.49328503,
+    "market_cap_change_24h": 1.1388792191374035
+  },
+  {
+    "id": "sports",
+    "name": "Sports",
+    "market_cap": 262276572.48511872,
+    "market_cap_change_24h": 1.2406069522571999
+  },
+  {
+    "id": "avalanche-subnet",
+    "name": "Avalanche L1",
+    "market_cap": 257296999.33057052,
+    "market_cap_change_24h": 1.2600892727465152
+  },
+  {
+    "id": "seigniorage",
+    "name": "Seigniorage",
+    "market_cap": 255632875.35941607,
+    "market_cap_change_24h": 0.14820283299756623
+  },
+  {
+    "id": "gaming-governance-token",
+    "name": "Gaming Governance Token",
+    "market_cap": 238643484.12648672,
+    "market_cap_change_24h": 0.007254093057641018
+  },
+  {
+    "id": "midas-liquid-yield-tokens",
+    "name": "Midas Liquid Yield Tokens",
+    "market_cap": 236922978.25303757,
+    "market_cap_change_24h": -0.04402866658695776
+  },
+  {
+    "id": "stock-market-themed",
+    "name": "Stock market-themed",
+    "market_cap": 235569166.73159975,
+    "market_cap_change_24h": -4.367577777922086
+  },
+  {
+    "id": "jpy-stablecoin",
+    "name": "JPY Stablecoin",
+    "market_cap": 230259415.19723606,
+    "market_cap_change_24h": -0.4065316593835087
+  },
+  {
+    "id": "lsdfi",
+    "name": "LSDFi",
+    "market_cap": 226375331.95055404,
+    "market_cap_change_24h": 2.6323538450275263
+  },
+  {
+    "id": "buidlpad-launchpad",
+    "name": "Buidlpad Launchpad",
+    "market_cap": 224268886.77501214,
+    "market_cap_change_24h": 6.129421064182494
+  },
+  {
+    "id": "intent",
+    "name": "Intent",
+    "market_cap": 219200848.82432303,
+    "market_cap_change_24h": -0.7867240251095025
+  },
+  {
+    "id": "bank-issued-stablecoin",
+    "name": "Bank-Issued Stablecoin",
+    "market_cap": 216793927.41077313,
+    "market_cap_change_24h": 0.09374774423149808
+  },
+  {
+    "id": "synthetic",
+    "name": "Synthetic",
+    "market_cap": 211542510.5549789,
+    "market_cap_change_24h": -0.08531554362179586
+  },
+  {
+    "id": "reality-ecosystem",
+    "name": "Reality Ecosystem",
+    "market_cap": 209008926.18890092,
+    "market_cap_change_24h": 10.620905431011174
+  },
+  {
+    "id": "yield-aggregator",
+    "name": "Yield Aggregator",
+    "market_cap": 207868069.0191863,
+    "market_cap_change_24h": 0.9123840818084891
+  },
+  {
+    "id": "decentralized-science-desci",
+    "name": "Decentralized Science (DeSci)",
+    "market_cap": 205701831.6108665,
+    "market_cap_change_24h": 1.5070194064671343
+  },
+  {
+    "id": "virtuals-protocol-ecosystem",
+    "name": "Virtuals Protocol Ecosystem",
+    "market_cap": 203289633.0225153,
+    "market_cap_change_24h": 1.7192682596657243
+  },
+  {
+    "id": "rpg",
+    "name": "RPG",
+    "market_cap": 203169330.17034504,
+    "market_cap_change_24h": 1.273209060166536
+  },
+  {
+    "id": "account-abstraction",
+    "name": "Account Abstraction",
+    "market_cap": 194441407.94055945,
+    "market_cap_change_24h": -0.8609487500383532
+  },
+  {
+    "id": "simulation-games",
+    "name": "Simulation Games",
+    "market_cap": 192642466.3674667,
+    "market_cap_change_24h": -0.0069270655696110845
+  },
+  {
+    "id": "chf-stablecoin",
+    "name": "CHF Stablecoin",
+    "market_cap": 184932245.07640332,
+    "market_cap_change_24h": 41.8479436597737
+  },
+  {
+    "id": "remora-markets-tokenized-rstocks",
+    "name": "Remora Markets Tokenized rStocks",
+    "market_cap": 182189497.12272808,
+    "market_cap_change_24h": 11.449603164410677
+  },
+  {
+    "id": "nest-ecosystem",
+    "name": "Nest Ecosystem",
+    "market_cap": 179846596.41613975,
+    "market_cap_change_24h": -1.997650278974413
+  },
+  {
+    "id": "synthetic-issuer",
+    "name": "Synthetic Issuer",
+    "market_cap": 176722414.37606308,
+    "market_cap_change_24h": -0.21006935733077375
+  },
+  {
+    "id": "synths",
+    "name": "Synthetic Asset",
+    "market_cap": 176416174.97121423,
+    "market_cap_change_24h": -0.012094869759340281
+  },
+  {
+    "id": "fixed-interest",
+    "name": "Fixed Interest",
+    "market_cap": 174646941.5502886,
+    "market_cap_change_24h": 0.9275460435403162
+  },
+  {
+    "id": "gaming-platform",
+    "name": "Gaming Platform",
+    "market_cap": 173493575.69971684,
+    "market_cap_change_24h": 0.28177719400189233
+  },
+  {
+    "id": "robinhood-chain-meme",
+    "name": "Robinhood Chain Meme",
+    "market_cap": 168108027.3520372,
+    "market_cap_change_24h": 1.1697368826551482
+  },
+  {
+    "id": "lrtfi",
+    "name": "LRTfi",
+    "market_cap": 167059596.19446698,
+    "market_cap_change_24h": 0.9624705791636804
+  },
+  {
+    "id": "tokenized-silver",
+    "name": "Tokenized Silver",
+    "market_cap": 166753566.22977433,
+    "market_cap_change_24h": 2.702917889703085
+  },
+  {
+    "id": "yield-tokenization",
+    "name": "Yield Tokenization Protocol",
+    "market_cap": 165581868.2440753,
+    "market_cap_change_24h": 0.9426403227895912
+  },
+  {
+    "id": "tokenfi-launchpad",
+    "name": "TokenFi Launchpad",
+    "market_cap": 153157122.52249858,
+    "market_cap_change_24h": 0.49739363218174076
+  },
+  {
+    "id": "fan-token",
+    "name": "Fan Token",
+    "market_cap": 153122602.91019538,
+    "market_cap_change_24h": 1.5613885398161176
+  },
+  {
+    "id": "cybersecurity",
+    "name": "Cybersecurity",
+    "market_cap": 148075416.81289,
+    "market_cap_change_24h": 2.4382128172859616
+  },
+  {
+    "id": "echo-launchpad",
+    "name": "Echo Launchpad",
+    "market_cap": 146821428.78955957,
+    "market_cap_change_24h": 7.756627920283734
+  },
+  {
+    "id": "robinhood-chain-stocks-ecosystem",
+    "name": "Robinhood Chain Stocks Ecosystem",
+    "market_cap": 146363664.1003081,
+    "market_cap_change_24h": 1.841182490349142
+  },
+  {
+    "id": "on-chain-gaming",
+    "name": "On-chain Gaming",
+    "market_cap": 141880985.76705527,
+    "market_cap_change_24h": 0.8977089967031044
+  },
+  {
+    "id": "rollups-as-a-service-raas",
+    "name": "Rollups-as-a-Service (RaaS)",
+    "market_cap": 136800647.88161886,
+    "market_cap_change_24h": -0.8904889858699909
+  },
+  {
+    "id": "trading-card-rwa-platform",
+    "name": "Trading Card RWA Platform",
+    "market_cap": 136123640.57884294,
+    "market_cap_change_24h": 0.8613073340876946
+  },
+  {
+    "id": "infofi",
+    "name": "InfoFi",
+    "market_cap": 132605162.16656488,
+    "market_cap_change_24h": 0.9538035524952326
+  },
+  {
+    "id": "base-meme-coins",
+    "name": "Base Meme",
+    "market_cap": 127944659.64904922,
+    "market_cap_change_24h": 2.133162530304701
+  },
+  {
+    "id": "card-games",
+    "name": "Card Games",
+    "market_cap": 113635108.2144259,
+    "market_cap_change_24h": -0.9058060331717238
+  },
+  {
+    "id": "communication",
+    "name": "Communication",
+    "market_cap": 113362964.62193337,
+    "market_cap_change_24h": -0.2927091545996706
+  },
+  {
+    "id": "binance-buildkey-tge",
+    "name": "Binance Buildkey TGE",
+    "market_cap": 108299319.45767596,
+    "market_cap_change_24h": 11.816024153399086
+  },
+  {
+    "id": "ondo-intelligent-portfolios",
+    "name": "Ondo Intelligent Portfolios",
+    "market_cap": 108147913.28288017,
+    "market_cap_change_24h": 8.985270633868446
+  },
+  {
+    "id": "axie-infinity",
+    "name": "Axie Infinity Ecosystem",
+    "market_cap": 102392832.17394246,
+    "market_cap_change_24h": -0.6663318979409522
+  },
+  {
+    "id": "runes",
+    "name": "Runes",
+    "market_cap": 102075738.81813876,
+    "market_cap_change_24h": -2.8941083358836197
+  },
+  {
+    "id": "bitcoin-meme",
+    "name": "Bitcoin Meme",
+    "market_cap": 101484628.04443888,
+    "market_cap_change_24h": -2.9318472774188455
+  },
+  {
+    "id": "yield-optimizer",
+    "name": "Yield Optimizer",
+    "market_cap": 99202586.60847224,
+    "market_cap_change_24h": 2.778970297867239
+  },
+  {
+    "id": "gaming-marketplace",
+    "name": "Gaming Marketplace",
+    "market_cap": 98383551.94115503,
+    "market_cap_change_24h": 1.7095188398350047
+  },
+  {
+    "id": "real-estate",
+    "name": "Tokenized Real Estate",
+    "market_cap": 97096603.67545025,
+    "market_cap_change_24h": 2.597666226153021
+  },
+  {
+    "id": "breeding",
+    "name": "Breeding",
+    "market_cap": 96886326.16169177,
+    "market_cap_change_24h": -1.0800620453539527
+  },
+  {
+    "id": "celebrity-themed-coins",
+    "name": "Celebrity-Themed",
+    "market_cap": 96694696.14985129,
+    "market_cap_change_24h": 0.7180388236271328
+  },
+  {
+    "id": "insurance",
+    "name": "Insurance",
+    "market_cap": 96295859.9300372,
+    "market_cap_change_24h": 0.5907417878448501
+  },
+  {
+    "id": "wojak-themed",
+    "name": "Wojak-Themed",
+    "market_cap": 92695239.86396891,
+    "market_cap_change_24h": -13.08226576553311
+  },
+  {
+    "id": "energy",
+    "name": "Energy",
+    "market_cap": 91925933.02175939,
+    "market_cap_change_24h": 0.889249680115141
+  },
+  {
+    "id": "quest-to-earn",
+    "name": "Quest-to-Earn",
+    "market_cap": 90455318.28434512,
+    "market_cap_change_24h": 0.06389105403831252
+  },
+  {
+    "id": "capital-launchpad",
+    "name": "Capital Launchpad (Kaito)",
+    "market_cap": 89832281.80896062,
+    "market_cap_change_24h": -1.9338836222463962
+  },
+  {
+    "id": "pons-launchpad",
+    "name": "Pons Launchpad",
+    "market_cap": 89339932.00049216,
+    "market_cap_change_24h": 8.023799877289902
+  },
+  {
+    "id": "yearn-yfi-partnerships-mergers",
+    "name": "Yearn Ecosystem",
+    "market_cap": 87687918.94444862,
+    "market_cap_change_24h": 0.9051017248814279
+  },
+  {
+    "id": "inscriptions",
+    "name": "Inscriptions",
+    "market_cap": 87455280.96410397,
+    "market_cap_change_24h": -0.8293959154408937
+  },
+  {
+    "id": "metagovernance",
+    "name": "Metagovernance",
+    "market_cap": 86141070.38161834,
+    "market_cap_change_24h": 4.128995349443851
+  },
+  {
+    "id": "impossible-launchpad",
+    "name": "Impossible Finance Launchpad",
+    "market_cap": 85015878.61425975,
+    "market_cap_change_24h": 2.683301965737701
+  },
+  {
+    "id": "letsbonk-fun-ecosystem",
+    "name": "BONK.fun Ecosystem",
+    "market_cap": 83673857.56736054,
+    "market_cap_change_24h": -1.8614253907534892
+  },
+  {
+    "id": "unitas-ecosystem",
+    "name": "Unitas Ecosystem",
+    "market_cap": 83375043.01328224,
+    "market_cap_change_24h": 15.683444923159037
+  },
+  {
+    "id": "appchains",
+    "name": "Appchains",
+    "market_cap": 76804347.60612515,
+    "market_cap_change_24h": 2.327969698675473
+  },
+  {
+    "id": "nft-marketplace",
+    "name": "NFT Marketplace",
+    "market_cap": 72020066.00242902,
+    "market_cap_change_24h": 3.459085850017212
+  },
+  {
+    "id": "ton-meme-coins",
+    "name": "TON Meme",
+    "market_cap": 68550795.46327677,
+    "market_cap_change_24h": 2.8947312162094505
+  },
+  {
+    "id": "hybrid-token-standards",
+    "name": "Hybrid Token Standards",
+    "market_cap": 67732678.30368648,
+    "market_cap_change_24h": 0.018603633730056246
+  },
+  {
+    "id": "terminal-of-truths",
+    "name": "Terminal of Truths",
+    "market_cap": 65546560.780755244,
+    "market_cap_change_24h": -2.411820935158079
+  },
+  {
+    "id": "legal",
+    "name": "Legal",
+    "market_cap": 65477032.387365595,
+    "market_cap_change_24h": 0.01526781637144544
+  },
+  {
+    "id": "retail",
+    "name": "Retail",
+    "market_cap": 63077465.262568794,
+    "market_cap_change_24h": 2.043705975882288
+  },
+  {
+    "id": "adventure-games",
+    "name": "Adventure Games",
+    "market_cap": 61079516.17293921,
+    "market_cap_change_24h": -1.5721047140316202
+  },
+  {
+    "id": "bridged-stablecoins",
+    "name": "Bridged Stablecoin",
+    "market_cap": 59880788.20823433,
+    "market_cap_change_24h": 11.598089997800434
+  },
+  {
+    "id": "bridged-dai",
+    "name": "Bridged DAI",
+    "market_cap": 59511398.572807185,
+    "market_cap_change_24h": 11.552430174896033
+  },
+  {
+    "id": "zoo-themed",
+    "name": "Zoo-Themed",
+    "market_cap": 59456193.76630288,
+    "market_cap_change_24h": 2.401762402360177
+  },
+  {
+    "id": "brc-20",
+    "name": "BRC-20",
+    "market_cap": 58447459.64735459,
+    "market_cap_change_24h": 0.5902427036740504
+  },
+  {
+    "id": "layer-3-l3",
+    "name": "Layer 3 (L3)",
+    "market_cap": 57633445.14830034,
+    "market_cap_change_24h": 0.8717804528518107
+  },
+  {
+    "id": "tap-to-earn",
+    "name": "Tap to Earn",
+    "market_cap": 57499370.70962638,
+    "market_cap_change_24h": 1.4632750530479977
+  },
+  {
+    "id": "tokenized-commodity-exchange-traded-products-etps",
+    "name": "Tokenized Commodity Exchange-Traded Products (ETPs)",
+    "market_cap": 57448469.349677764,
+    "market_cap_change_24h": 1.685744576389358
+  },
+  {
+    "id": "nftfi",
+    "name": "NFTFi",
+    "market_cap": 57399996.187192366,
+    "market_cap_change_24h": 3.7384571892328715
+  },
+  {
+    "id": "olympus-pro",
+    "name": "Olympus Pro Ecosystem",
+    "market_cap": 56262127.775192045,
+    "market_cap_change_24h": 10.36229140401319
+  },
+  {
+    "id": "binance-megadrop",
+    "name": "Binance Megadrop",
+    "market_cap": 54438733.174731255,
+    "market_cap_change_24h": 2.647906479486608
+  },
+  {
+    "id": "tiktok-meme",
+    "name": "TikTok Meme",
+    "market_cap": 52038110.21334182,
+    "market_cap_change_24h": 0.12389675247004588
+  },
+  {
+    "id": "decentralized-social-media-desoc",
+    "name": "Decentralized Social Media (DeSOC)",
+    "market_cap": 51805707.54660095,
+    "market_cap_change_24h": 0.19710850029715796
+  },
+  {
+    "id": "tokenized-pre-ipo-stocks",
+    "name": "Tokenized Pre-IPO Stocks",
+    "market_cap": 51210292.09625195,
+    "market_cap_change_24h": 2.0320131140354762
+  },
+  {
+    "id": "daomaker-ecosystem",
+    "name": "DaoMaker Launchpad",
+    "market_cap": 47653271.60656239,
+    "market_cap_change_24h": 0.5493226063536981
+  },
+  {
+    "id": "marketing",
+    "name": "Marketing",
+    "market_cap": 47573792.079615995,
+    "market_cap_change_24h": 0.1601957084494761
+  },
+  {
+    "id": "arcade-games",
+    "name": "Arcade Games",
+    "market_cap": 43422407.51662081,
+    "market_cap_change_24h": 1.2921491406266816
+  },
+  {
+    "id": "coinbase-ecosystem",
+    "name": "Coinbase Ecosystem",
+    "market_cap": 43078561.14612653,
+    "market_cap_change_24h": 4.472654994446568
+  },
+  {
+    "id": "clanker-ecosystem",
+    "name": "Clanker Ecosystem",
+    "market_cap": 42747878.22069236,
+    "market_cap_change_24h": 0.4594623431183245
+  },
+  {
+    "id": "backpack-securities-ecosystem",
+    "name": "Backpack Securities Ecosystem",
+    "market_cap": 42254373.134781554,
+    "market_cap_change_24h": -0.23797051646492914
+  },
+  {
+    "id": "rebase-tokens",
+    "name": "Rebase Tokens",
+    "market_cap": 38933679.693026565,
+    "market_cap_change_24h": 1387.075745743871
+  },
+  {
+    "id": "parody-meme-coins",
+    "name": "Parody Meme",
+    "market_cap": 38708820.89575203,
+    "market_cap_change_24h": 0.5364762061768743
+  },
+  {
+    "id": "charity",
+    "name": "Charity",
+    "market_cap": 37871902.325553015,
+    "market_cap_change_24h": -0.46891721261356306
+  },
+  {
+    "id": "music",
+    "name": "Music",
+    "market_cap": 37468910.27535187,
+    "market_cap_change_24h": -0.6939201717540225
+  },
+  {
+    "id": "eco-friendly",
+    "name": "Regenerative Finance (ReFi)",
+    "market_cap": 36618165.59463431,
+    "market_cap_change_24h": 0.8947928922946525
+  },
+  {
+    "id": "ohm-fork",
+    "name": "Ohm Fork",
+    "market_cap": 36523009.5023806,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staking-tokens",
+    "name": "Liquid Staking Tokens",
+    "market_cap": 36244075.464322254,
+    "market_cap_change_24h": 1.8625048317954715
+  },
+  {
+    "id": "education",
+    "name": "Education",
+    "market_cap": 36141030.452373974,
+    "market_cap_change_24h": 3.504258797732552
+  },
+  {
+    "id": "tourism",
+    "name": "Tourism",
+    "market_cap": 35954975.44341751,
+    "market_cap_change_24h": 50.508736977245164
+  },
+  {
+    "id": "massively-multiplayer-online-mmo",
+    "name": "MMO",
+    "market_cap": 35407253.75191069,
+    "market_cap_change_24h": 2.7196817031402123
+  },
+  {
+    "id": "game-studio",
+    "name": "Game Studio",
+    "market_cap": 34668141.732643746,
+    "market_cap_change_24h": -17.23690890246533
+  },
+  {
+    "id": "farcaster-ecosystem",
+    "name": "Farcaster Ecosystem",
+    "market_cap": 33837622.54015606,
+    "market_cap_change_24h": -3.128688054665238
+  },
+  {
+    "id": "augmented-reality",
+    "name": "Augmented Reality",
+    "market_cap": 31344004.843112517,
+    "market_cap_change_24h": 5.98724986109694
+  },
+  {
+    "id": "e-commerce",
+    "name": "E-commerce",
+    "market_cap": 30155230.48863297,
+    "market_cap_change_24h": -1.2911306687462902
+  },
+  {
+    "id": "trading-bots",
+    "name": "Trading Bots",
+    "market_cap": 28512721.42636598,
+    "market_cap_change_24h": 1.0201309274230925
+  },
+  {
+    "id": "stonk-ecosystem",
+    "name": "StonkFun Ecosystem",
+    "market_cap": 27630596.743435506,
+    "market_cap_change_24h": 3.4194219303366773
+  },
+  {
+    "id": "healthcare",
+    "name": "Healthcare",
+    "market_cap": 27403414.232559875,
+    "market_cap_change_24h": 0.1743281175328204
+  },
+  {
+    "id": "action-games",
+    "name": "Action Games",
+    "market_cap": 26010072.31072961,
+    "market_cap_change_24h": 2.1458223025620313
+  },
+  {
+    "id": "gbp-stablecoin",
+    "name": "GBP Stablecoin",
+    "market_cap": 25993681.328044068,
+    "market_cap_change_24h": 0.07784999731989481
+  },
+  {
+    "id": "move-to-earn",
+    "name": "Move To Earn",
+    "market_cap": 25250040.820091408,
+    "market_cap_change_24h": 0.503242756176818
+  },
+  {
+    "id": "token-2022",
+    "name": "Solana Token-2022",
+    "market_cap": 24193073.591538537,
+    "market_cap_change_24h": -29.557373379500866
+  },
+  {
+    "id": "bankr-ecosystem",
+    "name": "Bankr Ecosystem",
+    "market_cap": 23687112.177644636,
+    "market_cap_change_24h": 17.413372208266324
+  },
+  {
+    "id": "memorial-themed",
+    "name": "Memorial Themed",
+    "market_cap": 23560084.308041323,
+    "market_cap_change_24h": 2.0684970547319086
+  },
+  {
+    "id": "baseline-ecosystem",
+    "name": "Baseline Ecosystem",
+    "market_cap": 22683580.66745753,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "metadao-launchpad",
+    "name": "MetaDAO Launchpad",
+    "market_cap": 22382798.13268322,
+    "market_cap_change_24h": -0.780537911432155
+  },
+  {
+    "id": "republic-tokenized-pre-ipo-assets",
+    "name": "Republic Tokenized Pre-IPO Assets",
+    "market_cap": 22356556.600346874,
+    "market_cap_change_24h": 0.5488649631111642
+  },
+  {
+    "id": "aarna-vault-tokens",
+    "name": "aarna Vault Tokens",
+    "market_cap": 22147464.89615239,
+    "market_cap_change_24h": 9.609516489375693e-7
+  },
+  {
+    "id": "ip",
+    "name": "IP",
+    "market_cap": 21714021.645684637,
+    "market_cap_change_24h": 7.28075804185113
+  },
+  {
+    "id": "poolz-finance-launchpad",
+    "name": "Poolz Finance Launchpad",
+    "market_cap": 21660086.942997076,
+    "market_cap_change_24h": 0.17617122909550886
+  },
+  {
+    "id": "strategy-games",
+    "name": "Strategy Games",
+    "market_cap": 21257668.416500796,
+    "market_cap_change_24h": -1.2979262634178985
+  },
+  {
+    "id": "discord-bots",
+    "name": "Discord Bots",
+    "market_cap": 20737530.093179904,
+    "market_cap_change_24h": 0.9854855706518615
+  },
+  {
+    "id": "long-launchpad",
+    "name": "Long Launchpad",
+    "market_cap": 20221209.343811408,
+    "market_cap_change_24h": 3.3932316193090872
+  },
+  {
+    "id": "guild-scholarship",
+    "name": "Guild and Scholarship",
+    "market_cap": 19936796.234097727,
+    "market_cap_change_24h": 4.781722421150163
+  },
+  {
+    "id": "prediction-market-tools",
+    "name": "Prediction Market Tools",
+    "market_cap": 19219282.67878141,
+    "market_cap_change_24h": 3.102744178870361
+  },
+  {
+    "id": "defi-index",
+    "name": "DeFi Index",
+    "market_cap": 18557587.46371351,
+    "market_cap_change_24h": -0.5614409064892115
+  },
+  {
+    "id": "sticker-themed-coin",
+    "name": "Sticker-Themed Coins",
+    "market_cap": 18002966.90002341,
+    "market_cap_change_24h": 4.133244542570975
+  },
+  {
+    "id": "sports-games",
+    "name": "Sports Games",
+    "market_cap": 17945309.975040898,
+    "market_cap_change_24h": 3.4409356590110107
+  },
+  {
+    "id": "yield-tokenization-product",
+    "name": "Yield Tokenization Product",
+    "market_cap": 16546655.210598309,
+    "market_cap_change_24h": -0.14475708712121366
+  },
+  {
+    "id": "anime-themed-coins",
+    "name": "Anime-Themed",
+    "market_cap": 16494840.562946923,
+    "market_cap_change_24h": 3.966812238515063
+  },
+  {
+    "id": "pump-fund-portfolio",
+    "name": "Pump Fund Portfolio",
+    "market_cap": 16220334.565945335,
+    "market_cap_change_24h": -1.4192371758884512
+  },
+  {
+    "id": "montra-launchpad",
+    "name": "Montra Launchpad",
+    "market_cap": 15805254.842495807,
+    "market_cap_change_24h": -5.546082647392202
+  },
+  {
+    "id": "believe-app-ecosystem",
+    "name": "Believe.app Ecosystem",
+    "market_cap": 15291086.653451335,
+    "market_cap_change_24h": 10.793712788835803
+  },
+  {
+    "id": "sgd-stablecoin",
+    "name": "SGD Stablecoin",
+    "market_cap": 14987155.740658125,
+    "market_cap_change_24h": 0.036038448994998265
+  },
+  {
+    "id": "chaingpt-pad",
+    "name": "ChainGPT Launchpad",
+    "market_cap": 14048523.279357726,
+    "market_cap_change_24h": 3.750039725842925
+  },
+  {
+    "id": "dinari-ecosystem",
+    "name": "Dinari Ecosystem",
+    "market_cap": 13831446.851000916,
+    "market_cap_change_24h": 2.807155284403643
+  },
+  {
+    "id": "aud-stablecoin",
+    "name": "AUD Stablecoin",
+    "market_cap": 11289908.217859557,
+    "market_cap_change_24h": -0.12662108041372283
+  },
+  {
+    "id": "cookie-launchpad",
+    "name": "Cookie Launchpad",
+    "market_cap": 10711371.793650828,
+    "market_cap_change_24h": -0.04904709857734413
+  },
+  {
+    "id": "prestocks-ecosystem",
+    "name": "PreStocks Ecosystem",
+    "market_cap": 10370027.446924694,
+    "market_cap_change_24h": 4.548374487498101
+  },
+  {
+    "id": "mascot-themed",
+    "name": "Mascot-Themed",
+    "market_cap": 9996012.809085838,
+    "market_cap_change_24h": 4.021205657906482
+  },
+  {
+    "id": "virtual-reality",
+    "name": "Virtual Reality",
+    "market_cap": 9821033.89750209,
+    "market_cap_change_24h": 2.9727432347811
+  },
+  {
+    "id": "fractionalized-nft",
+    "name": "Fractionalized NFT",
+    "market_cap": 9242894.020917762,
+    "market_cap_change_24h": 5.619980724775769
+  },
+  {
+    "id": "metals-io-ecosystem",
+    "name": "Metals.io Ecosystem",
+    "market_cap": 8959772.257609535,
+    "market_cap_change_24h": 0.7284753842743139
+  },
+  {
+    "id": "tokenized-uranium",
+    "name": "Tokenized Uranium",
+    "market_cap": 8959772.257609535,
+    "market_cap_change_24h": 0.7284753842743139
+  },
+  {
+    "id": "ansem-io-ecosystem",
+    "name": "Ansem.io Ecosystem",
+    "market_cap": 8431827.675838083,
+    "market_cap_change_24h": -3.834728881825967
+  },
+  {
+    "id": "sui-meme",
+    "name": "Sui Meme",
+    "market_cap": 7674189.998909928,
+    "market_cap_change_24h": 2.0264692506426605
+  },
+  {
+    "id": "shooting-games",
+    "name": "Shooting Games",
+    "market_cap": 7656498.516475532,
+    "market_cap_change_24h": -0.8380888776723678
+  },
+  {
+    "id": "reserve-ecosystem",
+    "name": "Reserve Ecosystem",
+    "market_cap": 7518785.194083317,
+    "market_cap_change_24h": 0.06267028335623727
+  },
+  {
+    "id": "jupiter-dtf",
+    "name": "Jupiter DTF Launchpad",
+    "market_cap": 7424587.3251194935,
+    "market_cap_change_24h": 0.6129259149527101
+  },
+  {
+    "id": "wrapped-tokens",
+    "name": "Wrapped-Tokens",
+    "market_cap": 6691301.190134845,
+    "market_cap_change_24h": -2.78273963623734
+  },
+  {
+    "id": "wall-street-bets-themed-coins",
+    "name": "Wall Street Bets Themed",
+    "market_cap": 6053612.100517386,
+    "market_cap_change_24h": -0.7831755187060255
+  },
+  {
+    "id": "uniswap-v4-hooks",
+    "name": "Uniswap v4 Hooks",
+    "market_cap": 5145603.553189043,
+    "market_cap_change_24h": 6.150872099056347
+  },
+  {
+    "id": "nft-strategy-flywheel",
+    "name": "NFT Strategy Flywheel",
+    "market_cap": 4817387.111266207,
+    "market_cap_change_24h": 1.1606955283666474
+  },
+  {
+    "id": "cny-stablecoin",
+    "name": "CNY Stablecoin",
+    "market_cap": 4800445.742693393,
+    "market_cap_change_24h": -0.18867241752139724
+  },
+  {
+    "id": "nftstrategy-ecosystem",
+    "name": "NFTStrategy Ecosystem",
+    "market_cap": 4714733.0891251685,
+    "market_cap_change_24h": -0.3258776888140978
+  },
+  {
+    "id": "desci-meme",
+    "name": "Desci Meme",
+    "market_cap": 4680673.825844411,
+    "market_cap_change_24h": 8.122432735346594
+  },
+  {
+    "id": "paal-ai",
+    "name": "PAAL AI Launchpad",
+    "market_cap": 4382454.13423841,
+    "market_cap_change_24h": -0.9384043143359648
+  },
+  {
+    "id": "tokensets",
+    "name": "TokenSets Ecosystem",
+    "market_cap": 4369433.957544311,
+    "market_cap_change_24h": -1.2833771532452207
+  },
+  {
+    "id": "rwafi",
+    "name": "RWAfi",
+    "market_cap": 4363803.642332496,
+    "market_cap_change_24h": -5.616641557148093
+  },
+  {
+    "id": "hookr-fun-ecosystem",
+    "name": "Hookr.fun Ecosystem",
+    "market_cap": 4258480.360369607,
+    "market_cap_change_24h": -2.3249417957691687
+  },
+  {
+    "id": "tron-meme",
+    "name": "TRON Meme",
+    "market_cap": 3801882.483550747,
+    "market_cap_change_24h": 21.45250318939582
+  },
+  {
+    "id": "racing-games",
+    "name": "Racing Games",
+    "market_cap": 3703951.6032490614,
+    "market_cap_change_24h": 0.7718225544951509
+  },
+  {
+    "id": "commodities-meme",
+    "name": "Commodities Meme",
+    "market_cap": 3580161.9914078377,
+    "market_cap_change_24h": 1.1429551945816807
+  },
+  {
+    "id": "nft-launchpad",
+    "name": "NFT Launchpad",
+    "market_cap": 2793136.5901597794,
+    "market_cap_change_24h": 41.50122074979532
+  },
+  {
+    "id": "argus-launchpad",
+    "name": "Argus Launchpad",
+    "market_cap": 2453120.625115342,
+    "market_cap_change_24h": -4.312452297986538
+  },
+  {
+    "id": "tessera-tokenized-pre-ipo-assets",
+    "name": "Tessera Tokenized Pre-IPO Assets",
+    "market_cap": 2381809.770635198,
+    "market_cap_change_24h": 0.3269019429746144
+  },
+  {
+    "id": "gotchiverse",
+    "name": "Gotchiverse",
+    "market_cap": 2267710.6701772427,
+    "market_cap_change_24h": -0.45211853316011463
+  },
+  {
+    "id": "pools-launchpad",
+    "name": "Pools Launchpad",
+    "market_cap": 2162471.7762257946,
+    "market_cap_change_24h": 13.564753855129968
+  },
+  {
+    "id": "country-themed-meme-coins",
+    "name": "Country-Themed Meme",
+    "market_cap": 1902122.7311551734,
+    "market_cap_change_24h": -3.534311536567616
+  },
+  {
+    "id": "ascend-launchpad",
+    "name": "Ascend Launchpad",
+    "market_cap": 1703391.3882337357,
+    "market_cap_change_24h": -20.304298581901588
+  },
+  {
+    "id": "commodity-backed-stablecoin",
+    "name": "Commodity-backed Stablecoin",
+    "market_cap": 1447361.5575498533,
+    "market_cap_change_24h": 1.6681250002555497
+  },
+  {
+    "id": "src-20",
+    "name": "SRC-20",
+    "market_cap": 1374603.9389878013,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sun-pump-ecosystem",
+    "name": "Sun Pump Ecosystem",
+    "market_cap": 1357558.5586663159,
+    "market_cap_change_24h": 102.14172715940406
+  },
+  {
+    "id": "camelot-launchpad",
+    "name": "Camelot Launchpad",
+    "market_cap": 1217053.6148822145,
+    "market_cap_change_24h": -4.77607682681214
+  },
+  {
+    "id": "leveraged-token",
+    "name": "Leveraged Token",
+    "market_cap": 1160925.3018689603,
+    "market_cap_change_24h": -13.531846910940686
+  },
+  {
+    "id": "moonshot-ecosystem",
+    "name": "Moonshot Ecosystem",
+    "market_cap": 1155059.4457107147,
+    "market_cap_change_24h": 5.344773516907021
+  },
+  {
+    "id": "drc-20",
+    "name": "DRC-20",
+    "market_cap": 1100104.208224414,
+    "market_cap_change_24h": -0.01699448082811943
+  },
+  {
+    "id": "animal-racing",
+    "name": "Animal Racing",
+    "market_cap": 1044885.1846312224,
+    "market_cap_change_24h": 35.135910363091355
+  },
+  {
+    "id": "etherfuse-ecosystem",
+    "name": "Etherfuse Ecosystem",
+    "market_cap": 1014466.5137913409,
+    "market_cap_change_24h": -0.7535514224993254
+  },
+  {
+    "id": "idr-stablecoin",
+    "name": "IDR Stablecoin",
+    "market_cap": 1005945.7511187658,
+    "market_cap_change_24h": -0.12749116680171446
+  },
+  {
+    "id": "anchored-ecosystem",
+    "name": "Anchored Ecosystem",
+    "market_cap": 1003472.3654282393,
+    "market_cap_change_24h": 0.34197848752802784
+  },
+  {
+    "id": "four-meme-tokenized-stocks-4stock",
+    "name": "Four.Meme Tokenized Stocks (4Stock)",
+    "market_cap": 904344.695271777,
+    "market_cap_change_24h": -0.3760060687563387
+  },
+  {
+    "id": "moltbook-and-openclaw-themed",
+    "name": "Moltbook and Openclaw-Themed",
+    "market_cap": 899290.1365668912,
+    "market_cap_change_24h": 4.398167205666632
+  },
+  {
+    "id": "krw-stablecoin",
+    "name": "KRW Stablecoin",
+    "market_cap": 855998.868468363,
+    "market_cap_change_24h": -0.048466899509657144
+  },
+  {
+    "id": "fighting-games",
+    "name": "Fighting Games",
+    "market_cap": 853776.026693343,
+    "market_cap_change_24h": -4.449531347558587
+  },
+  {
+    "id": "mxn-stablecoin",
+    "name": "MXN Stablecoin",
+    "market_cap": 807722.008847094,
+    "market_cap_change_24h": 1.1910854525933068
+  },
+  {
+    "id": "bagsapp-ecosystem",
+    "name": "BagsApp Ecosystem",
+    "market_cap": 771700.6783760223,
+    "market_cap_change_24h": 24.64103720700642
+  },
+  {
+    "id": "erc-404",
+    "name": "ERC 404",
+    "market_cap": 769354.9288864306,
+    "market_cap_change_24h": -4.902745822548334
+  },
+  {
+    "id": "creatorbid-ecosystem",
+    "name": "CreatorBid Ecosystem",
+    "market_cap": 755015.6468638323,
+    "market_cap_change_24h": -0.9228171803339479
+  },
+  {
+    "id": "market-making-solution",
+    "name": "Market-Making Solution",
+    "market_cap": 670830.5966668684,
+    "market_cap_change_24h": -6.143588447704971
+  },
+  {
+    "id": "pump-fun-creator",
+    "name": "Pump.fun Creator",
+    "market_cap": 617162.07862064,
+    "market_cap_change_24h": 0.5570968097766477
+  },
+  {
+    "id": "zora-creator-coins",
+    "name": "Zora Creator",
+    "market_cap": 611377.4551324722,
+    "market_cap_change_24h": 61.47351868357741
+  },
+  {
+    "id": "st0x-ecosystem",
+    "name": "ST0x Ecosystem",
+    "market_cap": 558743.2670890288,
+    "market_cap_change_24h": -0.035561855248192525
+  },
+  {
+    "id": "orynth-ecosystem",
+    "name": "Orynth Ecosystem",
+    "market_cap": 474664.38085105823,
+    "market_cap_change_24h": 6.962881050768808
+  },
+  {
+    "id": "christmas-themed",
+    "name": "Christmas Themed",
+    "market_cap": 440137.8844056474,
+    "market_cap_change_24h": -5.89608726251295
+  },
+  {
+    "id": "realt-tokens",
+    "name": "RealT Tokens",
+    "market_cap": 402774.7535150041,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zodiac-themed",
+    "name": "Zodiac-Themed",
+    "market_cap": 397643.2765054961,
+    "market_cap_change_24h": 25.607448654683335
+  },
+  {
+    "id": "nft-lending-borrowing",
+    "name": "NFT Lending/Borrowing",
+    "market_cap": 309138.5901347319,
+    "market_cap_change_24h": 0.6535569984078452
+  },
+  {
+    "id": "yoink-fun-launchpad",
+    "name": "Yoink.fun Launchpad",
+    "market_cap": 299283.5386584179,
+    "market_cap_change_24h": -4.424780078441097
+  },
+  {
+    "id": "nft-index",
+    "name": "NFT Index",
+    "market_cap": 267410.4830765952,
+    "market_cap_change_24h": -1.5387920959747659
+  },
+  {
+    "id": "duck-themed-coins",
+    "name": "Duck-Themed",
+    "market_cap": 219037.1933909671,
+    "market_cap_change_24h": 12.307485416007053
+  },
+  {
+    "id": "topblastdotlol-ecosystem",
+    "name": "topblast.lol Ecosystem",
+    "market_cap": 216948.85495926408,
+    "market_cap_change_24h": 96.30471688330388
+  },
+  {
+    "id": "america-fun-launchpad",
+    "name": "America.fun Launchpad",
+    "market_cap": 200391.90896520705,
+    "market_cap_change_24h": 3.908317705110472
+  },
+  {
+    "id": "pump-science-ecosystem",
+    "name": "Pump Science Ecosystem",
+    "market_cap": 196698.76552204654,
+    "market_cap_change_24h": -0.45136948132206933
+  },
+  {
+    "id": "privacy-focused-browser",
+    "name": "Privacy Browser",
+    "market_cap": 186473.18269387993,
+    "market_cap_change_24h": 9.49507749791983
+  },
+  {
+    "id": "kommunitas",
+    "name": "Kommunitas Launchpad",
+    "market_cap": 173773.1544851697,
+    "market_cap_change_24h": -0.8772666567699594
+  },
+  {
+    "id": "openserv-ecosystem",
+    "name": "OpenServ Ecosystem",
+    "market_cap": 167528.31128290307,
+    "market_cap_change_24h": 1.9411407781915955
+  },
+  {
+    "id": "wormhole-assets",
+    "name": "Wormhole Assets",
+    "market_cap": 115618.271063292,
+    "market_cap_change_24h": -24.182202227133214
+  },
+  {
+    "id": "reddit-points",
+    "name": "Reddit Points",
+    "market_cap": 115115.25970559347,
+    "market_cap_change_24h": 28.92815817700864
+  },
+  {
+    "id": "strata-ecosystem",
+    "name": "Strata Ecosystem",
+    "market_cap": 103221.62064135067,
+    "market_cap_change_24h": 0.01739884251080685
+  },
+  {
+    "id": "spl22",
+    "name": "SPL22",
+    "market_cap": 100701.55585359287,
+    "market_cap_change_24h": -29.974681624741372
+  },
+  {
+    "id": "emoji-themed",
+    "name": "Emoji-Themed",
+    "market_cap": 100595.99063045745,
+    "market_cap_change_24h": 43.752952219409444
+  },
+  {
+    "id": "stove-ecosystem",
+    "name": "Stove Ecosystem",
+    "market_cap": 98759.24067330542,
+    "market_cap_change_24h": 0.5255101129078096
+  },
+  {
+    "id": "daos-fun-ecosystem",
+    "name": "daos.fun Ecosystem",
+    "market_cap": 95402.29263188312,
+    "market_cap_change_24h": 4.005056518133824
+  },
+  {
+    "id": "charms-ecosystem",
+    "name": "Charms Ecosystem",
+    "market_cap": 94048.30323597496,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "erc20i",
+    "name": "ERC20i",
+    "market_cap": 90135.05938684019,
+    "market_cap_change_24h": 9.748996191112246
+  },
+  {
+    "id": "flaunch-ecosystem",
+    "name": "Flaunch Ecosystem",
+    "market_cap": 80615.78357809303,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dn-404",
+    "name": " DN-404",
+    "market_cap": 78840.56678678609,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "eigenpie-ecosystem",
+    "name": "Eigenpie Ecosystem",
+    "market_cap": 61359.525398262005,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "pools-fun-ecosystem",
+    "name": "Pools.fun Ecosystem",
+    "market_cap": 54047.12254815391,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "spore-fun-ecosystem",
+    "name": "Spore.fun Ecosystem",
+    "market_cap": 49075.97775754605,
+    "market_cap_change_24h": -1.2083356516939343
+  },
+  {
+    "id": "time-fun-ecosystem",
+    "name": "Time.fun Ecosystem",
+    "market_cap": 43912.77592804129,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hyperxpad-launchpad",
+    "name": "HyperXpad Launchpad",
+    "market_cap": 29816.83507081488,
+    "market_cap_change_24h": -15.836637300072882
+  },
+  {
+    "id": "stx-city-ecosystem",
+    "name": "STX.CITY Ecosystem",
+    "market_cap": 29660.59627165642,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kumbaya-launchpad",
+    "name": "Kumbaya Launchpad",
+    "market_cap": 23094.834321431146,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "recruitment-solutions",
+    "name": "Recruitment",
+    "market_cap": 19371.45249284059,
+    "market_cap_change_24h": -26.85810184506105
+  },
+  {
+    "id": "farming-as-a-service-faas",
+    "name": "Farming-as-a-Service (FaaS)",
+    "market_cap": 12343.256076779064,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "decentralized-lottery",
+    "name": "Decentralized Lottery",
+    "market_cap": 11476.514541241553,
+    "market_cap_change_24h": -0.7386588894453495
+  },
+  {
+    "id": "printr-launchpad",
+    "name": "Printr Launchpad",
+    "market_cap": 9580.515478525256,
+    "market_cap_change_24h": 0.2972787844907777
+  },
+  {
+    "id": "surge-launchpad",
+    "name": "Surge Launchpad",
+    "market_cap": 5174.931667128773,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "farming-games",
+    "name": "Farming Games",
+    "market_cap": 2307.903746598768,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tokenized-closed-end-funds-cefs",
+    "name": "Tokenized Closed-End Funds (CEFs)",
+    "market_cap": 1430.8288999057622,
+    "market_cap_change_24h": 2.3991880227635596
+  },
+  {
+    "id": "etf",
+    "name": "ETF",
+    "market_cap": 515.0184298534,
+    "market_cap_change_24h": -0.03918638100841402
+  },
+  {
+    "id": "aave-tokens",
+    "name": "Aave Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lp-tokens",
+    "name": "LP Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tokenized-btc",
+    "name": "Tokenized BTC",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "compound-tokens",
+    "name": "Compound Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aquabank-ecosystem",
+    "name": "AquaBank Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aktionariat-ecosystem",
+    "name": "Aktionariat Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "venus-ecosystem",
+    "name": "Venus Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fluid-ecosystem",
+    "name": "Fluid Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "neverland-ecosystem",
+    "name": "Neverland Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "multiplier-denominated-tokens",
+    "name": "Multiplier Denominated Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "rub-stablecoin",
+    "name": "RUB Stablecoin",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-hype",
+    "name": "Liquid Staked HYPE\t",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hyperunit-ecosystem",
+    "name": "Hyperunit Ecosystem",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tower-defense-games",
+    "name": "Tower Defense Games",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-btc",
+    "name": "Liquid Staked BTC",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-sui",
+    "name": "Liquid Staked SUI",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "binance-peg-tokens",
+    "name": "Binance-Peg Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-wsteth",
+    "name": "Bridged wstETH",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-frax",
+    "name": "Bridged FRAX",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-wavax",
+    "name": "Bridged WAVAX",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-wbnb",
+    "name": "Bridged WBNB",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-apt",
+    "name": "Liquid Staked APT\t",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-restaked-sol",
+    "name": "Liquid Restaked SOL",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-restaked-eth",
+    "name": "Liquid Restaked ETH",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-weth",
+    "name": "Bridged WETH",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-wbtc",
+    "name": "Bridged WBTC",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-eth",
+    "name": "Liquid Staked ETH",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-staked-sol",
+    "name": "Liquid Staked SOL",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitstarters-launchpad",
+    "name": "BitStarters Launchpad",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-usdc",
+    "name": "Bridged USDC",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bridged-usdt",
+    "name": "Bridged USDT",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "liquid-restaking-tokens",
+    "name": "Liquid Restaking Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "yearn-vault-tokens",
+    "name": "Yearn Vault Tokens",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "try-stablecoins",
+    "name": "TRY Stablecoin",
+    "market_cap": 0,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cosmos-ecosystem",
+    "name": "Cosmos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dot-ecosystem",
+    "name": "Polkadot Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "heco-chain-ecosystem",
+    "name": "HECO Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "binance-smart-chain",
+    "name": "BNB Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "solana-ecosystem",
+    "name": "Solana Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "anubis-ecosystem",
+    "name": "Anubis Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fluent-ecosystem",
+    "name": "Fluent Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tea-ecosystem",
+    "name": "Tea Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "igra-ecosystem",
+    "name": "Igra Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "genlayer-ecosystem",
+    "name": "GenLayer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "jmdt-ecosystem",
+    "name": "JMDT Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "numen-mainnet-ecosystem",
+    "name": "Numen Mainnet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fonchain-ecosystem",
+    "name": "FONChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "arc-ecosystem",
+    "name": "Arc Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "shift-ecosystem",
+    "name": "SHIFT Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "openstock-ecosystem",
+    "name": "OpenStock Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zigchain-ecosystem",
+    "name": "ZIGChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gensyn-ecosystem",
+    "name": "Gensyn Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ils-stablecoin",
+    "name": "ILS Stablecoin",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aed-stablecoin",
+    "name": "AED Stablecoin",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "whitechain-ecosystem",
+    "name": "Whitechain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "token-select-ecosystem",
+    "name": "Token.select Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zerachain-ecosystem",
+    "name": "Zerachain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "citrea-ecosystem",
+    "name": "Citrea Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "shape-ecosystem",
+    "name": "Shape Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "chia-ecosystem",
+    "name": "Chia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cross-ecosystem",
+    "name": "CROSS Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kasplex-ecosystem",
+    "name": "Kasplex Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tempo-ecosystem",
+    "name": "Tempo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "opengpu-mainnet-ecosystem",
+    "name": "OpenGPU Mainnet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fogo-ecosystem",
+    "name": "Fogo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "klever-ecosystem",
+    "name": "Klever Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "horizen-ecosystem",
+    "name": "Horizen Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zama-gateway-mainnet-ecosystem",
+    "name": "Zama Gateway Mainnet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "axiome-chain-ecosystem",
+    "name": "Axiome Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "canton-ecosystem",
+    "name": "Canton Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kiteai-ecosystem",
+    "name": "KiteAI Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "elysium-kinetiq-ecosystem",
+    "name": "Elysium (Kinetiq) Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "constellation-network-ecosystem",
+    "name": "Constellation Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "krown-network-ecosystem",
+    "name": "Krown Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "eni-ecosystem",
+    "name": "ENI Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aleo-ecosystem",
+    "name": "Aleo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "valuechain-ecosystem",
+    "name": "ValueChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "grx-chain-ecosystem",
+    "name": "GRX Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "learn-to-earn",
+    "name": "Learn to Earn",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mantra-evm-ecosystem",
+    "name": "Mantra EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "coti-ecosystem",
+    "name": "COTI Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bittensor-evm-ecosystem",
+    "name": "Bittensor EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "henesys-ecosystem",
+    "name": "Henesys Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "stable-ecosystem",
+    "name": "Stable Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "areum-network-ecosystem",
+    "name": "Areum Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bob-network-ecosystem",
+    "name": "BOB Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gno-land-ecosystem",
+    "name": "Gno.land Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "monad-ecosystem",
+    "name": "Monad Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "carrchain-ecosystem",
+    "name": "CarrChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "playa3ull-games-ecosystem",
+    "name": "PLAYA3ULL Games Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gate-fun-ecosystem",
+    "name": "Gate Fun Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "megaeth-ecosystem",
+    "name": "MegaETH Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gatelayer-ecosystem",
+    "name": "GateLayer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "0g-ecosystem",
+    "name": "0g Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "winr-ecosystem",
+    "name": "Winr Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "superposition-ecosystem",
+    "name": "Superposition Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "nibiru-ecosystem",
+    "name": "Nibiru Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xone-ecosystem",
+    "name": "Xone Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "crossfi-ecosystem",
+    "name": "CrossFi Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "odyssey-ecosystem",
+    "name": "Odyssey Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lamina1-ecosystem",
+    "name": "Lamina1 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "plasma-ecosystem",
+    "name": "Plasma Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "besc-hyperchain-ecosystem",
+    "name": "BESC HyperChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "somnia-ecosystem",
+    "name": "Somnia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "codex-ecosystem",
+    "name": "Codex Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "eventum-ecosystem",
+    "name": "Eventum Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hashkey-chain-ecosystem",
+    "name": "HashKey Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "goat-ecosystem",
+    "name": "Goat Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kinto-ecosystem",
+    "name": "Kinto Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bayblon-genesis-ecosystem",
+    "name": "Bayblon Genesis Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lightchain-ai-ecosystem",
+    "name": "Lightchain AI Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dmex-ecosystem",
+    "name": "DMEX Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "opinions-fun-ecosystem",
+    "name": "Opinions.fun Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gunz-ecosystem",
+    "name": "GUNZ Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tac-ecosystem",
+    "name": "TAC Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "glue-ecosystem",
+    "name": "Glue Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "memecore-ecosystem",
+    "name": "MemeCore Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "quai-network-ecosystem",
+    "name": "Quai Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "botanix-ecosystem",
+    "name": "Botanix Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mezo-ecosystem",
+    "name": "Mezo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "katana-ecosystem",
+    "name": "Katana Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xrpl-evm-ecosystem",
+    "name": "XRPL EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "humanode-ecosystem",
+    "name": "Humanode Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "iota-ecosystem",
+    "name": "IOTA Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "provenance-ecosystem",
+    "name": "Provenance Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "movement-ecosystem",
+    "name": "Movement Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "peaq-ecosystem",
+    "name": "Peaq Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hemi-ecosystem",
+    "name": "Hemi Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "reactive-network-ecosystem",
+    "name": "Reactive Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hydration-ecosystem",
+    "name": "Hydration Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "haven1-ecosystem",
+    "name": "Haven1 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "plume-network-ecosystem",
+    "name": "Plume Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "voi-network-ecosystem",
+    "name": "Voi Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lens-ecosystem",
+    "name": "Lens Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "supra-ecosystem",
+    "name": "Supra Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "initia-ecosystem",
+    "name": "Initia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "strato-blockchain-ecosystem",
+    "name": "Strato Blockchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "puzzle-games",
+    "name": " Puzzle Games",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ziliqa-evm-ecosystem",
+    "name": "Ziliqa EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sonic-svm-ecosystem",
+    "name": "Sonic SVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sx-rollup-ecosystem",
+    "name": "SX Rollup Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "graphite-network-ecosystem",
+    "name": "Graphite Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zero-network-ecosystem",
+    "name": "Zero Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "qie-ecosystem",
+    "name": "QIE Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "deepbrain-chain-ecosystem",
+    "name": "DeepBrain Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "superseed-ecosystem",
+    "name": "Superseed Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "saga-ecosystem",
+    "name": "Saga Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "electroneum-ecosystem",
+    "name": "Electroneum Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "edu-chain-ecosystem",
+    "name": "EDU Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "redbelly-network-ecosystem",
+    "name": "Redbelly Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "pundi-aifx-omnilayer-ecosystem",
+    "name": "Pundi AIFX Omnilayer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "icb-network-ecosystem",
+    "name": "ICB Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "corn-ecosystem",
+    "name": "Corn Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "atlantischain-ecosystem",
+    "name": "AtlantisChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hyperevm-ecosystem",
+    "name": "HyperEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "story-ecosystem",
+    "name": "Story Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "unichain-ecosystem",
+    "name": "Unichain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hela-ecosystem",
+    "name": "HeLa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "artela-ecosystem",
+    "name": "Artela Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "shido-network-ecosystem",
+    "name": "Shido Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mantra-ecosystem",
+    "name": "Mantra Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lisk-ecosystem",
+    "name": "Lisk Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "soneium-ecosystem",
+    "name": "Soneium Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "titanchain-ecosystem",
+    "name": "Titanchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "vana-ecosystem",
+    "name": "Vana Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "swellchain-ecosystem",
+    "name": "Swellchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ink-ecosystem",
+    "name": "Ink Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "abstract-ecosystem",
+    "name": "Abstract Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "clawpump-ecosystem",
+    "name": "ClawPump Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "parex-network-ecosystem",
+    "name": "Parex Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "radardex-launchpad",
+    "name": "RadarDex Launchpad",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "minara-fun-launchpad",
+    "name": "Minara.fun Launchpad",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "koinos-ecosystem",
+    "name": "Koinos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hpp-ecosystem",
+    "name": "HPP Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "units-network-ecosystem",
+    "name": "Unit0 Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "duckchain-ecosystem",
+    "name": "DuckChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "airdao-ecosystem",
+    "name": "AirDAO Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "rss3-vsl-ecosystem",
+    "name": "RSS3 VSL Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "eclipse-ecosystem",
+    "name": "Eclipse Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "defiverse-ecosystem",
+    "name": "Defiverse Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bsquared-network-ecosystem",
+    "name": "BSquared Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "laika-ecosystem",
+    "name": "Laika Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "wax-ecosystem",
+    "name": "Wax Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kroma-ecosystem",
+    "name": "Kroma Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bittensor-ecosystem",
+    "name": "Bittensor Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "adi-chain-ecosystem",
+    "name": "ADI Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "morph-l2-ecosystem",
+    "name": "Morph L2 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "apechain-ecosystem",
+    "name": "ApeChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "taraxa-ecosystem",
+    "name": "Taraxa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zenon-ecosystem",
+    "name": "Zenon Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "world-chain-ecosystem",
+    "name": "World Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "8bit-chain-ecosystem",
+    "name": "8Bit Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "nft-aggregator",
+    "name": "NFT Aggregator",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "nft-amm",
+    "name": "NFT AMM",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "qubic-chain-ecosystem",
+    "name": "Qubic Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ql1-ecosystem",
+    "name": "QL1 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kaspa-ecosystem",
+    "name": "Kaspa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "flow-evm-ecosystem",
+    "name": "Flow EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "onchain-ecosystem",
+    "name": "Onchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "redstone-ecosystem",
+    "name": "Redstone Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "platon-network-ecosystem",
+    "name": "PlatON Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "elysium-ecosystem",
+    "name": "Elysium Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "combo-ecosystem",
+    "name": "Combo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "larissa-ecosystem",
+    "name": "Larissa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "inevm-ecosystem",
+    "name": "inEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "multivac-ecosystem",
+    "name": "MultiVAC Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "alveychain-ecosystem",
+    "name": "Alveychain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "graphlinq-ecosystem",
+    "name": "GraphLinq Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "defimetachain-ecosystem",
+    "name": "DefiMetaChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "maxxchain-ecosystem",
+    "name": "MaxxChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lung-ecosystem",
+    "name": "Lung Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "moonchain-ecosystem",
+    "name": "Moonchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "enuls-ecosystem",
+    "name": "ENULS Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "qitmeer-network-ecosystem",
+    "name": "Qitmeer Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mint-ecosystem",
+    "name": "Mint Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "jibchain-ecosystem",
+    "name": "Jibchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ham-ecosystem",
+    "name": "Ham Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sei-v2-ecosystem",
+    "name": "Sei Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "q-mainnet-ecosystem",
+    "name": "Q Mainnet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hkd-stablecoin",
+    "name": "HKD Stablecoin",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dominion-market-ecosystem",
+    "name": "Dominion Market Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cronos-zkevm-ecosystem",
+    "name": "Cronos zkEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "gravity-l1-ecosystem",
+    "name": "Gravity L1 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "rari-ecosystem",
+    "name": "Rari Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "pharos-ecosystem",
+    "name": "Pharos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zircuit-ecosystem",
+    "name": "Zircuit Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xt-smart-chain-ecosystem",
+    "name": "XT Smart Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "asc-20",
+    "name": "ASC-20",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "index-coop-metaverse-index",
+    "name": "Index Coop Metaverse Index",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "etherlink-ecosystem",
+    "name": "Etherlink Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zano-ecosystem",
+    "name": "Zano Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mainnetz-ecosystem",
+    "name": "Mainnetz Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cyber-ecosystem",
+    "name": "Cyber Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "saakuru-ecosystem",
+    "name": "Saakuru Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "doma-ecosystem",
+    "name": "Doma Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "alienx-ecosystem",
+    "name": "AlienX Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "iota-evm-ecosystem",
+    "name": "IOTA EVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "genesys-network-ecosystem",
+    "name": "Genesys Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "haqq-network-ecosystem",
+    "name": "Haqq Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "vyvo-smart-chain-ecosystem",
+    "name": "Vyvo Smart Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sonic-ecosystem",
+    "name": "Sonic Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "boba-bnb-ecosystem",
+    "name": "Boba BNB Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "nahmii-ecosystem",
+    "name": "Nahmii Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hyperliquid-ecosystem",
+    "name": "Hyperliquid Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "vanar-chain-ecosystem",
+    "name": "Vanar Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "uton-ecosystem",
+    "name": "UTON Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aelf-ecosystem",
+    "name": "Aelf Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "endurance-ecosystem",
+    "name": "Endurance Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zedxion-ecosystem",
+    "name": "Zedxion Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "re-al-ecosystem",
+    "name": "Re.al Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "omnia-ecosystem",
+    "name": "Omnia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sanko-ecosystem",
+    "name": "Sanko Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bouncebit-ecosystem",
+    "name": "BounceBit Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ancient8-ecosystem",
+    "name": "Ancient8 Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "massa-ecosystem",
+    "name": "Massa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "oasis-sapphire-ecosystem",
+    "name": "Oasis Sapphire Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "oasys-ecosystem",
+    "name": "Oasys Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "astar-zkevm-ecosystem",
+    "name": "Astar zkEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "x-layer-ecosystem",
+    "name": "X Layer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dfk-chain-ecosystem",
+    "name": "DFK Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "songbird-ecosystem",
+    "name": "Songbird Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hydra-ecosystem",
+    "name": "Hydra Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "vechain-ecosystem",
+    "name": "VeChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "proof-of-memes-ecosystem",
+    "name": "Proof of Memes Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "thundercore-ecosystem",
+    "name": "ThunderCore Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitrock-ecosystem",
+    "name": "Bitrock Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "migaloo-ecosystem",
+    "name": "Migaloo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fraxtal-ecosystem",
+    "name": "Fraxtal Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "neo-ecosystem",
+    "name": "NEO Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "rootstock-ecosystem",
+    "name": "Rootstock Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "smartbch-ecosystem",
+    "name": "SmartBCH Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "elastos-smart-contract-chain-ecosystem",
+    "name": "Elastos Smart Contract Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "boba-network-ecosystem",
+    "name": "Boba Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "syscoin-nevm-ecosystem",
+    "name": "Syscoin NEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bittorrent-ecosystem",
+    "name": "BitTorrent Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kucoin-community-chain-ecosystem",
+    "name": "Kucoin Community Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "opbnb-ecosystem",
+    "name": "opBNB Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lightlink-ecosystem",
+    "name": "LightLink Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ethereum-classic-ecosystem",
+    "name": "Ethereum Classic Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "meter-ecosystem",
+    "name": "Meter Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "wanchain-ecosystem",
+    "name": "Wanchain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "conflux-ecosystem",
+    "name": "Conflux Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "shimmerevm-ecosystem",
+    "name": "ShimmerEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "waves-ecosystem",
+    "name": "Waves Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "flare-network-ecosystem",
+    "name": "Flare Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "eos-ecosystem",
+    "name": "EOS Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "galachain-ecosystem",
+    "name": "GalaChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "venom-ecosystem",
+    "name": "Venom Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "skale-ecosystem",
+    "name": "Skale Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bahamut-ecosystem",
+    "name": "Bahamut Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "oasis-emerald-ecosystem",
+    "name": "Oasis Emerald Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "viction-ecosystem",
+    "name": "Viction Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "okt-chain-ecosystem",
+    "name": "OKT Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fuse-ecosystem",
+    "name": "Fuse Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "telos-ecosystem",
+    "name": "Telos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "astar-ecosystem",
+    "name": "Astar Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "secret-ecosystem",
+    "name": "Secret Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "milkomeda-cardano-ecosystem",
+    "name": "Milkomeda (Cardano) Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "terra-classic-ecosystem",
+    "name": "Terra Classic Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "huobi-eco-chain-ecosystem",
+    "name": "Huobi ECO Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "evmos-ecosystem",
+    "name": "Evmos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "polygon-zkevm-ecosystem",
+    "name": "Polygon zkEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sora-ecosystem",
+    "name": "Sora Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "energi-ecosystem",
+    "name": "Energi Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dogechain-ecosystem",
+    "name": "Dogechain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xrp-ledger-ecosystem",
+    "name": "XRP Ledger Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "archway-ecosystem",
+    "name": "Archway Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aurora-ecosystem",
+    "name": "Aurora Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "core-ecosystem",
+    "name": "Core Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "oraichain-ecosystem",
+    "name": "Oraichain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zklink-nova-ecosystem",
+    "name": "zkLink Nova Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitkub-ecosystem",
+    "name": "Bitkub Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "evrmore-ecosystem",
+    "name": "EVRmore Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bevm-ecosystem",
+    "name": "BEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitlayer-ecosystem",
+    "name": "Bitlayer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "atomicals-arc-20",
+    "name": "Atomicals (ARC-20)",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zora-ecosystem",
+    "name": "Zora Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "flow-ecosystem",
+    "name": "Flow Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "stacks-ecosystem",
+    "name": "Stacks Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "chromia-ecosystem",
+    "name": "Chromia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "lukso-ecosystem",
+    "name": "Lukso Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitgert-ecosystem",
+    "name": "Bitgert Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mode-ecosystem",
+    "name": "Mode Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "degen-ecosystem",
+    "name": "Degen Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "beam-ecosystem",
+    "name": "Beam Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "chiliz-ecosystem",
+    "name": "Chiliz Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "wemix-ecosystem",
+    "name": "WEMIX Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "blast-ecosystem",
+    "name": "Blast Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "merlin-chain-ecosystem",
+    "name": "Merlin Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xai-ecosystem",
+    "name": "XAI Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tokenized-bank-deposit",
+    "name": "Tokenized Bank Deposit",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitcichain-ecosystem",
+    "name": "Bitcichain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "stellar-ecosystem",
+    "name": "Stellar Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "beamprivacy-ecosystem",
+    "name": "BeamPrivacy Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "juno-ecosystem",
+    "name": "Juno Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "dungeon-chain-ecosystem",
+    "name": "Dungeon Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bitcoin-ecosystem",
+    "name": "Bitcoin Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kava-ecosystem",
+    "name": "Kava Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zetachain-ecosystem",
+    "name": "ZetaChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cookie-chain-ecosystem",
+    "name": "Cookie Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "berachain-ecosystem",
+    "name": "Berachain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "radix-ecosystem",
+    "name": "Radix Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ergo-ecosystem",
+    "name": "Ergo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "loopring-ecosystem",
+    "name": "Loopring Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "apex-chain-ecosystem",
+    "name": "Apex Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "scroll-ecosystem",
+    "name": "Scroll Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "alephium-ecosystem",
+    "name": "Alephium Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "hedera-ecosystem",
+    "name": "Hedera Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "osmosis-ecosytem",
+    "name": "Osmosis Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "manta-network-ecosystem",
+    "name": "Manta Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "neon-ecosystem",
+    "name": "Neon Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "starknet-ecosystem",
+    "name": "Starknet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "injective-ecosystem",
+    "name": "Injective Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kadena-ecosystem",
+    "name": "Kadena Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tron-ecosystem",
+    "name": "Tron Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "theta-ecosystem",
+    "name": "Theta Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "immutable-ecosystem",
+    "name": "Immutable zkEVM Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ronin-ecosystem",
+    "name": "Ronin Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ton-ecosystem",
+    "name": "TON Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "flooring-protocol",
+    "name": "Floor Protocol Tokens",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kujira-ecosystem",
+    "name": "Kujira Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ultron-ecosystem",
+    "name": "Ultron Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "shibarium",
+    "name": "Shibarium Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "friend-tech",
+    "name": "Friend.tech Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "base-ecosystem",
+    "name": "Base Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "linea-ecosystem",
+    "name": "Linea Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "mantle-ecosystem",
+    "name": "Mantle Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tenet-ecosystem",
+    "name": "Tenet Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "sui-ecosystem",
+    "name": "Sui Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "aptos-ecosystem",
+    "name": "Aptos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "canto-ecosystem",
+    "name": "Canto Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "robinhood-ecosystem",
+    "name": "Robinhood Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "step-network-ecosystem",
+    "name": "Step Network Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "bot-chain-ecosystem",
+    "name": "BOT Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ethereumpow-ecosystem",
+    "name": "EthereumPoW Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "internet-computer-ecosystem",
+    "name": "Internet Computer Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "klaytn-ecosystem",
+    "name": "Kaia Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "velas-ecosystem",
+    "name": "Velas Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "optimism-ecosystem",
+    "name": "Optimism Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "arbitrum-nova-ecosystem",
+    "name": "Arbitrum Nova Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "metis-ecosystem",
+    "name": "Metis Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "celer-network",
+    "name": "Celer Network",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "algorand-ecosystem",
+    "name": "Algorand Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cronos-ecosystem",
+    "name": "Cronos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xdc-ecosystem",
+    "name": "XDC Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "tezos-ecosystem",
+    "name": "Tezos Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "multiversx-ecosystem",
+    "name": "MultiversX Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "ethereum-ecosystem",
+    "name": "Ethereum Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "edgeware-ecosystem",
+    "name": "Edgeware Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "oec-ecosystem",
+    "name": "OEC Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "moonriver-ecosystem",
+    "name": "Moonriver Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "cardano-ecosystem",
+    "name": "Cardano Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "kardiachain-ecosystem",
+    "name": "KardiaChain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "iotex-ecosystem",
+    "name": "IoTeX Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "zilliqa-ecosystem",
+    "name": "Zilliqa Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "celo-ecosystem",
+    "name": "Celo Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "arbitrum-ecosystem",
+    "name": "Arbitrum Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "harmony-ecosystem",
+    "name": "Harmony Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "fantom-ecosystem",
+    "name": "Fantom Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "xdai-ecosystem",
+    "name": "Gnosis Chain Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "near-protocol-ecosystem",
+    "name": "Near Protocol Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "polygon-ecosystem",
+    "name": "Polygon Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "terra-ecosystem",
+    "name": "Terra Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  },
+  {
+    "id": "avalanche-ecosystem",
+    "name": "Avalanche Ecosystem",
+    "market_cap": null,
+    "market_cap_change_24h": null
+  }
+]

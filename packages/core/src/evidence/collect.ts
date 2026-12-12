@@ -20,7 +20,7 @@ import { MS_PER_HOUR } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
-import { collectCoingecko, collectMarket } from './fetch-coingecko.ts';
+import { collectCategory, collectCoingecko, collectMarket } from './fetch-coingecko.ts';
 import { newsItems } from './news-items.ts';
 import { bySubject, feedBySubject } from './news-subject.ts';
 import { WINDOWS } from './window.ts';
@@ -122,11 +122,12 @@ export async function collectEvidence(
 ): Promise<Evidence[]> {
   const { now = () => new Date(), warn = console.warn, silent } = options;
   const ctx: Context = { at: now().toISOString(), warn };
-  const [coingecko, chain, news, market] = await Promise.all([
+  const [coingecko, chain, news, market, category] = await Promise.all([
     collectCoingecko(move, sources.coingecko, ctx, limits),
     collectChain(move, sources.chain, ctx),
     collectNews(move, sources.news, limits, options, ctx),
     collectMarket(move, sources.coingecko, ctx),
+    collectCategory(move, sources.coingecko, ctx),
   ]);
   const silentItems = silent
     ? await collectSilent({
@@ -145,8 +146,16 @@ export async function collectEvidence(
       ? feedUnreadItems(silent.news.newsPageUrl, ctx.at, news.unreadReason)
       : [];
   return numberEvidence(
-    // The market comes last, so the ids of the items the recorded drafts cite stay the same.
-    [...coingecko.drafts, ...chain, ...news.drafts, ...silentItems, ...unread, ...market],
+    // The market and the category come last, so the ids of the items the recorded drafts cite stay the same.
+    [
+      ...coingecko.drafts,
+      ...chain,
+      ...news.drafts,
+      ...silentItems,
+      ...unread,
+      ...market,
+      ...category,
+    ],
     warn,
   );
 }

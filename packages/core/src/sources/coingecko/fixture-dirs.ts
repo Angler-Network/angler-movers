@@ -1,4 +1,5 @@
 import {
+  categoriesSchema,
   coinSchema,
   marketsSchema,
   ohlcvSchema,
@@ -24,5 +25,6 @@ export const fixtureDirs = {
   trades: tradesSchema,
   trades_range: tradesRangeSchema,
   coins: coinSchema,
+  categories: categoriesSchema,
   search: searchSchema,
 } as const;

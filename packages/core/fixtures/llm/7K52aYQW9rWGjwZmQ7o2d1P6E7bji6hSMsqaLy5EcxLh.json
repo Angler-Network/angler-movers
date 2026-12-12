@@ -297,6 +297,19 @@
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e22"
+    },
+    {
+      "id": "e23",
+      "kind": "market_cap",
+      "label": "Market cap change of the category over 24 hours: Pump.fun Ecosystem",
+      "value": 1.4826212701315222,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/categories",
+        "endpoint": "/coins/categories",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      }
     }
   ],
   "draft": {

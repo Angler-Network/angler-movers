@@ -69,6 +69,39 @@ export async function collectMarket(
     : [];
 }
 
+export const CATEGORY_CHANGE_LABEL = 'Market cap change of the category over 24 hours';
+
+/**
+ * What the token's category did over 24 hours, from `/coins/categories`: of the categories CoinGecko
+ * lists for the coin, the one with the smallest market cap that has a change (the most specific).
+ * CoinGecko gives the 24 hour change only, so a move of another window has none, and a token with
+ * no CoinGecko coin has none. The category is named in the label.
+ */
+export async function collectCategory(
+  move: Move,
+  source: CoingeckoSource,
+  ctx: Context,
+): Promise<EvidenceDraft[]> {
+  const id = move.token.coingeckoId;
+  if (move.window !== '24h' || !id) return [];
+  const coin = await attempt('coingecko', 'coin', ctx, () => source.coin(id));
+  const list = coin && (await attempt('coingecko', 'categories', ctx, () => source.categories()));
+  if (!coin || !list) return [];
+  const named = new Set(coin.data.categories);
+  const [category] = list.data
+    .filter((c) => named.has(c.name) && c.market_cap !== null && c.market_cap_change_24h !== null)
+    .sort((a, b) => (a.market_cap ?? 0) - (b.market_cap ?? 0));
+  return category
+    ? entry(
+        'market_cap',
+        `${CATEGORY_CHANGE_LABEL}: ${category.name}`,
+        category.market_cap_change_24h,
+        'pct',
+        sourceOf(list, ctx.at),
+      )
+    : [];
+}
+
 type PoolPart = {
   drafts: EvidenceDraft[];
   pools: PoolsResponse | undefined;
