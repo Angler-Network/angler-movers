@@ -11,7 +11,7 @@ import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { FigureSheet } from '@/components/figure-sheet';
 import { FlowChartCard } from '@/components/flow-chart-card';
-import { KeyFacts } from '@/components/key-facts';
+import { NoteFacts } from '@/components/note-facts';
 import { NoteHeader } from '@/components/note-header';
 import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary';
 import { RelativeTime } from '@/components/relative-time';
@@ -139,16 +139,16 @@ export default async function WhoKnewPage({ params }: Props) {
 
   return (
     <>
-      <BackLink href="/who-knew">All Who knew notes</BackLink>
-      <NoteHeader note={note} />
-      <div className="min-[1100px]:relative min-[1100px]:left-1/2 min-[1100px]:w-[75rem] min-[1100px]:max-w-[calc(100vw-2rem)] min-[1100px]:-translate-x-1/2">
-        <div className="grid gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_22.5rem] min-[1100px]:items-start">
+      <div className="min-[1100px]:relative min-[1100px]:left-1/2 min-[1100px]:w-[min(var(--container-note),calc(100vw-2rem))] min-[1100px]:-translate-x-1/2">
+        <div className="min-[1100px]:max-w-[calc(100%-var(--spacing-note-rail)-2rem)]">
+          <BackLink href="/who-knew">All Who knew notes</BackLink>
+          <NoteHeader note={note} />
+        </div>
+        <div className="grid gap-4 min-[1100px]:grid-cols-[minmax(0,1fr)_var(--spacing-note-rail)] min-[1100px]:items-start min-[1100px]:gap-x-8">
           {main}
-          {lead && (
-            <aside className="hidden min-[1100px]:block">
-              <KeyFacts summary={lead} byId={byId} />
-            </aside>
-          )}
+          <aside aria-label="About this note">
+            <NoteFacts note={note} lead={lead} byId={byId} />
+          </aside>
         </div>
       </div>
 

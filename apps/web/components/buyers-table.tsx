@@ -1,13 +1,11 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
-import { ExternalLink } from 'lucide-react';
+import { AddressLine } from '@/components/address-line';
 import { Badge } from '@/components/badge';
-import { CopyButton } from '@/components/copy-button';
-import { ExternalAnchor } from '@/components/external-link';
-import { FigureLink } from '@/components/figure-link';
+import { FigureLink, TransactionLink } from '@/components/figure-link';
+import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
 import { formatAddress, formatUsd, plural } from '@/src/core';
 
 type ById = ReadonlyMap<string, Evidence>;
-type Buyer = PoolSummary['buyers'][number];
 
 /** Buyers listed before the rest fold into one line. The note orders them: automated-looking wallets last. */
 const BUYERS_SHOWN = 5;
@@ -20,24 +18,47 @@ const SECOND = `${FIGURE} text-app-muted`;
 
 const value = (byId: ById, id: string | undefined) => (id ? byId.get(id)?.value : undefined);
 
-function Wallet({ id, byId }: { id: string; byId: ById }) {
-  const item = byId.get(id);
-  if (!item) return null;
-  const address = String(item.value);
+const Wallet = ({ id, byId }: { id: string; byId: ById }) => (
+  <AddressLine id={id} byId={byId} where="the explorer" />
+);
+
+const signerCount = ({ buyer, signers }: BuyerRow, byId: ById) =>
+  Math.max(signers.length, Number(value(byId, buyer.signers)) || 1);
+
+const hasOtherSigner = ({ buyer, signers }: BuyerRow, byId: ById) =>
+  signers.some(
+    (signer) => value(byId, signer.wallet) !== value(byId, buyer.receiver ?? buyer.wallet),
+  );
+
+/** The signers of a receiver: the one wallet that signed, or "N signers" that opens a list of them with what each credited. */
+function Signers({ row, byId }: { row: BuyerRow; byId: ById }) {
+  const count = signerCount(row, byId);
+  if (count === 1) {
+    return hasOtherSigner(row, byId) ? (
+      <Wallet id={row.buyer.wallet} byId={byId} />
+    ) : (
+      <span className="text-app-faint">same</span>
+    );
+  }
   return (
-    <span className="inline-flex items-center">
-      <span title={address} className="whitespace-nowrap font-mono text-body">
-        {formatAddress(address)}
-      </span>
-      <CopyButton value={address} label={`Copy address ${formatAddress(address)}`} />
-      <ExternalAnchor
-        href={item.source.url}
-        aria-label={`Open ${formatAddress(address)} in the explorer, new tab`}
-        className="inline-flex size-11 items-center justify-center rounded-md text-app-muted hover:text-app-ink sm:size-7"
-      >
-        <ExternalLink className="size-4" aria-hidden />
-      </ExternalAnchor>
-    </span>
+    <details>
+      <summary className="inline-flex min-h-11 cursor-pointer items-center md:min-h-0">
+        {count} signers
+      </summary>
+      <ul className="space-y-0.5">
+        {row.signers.map((signer) => (
+          <li key={signer.wallet} className="flex items-center gap-2">
+            <Wallet id={signer.wallet} byId={byId} />
+            <FigureLink id={signer.usd} byId={byId} />
+          </li>
+        ))}
+      </ul>
+      {row.signers.length < count && (
+        <p className="text-label text-app-muted">
+          The largest of {count} signers; the note keeps the others as one buyer.
+        </p>
+      )}
+    </details>
   );
 }
 
@@ -71,34 +92,29 @@ function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   );
 }
 
-function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: boolean }) {
+function Row({ row, byId, signers }: { row: BuyerRow; byId: ById; signers: boolean }) {
+  const { buyer } = row;
   const receiver = buyer.receiver ?? buyer.wallet;
-  const signer = buyer.receiver && value(byId, buyer.receiver) !== value(byId, buyer.wallet);
-  const count = value(byId, buyer.signers);
   const soldNothing = value(byId, buyer.soldUsd) === 0;
+  const several = signerCount(row, byId) > 1;
   return (
     <tr className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2 md:table-row md:py-0">
       <td className={`${CELL} basis-full`}>
         <Wallet id={receiver} byId={byId} />
         <Tag buyer={buyer} byId={byId} />
-        {signer && (
+        {(several || hasOtherSigner(row, byId)) && (
           <span className="block text-label text-app-muted md:hidden">
-            signed by {formatAddress(String(value(byId, buyer.wallet)))}
+            {several ? (
+              <Signers row={row} byId={byId} />
+            ) : (
+              <>signed by {formatAddress(String(value(byId, buyer.wallet)))}</>
+            )}
           </span>
         )}
       </td>
       {signers && (
         <td className={`${CELL} hidden md:table-cell`}>
-          {signer ? (
-            <>
-              <Wallet id={buyer.wallet} byId={byId} />
-              {typeof count === 'number' && (
-                <span className="block text-label text-app-muted">largest of {count} signers</span>
-              )}
-            </>
-          ) : (
-            <span className="text-app-faint">same</span>
-          )}
+          <Signers row={row} byId={byId} />
         </td>
       )}
       <td className={FIGURE} data-label="Bought">
@@ -111,7 +127,7 @@ function Row({ buyer, byId, signers }: { buyer: Buyer; byId: ById; signers: bool
         <Difference buyer={buyer} byId={byId} />
       </td>
       <td className={SECOND} data-label="Largest transaction">
-        <FigureLink id={buyer.tx} byId={byId} />
+        <TransactionLink id={buyer.tx} byId={byId} />
         {buyer.txUsd && (
           <span className="hidden md:inline">
             {' '}
@@ -127,42 +143,58 @@ function Head({ signers }: { signers: boolean }) {
   return (
     <thead className="sr-only text-label uppercase tracking-wide text-app-faint md:not-sr-only md:table-header-group">
       <tr className="md:table-row">
-        <th className="py-1 pr-3 text-left font-medium">Receiver</th>
-        {signers && <th className="py-1 pr-3 text-left font-medium">Signer</th>}
-        <th className="py-1 pr-3 text-left font-medium">Bought</th>
-        <th className="py-1 pr-3 text-left font-medium">Sold</th>
-        <th className="py-1 pr-3 text-left font-medium" title="Bought minus sold">
+        <th scope="col" className="py-1 pr-3 text-left font-medium">
+          Receiver
+        </th>
+        {signers && (
+          <th scope="col" className="py-1 pr-3 text-left font-medium">
+            Signer
+          </th>
+        )}
+        <th scope="col" className="py-1 pr-3 text-left font-medium">
+          Bought
+        </th>
+        <th scope="col" className="py-1 pr-3 text-left font-medium">
+          Sold
+        </th>
+        <th scope="col" className="py-1 pr-3 text-left font-medium" title="Bought minus sold">
           Net
         </th>
-        <th className="py-1 text-left font-medium">Largest transaction</th>
+        <th scope="col" className="py-1 text-left font-medium">
+          Largest transaction
+        </th>
       </tr>
     </thead>
   );
 }
 
 /**
- * The buyers before publication of one pool, as the note groups and orders them: one row for each
- * receiver, automated-looking wallets last and tagged. The smaller ones fold.
+ * The buyers before publication of one pool: one row for each receiver, the automated-looking
+ * wallets last and tagged, as the note orders them. The smaller ones fold.
  */
 export function BuyersTable({ buyers, byId }: { buyers: PoolSummary['buyers']; byId: ById }) {
-  if (buyers.length === 0) return null;
-  const signers = buyers.some(
-    (buyer) => buyer.receiver && value(byId, buyer.receiver) !== value(byId, buyer.wallet),
-  );
-  const table = (list: PoolSummary['buyers'], head: boolean) => (
+  const rows = rowsByReceiver(buyers, byId);
+  if (rows.length === 0) return null;
+  const signers = rows.some((row) => signerCount(row, byId) > 1 || hasOtherSigner(row, byId));
+  const table = (list: BuyerRow[], head: boolean) => (
     <table className="block w-full text-left text-body md:table">
       {head && <Head signers={signers} />}
       <tbody className="block divide-y divide-app-hairline md:table-row-group">
-        {list.map((buyer) => (
-          <Row key={buyer.receiver ?? buyer.wallet} buyer={buyer} byId={byId} signers={signers} />
+        {list.map((row) => (
+          <Row
+            key={row.buyer.receiver ?? row.buyer.wallet}
+            row={row}
+            byId={byId}
+            signers={signers}
+          />
         ))}
       </tbody>
     </table>
   );
-  const folded = buyers.slice(BUYERS_SHOWN);
+  const folded = rows.slice(BUYERS_SHOWN);
   return (
     <div>
-      {table(buyers.slice(0, BUYERS_SHOWN), true)}
+      {table(rows.slice(0, BUYERS_SHOWN), true)}
       {folded.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-body text-app-muted">
