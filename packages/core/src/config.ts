@@ -82,6 +82,7 @@ const envSchema = z
     ANGLER_RETRY_DELAY_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
 
     EVIDENCE_NEWS_MAX_ITEMS: z.coerce.number().int().min(1).max(20).default(5),
+    EVIDENCE_INSIGHT_MAX_ITEMS: z.coerce.number().int().min(0).max(10).default(3),
     EVIDENCE_HEADLINE_MAX_CHARS: z.coerce.number().int().min(20).max(500).default(200),
     // A market cap more than this many times the fully diluted value of the Solana mint is the value of the coin on all chains: the note shows the value of the mint instead.
     EVIDENCE_CAP_MAX_OVER_FDV: z.coerce.number().min(1).max(100).default(1.5),
@@ -221,6 +222,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     arrival: buildArrivalConfig(env),
     evidence: {
       newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
+      insightMaxItems: env.EVIDENCE_INSIGHT_MAX_ITEMS,
       headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
       capMaxOverFdv: env.EVIDENCE_CAP_MAX_OVER_FDV,
       poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,

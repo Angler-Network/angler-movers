@@ -479,6 +479,32 @@
         "endpoint": "/coins/categories",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       }
+    },
+    {
+      "id": "e37",
+      "kind": "insight",
+      "label": "CoinGecko insight posted at 2026-12-08 02:56 UTC",
+      "value": "Pump.fun Reports $3.1M PUMP Buybacks, 31.25% Circulating Supply Burned",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/coins/pump-fun",
+        "endpoint": "/insights?coin_id=pump-fun",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      }
+    },
+    {
+      "id": "e38",
+      "kind": "insight",
+      "label": "CoinGecko insight posted at 2026-12-07 22:56 UTC",
+      "value": "Pump.fun Integrates New Trading Features into Perps App",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.coingecko.com/en/coins/pump-fun",
+        "endpoint": "/insights?coin_id=pump-fun",
+        "fetchedAt": "2026-12-08T12:13:06.543Z"
+      }
     }
   ],
   "draft": {

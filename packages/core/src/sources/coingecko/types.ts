@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type {
   categoriesSchema,
   coinSchema,
+  insightsSchema,
   marketsSchema,
   ohlcvSchema,
   ohlcvTimeframeSchema,
@@ -82,6 +83,8 @@ export interface CoingeckoSource {
     options?: TradesOptions,
   ): Promise<Sourced<z.infer<typeof tradesSchema>>>;
   coin(id: string): Promise<Sourced<z.infer<typeof coinSchema>>>;
+  /** CoinGecko's insights about a coin (`/insights`). Needs a plan that includes the route. */
+  insights(coinId: string): Promise<Sourced<z.infer<typeof insightsSchema>>>;
   /** Every CoinGecko category with its market cap and its change over 24 hours. */
   categories(): Promise<Sourced<z.infer<typeof categoriesSchema>>>;
   /** Coins that match a symbol or a name, as CoinGecko ranks them. */

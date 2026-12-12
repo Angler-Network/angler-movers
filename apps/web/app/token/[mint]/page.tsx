@@ -62,7 +62,7 @@ export default async function TokenPage({ params }: Props) {
           <h2 className="mb-3 text-title font-semibold">Moving now</h2>
           <ul className="grid gap-3">
             {moving.map((item) => (
-              <MovingCard key={item.id} item={item} siteDemo={config.demoMode} />
+              <MovingCard key={item.id} item={item} />
             ))}
           </ul>
         </section>

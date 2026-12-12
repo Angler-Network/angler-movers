@@ -78,6 +78,9 @@ export async function recordToken(
   if (coinId) {
     const coin = await source.coin(coinId);
     files.push({ path: coin.fixture, json: coin.data });
+    // A plan without the route answers with an error: the token then has no insight item in demo mode.
+    const insights = await source.insights(coinId).catch(() => undefined);
+    if (insights) files.push({ path: insights.fixture, json: insights.data });
   }
   return files;
 }

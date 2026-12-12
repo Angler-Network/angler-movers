@@ -47,7 +47,7 @@ export function WhoKnewLead({
               {verdict && <VerdictPill verdict={verdict} />}
               <BuyersBadge note={note} />
               <CoverageBadge note={note} quiet />
-              {note.demo && !config.demoMode && <DemoBadge />}
+              {note.demo && <DemoBadge />}
             </>
           }
         >
@@ -62,7 +62,7 @@ export function WhoKnewLead({
         </NoteRow>
       </ListCard>
       <Link href="/who-knew" className="mt-2 inline-block text-body font-medium underline">
-        {total === 1 ? 'The Who knew list (1 note)' : `All ${total} Who knew notes`}
+        All {total} Who knew {total === 1 ? 'note' : 'notes'}
       </Link>
     </section>
   );
