@@ -7,7 +7,7 @@ import { DemoBadge } from '@/components/demo-badge';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf } from '@/src/age';
-import { CAUSE_TEXT, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
+import { causeLabel, POOL_LIQUIDITY_NAME, poolVolumeName } from '@/src/core';
 import { searchText } from '@/src/format';
 
 const NEWS_TEXT = { yes: 'News found', no: 'No news found', 'not-checked': 'News not checked' };
@@ -38,8 +38,10 @@ export function MovingCard({ item }: { item: MovingNow }) {
         <span className="text-title font-semibold">{move.token.symbol}</span>
         <span className="truncate text-body text-app-muted">{move.token.name}</span>
         <ChangeBadge move={move} />
-        <Badge>{CAUSE_TEXT[item.cause]}</Badge>
-        <Badge tone={item.news === 'yes' ? 'neutral' : 'muted'}>{NEWS_TEXT[item.news]}</Badge>
+        <Badge>{causeLabel(item.cause)}</Badge>
+        {item.cause !== 'news' && (
+          <Badge tone={item.news === 'yes' ? 'neutral' : 'muted'}>{NEWS_TEXT[item.news]}</Badge>
+        )}
         {item.demo && <DemoBadge />}
         <time dateTime={item.at} className="ml-auto text-label text-app-muted">
           {item.demo ? 'Recorded data' : ageOf(item.at)}

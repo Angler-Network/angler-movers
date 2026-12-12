@@ -408,7 +408,7 @@ describe('the card post of a note', () => {
   it('gives a move note the token, the change and its period, the cause label and the first sentence', () => {
     const { card } = withCard(configFor({}), buildNote());
     expect(card).toMatchObject({
-      title: 'EXMPL +23.4% in 24h. Cause: Unknown',
+      title: 'EXMPL +23.4% in 24h. Cause not known',
       tone: 'up',
       verdict: 'The price changed +23.4% in a day.',
     });

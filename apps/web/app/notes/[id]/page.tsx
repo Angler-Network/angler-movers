@@ -13,7 +13,7 @@ import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
 import { TokenAvatar } from '@/components/token-avatar';
 
-import { CAUSE_TEXT, causeOf, evidenceById, formatTime, loadConfig } from '@/src/core';
+import { causeLabel, causeOf, evidenceById, formatTime, loadConfig } from '@/src/core';
 import { moveShare } from '@/src/note-share';
 
 import { getNote } from '@/src/notes';
@@ -58,7 +58,7 @@ export default async function NotePage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-app-muted">
             <ChangeBadge move={move} />
             <Badge title="By fixed rules over the stored figures">
-              Cause: {CAUSE_TEXT[causeOf(move, note.evidence, config.evidence)]}
+              {causeLabel(causeOf(move, note.evidence, config.evidence))}
             </Badge>
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
