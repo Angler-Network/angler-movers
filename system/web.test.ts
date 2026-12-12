@@ -265,6 +265,13 @@ describe('next start on the production build, with no key in the environment', (
 
     const { html } = await page(`/who-knew/${id}`);
     expect(html).toContain(`type="application/json" href="/api/who-knew/${id}"`);
+    const llms = await fetch(`${base}/llms.txt`);
+    expect(llms.headers.get('content-type')).toContain('text/plain');
+    const llmsText = await llms.text();
+    expect(llmsText).toMatch(/^# Angler Movers/);
+    expect(llmsText).toContain('/api/openapi.json');
+    expect(llmsText).toContain('docs/agents.md');
+    expect(html).toContain('For agents:');
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
   });
