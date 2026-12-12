@@ -340,7 +340,9 @@ test.describe('the token field in the header', () => {
     await page.getByLabel('Token or mint').first().fill(unknown);
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${unknown}`);
-    await expect(page.locator('main')).toContainText(/No news about .* in the last \d+ days?/);
+    await expect(page.locator('main')).toContainText(
+      /No news about .* in the Angler feed in the last \d+ days?/,
+    );
   });
 
   test('a symbol the agent knows nothing about is answered, not guessed', async ({ page }) => {

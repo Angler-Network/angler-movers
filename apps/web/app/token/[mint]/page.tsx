@@ -65,16 +65,20 @@ export default async function TokenPage({ params }: Props) {
       <section>
         <h2 className="mb-3 text-title font-semibold">Before the news</h2>
         {mine.length === 0 ? (
-          <p className="text-body">
-            No news about {symbol} in the last {days} {plural(days, 'day')}. The agent reads the
-            news of the last {days} {plural(days, 'day')} and every item that arrives after, and
-            writes a note when the news names this token and the trade data holds the 15 minutes
-            before it. See{' '}
-            <Link href="/who-knew" className="underline">
-              all Who knew notes
-            </Link>
-            .
-          </p>
+          <div className="space-y-2 text-body">
+            <p>
+              No news about {symbol} in the Angler feed in the last {days} {plural(days, 'day')}.
+            </p>
+            <p className="text-app-muted">
+              The agent reads the news of the last {days} {plural(days, 'day')} and every new item.
+              It writes a note when the news names this token and the trade data holds the 15
+              minutes before it.{' '}
+              <Link href="/who-knew" className="underline">
+                See all Who knew notes
+              </Link>
+              .
+            </p>
+          </div>
         ) : (
           <WhoKnewRows notes={mine} config={config} />
         )}
