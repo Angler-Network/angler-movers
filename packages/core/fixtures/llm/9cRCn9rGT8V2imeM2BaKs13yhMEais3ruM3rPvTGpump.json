@@ -170,52 +170,52 @@
     },
     {
       "kind": "trades",
-      "label": "Buy trades among the latest trades",
-      "value": 15,
+      "label": "Buy trades of the top pool in the period read",
+      "value": 1529,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
-        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
+        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e13"
     },
     {
       "kind": "trades",
-      "label": "Sell trades among the latest trades",
-      "value": 5,
+      "label": "Sell trades of the top pool in the period read",
+      "value": 1471,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
-        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
+        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e14"
     },
     {
       "kind": "trades",
-      "label": "Number of latest trades",
-      "value": 20,
+      "label": "Number of trades of the top pool in the period read",
+      "value": 3000,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
-        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
+        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e15"
     },
     {
       "kind": "window",
-      "label": "Time range of the latest trades",
-      "value": "2026-12-08T11:01:01.000Z to 2026-12-08T11:05:31.000Z",
+      "label": "Time range of the trades read",
+      "value": "2026-12-07T23:12:40.000Z to 2026-12-08T11:05:31.000Z",
       "unit": "period",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
-        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades",
+        "endpoint": "/onchain/networks/solana/pools/FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e16"
@@ -312,7 +312,6 @@
       "id": "e23"
     },
     {
-      "id": "e24",
       "kind": "market_cap",
       "label": "Market cap change of the category over 24 hours: Ansem.io Ecosystem",
       "value": -3.834728881825967,
@@ -322,47 +321,53 @@
         "url": "https://www.coingecko.com/en/categories",
         "endpoint": "/coins/categories",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e24"
     }
   ],
   "draft": {
     "headline": "{e1}: {e5} over the last {e6}",
     "sentences": [
       {
-        "text": "ANSEM rose {e5} over the last {e6} in {e9}.",
+        "text": "ANSEM rose {e5} in {e9} over the last {e6}.",
         "evidence": [
+          "e1",
           "e5",
-          "e6",
-          "e9"
+          "e9",
+          "e6"
         ]
       },
       {
-        "text": "The price ranged between a low of {e11} and a high of {e10} over {e12}.",
+        "text": "The price ranged from a low of {e11} to a high of {e10} over {e12}.",
         "evidence": [
-          "e10",
           "e11",
+          "e10",
           "e12"
         ]
       },
       {
-        "text": "Over {e16}, the latest trades hold {e13} buys and {e14} sells out of {e15} trades, so buys led within that range only.",
+        "text": "The pool recorded {e13} buys and {e14} sells over {e16}.",
         "evidence": [
+          "e9",
           "e13",
           "e14",
-          "e15",
           "e16"
         ]
       },
       {
-        "text": "The top pool holds liquidity of {e7} and traded volume of {e8} over the window.",
+        "text": "A custody announcement appeared in the news: {e22}.",
         "evidence": [
-          "e7",
-          "e8"
+          "e22"
         ]
       },
       {
-        "text": "A news item reads: {e22}.",
+        "text": "The evidence does not establish why ANSEM rose.",
         "evidence": [
+          "e1",
+          "e5",
+          "e13",
+          "e14",
+          "e16",
           "e22"
         ]
       }

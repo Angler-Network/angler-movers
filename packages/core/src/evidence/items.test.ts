@@ -223,7 +223,11 @@ describe('poolItems', () => {
 describe('tradeItems', () => {
   it('gives the number of trades and the range from the first to the last of them', async () => {
     const { pool } = await topPoolOf();
-    const response = await sources.coingecko.trades(pool.attributes.address);
+    const response = await sources.coingecko.tradesRange(pool.attributes.address, {
+      fromSec: 0,
+      toSec: 0,
+      fixtureKey: 'move-24h',
+    });
     const times = response.data.data.map((trade) => Date.parse(trade.attributes.block_timestamp));
 
     const items = tradeItems(response, AT);

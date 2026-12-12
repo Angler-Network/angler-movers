@@ -74,7 +74,7 @@ describe('checkFigureKinds', () => {
     'The top pool holds {e5} in liquidity against {e2} in daily volume, and market cap is {e3}.',
     'Daily trading volume is {e2} against a market cap of {e3}, with top pool liquidity of {e5}.',
     'Recent trades lean toward buying, with {e8} buys against {e9} sells, so the latest flow does not show heavy selling.',
-    'Among the latest trades, buys number {e8} and sells number {e9}.',
+    'Among the trades read, buys number {e8} and sells number {e9}.',
     'The largest holders control {e11} of supply across {e10} wallets, which is a concentration risk.',
     'Top pool liquidity is {e5}, and the largest holders control {e11} of supply, so concentration is a risk.',
     'The price rose {e4} over the window.',

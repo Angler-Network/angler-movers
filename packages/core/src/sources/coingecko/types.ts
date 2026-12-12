@@ -74,7 +74,7 @@ export interface CoingeckoSource {
    */
   tradesRange(
     pool: string,
-    options: { fromSec: number; toSec: number },
+    options: { fromSec: number; toSec: number; fixtureKey?: string },
   ): Promise<Sourced<z.infer<typeof tradesRangeSchema>>>;
   /** Trades above `minUsd` only: the same 300-trade cap then reaches further back. */
   largeTrades(

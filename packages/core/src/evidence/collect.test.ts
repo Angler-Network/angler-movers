@@ -176,7 +176,7 @@ describe('a failing source', () => {
       ...sources,
       coingecko: {
         ...sources.coingecko,
-        trades: () => Promise.reject(new HttpError(429, '/onchain/trades', 'coingecko')),
+        tradesRange: () => Promise.reject(new HttpError(429, '/onchain/trades/range', 'coingecko')),
       },
     };
     const partial = await collect(move, broken, (message) => warnings.push(message));

@@ -170,52 +170,52 @@
     },
     {
       "kind": "trades",
-      "label": "Buy trades among the latest trades",
-      "value": 20,
+      "label": "Buy trades of the top pool in the period read",
+      "value": 1645,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
-        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades/range?from=1796645586&to=1796731986&per_page=300",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e13"
     },
     {
       "kind": "trades",
-      "label": "Sell trades among the latest trades",
-      "value": 0,
+      "label": "Sell trades of the top pool in the period read",
+      "value": 1355,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
-        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades/range?from=1796645586&to=1796731986&per_page=300",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e14"
     },
     {
       "kind": "trades",
-      "label": "Number of latest trades",
-      "value": 20,
+      "label": "Number of trades of the top pool in the period read",
+      "value": 3000,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
-        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades/range?from=1796645586&to=1796731986&per_page=300",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e15"
     },
     {
       "kind": "window",
-      "label": "Time range of the latest trades",
-      "value": "2026-12-08T12:11:08.000Z to 2026-12-08T12:12:53.000Z",
+      "label": "Time range of the trades read",
+      "value": "2026-12-08T06:11:20.000Z to 2026-12-08T12:12:53.000Z",
       "unit": "period",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd",
-        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades",
+        "endpoint": "/onchain/networks/solana/pools/2uF4Xh61rDwxnG9woyxsVQP7zuA6kLFpb3NvnRQeoiSd/trades/range?from=1796645586&to=1796731986&per_page=300",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
       },
       "id": "e16"
@@ -468,7 +468,6 @@
       "id": "e35"
     },
     {
-      "id": "e36",
       "kind": "market_cap",
       "label": "Market cap change of the category over 24 hours: SocialFi",
       "value": 4.066183736344194,
@@ -478,10 +477,10 @@
         "url": "https://www.coingecko.com/en/categories",
         "endpoint": "/coins/categories",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e36"
     },
     {
-      "id": "e37",
       "kind": "insight",
       "label": "CoinGecko insight posted at 2026-12-08 02:56 UTC",
       "value": "Pump.fun Reports $3.1M PUMP Buybacks, 31.25% Circulating Supply Burned",
@@ -491,10 +490,10 @@
         "url": "https://www.coingecko.com/en/coins/pump-fun",
         "endpoint": "/insights?coin_id=pump-fun",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e37"
     },
     {
-      "id": "e38",
       "kind": "insight",
       "label": "CoinGecko insight posted at 2026-12-07 22:56 UTC",
       "value": "Pump.fun Integrates New Trading Features into Perps App",
@@ -504,48 +503,44 @@
         "url": "https://www.coingecko.com/en/coins/pump-fun",
         "endpoint": "/insights?coin_id=pump-fun",
         "fetchedAt": "2026-12-08T12:13:06.543Z"
-      }
+      },
+      "id": "e38"
     }
   ],
   "draft": {
     "headline": "{e1}: {e5} over the last {e6}",
     "sentences": [
       {
-        "text": "PUMP rose {e5} over the last {e6} in {e9}.",
+        "text": "PUMP rose {e5} in {e9} over the last {e6}.",
         "evidence": [
+          "e1",
           "e5",
-          "e6",
-          "e9"
+          "e9",
+          "e6"
         ]
       },
       {
-        "text": "The price over {e12} ranged from a low of {e11} to a high of {e10}.",
+        "text": "The pool’s price ranged from a low of {e11} to a high of {e10} over {e12}.",
         "evidence": [
-          "e10",
+          "e9",
           "e11",
+          "e10",
           "e12"
         ]
       },
       {
-        "text": "Over {e16}, the latest trades were all buys, with {e13} buys and no sells among {e15} trades.",
+        "text": "The pool’s trade sample recorded {e13} buys and {e14} sells over {e16}.",
         "evidence": [
+          "e9",
           "e13",
           "e14",
-          "e15",
           "e16"
         ]
       },
       {
-        "text": "The largest {e17} holders hold {e18} of the supply.",
+        "text": "Onchain candidates are listed in the separate section.",
         "evidence": [
           "e17",
-          "e18"
-        ]
-      },
-      {
-        "text": "Onchain candidates, large trades and holder concentration, are listed in a separate section; none is named as the cause.",
-        "evidence": [
-          "e13",
           "e18"
         ]
       }

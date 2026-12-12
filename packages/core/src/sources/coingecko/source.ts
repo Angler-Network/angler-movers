@@ -221,10 +221,16 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
       const pool = segment.pool(rawPool);
       return load(tradesRequest(onchain, pool, options), poolPage(pool));
     },
-    async tradesRange(rawPool, { fromSec, toSec }) {
+    async tradesRange(rawPool, { fromSec, toSec, fixtureKey }) {
       const pool = segment.pool(rawPool);
       const { tradesRangePerPage: perPage, tradesRangeMaxPages: maxPages } = config.coingecko;
-      const first = tradesRangeRequest(onchain, pool, { fromSec, toSec, perPage, page: 0 });
+      const first = tradesRangeRequest(onchain, pool, {
+        fromSec,
+        toSec,
+        perPage,
+        page: 0,
+        ...(fixtureKey && { fixtureKey }),
+      });
       const trades: z.infer<typeof tradesRangeSchema>['data'] = [];
       let cursor: string | null = null;
       for (let page = 0; page < maxPages; page++) {

@@ -5,8 +5,8 @@ import { checkGrounding } from './grounding.ts';
 
 const evidence = [
   evidenceItem('e4', 'price_change', 'Price change of the top pool over the window', 12, 'pct'),
-  evidenceItem('e8', 'trades', 'Buy trades among the latest trades', 15, 'count'),
-  evidenceItem('e9', 'trades', 'Sell trades among the latest trades', 5, 'count'),
+  evidenceItem('e8', 'trades', 'Buy trades of the top pool in the period read', 15, 'count'),
+  evidenceItem('e9', 'trades', 'Sell trades of the top pool in the period read', 5, 'count'),
 ];
 
 describe('callSection', () => {

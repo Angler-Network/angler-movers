@@ -170,52 +170,52 @@
     },
     {
       "kind": "trades",
-      "label": "Buy trades among the latest trades",
-      "value": 16,
+      "label": "Buy trades of the top pool in the period read",
+      "value": 1644,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
-        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e13"
     },
     {
       "kind": "trades",
-      "label": "Sell trades among the latest trades",
-      "value": 4,
+      "label": "Sell trades of the top pool in the period read",
+      "value": 1356,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
-        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e14"
     },
     {
       "kind": "trades",
-      "label": "Number of latest trades",
-      "value": 20,
+      "label": "Number of trades of the top pool in the period read",
+      "value": 3000,
       "unit": "count",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
-        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e15"
     },
     {
       "kind": "window",
-      "label": "Time range of the latest trades",
-      "value": "2026-12-08T11:00:50.000Z to 2026-12-08T11:06:53.000Z",
+      "label": "Time range of the trades read",
+      "value": "2026-12-07T12:51:46.000Z to 2026-12-08T11:06:32.000Z",
       "unit": "period",
       "source": {
         "provider": "coingecko",
         "url": "https://www.geckoterminal.com/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn",
-        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades",
+        "endpoint": "/onchain/networks/solana/pools/cb4GFRgEitfu5qtxfRMiqzsaVPwgbD3HEor4cs2jFpn/trades/range?from=1796641612&to=1796728012&per_page=300",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e16"
@@ -312,7 +312,6 @@
       "id": "e23"
     },
     {
-      "id": "e24",
       "kind": "market_cap",
       "label": "Market cap change of the category over 24 hours: Meme",
       "value": -0.3136096994900028,
@@ -322,7 +321,8 @@
         "url": "https://www.coingecko.com/en/categories",
         "endpoint": "/coins/categories",
         "fetchedAt": "2026-12-08T11:06:52.791Z"
-      }
+      },
+      "id": "e24"
     }
   ],
   "draft": {
@@ -338,33 +338,31 @@
         ]
       },
       {
-        "text": "Over {e12}, the highest price was {e10} and the lowest price was {e11}.",
+        "text": "Over {e12}, the low was {e11} and the high was {e10}.",
         "evidence": [
           "e12",
-          "e10",
-          "e11"
+          "e11",
+          "e10"
         ]
       },
       {
-        "text": "Over {e16}, the latest trades held {e13} buys and {e14} sells out of {e15} trades.",
+        "text": "The pool recorded {e13} buys and {e14} sells over {e16}.",
         "evidence": [
-          "e16",
+          "e9",
           "e13",
           "e14",
-          "e15"
+          "e16"
         ]
       },
       {
-        "text": "The top pool traded {e8} in volume over the window, with {e7} in liquidity.",
+        "text": "The evidence does not explain why QI fell.",
         "evidence": [
-          "e8",
-          "e7"
-        ]
-      },
-      {
-        "text": "The news item {e22} is listed, and it gives no reason for the fall.",
-        "evidence": [
-          "e22"
+          "e5",
+          "e13",
+          "e14",
+          "e22",
+          "e23",
+          "e24"
         ]
       }
     ]
