@@ -4,6 +4,7 @@ import { BackLink } from '@/components/back-link';
 import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { SentenceList } from '@/components/sentence-list';
+import { ShowMore } from '@/components/show-more';
 import { TokenAvatar } from '@/components/token-avatar';
 import {
   EARLIER_NOTE,
@@ -15,18 +16,22 @@ import {
   loadConfig,
   toPlainText,
 } from '@/src/core';
-import { earlyActiveReport, listWhoKnew } from '@/src/who-knew';
+import { paged, pageOf } from '@/src/paging';
+import { earlyActiveReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Early buyers are active' };
 
-export default async function EarlyBuyersActive() {
+export default async function EarlyBuyersActive({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const config = loadConfig();
-  const [{ notes, watched }, whoKnew] = await Promise.all([
-    earlyActiveReport(config),
-    listWhoKnew(config),
-  ]);
-  const shownIds = new Set(whoKnew.map((note) => note.id));
+  const page = pageOf((await searchParams).page);
+  const { notes: all, watched, shownIds } = await earlyActiveReport(config);
+  const size = config.webWhoKnewPageSize;
+  const { rows: notes, remaining } = paged(all, page, size);
 
   return (
     <>
@@ -89,6 +94,7 @@ export default async function EarlyBuyersActive() {
           })
         )}
       </div>
+      <ShowMore href={`/who-knew/active?page=${page + 1}`} remaining={remaining} size={size} />
 
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
     </>

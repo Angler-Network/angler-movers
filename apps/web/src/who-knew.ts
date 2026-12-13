@@ -13,6 +13,7 @@ import {
   isCurrent,
   walletLines,
 } from './core.ts';
+import { kept } from './kept.ts';
 import { shown } from './shown.ts';
 
 /** Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the grounding check is not shown. */
@@ -56,31 +57,52 @@ export function windowCoverage(
   return flags.length > 0 && flags.every((item) => item.value === 'yes') ? 'complete' : 'partial';
 }
 
-/** The wallets among the largest buyers before more than one news item, from the grounded notes. */
+/**
+ * The wallets among the largest buyers before more than one news item, from the grounded notes. It
+ * reads every stored note, so the process keeps it `webReportCacheSec`; the page and the route share it.
+ */
 export async function repeatBuyersReport(config: Config): Promise<RepeatReport> {
-  return createWhoKnew(config).repeatBuyers();
+  return kept('repeat-report', config.webReportCacheSec, () =>
+    createWhoKnew(config).repeatBuyers(),
+  );
 }
 
-/** The list with the CoinGecko line of each wallet. Without a key, or when CoinGecko does not answer, the lines are left out and the list stands. */
+/** The CoinGecko line of each wallet. Without a key, or when CoinGecko does not answer, the lines are left out and the list stands. */
+async function linesOf(config: Config, report: RepeatReport): Promise<Map<string, WalletLine>> {
+  try {
+    return await walletLines(config, coingeckoSource(config), report.buyers, console.warn);
+  } catch (error) {
+    console.warn(`The CoinGecko lines of the wallets were left out: ${String(error)}`);
+    return new Map();
+  }
+}
+
+/** The list with the CoinGecko line of each wallet; the lines cost CoinGecko calls, so they are kept as long as the report. */
 export async function repeatBuyersView(
   config: Config,
 ): Promise<{ report: RepeatReport; lines: Map<string, WalletLine> }> {
   const report = await repeatBuyersReport(config);
   if (report.buyers.length === 0) return { report, lines: new Map() };
-  try {
-    const lines = await walletLines(config, coingeckoSource(config), report.buyers, console.warn);
-    return { report, lines };
-  } catch (error) {
-    console.warn(`The CoinGecko lines of the wallets were left out: ${String(error)}`);
-    return { report, lines: new Map() };
-  }
+  const lines = await kept('wallet-lines', config.webReportCacheSec, () => linesOf(config, report));
+  return { report, lines };
 }
 
-/** The notes of watched wallets buying a token with no news in the Angler feed, newest first, and how many wallets are watched. A note that fails the grounding check is not shown. */
+/**
+ * The notes of watched wallets buying a token with no news in the Angler feed, newest first, how
+ * many wallets are watched, and the ids of the Who knew notes shown, which an earlier event links to.
+ * A note that fails the grounding check is not shown. It reads every stored note, so the process
+ * keeps it `webReportCacheSec`.
+ */
 export async function earlyActiveReport(
   config: Config,
-): Promise<{ notes: EarlyActiveNote[]; watched: number }> {
-  const early = createEarlyActive(config, createWhoKnew(config));
-  const notes = shown(await early.list());
-  return { notes, watched: await early.watched() };
+): Promise<{ notes: EarlyActiveNote[]; watched: number; shownIds: ReadonlySet<string> }> {
+  return kept('early-active', config.webReportCacheSec, async () => {
+    const early = createEarlyActive(config, createWhoKnew(config));
+    const [notes, watched, whoKnew] = await Promise.all([
+      early.list(),
+      early.watched(),
+      listWhoKnew(config),
+    ]);
+    return { notes: shown(notes), watched, shownIds: new Set(whoKnew.map((note) => note.id)) };
+  });
 }

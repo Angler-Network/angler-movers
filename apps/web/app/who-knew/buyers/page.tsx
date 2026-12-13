@@ -4,6 +4,7 @@ import { BackLink } from '@/components/back-link';
 import { Card, FoldCard } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
+import { ShowMore } from '@/components/show-more';
 import {
   EARLIER_NOTE,
   formatPeriod,
@@ -19,7 +20,8 @@ import {
   windowsNote,
   windowText,
 } from '@/src/core';
-import { listWhoKnew, repeatBuyersView } from '@/src/who-knew';
+import { paged, pageOf } from '@/src/paging';
+import { repeatBuyersView } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };
@@ -28,15 +30,19 @@ export const metadata = { title: 'Repeat early buyers' };
 const COINGECKO_LINE_NOTE =
   "The profit and loss figures are CoinGecko's, for the whole wallet on Solana and not for these trades.";
 
-export default async function RepeatEarlyBuyers() {
+export default async function RepeatEarlyBuyers({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   const config = loadConfig();
-  const [{ report, lines }, notes] = await Promise.all([
-    repeatBuyersView(config),
-    listWhoKnew(config),
-  ]);
+  const page = pageOf((await searchParams).page);
+  const { report, lines } = await repeatBuyersView(config);
   const { buyers, windows } = report;
   const covered = windows.filter((read) => read.covered).length;
-  const { traders, bots } = splitBotLike(buyers, lines, (buyer) => buyer.totalUsd, config.whoKnew);
+  const size = config.webWhoKnewPageSize;
+  const { rows, remaining } = paged(buyers, page, size);
+  const { traders, bots } = splitBotLike(rows, lines, (buyer) => buyer.totalUsd, config.whoKnew);
 
   return (
     <>
@@ -66,6 +72,12 @@ export default async function RepeatEarlyBuyers() {
                 <RepeatBuyersTable buyers={bots} lines={lines} rules={config.whoKnew} />
               </FoldCard>
             )}
+            <ShowMore
+              href={`/who-knew/buyers?page=${page + 1}`}
+              remaining={remaining}
+              size={size}
+              hidden="wallets not shown"
+            />
             <p className="text-body text-app-muted">{REPEAT_TOTAL}</p>
           </>
         )}
@@ -95,7 +107,7 @@ export default async function RepeatEarlyBuyers() {
         </FoldCard>
       </div>
 
-      <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
+      <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
     </>
   );
 }

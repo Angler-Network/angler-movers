@@ -153,6 +153,10 @@ const envSchema = z
       .optional(),
     // Rows of a list in the web view; "Show more" adds this many. A long list is slow and long on a phone.
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
+    // Rows of the heavy Who knew lists (repeat early buyers, early buyers active): each row holds its events, so a page of them is long to send.
+    WEB_WHOKNEW_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(20),
+    // Seconds a web process keeps the repeat early buyers report and the CoinGecko lines of its wallets. A visit past it is served the kept copy while a new one is built; 0 builds it on every visit.
+    WEB_REPORT_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(60),
     // A list card keeps this many characters of Angler's English summary of a post that is not in English; the note page holds the whole text.
     WEB_CARD_SUMMARY_CHARS: z.coerce.number().int().min(40).max(1_000).default(120),
     // The JSON routes under /api: seconds a client or a cache may keep an answer, and requests one address may make in a minute.
@@ -295,6 +299,8 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
+    webWhoKnewPageSize: env.WEB_WHOKNEW_PAGE_SIZE,
+    webReportCacheSec: env.WEB_REPORT_CACHE_SEC,
     webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
     webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
     webTokenSearch: { max: env.WEB_TOKEN_SEARCH_MAX, lookups: env.WEB_TOKEN_SEARCH_LOOKUPS },
