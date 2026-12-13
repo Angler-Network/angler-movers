@@ -34,11 +34,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${mono.variable}`}>
       <body className="font-sans text-app-ink antialiased">
-        <header className="sticky top-0 z-20 border-b border-app-hairline bg-app-panel/90 backdrop-blur">
+        <header className="border-b border-app-hairline bg-app-panel">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-4">
             <Link
               href="/"
-              className="flex min-h-11 items-center gap-2 text-title font-semibold tracking-tight"
+              className="flex min-h-11 items-center gap-2 text-body font-semibold tracking-tight sm:text-title"
             >
               {/* The Angler mark, light on dark themes and dark on light ones. */}
               <Image
