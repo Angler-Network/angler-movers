@@ -42,11 +42,11 @@ type Visit = { symbol: string; headline: string } | undefined;
 const expected: Record<string, (visit: Visit) => string[]> = {
   '/': () => [
     'Moving now',
-    'Demo mode: recorded data',
+    'recorded data, no agent is running',
     ...tokens.map((token) => token.symbol),
     ATTRIBUTION,
   ],
-  '/ask': () => ['Why did this token move?', 'Type a symbol or paste a Solana mint', ATTRIBUTION],
+  '/ask': () => ['Why did this token move?', 'A symbol or a Solana mint', ATTRIBUTION],
   '/grades': () => ['Track record', 'We grade every call', 'Direction: not stated'],
   '/grades/method': () => ['Method', 'Test on moves the model had not seen'],
   '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],

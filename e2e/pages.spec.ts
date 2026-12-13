@@ -34,7 +34,7 @@ const visits: Visit[] = [
     status: 200,
     shows: [
       'Moving now',
-      'Demo mode: recorded data',
+      'recorded data, no agent is running',
       ...manifest.tokens.map((token) => token.symbol),
     ],
   },

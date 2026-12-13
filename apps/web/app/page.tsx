@@ -87,9 +87,8 @@ export default async function NoteList({
       <section className="mb-6">
         <h1 className="text-section font-semibold">{SITE_TITLE}</h1>
         <p className="mt-1 text-body text-app-muted">
-          For each news item about a Solana token, the agent shows what traded in the minutes before
-          it and what the price did next. Tokens that move with no news come after. Every figure
-          links to its source.
+          What traded before each news item about a Solana token, and what the price did next. Every
+          figure links to its source.
         </p>
       </section>
       <div className="mb-6 rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
