@@ -9,6 +9,7 @@ import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import { StatusStrip } from '@/components/status-strip';
 import { BrandMark } from '@/components/ui/brand-mark';
+import { type TapeItem, TickerTape } from '@/components/ui/ticker-tape';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
@@ -17,6 +18,7 @@ import { askExamples } from '@/src/ask-examples';
 import {
   ATTRIBUTION_TEXT,
   demoWallets,
+  formatPrice,
   leadNote,
   loadConfig,
   readStatus,
@@ -56,6 +58,19 @@ export default async function NoteList({
       pool: poolOf((item.liquidity ?? item.volume ?? item.change)?.source.endpoint),
     })),
   );
+  const tape: TapeItem[] = perToken.flatMap(({ item: { move } }) => {
+    const market = markets.get(move.token.mint);
+    return market?.price !== undefined && market.change24h !== undefined
+      ? [
+          {
+            symbol: move.token.symbol,
+            mint: move.token.mint,
+            price: formatPrice(market.price),
+            change24h: market.change24h,
+          },
+        ]
+      : [];
+  });
   const movingPage = paged(sortRows(perToken, tab, markets), page, config.webPageSize);
   const status = await readStatus(config);
   const agent = await agentView(config);
@@ -144,6 +159,11 @@ export default async function NoteList({
         }
       />
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
+      {tape.length > 0 && (
+        <div className="sticky bottom-0 z-20 -mx-4 flex border-t border-app-hairline bg-app-panel/90 py-1.5 backdrop-blur md:-mx-6">
+          <TickerTape items={tape} />
+        </div>
+      )}
     </div>
   );
 }

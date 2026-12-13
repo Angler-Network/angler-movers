@@ -208,6 +208,30 @@
   animation: live-pulse 2s ease-in-out infinite;
 }
 
+/* The ticker tape: one copy of the pills slides past, then the loop starts again. */
+@keyframes ticker-tape-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--tape-shift));
+  }
+}
+
+.ticker-tape-track {
+  animation: ticker-tape-scroll var(--tape-duration) linear infinite;
+}
+
+.ticker-tape:hover .ticker-tape-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-tape-track {
+    animation: none;
+  }
+}
+
 /* Opaque header tone for sticky table headers. */
 @utility bg-table-head {
   background-color: rgb(var(--app-card));
