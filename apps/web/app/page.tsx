@@ -55,7 +55,7 @@ export default async function NoteList({
     config,
     perToken.map(({ item }) => ({
       mint: item.move.token.mint,
-      pool: poolOf((item.liquidity ?? item.volume ?? item.change)?.source.endpoint),
+      pool: poolOf((item.pool ?? item.liquidity)?.source.url),
     })),
   );
   const tape: TapeItem[] = perToken.flatMap(({ item: { move } }) => {

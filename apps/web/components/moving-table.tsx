@@ -97,7 +97,7 @@ function Row({
           NONE
         )}
       </td>
-      <td className={`${t.td} hidden lg:table-cell`}>
+      <td className={`${t.td} hidden 2xl:table-cell`}>
         <span className="inline-flex flex-col items-end gap-0.5 leading-tight">
           <Badge>{causeLabel(item.cause)}</Badge>
           <span className="text-[11px] text-app-faint">
@@ -203,7 +203,7 @@ export function MovingTable({
               <th scope="col" className={`${t.th} hidden md:table-cell`}>
                 7d
               </th>
-              <th scope="col" className={`${t.th} hidden lg:table-cell`}>
+              <th scope="col" className={`${t.th} hidden 2xl:table-cell`}>
                 Cause
               </th>
               <th scope="col" className={t.th}>
