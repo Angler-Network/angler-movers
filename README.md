@@ -173,4 +173,4 @@ MIT
 
 ## Part of Angler
 
-Part of [Angler](https://www.angler.network), with [Angler Fills](https://fills.angler.network) and [Angler Pocket](https://pocket.angler.network). Data by [CoinGecko](https://www.coingecko.com/en/api).
+Angler Movers is part of [Angler](https://www.angler.network). Website: [movers.angler.network](https://movers.angler.network). News by Angler: [news.angler.network](https://news.angler.network). Sister projects: [Angler Fills](https://fills.angler.network) and [Angler Pocket](https://pocket.angler.network). Data by [CoinGecko](https://www.coingecko.com/en/api).
