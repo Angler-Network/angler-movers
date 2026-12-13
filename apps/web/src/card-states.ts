@@ -1,4 +1,5 @@
 import type { ServiceStatus } from '@angler-movers/core';
+import { spanOf } from './age.ts';
 import { formatTime } from './core.ts';
 
 const SEC_PER_MIN = 60;
@@ -24,3 +25,10 @@ export function summaryLine(
 /** The card was made while the Angler feed gave no answer: it says when, so "no news" is never read into it. */
 export const newsNotChecked = (cardAt: string) =>
   `News not checked: the Angler feed did not answer at ${formatTime(cardAt)}.`;
+
+/**
+ * The lead of the card of a new pool: its age, never its change. A change since the first candle is
+ * measured from a tiny opening price, so it would read as a gain of thousands of percent.
+ */
+export const newPoolLead = (createdAt: string | undefined): string =>
+  `Pool opened${createdAt ? ` ${spanOf(createdAt)} ago` : ' lately'}`;
