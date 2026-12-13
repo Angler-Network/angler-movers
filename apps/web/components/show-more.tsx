@@ -5,10 +5,13 @@ export function ShowMore({
   href,
   remaining,
   size,
+  hidden = 'older not shown',
 }: {
   href: string;
   remaining: number;
   size: number;
+  /** What follows the count of rows left. */
+  hidden?: string;
 }) {
   if (remaining <= 0) return null;
   return (
@@ -16,7 +19,9 @@ export function ShowMore({
       <Link href={href} className="font-medium underline">
         Show {Math.min(size, remaining)} more
       </Link>{' '}
-      <span className="text-app-muted">({remaining} older not shown)</span>
+      <span className="text-app-muted">
+        ({remaining} {hidden})
+      </span>
     </p>
   );
 }
