@@ -9,10 +9,10 @@ export type Store = (item: FigureItem) => string;
 
 const PERIOD_SEPARATOR = ' to ';
 const SHARE_PERCENT = 100;
-const TENTH = 10;
+const HUNDREDTH = 100;
 
-/** A share as a percent with one decimal, as the track record page shows it. */
-const percent = (share: number) => Math.round(share * SHARE_PERCENT * TENTH) / TENTH;
+/** A share as a percent with two decimals, as the track record page shows it: 0.5763 is 57.63. */
+const percent = (share: number) => Math.round(share * SHARE_PERCENT * HUNDREDTH) / HUNDREDTH;
 
 const item = (
   label: string,
