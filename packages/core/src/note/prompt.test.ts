@@ -9,7 +9,7 @@ describe('the instructions of the note writer', () => {
     expect(system).toMatch(/a count of one takes the singular/);
   });
 
-  it('leaves the holders of a silent move to the section that states them', () => {
+  it('leaves the holders of a move with no matching Angler news to the section that states them', () => {
     expect(system).toMatch(/do not state the holders in your sentences/);
   });
 });
