@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
+import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle';
 import { TokenSearchLink } from '@/components/token-search';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { loadConfig } from '@/src/core';
@@ -32,10 +33,14 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const { channelUrl, agentsDocsUrl } = loadConfig();
   return (
-    <html lang="en" className={`${sora.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script of our own, run before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="font-sans text-app-ink antialiased">
         <header className="border-b border-app-hairline bg-app-panel">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-3">
+          <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-3 md:px-6">
             <Link
               href="/"
               className="flex min-h-11 items-center gap-2 text-body font-semibold tracking-tight sm:text-title"
@@ -47,10 +52,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <LiveDot demo={loadConfig().demoMode} />
             <TokenSearchLink />
+            <span className="hidden sm:order-last sm:inline-flex">
+              <ThemeToggle />
+            </span>
             <MainNav />
           </div>
         </header>
-        <main id="main" className="mx-auto max-w-3xl px-4 py-6">
+        <main
+          id="main"
+          className="mx-auto max-w-3xl px-4 py-6 [body:has([data-wide])_&]:max-w-[1440px] md:[body:has([data-wide])_&]:px-6"
+        >
           {children}
         </main>
         <footer className="mx-auto max-w-3xl space-y-1 px-4 pb-8 text-center text-label text-app-muted">
@@ -63,6 +74,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               .
             </p>
           )}
+          <div className="flex justify-center sm:hidden">
+            <ThemeToggle />
+          </div>
           <nav aria-label="For agents" className="flex flex-wrap justify-center gap-x-4">
             <span>For agents:</span>
             <a href={agentsDocsUrl} className="underline" target="_blank" rel="noopener noreferrer">
