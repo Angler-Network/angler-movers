@@ -6,9 +6,9 @@ import { GradesTable } from '@/components/grade-row';
 import { RateTile } from '@/components/rate-tile';
 import { StateFrame } from '@/components/state-frame';
 import { coingeckoAttribution } from '@/src/attribution';
-import { heldOutReports, loadConfig } from '@/src/core';
+import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { directionLine } from '@/src/grade-card';
+import { directionWithheldLine } from '@/src/grade-card';
 import { loadGrades } from '@/src/grades';
 
 export const dynamic = 'force-dynamic';
@@ -16,10 +16,9 @@ export const metadata: Metadata = { title: 'Track record' };
 
 export default async function TrackRecord() {
   const config = loadConfig();
-  const { noteIds, grades } = await loadGrades(config);
-  const held = heldOutReports(config.grade.results);
-  const tiles = held.filter(({ kind }) => kind !== 'direction');
-  const direction = held.find(({ kind }) => kind === 'direction');
+  const { noteIds, grades, calls } = await loadGrades(config);
+  const { results, minRated } = config.grade;
+  const record = trackRecord(results, calls, minRated);
   // A note whose text is hidden (an earlier version) has no card here; the Method page lists it.
   const last = grades.filter((grade) => noteIds.has(grade.noteId)).slice(0, config.grade.lastShown);
 
@@ -28,16 +27,24 @@ export default async function TrackRecord() {
       <h1 className="text-section font-semibold">Track record</h1>
       <p className="mb-4 mt-1 text-body text-app-muted">
         We grade every call {formatDuration(config.grade.delaySec)} later against CoinGecko candles.
-        The tiles rate the calls on moves the models never saw.
+        Each tile shows the held-out backtest next to the live graded notes, each against its own
+        best simple guess.
       </p>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {tiles.map((report) => (
-          <RateTile key={report.kind} report={report} />
+      <div className="grid gap-4 md:grid-cols-2">
+        {record.pairs.map((pair) => (
+          <RateTile key={pair.kind} pair={pair} minRated={minRated} />
         ))}
       </div>
-      {direction && (
+      <p className="mt-3 text-label text-app-muted">
+        Held-out backtest: {formatCount(results.test.rows)} moves from{' '}
+        {formatTime(results.test.from)} to {formatTime(results.test.to)}, later than every move the
+        models learned from. Live: the notes of the agent, graded after their hour; a note that
+        could not be graded is not counted.
+        {config.demoMode && ' Demo data: recorded notes graded on recorded candles.'}
+      </p>
+      {record.directionWithheld && (
         <p className="mt-4 text-body font-medium">
-          {directionLine(direction, config.grade.results.asOf.continuation.threshold)}
+          {directionWithheldLine(record.directionWithheld)}
         </p>
       )}
       {last.length === 0 ? (

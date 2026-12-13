@@ -1,4 +1,4 @@
-import type { CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
+import type { CallKind, CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
 import { formatCount, plural } from './core.ts';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -135,15 +135,32 @@ export const directionNeverLine = (threshold: number | null): string | undefined
   threshold === null ? `Never stated. ${directionRule(threshold)}` : undefined;
 
 /**
- * The direction in one line for the track record page: not stated when no threshold made it beat the
- * baselines, else its held-out rate against the best baseline.
+ * Why the track record page shows no direction, from the held-out record: the moves it was tested on
+ * and how many of them the model stated a direction on.
  */
-export function directionLine(
-  report: Pick<CallReport, 'rate' | 'gain'>,
-  threshold: number | null,
-): string {
-  if (threshold === null || report.rate === null || report.gain === null) {
-    return 'Direction: not stated. It did not beat chance.';
-  }
-  return `Direction: right in ${percent(report.rate)} of the calls it stated, ${gainLine(report.gain)}.`;
+export const directionWithheldLine = ({ moves, stated }: { moves: number; stated: number }) =>
+  `Direction is not published. In the held-out backtest no confidence chosen on the earlier moves made it beat the simple guesses, so the model stated a direction on ${formatCount(stated)} of ${formatCount(moves)} moves, and every note says the direction is unclear.`;
+
+const TILE_DECIMALS = 2;
+
+/** A share as a percent with two decimals, as the track record tiles show it: "57.63%". */
+export const shareText = (share: number): string => `${(share * 100).toFixed(TILE_DECIMALS)}%`;
+
+/**
+ * Whether a rate beats its best simple guess, with the gap in points: two decimals, the true minus,
+ * and a no-break space so the unit never wraps to a line of its own.
+ */
+export function beatText(gain: number): string {
+  const points = Number((gain * 100).toFixed(TILE_DECIMALS));
+  const size = `${Math.abs(points).toFixed(TILE_DECIMALS)} pts`;
+  if (points === 0) return `level with it, ${size}`;
+  return points > 0 ? `beats it, +${size}` : `does not beat it, −${size}`;
+}
+
+/** What a record of a call counts: held-out moves, live graded notes, or the stated directions. */
+export function sampleText(kind: CallKind, live: boolean, count: number): string {
+  if (kind === 'direction') return `${formatCount(count)} stated ${plural(count, 'call')}`;
+  return live
+    ? `${formatCount(count)} graded ${plural(count, 'note')}`
+    : `${formatCount(count)} ${plural(count, 'move')}`;
 }

@@ -1,5 +1,5 @@
 import type { NewsEvent } from '../arrival/event.ts';
-import { foreignTitle } from '../arrival/translation.ts';
+import { foreignTitle, ownTitle } from '../arrival/translation.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
@@ -63,6 +63,7 @@ function assembleNote(
       ...(event.ingestedAt && { ingestedAt: event.ingestedAt }),
       ...(foreign && { language: foreign.language }),
       ...(foreign?.summary && { summary: foreign.summary }),
+      ...ownTitle(event),
     },
     token: {
       symbol: event.symbol,

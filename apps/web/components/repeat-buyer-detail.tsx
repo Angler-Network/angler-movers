@@ -2,16 +2,19 @@ import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
 import Link from 'next/link';
 import { ExternalAnchor } from '@/components/external-link';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title';
 import { RelativeTime } from '@/components/relative-time';
 import { marketTable as M } from '@/components/ui/market-table';
 import {
   amountQualifier,
   EARLIER_NOTE,
+  eventTitles,
   formatAddress,
   formatCount,
   formatPeriod,
   formatUsd,
   hasNoPnlRecord,
+  newsTitles,
   plural,
   pnlText,
   soldText,
@@ -112,10 +115,11 @@ export function Events({ buyer }: { buyer: RepeatBuyer }) {
           <div className="flex flex-wrap items-baseline gap-x-2">
             <span className="font-semibold">{event.symbol}</span>
             <ExternalAnchor href={event.newsUrl} className="underline">
-              {event.newsTitle}
+              <NewsHeadline titles={newsTitles(eventTitles(event))} />
             </ExternalAnchor>
             <LanguageTag language={event.newsLanguage} />
           </div>
+          <OriginalTitle titles={newsTitles(eventTitles(event))} />
           <EnglishSummary summary={event.newsSummary} />
           <p className="mt-0.5 text-app-muted">
             <RelativeTime iso={event.publishedAt} />. Bought{' '}

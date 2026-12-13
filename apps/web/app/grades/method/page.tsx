@@ -68,7 +68,7 @@ export default async function MethodPage({
         above the best simple guess.
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-        <Card title="Test on moves the model had not seen">
+        <Card title="Held-out backtest on moves the model had not seen">
           <p className="text-title font-semibold">{headlineLine(headlineCall(held))}</p>
           <p className="mt-1 text-body text-app-muted">
             Measured on {results.test.rows} moves over {results.test.distinctDays} days, from{' '}

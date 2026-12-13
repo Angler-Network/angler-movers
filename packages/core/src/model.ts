@@ -11,6 +11,10 @@ export const sourceSchema = z.object({
   fetchedAt: z.iso.datetime(),
   /** When the page behind the value was published; set for news, absent for market data. */
   publishedAt: z.iso.datetime().optional(),
+  /** The post's own title, for a news headline that is Angler's English translation of it. */
+  originalTitle: z.string().optional(),
+  /** The language code of the post (`zh`), for a news headline that is in that language or translated from it. */
+  lang: z.string().optional(),
 });
 export type Source = z.infer<typeof sourceSchema>;
 

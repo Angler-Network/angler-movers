@@ -4,14 +4,17 @@ import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
+import { newsTitles } from '@/src/core';
 import { hostOf } from '@/src/format';
 
 /** The token, the article that came out, where it came from and when. */
 export function NoteHeader({ note }: { note: WhoKnewNote }) {
   const { token, news, evidence } = note;
   const tokenPage = evidence.find((item) => item.label === 'Token')?.source.url;
+  const titles = newsTitles(news);
   return (
     <header className="mb-4">
       <div className="flex items-center gap-3">
@@ -31,10 +34,11 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
       </div>
       <h1 className="mt-3 text-section font-semibold leading-tight">
         <ExternalAnchor href={news.url} className="inline-flex items-start gap-2 hover:underline">
-          {news.title}
+          <NewsHeadline titles={titles} />
           <ExternalLink className="mt-1.5 size-4 shrink-0 text-app-faint" aria-hidden />
         </ExternalAnchor>
       </h1>
+      <OriginalTitle titles={titles} />
       <EnglishSummary summary={news.summary} />
       <p className="mt-1 text-body text-app-muted min-[1100px]:hidden">
         Published <RelativeTime iso={news.publishedAt} />, {hostOf(news.url)}

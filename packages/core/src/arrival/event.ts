@@ -6,6 +6,8 @@ export interface NewsEvent {
   title: string;
   /** `title` is Angler's English translation of the post's own title. */
   titleTranslated?: boolean | undefined;
+  /** The post's own title, kept when `title` is Angler's English translation of it. */
+  originalTitle?: string | undefined;
   /** The English name of the post's language, when Angler gives it and the title is a translation. */
   language?: string | undefined;
   /** The language code of the post (`zh`), when Angler gives it. */

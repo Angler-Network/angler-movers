@@ -47,7 +47,7 @@ describe('a note written while the Angler feed could not be read', () => {
       /The Angler feed could not be read: \[Angler is not answering \(HTTP 500\)\. Run again later\.\]\([^)]+\) The news for this token is not checked\./,
     );
     expect(out).not.toMatch(FORBIDDEN);
-    expect(out).not.toContain('Silent move');
+    expect(out).not.toContain('No matching Angler news');
   });
 
   it('tells the model, and keeps the item away from it', () => {
@@ -59,15 +59,15 @@ describe('a note written while the Angler feed could not be read', () => {
   });
 });
 
-describe('a note of a silent move', () => {
+describe('a note of a move with no matching Angler news', () => {
   it('carries the section, built from the evidence', async () => {
     const note = await silentNote();
-    expect(note.sections?.map((section) => section.title)).toEqual(['Silent move']);
+    expect(note.sections?.map((section) => section.title)).toEqual(['No matching Angler news']);
   });
 
   it('renders the window, the count and a link to the source of each figure', async () => {
     const out = renderNote(await silentNote(), 'markdown', options);
-    expect(out).toContain('**Silent move**');
+    expect(out).toContain('**No matching Angler news**');
     expect(out).toMatch(
       /No news in the Angler feed in \[7 Dec 2026, 10:00 UTC to 8 Dec 2026, 10:00 UTC\]\(https:\/\/api.example.com\/v1\/news/,
     );
@@ -116,7 +116,7 @@ describe('a note of a silent move', () => {
     (_name, parts, candidates) => {
       const { system, messages } = buildConversation(move, silentEvidence(parts));
       const payload = JSON.parse(messages[0]?.content ?? '{}');
-      expect(payload.silentMove).toEqual({ onchainCandidates: candidates });
+      expect(payload.noMatchingAnglerNews).toEqual({ onchainCandidates: candidates });
       expect(system).toMatch(/never say that the cause is unexplained/);
     },
   );
@@ -124,7 +124,7 @@ describe('a note of a silent move', () => {
   it('gives the model no silent hint for a token with news or with no Angler check', () => {
     for (const parts of [{ withNews: true }, { news: false }]) {
       const { messages } = buildConversation(move, silentEvidence(parts));
-      expect(JSON.parse(messages[0]?.content ?? '{}').silentMove).toBeUndefined();
+      expect(JSON.parse(messages[0]?.content ?? '{}').noMatchingAnglerNews).toBeUndefined();
     }
   });
 });

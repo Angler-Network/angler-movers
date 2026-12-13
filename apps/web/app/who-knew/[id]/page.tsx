@@ -17,6 +17,7 @@ import { NoteHeader } from '@/components/note-header';
 import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary';
 import { RelativeTime } from '@/components/relative-time';
 import { SentenceList } from '@/components/sentence-list';
+import { SourceChips } from '@/components/source-chips';
 import { SplitBar } from '@/components/split-bar';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
@@ -35,6 +36,7 @@ import {
 import { figureDetails } from '@/src/figure-details';
 import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
+import { sourceChips } from '@/src/source-chip';
 import { noteVerdict } from '@/src/verdict';
 import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
 
@@ -162,6 +164,11 @@ export default async function WhoKnewPage({ params }: Props) {
             <EvidenceTable evidence={evidence} />
           </FoldCard>
         )}
+        <SourceChips
+          chips={sourceChips(evidence, {
+            geckoTerminalApiUrl: config.recorder.geckoTerminalApiUrl,
+          })}
+        />
       </div>
     </div>
   );

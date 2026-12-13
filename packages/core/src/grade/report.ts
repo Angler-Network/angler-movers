@@ -114,3 +114,59 @@ export function liveReports(grades: readonly CallsGrade[], results: Results): Ca
     callReport(kind, tallies[kind], results.asOf[RESULT_KEY[kind]].majority.class),
   );
 }
+
+/** One record of a call: its sample and, from `minRated` calls up, its rate against its own best baseline. */
+export type RecordSide = {
+  /** The calls rated: size and risk, every move (held out) or graded note (live); the direction, those stated. */
+  sample: number;
+  /** Null under `minRated` calls: a rate and a baseline of a few notes would read as a finding. */
+  rated: { rate: number; baseline: number; gain: number } | null;
+};
+
+export type CallPair = { kind: CallKind; heldOut: RecordSide; live: RecordSide };
+
+export type TrackRecord = {
+  /** The published calls, each with its held-out and its live record. */
+  pairs: CallPair[];
+  /** Set when the model states no direction: the held-out moves and how many it stated one on. */
+  directionWithheld: { moves: number; stated: number } | null;
+};
+
+function side(report: CallReport, minRated: number): RecordSide {
+  const rated =
+    report.rate !== null && report.gain !== null && report.called >= minRated
+      ? {
+          rate: report.rate,
+          baseline: Math.max(report.majority, report.coinFlip),
+          gain: report.gain,
+        }
+      : null;
+  return { sample: report.called, rated };
+}
+
+/**
+ * The held-out rate and the live rate of each published call side by side, so the first view never
+ * shows one alone. The direction is published only when the model states one (a threshold in the
+ * results file); otherwise the record says on how many held-out moves it was stated.
+ */
+export function trackRecord(
+  results: Results,
+  grades: readonly CallsGrade[],
+  minRated: number,
+): TrackRecord {
+  const held = heldOutReports(results);
+  const live = liveReports(grades, results);
+  const { continuation } = results.asOf;
+  const withheld = continuation.threshold === null;
+  const pairs = CALL_KINDS.flatMap((kind, index) => {
+    const [heldOut, liveReport] = [held[index], live[index]];
+    if ((withheld && kind === 'direction') || !heldOut || !liveReport) return [];
+    return [{ kind, heldOut: side(heldOut, minRated), live: side(liveReport, minRated) }];
+  });
+  return {
+    pairs,
+    directionWithheld: withheld
+      ? { moves: continuation.rows, stated: continuation.rate?.n ?? 0 }
+      : null,
+  };
+}
