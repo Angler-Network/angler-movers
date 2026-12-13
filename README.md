@@ -90,7 +90,7 @@ The Who knew list on a 1280 px screen: the order and filter controls, then one r
 
 The home page on a 390 px phone screen: the same status line, hero and question field, then "Before the news" with the strongest Who knew note; the Moving now table follows further down.
 
-![The home page of the live instance on a phone: the status line, the hero with the question field and the strongest Who knew note](docs/screenshots/home-phone.png)
+![The home page of the live instance on a phone: the status line, the hero with the question field, the strongest Who knew note, the ticker tape and the tab bar](docs/screenshots/home-phone.png)
 
 A move note has no picture here; `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view.
 
