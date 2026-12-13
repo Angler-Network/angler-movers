@@ -53,6 +53,18 @@ describe('how a lead reads', () => {
     expect(leadEnd({ from: AT, to: after(89_000) })).toBe('14:03:40 UTC');
   });
 
+  it('drops the day of an end with fewer digits of a second on the same day', () => {
+    expect(leadEnd({ from: '2026-12-13T23:00:00Z', to: '2026-12-13T23:00:30.5Z' })).toBe(
+      '23:00:30 UTC',
+    );
+  });
+
+  it('keeps the day of an end in the next month', () => {
+    expect(leadEnd({ from: '2026-11-30T23:59:50.000Z', to: '2026-12-01T00:00:20.000Z' })).toBe(
+      '1 Dec 2026, 00:00:20 UTC',
+    );
+  });
+
   it('keeps the day of an end on the next day', () => {
     expect(leadEnd({ from: '2026-12-13T23:59:50.000Z', to: '2026-12-14T00:00:20.000Z' })).toBe(
       '14 Dec 2026, 00:00:20 UTC',

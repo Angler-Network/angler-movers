@@ -8,7 +8,7 @@ import { Card, FoldCard } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
-import { LeadLine } from '@/components/lead-line';
+import { DetectToNoteLine } from '@/components/lead-line';
 import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
@@ -29,7 +29,6 @@ import {
   showsCoingecko,
 } from '@/src/core';
 import { figuresAt } from '@/src/figures-at';
-import { detectToNote } from '@/src/note-lead';
 import { moveShare } from '@/src/note-share';
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
@@ -65,7 +64,6 @@ export default async function NotePage({ params }: Props) {
   const news = evidence.filter((item) => item.kind === 'news');
 
   const splits = moveSplitViews(evidence, config.backtest.sizeFlatPct);
-  const lead = detectToNote(note);
   const attribution = coingeckoAttribution(config);
   return (
     <>
@@ -87,14 +85,7 @@ export default async function NotePage({ params }: Props) {
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
           </div>
-          {lead && (
-            <LeadLine
-              lead={lead}
-              from="Detected"
-              to="note published"
-              className="mt-1 text-label text-app-muted"
-            />
-          )}
+          <DetectToNoteLine note={note} className="mt-1 text-label text-app-muted" />
         </div>
       </div>
 

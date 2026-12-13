@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { DemoBadge } from '@/components/demo-badge';
-import { LeadLine } from '@/components/lead-line';
+import { DetectToNoteLine } from '@/components/lead-line';
 import { MintLine } from '@/components/mint-line';
 import { NoteText } from '@/components/note-text';
 import { ToolCalls } from '@/components/run-calls';
@@ -27,7 +27,7 @@ import {
 } from '@/src/core';
 import { TONE } from '@/src/format';
 import { loadGrades } from '@/src/grades';
-import { detectToNote, utcSeconds } from '@/src/note-lead';
+import { utcSeconds } from '@/src/note-lead';
 import { pickNote, recordedRun } from '@/src/recorded-run';
 
 export const dynamic = 'force-dynamic';
@@ -90,7 +90,6 @@ export default async function RunPage({ searchParams }: Props) {
   const { move } = run.trigger;
   const byId = evidenceById(note.evidence);
   const noteHref = `/notes/${note.id}`;
-  const lead = detectToNote(note);
 
   return (
     <>
@@ -100,9 +99,7 @@ export default async function RunPage({ searchParams }: Props) {
           ? 'Step times are the ones the watcher logged while it ran.'
           : 'The watcher kept no log of this run, so each step shows the time the note records for it.'}
       </p>
-      {lead && (
-        <LeadLine lead={lead} from="Detected" to="note published" className="mt-1 text-body" />
-      )}
+      <DetectToNoteLine note={note} className="mt-1 text-body" />
 
       <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
         <RunStepCard index={1} title="The watcher found a move" at={spanText(run.trigger)}>
