@@ -32,6 +32,16 @@ describe('figureOf', () => {
     expect(text.replace(/\{e\d+\}/g, '')).not.toMatch(/\d/);
   });
 
+  it("says that the change and the volumes come from the pool's candles", () => {
+    for (const feature of ['logPace', 'changeOverVolatility', 'logVolume1h', 'logVolumeTrend']) {
+      const figure = figureOf(feature, row(), 300);
+      expect(figure?.phrase(['e1', 'e2'])).toContain("in the pool's candles");
+      for (const item of figure?.items ?? []) {
+        if (item.kind !== 'ohlcv') expect(item.label).toContain('from its candles');
+      }
+    }
+  });
+
   it('does not name a trend or a ratio when one of its figures is missing', () => {
     expect(figureOf('logVolumeTrend', row({ volumeUsdPrior24h: null }), 300)).toBeUndefined();
     expect(

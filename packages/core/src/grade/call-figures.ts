@@ -48,6 +48,14 @@ const windowChange = (row: FeatureRow) =>
     'pct',
   );
 
+/**
+ * The change and the volumes the calls read come from the pool candles, so they can differ from the
+ * change and the volume CoinGecko gives for the pool over the same window. The phrase says where.
+ */
+const CANDLES = "in the pool's candles";
+const changePhrase = (id: string | undefined) =>
+  `the price change of {${id}} over the window ${CANDLES}`;
+
 const recentChange =
   (key: 'm5' | 'm15' | 'm30', text: string): Reader =>
   (row) =>
@@ -64,14 +72,24 @@ const recentChange =
     );
 
 const volumeHour = (row: FeatureRow) =>
-  item(row.asOf.volumeUsd.h1, 'volume', 'Volume of the pool over the last hour', 'usd');
+  item(
+    row.asOf.volumeUsd.h1,
+    'volume',
+    'Volume of the pool over the last hour, from its candles',
+    'usd',
+  );
 const volumeDay = (row: FeatureRow) =>
-  item(row.asOf.volumeUsd.h24, 'volume', 'Volume of the pool over the last 24 hours', 'usd');
+  item(
+    row.asOf.volumeUsd.h24,
+    'volume',
+    'Volume of the pool over the last 24 hours, from its candles',
+    'usd',
+  );
 const volumePriorDay = (row: FeatureRow) =>
   item(
     row.asOf.volumeUsdPrior24h,
     'volume',
-    'Volume of the pool over the 24 hours before the last 24 hours',
+    'Volume of the pool over the 24 hours before the last 24 hours, from its candles',
     'usd',
   );
 /**
@@ -108,32 +126,33 @@ const activeCandles =
  * names what a reader can look up. Several features can share one figure.
  */
 const READERS: Record<string, Reader> = {
-  change: (row) =>
-    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
-  logAbsChange: (row) =>
-    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
-  logPace: (row) =>
-    figure([windowChange(row)], ([id]) => `the price change of {${id}} over the window`),
+  change: (row) => figure([windowChange(row)], ([id]) => changePhrase(id)),
+  logAbsChange: (row) => figure([windowChange(row)], ([id]) => changePhrase(id)),
+  logPace: (row) => figure([windowChange(row)], ([id]) => changePhrase(id)),
   changeOverVolatility: (row, candleSec) =>
     figure(
       [windowChange(row), volatility(row, candleSec, 6)],
       ([change, volatility]) =>
-        `a price change of {${change}} over the window against a volatility of {${volatility}} over the last six hours`,
+        `a price change of {${change}} over the window ${CANDLES} against a volatility of {${volatility}} over the last six hours`,
     ),
   change5m: recentChange('m5', 'five minutes'),
   change15m: recentChange('m15', 'quarter hour'),
   change30m: recentChange('m30', 'half hour'),
-  logVolume1h: (row) => figure([volumeHour(row)], ([id]) => `a volume of {${id}} in the last hour`),
+  logVolume1h: (row) =>
+    figure([volumeHour(row)], ([id]) => `a volume of {${id}} in the last hour ${CANDLES}`),
   volumeShare1h: (row) =>
     figure(
       [volumeHour(row), volumeDay(row)],
-      ([hour, day]) => `a volume of {${hour}} in the last hour against {${day}} in the last day`,
+      ([hour, day]) =>
+        `a volume of {${hour}} in the last hour against {${day}} in the last day, ${CANDLES}`,
     ),
-  logVolume24h: (row) => figure([volumeDay(row)], ([id]) => `a volume of {${id}} in the last day`),
+  logVolume24h: (row) =>
+    figure([volumeDay(row)], ([id]) => `a volume of {${id}} in the last day ${CANDLES}`),
   logVolumeTrend: (row) =>
     figure(
       [volumeDay(row), volumePriorDay(row)],
-      ([day, prior]) => `a volume of {${day}} in the last day against {${prior}} on the day before`,
+      ([day, prior]) =>
+        `a volume of {${day}} in the last day against {${prior}} on the day before, ${CANDLES}`,
     ),
   activeShare1h: activeCandles('h1', SEC_PER_HOUR, 'hour'),
   activeShare24h: activeCandles('h24', SEC_PER_DAY, '24 hours'),
