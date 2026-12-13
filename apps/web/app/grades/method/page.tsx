@@ -6,8 +6,7 @@ import { CallReports } from '@/components/call-reports';
 import { Card, FoldCard } from '@/components/card';
 import { Method } from '@/components/grade-method';
 import { GradeProgressList } from '@/components/grade-progress';
-import { GradeRow } from '@/components/grade-row';
-import { ListCard } from '@/components/list-card';
+import { GradesTable } from '@/components/grade-row';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import {
@@ -164,16 +163,13 @@ export default async function MethodPage({
             A note is graded {formatDuration(config.grade.delaySec)} after it is written.
           </StateFrame>
         ) : (
-          <ListCard>
-            {shown.map((grade) => (
-              <GradeRow
-                key={grade.noteId}
-                grade={grade}
-                demo={config.demoMode}
-                noteShown={noteIds.has(grade.noteId)}
-              />
-            ))}
-          </ListCard>
+          <GradesTable
+            title="Graded notes"
+            subtitle={`${grades.length} graded, newest first`}
+            grades={shown}
+            demo={config.demoMode}
+            shown={(noteId) => noteIds.has(noteId)}
+          />
         )}
       </div>
       <ShowMore

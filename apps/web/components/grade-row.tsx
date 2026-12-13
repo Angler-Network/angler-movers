@@ -1,13 +1,11 @@
 import type { Grade } from '@angler-movers/core';
-import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
-import { Badge } from '@/components/badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
-import { NoteRow } from '@/components/list-card';
 import { TokenAvatar } from '@/components/token-avatar';
+import { marketTable as M } from '@/components/ui/market-table';
 import { formatTime, formatUsd, formatValue } from '@/src/core';
-import { CALL_TITLES, callText } from '@/src/grade-card';
+import { callText, edgePercent } from '@/src/grade-card';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
   start_missing: 'No candle ended before the note.',
@@ -18,111 +16,212 @@ const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'
   read_failed: 'The candles could not be read.',
 };
 
-function Result({ hit, label }: { hit: boolean | undefined; label: string }) {
-  if (hit === undefined) {
-    return <Badge className="font-medium">{label} not stated</Badge>;
+const HIDDEN = 'The note text is hidden: the rules for notes changed after it was written.';
+
+const HEAD = ['Token', 'Size call', 'Risk call', 'Direction', 'Change', 'Low'];
+const RIGHT: ReadonlySet<string> = new Set(['Change', 'Low']);
+
+type Kind = 'size' | 'risk' | 'direction';
+const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
+
+const pct = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
+const signTone = (value: number) => (value > 0 ? 'text-app-up' : value < 0 ? 'text-app-down' : '');
+
+const Missing = ({ what }: { what: string }) => (
+  <span className={M.missing}>
+    —<span className="sr-only">{what}</span>
+  </span>
+);
+
+/** What a note stated for one call and how the hour graded it: undefined `hit` is a call not stated, or not graded. */
+type Call = { text: string; detail?: string; title?: string; hit?: boolean };
+
+/** The calls of a grade in table order; a note of the first rule stated a size band and a direction, and no risk call. */
+function callsOf(grade: Grade): Partial<Record<Kind, Call>> {
+  const { expected, outcome } = grade;
+  const graded = outcome.status === 'graded' ? outcome : undefined;
+  if (!('rule' in expected)) {
+    const old = graded && !('calls' in graded) ? graded : undefined;
+    return {
+      size: { text: `band ${expected.band}`, ...(old && { hit: old.bandHit }) },
+      direction: { text: expected.direction, ...(old && { hit: old.directionHit }) },
+    };
+  }
+  const hitOf = (kind: Kind) => (graded && 'calls' in graded ? graded.calls[kind]?.hit : undefined);
+  const result: Partial<Record<Kind, Call>> = {};
+  for (const kind of CALL_ORDER) {
+    const name = expected[kind];
+    if (name === undefined) continue;
+    const full = callText(kind, name, expected.edges.crashPct);
+    const hit = hitOf(kind);
+    result[kind] =
+      kind === 'risk'
+        ? {
+            text: name === 'crash' ? 'a drop' : 'no drop',
+            detail: `of ${edgePercent(expected.edges.crashPct)} or more`,
+            title: full,
+            ...(hit !== undefined && { hit }),
+          }
+        : { text: full, ...(hit !== undefined && { hit }) };
+  }
+  return result;
+}
+
+/** A stated call and, under it, its result: a hit, a miss, or the call left unstated. */
+function CallCell({ call, graded }: { call: Call | undefined; graded: boolean }) {
+  if (!call) {
+    return <span className={M.muted}>not stated</span>;
   }
   return (
-    <Badge tone={hit ? 'ok' : 'danger'}>
-      {label} {hit ? 'hit' : 'miss'}
-    </Badge>
+    <span title={call.title}>
+      <span className="text-app-ink">{call.text}</span>
+      {call.detail && <span className={`text-[11px] ${M.muted}`}> {call.detail}</span>}
+      {graded &&
+        (call.hit === undefined ? (
+          <span className={`block text-[11px] ${M.muted}`}>not stated</span>
+        ) : (
+          <span
+            className={`block text-[11px] font-medium ${call.hit ? 'text-app-up' : 'text-app-down'}`}
+          >
+            {call.hit ? 'hit' : 'miss'}
+          </span>
+        ))}
+    </span>
   );
 }
 
-const CALL_ORDER = ['size', 'risk', 'direction'] as const;
-
-/** `noteShown` is false for a note of an earlier version: its grade stays, its text is hidden. */
-export function GradeRow({
-  grade,
-  demo,
-  noteShown,
-}: {
-  grade: Grade;
-  demo: boolean;
-  noteShown: boolean;
-}) {
-  const { token, expected, outcome } = grade;
+/** One graded note: a row of the market table. `noteShown` is false for a note of an earlier version: its grade stays, its text is hidden. */
+function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; noteShown: boolean }) {
+  const { token, outcome } = grade;
+  const calls = callsOf(grade);
+  const graded = outcome.status === 'graded';
   return (
-    <NoteRow
-      avatar={<TokenAvatar symbol={token.symbol} />}
-      heading={
-        <>
-          <span className="text-body font-semibold">{token.symbol}</span>
-          <span className="truncate text-label text-app-muted">{token.name}</span>
-        </>
-      }
-      badges={demo ? <DemoBadge /> : undefined}
-      time={<time dateTime={grade.notedAt}>{formatTime(grade.notedAt)}</time>}
-    >
-      <p className="mt-1 text-body text-app-muted">
-        {'rule' in expected ? (
-          CALL_ORDER.flatMap((kind) =>
-            expected[kind] === undefined
-              ? []
-              : [
-                  <span key={kind} className="mr-3">
-                    {CALL_TITLES[kind]}{' '}
-                    <strong className="text-app-ink">
-                      {callText(kind, expected[kind], expected.edges.crashPct)}
-                    </strong>
-                  </span>,
-                ],
-          )
-        ) : (
-          <>
-            Expected <strong className="text-app-ink">{expected.direction}</strong>, size band{' '}
-            <strong className="text-app-ink">{expected.band}</strong>
-          </>
-        )}
-      </p>
+    <tr className={M.row}>
+      <td className={M.tdLeft}>
+        <span className="flex items-center gap-2">
+          <TokenAvatar symbol={token.symbol} size="row" />
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5" title={token.name}>
+              {noteShown ? (
+                <Link
+                  href={`/notes/${grade.noteId}`}
+                  className="text-[13px] font-semibold text-app-ink hover:underline"
+                >
+                  {token.symbol}
+                  <span className="sr-only">, the note</span>
+                </Link>
+              ) : (
+                <span className="text-[13px] font-semibold text-app-ink">{token.symbol}</span>
+              )}
+              {demo && <DemoBadge />}
+            </span>
+            <time dateTime={grade.notedAt} className={`block text-[11px] ${M.muted}`}>
+              {formatTime(grade.notedAt)}
+            </time>
+            {!noteShown && (
+              <span title={HIDDEN} className={`block text-[11px] ${M.muted}`}>
+                Note text hidden<span className="sr-only">: {HIDDEN}</span>
+              </span>
+            )}
+          </span>
+        </span>
+      </td>
+      {CALL_ORDER.map((kind) => (
+        <td key={kind} className={M.tdLeft}>
+          <CallCell call={calls[kind]} graded={graded} />
+        </td>
+      ))}
       {outcome.status === 'graded' ? (
         <>
-          <p className="mt-1 text-title font-semibold tabular-nums">
-            {formatValue({ kind: 'price_change', value: outcome.returnPct, unit: 'pct' })}
-            <span className="ml-2 text-body font-normal text-app-muted">
-              {formatUsd(outcome.start.usd)} to {formatUsd(outcome.end.usd)}
-              {'calls' in outcome
-                ? outcome.maxDropPct === null
-                  ? ''
-                  : `, lowest ${formatValue({ kind: 'price_change', value: outcome.maxDropPct, unit: 'pct' })}`
-                : `, ${outcome.realizedDirection}, ${outcome.realizedBand}`}
-            </span>
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <td className={M.td}>
+            <ExternalAnchor
+              href={grade.source.url}
+              title={`${formatUsd(outcome.start.usd)} to ${formatUsd(outcome.end.usd)}, from CoinGecko pool candles`}
+              className={`font-semibold hover:underline ${signTone(outcome.returnPct)}`}
+            >
+              {pct(outcome.returnPct)}
+              <span className="sr-only">, price source: CoinGecko pool candles</span>
+            </ExternalAnchor>
+          </td>
+          <td className={M.td}>
             {'calls' in outcome ? (
-              CALL_ORDER.flatMap((kind) => {
-                const call = outcome.calls[kind];
-                return call ? [<Result key={kind} hit={call.hit} label={CALL_TITLES[kind]} />] : [];
-              })
+              outcome.maxDropPct === null ? (
+                <Missing what="no low read" />
+              ) : (
+                pct(outcome.maxDropPct)
+              )
             ) : (
-              <>
-                <Result hit={outcome.directionHit} label="Direction" />
-                <Result hit={outcome.bandHit} label="Size band" />
-              </>
+              <span className={M.muted}>
+                {outcome.realizedDirection}, {outcome.realizedBand}
+              </span>
             )}
-          </div>
+          </td>
         </>
       ) : (
-        <p className="mt-1 text-body text-app-muted">Ungraded. {REASONS[outcome.reason]}</p>
+        <td colSpan={2} className={`${M.tdLeft} ${M.muted}`}>
+          <ExternalAnchor href={grade.source.url} className="hover:underline">
+            Ungraded.
+          </ExternalAnchor>{' '}
+          {REASONS[outcome.reason]}
+        </td>
       )}
-      <p className="mt-2 flex flex-wrap items-center gap-3 text-label">
-        {noteShown ? (
-          <Link href={`/notes/${grade.noteId}`} className="underline">
-            The note
-          </Link>
-        ) : (
-          <span className="text-app-muted">
-            The note text is hidden: the rules for notes changed after it was written.
-          </span>
-        )}
-        <ExternalAnchor
-          href={grade.source.url}
-          className="inline-flex items-center gap-1 underline"
-        >
-          Price source: CoinGecko pool candles
-          <ExternalLink className="size-3" aria-hidden />
-        </ExternalAnchor>
-      </p>
-    </NoteRow>
+    </tr>
+  );
+}
+
+/**
+ * The graded notes as the Angler Trade markets table: a card with a title and a subtitle, an 11 px
+ * faint header, 48 px rows. Each call has its result under it; the change links to the candles it was
+ * read from. The table scrolls sideways inside its card on a narrow screen.
+ */
+export function GradesTable({
+  title,
+  subtitle,
+  grades,
+  demo,
+  shown,
+}: {
+  title: string;
+  subtitle: string;
+  grades: readonly Grade[];
+  demo: boolean;
+  /** Whether the text of a note is shown; a note of an earlier version keeps its grade and hides its text. */
+  shown: (noteId: string) => boolean;
+}) {
+  return (
+    <section className={M.frame} aria-label={title}>
+      <header className={M.header}>
+        <h2 className={M.title}>{title}</h2>
+        <p className={M.subtitle}>{subtitle}</p>
+      </header>
+      {/* Relative, so the hidden labels of the cells stay inside the scrolling box. */}
+      <div className={`relative ${M.scroll}`}>
+        <table className={M.table}>
+          <thead className={M.head}>
+            <tr>
+              {HEAD.map((name) => (
+                <th
+                  key={name}
+                  scope="col"
+                  className={`whitespace-nowrap ${RIGHT.has(name) ? M.th : M.thLeft}`}
+                >
+                  {name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {grades.map((grade) => (
+              <GradeRow
+                key={grade.noteId}
+                grade={grade}
+                demo={demo}
+                noteShown={shown(grade.noteId)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
