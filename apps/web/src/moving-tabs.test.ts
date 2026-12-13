@@ -1,13 +1,13 @@
 import type { MovingNow } from '@angler-movers/core';
 import { describe, expect, it, vi } from 'vitest';
-import { sortRows, tabHref, tabOf, withYoungPools } from './moving-tabs.ts';
+import { sortRows, storedDayVolume, tabHref, tabOf, withYoungPools } from './moving-tabs.ts';
 
 vi.mock('server-only', () => ({}));
 const { poolOf } = await import('./markets.ts');
 
-const row = (symbol: string, changePct: number, volume: number) => ({
+const row = (symbol: string, changePct: number, volume: number, window = '24h') => ({
   item: {
-    move: { token: { symbol, mint: `${symbol}-mint` }, changePct },
+    move: { token: { symbol, mint: `${symbol}-mint` }, changePct, window },
     volume: { value: volume },
   } as unknown as MovingNow,
 });
@@ -33,6 +33,17 @@ describe('the tabs of the moving table', () => {
       'A',
     ]);
     expect(sortRows(rows, 'newest', live)).toEqual(rows);
+  });
+
+  it('takes the stored volume of a move as its 24 h volume only when the move is over 24 h', () => {
+    const sixHours = row('D', 22.58, 293_230, '6h');
+    expect(storedDayVolume(sixHours.item)).toBeUndefined();
+    expect(storedDayVolume(row('E', 79.82, 785_750).item)?.value).toBe(785_750);
+    expect(
+      sortRows([sixHours, row('A', 5, 100)], 'traded', new Map()).map(
+        (r) => r.item.move.token.symbol,
+      ),
+    ).toEqual(['A', 'D']);
   });
 
   it('leaves out the 24 h change of a pool younger than a day, and ranks it last', () => {

@@ -19,7 +19,7 @@ import {
 } from '@/src/core';
 import { searchText, TONE } from '@/src/format';
 import type { TokenMarket } from '@/src/markets';
-import { type MovingTab, TABS, tabHref } from '@/src/moving-tabs';
+import { type MovingTab, storedDayVolume, TABS, tabHref } from '@/src/moving-tabs';
 
 type Figure = NonNullable<MovingNow['change']>;
 
@@ -102,7 +102,7 @@ function Row({
         {market?.volume24h !== undefined ? (
           formatUsd(market.volume24h)
         ) : (
-          <FigureLink id={volume?.id} byId={byId} />
+          <FigureLink id={storedDayVolume(item)?.id} byId={byId} />
         )}
       </td>
       <td className={`${t.td} hidden md:table-cell`}>
