@@ -132,6 +132,22 @@ describe('a note of a pool younger than its window', () => {
     expect(problems).toMatch(/lowest price, which is the open price \(\{e8\}\) again/);
   });
 
+  it('leaves out a sentence that only repeats the creation, and keeps the rest of the draft', async () => {
+    const draft = {
+      headline: 'AU79 rose',
+      sentences: [
+        { text: 'The price rose {e2}.', evidence: ['e2'] },
+        { text: 'The pool was created at {e4}.', evidence: ['e4'] },
+      ],
+    };
+    const model: NoteModel = { draft: vi.fn().mockResolvedValue(draft) };
+    const written = await writeDraft(move, computed, model);
+    expect(model.draft).toHaveBeenCalledTimes(1);
+    const texts = written?.sentences.map((sentence) => sentence.text) ?? [];
+    expect(texts).toContain('The price rose {e2}.');
+    expect(texts).not.toContain('The pool was created at {e4}.');
+  });
+
   it("never calls CoinGecko's figure for the window a change since the pool opened", async () => {
     const model: NoteModel = {
       draft: async () => draftOf('The price rose {e2}.', ['e2']),
