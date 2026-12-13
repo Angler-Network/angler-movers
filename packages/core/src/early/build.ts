@@ -4,6 +4,7 @@ import { NOTE_FORMATS } from '../store/format.ts';
 import { present, say, type Tagged } from '../whoknew/say.ts';
 import type { EarlierBuy } from './earlier.ts';
 import { type BuildInput, evidenceItems, type Group, groupBuys } from './evidence.ts';
+import { EARLIER_START } from './fold.ts';
 import type { EarlyActiveNote } from './model.ts';
 
 function earlierSentence(
@@ -19,8 +20,8 @@ function earlierSentence(
   return say(
     ids,
     e.credited
-      ? `Earlier, wallet [[${wallet}]] received the token in a transaction worth [[${key}.usd]], signed by another wallet, before the news item [[${key}.title]], published [[${key}.published]], in the window [[${key}.window]].${scope}${window}`
-      : `Earlier, wallet [[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
+      ? `${EARLIER_START}[[${wallet}]] received the token in a transaction worth [[${key}.usd]], signed by another wallet, before the news item [[${key}.title]], published [[${key}.published]], in the window [[${key}.window]].${scope}${window}`
+      : `${EARLIER_START}[[${wallet}]] was among the largest buyers before the news item [[${key}.title]], published [[${key}.published]]: it bought [[${key}.usd]] in the window [[${key}.window]].${scope}${window}`,
   );
 }
 

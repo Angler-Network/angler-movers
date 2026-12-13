@@ -162,6 +162,8 @@ const envSchema = z
     WEB_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(30),
     // Rows of the heavy Who knew lists (repeat early buyers, early buyers active): each row holds its events, so a page of them is long to send.
     WEB_WHOKNEW_PAGE_SIZE: z.coerce.number().int().min(5).max(500).default(20),
+    // Earlier buys a card of the early buyers list names; a wallet that bought before many news items has one sentence for each. The MCP tool early_buyers_active returns all.
+    WEB_EARLY_EARLIER_SHOWN: z.coerce.number().int().min(0).max(100).default(3),
     // Seconds a web process keeps the repeat early buyers report and the CoinGecko lines of its wallets. A visit past it is served the kept copy while a new one is built; 0 builds it on every visit.
     WEB_REPORT_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(60),
     // A list card keeps this many characters of Angler's English summary of a post that is not in English; the note page holds the whole text.
@@ -309,6 +311,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
     webWhoKnewPageSize: env.WEB_WHOKNEW_PAGE_SIZE,
+    webEarlyEarlierShown: env.WEB_EARLY_EARLIER_SHOWN,
     webReportCacheSec: env.WEB_REPORT_CACHE_SEC,
     webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
     webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },

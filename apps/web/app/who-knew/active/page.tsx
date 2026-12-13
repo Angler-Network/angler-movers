@@ -14,6 +14,7 @@ import {
   EARLY_LIMITS,
   earlyEmpty,
   evidenceById,
+  foldEarlier,
   formatTime,
   loadConfig,
   toPlainText,
@@ -55,6 +56,10 @@ export default async function EarlyBuyersActive({
         ) : (
           notes.map((note) => {
             const byId = evidenceById(note.evidence);
+            const { shown, folded } = foldEarlier(
+              note.draft.sentences,
+              config.webEarlyEarlierShown,
+            );
             return (
               <Card key={note.id}>
                 <div id={note.id} className="mb-3 flex items-center gap-3">
@@ -69,7 +74,17 @@ export default async function EarlyBuyersActive({
                     </p>
                   </div>
                 </div>
-                <SentenceList sentences={note.draft.sentences} byId={byId} />
+                <SentenceList sentences={shown} byId={byId} />
+                {folded > 0 && (
+                  <p className="mt-2 text-body text-app-muted">
+                    {folded} more earlier {folded === 1 ? 'buy' : 'buys'} of these wallets are not
+                    listed here.{' '}
+                    <Link href="/who-knew/buyers" className="underline">
+                      See each wallet's events
+                    </Link>
+                    .
+                  </p>
+                )}
                 {note.earlier.length > 0 && (
                   <p className="mt-2 text-body text-app-muted">
                     Earlier events:{' '}

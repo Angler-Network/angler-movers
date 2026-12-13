@@ -33,6 +33,7 @@ export const {
   signedPct,
   amountQualifier,
   EARLY_INTRO,
+  foldEarlier,
   EARLY_LIMITS,
   earlyEmpty,
   PROVIDER_NAMES,
