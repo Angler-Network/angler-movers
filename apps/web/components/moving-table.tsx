@@ -79,7 +79,10 @@ function Row({
             <span className={up ? 'text-app-up' : 'text-app-down'}>
               <FigureLink id={change?.id} byId={byId} />
             </span>
-            <span className="text-[11px] text-app-faint">over {move.window}</span>
+            <span className="text-[11px] text-app-faint">
+              over {move.window},{' '}
+              {siteDemo || item.demo ? 'recorded' : `found ${spanOf(item.at)} ago`}
+            </span>
           </span>
         )}
       </td>
@@ -192,10 +195,14 @@ export function MovingTable({
                 Price
               </th>
               <th scope="col" className={`${t.th} hidden sm:table-cell`}>
-                24h
+                <span title="The change of the token's price over the last 24 hours, read now">
+                  24h now
+                </span>
               </th>
               <th scope="col" className={t.th}>
-                Move
+                <span title="The move the agent found, over its window, when it found it">
+                  Move found
+                </span>
               </th>
               <th scope="col" className={`${t.th} hidden md:table-cell`}>
                 24h vol
