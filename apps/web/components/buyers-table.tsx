@@ -169,9 +169,9 @@ function Row({
       >
         <TransactionLink id={buyer.tx} byId={byId} />
         {buyer.txUsd && (
-          <span className="hidden md:inline">
-            {' '}
-            (<FigureLink id={buyer.txUsd} byId={byId} />)
+          // Under the link, not beside it: with a signer column the row is wider than the card.
+          <span className="hidden text-label md:block">
+            <FigureLink id={buyer.txUsd} byId={byId} />
           </span>
         )}
       </td>
