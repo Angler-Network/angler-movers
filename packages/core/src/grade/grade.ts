@@ -12,7 +12,20 @@ export type GradeSettings = {
   settleSec: number;
   candleSec: number;
   maxCandleAgeSec: number;
+  maxRiseTimes: number;
 };
+
+/**
+ * An hour whose end price is `maxRiseTimes` its start or more is not graded, with the prices kept
+ * so the row can show them. Such a jump is one trade in a pool whose liquidity was pulled: nobody
+ * could sell at that price. A fall is never held back: a token that loses its value is a real hour.
+ */
+export function withoutPriceJump(outcome: Outcome, maxRiseTimes: number): Outcome {
+  if (outcome.status !== 'graded' || outcome.end.usd / outcome.start.usd < maxRiseTimes) {
+    return outcome;
+  }
+  return { status: 'ungraded', reason: 'price_jump', start: outcome.start, end: outcome.end };
+}
 
 export type PriceLookup =
   | { ok: true; price: GradedPrice }
@@ -157,7 +170,10 @@ export function gradeReaction(
   if (now < ready) return { status: 'too_young', readyAt: ready.toISOString() };
   const hour = hourOf(expectation, candles, settings);
   if ('status' in hour) return hour;
-  return expectation.rule === 'three_calls'
-    ? gradeCalls(expectation, hour)
-    : gradeMomentum(expectation, hour);
+  return withoutPriceJump(
+    expectation.rule === 'three_calls'
+      ? gradeCalls(expectation, hour)
+      : gradeMomentum(expectation, hour),
+    settings.maxRiseTimes,
+  );
 }
