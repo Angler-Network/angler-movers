@@ -12,6 +12,7 @@ export function StateFrame({
   action,
   tone = 'neutral',
   className = '',
+  heading = false,
 }: {
   icon: LucideIcon;
   title: ReactNode;
@@ -19,6 +20,8 @@ export function StateFrame({
   action?: ReactNode;
   tone?: 'neutral' | 'error';
   className?: string;
+  /** The title is the heading of the page (a page not found), not a line inside it. */
+  heading?: boolean;
 }) {
   const error = tone === 'error';
   return (
@@ -33,7 +36,11 @@ export function StateFrame({
         <Icon className="size-5" />
       </span>
       <div className="max-w-sm space-y-1">
-        <p className="text-title font-semibold">{title}</p>
+        {heading ? (
+          <h1 className="text-section font-semibold">{title}</h1>
+        ) : (
+          <p className="text-title font-semibold">{title}</p>
+        )}
         {children && <div className="text-body text-app-muted">{children}</div>}
       </div>
       {action}
