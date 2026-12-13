@@ -158,11 +158,11 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
           </td>
         </>
       ) : (
-        <td colSpan={2} className={`${M.tdLeft} ${M.muted}`}>
+        <td colSpan={2} className={`${M.tdLeft} ${M.muted} max-w-48 whitespace-normal`}>
           <ExternalAnchor href={grade.source.url} className="hover:underline">
             Ungraded.
           </ExternalAnchor>{' '}
-          {REASONS[outcome.reason]}
+          <span className="text-[11px] leading-tight">{REASONS[outcome.reason]}</span>
         </td>
       )}
     </tr>
