@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { callsExpectation, evidenceItem } from '../grade/testing.ts';
-import { callSection } from './call-section.ts';
+import type { Note } from '../model.ts';
+import { callSection, withoutRiskAfterCrash } from './call-section.ts';
 import { checkGrounding } from './grounding.ts';
 
 const evidence = [
@@ -62,6 +63,21 @@ describe('callSection', () => {
         edge,
       ]),
     ).toEqual({ ok: true });
+  });
+
+  it('leaves out the risk call of a note stored before that rule, on a fall past a sharp drop', () => {
+    const written = callSection(callsExpectation(), [], 'e10');
+    if (!written) throw new Error('no section');
+    const stored = (changePct: number) =>
+      ({ move: { changePct }, sections: [written] }) as unknown as Note;
+    // BEATCAT, 13 Dec 05:16: -55.96% in an hour, and the note said "no sharp drop".
+    const risk = withoutRiskAfterCrash(stored(-55.96), 28.79).sections?.[0]?.sentences.find(
+      ({ text }) => text.startsWith('Risk:'),
+    );
+    expect(risk?.text).toMatch(/^Risk: not shown\. .*\{e10\}/);
+    expect(risk?.evidence).toEqual(['e10']);
+    const rose = stored(12);
+    expect(withoutRiskAfterCrash(rose, 28.79)).toBe(rose);
   });
 
   it('has no section for a note with no call', () => {

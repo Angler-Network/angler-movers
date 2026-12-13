@@ -1,3 +1,4 @@
+export { withoutRiskAfterCrash } from './call-section.ts';
 export {
   ATTRIBUTION_TEXT,
   type CitedSource,

@@ -1,5 +1,5 @@
 import type { Driver, ThreeCalls } from '../grade/index.ts';
-import type { NoteSection } from '../model.ts';
+import type { Note, NoteSection } from '../model.ts';
 
 export const CALL_SECTION_TITLE = 'Calls for the next hour';
 
@@ -21,6 +21,39 @@ function resting(drivers: readonly Driver[], fallback: readonly string[]) {
 
 const SIZE = { flat: 'a flat hour', small: 'a small move', large: 'a large move' } as const;
 const RISK = { crash: 'a sharp drop', no_crash: 'no sharp drop' } as const;
+
+const RISK_START = 'Risk: the model expects ';
+
+/** The risk sentence of a note on a move that already fell past a sharp drop: the call is left out. */
+function riskNotShown(crash: string | undefined): Sentence {
+  return {
+    text: `Risk: not shown. The token already fell by more than a sharp drop${crash ? ` (a low of {${crash}} or more under the price)` : ''} before this note, so a call on a further drop is left out here. The track record grades it all the same.`,
+    evidence: crash ? [crash] : [],
+  };
+}
+
+/**
+ * A stored note on a move that already fell past a sharp drop, with its risk call left out as notes
+ * written after that rule have it: a call of "no sharp drop" on a falling token reads as advice to
+ * hold. Only the sentence the agent built is changed; the stored expectation is kept for grading.
+ */
+export function withoutRiskAfterCrash(note: Note, crashPct: number): Note {
+  if (note.move.changePct > -crashPct || !note.sections) return note;
+  let changed = false;
+  const sections = note.sections.map((section) => {
+    if (section.title !== CALL_SECTION_TITLE) return section;
+    return {
+      ...section,
+      sentences: section.sentences.map((sentence) => {
+        if (!sentence.text.startsWith(RISK_START)) return sentence;
+        changed = true;
+        const crash = /A sharp drop is a low of \{([^}]+)\}/.exec(sentence.text)?.[1];
+        return riskNotShown(crash);
+      }),
+    };
+  });
+  return changed ? { ...note, sections } : note;
+}
 
 /**
  * The calls of the note, built by the agent from the expectation: size and risk with the signs that
@@ -47,17 +80,14 @@ export function callSection(
     });
   }
   if (risk && fellPastCrash) {
-    sentences.push({
-      text: `Risk: not shown. The token already fell by more than a sharp drop${crash ? ` (a low of {${crash}} or more under the price)` : ''} before this note, so a call on a further drop is left out here. The track record grades it all the same.`,
-      evidence: crash ? [crash] : [],
-    });
+    sentences.push(riskNotShown(crash));
   } else if (risk) {
     const why = resting(risk.drivers, evidence);
     const edge = crash
       ? ` A sharp drop is a low of {${crash}} or more under the price of the note.`
       : '';
     sentences.push({
-      text: `Risk: the model expects ${RISK[risk.predicted]} in the next hour.${edge}${why.text}`,
+      text: `${RISK_START}${RISK[risk.predicted]} in the next hour.${edge}${why.text}`,
       evidence: crash ? [...why.evidence, crash] : why.evidence,
     });
   }
