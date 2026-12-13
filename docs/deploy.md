@@ -45,9 +45,19 @@ Measured on 8 December 2026 with Docker 29.7.2, in demo mode, on the image in th
 
 Live mode adds the size of the API answers and the model reply. We did not measure live mode, except for the wallet preview: reading the token accounts of a wallet takes about 12 KB of memory for each account, so the web preview stops at `WEB_WALLET_MAX_ACCOUNTS` (default 10,000, about 120 MB on top of the web view) and never holds a larger answer. Measured on 9 December 2026 with `/usr/bin/time -v` on the public node: a wallet with 8,935 token accounts peaks at 178 MB for the whole Node process, and a wallet with far more accounts is refused at 147 MB after 3 s. Before the limit, the same address passed 735 MB in 15 s, above the 512 MB limit of the web view. Use these limits as a start and watch the real use:
 
-- Web view: 512 MB.
+- Web view: 768 MB, with `NODE_OPTIONS=--max-old-space-size=384`.
 - Watcher: 256 MB.
-- Who knew watcher: 256 MB to start. It keeps the trade buffer in memory while it polls: `PRENEWS_MAX_POOLS` pools, each with up to `PRENEWS_BUFFER_SPAN_SEC` seconds of trades.
+- Who knew watcher: 512 MB, with `NODE_OPTIONS=--max-old-space-size=384`. It keeps the trade buffer in memory while it polls (`PRENEWS_MAX_POOLS` pools, each with up to `PRENEWS_BUFFER_SPAN_SEC` seconds of trades), and the backfill reads the news of `WHOKNEW_BACKFILL_DAYS` days.
+
+The Who knew notes are the largest data the processes read: one note is 150 to 300 KB on disk, most of it the raw trades of its pools. A list reads the notes four at a time and keeps them without those trades; only the page of one note reads them. Measured on 13 December 2026 with the 268 notes of the live store:
+
+| Read | Peak heap before | Peak heap now |
+| --- | --- | --- |
+| One list of the notes | 187 MB | 75 MB |
+| One list and the repeat-buyers report | 330 MB | 134 MB |
+| Four lists at once | 666 MB | 184 MB |
+
+Before, the web view ran out of its 512 MB in 7.5 s after start: it built two reports at once, each reading every note whole. Now, under a 256 MB heap, the web view holds 407 MB of RSS after start (the reports included) and 468 MB after 21 requests to the heaviest pages at once. That fits 512 MB with little room, so give it the limits above. The heap grows with the number of notes: watch `docker stats` as the store grows.
 
 ## Data volume
 
