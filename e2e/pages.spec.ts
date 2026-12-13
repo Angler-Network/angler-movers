@@ -42,7 +42,16 @@ const visits: Visit[] = [
     name: 'track record',
     path: '/grades',
     status: 200,
-    shows: ['Track record', 'We grade every call', 'Size', 'Risk', 'Direction: not stated'],
+    shows: [
+      'Track record',
+      'We grade every call',
+      'Size',
+      'Risk',
+      'Held-out backtest',
+      'Live graded notes',
+      'Too small a sample to rate',
+      'Direction is not published',
+    ],
   },
   {
     name: 'method',
@@ -50,7 +59,7 @@ const visits: Visit[] = [
     status: 200,
     shows: [
       'Method',
-      'Test on moves the model had not seen',
+      'Held-out backtest on moves the model had not seen',
       'Never stated',
       'Where the notes stand',
       'Demo mode: the candles are recorded',
