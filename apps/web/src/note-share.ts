@@ -31,7 +31,7 @@ const hostOf = (url: string) => new URL(url).host;
 
 const figure = (byId: ReadonlyMap<string, Evidence>, id: string) => {
   const item = byId.get(id);
-  return item === undefined ? '-' : formatValue(item);
+  return item === undefined ? '—' : formatValue(item);
 };
 
 const TONE = {

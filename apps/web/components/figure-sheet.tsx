@@ -156,7 +156,7 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                               {shorten(trade.wallet)}
                             </a>
                           ) : (
-                            '-'
+                            <span className="text-app-faint">—</span>
                           )}
                         </td>
                         <td className="py-1.5 pr-2 text-right font-semibold tabular-nums">

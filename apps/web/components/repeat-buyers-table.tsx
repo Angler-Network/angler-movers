@@ -45,6 +45,9 @@ function tags(buyer: RepeatBuyer, bot: boolean): Tag[] {
 const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Net', 'Wallet profile', 'Last seen'] as const;
 
 const DESKTOP_CELL = 'hidden whitespace-nowrap tabular-nums sm:table-cell sm:py-2 sm:pr-2';
+/** The columns that hold a number: right-aligned, header and cells, so the digits line up. */
+const NUMERIC: ReadonlySet<string> = new Set(['News', 'Tokens', 'Bought', 'Net']);
+const NUMBER_CELL = `${DESKTOP_CELL} text-right`;
 
 /**
  * One wallet to a row. On a phone a row is two lines: the address, the tags and the last time it was
@@ -65,7 +68,11 @@ export function RepeatBuyersTable({
       <thead className="sr-only text-label text-app-muted sm:not-sr-only sm:table-header-group">
         <tr>
           {HEAD.map((title) => (
-            <th key={title} scope="col" className="whitespace-nowrap py-1 pr-3 font-medium">
+            <th
+              key={title}
+              scope="col"
+              className={`whitespace-nowrap py-2 pr-3 font-normal ${NUMERIC.has(title) ? 'text-right' : ''}`}
+            >
               {title}
             </th>
           ))}
@@ -107,10 +114,16 @@ export function RepeatBuyersTable({
                   </Badge>
                 ))}
               </td>
-              <td className={DESKTOP_CELL}>{buyer.newsCount}</td>
-              <td className={DESKTOP_CELL}>{buyer.tokenCount}</td>
-              <td className={DESKTOP_CELL}>{formatUsd(buyer.totalUsd)}</td>
-              <td className={DESKTOP_CELL}>{net ?? '-'}</td>
+              <td className={NUMBER_CELL}>{buyer.newsCount}</td>
+              <td className={NUMBER_CELL}>{buyer.tokenCount}</td>
+              <td className={NUMBER_CELL}>{formatUsd(buyer.totalUsd)}</td>
+              <td className={NUMBER_CELL}>
+                {net ?? (
+                  <span className="text-app-faint">
+                    —<span className="sr-only">sales not stored</span>
+                  </span>
+                )}
+              </td>
               <td className="hidden sm:table-cell sm:py-2 sm:pr-2">
                 <WalletProfile line={line} bought={buyer.totalUsd} rules={rules} />
               </td>

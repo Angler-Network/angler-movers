@@ -30,7 +30,7 @@ export function WalletProfile({
   const pnl = line && pnlText(line, bought, rules);
   if (!line || !pnl) {
     return (
-      <span className="text-app-faint">{line && hasNoPnlRecord(line) ? 'No record' : '-'}</span>
+      <span className="text-app-faint">{line && hasNoPnlRecord(line) ? 'No record' : '—'}</span>
     );
   }
   return (
