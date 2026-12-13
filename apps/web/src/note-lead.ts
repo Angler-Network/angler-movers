@@ -19,17 +19,22 @@ export function leadOf(from: string | undefined, to: string | undefined): Lead |
   return Number.isFinite(ms) && ms > 0 ? { from, to, ms } : null;
 }
 
-/** From the detection of the move to the note. */
+/**
+ * From the detection of the move to the note. Null for a demo note: it replays a recorded detection,
+ * so its detection time is the recording's and its write time is the replay's.
+ */
 export const detectToNote = (note: {
   move: Pick<Note['move'], 'detectedAt'>;
   createdAt: string;
-}): Lead | null => leadOf(note.move.detectedAt, note.createdAt);
+  demo: boolean;
+}): Lead | null => (note.demo ? null : leadOf(note.move.detectedAt, note.createdAt));
 
-/** From the time Angler ingested the news to the note; null when the note stores no ingest time. */
+/** From the time Angler ingested the news to the note; null when the note stores no ingest time, and for a demo note. */
 export const newsSeenToNote = (note: {
   news: Pick<WhoKnewNote['news'], 'ingestedAt'>;
   createdAt: string;
-}): Lead | null => leadOf(note.news.ingestedAt, note.createdAt);
+  demo: boolean;
+}): Lead | null => (note.demo ? null : leadOf(note.news.ingestedAt, note.createdAt));
 
 /** `8 Dec 2026, 11:06:52 UTC`: the steps of one run are seconds apart. */
 export function utcSeconds(iso: string): string {

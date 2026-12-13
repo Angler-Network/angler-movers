@@ -21,17 +21,22 @@ describe('the time from a trigger to its note', () => {
   });
 
   it('reads the detection and the note of a move note', () => {
-    const lead = detectToNote({ move: { detectedAt: AT }, createdAt: after(16_082) });
+    const lead = detectToNote({ move: { detectedAt: AT }, createdAt: after(16_082), demo: false });
     expect(lead?.ms).toBe(16_082);
   });
 
+  it('skips a demo note: a recorded detection and a replayed note', () => {
+    const replayed = { move: { detectedAt: AT }, createdAt: after(468_120_151), demo: true };
+    expect(detectToNote(replayed)).toBeNull();
+  });
+
   it('skips a Who knew note that stores no ingest time', () => {
-    expect(newsSeenToNote({ news: {}, createdAt: AT })).toBeNull();
+    expect(newsSeenToNote({ news: {}, createdAt: AT, demo: false })).toBeNull();
   });
 
   it('reads the ingest time of a Who knew note when it is stored', () => {
     const news = { ingestedAt: AT };
-    expect(newsSeenToNote({ news, createdAt: after(134_000) })?.ms).toBe(134_000);
+    expect(newsSeenToNote({ news, createdAt: after(134_000), demo: false })?.ms).toBe(134_000);
   });
 });
 
