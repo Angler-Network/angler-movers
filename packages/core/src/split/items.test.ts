@@ -92,6 +92,22 @@ describe('the split of a move as stored evidence', () => {
     expect(splitItems(drafts, published, { ...read, candles: [] }, window)).toEqual([]);
   });
 
+  it('gives no share to a story out before the move started, and nothing when every story is', () => {
+    const early = new Map([
+      ['https://news.test/a', new Date(T0 - 30 * MIN).toISOString()],
+      ['https://news.test/b', new Date(T0 + 5 * MIN).toISOString()],
+    ]);
+    const evidence = numberEvidence(
+      [...drafts, ...splitItems(drafts, early, read, window)],
+      () => undefined,
+    );
+    expect(readSplits(evidence).news.map((split) => split.headline.value)).toEqual([
+      'Team posts an update',
+    ]);
+    const allEarly = new Map([...early].map(([url]) => [url, new Date(T0 - MIN).toISOString()]));
+    expect(splitItems(drafts, allEarly, read, window)).toEqual([]);
+  });
+
   it('splits the move around a story that names the token, as around a tagged item', async () => {
     const { NAME_NEWS_PREFIX } = await import('../evidence/name-news.ts');
     const named: EvidenceDraft = {

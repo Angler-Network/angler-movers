@@ -83,6 +83,9 @@ const envSchema = z
     ANGLER_NAME_BASELINE_DAYS: z.coerce.number().int().min(1).max(30).default(7),
     ANGLER_NAME_BASELINE_LIMIT: z.coerce.number().int().min(1).max(200).default(100),
     ANGLER_NAME_COMMON_HITS: z.coerce.number().int().min(1).max(200).default(20),
+    ANGLER_NAME_CONTEXT_WORDS: csvList(
+      'token,coin,crypto,cryptocurrency,solana,defi,dex,swap,swaps,perps,perpetuals,airdrop,staking,memecoin,blockchain,onchain,exchange,listing,stablecoin,wallet,dao',
+    ),
     // The wait before the one retry of a news read that timed out or got HTTP 429 or 5xx.
     ANGLER_RETRY_DELAY_MS: z.coerce.number().int().min(0).max(30_000).default(2000),
 
@@ -262,6 +265,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       nameBaselineDays: env.ANGLER_NAME_BASELINE_DAYS,
       nameBaselineLimit: env.ANGLER_NAME_BASELINE_LIMIT,
       nameCommonHits: env.ANGLER_NAME_COMMON_HITS,
+      nameContextWords: env.ANGLER_NAME_CONTEXT_WORDS,
       retryDelayMs: env.ANGLER_RETRY_DELAY_MS,
       newsPageUrl: env.ANGLER_NEWS_PAGE_URL,
     },
