@@ -13,9 +13,13 @@ export const SERVICES = [
   'llm',
 ] as const satisfies readonly Service[];
 
+const FAILURE_MAX_CHARS = 40;
+
 const seenSchema = z.object({
   okAt: z.iso.datetime().optional(),
   failedAt: z.iso.datetime().optional(),
+  /** How the last failed call failed: "HTTP 429", "timed out". */
+  failure: z.string().max(FAILURE_MAX_CHARS).optional(),
 });
 
 /** What one watcher process knows: when its last pass ended, what it watched and when each service last answered. */
@@ -41,7 +45,7 @@ export interface StatusRecorder {
 /**
  * Keeps what this process saw of each service and writes it to `<dataDir>/status/<writer>.json` at
  * the end of each pass, one file for each writer so that two watchers never overwrite each other.
- * It holds a time and a state, never an error body or a URL. Demo mode writes nothing.
+ * It holds a time, a state and a few words on the last failure, never an error body or a URL. Demo mode writes nothing.
  */
 export function recordStatus(
   config: Pick<Config, 'dataDir' | 'demoMode' | 'status'>,
@@ -50,9 +54,15 @@ export function recordStatus(
 ): StatusRecorder {
   const state: WriterStatus = { services: {} };
   if (config.demoMode) return { pass: async () => undefined, stop: () => undefined };
-  observeServices((service, answered) => {
+  observeServices((service, answered, failure) => {
     const seen = state.services[service] ?? {};
-    state.services[service] = { ...seen, [answered ? 'okAt' : 'failedAt']: iso(now()) };
+    state.services[service] = answered
+      ? { ...seen, okAt: iso(now()) }
+      : {
+          ...seen,
+          failedAt: iso(now()),
+          failure: (failure ?? 'failed').slice(0, FAILURE_MAX_CHARS),
+        };
   });
   return {
     async pass(tokens) {

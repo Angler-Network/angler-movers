@@ -55,6 +55,26 @@ describe('what the agent shows of its own state', () => {
     expect(pausedParts(report)[0]?.text).toContain('language model is not answering');
   });
 
+  it('names how the newest failure failed, from the recorder, without a URL', async () => {
+    const config = await liveConfig();
+    const recorder = recordStatus(config, 'watch', () => NOW - 60_000);
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 429 }));
+    await fetchJson(
+      'https://example.test/v1/news?key=x',
+      z.object({}),
+      '/v1/news',
+      'angler',
+      1000,
+    ).catch(() => undefined);
+    await recorder.pass();
+    recorder.stop();
+    const { angler } = (await readStatus(config, NOW)).services;
+    expect(angler).toEqual({
+      state: 'failing',
+      lastFailure: { at: at(1), reason: 'HTTP 429' },
+    });
+  });
+
   it('says the agent is not running when no watcher finished a pass within the limit', async () => {
     const config = await liveConfig();
     expect((await readStatus(config, NOW)).running).toBe(false);
@@ -86,5 +106,19 @@ describe('what a call tells the status', () => {
     observeServices((_, answered) => seen.push(answered));
     await call(status);
     expect(seen).toEqual(expected);
+  });
+
+  it('says a call that ran out of time "timed out"', async () => {
+    const failures: (string | undefined)[] = [];
+    observeServices((_, __, failure) => failures.push(failure));
+    vi.stubGlobal(
+      'fetch',
+      (_: string, init: RequestInit) =>
+        new Promise((_resolve, reject) =>
+          init.signal?.addEventListener('abort', () => reject(new Error('aborted'))),
+        ),
+    );
+    await fetchJson('https://example.test/x', schema, 'x', 'angler', 5).catch(() => undefined);
+    expect(failures).toEqual(['timed out']);
   });
 });

@@ -1,6 +1,6 @@
 import type { Service } from '../http.ts';
 
-type Observer = (service: Service, answered: boolean) => void;
+type Observer = (service: Service, answered: boolean, failure?: string) => void;
 
 let observer: Observer | undefined;
 
@@ -9,6 +9,9 @@ export function observeServices(next: Observer | undefined): void {
   observer = next;
 }
 
-/** `answered` is false when the service did not answer in a usable way: no answer, a server error, a refused key or a body that is not what it promised. */
-export const reportService = (service: Service, answered: boolean): void =>
-  observer?.(service, answered);
+/**
+ * `answered` is false when the service did not answer in a usable way: no answer, a server error, a refused key or a body that is not what it promised.
+ * `failure` says how, in a few words that never hold a URL, a key or a body: "HTTP 429", "timed out".
+ */
+export const reportService = (service: Service, answered: boolean, failure?: string): void =>
+  observer?.(service, answered, failure);

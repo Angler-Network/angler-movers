@@ -15,6 +15,8 @@ export type ServiceState = 'ok' | 'failing' | 'unknown';
 export interface ServiceStatus {
   state: ServiceState;
   lastOkAt?: string;
+  /** The newest failed call across the watchers and how it failed, so a reader can tell a limit from an outage. */
+  lastFailure?: { at: string; reason: string };
 }
 
 export interface StatusReport {
@@ -85,17 +87,22 @@ export async function readStatus(config: Config, now: number = Date.now()): Prom
         (best, w) => latest(best, w.services[service]?.okAt),
         undefined,
       );
-      const failedAt = writers.reduce<string | undefined>(
-        (best, w) => latest(best, w.services[service]?.failedAt),
-        undefined,
-      );
+      const failed = writers.reduce<{ at: string; reason: string } | undefined>((best, w) => {
+        const seen = w.services[service];
+        if (!seen?.failedAt || (best && best.at >= seen.failedAt)) return best;
+        return { at: seen.failedAt, reason: seen.failure ?? 'failed' };
+      }, undefined);
+      const failedAt = failed?.at;
       const state: ServiceState =
         failedAt !== undefined && (okAt === undefined || failedAt > okAt)
           ? 'failing'
           : okAt === undefined
             ? 'unknown'
             : 'ok';
-      return [service, { state, ...(okAt && { lastOkAt: okAt }) }];
+      return [
+        service,
+        { state, ...(okAt && { lastOkAt: okAt }), ...(failed && { lastFailure: failed }) },
+      ];
     }),
   ) as Record<Service, ServiceStatus>;
   const tokens = writers.flatMap((w) => (w.tokens === undefined ? [] : [w.tokens]));

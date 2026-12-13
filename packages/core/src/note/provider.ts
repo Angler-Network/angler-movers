@@ -1,5 +1,5 @@
 import type { Config } from '../config.ts';
-import { HttpError, showsFailure, UnreachableError } from '../http.ts';
+import { failureKind, HttpError, showsFailure, UnreachableError } from '../http.ts';
 import type { Evidence, Move } from '../model.ts';
 import { reportService } from '../status/observe.ts';
 import { createAnthropicModel } from './anthropic.ts';
@@ -72,7 +72,7 @@ function namingTheService(
               'llm',
               providerDetail(error, secrets),
             );
-            reportService('llm', !showsFailure(failure.status));
+            reportService('llm', !showsFailure(failure.status), failureKind(failure));
             throw failure;
           }
           if (!isConnectionFailure(error)) throw error;
@@ -80,12 +80,13 @@ function namingTheService(
             await sleep(retryBackoffMs * 2 ** attempt);
             continue;
           }
-          reportService('llm', false);
           const detail = connectionCause(error, secrets);
-          throw new UnreachableError('llm', isTimeout(error), {
+          const unreachable = new UnreachableError('llm', isTimeout(error), {
             ...(detail && { detail }),
             elapsedMs: Date.now() - startedAt,
           });
+          reportService('llm', false, failureKind(unreachable));
+          throw unreachable;
         }
       }
     },
