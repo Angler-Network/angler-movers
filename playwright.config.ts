@@ -21,7 +21,7 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'phone', use: { ...devices['Pixel 7'] } },
   ],
-  // The production build in demo mode, as a judge runs it: no key, and a data directory with no note in it.
+  // The production build in demo mode, as a reader runs it from the README: no key, and a data directory with no note in it.
   webServer: {
     command: `node ../../node_modules/next/dist/bin/next start -p ${PORT} -H 127.0.0.1`,
     cwd: 'apps/web',

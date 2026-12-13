@@ -130,13 +130,13 @@ CoinGecko pool OHLCV minute ◄── grader ◄──────────�
 
 ## Demo mode
 
-`DEMO_MODE=true` (the default) runs everything on fixtures committed under `packages/core/fixtures`: CoinGecko, Angler, Solana RPC and the LLM draft. A judge runs `npm ci && npm run movers -- explain <token>` with no key. Fixtures are recorded from the real APIs by one committed script that picks the tokens at record time, and shaped by the same Zod schemas, so a fixture that drifts from the API fails the schema tests.
+`DEMO_MODE=true` (the default) runs everything on fixtures committed under `packages/core/fixtures`: CoinGecko, Angler, Solana RPC and the LLM draft. A reader runs `npm ci && npm run movers -- explain <token>` with no key. Fixtures are recorded from the real APIs by one committed script that picks the tokens at record time, and shaped by the same Zod schemas, so a fixture that drifts from the API fails the schema tests.
 
 In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never mix live prices with fixture news.
 
 ## Tests
 
-A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The suite has these layers. The first three run in `npm test`:
+A test stays only if it can catch a regression that a reader would see, or a wrong number. The suite has these layers. The first three run in `npm test`:
 
 - Unit tests of the pure modules: the grounding check, the move detector, the grader, the schemas of external responses.
 - Contract: `packages/core/src/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
