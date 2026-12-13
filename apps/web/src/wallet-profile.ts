@@ -1,5 +1,14 @@
-import type { WalletLine } from '@angler-movers/core';
-import { formatCount, formatTime, hasNoPnlRecord, plural, pnlText, signedUsd } from './core.ts';
+import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
+import {
+  formatCount,
+  formatTime,
+  formatUsd,
+  hasNoPnlRecord,
+  plural,
+  pnlText,
+  signedUsd,
+  tokensText,
+} from './core.ts';
 
 export type PnlRules = Parameters<typeof pnlText>[2];
 
@@ -39,3 +48,15 @@ export function walletSentence(line: WalletLine, bought: number, rules: PnlRules
   const stable = pnl.stableShare === undefined ? '' : ` (${percent(pnl.stableShare)} stablecoin)`;
   return `${wholeWallet(line)}: ${formatCount(pnl.tokens)} ${plural(pnl.tokens, 'token')}, realized PnL ${signed(pnl.realizedUsd)}${stable}, unrealized PnL ${signed(pnl.unrealizedUsd)}.`;
 }
+
+/** The phone line of a repeat buyer: "52 news · 1 token · Bought $292.57K · Net +$480.75K"; the net only where sales are stored. */
+export const walletCounts = (
+  buyer: Pick<RepeatBuyer, 'newsCount' | 'tokenCount' | 'totalUsd'>,
+  net: string | undefined,
+) =>
+  [
+    `${formatCount(buyer.newsCount)} news`,
+    tokensText(buyer.tokenCount),
+    `Bought ${formatUsd(buyer.totalUsd)}`,
+    ...(net ? [`Net ${net}`] : []),
+  ].join(' · ');

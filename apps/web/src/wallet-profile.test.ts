@@ -1,6 +1,12 @@
 import type { WalletLine } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { botReason, NO_PNL_RECORD, noProfileReason, walletSentence } from './wallet-profile.ts';
+import {
+  botReason,
+  NO_PNL_RECORD,
+  noProfileReason,
+  walletCounts,
+  walletSentence,
+} from './wallet-profile.ts';
 
 const rules = { stableShare: 0.9, pnlOutsizedRatio: 10 };
 const source = {
@@ -44,5 +50,16 @@ describe('the wallet line of CoinGecko', () => {
     expect(
       botReason(line({ realizedUsd: 1_000, stableRealizedUsd: 0, tokens: 5 }), 10_430, rules),
     ).toBeUndefined();
+  });
+});
+
+// A wallet of one token read "52 news · 1 tokens" on a phone.
+describe('the phone line of a repeat buyer', () => {
+  it('says one token in the singular, and the net only where sales are stored', () => {
+    const buyer = { newsCount: 52, tokenCount: 1, totalUsd: 292_567.41 };
+    expect(walletCounts(buyer, undefined)).toBe('52 news · 1 token · Bought $292.57K');
+    expect(walletCounts({ ...buyer, tokenCount: 4 }, '+$480.75K')).toBe(
+      '52 news · 4 tokens · Bought $292.57K · Net +$480.75K',
+    );
   });
 });
