@@ -8,6 +8,7 @@ import {
   noteSchema,
   silentSection,
   withoutOffTopicNames,
+  withoutRiskAfterCrash,
 } from './core.ts';
 import { shown } from './shown.ts';
 
@@ -44,7 +45,10 @@ export async function listNotes(config: Config): Promise<Note[]> {
   const stored = await createNoteStore(config).list();
   const notes = stored.length === 0 && config.demoMode ? await fixtureNotes(config) : stored;
   const words = config.angler.nameContextWords;
-  return newestFirst(shown(notes.map((note) => withoutOffTopicNames(note, words))));
+  const crashPct = config.backtest.crashPct;
+  return newestFirst(
+    shown(notes.map((note) => withoutRiskAfterCrash(withoutOffTopicNames(note, words), crashPct))),
+  );
 }
 
 export async function getNote(config: Config, id: string): Promise<Note | undefined> {

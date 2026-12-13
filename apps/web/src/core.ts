@@ -98,6 +98,7 @@ export const {
   STALL_RULE_CHANGE,
   silentSection,
   withoutOffTopicNames,
+  withoutRiskAfterCrash,
   soldText,
   newsItems,
   EARLIER_NOTE,
