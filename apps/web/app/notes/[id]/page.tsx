@@ -33,6 +33,7 @@ import {
 import { figuresAt } from '@/src/figures-at';
 import { moveShare } from '@/src/note-share';
 import { getNote } from '@/src/notes';
+import { runOrigin } from '@/src/recorded-run';
 import { shareMetadata } from '@/src/share';
 import { sourceChips } from '@/src/source-chip';
 
@@ -88,7 +89,11 @@ export default async function NotePage({ params }: Props) {
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
           </div>
-          <DetectToNoteLine note={note} className="mt-1 text-label text-app-muted" />
+          <DetectToNoteLine
+            note={note}
+            asked={runOrigin(note.move, config.detector.thresholdPct) === 'asked'}
+            className="mt-1 text-label text-app-muted"
+          />
         </div>
       </div>
 
