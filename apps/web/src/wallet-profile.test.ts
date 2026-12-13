@@ -21,13 +21,13 @@ const line = (over: Partial<WalletLine>): WalletLine => ({
 describe('the wallet line of CoinGecko', () => {
   it('is one sentence that names the whole wallet and the stablecoin share', () => {
     expect(walletSentence(line({}), 10_430, rules)).toBe(
-      'Whole wallet: 145 tokens, realized PnL +$3.06B (103% stablecoin), unrealized PnL $0.00.',
+      'Whole wallet, read 12 Dec 2026, 00:00 UTC: 145 tokens, realized PnL +$3.06B (103% stablecoin), unrealized PnL $0.00.',
     );
   });
 
   it('writes a count of tokens with separators, and a zero with no sign', () => {
     expect(walletSentence(line({ tokens: 14_599 }), 10_430, rules)).toMatch(
-      /^Whole wallet: 14,599 tokens, .* unrealized PnL \$0\.00\.$/,
+      /^Whole wallet, read 12 Dec 2026, 00:00 UTC: 14,599 tokens, .* unrealized PnL \$0\.00\.$/,
     );
   });
 

@@ -1,5 +1,5 @@
 import type { WalletLine } from '@angler-movers/core';
-import { formatCount, hasNoPnlRecord, plural, pnlText, signedUsd } from './core.ts';
+import { formatCount, formatTime, hasNoPnlRecord, plural, pnlText, signedUsd } from './core.ts';
 
 export type PnlRules = Parameters<typeof pnlText>[2];
 
@@ -28,10 +28,14 @@ export function noProfileReason(line: WalletLine | undefined): string {
     : 'CoinGecko gave no unrealized profit and loss for this wallet';
 }
 
-/** The one sentence the line of CoinGecko becomes: "Whole wallet: 145 tokens, realized PnL +$3.06B (103% stablecoin), unrealized PnL +$0.00." */
+/** What the figures of a line are and when CoinGecko gave them: "Whole wallet, read 12 Dec 2026, 18:34 UTC". */
+export const wholeWallet = (line: WalletLine) =>
+  `Whole wallet, read ${formatTime(line.source.fetchedAt)}`;
+
+/** The one sentence the line of CoinGecko becomes: "Whole wallet, read 12 Dec 2026, 18:34 UTC: 145 tokens, realized PnL +$3.06B (103% stablecoin), unrealized PnL +$0.00." */
 export function walletSentence(line: WalletLine, bought: number, rules: PnlRules): string {
   const pnl = pnlText(line, bought, rules);
   if (!pnl) return NO_PNL_RECORD;
   const stable = pnl.stableShare === undefined ? '' : ` (${percent(pnl.stableShare)} stablecoin)`;
-  return `Whole wallet: ${formatCount(pnl.tokens)} ${plural(pnl.tokens, 'token')}, realized PnL ${signed(pnl.realizedUsd)}${stable}, unrealized PnL ${signed(pnl.unrealizedUsd)}.`;
+  return `${wholeWallet(line)}: ${formatCount(pnl.tokens)} ${plural(pnl.tokens, 'token')}, realized PnL ${signed(pnl.realizedUsd)}${stable}, unrealized PnL ${signed(pnl.unrealizedUsd)}.`;
 }
