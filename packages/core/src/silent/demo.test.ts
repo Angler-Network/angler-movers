@@ -16,13 +16,13 @@ const { tokens } = await readManifest(fixturesRoot(config));
 const options = { coingeckoUrl: config.attribution.coingeckoUrl };
 
 describe('the recorded demo set', () => {
-  it('shows the silent section with its sources for the silent token', async () => {
+  it('shows the no-matching-news section with its sources for the token recorded with no Angler news', async () => {
     const silent = tokens.find((token) => token.silent);
     if (!silent) throw new Error('no silent token');
     const note = await createPipeline(config).explain(silent.symbol);
     const out = renderNote(note, 'markdown', options);
 
-    expect(out).toContain('**Silent move**');
+    expect(out).toContain('**No matching Angler news**');
     expect(out).toMatch(/No news in the Angler feed in \[/);
     expect(out).toContain(`(${config.angler.newsPageUrl})`);
     expect(out).toContain('the Angler API returned');
@@ -30,10 +30,10 @@ describe('the recorded demo set', () => {
     expect(out).not.toMatch(/no news (exists?|at all|anywhere)/i);
   });
 
-  it('adds no section to a token the recording did not find silent', async () => {
+  it('adds no such section to a token the recording found Angler news for', async () => {
     const other = tokens.find((token) => !token.silent);
     if (!other) throw new Error('no other token');
     const note = await createPipeline(config).explain(other.symbol);
-    expect(note.sections?.map(({ title }) => title)).not.toContain('Silent move');
+    expect(note.sections?.map(({ title }) => title)).not.toContain('No matching Angler news');
   });
 });

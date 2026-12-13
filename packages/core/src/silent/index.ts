@@ -10,5 +10,6 @@ export {
   silentSection,
   UNREAD_TITLE,
   unreadSection,
+  withCurrentSectionTitle,
 } from './section.ts';
 export { type SilentSettings, silentSettings } from './settings.ts';

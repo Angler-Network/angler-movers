@@ -119,6 +119,7 @@ export const {
   headlineCall,
   heldOutReports,
   liveReports,
+  trackRecord,
   momentumGrades,
   thresholdsOf,
   toPlainText,

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config.ts';
 import { baselines, gainOver } from './calls.ts';
 import type { CallsGrade } from './grade-schema.ts';
-import { callReport, headlineCall, heldOutReports, liveTallies } from './report.ts';
+import { callReport, headlineCall, heldOutReports, liveTallies, trackRecord } from './report.ts';
 import { callsExpectation, NOTED_AT, POOL } from './testing.ts';
 
 const result = (
@@ -114,35 +114,34 @@ describe('callReport', () => {
   });
 });
 
-describe('liveTallies', () => {
-  const grade = (
-    calls: Extract<CallsGrade['outcome'], { calls: unknown }>['calls'],
-  ): CallsGrade => ({
-    noteId: 'n',
-    token: { symbol: 'AAA', name: 'Aaa', mint: POOL },
-    pool: POOL,
-    notedAt: NOTED_AT,
-    gradedHour: NOTED_AT,
-    gradedAt: NOTED_AT,
-    candleSec: 300,
-    source: {
-      provider: 'coingecko',
-      url: `https://www.geckoterminal.com/solana/pools/${POOL}`,
-      endpoint: '/x',
-      fetchedAt: NOTED_AT,
-    },
-    outcome: {
-      status: 'graded',
-      start: { candleTime: NOTED_AT, usd: 1 },
-      end: { candleTime: NOTED_AT, usd: 1 },
-      returnPct: 0,
-      maxDropPct: 0,
-      calls,
-    },
-    format: 10,
-    expected: { ...callsExpectation(), size: 'small', risk: 'no_crash', direction: 'continued' },
-  });
+/** A graded note that stated the three calls, with what each call turned out to be. */
+const grade = (calls: Extract<CallsGrade['outcome'], { calls: unknown }>['calls']): CallsGrade => ({
+  noteId: 'n',
+  token: { symbol: 'AAA', name: 'Aaa', mint: POOL },
+  pool: POOL,
+  notedAt: NOTED_AT,
+  gradedHour: NOTED_AT,
+  gradedAt: NOTED_AT,
+  candleSec: 300,
+  source: {
+    provider: 'coingecko',
+    url: `https://www.geckoterminal.com/solana/pools/${POOL}`,
+    endpoint: '/x',
+    fetchedAt: NOTED_AT,
+  },
+  outcome: {
+    status: 'graded',
+    start: { candleTime: NOTED_AT, usd: 1 },
+    end: { candleTime: NOTED_AT, usd: 1 },
+    returnPct: 0,
+    maxDropPct: 0,
+    calls,
+  },
+  format: 10,
+  expected: { ...callsExpectation(), size: 'small', risk: 'no_crash', direction: 'continued' },
+});
 
+describe('liveTallies', () => {
   it('counts a direction the note called unclear among the moves, not among the calls', () => {
     const tallies = liveTallies([
       grade({
@@ -158,5 +157,74 @@ describe('liveTallies', () => {
       hits: 1,
     });
     expect(tallies.risk).toEqual({ counts: {}, called: 0, hits: 0 });
+  });
+});
+
+describe('trackRecord', () => {
+  const MIN_RATED = 10;
+  /** A live note whose size and risk calls were both right or both wrong, and whose direction was unclear. */
+  const note = (hit: boolean) =>
+    grade({
+      size: { realized: 'large', hit },
+      risk: { realized: 'no_crash', hit },
+      direction: { realized: 'continued' },
+    });
+  const notes = (hits: number, misses: number) => [
+    ...Array.from({ length: hits }, () => note(true)),
+    ...Array.from({ length: misses }, () => note(false)),
+  ];
+
+  it('pairs the held-out rate and the live rate of each published call, each with its count and its own baseline', () => {
+    const record = trackRecord(results, notes(9, 3), MIN_RATED);
+    expect(record.pairs.map(({ kind }) => kind)).toEqual(['size', 'risk']);
+    const [size, risk] = record.pairs;
+    expect(size?.heldOut.sample).toBe(989);
+    expect(size?.heldOut.rated?.rate).toBeCloseTo(570 / 989, 6);
+    // Always calling "large", the most common class of the held-out moves.
+    expect(size?.heldOut.rated?.baseline).toBeCloseTo(0.4631, 3);
+    expect(size?.heldOut.rated?.gain).toBeGreaterThan(0);
+    // 9 of 12 graded notes right; every live hour was large and had no crash, so always calling that scores 100%.
+    expect(size?.live).toEqual({ sample: 12, rated: { rate: 0.75, baseline: 1, gain: -0.25 } });
+    expect(risk?.heldOut.rated?.baseline).toBeCloseTo(0.8504, 3);
+    expect(risk?.live.rated).toEqual({ rate: 0.75, baseline: 1, gain: -0.25 });
+  });
+
+  it('keeps a live sample under the minimum next to the held-out rate, with its count and no rate', () => {
+    // An ungraded note (here a price jump) never counts in the sample or the rate.
+    const jumped: CallsGrade = {
+      ...note(true),
+      outcome: { status: 'ungraded', reason: 'price_jump' },
+    };
+    const [size, risk] = trackRecord(results, [...notes(2, 2), jumped], MIN_RATED).pairs;
+    expect(size?.heldOut.rated).not.toBeNull();
+    expect(size?.live).toEqual({ sample: 4, rated: null });
+    expect(risk?.live).toEqual({ sample: 4, rated: null });
+    expect(trackRecord(results, [], MIN_RATED).pairs[0]?.live).toEqual({ sample: 0, rated: null });
+  });
+
+  it('does not publish a direction the model never stated, and says on how many held-out moves', () => {
+    const record = trackRecord(results, notes(9, 3), MIN_RATED);
+    expect(record.pairs.some(({ kind }) => kind === 'direction')).toBe(false);
+    expect(record.directionWithheld).toEqual({ moves: 989, stated: 0 });
+  });
+
+  it('publishes the direction beside the others once the model states one', () => {
+    const stated = {
+      ...results,
+      asOf: {
+        ...results.asOf,
+        continuation: {
+          ...result(989, { flat: 0.2376, reversed: 0.3862, continued: 0.3761 }, 120, 'reversed'),
+          rate: { hits: 120, n: 200, rate: 0.6, low: 0.53, high: 0.67 },
+          threshold: 0.6,
+        },
+      },
+    };
+    const record = trackRecord(stated, notes(9, 3), MIN_RATED);
+    expect(record.directionWithheld).toBeNull();
+    const direction = record.pairs.find(({ kind }) => kind === 'direction');
+    expect(direction?.heldOut).toMatchObject({ sample: 200, rated: { rate: 0.6 } });
+    // Every live note called the direction unclear: no stated call to rate.
+    expect(direction?.live).toEqual({ sample: 0, rated: null });
   });
 });
