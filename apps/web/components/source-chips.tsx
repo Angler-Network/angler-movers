@@ -36,7 +36,6 @@ export function SourceChip({ chip }: { chip: Chip }) {
         <ExternalAnchor
           href={chip.href}
           title={`GET ${chip.endpoint}`}
-          aria-label={`${chip.provider} ${chip.page ? 'API query' : 'source'}: ${chip.endpoint}, opens in a new tab`}
           className="inline-flex min-h-6 min-w-0 items-center gap-1.5 hover:underline"
         >
           <span className="font-medium text-app-ink">{chip.provider}</span>
@@ -52,6 +51,7 @@ export function SourceChip({ chip }: { chip: Chip }) {
             ))}
           </code>
           <ExternalLink className="size-3 shrink-0 text-app-faint" aria-hidden />
+          <span className="sr-only">, opens in a new tab</span>
         </ExternalAnchor>
         {chip.partial && (
           <Badge
@@ -82,6 +82,7 @@ export function SourceChip({ chip }: { chip: Chip }) {
           >
             Page
             <ExternalLink className="size-3" aria-hidden />
+            <span className="sr-only">, opens in a new tab</span>
           </ExternalAnchor>
         )}
       </div>
