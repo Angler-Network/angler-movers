@@ -34,9 +34,14 @@ export default async function AskPage({ searchParams }: Props) {
   return (
     <>
       <BackLink href="/">Home</BackLink>
-      <h1 className="mb-4 text-section font-semibold">
-        {query ? `Why did ${query} move?` : 'Why did this token move?'}
-      </h1>
+      {/* The heading names a token only once one is found: a query that names none is never written back as a title. */}
+      {answer?.kind === 'job' ? (
+        <h1 className="mb-4 text-section font-semibold">
+          Why did {answer.job.run.move.token.symbol} move?
+        </h1>
+      ) : (
+        <h1 className="sr-only">Why did this token move?</h1>
+      )}
       {answer?.kind === 'job' && (
         <AskProgress initial={answer.job} pollSec={config.webAsk.pollSec} />
       )}
