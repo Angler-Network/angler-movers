@@ -194,8 +194,7 @@ export function GradesTable({
         <h2 className={M.title}>{title}</h2>
         <p className={M.subtitle}>{subtitle}</p>
       </header>
-      {/* Relative, so the hidden labels of the cells stay inside the scrolling box. */}
-      <div className={`relative ${M.scroll}`}>
+      <div className={M.scroll}>
         <table className={M.table}>
           <thead className={M.head}>
             <tr>

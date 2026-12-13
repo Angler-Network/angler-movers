@@ -484,7 +484,7 @@ test('in demo mode the home page says "Demo data" once, in the header, and not o
   await expect(page.getByText('Recorded data', { exact: true })).toHaveCount(0);
 });
 
-for (const width of [1280, 390, 320]) {
+for (const width of [1280, 390, 360, 320]) {
   test(`at ${width} px the header is one row and each screen holds one text field`, async ({
     page,
   }) => {

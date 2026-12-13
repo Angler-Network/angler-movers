@@ -7,7 +7,8 @@ export const marketTable = {
   header: 'flex flex-wrap items-center gap-3 border-b border-app-hairline px-4 py-3',
   title: 'text-[16px] font-semibold text-app-ink',
   subtitle: 'text-[12px] text-app-muted',
-  scroll: 'overflow-x-auto',
+  // Relative, so the absolutely placed screen-reader text of a cell is clipped by the scroll box, not by the page.
+  scroll: 'relative overflow-x-auto',
   table: 'w-full text-[12px] tabular-nums',
   head: 'sticky top-0 z-10 bg-app-card',
   th: 'px-3 py-2 text-right text-[11px] font-medium text-app-faint first:text-left',
