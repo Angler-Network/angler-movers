@@ -1,6 +1,7 @@
 import {
   ATTRIBUTION_TEXT,
   formatAddress,
+  formatCount,
   formatPeriod,
   formatTime,
   formatUsd,
@@ -41,9 +42,9 @@ export const PARTIAL_WINDOW = 'the trade data does not hold the whole window';
 
 export const windowText = (covered: boolean) => (covered ? WHOLE_WINDOW : PARTIAL_WINDOW);
 
-export const newsItems = (count: number) => `${count} news items`;
+export const newsItems = (count: number) => `${formatCount(count)} news items`;
 
-export const tokensText = (count: number) => `${count} ${plural(count, 'token')}`;
+export const tokensText = (count: number) => `${formatCount(count)} ${plural(count, 'token')}`;
 
 /** Where a link to the Who knew note would stand, for an event whose note an earlier version wrote. */
 export const EARLIER_NOTE = 'the note text is hidden because the rules for notes changed';
@@ -77,7 +78,7 @@ export function repeatHeadline(report: Pick<RepeatReport, 'buyers' | 'notesRead'
   const count = report.buyers.length;
   return count === 0
     ? REPEAT_EMPTY
-    : `${count} ${plural(count, 'wallet')} ${count === 1 ? 'was' : 'were'} among the largest buyers before more than one news item, in ${report.notesRead} ${plural(report.notesRead, 'note')} read.`;
+    : `${formatCount(count)} ${plural(count, 'wallet')} ${count === 1 ? 'was' : 'were'} among the largest buyers before more than one news item, in ${formatCount(report.notesRead)} ${plural(report.notesRead, 'note')} read.`;
 }
 
 /**

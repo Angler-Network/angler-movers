@@ -10,6 +10,7 @@ import { GradesTable } from '@/components/grade-row';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import {
+  formatCount,
   formatTime,
   gradeProgress,
   headlineCall,
@@ -140,7 +141,8 @@ export default async function MethodPage({
               {band && <li>{band}</li>}
               {summary.ungraded > 0 && (
                 <li>
-                  {summary.ungraded} {plural(summary.ungraded, 'note')} could not be graded and
+                  {formatCount(summary.ungraded)} {plural(summary.ungraded, 'note')} could not be
+                  graded and
                   {plural(summary.ungraded, ' is', ' are')} not counted.
                 </li>
               )}

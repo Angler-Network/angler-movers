@@ -1,11 +1,9 @@
 import type { StatusReport } from '@angler-movers/core';
 import { whoKnewLine } from '@/src/activity-line';
 import { ageOf } from '@/src/age';
-import { pausedParts, plural } from '@/src/core';
+import { formatCount as count, pausedParts, plural } from '@/src/core';
 
 type Props = { status: StatusReport; demo: boolean };
-
-const count = (n: number) => n.toLocaleString('en-US');
 
 /** The state in one word and what the agent watches, as short parts of one line. */
 function parts({ status, demo }: Props): {

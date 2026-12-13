@@ -4,7 +4,16 @@ import { Badge } from '@/components/badge';
 import { FigureLink, TransactionLink } from '@/components/figure-link';
 import { marketTable as M } from '@/components/ui/market-table';
 import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
-import { formatAddress, formatUsd, isBotLike, plural, signedUsd } from '@/src/core';
+import {
+  formatAddress,
+  formatCount,
+  formatUsd,
+  isBotLike,
+  plural,
+  signedUsd,
+  usdDirection,
+} from '@/src/core';
+import { TONE } from '@/src/format';
 import type { PnlRules } from '@/src/wallet-profile';
 
 type ById = ReadonlyMap<string, Evidence>;
@@ -79,7 +88,7 @@ function Tag({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const reason = value(byId, buyer.signs);
   if (typeof reason !== 'string') return null;
   const trades = value(byId, buyer.trades);
-  const title = `${reason}${typeof trades === 'number' ? `, in ${trades} ${plural(trades, 'trade')} of its signer in the window` : ''}`;
+  const title = `${reason}${typeof trades === 'number' ? `, in ${formatCount(trades)} ${plural(trades, 'trade')} of its signer in the window` : ''}`;
   return (
     <Badge tone="warn" title={title} className="ml-1 align-middle">
       Automated-looking
@@ -101,7 +110,7 @@ function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const net = bought - sold;
   return (
     <span
-      className={net >= 0 ? 'text-app-up' : 'text-app-down'}
+      className={TONE[usdDirection(net)]}
       title={`Bought ${formatUsd(bought)} minus sold ${formatUsd(sold)}`}
     >
       {signedUsd(net)}

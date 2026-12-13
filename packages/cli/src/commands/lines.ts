@@ -9,6 +9,7 @@ import {
   type NewsEvent,
   type Note,
   noFlowLine,
+  signedPct,
   toPlainText,
   type WhoKnewNote,
 } from '@angler-movers/core';
@@ -18,8 +19,6 @@ import { moveLabel } from '../move-label.ts';
 export function plain(text: string): string {
   return text.replace(/\p{Cc}/gu, ' ');
 }
-
-const signed = (pct: number) => `${pct > 0 ? '+' : ''}${pct.toFixed(2)}%`;
 
 /** One news item that names a token, as it arrives. The note line that follows says what was found. */
 export function eventLine(event: NewsEvent): string {
@@ -81,10 +80,10 @@ export function gradeLine(grade: Grade): string {
     outcome.status === 'ungraded'
       ? `not graded: ${outcome.reason}`
       : 'calls' in outcome
-        ? `the hour moved ${signed(outcome.returnPct)}; ${Object.entries(outcome.calls)
+        ? `the hour moved ${signedPct(outcome.returnPct)}; ${Object.entries(outcome.calls)
             .map(([kind, call]) => `${kind}: ${classText(call?.realized)}, ${hitWord(call?.hit)}`)
             .join('; ')}`
-        : `the hour moved ${signed(outcome.returnPct)} (${outcome.realizedDirection}, ${outcome.realizedBand}); direction ${hitWord(outcome.directionHit)}, band ${hitWord(outcome.bandHit)}`;
+        : `the hour moved ${signedPct(outcome.returnPct)} (${outcome.realizedDirection}, ${outcome.realizedBand}); direction ${hitWord(outcome.directionHit)}, band ${hitWord(outcome.bandHit)}`;
   const expectation =
     'rule' in expected
       ? `size: ${classText(expected.size)}; risk: ${classText(expected.risk)}; direction: ${classText(expected.direction)}`

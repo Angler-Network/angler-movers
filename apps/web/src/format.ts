@@ -1,3 +1,5 @@
+import type { Direction } from '@angler-movers/core';
+
 export function hostOf(url: string): string {
   return new URL(url).hostname.replace(/^www\./, '');
 }
@@ -22,12 +24,30 @@ export function shortened(text: string, max: number): string {
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '')}…`;
 }
 
+const PCT_DECIMALS = 2;
+const twoDecimals = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: PCT_DECIMALS,
+  maximumFractionDigits: PCT_DECIMALS,
+});
+
 /**
  * A change in percent with the true minus sign, rounded before it is signed: the rule of core
  * `signedPct`, for a component that runs in the browser, where the core package is not loaded.
  */
 export function signedPctText(pct: number): string {
-  const rounded = Number(pct.toFixed(2));
-  if (rounded === 0) return '0.00%';
-  return `${rounded > 0 ? '+' : '\u2212'}${Math.abs(rounded).toFixed(2)}%`;
+  const rounded = Number(pct.toFixed(PCT_DECIMALS));
+  const size = twoDecimals.format(Math.abs(rounded));
+  if (rounded === 0) return `${size}%`;
+  return `${rounded > 0 ? '+' : '\u2212'}${size}%`;
 }
+
+/** The rule of core `changeDirection`, for the browser: a change shown as 0.00% is flat. */
+export const pctDirection = (pct: number): Direction =>
+  Math.abs(pct) < 0.5 * 10 ** -PCT_DECIMALS ? 'flat' : pct > 0 ? 'up' : 'down';
+
+/** The colour of a signed figure: green up, red down, and muted when it is flat. */
+export const TONE: Record<Direction, string> = {
+  up: 'text-app-up',
+  down: 'text-app-down',
+  flat: 'text-app-muted',
+};

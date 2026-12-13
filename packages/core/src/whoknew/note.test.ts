@@ -596,7 +596,7 @@ describe('Who knew note: a wallet that bought and sold in the window', () => {
       [1000, 1],
     ]);
     const words = repeatMarkdown(report, { coingeckoUrl: 'https://cg.test' });
-    expect(words).toContain('sold $1K in 1 sell trade');
+    expect(words).toContain('sold $1.00K in 1 sell trade');
     expect(words).not.toContain('BotWallet');
   });
 });

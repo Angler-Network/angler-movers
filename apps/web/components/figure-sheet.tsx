@@ -18,7 +18,8 @@ const usd = (value: number) =>
 const shorten = (text: string) =>
   text.length > SHORT_MIN ? `${text.slice(0, ADDRESS_EDGE)}…${text.slice(-ADDRESS_EDGE)}` : text;
 const clock = (at: number) => new Date(at).toISOString().slice(TIME_START, TIME_END);
-const noun = (count: number, word: string) => `${count} ${count === 1 ? word : `${word}s`}`;
+const noun = (count: number, word: string) =>
+  `${count.toLocaleString('en-US')} ${count === 1 ? word : `${word}s`}`;
 
 /**
  * One sheet for every figure of a page. A click on a figure that carries `data-figure` opens it: the

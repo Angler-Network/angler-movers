@@ -21,7 +21,7 @@ describe('the Who knew status line', () => {
         NOW,
       ),
     ).toBe(
-      'Who knew: last note 17 hours ago. Last 24 h: 1,040 news tags read, 0 notes written, 1,038 not a Solana token, 2 price alert or market recap.',
+      'Who knew: last note 17h ago. Last 24 h: 1,040 news tags read, 0 notes written, 1,038 not a Solana token, 2 price alert or market recap.',
     );
   });
 

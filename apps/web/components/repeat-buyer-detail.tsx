@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { ExternalAnchor } from '@/components/external-link';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
+import { marketTable as M } from '@/components/ui/market-table';
 import {
   amountQualifier,
   EARLIER_NOTE,
   formatAddress,
+  formatCount,
   formatPeriod,
   formatUsd,
   hasNoPnlRecord,
@@ -15,7 +17,15 @@ import {
   soldText,
   windowText,
 } from '@/src/core';
-import { botReason, type PnlRules, percent, signed, walletSentence } from '@/src/wallet-profile';
+import {
+  botReason,
+  NO_PNL_RECORD,
+  noProfileReason,
+  type PnlRules,
+  percent,
+  signed,
+  walletSentence,
+} from '@/src/wallet-profile';
 
 /** The wallet column of a wide table: the tokens and the realized profit, short. The figure links to its source. */
 export function WalletProfile({
@@ -29,13 +39,16 @@ export function WalletProfile({
 }) {
   const pnl = line && pnlText(line, bought, rules);
   if (!line || !pnl) {
+    const reason = noProfileReason(line);
     return (
-      <span className="text-app-faint">{line && hasNoPnlRecord(line) ? 'No record' : '—'}</span>
+      <span className={M.missing} title={reason}>
+        —<span className="sr-only">{reason}</span>
+      </span>
     );
   }
   return (
     <span title={walletSentence(line, bought, rules)}>
-      {pnl.tokens} {plural(pnl.tokens, 'token')} ·{' '}
+      {formatCount(pnl.tokens)} {plural(pnl.tokens, 'token')} ·{' '}
       <ExternalAnchor href={line.source.url} className="font-semibold underline">
         {signed(pnl.realizedUsd)}
       </ExternalAnchor>{' '}
@@ -64,10 +77,10 @@ export function CoingeckoLine({
   );
   return (
     <div className="space-y-1 text-body text-app-muted [overflow-wrap:anywhere]">
-      {hasNoPnlRecord(line) && <p>CoinGecko has no profit and loss record for this wallet.</p>}
+      {hasNoPnlRecord(line) && <p>{NO_PNL_RECORD}</p>}
       {pnl && (
         <p>
-          Whole wallet: {pnl.tokens} {plural(pnl.tokens, 'token')}, realized PnL{' '}
+          Whole wallet: {formatCount(pnl.tokens)} {plural(pnl.tokens, 'token')}, realized PnL{' '}
           {figure(pnl.realizedUsd)}
           {pnl.stableShare !== undefined && ` (${percent(pnl.stableShare)} stablecoin)`}, unrealized
           PnL {figure(pnl.unrealizedUsd)}.

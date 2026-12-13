@@ -138,7 +138,7 @@ export function RepeatBuyersTable({
                 <WalletProfile line={line} bought={buyer.totalUsd} rules={rules} />
               </td>
               <td className={`whitespace-nowrap text-label sm:table-cell ${SM_CELL} ${M.muted}`}>
-                {last && <RelativeTime iso={last.publishedAt} short />}
+                {last && <RelativeTime iso={last.publishedAt} />}
               </td>
             </tr>
             <tr className="block sm:table-row">

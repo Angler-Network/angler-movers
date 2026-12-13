@@ -74,12 +74,12 @@ describe('silentSection causes', () => {
     expect(bare).not.toMatch(/new pool|Trades above|largest holders|reserve/);
     const full = textOf({ holderShare: 70 }).join('\n');
     expect(full).toMatch(
-      /new pool of this token, which holds \$42\.4K in reserve now, was created at 8 Dec 2026, 04:00 UTC/,
+      /new pool of this token, which holds \$42\.40K in reserve now, was created at 8 Dec 2026, 04:00 UTC/,
     );
     expect(full).toMatch(
-      /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,
+      /Trades above \$1\.00K.*7 between .* 5 buys worth \$21\.00K and 2 sells worth \$4\.00K/,
     );
-    expect(full).toMatch(/largest holders CoinGecko lists, 10 in all, hold 70%/);
+    expect(full).toMatch(/largest holders CoinGecko lists, 10 in all, hold 70\.00%/);
   });
 
   it('has no section for a token with a news item, even when the Angler check is there', () => {
@@ -88,7 +88,7 @@ describe('silentSection causes', () => {
 
   it('states the current liquidity and that no history exists, and no change', () => {
     const text = textOf({}).join('\n');
-    expect(text).toMatch(/top pool holds \$250K in reserve now/);
+    expect(text).toMatch(/top pool holds \$250\.00K in reserve now/);
     expect(text).toMatch(/gives no liquidity history, so no change in liquidity is stated/);
     expect(text).not.toMatch(/increased|decreased|dropped|rose|fell|removed|added liquidity/i);
   });

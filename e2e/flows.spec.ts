@@ -168,7 +168,7 @@ test('the Who knew note splits the move around the publication, from the minute 
   await page.goto(`/who-knew/${whoKnew.id}`);
   const card = page.getByRole('figure').filter({ hasText: 'came before the news' });
   await expect(card).toContainText(
-    /\d+% of the (rise|drop) came before the news, -?\d+% after it\./,
+    /\d+% of the (rise|drop) came before the news, \u2212?\d+% after it\./,
   );
   await expect(card).toContainText('When published');
   await expectNoSidewaysScroll(page);

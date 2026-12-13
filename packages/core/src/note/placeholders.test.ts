@@ -75,9 +75,9 @@ describe('a figure next to words that already say its sign or its unit', () => {
   it.each([
     ['QI fell {e20} over the last day', 'QI fell 34.69% over the last day'],
     ['QI down {e20}', 'QI down 34.69%'],
-    ['It rose by {e1} in the pool', 'It rose by 23.4% in the pool'],
-    ['The change of the top pool is up {e1} percent.', 'The change of the top pool is up 23.4%.'],
-    ['It showed a change of {e1}', 'It showed a change of +23.4%'],
+    ['It rose by {e1} in the pool', 'It rose by 23.40% in the pool'],
+    ['The change of the top pool is up {e1} percent.', 'The change of the top pool is up 23.40%.'],
+    ['It showed a change of {e1}', 'It showed a change of +23.40%'],
     ['The change was {e20} percent', 'The change was −34.69%'],
     ['Holders hold {e21} percent of supply', 'Holders hold 59.69% of supply'],
     [
