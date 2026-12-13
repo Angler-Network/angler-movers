@@ -89,3 +89,27 @@ test('the note fits a 320 px phone and the transaction link looks like a link', 
   await expectNoSidewaysScroll(page);
   await expectNoSeriousViolation(page);
 });
+
+// On a 390 px phone the tags of a buyer ran past the card and were cut: "Automated-looking Like…".
+test('on a phone the tags of a buyer wrap inside the card', async ({ page }) => {
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 700 });
+    await page.goto(NOTE);
+    const receiver = buyersCard(page).locator('table tbody td').first();
+    // The recorded buyers carry no tag, so the test gives the first one the two tags a live wallet can have.
+    await receiver.evaluate((cell) => {
+      // As the page puts them: after the address, before the line of the signer.
+      for (const label of ['Likely bot', 'Automated-looking']) {
+        const tag = document.createElement('span');
+        tag.className = 'ml-1 whitespace-nowrap rounded-chip px-2 py-0.5 text-label align-middle';
+        tag.textContent = label;
+        cell.firstElementChild?.after(tag);
+      }
+    });
+    const card = await buyersCard(page).boundingBox();
+    const right = await receiver.evaluate((cell) =>
+      Math.max(...[...cell.children].map((child) => child.getBoundingClientRect().right)),
+    );
+    expect(right, `${width} px`).toBeLessThanOrEqual((card?.x ?? 0) + (card?.width ?? 0));
+  }
+});
