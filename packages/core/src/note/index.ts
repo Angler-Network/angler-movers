@@ -19,6 +19,7 @@ export {
   type Direction,
   ELLIPSIS,
   formatAddress,
+  formatClock,
   formatCount,
   formatPeriod,
   formatPrice,

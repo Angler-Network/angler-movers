@@ -135,6 +135,12 @@ export function formatTime(iso: string): string {
   return `${day(at)}, ${clock(at)} UTC`;
 }
 
+/** `11:29 UTC`: the clock of a time, where the date is said once nearby. An ISO text that does not parse is shown as stored. */
+export function formatClock(iso: string): string {
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? iso : `${clock(at)} UTC`;
+}
+
 /** `8 Dec 2026, 11:14 to 11:29 UTC`; across two days both days are named. */
 export function formatPeriod(value: string): string {
   const [from, to] = value.split(PERIOD_SEPARATOR).map((part) => new Date(part));
