@@ -24,7 +24,7 @@ export function StateFrame({
   return (
     <div
       role={error ? 'alert' : undefined}
-      className={`flex flex-col items-center gap-4 rounded-card border border-app-hairline bg-app-card px-6 py-10 text-center shadow-card ${className}`.trimEnd()}
+      className={`surface-card flex flex-col items-center gap-4 rounded-2xl px-6 py-10 text-center ${className}`.trimEnd()}
     >
       <span
         aria-hidden

@@ -113,7 +113,7 @@ export function WhoKnewResult({
   return (
     <section
       aria-labelledby="whoknew-result"
-      className={`rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-2.5 ${className}`}
+      className={`surface-card rounded-2xl px-card-x py-2.5 ${className}`}
     >
       <h2 id="whoknew-result" className="hidden text-body sm:block">
         <span className="font-semibold">

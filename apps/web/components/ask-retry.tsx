@@ -21,7 +21,7 @@ export function AskRetry({ seconds, reason }: { seconds: number; reason: string 
     return () => clearTimeout(timer);
   }, [left, router]);
   return (
-    <p role="status" className="mb-4 text-title">
+    <p role="status" className="mb-4 text-setting-title font-normal">
       {reason}{' '}
       <span className="text-app-muted">
         {left > 0 ? `Asking again in ${left} s.` : 'Asking again now.'}

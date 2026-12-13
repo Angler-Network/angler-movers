@@ -22,7 +22,7 @@ function Bar({ share, label, tone }: { share: number; label: string; tone: strin
 export function RateTile({ report }: { report: CallReport }) {
   const baseline = report.rate !== null && report.gain !== null ? report.rate - report.gain : null;
   return (
-    <section className="rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
+    <section className="surface-card rounded-2xl px-card-x py-card-y">
       <h2 className="text-label font-semibold text-app-muted">{CALL_TITLES[report.kind]}</h2>
       {report.rate === null || baseline === null ? (
         <p className="mt-2 text-body text-app-muted">Not enough calls to rate.</p>

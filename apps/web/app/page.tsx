@@ -93,7 +93,7 @@ export default async function NoteList({
           figure links to its source.
         </p>
       </section>
-      <div className="mb-6 rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
+      <div className="mb-6 surface-card rounded-2xl px-card-x py-card-y">
         <AskForm examples={askExamples(all, moving)} />
       </div>
       <AgentSteps initial={agent} />

@@ -45,7 +45,7 @@ export default async function AskPage({ searchParams }: Props) {
           <h2 id="ask-choose" className="text-title font-semibold">
             {query} names {answer.matches.length} Solana tokens on CoinGecko. Which one?
           </h2>
-          <ul className="mt-2 divide-y divide-app-hairline rounded-card border border-app-hairline bg-app-card shadow-card">
+          <ul className="mt-2 divide-y divide-app-hairline surface-card rounded-2xl">
             {answer.matches.map((match) => (
               <li key={match.mint}>
                 <a
@@ -66,7 +66,7 @@ export default async function AskPage({ searchParams }: Props) {
         </section>
       )}
       {answer?.kind === 'unknown' && (
-        <p role="status" className="mb-4 text-title">
+        <p role="status" className="mb-4 text-setting-title font-normal">
           {answer.message}
         </p>
       )}
@@ -85,7 +85,7 @@ export default async function AskPage({ searchParams }: Props) {
         />
       )}
       {answer?.kind !== 'job' && (
-        <div className="rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
+        <div className="surface-card rounded-2xl px-card-x py-card-y">
           <AskForm value={query} />
         </div>
       )}

@@ -14,7 +14,7 @@ export function VerdictBlock({ verdict, byId }: { verdict: Verdict; byId: ById }
   return (
     <Card>
       <Badge tone={VERDICT_TONE[verdict.label]}>{VERDICT_TEXT[verdict.label]}</Badge>
-      <p className="mt-2 text-section leading-snug [overflow-wrap:anywhere]">
+      <p className="mt-2 text-section font-normal leading-snug [overflow-wrap:anywhere]">
         <NoteText text={verdict.text} byId={byId} />
       </p>
       <p className="mt-2 text-label text-app-muted">
