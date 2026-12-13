@@ -8,6 +8,7 @@ import type {
   ohlcvTimeframeSchema,
   searchSchema,
   tokenInfoSchema,
+  tokenMarketsSchema,
   tokenPoolsSchema,
   tokenPricesSchema,
   tokenSchema,
@@ -53,6 +54,8 @@ export interface CoingeckoSource {
   token(mint: string): Promise<Sourced<z.infer<typeof tokenSchema>>>;
   /** USD price of several mints in one call, at most `COINGECKO_PRICE_BATCH`. */
   tokenPrices(mints: readonly string[]): Promise<Sourced<z.infer<typeof tokenPricesSchema>>>;
+  /** Price, 24 h change and 24 h volume of several tokens in one call. */
+  tokenMarkets(mints: readonly string[]): Promise<Sourced<z.infer<typeof tokenMarketsSchema>>>;
   tokenInfo(mint: string): Promise<Sourced<z.infer<typeof tokenInfoSchema>>>;
   /** `withToken` asks for the token itself (its picture) in the same response. */
   tokenPools(

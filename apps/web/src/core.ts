@@ -67,6 +67,7 @@ export const {
   formatAddress,
   formatPeriod,
   formatTime,
+  formatPrice,
   formatUsd,
   signedUsd,
   explorerPageUrl,

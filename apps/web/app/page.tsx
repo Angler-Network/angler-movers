@@ -22,7 +22,9 @@ import {
   readStatus,
   showsCoingecko,
 } from '@/src/core';
+import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
+import { sortRows, tabHref, tabOf } from '@/src/moving-tabs';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -38,14 +40,23 @@ export const dynamic = 'force-dynamic';
 export default async function NoteList({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string | string[] }>;
+  searchParams: Promise<{ page?: string | string[]; tab?: string | string[] }>;
 }) {
   const config = loadConfig();
-  const page = pageOf((await searchParams).page);
+  const params = await searchParams;
+  const page = pageOf(params.page);
+  const tab = tabOf(params.tab);
   const [all, whoKnew] = await Promise.all([listNotes(config), listWhoKnew(config)]);
   const moving = await listMoving(config, all);
   const perToken = groupByToken(moving);
-  const movingPage = paged(perToken, page, config.webPageSize);
+  const markets = await tokenMarkets(
+    config,
+    perToken.map(({ item }) => ({
+      mint: item.move.token.mint,
+      pool: poolOf((item.liquidity ?? item.volume ?? item.change)?.source.endpoint),
+    })),
+  );
+  const movingPage = paged(sortRows(perToken, tab, markets), page, config.webPageSize);
   const status = await readStatus(config);
   const agent = await agentView(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
@@ -110,12 +121,14 @@ export default async function NoteList({
           ) : (
             <MovingTable
               rows={movingPage.rows}
+              markets={markets}
+              tab={tab}
               siteDemo={config.demoMode}
-              subtitle="Newest first, one row per token. Each figure links to its source."
+              subtitle="One row per token. The move links to its source; price, 24h and 7d are read from CoinGecko."
             />
           )}
           <ShowMore
-            href={`/?page=${page + 1}`}
+            href={`${tabHref(tab)}${tab === 'traded' ? '?' : '&'}page=${page + 1}`}
             remaining={movingPage.remaining}
             size={config.webPageSize}
           />
