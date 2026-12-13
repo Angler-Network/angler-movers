@@ -27,6 +27,13 @@ export const whoKnew = (() => {
  * A coin with a recorded CoinGecko page and search, a Solana address, and no note: the demo can
  * resolve its symbol only through the search, not through the notes.
  */
+/** The row of the recorded Who knew note in a list: the feed row whose headline links to the note. */
+export const whoKnewRow = (page: Page) =>
+  page.locator('main li', { has: page.locator(`a[href="/who-knew/${whoKnew.id}"]`) }).first();
+
+/** The tags of a row: the pills and the uppercase tag of an unusual flow. */
+export const ROW_TAGS = '.rounded-chip, .rounded-sm.uppercase';
+
 export const searchOnlyToken = (() => {
   const noted = new Set([...manifest.tokens.map((token) => token.mint), manifest.whoknew?.mint]);
   const searches = new Set(readdirSync(join(FIXTURES, 'coingecko/search')));

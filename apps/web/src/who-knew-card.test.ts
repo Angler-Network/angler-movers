@@ -35,13 +35,8 @@ const note = (covered: 'yes' | 'no') => ({
 describe('cardLine', () => {
   it('reads each figure from a stored item and names the window the trades cover', () => {
     const line = cardLine(note('yes'));
-    expect(line?.figures.map(({ text }) => text)).toEqual([
-      'Bought $925.93',
-      'Sold nothing',
-      '2 wallets',
-      'Price after +0.05%',
-    ]);
-    expect(line?.figures[3]?.direction).toBe('up');
+    expect(line?.figures).toEqual(['Bought $925.93', 'Sold nothing', '2 wallets']);
+    expect(line?.after).toEqual({ text: '+0.05%', direction: 'up' });
     expect(line?.window).toBe('full window');
   });
 

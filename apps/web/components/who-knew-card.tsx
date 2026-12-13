@@ -1,78 +1,96 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
-import Link from 'next/link';
-import { Badge } from '@/components/badge';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
-import { NetFlowBar } from '@/components/net-flow-bar';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
-import { VerdictPill } from '@/components/verdict';
-import { hasFlow, noFlowLine } from '@/src/core';
-import { searchText } from '@/src/format';
+import { NewsRow } from '@/components/ui/news-row';
+import { ScoreBox } from '@/components/ui/score-box';
+import { SeverityBadge } from '@/components/ui/severity-badge';
+import { SymbolChip } from '@/components/ui/symbol-chip';
+import { hasFlow, noFlowLine, VERDICT_TEXT } from '@/src/core';
+import { hostOf, searchText } from '@/src/format';
 import { noteVerdict } from '@/src/verdict';
-import { type CardFigure, cardLine } from '@/src/who-knew-card';
+import { cardLine } from '@/src/who-knew-card';
 
-const PRICE_TONE = { up: 'text-app-up', down: 'text-app-down' } as const;
+const UNUSUAL = new Set(['unusual-buying', 'unusual-selling']);
 
-function Figures({ note }: { note: WhoKnewNote }) {
-  const line = cardLine(note);
-  if (!line || line.figures.length === 0) return null;
-  const figure = ({ text, direction }: CardFigure) =>
-    direction ? <span className={`font-medium ${PRICE_TONE[direction]}`}>{text}</span> : text;
-  const last = line.figures.length - 1;
-  return (
-    <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 text-body">
-      {line.figures.map((item, index) => (
-        <span key={item.text}>
-          {figure(item)}
-          {index < last && <span className="text-app-faint"> ·</span>}
-        </span>
-      ))}
-      {line.window && (
-        <span className="text-label text-app-muted">Trades before: {line.window}</span>
-      )}
-    </p>
-  );
+/** The host of the news link, the source line of the row; nothing when the link does not parse. */
+function sourceOf(url: string): string | undefined {
+  try {
+    return hostOf(url);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
- * A Who knew note as a card of four rows: the token, the verdict and the age of the news; the
- * headline; one line of figures; the flow bar. The whole card is the link to the note, so the figures
- * are plain text here and linked to their sources on the note.
+ * A Who knew note as a row of a news feed: the token, a tag when the flow before the news was
+ * unusual, the source and the age of the news; the headline, which links to the note; the flow
+ * before it and the window the trades cover; the token with the direction of the price after, whose
+ * change ends the first line. The figures are plain text here and linked to their sources on the note.
  */
 export function WhoKnewCard({ note, config }: { note: WhoKnewNote; config: Config }) {
   const verdict = noteVerdict(note, config);
+  const flow = hasFlow(note);
+  const line = flow ? cardLine(note) : undefined;
+  const unusual = verdict !== undefined && UNUSUAL.has(verdict.label);
+  const source = sourceOf(note.news.url);
+  const after = line?.after;
   return (
-    <li
-      data-mint={note.token.mint}
-      data-search={searchText(note.token)}
-      className="border-b border-app-hairline last:border-b-0"
-    >
-      <Link href={`/who-knew/${note.id}`} className="block px-4 py-4 hover:bg-app-chip">
-        <div className="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="inline-flex items-center gap-2">
-            <TokenAvatar symbol={note.token.symbol} image={note.token.image} size="card" />
-            <span className="text-title font-semibold">{note.token.symbol}</span>
-          </span>
-          {hasFlow(note) ? (
-            verdict && <VerdictPill verdict={verdict} />
+    <li data-mint={note.token.mint} data-search={searchText(note.token)}>
+      <NewsRow
+        edge={unusual ? 'important' : 'none'}
+        icon={<TokenAvatar symbol={note.token.symbol} image={note.token.image} size="row" />}
+        meta={
+          <>
+            {unusual && verdict && (
+              <SeverityBadge severity="important" label={VERDICT_TEXT[verdict.label]} />
+            )}
+            {flow && <CoverageBadge note={note} quiet />}
+            {source && <span>{source}</span>}
+            <LanguageTag language={note.news.language} />
+            {note.demo && !config.demoMode && <DemoBadge />}
+            <span className="whitespace-nowrap tabular-nums">
+              <span className="sr-only">Published </span>
+              <RelativeTime iso={note.news.publishedAt} short />
+            </span>
+          </>
+        }
+        end={
+          after && (
+            <ScoreBox tone={unusual ? 'important' : 'neutral'} title="Price change after the news">
+              <span className="sr-only">Price after </span>
+              {after.text}
+            </ScoreBox>
+          )
+        }
+        headline={note.news.title}
+        href={`/who-knew/${note.id}`}
+        summary={
+          <>
+            <EnglishSummary summary={note.news.summary} max={config.webCardSummaryChars} />
+            {flow ? (
+              line && (
+                <p className="mt-0.5">
+                  <span className="text-app-ink">{line.figures.join(' · ')}</span>
+                  {!unusual && verdict && ` · ${VERDICT_TEXT[verdict.label]}`}
+                  {line.window && ` · Trades before: ${line.window}`}
+                </p>
+              )
+            ) : (
+              <p className="mt-0.5">{noFlowLine(note)}</p>
+            )}
+          </>
+        }
+        chips={
+          after?.direction ? (
+            <SymbolChip symbol={note.token.symbol} up={after.direction === 'up'} />
           ) : (
-            <Badge>{noFlowLine(note)}</Badge>
-          )}
-          {hasFlow(note) && <CoverageBadge note={note} quiet />}
-          <LanguageTag language={note.news.language} />
-          {note.demo && !config.demoMode && <DemoBadge />}
-          <span className="ml-auto whitespace-nowrap text-label text-app-faint">
-            <span className="sr-only">Published </span>
-            <RelativeTime iso={note.news.publishedAt} short />
-          </span>
-        </div>
-        <p className="mt-1.5 line-clamp-2 text-title font-medium leading-snug">{note.news.title}</p>
-        <EnglishSummary summary={note.news.summary} max={config.webCardSummaryChars} />
-        {hasFlow(note) && <Figures note={note} />}
-        {hasFlow(note) && <NetFlowBar note={note} />}
-      </Link>
+            <span className="text-[13px] font-semibold text-app-ink">{note.token.symbol}</span>
+          )
+        }
+      />
     </li>
   );
 }
