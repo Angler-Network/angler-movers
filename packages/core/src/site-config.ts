@@ -1,24 +1,8 @@
 import { z } from 'zod';
 
-const link = z.object({ name: z.string().min(1), url: z.url() });
-
-/** "Name=url,Name=url": the order is the order the foot of the page lists them in. */
-const links = z.string().transform((value, ctx) =>
-  value.split(',').flatMap((pair) => {
-    const at = pair.indexOf('=');
-    const parsed = link.safeParse({
-      name: pair.slice(0, at).trim(),
-      url: pair.slice(at + 1).trim(),
-    });
-    if (at > 0 && parsed.success) return [parsed.data];
-    ctx.addIssue({ code: 'custom', message: `"${pair}" is not Name=url` });
-    return [];
-  }),
-);
-
 /** Env variables of the frame every page shares: the repository button and the foot of the page. */
 export const siteEnvShape = {
-  // The public repository: the top bar shows its stars, the foot of the page links it.
+  // The public repository: the top bar and the foot of the page show its stars.
   WEB_REPO: z
     .string()
     .regex(/^[\w.-]+\/[\w.-]+$/)
@@ -30,13 +14,6 @@ export const siteEnvShape = {
   // A slower answer is dropped: the button then shows no count.
   WEB_GITHUB_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(3_000),
   WEB_ANGLER_HOME_URL: z.url().default('https://www.angler.network'),
-  WEB_ANGLER_NEWS_URL: z.url().default('https://news.angler.network'),
-  // The products of the Angler family the foot of the page lists, this one included.
-  WEB_FAMILY_LINKS: links.default([
-    { name: 'Angler Movers', url: 'https://movers.angler.network' },
-    { name: 'Angler Fills', url: 'https://fills.angler.network' },
-    { name: 'Angler Pocket', url: 'https://pocket.angler.network' },
-  ]),
   // The demo video: the foot of the page links it only when it is set.
   DEMO_VIDEO_URL: z.url().optional(),
 };
@@ -53,8 +30,6 @@ export function buildSiteConfig(env: SiteEnv) {
       timeoutMs: env.WEB_GITHUB_TIMEOUT_MS,
     },
     anglerHomeUrl: env.WEB_ANGLER_HOME_URL,
-    anglerNewsUrl: env.WEB_ANGLER_NEWS_URL,
-    family: env.WEB_FAMILY_LINKS,
     demoVideoUrl: env.DEMO_VIDEO_URL,
   } as const;
 }

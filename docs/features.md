@@ -108,7 +108,7 @@ npm run movers -- follow "$WALLET"
 
 ## Telegram and Discord
 
-A post is a card: the finding first (a Who knew note: the token and its label, then the verdict sentence; a move note: the token, the change and its period, and the cause label), three figures (Bought, Sold and Price after, or Change, Volume and Liquidity), the pages behind them, a link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution. Discord shows it as an embed with a colour (teal for buying or a rise, red for selling or a fall, grey otherwise) and three inline fields; Telegram posts the same order as one message. A card is about 600 characters. A note with no card (the early buyers notes) is posted as the full render. Set `WEB_CHANNEL_URL` to a public channel and the foot of every page links it.
+A post is a card: the finding first (a Who knew note: the token and its label, then the verdict sentence; a move note: the token, the change and its period, and the cause label), three figures (Bought, Sold and Price after, or Change, Volume and Liquidity), the pages behind them, a link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution. Discord shows it as an embed with a colour (teal for buying or a rise, red for selling or a fall, grey otherwise) and three inline fields; Telegram posts the same order as one message. A card is about 600 characters. A note with no card (the early buyers notes) is posted as the full render.
 
 Set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` for Telegram. Set `DISCORD_WEBHOOK_URL` for Discord. A channel is on when all its variables are set. The adapters call the Telegram Bot API and the Discord webhook with `fetch`.
 
