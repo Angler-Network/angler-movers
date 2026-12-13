@@ -45,6 +45,8 @@ async function lookup(config: Config, source: CoingeckoSource, query: string): P
     config.coingecko.network,
     stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
     config.detector.lookupConcurrency,
+    undefined,
+    config.coingecko.nativeCoin,
   );
   if ('token' in mapping) return { symbol };
   if (mapping.kind === 'no Solana mint') {

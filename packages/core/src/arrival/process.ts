@@ -15,6 +15,8 @@ export interface ProcessorDeps {
   /** The category names of a stablecoin: a skipped coin of one says so. */
   stablecoin: RegExp;
   lookupConcurrency: number;
+  /** The coin of the chain itself and its wrapped mint: news about SOL reads the SOL pools. */
+  nativeCoin?: { id: string; mint: string } | undefined;
   /** Where the coin's name or symbol must stand for the coin to be the subject. Empty: any tagged coin. */
   subjectFields: readonly SubjectField[];
   seen: SeenStore;
@@ -51,6 +53,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
     network,
     stablecoin,
     lookupConcurrency,
+    nativeCoin,
     subjectFields,
     seen,
     titleRules,
@@ -102,7 +105,15 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
         continue;
       }
       const { name, match } = verdict;
-      const mapping = await mapSymbol(source, symbol, network, stablecoin, lookupConcurrency, name);
+      const mapping = await mapSymbol(
+        source,
+        symbol,
+        network,
+        stablecoin,
+        lookupConcurrency,
+        name,
+        nativeCoin,
+      );
       if ('skip' in mapping) {
         await skip(symbol, mapping.kind, mapping.skip);
         continue;

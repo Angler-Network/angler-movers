@@ -69,6 +69,8 @@ export async function mapSymbol(
   stablecoin: RegExp,
   concurrency: number,
   name?: string,
+  /** The coin of the chain itself, which CoinGecko lists with no platform, and the mint it trades under: SOL as wrapped SOL. */
+  nativeCoin?: { id: string; mint: string },
 ): Promise<TokenMapping> {
   const label = name ? ` named ${name}` : '';
   try {
@@ -78,7 +80,8 @@ export async function mapSymbol(
       return { skip: `no ranked CoinGecko coin${label}`, kind: 'no ranked CoinGecko coin' };
     const pages = await mapLimit(candidates, concurrency, (c) => pageOf(source, c.id));
     const found = pages.flatMap((page) => {
-      const mint = native(page, network);
+      const mint =
+        native(page, network) ?? (page && page.id === nativeCoin?.id ? nativeCoin.mint : undefined);
       return page && mint ? [{ page, mint }] : [];
     });
     if (found.length > 1) {

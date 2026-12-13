@@ -40,6 +40,7 @@ export { titleKind } from './kind.ts';
 const rulesOf = (config: Config, source: CoingeckoSource) => ({
   source,
   network: config.coingecko.network,
+  nativeCoin: config.coingecko.nativeCoin,
   stablecoin: stablecoinCategory(config.coingecko.stablecoinCategorySuffix),
   lookupConcurrency: config.detector.lookupConcurrency,
   subjectFields: config.arrival.subjectFields,
