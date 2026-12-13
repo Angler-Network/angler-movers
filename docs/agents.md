@@ -32,7 +32,7 @@ claude mcp add angler-movers-local -e DEMO_MODE=true -- node /path/to/angler-mov
 | Tool | Call it to | Input | Key output fields | Cost |
 | --- | --- | --- | --- | --- |
 | `list_who_knew` | find Who knew events: the strongest, a verdict, a token | `sort` (`strongest`, `newest`), `label`, `token`, `since`, `limit`, `offset` | `notes[].verdict.{label,text,bought,sold,wallets,priceAfterPct,covered}`, `notes[].url`, `total`, `nextOffset` | Store read |
-| `who_knew` | read the full note of a news id, or all notes of a token | `query`: news id (digits), symbol or mint | `notes[].verdict`, `notes[].summary`, `notes[].evidence[].source.url`, `notes[].url` | Store read. A news id with no note is analysed now: about 10 to 20 CoinGecko calls, 10 to 40 s |
+| `who_knew` | read the full note of a news id, or all notes of a token | `query`: news id (digits), symbol or mint | `notes[].verdict`, `notes[].summary`, `notes[].evidence[].source.url`, `notes[].url` | Store read. Over stdio only, a news id with no note is analysed now: about 10 to 20 CoinGecko calls, 10 to 40 s. Over HTTP it answers from the store only. |
 | `list_move_notes` | see the move notes already written | none | `notes[].headline`, `notes[].move`, `notes[].url`, `whoKnewResult` | Store read |
 | `get_move_note` | read one move note | `id`, `markdown` | `note.draft`, `note.evidence[].source.url`, `note.url` | Store read |
 | `repeat_early_buyers` | list the repeat early buyers | `markdown` | `report.buyers[].events[]` | Store read |
@@ -41,6 +41,8 @@ claude mcp add angler-movers-local -e DEMO_MODE=true -- node /path/to/angler-mov
 | `get_evidence` | see the facts a note would use | `token`, `window` | `evidence[]` | About 15 to 25 CoinGecko calls |
 
 `list_notes` and `get_note` are older names of `list_move_notes` and `get_move_note`. `early_buyers_active` is experimental.
+
+The web pages also call three routes of their own, which are not part of this API and may change: `/api/agent` (the agent's step log for the home page), `/api/ask/{id}` (the progress of a question asked on `/ask`) and `/api/token-suggest` (the suggestions of the token field). Use the routes below and the MCP tools instead.
 
 ## 3. JSON routes
 
