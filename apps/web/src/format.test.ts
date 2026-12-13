@@ -4,7 +4,8 @@ import { pctDirection, signedPctText } from './format.ts';
 
 describe('the signed percent of the browser', () => {
   const CASES = [
-    6.574, -6.574, 0, -0.004, 0.004, -0.005, 0.005, 120.5, -99.999, 57.5, 1_468_787.66,
+    6.574, -6.574, 0, -0.004, 0.004, -0.005, 0.005, 120.5, -99.999, -99.996, -99.99996, -100, 57.5,
+    1_468_787.66,
   ];
 
   it.each(CASES)('is the same text as the core one for %d', (pct) => {
