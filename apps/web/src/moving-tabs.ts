@@ -40,9 +40,12 @@ export function withYoungPools<T extends Row>(
 ): Map<string, TokenMarket> {
   const shown = new Map(markets);
   for (const { item } of rows) {
-    const opened = Date.parse(String(item.created?.value ?? ''));
     const market = shown.get(item.move.token.mint);
-    if (market && now - opened < DAY_MS) {
+    // The note stores the creation time only when the pool is younger than the move's own window; the
+    // candles of the 7 d line show when a pool older than that first traded.
+    const created = Date.parse(String(item.created?.value ?? ''));
+    const opened = Number.isFinite(created) ? created : market?.firstTradeAt;
+    if (market && opened !== undefined && now - opened < DAY_MS) {
       shown.set(item.move.token.mint, { ...market, change24h: undefined, young: true });
     }
   }

@@ -56,6 +56,20 @@ describe('the tabs of the moving table', () => {
     expect(order('losers')).toEqual(['B', 'A', 'OLD', 'C', 'ZETA']);
   });
 
+  it('also takes a pool as young when its first candle is under a day old', () => {
+    const NOW = Date.parse('2026-12-13T12:00:00Z');
+    // USPR, 13 Dec: a 1 h move on a pool opened at 09:16 read +15,669.76% over 24 h; its note stored no creation time.
+    const uspr = row('USPR', 26.73, 10);
+    const read = new Map([
+      ['USPR-mint', { change24h: 15_669.76, firstTradeAt: Date.parse('2026-12-13T09:00:00Z') }],
+      ['A-mint', { change24h: 4, firstTradeAt: Date.parse('2026-12-06T12:00:00Z') }],
+    ]);
+    const markets = withYoungPools(read, [uspr, rows[0] as ReturnType<typeof row>], NOW);
+    expect(markets.get('USPR-mint')?.young).toBe(true);
+    expect(markets.get('USPR-mint')?.change24h).toBeUndefined();
+    expect(markets.get('A-mint')?.change24h).toBe(4);
+  });
+
   it('reads the tab from the address and writes it back', () => {
     expect(tabOf(undefined)).toBe('traded');
     expect(tabOf('losers')).toBe('losers');
