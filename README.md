@@ -6,7 +6,7 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 
 [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)
 
-![A Who knew note in demo mode with the sheet of a figure open: the transactions that add up to it and the API call](docs/screenshots/whoknew-note.png)
+![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
 
 ```sh
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
@@ -70,23 +70,23 @@ Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-ta
 
 ## What it looks like
 
-All four pictures are demo data: the production build in demo mode, from the recorded data, taken on 12 December 2026 with Playwright at the current `main`, in the dark theme (the design of the site). The "Demo data" label in the header of each picture says so. The live instance (<https://movers.angler.network>) shows other notes, because its data changes.
+All four pictures are of the live instance (<https://movers.angler.network>), taken on 13 December 2026 with Playwright at the current `main`, in the dark theme (the default). The live data changes, so the site shows other notes and figures now.
 
-The home page on a 1280 px screen. The status line says demo mode runs no agent. Under it the page leads with a Who knew note about ETCHY: the verdict "Unusual buying before", the count of buyers before publication, the news item and when it was published, the USD bought and sold in the 15 minutes before it, and the price change after. "Moving now" lists the moves (PUMP, PQC, QI, ANSEM): each card has the change and its period, a label for what the data shows next to the move ("Seen with news", "Cause not known"), the volume and liquidity of the top pool, and a link to the move note. A filter field narrows the list, and the box "Your tokens" at the end previews the tokens a wallet holds.
+The home page on a 1440 px screen. The status line says when the agent last checked and how many tokens, pools and news items it watches. The hero asks "Who knew?" and takes a symbol or a mint to explain. "Moving now" is a table of the tokens that moved, one row per token with its price, 24 h change, the move, 24 h volume, a 7 day line and what the data shows next to the move, in tabs (most traded, gainers, losers, newest); "Before the news" on the right is the strongest Who knew note of the last days. A ticker of the watched tokens runs along the foot.
 
-![The home page in demo mode: the status line, the first Who knew note, about ETCHY, then the move cards and the wallet box](docs/screenshots/home.png)
+![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
 
-A Who knew note about ETCHY with the sheet of a figure open. Behind the sheet: the verdict and its sentence, the facts of the note, the chart of the USD bought and sold in each minute around the news, and "Buyers before publication" (1 buyer in this pool, 2 more in other pools). The sheet is what a click on the figure "Bought" opens: its value, the 10 transactions of the window that add up to $1,173.95 (time, side, wallet, USD, explorer link), and the CoinGecko API call that returned them, without the key.
+A whole Who knew note about PUMP on a 1280 px screen: the news item, "Whole window covered", the verdict "Unusual buying before" with its sentence and the figures it rests on (bought, sold, wallets, bought before that, price after), the price before and after the publication, the chart of the USD bought and sold in each minute around the news, the buyers before publication with their explorer links, the line that says what the trade data covers and what it does not show, the closed groups (why the news is linked to the token, the other pools, every sentence with its source, every figure), and "Powered by CoinGecko API". Each figure opens the transactions that add up to it and the CoinGecko API call that returned them.
 
-![A Who knew note in demo mode with the sheet of the figure "Bought" open: the transactions that add up to it and the API call](docs/screenshots/whoknew-note.png)
+![A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution](docs/screenshots/whoknew-note.png)
 
-The token page of ETCHY (the search icon in the header opens the search for a symbol or a mint). It shows the token with its mint and a copy control, and the Who knew notes about it as the same rows the list shows. A token with no note says why it has none, and in demo mode that the feed was not read.
+The Who knew list on a 1280 px screen: the order and filter controls, then one row per news item, in the anatomy of a news feed: the token, a tag when the flow before the news was unusual, the source and the age, the headline, the USD bought and sold with the wallets and the window the trades cover, and the price change after. The column on the right counts the news items with a note and how the trades before them read (unusual buying, unusual selling, nothing unusual, too little data).
 
-![The token page of ETCHY in demo mode: the mint with a copy control and the Who knew note about the token](docs/screenshots/token-page.png)
+![The Who knew list on the live instance: one row per news item with the flow before it and the price change after, and the counts of the verdicts on the right](docs/screenshots/whoknew-list.png)
 
-The track record page on a 390 px phone screen: how often the calls on size and on risk were right, each against the best simple rule, one line on the direction ("not stated, it did not beat chance"), and the last graded notes with the price source of each grade. The method is one link away.
+The home page on a 390 px phone screen: the same status line, hero and question field, then "Before the news" with the strongest Who knew note; the Moving now table follows further down.
 
-![The track record page on a phone: the size and risk rates against their baselines, the direction line and the last graded notes](docs/screenshots/track-record-phone.png)
+![The home page of the live instance on a phone: the status line, the hero with the question field and the strongest Who knew note](docs/screenshots/home-phone.png)
 
 A move note has no picture here; `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view.
 
