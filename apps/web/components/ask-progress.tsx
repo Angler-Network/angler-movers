@@ -11,15 +11,25 @@ const MS_PER_SEC = 1_000;
  * A note being written for a visitor: the steps as they happen, read again every `pollSec`. When the
  * note is stored the page opens it; a failure stays on the step it stopped at, with its reason.
  */
-export function AskProgress({ initial, pollSec }: { initial: AskJob; pollSec: number }) {
+export function AskProgress({
+  initial,
+  pollSec,
+  serverNow,
+}: {
+  initial: AskJob;
+  pollSec: number;
+  /** The time of the server when it drew the page: the first render matches it, so the page hydrates without a mismatch. */
+  serverNow: number;
+}) {
   const router = useRouter();
   const [job, setJob] = useState(initial);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(serverNow);
+  const [offset] = useState(() => serverNow - Date.now());
 
   useEffect(() => {
     if (job.state === 'done' && job.noteId) router.replace(`/notes/${job.noteId}`);
     if (job.state !== 'running') return;
-    const tick = setInterval(() => setNow(Date.now()), MS_PER_SEC);
+    const tick = setInterval(() => setNow(Date.now() + offset), MS_PER_SEC);
     const read = setInterval(async () => {
       const response = await fetch(`/api/ask/${job.id}`, { cache: 'no-store' }).catch(
         () => undefined,
@@ -30,7 +40,7 @@ export function AskProgress({ initial, pollSec }: { initial: AskJob; pollSec: nu
       clearInterval(tick);
       clearInterval(read);
     };
-  }, [job.id, job.state, job.noteId, pollSec, router]);
+  }, [job.id, job.state, job.noteId, pollSec, router, offset]);
 
   const active = job.run.steps.find((step) => !step.endedAt);
   const status =
