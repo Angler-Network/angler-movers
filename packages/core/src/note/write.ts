@@ -23,6 +23,22 @@ const MAX_ATTEMPTS = 2;
 
 type Outcome = { ok: true; draft: NoteDraft } | { ok: false; issues: GroundingIssue[] };
 
+/**
+ * A draft whose only fault is sentences that repeat what the agent states itself (the creation of a
+ * young pool), without them; undefined when another fault remains or no sentence would be left.
+ * Leaving a sentence out never adds a claim, and the draft is checked again in full.
+ */
+function withoutRepeats(
+  draft: NoteDraft,
+  issues: readonly GroundingIssue[],
+): NoteDraft | undefined {
+  if (!issues.every((issue) => issue.droppable && issue.where.startsWith('sentence ')))
+    return undefined;
+  const dropped = new Set(issues.map((issue) => Number(issue.where.slice('sentence '.length)) - 1));
+  const sentences = draft.sentences.filter((_, index) => !dropped.has(index));
+  return sentences.length > 0 ? { ...draft, sentences } : undefined;
+}
+
 function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   const parsed = noteDraftSchema.safeParse(raw);
   if (!parsed.success) {
@@ -33,7 +49,10 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   const grounding = checkGrounding(draft, evidence);
   if (!grounding.ok) return grounding;
   const issues = [...checkFigureKinds(draft, evidence), ...checkConsistency(draft, evidence)];
-  if (issues.length > 0) return { ok: false, issues };
+  if (issues.length > 0) {
+    const mended = withoutRepeats(draft, issues);
+    return mended ? validate(mended, evidence) : { ok: false, issues };
+  }
   const added = [youngPoolSentence(evidence), candleCoverageSentence(evidence)].flatMap(
     (sentence) => (sentence ? [sentence] : []),
   );

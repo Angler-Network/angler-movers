@@ -6,6 +6,8 @@ export const placeholderPattern = (): RegExp => /\{(e\d+)\}/g;
 export type GroundingIssue = {
   where: 'headline' | 'output' | `sentence ${number}`;
   problem: string;
+  /** The sentence only repeats what the agent states itself: leaving it out mends the note. */
+  droppable?: true;
 };
 
 export type GroundingResult = { ok: true } | { ok: false; issues: GroundingIssue[] };

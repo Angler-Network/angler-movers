@@ -134,6 +134,7 @@ export function youngPoolRepeatIssues(
             {
               where,
               problem: `states ${what} ({${id}}) again. The agent adds a sentence that states it once. Drop {${id}} from the sentence.`,
+              droppable: true as const,
             },
           ]
         : [],
