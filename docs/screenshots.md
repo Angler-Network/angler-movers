@@ -6,9 +6,9 @@ All four screenshots are of the live instance (<https://movers.angler.network>),
 
 ## Home page
 
-The home page on a 1440 px screen. The status line says when the agent last checked and how many tokens, pools and news items it watches. The hero asks "Who knew?" and takes a symbol or a mint to explain. "Moving now" is a table of the tokens that moved, one row per token with its price, 24 h change, the move, 24 h volume, a 7 day line and what the data shows next to the move, in tabs (most traded, gainers, losers, newest); "Before the news" on the right is the strongest Who knew note of the last days. A ticker of the watched tokens runs along the foot.
+The first screen of the home page on a 1440 px screen. The status line says when the agent last checked and how many tokens, pools and news items it watches. The hero says "See what traded before the news.", what the agent watches all the time and what it reads on demand, and takes a symbol or a mint to explain. "The agent now" shows the run in progress, step by step, with a link to a whole recorded run. Further down, "Moving now" is a table of the tokens that moved and "Before the news" is the strongest Who knew note of the last days. A ticker of the watched tokens runs along the foot.
 
-![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](screenshots/home.png)
+![The first screen of the home page of the live instance: the hero with the question field and the agent at work](screenshots/home.png)
 
 ## Main flow
 
@@ -18,9 +18,9 @@ An animation of the main flow on the live instance: a token moves, its note link
 
 ## Who knew note
 
-A whole Who knew note about PUMP on a 1280 px screen: the news item, "Whole window covered", the verdict "Unusual buying before" with its sentence and the figures it rests on (bought, sold, wallets, bought before that, price after), the price before and after the publication, the chart of the USD bought and sold in each minute around the news, the buyers before publication with their explorer links, the line that says what the trade data covers and what it does not show, the closed groups (why the news is linked to the token, the other pools, every sentence with its source, every figure), and "Powered by CoinGecko API". Each figure opens the transactions that add up to it and the CoinGecko API call that returned them.
+The top of a Who knew note about PUMP on a 1280 px screen: the news item, "Whole window covered", the line "Written by fixed rules from the trades, no model.", the verdict "Unusual buying before" with its sentence and the figures it rests on (bought, sold, wallets, bought before that, price after), the price before and after the publication and the start of the chart of the USD bought and sold in each minute around the news. Further down the note has the buyers before publication with their explorer links, the line that says what the trade data covers, the data each figure was read from, and "Powered by CoinGecko API". Each figure opens the transactions that add up to it and the CoinGecko API call that returned them.
 
-![A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution](screenshots/whoknew-note.png)
+![The top of a Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication and the flow chart](screenshots/whoknew-note.png)
 
 ## Who knew list
 
@@ -30,10 +30,10 @@ The Who knew list on a 1280 px screen: the order and filter controls, then one r
 
 ## Home page on a phone
 
-The home page on a 390 px phone screen: the same status line, hero and question field, then "Before the news" with the strongest Who knew note; the Moving now table follows further down.
+The home page on a 390 px phone screen: the same status line, hero and question field; the agent at work, the Moving now table and "Before the news" follow further down.
 
-![The home page of the live instance on a phone: the status line, the hero with the question field, the strongest Who knew note, the ticker tape and the tab bar](screenshots/home-phone.png)
+![The home page of the live instance on a phone: the status line, the hero with the question field, the ticker tape and the tab bar](screenshots/home-phone.png)
 
 ## Move note
 
-A move note has no picture here. `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view.
+A move note has no picture here. `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view. [Watch the agent work](https://movers.angler.network/run) shows one move note with every call the agent made for it.
