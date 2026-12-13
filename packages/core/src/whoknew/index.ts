@@ -24,6 +24,7 @@ export {
   strongest,
 } from './rank.ts';
 export {
+  eventTitles,
   type RepeatBuyer,
   type RepeatEvent,
   type RepeatReport,

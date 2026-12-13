@@ -116,6 +116,10 @@ export const whoKnewNoteSchema = z.object({
     language: z.string().optional(),
     /** Angler's English summary of a post whose title is in another language. */
     summary: z.string().optional(),
+    /** The post's own title when `title` is Angler's English translation of it. Absent in notes stored before it was kept. */
+    originalTitle: z.string().optional(),
+    /** The language code of the post's own title (`zh`): of `originalTitle` when set, else of `title`. */
+    lang: z.string().optional(),
   }),
   token: z.object({ symbol: z.string(), mint: z.string(), image: z.httpUrl().optional() }),
   draft: noteDraftSchema,

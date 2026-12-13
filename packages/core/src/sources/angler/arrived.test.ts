@@ -60,6 +60,7 @@ describe('enriched channel message', () => {
       id: 1236516,
       title: 'English',
       titleTranslated: true,
+      originalTitle: 'Original',
       url: 'https://example.com/a',
       publishedAt: '2026-12-08T11:29:31Z',
       coins: ['QI', 'SOL'],

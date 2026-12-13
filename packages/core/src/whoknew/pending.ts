@@ -7,6 +7,7 @@ const newsEventSchema = z.object({
   newsId: z.number().int(),
   title: z.string(),
   titleTranslated: z.boolean().optional(),
+  originalTitle: z.string().optional(),
   language: z.string().optional(),
   lang: z.string().optional(),
   summary: z.string().optional(),

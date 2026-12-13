@@ -35,12 +35,16 @@ export type ArrivedNews = {
   unique?: boolean | undefined;
   /** `title` is Angler's English translation: the post's own title differs. */
   titleTranslated?: boolean | undefined;
+  /** The post's own title, kept when `title` is Angler's English translation of it. */
+  originalTitle?: string | undefined;
 };
 
 /** The English title Angler gives a post in another language, or the post's own title. */
 function titleOf(title: string, english: string | null | undefined) {
   const translated = english != null && english !== title;
-  return { title: translated ? english : title, titleTranslated: translated };
+  return translated
+    ? { title: english, titleTranslated: true, originalTitle: title }
+    : { title, titleTranslated: false };
 }
 
 /** A publisher offset is possible (the realtime stage is raw), so a time is normalised to UTC. */

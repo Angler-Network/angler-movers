@@ -12,11 +12,22 @@ function byImportance(a: NewsItem, b: NewsItem): number {
 }
 
 /** The headline is the first line: a translated title can carry the start of the article after it. */
-function headline(item: NewsItem, maxChars: number): string {
-  const line = item.title.split('\n')[0]?.trim() ?? '';
+function headline(title: string, maxChars: number): string {
+  const line = title.split('\n')[0]?.trim() ?? '';
   return line.length <= maxChars
     ? line
     : `${line.slice(0, maxChars - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
+}
+
+/** The source of a headline, with the post's own title and language beside Angler's English one. */
+function headlineSource(item: NewsItem, at: string, maxChars: number) {
+  const original = item.originalTitle && headline(item.originalTitle, maxChars);
+  const lang = original || item.originalTitle === undefined ? item.lang : undefined;
+  return {
+    ...anglerSource(item.url, at),
+    ...(original && { originalTitle: original }),
+    ...(lang && { lang }),
+  };
 }
 
 /** One item per article: the same URL can come back under two ids. */
@@ -36,9 +47,10 @@ export function newsItems(
 ): EvidenceDraft[] {
   return uniqueByUrl([...items].sort(byImportance))
     .flatMap((item) => {
-      const title = headline(item, limits.headlineMaxChars);
+      const title = headline(item.title, limits.headlineMaxChars);
       if (!title) return [];
-      return entry('news', labelOf(item), title, 'text', anglerSource(item.url, at));
+      const source = headlineSource(item, at, limits.headlineMaxChars);
+      return entry('news', labelOf(item), title, 'text', source);
     })
     .slice(0, limits.newsMaxItems);
 }
