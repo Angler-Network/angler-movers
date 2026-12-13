@@ -34,7 +34,7 @@ function Tile({
       <span className="text-label leading-tight text-app-muted">{label}</span>
     </>
   );
-  const box = 'flex min-h-11 flex-col justify-center rounded-card border px-3 py-1.5';
+  const box = 'flex min-h-11 flex-col justify-center rounded-inset border px-3 py-1.5';
   return (
     <li>
       {show === current ? (
@@ -113,7 +113,7 @@ export function WhoKnewResult({
   return (
     <section
       aria-labelledby="whoknew-result"
-      className={`rounded-card border border-app-hairline bg-app-card px-card-x py-2.5 ${className}`}
+      className={`rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-2.5 ${className}`}
     >
       <h2 id="whoknew-result" className="hidden text-body sm:block">
         <span className="font-semibold">

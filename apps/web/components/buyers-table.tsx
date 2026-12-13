@@ -171,7 +171,7 @@ function Row({
 
 function Head({ signers }: { signers: boolean }) {
   return (
-    <thead className="sr-only text-label uppercase tracking-wide text-app-faint md:not-sr-only md:table-header-group">
+    <thead className="sr-only text-label text-app-muted md:not-sr-only md:table-header-group">
       <tr className="md:table-row">
         <th scope="col" className="py-1 pr-3 text-left font-medium">
           Receiver

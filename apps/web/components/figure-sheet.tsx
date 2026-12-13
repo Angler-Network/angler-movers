@@ -88,7 +88,7 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
               type="button"
               onClick={() => dialog.current?.close()}
               aria-label="Close"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-app-muted hover:text-app-ink"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-app-muted hover:text-app-ink"
             >
               <X className="size-5" aria-hidden />
             </button>
@@ -206,8 +206,8 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
             ) : (
               <p className="text-body text-app-muted">{figure.what}</p>
             )}
-            <h3 className="mt-5 text-label uppercase tracking-wide text-app-faint">API call</h3>
-            <div className="mt-1 flex items-start gap-2 rounded-md bg-app-chip py-1 pl-3 pr-1">
+            <h3 className="mt-5 text-label text-app-muted">API call</h3>
+            <div className="mt-1 flex items-start gap-2 rounded-inset bg-app-chip py-1 pl-3 pr-1">
               <code className="min-w-0 flex-1 py-1.5 font-mono text-label text-app-muted [overflow-wrap:anywhere]">
                 GET {figure.endpoint}
               </code>

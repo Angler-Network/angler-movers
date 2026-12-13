@@ -29,7 +29,7 @@ export function AddressLine({
       <ExternalAnchor
         href={item.source.url}
         aria-label={`Open ${formatAddress(address)} in ${where}, new tab`}
-        className="inline-flex size-11 items-center justify-center rounded-md text-app-muted hover:text-app-ink sm:size-7"
+        className="inline-flex size-11 items-center justify-center rounded-control text-app-muted hover:text-app-ink sm:size-7"
       >
         <ExternalLink className="size-4" aria-hidden />
       </ExternalAnchor>

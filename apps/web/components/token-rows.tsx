@@ -14,7 +14,7 @@ export interface TokenRow {
 /** Tokens a visitor can pick from: the picture, the symbol, the name, the rank and the short mint. Each row is a link to the token page. */
 export function TokenRows({ tokens }: { tokens: readonly TokenRow[] }) {
   return (
-    <ul className="mt-3 divide-y divide-app-hairline rounded-card border border-app-hairline bg-app-card">
+    <ul className="mt-3 divide-y divide-app-hairline rounded-card border border-app-hairline bg-app-card shadow-card">
       {tokens.map((token) => (
         <li key={token.mint}>
           <Link

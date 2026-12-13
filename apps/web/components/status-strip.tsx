@@ -29,12 +29,12 @@ export function StatusStrip({ status, demo }: Props) {
   return (
     <section
       aria-label="Agent status"
-      className="mb-6 rounded-card border border-app-hairline bg-app-card px-card-x py-3 text-body"
+      className="mb-6 rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-3 text-body"
     >
       <p className="flex items-start gap-2">
         <span
           aria-hidden
-          className={`mt-1.5 size-2 shrink-0 rounded-full ${demo ? 'bg-app-faint' : live ? 'bg-app-up' : 'bg-app-warn'}`}
+          className={`mt-1.5 size-2 shrink-0 rounded-full ${demo ? 'bg-app-faint' : live ? 'bg-app-brand' : 'bg-app-warn'}`}
         />
         <span>{headline({ status, demo })}</span>
       </p>

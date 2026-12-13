@@ -20,7 +20,7 @@ function Chips({ tokens }: { tokens: { symbol: string; name: string; mint: strin
         <li
           key={token.mint}
           title={token.name}
-          className="inline-flex items-center gap-2 rounded-full border border-app-hairline-strong py-1 pl-1 pr-3 text-body"
+          className="inline-flex items-center gap-2 rounded-control border border-app-hairline-strong py-1 pl-1 pr-3 text-body"
         >
           <TokenAvatar symbol={token.symbol} />
           {token.symbol}
@@ -45,7 +45,7 @@ function Result({
         <p className="text-body text-app-muted">{READ_HINT}</p>
         <ul aria-hidden className="mt-3 flex gap-2">
           {[0, 1, 2, 3].map((at) => (
-            <li key={at} className="h-9 w-20 animate-pulse rounded-full bg-app-chip" />
+            <li key={at} className="h-9 w-20 animate-pulse rounded-control bg-app-chip" />
           ))}
         </ul>
       </div>
@@ -54,7 +54,7 @@ function Result({
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
-      <p role="alert" className="mt-3 text-body text-app-down">
+      <p role="alert" className="mt-3 text-body text-app-danger">
         {state.message}
       </p>
     );
@@ -149,12 +149,12 @@ export function WalletPanel({
           value={address}
           onChange={(event) => setAddress(event.target.value)}
           placeholder={example ?? 'Wallet address'}
-          className="min-w-0 flex-1 basis-60 rounded-lg border border-app-hairline-strong bg-app-card px-3 py-2 font-mono text-body focus:border-app-focus focus:outline-none"
+          className="min-w-0 flex-1 basis-60 rounded-inset border border-app-field-border bg-app-field px-3 py-2 font-mono text-body focus:border-app-focus focus:outline-none"
         />
         <button
           type="submit"
           disabled={pending}
-          className="min-h-11 shrink-0 rounded-lg bg-app-accent px-4 py-2 text-body font-medium text-app-on-accent disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-control bg-app-accent px-4 py-2 text-body font-medium text-app-on-accent disabled:opacity-60"
         >
           {pending ? 'Reading…' : 'Preview'}
         </button>
@@ -162,7 +162,7 @@ export function WalletPanel({
           type="button"
           onClick={connect}
           disabled={pending}
-          className="min-h-11 shrink-0 rounded-lg border border-app-hairline-strong px-4 py-2 text-body font-medium disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-control border border-app-hairline-strong px-4 py-2 text-body font-medium disabled:opacity-60"
         >
           Connect wallet
         </button>
@@ -180,7 +180,7 @@ export function WalletPanel({
         )}
       </form>
       {notice && (
-        <p role="alert" className="mt-3 text-body text-app-down">
+        <p role="alert" className="mt-3 text-body text-app-danger">
           {notice}
         </p>
       )}

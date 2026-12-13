@@ -16,7 +16,7 @@ const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
 function Cell({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-label uppercase tracking-wide text-app-faint">{label}</dt>
+      <dt className="text-label text-app-muted">{label}</dt>
       <dd className="mt-0.5 text-body">{children}</dd>
     </div>
   );
@@ -134,7 +134,7 @@ export function BoughtAndSold({ summary, byId }: Props) {
   if (!summary.boughtAndSold || summary.boughtAndSold.length === 0) return null;
   return (
     <div className="mt-4">
-      <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
+      <h3 className="mb-1 text-label font-semibold text-app-muted">
         Bought and sold in the window
       </h3>
       <p className="mb-1 text-body text-app-muted">
@@ -182,9 +182,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
   return (
     <Card>
       <div className="mb-2 flex flex-wrap items-center gap-2 text-body">
-        <span className="text-label font-semibold uppercase tracking-wide text-app-faint">
-          Pool
-        </span>
+        <span className="text-label font-semibold text-app-muted">Pool</span>
         {figure(summary.pool)}
         <span className="text-app-muted">before the news, {figure(summary.window)}</span>
         <span className="text-app-muted">({series})</span>
@@ -218,7 +216,7 @@ export function PoolSummaryCard({ summary, byId }: Props) {
 
       {summary.buyers.length > 0 && (
         <div className="mt-4">
-          <h3 className="mb-1 text-label font-semibold uppercase tracking-wide text-app-faint">
+          <h3 className="mb-1 text-label font-semibold text-app-muted">
             Buyers before publication
           </h3>
           <p className="mb-1 text-body text-app-muted">{SIGNER_NOTE}</p>

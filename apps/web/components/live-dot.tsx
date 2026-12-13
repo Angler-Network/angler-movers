@@ -4,9 +4,9 @@ export function LiveDot({ demo }: { demo: boolean }) {
   return (
     <span
       title={demo ? 'Recorded fixtures, not live data' : 'Notes come from live CoinGecko data'}
-      className={`inline-flex items-center gap-1.5 text-label ${demo ? 'text-app-warn' : 'text-app-up'}`}
+      className={`inline-flex items-center gap-1.5 text-label font-medium ${demo ? 'text-app-warn' : 'text-app-muted'}`}
     >
-      <span aria-hidden className="size-2 rounded-full bg-current" />
+      <span aria-hidden className={`size-2 rounded-full ${demo ? 'bg-current' : 'bg-app-brand'}`} />
       {label}
     </span>
   );

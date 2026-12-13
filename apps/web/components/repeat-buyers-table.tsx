@@ -62,7 +62,7 @@ export function RepeatBuyersTable({
 }) {
   return (
     <table className="block w-full text-left text-body sm:table">
-      <thead className="sr-only text-label uppercase tracking-wide text-app-faint sm:not-sr-only sm:table-header-group">
+      <thead className="sr-only text-label text-app-muted sm:not-sr-only sm:table-header-group">
         <tr>
           {HEAD.map((title) => (
             <th key={title} scope="col" className="whitespace-nowrap py-1 pr-3 font-medium">
@@ -99,7 +99,7 @@ export function RepeatBuyersTable({
                   <ExternalAnchor
                     href={buyer.walletUrl}
                     aria-label={`Open ${formatAddress(buyer.wallet)} in the explorer, new tab`}
-                    className="inline-flex size-11 items-center justify-center rounded-md text-app-muted hover:text-app-ink sm:size-7"
+                    className="inline-flex size-11 items-center justify-center rounded-control text-app-muted hover:text-app-ink sm:size-7"
                   >
                     <ExternalLink className="size-4" aria-hidden />
                   </ExternalAnchor>

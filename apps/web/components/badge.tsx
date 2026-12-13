@@ -1,19 +1,24 @@
 import type { ReactNode } from 'react';
 
-/** A pill takes the colour of its meaning: up buy or whole, down sell, warn unusual or paused, muted meta. */
+/**
+ * A badge is tinted with the colour of its meaning: up a buy or a rise, down a sell or a fall, warn unusual or
+ * paused, ok and danger a result that is not a price (a call that hit or missed), muted meta.
+ */
 const TONES = {
-  neutral: 'border-app-hairline-strong text-app-ink',
-  muted: 'border-app-hairline-strong text-app-muted',
-  up: 'border-app-up text-app-up',
-  down: 'border-app-down text-app-down',
-  warn: 'border-app-warn text-app-warn',
+  neutral: 'bg-app-chip text-app-ink',
+  muted: 'bg-app-chip text-app-muted',
+  up: 'bg-app-up/15 text-app-up',
+  down: 'bg-app-down/15 text-app-down',
+  warn: 'bg-app-warn/15 text-app-warn',
+  ok: 'bg-app-accent/15 text-app-ink',
+  danger: 'bg-app-danger/15 text-app-danger',
 } as const;
 
 export type BadgeTone = keyof typeof TONES;
 
 /** The pill of a badge, for an element that is not a span (a link that looks like a badge). */
 export const pillClass = (tone: BadgeTone) =>
-  `whitespace-nowrap rounded-full border px-2 text-label ${TONES[tone]}`;
+  `whitespace-nowrap rounded-chip px-2 text-label font-medium ${TONES[tone]}`;
 
 export function Badge({
   tone = 'muted',

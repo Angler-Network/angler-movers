@@ -13,16 +13,19 @@ function Group<T extends string>({
   href: (key: T) => string;
 }) {
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-2">
+    <nav
+      aria-label={label}
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-control bg-app-chip p-[3px]"
+    >
       {options.map((option) => (
         <Link
           key={option.key}
           href={href(option.key)}
           aria-current={option.key === current ? 'true' : undefined}
-          className={`inline-flex min-h-11 items-center rounded-full border px-4 text-body ${
+          className={`inline-flex min-h-10 items-center rounded-chip px-3 text-body transition-colors duration-150 ${
             option.key === current
-              ? 'border-app-accent text-app-ink'
-              : 'border-app-hairline-strong text-app-muted'
+              ? 'bg-app-selected font-medium text-app-ink'
+              : 'text-app-muted hover:text-app-ink'
           }`}
         >
           {option.label}
@@ -35,7 +38,7 @@ function Group<T extends string>({
 /** The order and the filter of the Who knew list, as links: the view is in the address. */
 export function WhoKnewViewChips({ view }: { view: WhoKnewView }) {
   return (
-    <div className="mb-3 space-y-2">
+    <div className="mb-3 flex flex-wrap gap-2">
       <Group
         label="Order the notes"
         options={ORDERS}

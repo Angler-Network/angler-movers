@@ -108,14 +108,14 @@ export function TokenSearchField({
             }}
             onKeyDown={onKeyDown}
             onBlur={() => setOpen(false)}
-            className="min-h-11 w-full rounded-lg border border-app-hairline-strong bg-app-card py-2 pl-8 pr-3 text-body focus:border-app-focus focus:outline-none"
+            className="min-h-11 w-full rounded-inset border border-app-field-border bg-app-field py-2 pl-8 pr-3 text-body focus:border-app-focus focus:outline-none"
           />
           <div
             id={listId}
             role="listbox"
             aria-label="Suggestions"
             hidden={!shown}
-            className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-lg border border-app-hairline-strong bg-app-card shadow-lg"
+            className="absolute inset-x-0 top-full z-10 mt-1 overflow-hidden rounded-inset border border-app-hairline-strong bg-app-dialog shadow-lg"
           >
             {items.map((item, index) => (
               <div

@@ -22,10 +22,8 @@ function Bar({ share, label, tone }: { share: number; label: string; tone: strin
 export function RateTile({ report }: { report: CallReport }) {
   const baseline = report.rate !== null && report.gain !== null ? report.rate - report.gain : null;
   return (
-    <section className="rounded-card border border-app-hairline bg-app-card px-card-x py-card-y">
-      <h2 className="text-label font-semibold uppercase tracking-wide text-app-faint">
-        {CALL_TITLES[report.kind]}
-      </h2>
+    <section className="rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
+      <h2 className="text-label font-semibold text-app-muted">{CALL_TITLES[report.kind]}</h2>
       {report.rate === null || baseline === null ? (
         <p className="mt-2 text-body text-app-muted">Not enough calls to rate.</p>
       ) : (
@@ -37,7 +35,7 @@ export function RateTile({ report }: { report: CallReport }) {
             </span>
           </p>
           <div className="mt-3 grid gap-1.5">
-            <Bar share={report.rate} label="The agent" tone="bg-app-up" />
+            <Bar share={report.rate} label="The agent" tone="bg-app-accent" />
             <Bar share={baseline} label="Best simple rule" tone="bg-app-faint" />
           </div>
         </>

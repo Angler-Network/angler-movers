@@ -33,11 +33,11 @@ export function AskForm({
             spellCheck={false}
             aria-describedby="ask-hint"
             placeholder="BONK or a mint"
-            className="min-h-11 min-w-0 flex-1 rounded-card border border-app-hairline-strong bg-app-card px-3 text-body placeholder:text-app-faint"
+            className="min-h-11 min-w-0 flex-1 rounded-inset border border-app-field-border bg-app-field px-3 text-body placeholder:text-app-faint"
           />
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-card bg-app-accent px-4 text-body font-semibold text-app-on-accent"
+            className="min-h-11 shrink-0 rounded-control bg-app-accent px-4 text-body font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
           >
             Explain
           </button>
@@ -51,7 +51,7 @@ export function AskForm({
                   href={`/ask?q=${encodeURIComponent(example.query)}`}
                   rel="nofollow"
                   title={example.title}
-                  className="inline-flex min-h-11 items-center rounded-full border border-app-hairline-strong px-4 text-body text-app-muted hover:text-app-ink"
+                  className="inline-flex min-h-11 items-center rounded-control border border-app-hairline-strong px-4 text-body text-app-muted hover:text-app-ink"
                 >
                   {example.label}
                 </a>

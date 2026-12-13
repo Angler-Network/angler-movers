@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-sora), system-ui, sans-serif;
+  --font-sans: var(--font-sora), "Sora", system-ui, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
 
   /* The five sizes of the web view. The line height is inherited. */
   --text-*: initial;
@@ -11,7 +12,14 @@
   --text-section: 20px;
   --text-hero: 32px;
 
-  --radius-card: 1rem;
+  --radius-card: 16px;
+  --radius-inset: 12px;
+  --radius-control: 8px;
+  --radius-chip: 6px;
+  --radius-tag: 4px;
+  --shadow-card: var(--app-shadow-card);
+  --shadow-tooltip: 0 10px 30px -10px rgb(0 0 0 / 0.6);
+
   --spacing-card-x: 1.25rem;
   --spacing-card-y: 1rem;
   --spacing-avatar-card: 1.5rem;
@@ -21,42 +29,58 @@
   --spacing-avatar-detail: 3rem;
 
   --color-app-accent: rgb(var(--app-accent));
+  --color-app-brand: rgb(var(--app-brand));
   --color-app-card: rgb(var(--app-card));
   --color-app-chip: rgb(var(--app-chip));
-  --color-app-down: rgb(var(--app-down));
+  --color-app-danger: rgb(var(--app-danger));
+  --color-app-dialog: rgb(var(--app-dialog));
+  --color-app-down: var(--app-down-text);
   --color-app-faint: rgb(var(--app-faint));
+  --color-app-field: rgb(var(--app-field));
+  --color-app-field-border: rgb(var(--app-field-border));
   --color-app-focus: rgb(var(--app-focus));
   --color-app-hairline: rgb(var(--app-hairline));
   --color-app-hairline-strong: rgb(var(--app-hairline-strong));
   --color-app-ink: rgb(var(--app-ink));
   --color-app-muted: rgb(var(--app-muted));
   --color-app-on-accent: rgb(var(--app-on-accent));
+  --color-app-on-brand: rgb(var(--app-on-brand));
   --color-app-panel: rgb(var(--app-panel));
   --color-app-selected: rgb(var(--app-selected));
-  --color-app-up: rgb(var(--app-up));
+  --color-app-up: var(--app-up-text);
   --color-app-warn: rgb(var(--app-warn));
 }
 
 /*
- * Colour carries one meaning each: up is a buy, a rise or a whole window; down is a sell or a fall;
- * warn is unusual, bot-like or paused; grey is meta. Dark is the default, as in Angler News (midnight).
+ * The Angler family palette: midnight when dark (the default), angler-navy when light.
+ * Colour carries one meaning each: up is a buy or a rise, down is a sell or a fall, and nothing else;
+ * accent is the one primary action; brand is the live dot, the selected tab and focus; warn is unusual or paused.
  */
 :root {
   --app-panel: 7 11 17;
   --app-card: 14 20 28;
+  --app-dialog: 14 20 28;
   --app-chip: 21 29 40;
+  --app-selected: 28 38 51;
   --app-hairline: 28 38 51;
   --app-hairline-strong: 42 54 70;
+  --app-field: 21 29 40;
+  --app-field-border: 42 54 70;
   --app-ink: 238 242 248;
   --app-muted: 154 166 182;
-  --app-faint: 134 145 160;
-  --app-selected: 28 38 51;
-  --app-focus: 125 156 199;
+  --app-faint: 118 128 142;
+  --app-accent: 182 207 241;
+  --app-on-accent: 7 11 17;
+  --app-brand: 110 168 255;
+  --app-on-brand: 11 19 32;
+  --app-focus: 182 207 241;
   --app-up: 38 166 154;
   --app-down: 239 83 80;
-  --app-warn: 245 158 11;
-  --app-accent: 38 166 154;
-  --app-on-accent: 7 11 17;
+  --app-up-text: rgb(var(--app-up));
+  --app-down-text: rgb(var(--app-down));
+  --app-danger: 240 129 120;
+  --app-warn: 245 165 36;
+  --app-shadow-card: inset 0 1px 0 rgb(245 245 245 / 0.05), 0 14px 32px -22px rgb(0 0 0 / 0.6);
   --news-padding: 1rem;
   color-scheme: dark;
 }
@@ -65,19 +89,27 @@
   :root {
     --app-panel: 233 238 247;
     --app-card: 255 255 255;
+    --app-dialog: 221 232 247;
     --app-chip: 238 242 248;
+    --app-selected: 198 218 243;
     --app-hairline: 226 232 241;
     --app-hairline-strong: 210 218 231;
+    --app-field: 238 242 248;
+    --app-field-border: 210 218 231;
     --app-ink: 19 35 58;
     --app-muted: 76 90 111;
     --app-faint: 92 107 127;
-    --app-selected: 198 218 243;
-    --app-focus: 125 156 199;
-    --app-up: 15 118 110;
-    --app-down: 185 28 28;
-    --app-warn: 146 64 14;
     --app-accent: 11 19 32;
     --app-on-accent: 255 255 255;
+    --app-brand: 110 168 255;
+    --app-on-brand: 11 19 32;
+    --app-focus: 11 19 32;
+    /* Fills keep the raw hue; text mixes it with ink to reach 6:1 on white. */
+    --app-up-text: color-mix(in oklab, rgb(var(--app-up)) 55%, rgb(var(--app-ink)));
+    --app-down-text: color-mix(in oklab, rgb(var(--app-down)) 55%, rgb(var(--app-ink)));
+    --app-danger: 180 55 47;
+    --app-warn: 146 84 0;
+    --app-shadow-card: 0 1px 2px rgb(19 35 58 / 0.06);
     color-scheme: light;
   }
 }
@@ -90,10 +122,32 @@
   ::file-selector-button {
     border-color: rgb(var(--app-hairline));
   }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 4px rgb(var(--app-focus) / 0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      /* biome-ignore lint/complexity/noImportantStyles: a reader who asked for less motion wins over every animation. */
+      animation-duration: 0.01ms !important;
+      /* biome-ignore lint/complexity/noImportantStyles: as above, for transitions. */
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
 body {
   min-height: 100dvh;
   background: rgb(var(--app-panel));
   font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
