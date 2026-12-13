@@ -8,7 +8,7 @@ import { FigureLink } from '@/components/figure-link';
 import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 import { ageOf, spanOf } from '@/src/age';
-import { newsNotChecked, summaryLine } from '@/src/card-states';
+import { newPoolLead, newsNotChecked, summaryLine } from '@/src/card-states';
 import { causeLabel } from '@/src/core';
 import { searchText } from '@/src/format';
 
@@ -21,7 +21,11 @@ const NEWS_TEXT = {
 
 type Item = NonNullable<MovingNow['change']>;
 
-/** The one line of a card, from stored figures only: "+446% since its pool opened 46 min ago. $236.56K traded, $22.97K liquidity." */
+/**
+ * The one line of a card, from stored figures only: "+12.4% over 1h. $236.56K traded, $22.97K liquidity."
+ * A new pool leads with its age, not its change: a change since the first candle is measured from a
+ * tiny opening price, so it reads as a gain of thousands of percent that nobody made.
+ */
 function Body({ item }: { item: MovingNow }) {
   const { move, change, volume, liquidity, created, note } = item;
   const byId = new Map<string, Item>(
@@ -30,10 +34,13 @@ function Body({ item }: { item: MovingNow }) {
   const figure = (found: Item | undefined) => found && <FigureLink id={found.id} byId={byId} />;
   return (
     <p className="mt-3 text-body">
-      {figure(change)}{' '}
-      {move.sinceOpen
-        ? `since its pool opened${created ? ` ${spanOf(String(created.value))} ago` : ''}`
-        : `over ${move.window}`}
+      {move.sinceOpen ? (
+        newPoolLead(created && String(created.value))
+      ) : (
+        <>
+          {figure(change)} over {move.window}
+        </>
+      )}
       . {volume && <>{figure(volume)} traded</>}
       {liquidity && <>, {figure(liquidity)} liquidity</>}
       {(volume || liquidity) && '.'}
