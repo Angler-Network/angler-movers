@@ -8,6 +8,7 @@ import { Card, FoldCard } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
+import { DetectToNoteLine } from '@/components/lead-line';
 import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
@@ -84,6 +85,7 @@ export default async function NotePage({ params }: Props) {
             <time dateTime={note.createdAt}>{formatTime(note.createdAt)}</time>
             {note.demo && <DemoBadge />}
           </div>
+          <DetectToNoteLine note={note} className="mt-1 text-label text-app-muted" />
         </div>
       </div>
 

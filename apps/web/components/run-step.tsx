@@ -1,14 +1,8 @@
 import type { ReactNode } from 'react';
 import { SURFACE } from '@/components/card';
-import { formatTime } from '@/src/core';
+import { utcSeconds } from '@/src/note-lead';
 import type { Span } from '@/src/recorded-run';
 import { span } from '@/src/span';
-
-/** `8 Dec 2026, 11:06:52 UTC`: the steps of one run are seconds apart. */
-export function utcSeconds(iso: string): string {
-  const seconds = String(new Date(iso).getUTCSeconds()).padStart(2, '0');
-  return formatTime(iso).replace(/ UTC$/, `:${seconds} UTC`);
-}
 
 /** When a step started and, when it took time, how long. */
 export function spanText({ startedAt, endedAt }: Span): string {
