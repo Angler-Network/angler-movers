@@ -12,7 +12,11 @@ export async function register(): Promise<void> {
   ]);
   const config = loadConfig();
   if (config.demoMode) return;
-  void Promise.all([repeatBuyersView(config), earlyActiveReport(config)]).catch((error: unknown) =>
+  // One after the other: each reads every stored note, and two at once double the peak of memory.
+  void (async () => {
+    await repeatBuyersView(config);
+    await earlyActiveReport(config);
+  })().catch((error: unknown) =>
     console.warn(`The reports were not built at start: ${String(error)}`),
   );
 }

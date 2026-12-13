@@ -54,6 +54,9 @@ export function newestFirst<T extends Stored>(items: readonly T[]): T[] {
   return newestBy(items, storedKeys('move'));
 }
 
+/** Files read at once by a list. */
+const READ_CONCURRENCY = 4;
+
 /** One JSON file per item in `dir`, validated with `schema` on every read and write. */
 export function createJsonDir<T>(
   dir: string,
@@ -62,6 +65,8 @@ export function createJsonDir<T>(
   keys: ItemKeys<T>,
   /** Names the store in the warning for a skipped file. */
   label: string,
+  /** What a list keeps of each item: a list drops the heavy parts only one item page shows. `get` keeps all. */
+  listed: (item: T) => T = (item) => item,
 ): JsonDir<T> {
   const fileOf = (id: string) => join(dir, `${id}${EXTENSION}`);
 
@@ -81,7 +86,13 @@ export function createJsonDir<T>(
     } catch {
       return [];
     }
-    const items = await Promise.all(names.map((name) => read(join(dir, name))));
+    // A few files at a time: all at once, every raw text and its parse would live together.
+    const items: (T | undefined)[] = [];
+    for (let start = 0; start < names.length; start += READ_CONCURRENCY) {
+      const batch = names.slice(start, start + READ_CONCURRENCY);
+      const parsed = await Promise.all(batch.map((name) => read(join(dir, name))));
+      items.push(...parsed.map((item) => (item === undefined ? undefined : listed(item))));
+    }
     if (report) {
       names.forEach((name, i) => {
         if (!items[i]) warn(`${label}: skipped ${name}: not valid`);
