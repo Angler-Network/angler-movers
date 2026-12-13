@@ -1,0 +1,218 @@
+import type { AgentRun, Evidence, Grade, Note } from '@angler-movers/core';
+import { describe, expect, it } from 'vitest';
+import { endpointInputs, pickNote, recordedRun, toolCalls } from './recorded-run.ts';
+
+const MINT = '7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh';
+const POOL = '6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS';
+const DETECTED = '2026-12-08T11:00:00.000Z';
+const READ = '2026-12-08T11:00:20.000Z';
+const LATER_READ = '2026-12-08T11:00:40.000Z';
+const WRITTEN = '2026-12-08T11:01:30.000Z';
+const HOUR_SEC = 3_600;
+
+const item = (
+  id: string,
+  endpoint: string,
+  fetchedAt = READ,
+  provider: Evidence['source']['provider'] = 'coingecko',
+): Evidence => ({
+  id,
+  kind: 'price',
+  label: `Figure ${id}`,
+  value: 1,
+  unit: 'usd',
+  source: { provider, url: 'https://www.coingecko.com/', endpoint, fetchedAt },
+});
+
+const TOKEN_ROUTE = `/onchain/networks/solana/tokens/${MINT}`;
+const TRADES_ROUTE = `/onchain/networks/solana/pools/${POOL}/trades/range?from=1796641612&to=1796728012&per_page=300`;
+
+const note = (id = MINT): Note => ({
+  id,
+  move: {
+    token: { symbol: 'PQC', name: 'pqc.market', mint: MINT },
+    trigger: 'trending_pool',
+    changePct: -52.45,
+    window: '24h',
+    detectedAt: DETECTED,
+  },
+  draft: { headline: 'PQC {e1}', sentences: [{ text: 'Price {e1}.', evidence: ['e1'] }] },
+  evidence: [
+    item('e1', TOKEN_ROUTE),
+    item('e2', TRADES_ROUTE, LATER_READ),
+    item('e3', TOKEN_ROUTE),
+    item('e4', 'solana:getAccountInfo', READ, 'solana'),
+  ],
+  format: 10,
+  createdAt: WRITTEN,
+  demo: true,
+});
+
+const grade = (status: 'graded' | 'ungraded', noteId = MINT): Grade => ({
+  noteId,
+  token: { symbol: 'PQC', name: 'pqc.market', mint: MINT },
+  pool: POOL,
+  notedAt: WRITTEN,
+  gradedHour: '2026-12-08T12:01:30.000Z',
+  gradedAt: '2026-12-08T12:05:00.000Z',
+  candleSec: 60,
+  source: {
+    provider: 'coingecko',
+    url: 'https://www.geckoterminal.com/solana/pools/x',
+    endpoint: `/onchain/networks/solana/pools/${POOL}/ohlcv/minute`,
+    fetchedAt: '2026-12-08T12:05:00.000Z',
+  },
+  outcome:
+    status === 'graded'
+      ? {
+          status,
+          start: { candleTime: WRITTEN, usd: 1 },
+          end: { candleTime: '2026-12-08T12:01:00.000Z', usd: 0.9 },
+          returnPct: -10,
+          maxDropPct: -12,
+          calls: { size: { realized: 'small', hit: true } },
+        }
+      : { status, reason: 'end_missing' },
+  format: 10,
+  expected: {
+    rule: 'three_calls',
+    model: 'model-1',
+    moveDirection: 'down',
+    edges: { flatPct: 1, largePct: 20, crashPct: 15 },
+    size: 'small',
+  },
+});
+
+describe('the inputs of a stored endpoint', () => {
+  it('reads the route values and the query, with unix times as instants', () => {
+    expect(endpointInputs(TRADES_ROUTE)).toEqual({
+      path: `/onchain/networks/solana/pools/${POOL}/trades/range`,
+      inputs: [
+        { name: 'network', value: 'solana', kind: 'text' },
+        { name: 'pool', value: POOL, kind: 'address' },
+        { name: 'from', value: '2026-12-07T11:06:52.000Z', kind: 'time' },
+        { name: 'to', value: '2026-12-08T11:06:52.000Z', kind: 'time' },
+        { name: 'per_page', value: '300', kind: 'text' },
+      ],
+    });
+  });
+
+  it('names the timeframe of candles and decodes the query', () => {
+    expect(
+      endpointInputs(
+        `/onchain/networks/solana/pools/${POOL}/ohlcv/hour?price_change_percentage=1h%2C24h`,
+      ).inputs,
+    ).toContainEqual({ name: 'timeframe', value: 'hour', kind: 'text' });
+    expect(endpointInputs('/coins/markets?price_change_percentage=1h%2C24h').inputs).toEqual([
+      { name: 'price_change_percentage', value: '1h,24h', kind: 'text' },
+    ]);
+  });
+
+  it('states no input for an RPC method', () => {
+    expect(endpointInputs('solana:getAccountInfo')).toEqual({
+      path: 'solana:getAccountInfo',
+      inputs: [],
+    });
+  });
+});
+
+describe('the tool calls of a note', () => {
+  it('groups the figures of one read and orders the reads by time', () => {
+    const calls = toolCalls(note().evidence);
+    expect(calls.map((call) => [call.endpoint, call.figures.map((f) => f.id)])).toEqual([
+      [TOKEN_ROUTE, ['e1', 'e3']],
+      ['solana:getAccountInfo', ['e4']],
+      [TRADES_ROUTE, ['e2']],
+    ]);
+  });
+});
+
+describe('the recorded run of a note', () => {
+  const settings = { thresholdPct: 20, gradeDelaySec: HOUR_SEC };
+
+  it('takes its times from the note when the watcher logged no run, and says the grade is due', () => {
+    const run = recordedRun(note(), settings);
+    expect(run.times).toBe('note');
+    expect(run.trigger).toMatchObject({ startedAt: DETECTED, thresholdPct: 20 });
+    expect(run.calls).toMatchObject({ startedAt: READ, endedAt: LATER_READ });
+    expect(run.calls.list).toHaveLength(3);
+    expect(run.evidence).toEqual({
+      at: LATER_READ,
+      count: 4,
+      providers: [
+        { provider: 'coingecko', count: 3 },
+        { provider: 'solana', count: 1 },
+      ],
+    });
+    expect(run.note).toEqual({ startedAt: WRITTEN, writtenAt: WRITTEN });
+    expect(run.grade).toEqual({ dueAt: '2026-12-08T12:01:30.000Z' });
+  });
+
+  it('takes the step times of the run the watcher logged for the note', () => {
+    const logged: AgentRun = {
+      id: 'run-1',
+      move: note().move,
+      startedAt: '2026-12-08T11:00:05.000Z',
+      steps: [
+        { key: 'found', startedAt: DETECTED, endedAt: '2026-12-08T11:00:05.000Z' },
+        { key: 'news', startedAt: '2026-12-08T11:00:05.000Z', endedAt: '2026-12-08T11:00:50.000Z' },
+        {
+          key: 'evidence',
+          startedAt: '2026-12-08T11:00:05.000Z',
+          endedAt: '2026-12-08T11:00:50.000Z',
+        },
+        { key: 'note', startedAt: '2026-12-08T11:00:51.000Z', endedAt: '2026-12-08T11:01:29.000Z' },
+        { key: 'grade', startedAt: '2026-12-08T12:01:29.000Z' },
+      ],
+      outcome: { kind: 'note', text: 'note written', noteId: MINT },
+    };
+    const run = recordedRun(note(), { ...settings, run: logged, grade: grade('graded') });
+    expect(run.times).toBe('log');
+    expect(run.trigger).toMatchObject({ startedAt: DETECTED, endedAt: '2026-12-08T11:00:05.000Z' });
+    expect(run.calls).toMatchObject({
+      startedAt: '2026-12-08T11:00:05.000Z',
+      endedAt: '2026-12-08T11:00:50.000Z',
+    });
+    expect(run.evidence.at).toBe('2026-12-08T11:00:50.000Z');
+    expect(run.note).toEqual({
+      startedAt: '2026-12-08T11:00:51.000Z',
+      endedAt: '2026-12-08T11:01:29.000Z',
+      writtenAt: WRITTEN,
+    });
+    expect(run.grade.dueAt).toBe('2026-12-08T12:01:29.000Z');
+    expect(run.grade.grade?.outcome.status).toBe('graded');
+  });
+
+  it('ignores a logged run and a grade of another note', () => {
+    const other: AgentRun = {
+      id: 'run-2',
+      move: note().move,
+      startedAt: DETECTED,
+      steps: [{ key: 'found', startedAt: '2026-12-01T00:00:00.000Z' }],
+      outcome: { kind: 'note', text: 'note written', noteId: 'other' },
+    };
+    const run = recordedRun(note(), { ...settings, run: other, grade: grade('graded', 'other') });
+    expect(run.times).toBe('note');
+    expect(run.trigger.startedAt).toBe(DETECTED);
+    expect(run.grade.grade).toBeUndefined();
+  });
+});
+
+describe('the note whose run is shown', () => {
+  const newest = note('newest');
+  const graded = note('graded');
+  const notes = [newest, graded];
+
+  it('is the newest note with a measured hour', () => {
+    expect(pickNote(notes, [grade('ungraded', 'newest'), grade('graded', 'graded')])).toBe(graded);
+  });
+
+  it('is the newest note when none has a measured hour yet', () => {
+    expect(pickNote(notes, [grade('ungraded', 'graded')])).toBe(newest);
+  });
+
+  it('is the note an id names, or none', () => {
+    expect(pickNote(notes, [], 'newest')).toBe(newest);
+    expect(pickNote(notes, [], 'missing')).toBeUndefined();
+  });
+});

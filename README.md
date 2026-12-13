@@ -2,6 +2,8 @@
 
 **Who knew? The trades before the news, for every Solana token.**
 
+[Watch the agent work](https://movers.angler.network/run): one recorded run of the move agent, from the move it found to the grade of its note, step by step.
+
 When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
 [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)

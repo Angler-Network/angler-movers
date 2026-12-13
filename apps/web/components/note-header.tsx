@@ -6,6 +6,7 @@ import { ExternalAnchor } from '@/components/external-link';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
+import { WrittenBy } from '@/components/written-by';
 import { hostOf } from '@/src/format';
 
 /** The token, the article that came out, where it came from and when. */
@@ -29,7 +30,8 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
           {note.demo && <DemoBadge />}
         </div>
       </div>
-      <h1 className="mt-3 text-section font-semibold leading-tight">
+      <WrittenBy kind="whoknew" className="mt-2" />
+      <h1 className="mt-2 text-section font-semibold leading-tight">
         <ExternalAnchor href={news.url} className="inline-flex items-start gap-2 hover:underline">
           {news.title}
           <ExternalLink className="mt-1.5 size-4 shrink-0 text-app-faint" aria-hidden />
