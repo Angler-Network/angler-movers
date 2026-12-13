@@ -37,6 +37,13 @@ export const clientFrom = (headers: Headers) =>
 const clientOf = (request: Request) => clientFrom(request.headers);
 
 /** Undefined while the client is under the limit; else the answer 429 with the seconds to wait. */
+/** The code of an error body, for a client that branches on it; the sentence in `error` is for a person. */
+export const ERROR_CODES = {
+  badRequest: 'bad_request',
+  notFound: 'not_found',
+  rateLimited: 'rate_limited',
+} as const;
+
 export function rateLimited(request: Request, config: Config, now = Date.now()) {
   const client = clientOf(request);
   for (const [key, entry] of hits) {
@@ -48,7 +55,10 @@ export function rateLimited(request: Request, config: Config, now = Date.now()) 
   if (entry.count <= config.webApi.ratePerMin) return undefined;
   const retry = Math.ceil((entry.windowStart + MS_PER_MIN - now) / 1_000);
   return Response.json(
-    { error: `More than ${config.webApi.ratePerMin} requests a minute from this address.` },
+    {
+      error: `More than ${config.webApi.ratePerMin} requests a minute from this address.`,
+      code: ERROR_CODES.rateLimited,
+    },
     { status: 429, headers: headers(config, { 'Retry-After': String(retry) }) },
   );
 }
@@ -57,10 +67,16 @@ export const json = (config: Config, data: unknown) =>
   Response.json(data, { headers: headers(config) });
 
 export const notFoundJson = (config: Config, message: string) =>
-  Response.json({ error: message }, { status: 404, headers: headers(config) });
+  Response.json(
+    { error: message, code: ERROR_CODES.notFound },
+    { status: 404, headers: headers(config) },
+  );
 
 export const badRequest = (config: Config, message: string) =>
-  Response.json({ error: message }, { status: 400, headers: headers(config) });
+  Response.json(
+    { error: message, code: ERROR_CODES.badRequest },
+    { status: 400, headers: headers(config) },
+  );
 
 /** The base address of the pages: the configured one, else the address the request came to. */
 export const baseOf = (request: Request, config: Config) =>
