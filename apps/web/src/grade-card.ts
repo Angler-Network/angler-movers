@@ -60,8 +60,8 @@ export const CLASS_TEXT: Record<string, string> = {
   unclear: 'unclear',
 };
 
-/** A threshold of the results file as a reader checks it: one decimal, "28.8%". */
-export const edgePercent = (pct: number): string => `${Math.round(pct * 10) / 10}%`;
+/** A threshold of the results file with two decimals, as the note states it: "28.79%". */
+export const edgePercent = (pct: number): string => `${pct.toFixed(TILE_DECIMALS)}%`;
 
 /** What a sharp drop is, so a grade of the risk call can be checked. */
 export const dropLine = (crashPct: number): string =>

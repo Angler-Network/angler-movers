@@ -45,10 +45,19 @@ describe('expectCalls', () => {
       const found = calls?.evidence.find((item) => item.label === label);
       return found && formatValue(found);
     };
-    expect(shown('Hit rate of the size call in the held-out backtest')).toBe('57.60%');
-    expect(shown('Best blind guess for the size call in the held-out backtest')).toBe('46.30%');
-    expect(shown('Hit rate of the risk call in the held-out backtest')).toBe('88.60%');
-    expect(shown('Best blind guess for the risk call in the held-out backtest')).toBe('85.00%');
+    // The same two decimals the track record tiles show for the same results file: 570 of 989 is 57.63%.
+    expect(shown('Hit rate of the size call in the held-out backtest')).toBe('57.63%');
+    expect(shown('Best blind guess for the size call in the held-out backtest')).toBe('46.31%');
+    expect(shown('Hit rate of the risk call in the held-out backtest')).toBe('88.57%');
+    expect(shown('Best blind guess for the risk call in the held-out backtest')).toBe('85.04%');
+    const { size, risk } = config.grade.results.asOf;
+    const tile = (share: number) => `${(share * 100).toFixed(2)}%`;
+    expect(shown('Hit rate of the size call in the held-out backtest')).toBe(
+      tile(size.rate?.rate ?? Number.NaN),
+    );
+    expect(shown('Hit rate of the risk call in the held-out backtest')).toBe(
+      tile(risk.rate?.rate ?? Number.NaN),
+    );
     // The direction was never stated on the held-out moves: the note says so, and has no rate for it.
     expect(shown('Moves with a stated direction in the held-out backtest')).toBe('0');
     expect(shown('Hit rate of the direction call in the held-out backtest')).toBeUndefined();

@@ -55,12 +55,17 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     'Too small a sample to rate',
     'Direction is not published',
     'The live graded notes were written from',
+    // The held-out rate with the two decimals a note states it with.
+    '57.63%',
   ],
   '/grades/method': () => [
     'Method',
     'Held-out backtest on moves the model had not seen',
     'The live graded notes were written from',
     'graded, newest first',
+    '57.63%',
+    'probably between 54.53% and 60.68%',
+    'the hour 28.79% or more',
   ],
   '/run': () => [
     'Watch the agent work',

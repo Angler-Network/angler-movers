@@ -214,3 +214,17 @@ export function runOrigin(move: Note['move'], thresholdPct: number): 'watcher' |
     ? 'asked'
     : 'watcher';
 }
+
+/**
+ * The threshold row of the first step. The watcher writes a note only at or over the threshold of
+ * the time, so a note it found under today's setting was written with a lower one; an asked note has
+ * no threshold.
+ */
+export function thresholdText(move: Note['move'], thresholdPct: number): string {
+  if (runOrigin(move, thresholdPct) === 'asked') {
+    return `none: an asked note is written for any change; the watcher needs ${thresholdPct}% or more`;
+  }
+  return Math.abs(move.changePct) >= thresholdPct
+    ? `${thresholdPct}% or more in a window (current detector setting)`
+    : `the current setting is ${thresholdPct}% or more; this move is under it, so the note was written with a lower setting`;
+}
