@@ -20,9 +20,9 @@ An autonomous Solana research agent: it watches moves, investigates the onchain 
 
 The main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item.
 
-![The home page of the live instance: the hero, the question field, the agent at work, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
+![The first screen of the home page of the live instance: the hero, the question field and the agent at work](docs/screenshots/home.png)
 
-<img src="docs/screenshots/whoknew-note.png" width="600" alt="A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution">
+<img src="docs/screenshots/whoknew-note.png" width="600" alt="The top of a Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication and the flow chart">
 
 A Who knew note: the verdict, the figures it rests on, the flow in each minute around the news and the buyers before publication. Each figure opens the transactions that add up to it. [All pictures](docs/screenshots.md).
 
