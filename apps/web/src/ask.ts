@@ -7,7 +7,13 @@ import type {
   RunProgress,
   TokenMatch,
 } from '@angler-movers/core';
-import { AmbiguousTokenError, createPipeline, failureLine, UnknownTokenError } from './core.ts';
+import {
+  AmbiguousTokenError,
+  createPipeline,
+  failureLine,
+  signedPct,
+  UnknownTokenError,
+} from './core.ts';
 import { getNote } from './notes.ts';
 
 /**
@@ -99,7 +105,7 @@ function start(config: Config, move: Move): AskJob {
           key: 'found',
           startedAt: at,
           endedAt: at,
-          result: `${move.changePct > 0 ? '+' : ''}${move.changePct.toFixed(2)}% over ${move.window}`,
+          result: `${signedPct(move.changePct)} over ${move.window}`,
         },
         { key: 'news', startedAt: at },
         { key: 'evidence', startedAt: at },

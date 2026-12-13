@@ -7,6 +7,7 @@ import { isMissingFile } from '../fs-error.ts';
 import type { Evidence } from '../model.ts';
 import { moveSchema, type Note } from '../model.ts';
 import { type NewsState, newsState } from '../moving/card.ts';
+import { signedPct } from '../note/format.ts';
 import { MS_PER_SEC } from '../time.ts';
 
 /**
@@ -149,7 +150,7 @@ export function recordRuns(settings: Settings, now: () => number = Date.now): Ru
               key: 'found',
               startedAt: move.detectedAt,
               endedAt: at,
-              result: `${move.changePct > 0 ? '+' : ''}${move.changePct.toFixed(2)}% over ${move.window}`,
+              result: `${signedPct(move.changePct)} over ${move.window}`,
             },
             { key: 'news', startedAt: at },
             { key: 'evidence', startedAt: at },
@@ -228,7 +229,7 @@ export function runsFromNotes(
           key: 'found',
           startedAt: note.move.detectedAt,
           endedAt: note.move.detectedAt,
-          result: `${note.move.changePct > 0 ? '+' : ''}${note.move.changePct.toFixed(2)}% over ${note.move.window}`,
+          result: `${signedPct(note.move.changePct)} over ${note.move.window}`,
         },
         { key: 'news', startedAt: read, endedAt: read, result: newsWords(note.evidence) },
         {

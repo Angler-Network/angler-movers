@@ -3,7 +3,7 @@ import { AddressLine } from '@/components/address-line';
 import { Badge } from '@/components/badge';
 import { FigureLink, TransactionLink } from '@/components/figure-link';
 import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
-import { formatAddress, formatUsd, isBotLike, plural } from '@/src/core';
+import { formatAddress, formatUsd, isBotLike, plural, signedUsd } from '@/src/core';
 import type { PnlRules } from '@/src/wallet-profile';
 
 type ById = ReadonlyMap<string, Evidence>;
@@ -96,8 +96,7 @@ function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
       className={net >= 0 ? 'text-app-up' : 'text-app-down'}
       title={`Bought ${formatUsd(bought)} minus sold ${formatUsd(sold)}`}
     >
-      {net >= 0 ? '+' : '-'}
-      {formatUsd(Math.abs(net))}
+      {signedUsd(net)}
     </span>
   );
 }

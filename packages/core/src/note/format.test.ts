@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatValue, plural } from './format.ts';
+import { formatUsd, formatValue, plural, signedPct, signedUsd } from './format.ts';
 
 describe('formatValue', () => {
   it.each([
     ['signs a price change up', 'price_change', 12.5, '+12.5%'],
-    ['signs a price change down', 'price_change', -6.7, '-6.7%'],
+    ['signs a price change down', 'price_change', -6.7, '−6.7%'],
     ['does not sign a share of supply', 'holders', 64.69, '64.69%'],
   ] as const)('%s', (_name, kind, value, shown) => {
     expect(formatValue({ kind, value, unit: 'pct' })).toBe(shown);
@@ -77,5 +77,29 @@ describe('plural', () => {
     [3, 'token is', 'tokens are', 'tokens are'],
   ] as const)('a count of %i of "%s" is "%s"', (count, singular, pluralForm, shown) => {
     expect(plural(count, singular, pluralForm)).toBe(shown);
+  });
+});
+
+describe('signed figures use the true minus sign (U+2212), never the hyphen', () => {
+  it.each([
+    [6.574, '+6.57%'],
+    [-6.574, '\u22126.57%'],
+    [-0.004, '0.00%'],
+    [0.004, '0.00%'],
+    [-0.005, '\u22120.01%'],
+  ])('a change of %d is "%s", rounded before it is signed', (pct, shown) => {
+    expect(signedPct(pct)).toBe(shown);
+  });
+
+  it.each([
+    [1200, '+$1.2K'],
+    [-380.4, '\u2212$380.40'],
+  ])('an amount of %d USD is "%s"', (usd, shown) => {
+    expect(signedUsd(usd)).toBe(shown);
+  });
+
+  it('a negative amount or price change never prints a hyphen', () => {
+    expect(formatUsd(-1500)).toBe('\u2212$1.5K');
+    expect(formatValue({ kind: 'price_change', value: -0.001, unit: 'pct' })).toBe('\u22120.001%');
   });
 });

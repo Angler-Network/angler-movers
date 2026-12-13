@@ -1,3 +1,4 @@
+import { signedPct } from '@angler-movers/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 class AmbiguousTokenError extends Error {
@@ -17,6 +18,7 @@ vi.mock('./core.ts', () => ({
   UnknownTokenError,
   createPipeline: () => pipeline,
   failureLine: () => undefined,
+  signedPct,
 }));
 vi.mock('./notes.ts', () => ({ getNote: vi.fn() }));
 

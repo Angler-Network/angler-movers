@@ -42,7 +42,7 @@ describe('the result across all Who knew notes', () => {
     });
     expect(resultRange(result)).toBe('13 Nov to 12 Dec 2026');
     expect(resultText(result, 3_600)).toBe(
-      'News from 13 Nov to 12 Dec 2026: 9 news items with a note. Unusual buying before 4, unusual selling before 2, nothing unusual 1, too little data to rate 2. Median price change in the hour after: +2.10% after unusual buying, -8.00% after unusual selling.',
+      'News from 13 Nov to 12 Dec 2026: 9 news items with a note. Unusual buying before 4, unusual selling before 2, nothing unusual 1, too little data to rate 2. Median price change in the hour after: +2.10% after unusual buying, −8.00% after unusual selling.',
     );
   });
 
