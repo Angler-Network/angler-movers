@@ -23,6 +23,20 @@ export const whoKnew = (() => {
   if (!manifest.whoknew) throw new Error('The recorded set has no Who knew event.');
   return { ...manifest.whoknew, id: `${manifest.whoknew.newsId}-${manifest.whoknew.mint}` };
 })();
+/** The recorded Angler item of the Who knew event: its own title, its language and Angler's English title. */
+export const whoKnewNews = (() => {
+  const page = read(`angler/${whoKnew.symbol}.json`) as {
+    items: {
+      id: number;
+      title: string;
+      lang?: string;
+      translations?: { en?: { title?: string } };
+    }[];
+  };
+  const item = page.items.find(({ id }) => id === whoKnew.newsId);
+  if (!item) throw new Error('The recorded set has no Angler item for its Who knew event.');
+  return { original: item.title, lang: item.lang, english: item.translations?.en?.title };
+})();
 /**
  * A coin with a recorded CoinGecko page and search, a Solana address, and no note: the demo can
  * resolve its symbol only through the search, not through the notes.

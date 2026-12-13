@@ -294,7 +294,9 @@
         "provider": "angler",
         "url": "https://www.techflowpost.com/zh-CN/newsletter/148334",
         "endpoint": "/v1/news",
-        "fetchedAt": "2026-12-08T11:06:52.791Z"
+        "fetchedAt": "2026-12-08T11:06:52.791Z",
+        "lang": "zh",
+        "originalTitle": "Ansem：ANSEM 金库及代币运营资金将采用 BitGo 多签冷存储托管"
       },
       "id": "e22"
     },

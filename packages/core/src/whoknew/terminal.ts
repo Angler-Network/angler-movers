@@ -1,3 +1,4 @@
+import { newsTitleText } from '../arrival/translation.ts';
 import type { Config } from '../config.ts';
 import type { Evidence } from '../model.ts';
 import { ATTRIBUTION_TEXT } from '../note/cited.ts';
@@ -61,7 +62,7 @@ export function terminalNote(
   const newsItem = note.evidence.find((item) => item.kind === 'news');
   const lines = [
     `${note.token.symbol}  ${verdict ? VERDICT_TEXT[verdict.label] : (noFlowLine(note) ?? 'No trade data')}`,
-    `${clean(note.news.title)}${book.cite([newsItem?.id])}`,
+    `${clean(newsTitleText(note.news))}${book.cite([newsItem?.id])}`,
     `Published ${formatTime(note.news.publishedAt)}${note.demo ? '. Demo data: recorded fixtures, not live data.' : ''}`,
   ];
   if (verdict) {

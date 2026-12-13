@@ -6,6 +6,7 @@ import {
   moveView,
   moveViewFields,
   type NoteStore,
+  newsTitleText,
   noteSchema,
   olderNotRead,
   pageOf,
@@ -190,7 +191,7 @@ export function registerStoreTools(
       const page = queryWhoKnew(await whoKnew.list(), query, config, base);
       const lines = page.notes.map(
         (note) =>
-          `- ${note.token.symbol}, ${note.verdict?.label ?? 'no trades'}: ${note.news.title} (${note.news.publishedAt}). ${note.verdict?.text ?? 'No pool of the token holds a trade in the window.'} Id ${note.id}${note.url ? `, ${note.url}` : ''}`,
+          `- ${note.token.symbol}, ${note.verdict?.label ?? 'no trades'}: ${newsTitleText(note.news)} (${note.news.publishedAt}). ${note.verdict?.text ?? 'No pool of the token holds a trade in the window.'} Id ${note.id}${note.url ? `, ${note.url}` : ''}`,
       );
       const head = `${page.total} ${page.total === 1 ? 'note matches' : 'notes match'}; ${page.notes.length} shown${page.nextOffset === undefined ? '' : `, next offset ${page.nextOffset}`}.`;
       return ok({ ...page }, attributed([head, ...lines].join('\n'), config));

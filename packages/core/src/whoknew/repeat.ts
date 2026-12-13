@@ -14,6 +14,10 @@ const repeatEventSchema = z.object({
   newsLanguage: z.string().optional(),
   /** Angler's English summary of that post. */
   newsSummary: z.string().optional(),
+  /** The post's own title when `newsTitle` is Angler's English translation of it. */
+  newsOriginalTitle: z.string().optional(),
+  /** The language code of the stored title (`zh`), as the note keeps it. */
+  newsLang: z.string().optional(),
   newsUrl: z.httpUrl(),
   symbol: z.string(),
   mint: z.string(),
@@ -54,6 +58,13 @@ const repeatEventSchema = z.object({
   earlier: z.boolean(),
 });
 export type RepeatEvent = z.infer<typeof repeatEventSchema>;
+
+/** The title fields of an event, in the shape `newsTitles` reads. */
+export const eventTitles = (event: RepeatEvent) => ({
+  title: event.newsTitle,
+  originalTitle: event.newsOriginalTitle,
+  lang: event.newsLang,
+});
 
 export const repeatBuyerSchema = z.object({
   wallet: z.string(),
@@ -197,6 +208,8 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     newsTitle: note.news.title,
     ...(note.news.language && { newsLanguage: note.news.language }),
     ...(note.news.summary && { newsSummary: note.news.summary }),
+    ...(note.news.originalTitle && { newsOriginalTitle: note.news.originalTitle }),
+    ...(note.news.lang && { newsLang: note.news.lang }),
     newsUrl: note.news.url,
     symbol: note.token.symbol,
     mint: note.token.mint,

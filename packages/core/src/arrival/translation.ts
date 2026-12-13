@@ -57,3 +57,54 @@ export function matchPlace({ field, translated, language }: SubjectMatch): strin
     ? `the first sentence of the English summary Angler gives the post${postLanguage(language)}`
     : 'the first sentence of the summary of the news';
 }
+
+/** What a page or a text shows of a news title: Angler's English title first, the post's own second. */
+export interface NewsTitles {
+  /** Shown first: Angler's English title, or the post's own title when Angler gives none. */
+  title: string;
+  /** The post's own title, shown second, when `title` is Angler's English translation of it. */
+  original?: string;
+  /** The language code of the post: of `original` when it is set, else of `title`. Absent for English. */
+  lang?: string;
+}
+
+type Titled = {
+  title: string;
+  originalTitle?: string | undefined;
+  lang?: string | undefined;
+};
+
+/**
+ * The titles of a news item in the order a reader of English needs them. No title is ever made up:
+ * an item with no English title from Angler shows its own title only, and a post in English shows
+ * its own title once.
+ */
+export function newsTitles({ title, originalTitle, lang }: Titled): NewsTitles {
+  const primary = lang?.split('-')[0]?.toLowerCase();
+  const foreign = primary !== undefined && primary !== 'en' ? lang : undefined;
+  if (!originalTitle || originalTitle === title)
+    return { title, ...(foreign && { lang: foreign }) };
+  if (primary === 'en') return { title: originalTitle };
+  return { title, original: originalTitle, ...(foreign && { lang: foreign }) };
+}
+
+/** The titles on one line of plain text: the English title, then the post's own in brackets. */
+export function newsTitleText(news: Titled): string {
+  const { title, original, lang } = newsTitles(news);
+  if (!original) return title;
+  const language = languageName(lang?.split('-')[0]?.toLowerCase());
+  return `${title} (${language ? `in ${language}` : 'original'}: ${original})`;
+}
+
+/**
+ * What a stored note keeps to show the post's own title beside Angler's English one. The language
+ * code is kept only when it is the language of a stored title, never for an English title alone.
+ */
+export function ownTitle(news: Pick<ArrivedNews, 'titleTranslated' | 'originalTitle' | 'lang'>): {
+  originalTitle?: string;
+  lang?: string;
+} {
+  const { originalTitle, lang } = news;
+  const known = originalTitle !== undefined || !news.titleTranslated;
+  return { ...(originalTitle && { originalTitle }), ...(known && lang && { lang }) };
+}

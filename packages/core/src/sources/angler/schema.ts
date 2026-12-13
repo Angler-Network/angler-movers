@@ -42,6 +42,10 @@ export type NewsText = {
   id: number;
   /** English: the `en` translation when the item is in another language. */
   title: string;
+  /** The post's own title, kept when `title` is Angler's English translation of it. */
+  originalTitle?: string | undefined;
+  /** The language code of the post (`zh`), when Angler gives it. */
+  lang?: string | undefined;
   summary?: string | undefined;
   coins: string[];
   /** Every entity Angler found, with its role. Absent where Angler gave none. */
@@ -70,9 +74,12 @@ export function coinNamesOf(entities: readonly NewsEntity[] | null | undefined) 
 type ApiNewsItem = z.infer<typeof apiNewsItemSchema>;
 
 function toNewsText(item: ApiNewsItem): NewsText {
+  const english = item.translations?.en?.title;
   return {
     id: item.id,
-    title: item.translations?.en?.title ?? item.title,
+    title: english ?? item.title,
+    ...(english !== undefined && english !== item.title && { originalTitle: item.title }),
+    ...(item.lang && { lang: item.lang }),
     summary: item.summary_short,
     coins: item.coins,
     entities: item.entities ?? undefined,

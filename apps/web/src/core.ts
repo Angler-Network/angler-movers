@@ -106,6 +106,8 @@ export const {
   withoutRiskAfterCrash,
   soldText,
   newsItems,
+  newsTitles,
+  eventTitles,
   EARLIER_NOTE,
   olderNotRead,
   tokensText,

@@ -8,6 +8,7 @@ import {
   type GradeRun,
   type NewsEvent,
   type Note,
+  newsTitleText,
   noFlowLine,
   signedPct,
   toPlainText,
@@ -23,7 +24,7 @@ export function plain(text: string): string {
 /** One news item that names a token, as it arrives. The note line that follows says what was found. */
 export function eventLine(event: NewsEvent): string {
   return plain(
-    `news arrived: ${event.symbol}, news ${event.newsId}, published ${formatTime(event.publishedAt)}: ${event.title}`,
+    `news arrived: ${event.symbol}, news ${event.newsId}, published ${formatTime(event.publishedAt)}: ${newsTitleText(event)}`,
   );
 }
 
