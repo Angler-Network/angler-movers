@@ -2,8 +2,7 @@ import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
-import { GradeRow } from '@/components/grade-row';
-import { ListCard } from '@/components/list-card';
+import { GradesTable } from '@/components/grade-row';
 import { RateTile } from '@/components/rate-tile';
 import { StateFrame } from '@/components/state-frame';
 import { heldOutReports, loadConfig } from '@/src/core';
@@ -28,7 +27,7 @@ export default async function TrackRecord() {
       <h1 className="text-section font-semibold">Track record</h1>
       <p className="mb-4 mt-1 text-body text-app-muted">
         We grade every call {formatDuration(config.grade.delaySec)} later against CoinGecko candles.
-        The bars show the calls on moves the models never saw.
+        The tiles rate the calls on moves the models never saw.
       </p>
       <div className="grid gap-4 sm:grid-cols-2">
         {tiles.map((report) => (
@@ -40,17 +39,20 @@ export default async function TrackRecord() {
           {directionLine(direction, config.grade.results.asOf.continuation.threshold)}
         </p>
       )}
-      <h2 className="mb-2 mt-8 text-title font-semibold">Last graded notes</h2>
       {last.length === 0 ? (
-        <StateFrame icon={Clock} title="No graded note yet">
+        <StateFrame icon={Clock} title="No graded note yet" className="mt-8">
           A note is graded {formatDuration(config.grade.delaySec)} after it is written.
         </StateFrame>
       ) : (
-        <ListCard>
-          {last.map((grade) => (
-            <GradeRow key={grade.noteId} grade={grade} demo={config.demoMode} noteShown />
-          ))}
-        </ListCard>
+        <div className="mt-8">
+          <GradesTable
+            title="Last graded notes"
+            subtitle={`The ${last.length} newest, each graded ${formatDuration(config.grade.delaySec)} after it was written`}
+            grades={last}
+            demo={config.demoMode}
+            shown={() => true}
+          />
+        </div>
       )}
       <p className="mt-6 text-body">
         <Link href="/grades/method" className="font-medium underline">
