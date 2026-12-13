@@ -7,9 +7,8 @@ import {
   directionNeverLine,
   dropLine,
   gainLine,
+  shareText as percent,
 } from '@/src/grade-card';
-
-const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 /**
  * One block per call: its rate, the three simple guesses it has to beat and its sample size. A call is
