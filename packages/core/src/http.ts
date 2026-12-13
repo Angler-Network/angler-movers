@@ -117,9 +117,19 @@ const noUsableAnswer = (error: unknown): boolean =>
   error instanceof SchemaError ||
   (error instanceof HttpError && showsFailure(error.status));
 
+/** How a call failed, in a few safe words for the health route: never a URL, a key or a body. */
+export function failureKind(error: unknown): string {
+  if (error instanceof HttpError) return `HTTP ${error.status}`;
+  if (error instanceof UnreachableError) return error.timedOut ? 'timed out' : 'no answer';
+  if (error instanceof NotJsonError) return 'answer not JSON';
+  if (error instanceof SchemaError) return 'unexpected answer';
+  return 'failed';
+}
+
 /** The service state a watcher keeps: a call that fails for another reason (a caller that stopped it) says nothing about it. */
 function noteCall(service: Service, error?: unknown): void {
-  if (error === undefined || noUsableAnswer(error)) reportService(service, error === undefined);
+  if (error === undefined) reportService(service, true);
+  else if (noUsableAnswer(error)) reportService(service, false, failureKind(error));
   else if (error instanceof HttpError) reportService(service, true);
 }
 
