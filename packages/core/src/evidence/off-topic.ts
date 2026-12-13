@@ -2,6 +2,7 @@ import type { Note } from '../model.ts';
 import { placeholderIds } from '../note/grounding.ts';
 import { feedUnread } from '../silent/hint.ts';
 import { splitNewsLabels } from '../split/items.ts';
+import { SPLIT_SECTION_TITLE } from '../split/section.ts';
 import { inTokenContext, NAME_NEWS_PREFIX } from './name-news.ts';
 
 /**
@@ -39,8 +40,19 @@ export function withoutOffTopicNames(note: Note, contextWords: readonly string[]
   ) {
     return note;
   }
+  const news = new Set(note.evidence.filter((item) => item.kind === 'news').map((item) => item.id));
+  const citesNews = (sentence: { evidence: readonly string[] }) =>
+    sentence.evidence.some((id) => news.has(id));
   const sections = (note.sections ?? [])
-    .map((section) => ({ ...section, sentences: section.sentences.filter((s) => !cites(s)) }))
+    .map((section) => {
+      const sentences = section.sentences.filter((s) => !cites(s));
+      // A split section left with no story only says how the price went: it is about no news.
+      const noStory =
+        section.title === SPLIT_SECTION_TITLE &&
+        section.sentences.some(citesNews) &&
+        !sentences.some(citesNews);
+      return { ...section, sentences: noStory ? [] : sentences };
+    })
     .filter((section) => section.sentences.length > 0);
   return {
     ...note,
