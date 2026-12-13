@@ -5,6 +5,7 @@ import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { RelativeTime } from '@/components/relative-time';
 import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
+import { marketTable as M } from '@/components/ui/market-table';
 import { formatAddress, formatUsd, isBotLike, signedUsd } from '@/src/core';
 import type { PnlRules } from '@/src/wallet-profile';
 
@@ -44,13 +45,18 @@ function tags(buyer: RepeatBuyer, bot: boolean): Tag[] {
 
 const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Net', 'Wallet profile', 'Last seen'] as const;
 
-const DESKTOP_CELL = 'hidden whitespace-nowrap tabular-nums sm:table-cell sm:py-2 sm:pr-2';
-/** The columns that hold a number: right-aligned, header and cells, so the digits line up. */
-const NUMERIC: ReadonlySet<string> = new Set(['News', 'Tokens', 'Bought', 'Net']);
-const NUMBER_CELL = `${DESKTOP_CELL} text-right`;
+/** The headers over a right-aligned column, so the digits line up: the figures and the age. */
+const RIGHT: ReadonlySet<string> = new Set(['News', 'Tokens', 'Bought', 'Net', 'Last seen']);
+const NUMBER_CELL = `hidden whitespace-nowrap sm:table-cell ${M.td}`;
+/**
+ * The market table classes from the `sm` width, written out: on a phone a row is a block with its own
+ * padding. Tailwind reads class names from the source, so they cannot be built at run time.
+ */
+const SM_CELL_LEFT = 'sm:px-3 sm:py-1.5 sm:text-left';
+const SM_CELL = 'sm:px-3 sm:py-1.5 sm:text-right';
 
 /**
- * One wallet to a row. On a phone a row is two lines: the address, the tags and the last time it was
+ * One wallet to a row, in the market table of Angler Trade. On a phone a row is two lines: the address, the tags and the last time it was
  * seen, then the counts and the net, which is the control that opens the rest (what it sold, CoinGecko's line for the
  * wallet and the events). From the `sm` width the row is a table row with a column for each figure.
  */
@@ -64,14 +70,16 @@ export function RepeatBuyersTable({
   rules: PnlRules;
 }) {
   return (
-    <table className="block w-full text-left text-body sm:table">
-      <thead className="sr-only text-label text-app-muted sm:not-sr-only sm:table-header-group">
+    <table className={`block w-full text-left text-body sm:table sm:text-[12px] sm:tabular-nums`}>
+      <thead
+        className={`sr-only sm:not-sr-only sm:table-header-group sm:sticky sm:top-0 sm:z-10 sm:bg-app-card`}
+      >
         <tr>
           {HEAD.map((title) => (
             <th
               key={title}
               scope="col"
-              className={`whitespace-nowrap py-2 pr-3 font-normal ${NUMERIC.has(title) ? 'text-right' : ''}`}
+              className={`whitespace-nowrap ${RIGHT.has(title) ? M.th : M.thLeft}`}
             >
               {title}
             </th>
@@ -88,10 +96,12 @@ export function RepeatBuyersTable({
         return (
           <tbody
             key={buyer.wallet}
-            className="block border-t border-app-hairline first:border-t-0 sm:table-row-group"
+            className="accent-row block border-t border-app-hairline px-3 sm:table-row-group sm:px-0"
           >
-            <tr className="flex flex-wrap items-center gap-x-2 sm:table-row">
-              <td className="flex min-w-0 flex-1 flex-wrap items-center gap-y-1 sm:table-cell sm:py-2 sm:pr-3">
+            <tr className="flex flex-wrap items-center gap-x-2 sm:table-row sm:h-12">
+              <td
+                className={`flex min-w-0 flex-1 flex-wrap items-center gap-y-1 sm:table-cell ${SM_CELL_LEFT}`}
+              >
                 <span className="inline-flex items-center whitespace-nowrap">
                   <span title={buyer.wallet} className="font-mono">
                     {formatAddress(buyer.wallet)}
@@ -119,20 +129,20 @@ export function RepeatBuyersTable({
               <td className={NUMBER_CELL}>{formatUsd(buyer.totalUsd)}</td>
               <td className={NUMBER_CELL}>
                 {net ?? (
-                  <span className="text-app-faint">
+                  <span className={M.missing}>
                     —<span className="sr-only">sales not stored</span>
                   </span>
                 )}
               </td>
-              <td className="hidden sm:table-cell sm:py-2 sm:pr-2">
+              <td className={`hidden sm:table-cell ${SM_CELL_LEFT}`}>
                 <WalletProfile line={line} bought={buyer.totalUsd} rules={rules} />
               </td>
-              <td className="whitespace-nowrap text-label text-app-muted sm:table-cell sm:py-2 sm:text-body">
+              <td className={`whitespace-nowrap text-label sm:table-cell ${SM_CELL} ${M.muted}`}>
                 {last && <RelativeTime iso={last.publishedAt} short />}
               </td>
             </tr>
             <tr className="block sm:table-row">
-              <td colSpan={HEAD.length} className="block pb-1 sm:table-cell sm:pb-2">
+              <td colSpan={HEAD.length} className="block pb-1 sm:table-cell sm:px-3 sm:pb-2">
                 <details>
                   <summary className="flex min-h-11 cursor-pointer items-center py-0.5 text-body tabular-nums sm:py-2">
                     <span className="sm:hidden">

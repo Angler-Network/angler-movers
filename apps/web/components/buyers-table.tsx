@@ -2,6 +2,7 @@ import type { Evidence, PoolSummary, WalletLine } from '@angler-movers/core';
 import { AddressLine } from '@/components/address-line';
 import { Badge } from '@/components/badge';
 import { FigureLink, TransactionLink } from '@/components/figure-link';
+import { marketTable as M } from '@/components/ui/market-table';
 import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
 import { formatAddress, formatUsd, isBotLike, plural, signedUsd } from '@/src/core';
 import type { PnlRules } from '@/src/wallet-profile';
@@ -11,7 +12,8 @@ type ById = ReadonlyMap<string, Evidence>;
 /** Buyers listed before the rest fold into one line. The note orders them: automated-looking wallets last. */
 const BUYERS_SHOWN = 5;
 
-const CELL = 'whitespace-nowrap md:table-cell md:py-2 md:pr-3';
+/** The cells of the Angler Trade market table from the `md` width; on a phone a row is a block of labelled figures. */
+const CELL = 'whitespace-nowrap md:table-cell md:px-3 md:py-1.5';
 const LABEL =
   'before:mr-1.5 before:text-app-faint before:content-[attr(data-label)] md:before:hidden';
 const FIGURE = `${CELL} text-label md:text-right md:text-body ${LABEL}`;
@@ -91,7 +93,7 @@ function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const sold = value(byId, buyer.soldUsd);
   if (typeof bought !== 'number' || typeof sold !== 'number' || sold === 0) {
     return (
-      <span className="text-app-faint">
+      <span className={M.missing}>
         —<span className="sr-only">no sale, so no net</span>
       </span>
     );
@@ -128,7 +130,7 @@ function Row({
   const soldNothing = value(byId, buyer.soldUsd) === 0;
   const several = signerCount(row, byId) > 1;
   return (
-    <tr className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2 md:table-row md:py-0">
+    <tr className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 py-2 md:accent-row md:table-row md:h-12 md:py-0">
       <td className={`${CELL} basis-full`}>
         <Wallet id={receiver} byId={byId} />
         <Tag buyer={buyer} byId={byId} />
@@ -179,26 +181,28 @@ function Row({
 
 function Head({ signers }: { signers: boolean }) {
   return (
-    <thead className="sr-only text-label text-app-muted md:not-sr-only md:table-header-group">
+    <thead
+      className={`sr-only md:not-sr-only md:table-header-group md:sticky md:top-0 md:z-10 md:bg-app-card`}
+    >
       <tr className="md:table-row">
-        <th scope="col" className="py-2 pr-3 text-left font-normal">
+        <th scope="col" className={M.thLeft}>
           Receiver
         </th>
         {signers && (
-          <th scope="col" className="py-2 pr-3 text-left font-normal">
+          <th scope="col" className={M.thLeft}>
             Signer
           </th>
         )}
-        <th scope="col" className="py-2 pr-3 text-right font-normal">
+        <th scope="col" className={M.th}>
           Bought
         </th>
-        <th scope="col" className="py-2 pr-3 text-right font-normal">
+        <th scope="col" className={M.th}>
           Sold
         </th>
-        <th scope="col" className="py-2 pr-3 text-right font-normal" title="Bought minus sold">
+        <th scope="col" className={M.th} title="Bought minus sold">
           Net
         </th>
-        <th scope="col" className="py-2 text-left font-normal">
+        <th scope="col" className={M.thLeft}>
           Largest transaction
         </th>
       </tr>
@@ -223,7 +227,7 @@ export function BuyersTable({
   if (rows.length === 0) return null;
   const signers = rows.some((row) => signerCount(row, byId) > 1 || hasOtherSigner(row, byId));
   const table = (list: BuyerRow[], head: boolean) => (
-    <table className="block w-full text-left text-body md:table">
+    <table className="block w-full text-left text-body md:table md:text-[12px] md:tabular-nums">
       {head && <Head signers={signers} />}
       <tbody className="block divide-y divide-app-hairline md:table-row-group">
         {list.map((row) => (
