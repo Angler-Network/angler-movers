@@ -93,7 +93,7 @@ export function SourceChip({ chip }: { chip: Chip }) {
 /** Every read behind a note's figures, one chip each. */
 export function SourceChips({ chips }: { chips: readonly Chip[] }) {
   return (
-    <Card title="Sources">
+    <Card title="Data read">
       <p className="mb-2 text-body text-app-muted">
         Each call the figures came from, with the time its data covers. The key is not shown.
       </p>
