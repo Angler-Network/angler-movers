@@ -23,10 +23,10 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       onClick={copy}
       aria-label={copied ? 'Copied' : label}
       title={label}
-      className="inline-flex size-11 items-center justify-center rounded-md text-app-muted hover:text-app-ink sm:size-7"
+      className="inline-flex size-11 items-center justify-center rounded-control text-app-muted hover:text-app-ink sm:size-7"
     >
       {copied ? (
-        <Check className="size-4 text-app-up" aria-hidden />
+        <Check className="size-4 text-app-accent" aria-hidden />
       ) : (
         <Copy className="size-4" aria-hidden />
       )}

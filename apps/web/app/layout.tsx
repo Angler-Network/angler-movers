@@ -1,6 +1,6 @@
-import { Activity } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Sora } from 'next/font/google';
+import { Geist_Mono, Sora } from 'next/font/google';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
@@ -17,6 +17,8 @@ const sora = Sora({
   display: 'swap',
 });
 
+const mono = Geist_Mono({ subsets: ['latin'], variable: '--font-mono-code', display: 'swap' });
+
 // The address of the web view (NOTE_BASE_URL) gives the image of a shared link its whole address; without it there is none.
 export function generateMetadata(): Metadata {
   const { noteBaseUrl } = loadConfig();
@@ -30,18 +32,32 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const { channelUrl, agentsDocsUrl } = loadConfig();
   return (
-    <html lang="en" className={sora.variable}>
+    <html lang="en" className={`${sora.variable} ${mono.variable}`}>
       <body className="font-sans text-app-ink antialiased">
-        <header className="border-b border-app-hairline-strong">
+        <header className="border-b border-app-hairline bg-app-panel">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-4">
             <Link
               href="/"
-              className="flex min-h-11 items-center gap-2 text-body font-semibold sm:text-title"
+              className="flex min-h-11 items-center gap-2 text-body font-semibold tracking-tight sm:text-title"
             >
-              <span className="inline-flex size-7 items-center justify-center rounded-lg bg-app-accent text-app-on-accent">
-                <Activity className="size-4" aria-hidden />
+              {/* The Angler mark, light on dark themes and dark on light ones. */}
+              <Image
+                src="/brand/angler-mark-light.svg"
+                alt=""
+                width={24}
+                height={24}
+                className="hidden size-6 dark:block"
+              />
+              <Image
+                src="/brand/angler-mark-dark.svg"
+                alt=""
+                width={24}
+                height={24}
+                className="size-6 dark:hidden"
+              />
+              <span>
+                Angler <span className="text-app-muted">Movers</span>
               </span>
-              Angler Movers
             </Link>
             <LiveDot demo={loadConfig().demoMode} />
             <TokenSearchLink />

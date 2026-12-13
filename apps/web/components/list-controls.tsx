@@ -59,10 +59,10 @@ export function ListControls({
       type="button"
       aria-pressed={choice === value}
       onClick={() => setChoice(value)}
-      className={`min-h-11 rounded-full border px-4 text-body ${
+      className={`min-h-10 rounded-chip px-3 text-body transition-colors duration-150 ${
         choice === value
-          ? 'border-app-accent text-app-ink'
-          : 'border-app-hairline-strong text-app-muted'
+          ? 'bg-app-selected font-medium text-app-ink'
+          : 'text-app-muted hover:text-app-ink'
       }`}
     >
       {text}
@@ -81,10 +81,10 @@ export function ListControls({
         autoComplete="off"
         spellCheck={false}
         placeholder={placeholder}
-        className="min-h-11 w-full rounded-lg border border-app-hairline-strong bg-app-card px-3 py-2 text-body focus:border-app-focus focus:outline-none"
+        className="min-h-11 w-full rounded-inset border border-app-field-border bg-app-field px-3 py-2 text-body focus:border-app-focus focus:outline-none"
       />
       {mints.length > 0 && (
-        <fieldset className="flex min-w-0 flex-wrap gap-2 border-0 p-0">
+        <fieldset className="inline-flex min-w-0 max-w-full flex-wrap gap-1 self-start rounded-control border-0 bg-app-chip p-[3px]">
           <legend className="sr-only">Show the tokens of</legend>
           {chip('all', 'All')}
           {chip('followed', `Followed tokens (${mints.length})`)}

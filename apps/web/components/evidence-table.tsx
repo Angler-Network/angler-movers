@@ -9,7 +9,7 @@ export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {
     <ul className="divide-y divide-app-hairline text-body">
       {evidence.map((item) => (
         <li key={item.id} className="flex items-baseline gap-3 py-2">
-          <span className="w-8 shrink-0 text-label uppercase text-app-faint">{item.id}</span>
+          <span className="w-8 shrink-0 font-mono text-label text-app-faint">{item.id}</span>
           <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
             <span
               title={item.label}

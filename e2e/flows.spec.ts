@@ -187,7 +187,7 @@ for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/who-knew');
     const card = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
-    const badges = await card.locator('.rounded-full.border').all();
+    const badges = await card.locator('.rounded-chip').all();
     expect(badges.length).toBeGreaterThan(0);
     for (const badge of badges) {
       const box = await badge.boundingBox();
@@ -204,10 +204,7 @@ for (const width of [390, 320]) {
 
 test('a Who knew card holds at most two pills when the data is whole', async ({ page }) => {
   await page.goto('/who-knew');
-  const pills = page
-    .locator(`a[href="/who-knew/${whoKnew.id}"]`)
-    .first()
-    .locator('.rounded-full.border');
+  const pills = page.locator(`a[href="/who-knew/${whoKnew.id}"]`).first().locator('.rounded-chip');
   const texts = await pills.allTextContents();
   expect(texts.filter((text) => text !== 'Demo data').length).toBeLessThanOrEqual(2);
 });

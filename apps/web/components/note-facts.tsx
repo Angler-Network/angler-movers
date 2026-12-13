@@ -13,7 +13,7 @@ const PUBLISHED_LABEL = 'Time the news was published';
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-label font-medium uppercase tracking-wide text-app-faint">{label}</dt>
+      <dt className="text-label font-medium text-app-muted">{label}</dt>
       <dd className="mt-0.5 text-body">{children}</dd>
     </div>
   );

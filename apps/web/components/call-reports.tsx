@@ -33,7 +33,7 @@ export function CallReports({
   return (
     <ul className="mt-3 grid gap-3">
       {reports.map((report) => (
-        <li key={report.kind} className="rounded-card border border-app-hairline px-3 py-2">
+        <li key={report.kind} className="rounded-inset border border-app-hairline px-3 py-2">
           <p className="flex flex-wrap items-baseline justify-between gap-x-3">
             <span className="text-body font-semibold">{CALL_TITLES[report.kind]}</span>
             <span className="text-label text-app-muted">{CALL_QUESTIONS[report.kind]}</span>

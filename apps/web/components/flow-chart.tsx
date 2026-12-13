@@ -6,7 +6,19 @@ import type { FlowChartData } from '@/src/flow-chart-data';
 const HEIGHT_PX = 340;
 const MS_PER_MIN = 60_000;
 const SHADE_ALPHA = 0.14;
-const COLORS = ['panel', 'card', 'ink', 'muted', 'hairline', 'up', 'down', 'warn'] as const;
+const COLORS = [
+  'panel',
+  'card',
+  'ink',
+  'muted',
+  'faint',
+  'hairline',
+  'hairline-strong',
+  'accent',
+  'up',
+  'down',
+  'warn',
+] as const;
 
 /** The colours of the page, so the chart follows its theme. */
 function pageColors(): Record<(typeof COLORS)[number], string> {
@@ -57,22 +69,22 @@ export function FlowChart({
             chip: color.card,
             text: color.ink,
             mutedText: color.muted,
-            faintText: color.muted,
+            faintText: color.faint,
             grid: color.hairline,
             border: color.hairline,
-            strongBorder: color.hairline,
+            strongBorder: color['hairline-strong'],
             crosshair: color.muted,
-            labelBackground: color.hairline,
-            accent: color.ink,
+            labelBackground: color['hairline-strong'],
+            accent: color.accent,
             upColor: color.up,
             downColor: color.down,
             upWick: color.up,
             downWick: color.down,
             volumeUp: color.up,
             volumeDown: color.down,
-            lineColor: color.ink,
+            lineColor: color.accent,
             fontFamily: getComputedStyle(document.body).fontFamily,
-            fontSize: 12,
+            fontSize: 11,
           },
           chartType: 'line',
           timeZone: 'utc',

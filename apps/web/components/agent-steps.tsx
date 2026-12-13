@@ -63,8 +63,8 @@ function stateOf(step: RunStep | undefined, now: number): State {
 }
 
 const MARK: Record<State, { className: string; text: string }> = {
-  done: { className: 'border-app-up bg-app-up text-app-on-accent', text: 'done' },
-  active: { className: 'border-app-up text-app-up motion-safe:animate-pulse', text: 'now' },
+  done: { className: 'border-app-accent bg-app-accent text-app-on-accent', text: 'done' },
+  active: { className: 'border-app-brand text-app-brand motion-safe:animate-pulse', text: 'now' },
   failed: { className: 'border-app-down bg-app-down text-app-on-accent', text: 'failed' },
   due: { className: 'border-app-hairline-strong text-app-muted', text: 'due' },
   waiting: { className: 'border-app-hairline-strong text-app-faint', text: 'not reached' },
@@ -80,7 +80,7 @@ function Mark({ state }: { state: State }) {
       {state === 'done' && <Check className="size-3.5" strokeWidth={3} />}
       {state === 'failed' && <X className="size-3.5" strokeWidth={3} />}
       {state === 'due' && <Clock className="size-3.5" />}
-      {state === 'active' && <span className="size-2 rounded-full bg-app-up" />}
+      {state === 'active' && <span className="size-2 rounded-full bg-app-brand" />}
     </span>
   );
 }
@@ -136,7 +136,7 @@ function Step({
         <p>{title}</p>
         {step?.result && (
           <p
-            className={`text-label ${state === 'failed' ? 'text-app-down' : 'text-app-muted'} [overflow-wrap:anywhere]`}
+            className={`text-label ${state === 'failed' ? 'text-app-danger' : 'text-app-muted'} [overflow-wrap:anywhere]`}
           >
             {step.result}
           </p>
@@ -216,13 +216,10 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
   return (
     <section
       aria-labelledby="agent-now"
-      className="mb-6 rounded-card border border-app-hairline bg-app-card px-card-x py-card-y"
+      className="mb-6 rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-        <h2
-          id="agent-now"
-          className="text-label font-semibold uppercase tracking-wide text-app-faint"
-        >
+        <h2 id="agent-now" className="text-label font-semibold text-app-muted">
           The agent now
         </h2>
         {run && (
@@ -258,7 +255,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
                 <span
                   className={
                     past.outcome?.kind === 'failed' || past.outcome?.kind === 'no-note'
-                      ? 'text-app-down'
+                      ? 'text-app-danger'
                       : 'text-app-muted'
                   }
                 >

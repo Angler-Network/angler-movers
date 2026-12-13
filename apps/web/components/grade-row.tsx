@@ -23,7 +23,7 @@ function Result({ hit, label }: { hit: boolean | undefined; label: string }) {
     return <Badge className="font-medium">{label} not stated</Badge>;
   }
   return (
-    <Badge tone={hit ? 'up' : 'down'} className="font-medium">
+    <Badge tone={hit ? 'ok' : 'danger'}>
       {label} {hit ? 'hit' : 'miss'}
     </Badge>
   );
