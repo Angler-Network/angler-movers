@@ -12,6 +12,9 @@ import { span } from '@/src/span';
 
 const MS_PER_SEC = 1_000;
 
+/** The id of a calls model file is the time it was made: shown as a time when it reads as one. */
+const modelName = (id: string) => (Number.isNaN(Date.parse(id)) ? id : `of ${formatTime(id)}`);
+
 function Calls({ grade }: { grade: Grade }) {
   const calls = callsOf(grade);
   return (
@@ -123,7 +126,8 @@ export function RunGrade({
       <Graded grade={grade} />
       {'rule' in grade.expected && (
         <p className="text-label text-app-muted">
-          The calls come from the model file {grade.expected.model}, not from the language model.
+          The calls come from the calls model file {modelName(grade.expected.model)}, not from the
+          language model.
         </p>
       )}
       <p>
