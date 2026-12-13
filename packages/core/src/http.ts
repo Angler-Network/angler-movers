@@ -104,6 +104,25 @@ async function readCapped(response: Response, maxBytes: number, service: Service
   return Buffer.concat(chunks).toString('utf8');
 }
 
+/** The deepest error code under a failed fetch (`UND_ERR_SOCKET`, `ECONNRESET`): a code, never a URL or a key. */
+export function networkCode(error: unknown): string | undefined {
+  let code: string | undefined;
+  let current: unknown = error;
+  for (let depth = 0; current && typeof current === 'object' && depth < CAUSE_DEPTH; depth++) {
+    const { code: here, cause } = current as { code?: unknown; cause?: unknown };
+    if (typeof here === 'string' && /^[A-Z0-9_]+$/.test(here)) code = here;
+    current = cause;
+  }
+  return code;
+}
+
+const CAUSE_DEPTH = 4;
+/**
+ * A GET whose connection broke before any answer is sent again at once, on a new connection: a
+ * server that closed an idle kept-alive socket makes the first try fail, not the service.
+ */
+const BROKEN_CONNECTION_RETRIES = 1;
+
 const REFUSED_STATUSES: ReadonlySet<number> = new Set([401, 403, 429]);
 const SERVER_ERROR = 500;
 
@@ -120,7 +139,10 @@ const noUsableAnswer = (error: unknown): boolean =>
 /** How a call failed, in a few safe words for the health route: never a URL, a key or a body. */
 export function failureKind(error: unknown): string {
   if (error instanceof HttpError) return `HTTP ${error.status}`;
-  if (error instanceof UnreachableError) return error.timedOut ? 'timed out' : 'no answer';
+  if (error instanceof UnreachableError) {
+    if (error.timedOut) return 'timed out';
+    return error.detail ? `no answer (${error.detail})` : 'no answer';
+  }
   if (error instanceof NotJsonError) return 'answer not JSON';
   if (error instanceof SchemaError) return 'unexpected answer';
   return 'failed';
@@ -147,9 +169,19 @@ async function fetchValidated<T extends z.ZodType>(
   const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
   const unreachable = (error: unknown): never => {
     if (init.signal?.aborted) throw error;
-    throw new UnreachableError(service, timeout.aborted);
+    const detail = networkCode(error);
+    throw new UnreachableError(service, timeout.aborted, detail ? { detail } : {});
   };
-  const response = await fetch(url, { ...init, signal }).catch(unreachable);
+  const idempotent = (init.method ?? 'GET').toUpperCase() === 'GET';
+  let response: Response | undefined;
+  for (let attempt = 0; !response; attempt++) {
+    try {
+      response = await fetch(url, { ...init, signal });
+    } catch (error) {
+      const brokenConnection = !signal.aborted && idempotent;
+      if (!brokenConnection || attempt >= BROKEN_CONNECTION_RETRIES) unreachable(error);
+    }
+  }
   if (!response.ok) throw new HttpError(response.status, endpoint, service);
   // The time limit also covers the body: a node that sends its headers and then stalls ends here.
   const body: unknown = await (maxBytes === undefined
