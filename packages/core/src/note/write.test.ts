@@ -5,7 +5,7 @@ import { checkGrounding } from './grounding.ts';
 import type { NoteModel } from './provider.ts';
 import { renderNote } from './render.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
-import { writeDraft, writeNote } from './write.ts';
+import { draftRejection, writeDraft, writeNote } from './write.ts';
 
 const good = {
   headline: 'The token jumped {e1}',
@@ -48,6 +48,9 @@ describe('writeDraft', () => {
     const model = fakeModel(ungrounded, ungrounded);
     expect(await writeDraft(MOVE, EVIDENCE, model)).toBeNull();
     expect(model.draft).toHaveBeenCalledTimes(2);
+    // The run log names why: the first problem of the last draft, in one line.
+    expect(draftRejection(MOVE.token.mint)).toMatch(/^\S.*: .+/);
+    expect(draftRejection(MOVE.token.mint)).not.toContain('\n');
   });
 
   it('treats output that is not the draft shape as a failed attempt', async () => {

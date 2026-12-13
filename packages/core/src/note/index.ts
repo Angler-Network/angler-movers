@@ -53,4 +53,4 @@ export {
 } from './render.ts';
 export { allSentences } from './sections.ts';
 export { terminalMoveNote } from './terminal.ts';
-export { writeDraft, writeNote } from './write.ts';
+export { draftRejection, writeDraft, writeNote } from './write.ts';

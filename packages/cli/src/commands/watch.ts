@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import {
   type Config,
   DemoFixtureError,
+  draftRejection,
   type Move,
   MoveSkippedError,
   MS_PER_SEC,
@@ -42,10 +43,11 @@ async function explainOne(
   try {
     const note = await pipeline.explainMove(move, progress);
     if (!note) {
-      log.warn(`watch: no grounded note for ${move.token.symbol}`);
+      const why = draftRejection(move.token.mint);
+      log.warn(`watch: no grounded note for ${move.token.symbol}${why ? ` (${why})` : ''}`);
       await end({
         kind: 'no-note',
-        text: 'the model gave no draft that passed the grounding check; tried again next pass',
+        text: `the model gave no draft that passed the grounding check${why ? ` (${why})` : ''}; tried again next pass`,
       });
       return false;
     }
