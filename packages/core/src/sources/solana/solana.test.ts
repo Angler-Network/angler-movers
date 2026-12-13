@@ -146,6 +146,34 @@ describe('solana live mode', () => {
     );
   });
 
+  describe('a rate-limited read', () => {
+    it('is sent once more after the wait, and the second answer counts', async () => {
+      const fetcher = vi
+        .fn()
+        .mockResolvedValueOnce(new Response('slow down', { status: 429 }))
+        .mockResolvedValueOnce(Response.json({ jsonrpc: '2.0', id: 1, result: accountResult() }));
+      vi.stubGlobal('fetch', fetcher);
+      const rpc = createRpc(RPC_URL, 5_000, undefined, 1);
+      await expect(rpc('getAccountInfo', [MINT], mintAccountResultSchema)).resolves.toBeDefined();
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    });
+
+    it('fails as unavailable when the second try is limited too, and without a wait it tries once', async () => {
+      const fetcher = vi.fn(async () => new Response('slow down', { status: 429 }));
+      vi.stubGlobal('fetch', fetcher);
+      const retried = createRpc(RPC_URL, 5_000, undefined, 1);
+      await expect(
+        retried('getAccountInfo', [MINT], mintAccountResultSchema),
+      ).rejects.toBeInstanceOf(RpcUnavailableError);
+      expect(fetcher).toHaveBeenCalledTimes(2);
+      fetcher.mockClear();
+      await expect(
+        createRpc(RPC_URL, 5_000)('getAccountInfo', [MINT], mintAccountResultSchema),
+      ).rejects.toBeInstanceOf(RpcUnavailableError);
+      expect(fetcher).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('RPC failures never show the URL', () => {
     const rpc = () => createRpc(RPC_URL, 5_000);
     const call = () => rpc()('getAccountInfo', [MINT], mintAccountResultSchema);

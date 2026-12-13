@@ -8,6 +8,7 @@ import {
   schemaError,
   UnreachableError,
 } from '../../http.ts';
+import { retryOnce } from '../angler/retry.ts';
 
 export class RpcError extends Error {
   override name = 'RpcError';
@@ -47,14 +48,21 @@ function unavailable(method: string): RpcUnavailableError {
 /**
  * JSON-RPC over `fetch`. The URL may hold a provider key, so errors name the method only and
  * a failed request is reported by its error name, never by the message a runtime may build from the URL.
- * `maxBytes` caps the size of an answer that is read (`ResponseTooLargeError`).
+ * `maxBytes` caps the size of an answer that is read (`ResponseTooLargeError`). A call the node
+ * rate-limits or drops is sent once more after `retryDelayMs`; a public node limits bursts, and one
+ * refused read must not mark the whole service as failing.
  */
-export function createRpc(url: string, timeoutMs: number, maxBytes?: number): Rpc {
+export function createRpc(
+  url: string,
+  timeoutMs: number,
+  maxBytes?: number,
+  retryDelayMs = 0,
+): Rpc {
   return async (method, params, resultSchema) => {
     const endpoint = `solana:${method}`;
     let response: z.infer<typeof envelopeSchema>;
-    try {
-      response = await fetchJson(
+    const call = () =>
+      fetchJson(
         url,
         envelopeSchema,
         endpoint,
@@ -67,6 +75,8 @@ export function createRpc(url: string, timeoutMs: number, maxBytes?: number): Rp
         },
         maxBytes,
       );
+    try {
+      response = retryDelayMs > 0 ? await retryOnce(call, retryDelayMs) : await call();
     } catch (error) {
       if (
         error instanceof SchemaError ||

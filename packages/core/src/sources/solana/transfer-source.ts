@@ -8,8 +8,12 @@ import {
   transferFixturePath,
 } from './transfer.ts';
 
-export function createLiveTransferSource(rpcUrl: string, timeoutMs: number): TransferSource {
-  const rpc = createRpc(rpcUrl, timeoutMs);
+export function createLiveTransferSource(
+  rpcUrl: string,
+  timeoutMs: number,
+  retryDelayMs: number,
+): TransferSource {
+  const rpc = createRpc(rpcUrl, timeoutMs, undefined, retryDelayMs);
   return { transfer: (txHash, mint) => recordTransfer(rpc, txHash, mint) };
 }
 
