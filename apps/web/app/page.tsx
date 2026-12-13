@@ -161,7 +161,7 @@ export default async function NoteList({
       />
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
       {tape.length > 0 && (
-        <div className="sticky bottom-0 z-20 -mx-4 flex border-t border-app-hairline bg-app-panel/90 py-1.5 backdrop-blur md:-mx-6">
+        <div className="sticky bottom-tab-bar z-20 -mx-4 flex border-t border-app-hairline bg-app-panel/90 py-1.5 backdrop-blur sm:bottom-0 md:-mx-6">
           <TickerTape items={tape} />
         </div>
       )}
