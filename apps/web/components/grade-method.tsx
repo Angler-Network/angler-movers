@@ -109,7 +109,10 @@ export function Method({
         {formatDuration(delaySec)} later. A price is the close of the last candle that ended at or
         before that time, and at most {formatDuration(maxCandleAgeSec)} before it. A pool has no
         candle in a minute with no trades, and a gap is never filled: the note is then ungraded. The
-        lowest price of the hour is the lowest low of the candles that opened in it.
+        lowest price of the hour is the lowest low of the candles that opened in it. An hour whose
+        price ends {config.grade.maxRiseTimes} times its start or more is ungraded and shown with
+        both prices: one trade in a pool whose liquidity was pulled makes such a jump, and nobody
+        could sell at that price. A fall is always graded.
       </p>
       <p>
         {edgesUsed(config, calls).map((edges) => (
