@@ -247,33 +247,32 @@
   color-scheme: dark;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    --app-panel: 233 238 247;
-    --app-card: 255 255 255;
-    --app-dialog: 221 232 247;
-    --app-chip: 238 242 248;
-    --app-selected: 198 218 243;
-    --app-hairline: 226 232 241;
-    --app-hairline-strong: 210 218 231;
-    --app-field: 238 242 248;
-    --app-field-border: 210 218 231;
-    --app-ink: 19 35 58;
-    --app-muted: 76 90 111;
-    --app-faint: 92 107 127;
-    --app-accent: 11 19 32;
-    --app-on-accent: 255 255 255;
-    --app-brand: 110 168 255;
-    --app-on-brand: 11 19 32;
-    --app-focus: 11 19 32;
-    /* Fills keep the raw hue; text mixes it with ink to reach 6:1 on white. */
-    --app-up-text: color-mix(in oklab, rgb(var(--app-up)) 55%, rgb(var(--app-ink)));
-    --app-down-text: color-mix(in oklab, rgb(var(--app-down)) 55%, rgb(var(--app-ink)));
-    --app-danger: 180 55 47;
-    --app-warn: 146 84 0;
-    --app-shadow-card: 0 1px 2px rgb(19 35 58 / 0.06);
-    color-scheme: light;
-  }
+/* Midnight is the default, as in Angler Trade; angler-navy only when the reader picks it (theme-toggle.tsx). */
+html[data-theme="angler-navy"] {
+  --app-panel: 233 238 247;
+  --app-card: 255 255 255;
+  --app-dialog: 221 232 247;
+  --app-chip: 238 242 248;
+  --app-selected: 198 218 243;
+  --app-hairline: 226 232 241;
+  --app-hairline-strong: 210 218 231;
+  --app-field: 238 242 248;
+  --app-field-border: 210 218 231;
+  --app-ink: 19 35 58;
+  --app-muted: 76 90 111;
+  --app-faint: 92 107 127;
+  --app-accent: 11 19 32;
+  --app-on-accent: 255 255 255;
+  --app-brand: 110 168 255;
+  --app-on-brand: 11 19 32;
+  --app-focus: 11 19 32;
+  /* Fills keep the raw hue; text mixes it with ink to reach 6:1 on white. */
+  --app-up-text: color-mix(in oklab, rgb(var(--app-up)) 55%, rgb(var(--app-ink)));
+  --app-down-text: color-mix(in oklab, rgb(var(--app-down)) 55%, rgb(var(--app-ink)));
+  --app-danger: 180 55 47;
+  --app-warn: 146 84 0;
+  --app-shadow-card: 0 1px 2px rgb(19 35 58 / 0.06);
+  color-scheme: light;
 }
 
 @layer base {

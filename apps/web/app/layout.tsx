@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
+import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle';
 import { TokenSearchLink } from '@/components/token-search';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { loadConfig } from '@/src/core';
@@ -32,7 +33,11 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: ReactNode }) {
   const { channelUrl, agentsDocsUrl } = loadConfig();
   return (
-    <html lang="en" className={`${sora.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script of our own, run before paint. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="font-sans text-app-ink antialiased">
         <header className="border-b border-app-hairline bg-app-panel">
           <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-3">
@@ -47,6 +52,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <LiveDot demo={loadConfig().demoMode} />
             <TokenSearchLink />
+            <span className="sm:order-last">
+              <ThemeToggle />
+            </span>
             <MainNav />
           </div>
         </header>

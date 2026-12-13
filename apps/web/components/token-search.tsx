@@ -8,7 +8,7 @@ export function TokenSearchLink() {
       href="/token"
       aria-label="Find a token"
       title="Find a token by symbol or mint"
-      className="ml-auto inline-flex size-11 items-center justify-center rounded-control text-app-muted hover:text-app-ink sm:order-last sm:ml-0"
+      className="ml-auto inline-flex size-11 items-center justify-center rounded-control text-app-muted hover:text-app-ink sm:order-last sm:ml-0 sm:size-9"
     >
       <Search className="size-5" aria-hidden />
     </Link>
