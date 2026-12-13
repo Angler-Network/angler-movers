@@ -36,6 +36,24 @@ export function namesToken(item: Pick<NewsItem, 'title' | 'summary'>, name: stri
   return pattern.test(`${item.title}\n${item.summary ?? ''}`);
 }
 
+const wordPattern = (word: string, flags: string) =>
+  new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(word)}(?![\\p{L}\\p{N}])`, flags);
+
+/**
+ * A name is shared with things that are not the token: a planet, a campus, a person. A story counts
+ * only when it also speaks of the token: the symbol as a word in capitals (`JUP`, `$JUP`) or one of
+ * the context words (`token`, `swap`, `Solana`).
+ */
+export function inTokenContext(
+  item: Pick<NewsItem, 'title' | 'summary'>,
+  symbol: string,
+  contextWords: readonly string[],
+): boolean {
+  const text = `${item.title}\n${item.summary ?? ''}`;
+  if (wordPattern(symbol.toUpperCase(), 'u').test(text)) return true;
+  return contextWords.some((word) => wordPattern(word, 'iu').test(text));
+}
+
 /**
  * A name the feed names often is noise: the hits over the days before the move, counted from the
  * stories that name it in their title or summary. A page that reached its limit is common whatever
@@ -53,7 +71,7 @@ export function isCommonName(
 
 export type NameNewsSettings = Pick<
   Config['angler'],
-  'newsLimit' | 'nameBaselineDays' | 'nameBaselineLimit' | 'nameCommonHits'
+  'newsLimit' | 'nameBaselineDays' | 'nameBaselineLimit' | 'nameCommonHits' | 'nameContextWords'
 >;
 
 /**
@@ -100,7 +118,12 @@ export async function collectNameNews(
       settings.newsLimit,
     );
   });
-  const items = (found ?? []).filter((item) => namesToken(item, name) && !tagged.has(item.url));
+  const items = (found ?? []).filter(
+    (item) =>
+      namesToken(item, name) &&
+      inTokenContext(item, symbol, settings.nameContextWords) &&
+      !tagged.has(item.url),
+  );
   return {
     drafts: newsItems(items, ctx.at, limits, (item) =>
       nameNewsLabel(placeOf(item.publishedAt, start, end)),

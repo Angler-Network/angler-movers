@@ -3,7 +3,13 @@ import type { Move } from '../model.ts';
 import type { NewsItem, NewsSource } from '../sources/angler/index.ts';
 import { MS_PER_DAY, MS_PER_HOUR } from '../time.ts';
 import type { Context } from './attempt.ts';
-import { collectNameNews, type NameNewsSettings, nameNewsLabel, namesToken } from './name-news.ts';
+import {
+  collectNameNews,
+  inTokenContext,
+  type NameNewsSettings,
+  nameNewsLabel,
+  namesToken,
+} from './name-news.ts';
 
 const END = Date.parse('2026-12-12T06:20:00.000Z');
 const MOVE: Move = {
@@ -18,6 +24,7 @@ const SETTINGS: NameNewsSettings = {
   nameBaselineDays: 7,
   nameBaselineLimit: 100,
   nameCommonHits: 3,
+  nameContextWords: ['token', 'solana', 'swap', 'perps'],
 };
 const LIMITS = { newsMaxItems: 5, headlineMaxChars: 120 };
 const ctx: Context = { at: new Date(END + 60_000).toISOString(), warn: () => undefined };
@@ -47,7 +54,7 @@ const collect = async (source: NewsSource, tagged = new Set<string>(), move = MO
 
 describe('news that names the token without a coin tag', () => {
   it('shows a story that names the token inside the move window, labelled as during the move', async () => {
-    const found = story(1, 'Trump Accounts for US children get $2.4 billion boost', -33);
+    const found = story(1, 'Trump Accounts token gets a $2.4 billion boost', -33);
     const drafts = await collect(feed([], [found]));
     expect(drafts).toHaveLength(1);
     expect(drafts[0]).toMatchObject({
@@ -63,9 +70,9 @@ describe('news that names the token without a coin tag', () => {
       feed(
         [],
         [
-          story(1, 'Trump Accounts open on Monday', -90),
-          story(2, 'Trump Accounts rule is delayed', -10),
-          story(3, 'Trump Accounts: what happened next', 30),
+          story(1, 'Trump Accounts token opens on Monday', -90),
+          story(2, 'TA: Trump Accounts listing is delayed', -10),
+          story(3, 'Trump Accounts token: what happened next', 30),
         ],
       ),
     );
@@ -90,7 +97,7 @@ describe('news that names the token without a coin tag', () => {
 
   it('counts a name as common only by the stories that name it in their title or summary', async () => {
     const body = [1, 2, 3, 4].map((id) => story(id, 'Overdose deaths surge', -(id * 60 * 24)));
-    const drafts = await collect(feed(body, [story(9, 'Trump Accounts boost', -30)]));
+    const drafts = await collect(feed(body, [story(9, 'Trump Accounts token boost', -30)]));
     expect(drafts).toHaveLength(1);
   });
 
@@ -120,6 +127,55 @@ describe('news that names the token without a coin tag', () => {
     expect(calls).toBe(0);
     expect(await collect(counting)).toEqual([]);
     expect(calls).toBe(1);
+  });
+});
+
+describe('a story that shares the name of the token but is about something else', () => {
+  const JUP: Move = {
+    ...MOVE,
+    token: { symbol: 'JUP', name: 'Jupiter', mint: 'J'.repeat(32) },
+    window: '24h',
+  };
+
+  it('drops a campus and a planet named Jupiter, and keeps the stories about the JUP token', async () => {
+    const campus = story(
+      1,
+      'Two more buildings topped out at Project Jupiter campus in New Mexico',
+      -60,
+    );
+    const planet = story(
+      2,
+      'Fantastical Plan To Explore Ice Planet Ceres, Solar System Water Moons',
+      -120,
+      'Missions to the moons of Jupiter and Saturn could look for water.',
+    );
+    const perps = story(3, 'Phoenix Overtakes Jupiter in Solana Perps Open Interest', -30);
+    const report = story(
+      4,
+      'Jupiter 2026 Annual Report: Business Is Booming, but What Supports the Value of the JUP Token?',
+      -90,
+    );
+    // The baseline call asks for its own limit; the window call gets the stories.
+    const source: NewsSource = {
+      ...feed([], []),
+      newsByName: async (_name, _from, _to, limit) =>
+        limit === SETTINGS.nameBaselineLimit ? [] : [campus, planet, perps, report],
+    };
+    const drafts = await collect(source, new Set(), JUP);
+    expect(drafts.map((draft) => draft.value).sort()).toEqual([perps.title, report.title].sort());
+  });
+
+  it('takes the symbol in capitals as a word, not inside another word or in lower case', () => {
+    const words: string[] = [];
+    expect(
+      inTokenContext({ title: 'Jupiter adds $JUP rewards', summary: undefined }, 'JUP', words),
+    ).toBe(true);
+    expect(inTokenContext({ title: 'Jupiter JUMPS again', summary: undefined }, 'JUP', words)).toBe(
+      false,
+    );
+    expect(
+      inTokenContext({ title: 'Jupiter, jup and the moons', summary: undefined }, 'JUP', words),
+    ).toBe(false);
   });
 });
 

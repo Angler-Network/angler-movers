@@ -106,6 +106,8 @@ type NewsPart = {
   unreadReason: string | undefined;
   /** When each article of the news items was published, by its address: the split of the move reads it. */
   published: ReadonlyMap<string, string>;
+  /** The feed answered. When it did not, the note says the news is not checked, so no other news is added. */
+  read: boolean;
 };
 
 const publishedOf = (items: readonly NewsItem[] = []) =>
@@ -140,6 +142,7 @@ async function collectNews(
       about: undefined,
       unreadReason: undefined,
       published: publishedOf(about),
+      read: news !== undefined,
     };
   }
   const from = new Date(Math.min(moveFrom.getTime(), to.getTime() - silent.newsWindowMs));
@@ -164,6 +167,7 @@ async function collectNews(
     about: split?.about,
     unreadReason: feed === undefined ? reason : undefined,
     published: publishedOf(split?.linked.filter(inWindow)),
+    read: feed !== undefined,
   };
 }
 
@@ -187,16 +191,17 @@ export async function collectEvidence(
     collectCategory(move, sources.coingecko, ctx),
     collectInsights(move, sources.coingecko, ctx, limits),
   ]);
-  const nameNews = options.nameNews
-    ? await collectNameNews(
-        move,
-        sources.news,
-        options.nameNews,
-        limits,
-        new Set(news.drafts.map((draft) => draft.source.url)),
-        ctx,
-      )
-    : { drafts: [], published: new Map<string, string>() };
+  const nameNews =
+    options.nameNews && news.read
+      ? await collectNameNews(
+          move,
+          sources.news,
+          options.nameNews,
+          limits,
+          new Set(news.drafts.map((draft) => draft.source.url)),
+          ctx,
+        )
+      : { drafts: [], published: new Map<string, string>() };
   const nameItems = nameNews.drafts;
   const splitDrafts = options.split
     ? await collectSplit(

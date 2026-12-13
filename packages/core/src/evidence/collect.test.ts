@@ -229,6 +229,30 @@ describe('a note whose Angler feed could not be read', () => {
     });
     expect(items.find((item) => item.label === LABELS.feedUnreadReason)?.value).toBe(reason);
   });
+
+  it('adds no story that names the token: a note that says the news is not checked lists none', async () => {
+    const [move] = await fixtureMoves();
+    if (!move) throw new Error('no fixture token');
+    let nameCalls = 0;
+    const named: EvidenceSources = {
+      ...sources,
+      news: {
+        newsForCoin: () => Promise.reject(new UnreachableError('angler', true)),
+        newsFeed: () => Promise.reject(new UnreachableError('angler', true)),
+        newsByName: async () => {
+          nameCalls++;
+          return [];
+        },
+      },
+    };
+    const items = await collectEvidence(move, named, limits, {
+      ...options,
+      warn: () => {},
+      nameNews: demo.angler,
+    });
+    expect(items.filter((item) => item.kind === 'news')).toEqual([]);
+    expect(nameCalls).toBe(0);
+  });
 });
 
 describe('the top-holders share', () => {

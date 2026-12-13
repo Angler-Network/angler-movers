@@ -85,6 +85,11 @@ export function splitItems(
   }));
   const first = splits.find(({ split }) => split.kind !== 'none')?.split;
   if (!first || first.kind === 'none') return [];
+  // A story out before the move started has no share of it: the whole move came after it by definition.
+  const shown = splits.filter(
+    ({ split }) => split.kind === 'split' && split.outside !== 'before-start',
+  );
+  if (first.kind === 'split' && shown.length === 0) return [];
   const shared = [
     ...item(SPLIT_LABELS.candles, text, 'text'),
     ...item(SPLIT_LABELS.start, first.start.usd, 'usd'),
@@ -96,7 +101,7 @@ export function splitItems(
   if (first.kind === 'flat') return [...shared, ...item(SPLIT_LABELS.flat, flatPct, 'pct')];
   return [
     ...shared,
-    ...splits.flatMap(({ news, split }) => {
+    ...shown.flatMap(({ news, split }) => {
       if (split.kind !== 'split') return [];
       const labels = splitNewsLabels(String(news.value));
       return [
