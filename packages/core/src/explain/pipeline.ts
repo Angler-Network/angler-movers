@@ -113,7 +113,10 @@ export function createPipeline(config: Config, deps: PipelineDeps = defaultDeps(
     }
     await progress?.writing();
     const note = await writeNote(config, noted.move, evidence, model, coingecko);
-    if (note) await store.save(note);
+    if (note) {
+      await store.save(note);
+      await progress?.stored(note.evidence.length);
+    }
     return note;
   }
 

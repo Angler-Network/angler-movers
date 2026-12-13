@@ -1,5 +1,6 @@
 export {
   type AgentRun,
+  figuresWords,
   newsWords,
   type RunLog,
   type RunProgress,

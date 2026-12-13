@@ -161,6 +161,25 @@ describe('explain in live mode', () => {
     expect(checkGrounding(note.draft, note.evidence).ok).toBe(true);
   });
 
+  it('reports the figure count of the stored note, with the figures the calls add after the evidence step', async () => {
+    const { pipeline } = await livePipeline();
+    const counts: { collected?: number; stored?: number } = {};
+    const progress = {
+      async collected(_news: string, items: number) {
+        counts.collected = items;
+      },
+      async writing() {},
+      async stored(items: number) {
+        counts.stored = items;
+      },
+    };
+
+    const note = await pipeline.explain(recorded.mint, undefined, { progress });
+
+    expect(counts.stored).toBe(note.evidence.length);
+    expect(counts.collected).toBeLessThan(note.evidence.length);
+  });
+
   it('explains the window asked for, and gives the stored note back when no window is asked', async () => {
     const { pipeline, seen } = await livePipeline();
 

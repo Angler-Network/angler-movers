@@ -43,6 +43,13 @@ describe('the run log of the move watcher', () => {
     expect(writing.current?.steps.find((s) => s.key === 'news')?.result).toBe(
       'no news in the Angler feed',
     );
+    await first.stored(55);
+    expect(
+      (await readRunLog(config)).current?.steps.find((s) => s.key === 'evidence'),
+    ).toMatchObject({
+      endedAt: '2026-12-12T12:00:25.000Z',
+      result: '55 stored figures, each with its source',
+    });
     now += 60_000;
     await runs.end(
       { kind: 'note', text: 'note written', noteId: 'n1' },
