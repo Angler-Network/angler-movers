@@ -28,7 +28,13 @@ import {
 import { TONE } from '@/src/format';
 import { loadGrades } from '@/src/grades';
 import { utcSeconds } from '@/src/note-lead';
-import { pickNote, recordedRun, runOrigin, storedMarketCap } from '@/src/recorded-run';
+import {
+  pickNote,
+  recordedRun,
+  runOrigin,
+  storedMarketCap,
+  thresholdText,
+} from '@/src/recorded-run';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Watch the agent work' };
@@ -138,15 +144,7 @@ export default async function RunPage({ searchParams }: Props) {
                 ? ['Asked', 'on demand, by a symbol or mint typed into the ask field or the CLI']
                 : ['Found in', TRIGGERS[move.trigger]],
               [asked ? 'Asked at' : 'Detected', utcSeconds(move.detectedAt)],
-              asked
-                ? [
-                    'Threshold',
-                    `none: an asked note is written for any change; the watcher needs ${run.trigger.thresholdPct}% or more`,
-                  ]
-                : [
-                    'Threshold',
-                    `${run.trigger.thresholdPct}% or more in a window (current detector setting)`,
-                  ],
+              ['Threshold', thresholdText(move, run.trigger.thresholdPct)],
             ]}
           />
         </RunStepCard>

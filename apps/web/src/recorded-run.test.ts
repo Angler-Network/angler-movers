@@ -1,6 +1,13 @@
 import type { AgentRun, Evidence, Grade, Note } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { endpointInputs, pickNote, recordedRun, runOrigin, toolCalls } from './recorded-run.ts';
+import {
+  endpointInputs,
+  pickNote,
+  recordedRun,
+  runOrigin,
+  thresholdText,
+  toolCalls,
+} from './recorded-run.ts';
 
 const MINT = '7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh';
 const POOL = '6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS';
@@ -237,6 +244,32 @@ describe('who started a run', () => {
   it('is the watcher for a list trigger, whatever the change', () => {
     expect(runOrigin(move('trending_pool', 2), 15)).toBe('watcher');
     expect(runOrigin(move('gainers_losers', 2), 15)).toBe('watcher');
+  });
+});
+
+describe('the threshold a run states', () => {
+  const move = (trigger: Note['move']['trigger'], changePct: number): Note['move'] => ({
+    ...note().move,
+    trigger,
+    changePct,
+  });
+
+  it('is the current setting when the watcher found a move at or over it', () => {
+    expect(thresholdText(move('trending_pool', -52.45), 15)).toBe(
+      '15% or more in a window (current detector setting)',
+    );
+  });
+
+  it('says a watcher note under the current setting was written with a lower one', () => {
+    expect(thresholdText(move('gainers_losers', 5.01), 15)).toBe(
+      'the current setting is 15% or more; this move is under it, so the note was written with a lower setting',
+    );
+  });
+
+  it('is none for an asked note', () => {
+    expect(thresholdText(move('followed', 5.11), 15)).toBe(
+      'none: an asked note is written for any change; the watcher needs 15% or more',
+    );
   });
 });
 
