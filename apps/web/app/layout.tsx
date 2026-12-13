@@ -33,7 +33,6 @@ export function generateMetadata(): Metadata {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const { channelUrl } = loadConfig();
   return (
     <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -67,17 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
-        <SiteFooter>
-          {channelUrl && (
-            <p className="text-app-muted">
-              The agent posts its notes in a public channel:{' '}
-              <a href={channelUrl} className="underline" target="_blank" rel="noopener noreferrer">
-                open the channel
-              </a>
-              .
-            </p>
-          )}
-        </SiteFooter>
+        <SiteFooter />
       </body>
     </html>
   );

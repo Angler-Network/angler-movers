@@ -1,101 +1,43 @@
-import type { ReactNode } from 'react';
+import { Suspense } from 'react';
+import { GITHUB_MARK, Stars } from '@/components/github-button';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { BrandMark } from '@/components/ui/brand-mark';
 import { loadConfig } from '@/src/core';
 
-type FooterLink = { label: string; href: string };
+const LINK = 'inline-flex items-center gap-1.5 transition-colors hover:text-app-ink';
+const OUT = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
-function FootLink({ link }: { link: FooterLink }) {
-  const external = /^https?:/.test(link.href);
-  return (
-    <a
-      href={link.href}
-      className="text-app-muted transition-colors hover:text-app-ink"
-      {...(external && { target: '_blank', rel: 'noopener noreferrer' })}
-    >
-      {link.label}
-    </a>
-  );
-}
-
-function Column({ title, links }: { title: string; links: readonly FooterLink[] }) {
-  return (
-    <div>
-      <p className="mb-2 font-medium text-app-ink">{title}</p>
-      <ul className="space-y-1.5">
-        {links.map((link) => (
-          <li key={link.href}>
-            <FootLink link={link} />
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** The foot of every page: where the product sits in the Angler family, its code, its data. */
-export function SiteFooter({ children }: { children?: ReactNode }) {
+/** The foot of every page, one row: the code with its stars, the demo when it is out, Angler, the data. */
+export function SiteFooter() {
   const config = loadConfig();
   const { site } = config;
-  const project: FooterLink[] = [
-    { label: 'Source on GitHub', href: site.repo.url },
-    ...(site.demoVideoUrl ? [{ label: 'Watch the demo', href: site.demoVideoUrl }] : []),
-  ];
-  const agents: FooterLink[] = [
-    { label: 'MCP and JSON guide', href: config.agentsDocsUrl },
-    { label: 'llms.txt', href: '/llms.txt' },
-    { label: 'OpenAPI', href: '/api/openapi.json' },
-  ];
   return (
-    <footer className="mx-auto max-w-[1440px] px-4 pb-6 text-label md:px-6">
-      <div className="surface-card rounded-card px-5 pt-6 pb-4 md:px-8">
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
-          <div className="space-y-2">
-            <a
-              href={site.anglerHomeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 font-medium text-app-ink"
-            >
-              <BrandMark className="size-5" />
-              Part of Angler
-            </a>
-            <p className="max-w-sm text-app-muted">
-              <a
-                href={site.anglerNewsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-app-ink"
-              >
-                News by Angler
-              </a>
-              {' · '}
-              <a
-                href={config.attribution.coingeckoUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-app-ink"
-              >
-                Data by CoinGecko
-              </a>
-            </p>
-            {children}
-          </div>
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-6 sm:grid-cols-3 sm:gap-12">
-            <Column
-              title="Angler products"
-              links={site.family.map(({ name, url }) => ({ label: name, href: url }))}
-            />
-            <Column title="This project" links={project} />
-            <Column title="For agents" links={agents} />
-          </nav>
-        </div>
-        <div className="mt-6 flex items-center justify-between gap-4 border-t border-app-hairline pt-3 text-app-muted">
-          <span>© {new Date().getFullYear()} Angler</span>
-          <span className="sm:hidden">
-            <ThemeToggle />
-          </span>
-        </div>
+    <footer className="mx-auto max-w-[1440px] px-4 pb-6 md:px-6">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-app-hairline pt-4 text-label text-app-muted">
+        <a href={site.repo.url} className={LINK} {...OUT}>
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5">
+            <path d={GITHUB_MARK} fill="currentColor" />
+          </svg>
+          Source on GitHub
+          <Suspense fallback={null}>
+            <Stars repo={site.repo} />
+          </Suspense>
+        </a>
+        {site.demoVideoUrl && (
+          <a href={site.demoVideoUrl} className={LINK} {...OUT}>
+            Watch the demo
+          </a>
+        )}
+        <a href={site.anglerHomeUrl} className={LINK} {...OUT}>
+          <BrandMark className="size-3.5" />
+          by Angler
+        </a>
+        <a href={config.attribution.coingeckoUrl} className={LINK} {...OUT}>
+          Data by CoinGecko
+        </a>
+        <span className="ml-auto sm:hidden">
+          <ThemeToggle />
+        </span>
       </div>
     </footer>
   );
