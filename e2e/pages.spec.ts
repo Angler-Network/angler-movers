@@ -20,11 +20,11 @@ type Visit = {
 };
 
 const noteVisits: Visit[] = manifest.tokens.map(({ symbol, mint, silent }) => ({
-  name: `note of ${symbol}${silent ? ' (silent move)' : ''}${hasNews(mint) ? '' : ' (no news)'}`,
+  name: `note of ${symbol}${silent ? ' (no matching Angler news)' : ''}${hasNews(mint) ? '' : ' (no news)'}`,
   path: `/notes/${mint}`,
   status: 200,
   shows: [symbol, 'Data behind the note'],
-  sections: { 'Silent move': silent === true, News: hasNews(mint) },
+  sections: { 'No matching Angler news': silent === true, News: hasNews(mint) },
 }));
 
 const visits: Visit[] = [

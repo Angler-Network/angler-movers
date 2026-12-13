@@ -19,7 +19,23 @@ function coverage(covers: Evidence | undefined): Sentence[] {
   ];
 }
 
-export const SECTION_TITLE = 'Silent move';
+export const SECTION_TITLE = 'No matching Angler news';
+
+/** The title notes stored before the rename carry: "silent" read as "no news anywhere" next to a CoinGecko insight. */
+const OLD_SECTION_TITLE = 'Silent move';
+
+/** A stored note with the section title of the current wording; the sentences are kept as written. */
+export function withCurrentSectionTitle<T extends { sections?: NoteSection[] | undefined }>(
+  note: T,
+): T {
+  if (!note.sections?.some((section) => section.title === OLD_SECTION_TITLE)) return note;
+  return {
+    ...note,
+    sections: note.sections.map((section) =>
+      section.title === OLD_SECTION_TITLE ? { ...section, title: SECTION_TITLE } : section,
+    ),
+  };
+}
 
 /** A sentence from a template with `{key}` slots; it cites the items of the slots it uses. */
 function sentence(text: string, slots: Record<string, Evidence | undefined>): Sentence[] {
@@ -35,7 +51,7 @@ function sentence(text: string, slots: Record<string, Evidence | undefined>): Se
 }
 
 /**
- * The section the agent writes itself for a silent move, from the evidence only. It exists when the
+ * The section the agent writes itself for a move with no matching Angler news, from the evidence only. It exists when the
  * evidence holds the Angler check and no news item; each cause appears only when the data shows it. The wording is
  * fixed here, so the claim stays "no news in the Angler feed in the window", never "no news exists".
  */

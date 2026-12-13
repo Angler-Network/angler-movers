@@ -90,6 +90,25 @@ describe('note store', () => {
     );
   });
 
+  it('reads the section title of a note stored before the rename as "No matching Angler news"', async () => {
+    const { dataDir, store } = await tempStore();
+    const sentences = [{ text: 'No news in the Angler feed in {e1}.', evidence: ['e1'] }];
+    const stored = {
+      ...note('old', '2026-12-08T10:00:00.000Z'),
+      sections: [
+        { title: 'Silent move', sentences },
+        { title: 'News that only mentions the token', sentences },
+      ],
+    };
+    await store.save(stored);
+    const titles = (read?: Note) => read?.sections?.map(({ title }) => title);
+    const expected = ['No matching Angler news', 'News that only mentions the token'];
+    expect(titles(await store.get('old'))).toEqual(expected);
+    expect(titles((await store.list())[0])).toEqual(expected);
+    expect(titles((await store.listAllFormats())[0])).toEqual(expected);
+    expect(JSON.parse(await readFile(join(dataDir, 'notes', 'old.json'), 'utf8'))).toEqual(stored);
+  });
+
   it('says how many older notes are not shown, and nothing when there are none', () => {
     expect(olderLine(0)).toBeUndefined();
     expect(olderLine(1)).toBe('1 older note written by an earlier version is not shown.');

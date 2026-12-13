@@ -8,7 +8,7 @@ Demo mode runs on one recorded set in `packages/core/fixtures`: CoinGecko respon
 
 ```sh
 npm run record-fixtures              # a full new set (replaces the old one if the run ends well)
-npm run record-fixtures -- --silent  # add the silent move to the set
+npm run record-fixtures -- --silent  # add a move with no matching Angler news to the set
 npm run record-fixtures -- --whoknew # record the Who knew event
 npm run record-fixtures -- --grades  # record the candles of each note's pool: two days before it (the features of the calls) to the end of its hour (the grade)
 npm run record-fixtures -- --drafts  # write the note drafts again on the recorded evidence
@@ -29,7 +29,7 @@ A test stays only if it can catch a regression that a reader would see, or a wro
 - **Unit** (`npm test`): the grounding check, the move detector, the grader, the Who knew analysis and the repeat buyers, the schemas of external responses.
 - **Contract** (`npm test`): `fixtures.contract.test.ts` parses every fixture file with the schema of its directory, so a fixture that drifts from the API fails.
 - **Integration** (`npm test`): each `movers` command runs through `run()`, with fake CoinGecko, Angler, Solana, model, Telegram and Discord servers on a local port. No test uses the real network.
-- **System** (`npm run test:system`): the built artifact from outside, in demo mode with no key: `next start`, each command as a new process, the MCP server over stdio, the Telegram and Discord adapters. Run `npm run build -w apps/web` first.
+- **System** (`npm run test:system`): the built artifact from outside, in demo mode with no key: `npm run demo` as the README runs it, `next start`, each command as a new process, the MCP server over stdio, the Telegram and Discord adapters. Run `npm run build -w apps/web` first.
 - **E2E** (`npm run test:e2e`): Chromium on the production build, on a desktop and a phone screen. It follows what a user does, visits every page and state, and runs axe on each page. Run `npm run build -w apps/web` and `npx playwright install chromium` first.
 - **Live smoke** (`.github/workflows/live-smoke.yml`): every hour, a GitHub Action loads the live instance (`LIVE_BASE_URL`), checks the main page, one stored note, its data source link and the attribution, and opens an issue if a check fails.
 

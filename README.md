@@ -1,29 +1,41 @@
 # Angler Movers
 
-**Who knew? The trades before the news about Solana tokens.**
+**See what traded before the news about Solana tokens.**
 
-When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
+An autonomous Solana research agent: it watches moves, investigates the onchain trades around them and checks its own calls against CoinGecko data. Every figure links to the data behind it. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
-- Watched all the time: the tokens that move (the live status line shows how many, checked every 5 minutes) and the trades of their top pools and of the trending pools, kept for the news.
-- On demand: any other Solana token with a CoinGecko pool. Ask for it by symbol or mint, and the agent reads it then.
+- **Live:** <https://movers.angler.network>
+- **Video:** no video is published yet. The animation below shows the main flow. When `DEMO_VIDEO_URL` is set, the site footer links to the video.
+- **Quickstart (2 minutes):** Node.js 24 or later, no key:
 
-[Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)
+  ```sh
+  git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
+  ```
 
-![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
+- **Version:** this README describes the `main` branch. The [releases](https://github.com/Angler-Network/angler-movers/releases) tag each version, and [`/api/health`](https://movers.angler.network/api/health) on the live instance gives the commit it runs.
 
 <img src="docs/demo/movers-demo.webp" width="600" alt="An animation of the live instance: the Moving now table on the home page, the Note button of a moving token, the note with a source link on each figure, then the Who knew list with the buying and selling before each news item">
 
 The main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item.
 
+![The home page of the live instance: the hero, the question field, the agent at work, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
+
 <img src="docs/screenshots/whoknew-note.png" width="600" alt="A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution">
 
-A Who knew note: the verdict, the figures it rests on, the flow in each minute around the news and the buyers before publication. Each figure opens the transactions that add up to it.
+A Who knew note: the verdict, the figures it rests on, the flow in each minute around the news and the buyers before publication. Each figure opens the transactions that add up to it. [All pictures](docs/screenshots.md).
 
-```sh
-git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
-```
+What the agent covers:
 
-The command needs Node.js 24 or later and no key (`.nvmrc` pins 24, the version CI runs; the deploy image runs 26). It prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. When the output is piped, or with `--markdown`, it prints the Markdown note with a link on every figure.
+- Watched all the time: the tokens that move (the live status line shows how many, checked every 5 minutes) and the trades of their top pools and of the trending pools, kept for the news.
+- On demand: any other Solana token with a CoinGecko pool. Ask for it by symbol or mint, and the agent reads it then.
+
+Three example notes on the live instance:
+
+- [Who knew? PUMP: unusual buying before the news](https://movers.angler.network/who-knew/1181117-pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn). Written by fixed rules from the trades, with no model.
+- [Who knew? MET: unusual buying before the news](https://movers.angler.network/who-knew/897131-METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL). Written by fixed rules from the trades, with no model.
+- [Move note: ORDILINK +49.56% in the graded hour](https://movers.angler.network/notes/c67ce6a3-54c2-4243-bbe8-16a4456d4953). Written by a language model; every figure is checked against its stored source, and the size and risk calls were graded one hour later.
+
+The demo command prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. `.nvmrc` pins Node.js 24, the version CI runs; the deploy image runs 26. When the output is piped, or with `--markdown`, it prints the Markdown note with a link on every figure. [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [What is new](#what-is-new-in-this-project) | [For agents](docs/agents.md)
 
 ## What to check
 
@@ -139,23 +151,36 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | Page | What it holds |
 | --- | --- |
 | [docs/screenshots.md](docs/screenshots.md) | Every picture of the live instance, with what each one shows |
-| [docs/features.md](docs/features.md) | Move notes, silent movers, repeat early buyers, the Who knew watcher, self-grading, wallet follow, posts to Telegram and Discord, the web view |
+| [docs/features.md](docs/features.md) | Move notes, moves with no matching Angler news, repeat early buyers, the Who knew watcher, self-grading, wallet follow, posts to Telegram and Discord, the web view |
 | [docs/commands.md](docs/commands.md) | Every command, every page of the web view, every variable of live mode, the language model |
 | [docs/mcp.md](docs/mcp.md) and [docs/agents.md](docs/agents.md) | The MCP server over stdio and over HTTP, the JSON routes, the tools and their cost |
 | [docs/coingecko-calls.md](docs/coingecko-calls.md) | Every CoinGecko route, the cache, the call budget, the attribution |
 | [docs/operations.md](docs/operations.md) and [docs/deploy.md](docs/deploy.md) | Demo fixtures, the tests, CI, the deploy and its limits |
 | [docs/architecture.md](docs/architecture.md) | The design and its limits |
 
-## What is new in this repository
+## What is new in this project
 
-The code in this repository was written from 8 December 2026 for the hackathon. These parts come from our existing Angler products:
+The code in this repository was written from 8 December 2026 for the hackathon. These are the core pieces built for this project alone:
+
+| Piece | What it does | Code |
+| --- | --- | --- |
+| Who knew pipeline | Reads the trades of a token's pools before each news item with the CoinGecko trades range route, compares them with the earlier flow and writes the note by fixed rules | `packages/core/src/whoknew`, `packages/core/src/prenews` |
+| Repeat early buyers | Lists the wallets that were among the largest buyers before more than one news item | `packages/core/src/whoknew/repeat.ts` |
+| Move detector | Finds sharp moves in gainers, losers, trending pools and followed tokens | `packages/core/src/detect` |
+| Evidence collector | Reads price, liquidity, pools, holders, news and Solana facts for a move, each as a stored figure with its source | `packages/core/src/evidence` |
+| Note writer and grounding check | The language model writes placeholders, never a digit; a check rejects any figure with no stored source | `packages/core/src/note` |
+| Self-grading and backtest | Grades every call one hour later against pool candles, beside held-out backtest results and simple baselines | `packages/core/src/grade`, `packages/core/src/backtest` |
+| Data clients | CoinGecko, Angler and Solana RPC clients with schemas at the boundary, a call budget and a cache | `packages/core/src/sources` |
+| Recorded demo data | Fixtures that run every feature with no key | `packages/core/fixtures` |
+| CLI, adapters and MCP server | Commands, Telegram and Discord posts, MCP tools over stdio and HTTP | `packages/cli` |
+| Web view | The pages, the JSON routes and the agent panel | `apps/web` |
+
+Shared Angler parts. These parts come from our existing Angler products:
 
 - **News data.** It comes from the Angler API, our existing crypto and finance news product. This repository uses it as an external data source. It does not contain the news product.
 - **Visual design.** The colors, the type and the components are adapted from our Angler News web app: the midnight (dark) and light theme tokens, the Sora type and the five-step type scale (`apps/web/app/globals.css`), the up and down colors and the round ticker avatar.
 - **Wallet logic.** `packages/core/src/wallet` reuses the rules of the wallet coin filter of Angler News: amounts add up per mint, a token is a coin only when its mint resolves to a coin, stablecoins are left out, and a failed read is an error. The code is new.
 - **Chart library.** `@angler-network/charts` 0.1.0, from npm, draws the flow chart of a Who knew note. It is proprietary: all rights reserved by Angler Network, not MIT. It is a dependency, not part of this repository's license.
-
-Everything else is new work: the move detector, the evidence collector, the note writer and its grounding check, the Who knew pipeline, the repeat early buyers, the self-grading, the CoinGecko, Angler and Solana clients, the recorded demo data, the CLI, the Telegram and Discord adapters, the MCP server and the web logic.
 
 ## License
 
