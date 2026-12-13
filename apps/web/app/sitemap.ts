@@ -7,7 +7,16 @@ import { listWhoKnew } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
-const PAGES = ['/', '/who-knew', '/who-knew/buyers', '/grades', '/grades/method', '/token', '/run'];
+const PAGES = [
+  '/',
+  '/who-knew',
+  '/who-knew/buyers',
+  '/who-knew/active',
+  '/grades',
+  '/grades/method',
+  '/token',
+  '/run',
+];
 
 /** Every page and every stored note, so a crawler or an agent finds them without following links. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
