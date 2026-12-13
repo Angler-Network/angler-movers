@@ -14,7 +14,7 @@ function parts({ status, demo }: Props): {
   facts: string[];
 } {
   if (demo)
-    return { state: 'Demo data', tone: 'demo', facts: ['recorded data, no agent is running'] };
+    return { state: 'Demo mode', tone: 'demo', facts: ['recorded data, no agent is running'] };
   if (!status.lastCheckAt)
     return { state: 'Starting', tone: 'off', facts: ['no pass finished yet'] };
   const checked = `checked ${ageOf(status.lastCheckAt)}`;
