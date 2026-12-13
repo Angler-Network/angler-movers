@@ -17,7 +17,7 @@ describe('clientFrom', () => {
 describe('rateLimited', () => {
   const config = { webApi: { cacheSec: 60, ratePerMin: 2 } } as Config;
 
-  it('keeps one bucket for a client that forges a new x-forwarded-for on each request', () => {
+  it('keeps one bucket for a client that forges a new x-forwarded-for on each request', async () => {
     const now = Date.now();
     const forged = (n: number) =>
       new Request('http://localhost/api/moves', {
@@ -28,6 +28,9 @@ describe('rateLimited', () => {
       });
     expect(rateLimited(forged(1), config, now)).toBeUndefined();
     expect(rateLimited(forged(2), config, now)).toBeUndefined();
-    expect(rateLimited(forged(3), config, now)?.status).toBe(429);
+    const limited = rateLimited(forged(3), config, now);
+    expect(limited?.status).toBe(429);
+    expect(await limited?.json()).toMatchObject({ code: 'rate_limited' });
+    expect(limited?.headers.get('Retry-After')).toMatch(/^\d+$/);
   });
 });

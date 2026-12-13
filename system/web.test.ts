@@ -267,8 +267,12 @@ describe('next start on the production build, with no key in the environment', (
     const openapi = (await json('/api/openapi.json')) as { openapi: string; paths: object };
     expect(openapi.openapi).toBe('3.1.0');
     expect(Object.keys(openapi.paths)).toContain('/api/who-knew/{id}');
-    expect((await fetch(`${base}/api/who-knew/no-such-note`)).status).toBe(404);
-    expect((await fetch(`${base}/api/who-knew?limit=0`)).status).toBe(400);
+    const missing = await fetch(`${base}/api/who-knew/no-such-note`);
+    expect(missing.status).toBe(404);
+    expect(await missing.json()).toMatchObject({ code: 'not_found', error: expect.any(String) });
+    const wrong = await fetch(`${base}/api/who-knew?limit=0`);
+    expect(wrong.status).toBe(400);
+    expect(await wrong.json()).toMatchObject({ code: 'bad_request', error: expect.any(String) });
 
     const { html } = await page(`/who-knew/${id}`);
     expect(html).toContain(`type="application/json" href="/api/who-knew/${id}"`);

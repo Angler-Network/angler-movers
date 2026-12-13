@@ -35,7 +35,12 @@ export const apiGradesSchema = z.object({ grades: z.array(gradeSchema) });
 
 export const pageQuerySchema = whoKnewQuerySchema.pick({ limit: true, offset: true });
 
-const errorSchema = z.object({ error: z.string() });
+const errorSchema = z.object({
+  error: z.string().describe('What went wrong, in one sentence for a person'),
+  code: z
+    .enum(['bad_request', 'not_found', 'rate_limited'])
+    .describe('The kind of error, for a client to branch on'),
+});
 
 type Schema = z.ZodType;
 

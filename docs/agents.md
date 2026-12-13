@@ -44,7 +44,7 @@ claude mcp add angler-movers-local -e DEMO_MODE=true -- node /path/to/angler-mov
 
 ## 3. JSON routes
 
-All routes are `GET`, read-only, open to any origin, and read the stored notes only. One address may make 60 requests a minute; after that the answer is HTTP 429 with `Retry-After`. [`/api/openapi.json`](https://movers.angler.network/api/openapi.json) is the OpenAPI 3.1 schema of every route. Every item has `path` and `url` (its page) and `self` (its JSON). A list has `total` and, when there is more, `nextOffset` and `next`.
+All routes are `GET`, read-only, open to any origin, and read the stored notes only. One address may make 60 requests a minute; after that the answer is HTTP 429 with `Retry-After`. [`/api/openapi.json`](https://movers.angler.network/api/openapi.json) is the OpenAPI 3.1 schema of every route. Every item has `path` and `url` (its page) and `self` (its JSON). A list has `total` and, when there is more, `nextOffset` and `next`. An error is `{ "error": "<one sentence>", "code": "bad_request" | "not_found" | "rate_limited" }`: branch on `code`, show `error` to a person.
 
 The strongest Who knew events with unusual buying before the news:
 
