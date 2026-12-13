@@ -28,12 +28,24 @@ const DEMO_LEAD_TEXT =
 /** The time from the detection of a move to its note, or why a demo note shows none. */
 export function DetectToNoteLine({
   note,
+  asked = false,
   className = '',
 }: {
   note: Parameters<typeof detectToNote>[0];
+  /** A note asked for on demand starts at the question, not at a detection. */
+  asked?: boolean;
   className?: string;
 }) {
   if (note.demo) return <p className={className}>{DEMO_LEAD_TEXT}</p>;
   const lead = detectToNote(note);
-  return lead && <LeadLine lead={lead} from="Detected" to="note published" className={className} />;
+  return (
+    lead && (
+      <LeadLine
+        lead={lead}
+        from={asked ? 'Asked' : 'Detected'}
+        to="note published"
+        className={className}
+      />
+    )
+  );
 }

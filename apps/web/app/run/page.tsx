@@ -102,7 +102,7 @@ export default async function RunPage({ searchParams }: Props) {
           ? 'Step times are the ones the watcher logged while it ran.'
           : `The ${asked ? 'agent' : 'watcher'} kept no log of this run, so each step shows the time the note records for it.`}
       </p>
-      <DetectToNoteLine note={note} className="mt-1 text-body" />
+      <DetectToNoteLine note={note} asked={asked} className="mt-1 text-body" />
 
       <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
         <RunStepCard
