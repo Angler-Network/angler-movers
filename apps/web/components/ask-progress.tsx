@@ -43,7 +43,7 @@ export function AskProgress({ initial, pollSec }: { initial: AskJob; pollSec: nu
   return (
     <section
       aria-labelledby="ask-progress"
-      className="rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y"
+      className="surface-card rounded-2xl px-card-x py-card-y"
     >
       <h2 id="ask-progress" className="text-label font-semibold text-app-muted">
         The agent at work

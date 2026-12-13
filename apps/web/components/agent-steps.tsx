@@ -217,7 +217,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
   return (
     <section
       aria-labelledby="agent-now"
-      className="mb-6 rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y"
+      className="mb-6 surface-card rounded-2xl px-card-x py-card-y"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="agent-now" className="text-label font-semibold text-app-muted">
