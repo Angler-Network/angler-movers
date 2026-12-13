@@ -14,7 +14,7 @@ const BUYERS_SHOWN = 5;
 const CELL = 'whitespace-nowrap md:table-cell md:py-2 md:pr-3';
 const LABEL =
   'before:mr-1.5 before:text-app-faint before:content-[attr(data-label)] md:before:hidden';
-const FIGURE = `${CELL} text-label md:text-body ${LABEL}`;
+const FIGURE = `${CELL} text-label md:text-right md:text-body ${LABEL}`;
 const SECOND = `${FIGURE} text-app-muted`;
 
 const value = (byId: ById, id: string | undefined) => (id ? byId.get(id)?.value : undefined);
@@ -89,7 +89,13 @@ function Tag({ buyer, byId }: { buyer: Buyer; byId: ById }) {
 function Difference({ buyer, byId }: { buyer: Buyer; byId: ById }) {
   const bought = value(byId, buyer.usd);
   const sold = value(byId, buyer.soldUsd);
-  if (typeof bought !== 'number' || typeof sold !== 'number' || sold === 0) return <>-</>;
+  if (typeof bought !== 'number' || typeof sold !== 'number' || sold === 0) {
+    return (
+      <span className="text-app-faint">
+        —<span className="sr-only">no sale, so no net</span>
+      </span>
+    );
+  }
   const net = bought - sold;
   return (
     <span
@@ -155,7 +161,10 @@ function Row({
       <td className={`${SECOND}${soldNothing ? ' max-md:hidden' : ''}`} data-label="Net">
         <Difference buyer={buyer} byId={byId} />
       </td>
-      <td className={SECOND} data-label="Largest transaction">
+      <td
+        className={`${CELL} text-label text-app-muted md:text-body ${LABEL}`}
+        data-label="Largest transaction"
+      >
         <TransactionLink id={buyer.tx} byId={byId} />
         {buyer.txUsd && (
           <span className="hidden md:inline">
@@ -172,24 +181,24 @@ function Head({ signers }: { signers: boolean }) {
   return (
     <thead className="sr-only text-label text-app-muted md:not-sr-only md:table-header-group">
       <tr className="md:table-row">
-        <th scope="col" className="py-1 pr-3 text-left font-medium">
+        <th scope="col" className="py-2 pr-3 text-left font-normal">
           Receiver
         </th>
         {signers && (
-          <th scope="col" className="py-1 pr-3 text-left font-medium">
+          <th scope="col" className="py-2 pr-3 text-left font-normal">
             Signer
           </th>
         )}
-        <th scope="col" className="py-1 pr-3 text-left font-medium">
+        <th scope="col" className="py-2 pr-3 text-right font-normal">
           Bought
         </th>
-        <th scope="col" className="py-1 pr-3 text-left font-medium">
+        <th scope="col" className="py-2 pr-3 text-right font-normal">
           Sold
         </th>
-        <th scope="col" className="py-1 pr-3 text-left font-medium" title="Bought minus sold">
+        <th scope="col" className="py-2 pr-3 text-right font-normal" title="Bought minus sold">
           Net
         </th>
-        <th scope="col" className="py-1 text-left font-medium">
+        <th scope="col" className="py-2 text-left font-normal">
           Largest transaction
         </th>
       </tr>
