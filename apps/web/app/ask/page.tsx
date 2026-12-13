@@ -3,6 +3,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { AskForm } from '@/components/ask-form';
 import { AskProgress } from '@/components/ask-progress';
+import { AskRetry } from '@/components/ask-retry';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { clientFrom } from '@/src/api';
@@ -70,16 +71,18 @@ export default async function AskPage({ searchParams }: Props) {
         </p>
       )}
       {answer?.kind === 'wait' && (
-        <p role="status" className="mb-4 text-title">
-          You started a note in the last {config.webAsk.cooldownSec} s. Try again in{' '}
-          {answer.seconds} s.
-        </p>
+        <AskRetry
+          key={`wait-${answer.seconds}`}
+          seconds={answer.seconds}
+          reason={`You started a note in the last ${config.webAsk.cooldownSec} s.`}
+        />
       )}
       {answer?.kind === 'busy' && (
-        <p role="status" className="mb-4 text-title">
-          The agent is writing {config.webAsk.maxRunning} notes for visitors now. Try again in a
-          minute.
-        </p>
+        <AskRetry
+          key="busy"
+          seconds={config.webAsk.cooldownSec}
+          reason={`The agent is writing ${config.webAsk.maxRunning} notes for visitors now.`}
+        />
       )}
       {answer?.kind !== 'job' && (
         <div className="rounded-card border border-app-hairline bg-app-card shadow-card px-card-x py-card-y">
