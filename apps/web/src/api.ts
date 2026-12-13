@@ -24,9 +24,16 @@ function headers(config: Config, extra: Record<string, string> = {}): Record<str
   };
 }
 
-/** The address of the client as the proxy in front of the app gives it; one bucket when it gives none. */
+/**
+ * The address of the client as the proxies in front of the app give it; one bucket when they give
+ * none. A client can send its own `x-forwarded-for`, and each proxy appends to it, so only its last
+ * entry, written by the nearest proxy, is trusted; Cloudflare's `cf-connecting-ip` comes first.
+ */
 export const clientFrom = (headers: Headers) =>
-  headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown';
+  headers.get('cf-connecting-ip')?.trim() ||
+  headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+  headers.get('x-real-ip')?.trim() ||
+  'unknown';
 const clientOf = (request: Request) => clientFrom(request.headers);
 
 /** Undefined while the client is under the limit; else the answer 429 with the seconds to wait. */
