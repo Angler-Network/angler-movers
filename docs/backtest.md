@@ -240,39 +240,39 @@ the `test` rows. The code is in `packages/core/src/backtest/model/`.
 days; 1,722 train rows; edges: flat under 2.87%, large from 10%, crash at 28.79% drop). The interval is 95%
 (Wilson). The gain is the rate minus the highest of the three baselines (train majority, test majority, coin
 flip). `gain low` is the same from the low end of the interval. `results.json` holds both as shares of rows
-(`gain` 0.113 for size) and the test majority as `heldOutMajority`; the page, this page and the README round them
-once, to whole points of rate.
+(`gain` 0.113 for size) and the test majority as `heldOutMajority`; the pages and this page show them as percents
+and points with two decimals.
 
 | Call | Hit rate | Always-majority of train | Always-majority of test | Coin flip | Gain | Gain low | n |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Size (flat / small / large) | 57.6% (54.5 to 60.7) | 29.9% (`small`) | 46.3% (`large`) | 33.3% | +11 | +8 | 989 |
-| Risk (crash / no crash) | 88.6% (86.4 to 90.4) | 85.0% (`no_crash`) | 85.0% (`no_crash`) | 50.0% | +4 | +1 | 989 |
-| Direction (continued / reversed) | no strong call | 38.6% (`reversed`) | 38.6% (`reversed`) | 50.0% | none | none | 989 |
+| Size (flat / small / large) | 57.63% (54.53 to 60.68) | 29.93% (`small`) | 46.31% (`large`) | 33.33% | +11.32 | +8.22 | 989 |
+| Risk (crash / no crash) | 88.57% (86.44 to 90.41) | 85.04% (`no_crash`) | 85.04% (`no_crash`) | 50.00% | +3.54 | +1.41 | 989 |
+| Direction (continued / reversed) | no strong call | 38.62% (`reversed`) | 38.62% (`reversed`) | 50.00% | none | none | 989 |
 
 - **Headline: the size call.** It has the largest gain over the highest baseline. The class of train that is
-  most frequent (`small`, 29.9%) is not the most frequent class of the test rows (`large`, 46.3%), so against
-  the train majority alone the gain would read +24. The product uses the stricter baseline: +11.
-- **Risk** is better than "no crash" by 4 points. It says "crash" 101 times and is right 68 times
-  (67%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
+  most frequent (`small`, 29.93%) is not the most frequent class of the test rows (`large`, 46.31%), so against
+  the train majority alone the gain would read +27.70. The product uses the stricter baseline: +11.32.
+- **Risk** is better than "no crash" by 3.54 points. It says "crash" 101 times and is right 68 times
+  (67.33%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
 - **Direction.** No confidence of the train rows reached 90% precision, so the threshold is null: **no
   direction is stated, coverage is 0%, and every note says "direction unclear"**. The model has no skill
   here. Ranking the held-out rows by its confidence, its top rows are right at about the rate of a coin
-  that only chooses between going on and turning, and below the 76% that a row can reach at most (a row that
+  that only chooses between going on and turning, and below the 76.24% that a row can reach at most (a row that
   ends flat is a miss):
 
 | Coverage (top rows by confidence) | Precision | 95% interval | Rows |
 | --- | --- | --- | --- |
-| 20% | 47.5% | 40.6 to 54.4 | 198 |
-| 40% | 48.0% | 43.1 to 52.9 | 396 |
-| 60% | 47.3% | 43.3 to 51.3 | 594 |
+| 20% | 47.98% | 41.13 to 54.91 | 198 |
+| 40% | 47.98% | 43.10 to 52.90 | 396 |
+| 60% | 47.31% | 43.32 to 51.33 | 594 |
 
   A threshold of the best train precision, which does not reach the target, was tried once in the first run: 48
   calls, 39.6% right. It is below a coin flip. For that reason a threshold that misses the target is
   not kept.
 
 **Figures of the recording day.** The same run with `today` figures (reserve, holders, top-10 share,
-authorities) added gives size 56.3%, risk 88.9% and no direction threshold, with the same coverage points
-at 47.0%, 48.2% and 48.1%. They add nothing that is not noise, so the model in `model.json` does not read them.
+authorities) added gives size 56.32%, risk 88.88% and no direction threshold, with the same coverage points
+at 46.97%, 48.23% and 48.15%. They add nothing that is not noise, so the model in `model.json` does not read them.
 
 **Limits.**
 - The 9 test days are not independent: a market-wide move shapes many pools in one day. The intervals
