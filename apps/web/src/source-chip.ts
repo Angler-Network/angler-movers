@@ -1,8 +1,8 @@
 import type { Evidence, Source } from '@angler-movers/core';
-import { formatAddress, formatPeriod, formatTime, PROVIDER_NAMES } from './core.ts';
+import { formatAddress, formatPeriod, formatTime, holderView, PROVIDER_NAMES } from './core.ts';
 
-/** What the address a source was read for is: a pool, a token mint, a wallet or a transaction. */
-export type SubjectRole = 'pool' | 'token' | 'wallet' | 'tx';
+/** What the address a source was read for is: a pool, a token mint, an account of one kind, or a transaction. */
+export type SubjectRole = 'pool' | 'token' | 'wallet' | 'program' | 'burn' | 'tx';
 
 /** Which time a chip states: the data range it holds, the range asked for, or when it was published or read. */
 export type WindowKind = 'trades' | 'candles' | 'asked' | 'published' | 'read';
@@ -80,6 +80,19 @@ const SEGMENT_ROLE: Record<string, SubjectRole> = {
   account: 'wallet',
   tx: 'tx',
 };
+
+/** The holder types that name an account better than "wallet": the holder card shows the same type. */
+const HOLDER_ROLE: Record<string, SubjectRole> = { pool: 'pool', program: 'program', burn: 'burn' };
+
+/** The role of each top holder the note typed as other than a wallet, by its address. */
+function holderRoles(evidence: readonly Evidence[]): Map<string, SubjectRole> {
+  const roles = new Map<string, SubjectRole>();
+  for (const { address, type } of holderView(evidence)?.rows ?? []) {
+    const role = HOLDER_ROLE[String(type?.value)];
+    if (role) roles.set(String(address.value), role);
+  }
+  return roles;
+}
 
 /** The first address in a path that follows a segment naming what it is. */
 function subjectIn(path: string): SourceChip['subject'] {
@@ -185,6 +198,7 @@ export function sourceChips(
   evidence: readonly Evidence[],
   { geckoTerminalApiUrl }: { geckoTerminalApiUrl: string },
 ): SourceChip[] {
+  const roles = holderRoles(evidence);
   const groups = new Map<string, Evidence[]>();
   for (const item of evidence) {
     const key = `${item.source.endpoint}|${item.source.url}`;
@@ -196,7 +210,10 @@ export function sourceChips(
     const { source } = first;
     const query = publicQuery(source, geckoTerminalApiUrl);
     // The page names what the figures are about: one pool of the token's pool list, not the token.
-    const subject = subjectIn(urlPath(source.url)) ?? subjectIn(pathOf(source.endpoint));
+    const read = subjectIn(urlPath(source.url)) ?? subjectIn(pathOf(source.endpoint));
+    // An account read is a wallet unless the note typed that holder as a pool, a program or a burn address.
+    const typed = read?.role === 'wallet' ? roles.get(read.address) : undefined;
+    const subject = read && typed ? { ...read, role: typed } : read;
     const partial = partialOf(source, items);
     return [
       {
