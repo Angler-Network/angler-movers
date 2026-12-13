@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { Geist_Mono, Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { GithubButton } from '@/components/github-button';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
+import { SiteFooter } from '@/components/site-footer';
 import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle';
 import { TokenSearchLink } from '@/components/token-search';
 import { BrandMark } from '@/components/ui/brand-mark';
@@ -31,7 +33,7 @@ export function generateMetadata(): Metadata {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const { channelUrl, agentsDocsUrl } = loadConfig();
+  const { channelUrl } = loadConfig();
   return (
     <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
@@ -52,6 +54,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </Link>
             <LiveDot demo={loadConfig().demoMode} />
             <TokenSearchLink />
+            <GithubButton />
             <span className="hidden sm:order-last sm:inline-flex">
               <ThemeToggle />
             </span>
@@ -64,9 +67,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           {children}
         </main>
-        <footer className="mx-auto max-w-3xl space-y-1 px-4 pb-8 text-center text-label text-app-muted">
+        <SiteFooter>
           {channelUrl && (
-            <p>
+            <p className="text-app-muted">
               The agent posts its notes in a public channel:{' '}
               <a href={channelUrl} className="underline" target="_blank" rel="noopener noreferrer">
                 open the channel
@@ -74,22 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               .
             </p>
           )}
-          <div className="flex justify-center sm:hidden">
-            <ThemeToggle />
-          </div>
-          <nav aria-label="For agents" className="flex flex-wrap justify-center gap-x-4">
-            <span>For agents:</span>
-            <a href={agentsDocsUrl} className="underline" target="_blank" rel="noopener noreferrer">
-              MCP and JSON guide
-            </a>
-            <a href="/llms.txt" className="underline">
-              llms.txt
-            </a>
-            <a href="/api/openapi.json" className="underline">
-              OpenAPI
-            </a>
-          </nav>
-        </footer>
+        </SiteFooter>
       </body>
     </html>
   );
