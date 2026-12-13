@@ -30,7 +30,7 @@ export const manifestSchema = z.object({
         symbol: z.string().min(1),
         mint: base58Address,
         coingeckoId: z.string().nullable(),
-        /** The silent move: no Angler news in the silent window when it was recorded. */
+        /** The move with no matching Angler news in `SILENT_NEWS_WINDOW_SEC` when it was recorded. */
         silent: z.literal(true).optional(),
         /** When the minute candles that grade this token's note were recorded: after the grading delay. */
         gradesRecordedAt: z.iso.datetime().optional(),

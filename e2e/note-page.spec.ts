@@ -4,6 +4,7 @@ import {
   expectNoSidewaysScroll,
   shotOnScreens,
   whoKnew,
+  whoKnewNews,
 } from './support.ts';
 
 test.skip(({ isMobile }) => isMobile, 'the test sets its own screen sizes');
@@ -13,6 +14,24 @@ const buyersCard = (page: Page) =>
   page.locator('section', {
     has: page.getByRole('heading', { name: 'Buyers before publication', exact: true }),
   });
+
+test("a title in another language shows Angler's English title first and the post's own under it", async ({
+  page,
+}) => {
+  test.skip(!whoKnewNews.english, 'the recorded item has no English title from Angler');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(NOTE);
+  const header = page.locator('main header');
+  await expect(header.getByRole('heading', { level: 1 })).toHaveText(whoKnewNews.english ?? '');
+  const original = header.locator(`[lang="${whoKnewNews.lang}"]`);
+  await expect(original).toHaveText(whoKnewNews.original);
+  const [title, own] = await Promise.all([
+    header.getByRole('heading', { level: 1 }).boundingBox(),
+    original.boundingBox(),
+  ]);
+  expect(own?.y ?? 0, 'the original title is under the English one').toBeGreaterThan(title?.y ?? 0);
+  await expectNoSidewaysScroll(page);
+});
 
 for (const width of [1280, 1440]) {
   test(`at ${width} px the header and the cards of a note share a left edge`, async ({ page }) => {

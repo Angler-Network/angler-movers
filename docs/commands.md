@@ -66,4 +66,4 @@ Both need `LLM_API_KEY` and `LLM_MODEL`. When the provider fails, the error line
 - a sentence with no source;
 - a figure that the words before it call by the name of another kind of figure (a price called a volume, a percent called a market cap).
 
-If a note fails, the agent retries once with the errors. If it fails again, the agent drops the note. The renderer fills in each stored value with its link. The Who knew notes, the silent section and the grades use fixed templates and rules: the model does not write them. Demo mode uses the recorded drafts in `packages/core/fixtures/llm`. [docs/architecture.md](architecture.md) has the design and its limits.
+If a note fails, the agent retries once with the errors. If it fails again, the agent drops the note. The renderer fills in each stored value with its link. The Who knew notes, the "No matching Angler news" section and the grades use fixed templates and rules: the model does not write them. Demo mode uses the recorded drafts in `packages/core/fixtures/llm`. [docs/architecture.md](architecture.md) has the design and its limits.

@@ -30,14 +30,14 @@ function rated(report: CallReport, store: Store): { rate: string; baseline: stri
   return {
     rate: store(
       item(
-        `Hit rate of the ${report.kind} call on moves it had not seen`,
+        `Hit rate of the ${report.kind} call in the held-out backtest`,
         percent(report.rate),
         'pct',
       ),
     ),
     baseline: store(
       item(
-        `Best blind guess for the ${report.kind} call on the same moves`,
+        `Best blind guess for the ${report.kind} call in the held-out backtest`,
         percent(bestBaseline(report)),
         'pct',
       ),
@@ -47,7 +47,7 @@ function rated(report: CallReport, store: Store): { rate: string; baseline: stri
 
 /**
  * The two lines that close the calls of a note: how often each call was right on the moves that were
- * tested on moves it had not seen, beside the best blind guess, and what the model is. Every figure is a
+ * tested on moves it had not seen (the held-out backtest), beside the best blind guess, and what the model is. Every figure is a
  * stored item read from the results file, so the note says no more than the file does. A direction
  * the model never stated on those moves says so, with its count.
  */
@@ -70,7 +70,7 @@ export function recordSentences(
       evidence.push(figures.rate, figures.baseline);
     } else if (report.kind === 'direction') {
       const stated = store(
-        item('Moves with a stated direction among those it had not seen', report.called, 'count'),
+        item('Moves with a stated direction in the held-out backtest', report.called, 'count'),
       );
       if (report.called === 0) {
         parts.push('the model stated no direction on any of them');
@@ -92,7 +92,7 @@ export function recordSentences(
   );
   return [
     {
-      text: `Tested on {${held}} past moves it had not seen: ${parts.join(', ')}.`,
+      text: `In a held-out backtest on {${held}} past moves it had not seen, ${parts.join(', ')}.`,
       evidence,
     },
     {

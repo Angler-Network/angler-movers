@@ -2,14 +2,12 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { previewWalletAction } from '@/app/actions';
-import { AttributionLine } from '@/components/attribution-line';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { Card } from '@/components/card';
 import { TokenAvatar } from '@/components/token-avatar';
 import { idle, type PreviewState } from '@/src/follow-state';
 import { clearFollowed, readFollowed, saveFollowed, watchFollowed } from '@/src/followed-store';
 import { connectWallet } from '@/src/wallet-connect';
-
-type Attribution = { text: string; url: string };
 
 const READ_HINT = 'Reading the wallet takes about 5 s.';
 
@@ -37,7 +35,7 @@ function Result({
 }: {
   state: PreviewState;
   pending: boolean;
-  attribution: Attribution | undefined;
+  attribution: Attribution;
 }) {
   if (pending) {
     return (
@@ -71,7 +69,7 @@ function Result({
           Your browser keeps this list, nothing else does. The moves below show these tokens first.
         </p>
       )}
-      {attribution && (
+      {tokens.length > 0 && (
         <AttributionLine text={attribution.text} url={attribution.url} className="" />
       )}
     </div>
@@ -88,8 +86,8 @@ export function WalletPanel({
   attribution,
 }: {
   example: string | undefined;
-  /** Absent when the page foot already carries the CoinGecko line. */
-  attribution: Attribution | undefined;
+  /** The prices of the coins come from CoinGecko: the line sits under them. */
+  attribution: Attribution;
 }) {
   const [state, action, pending] = useActionState(
     async (previous: PreviewState, form: FormData): Promise<PreviewState> => {

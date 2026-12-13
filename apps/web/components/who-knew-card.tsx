@@ -2,13 +2,14 @@ import type { Config, WhoKnewNote } from '@angler-movers/core';
 import { CoverageBadge } from '@/components/coverage-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EnglishSummary, LanguageTag } from '@/components/news-language';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
 import { NewsRow } from '@/components/ui/news-row';
 import { ScoreBox } from '@/components/ui/score-box';
 import { SeverityBadge } from '@/components/ui/severity-badge';
 import { SymbolChip } from '@/components/ui/symbol-chip';
-import { hasFlow, noFlowLine, VERDICT_TEXT } from '@/src/core';
+import { hasFlow, newsTitles, noFlowLine, VERDICT_TEXT } from '@/src/core';
 import { hostOf, searchText } from '@/src/format';
 import { noteVerdict } from '@/src/verdict';
 import { cardLine } from '@/src/who-knew-card';
@@ -37,6 +38,7 @@ export function WhoKnewCard({ note, config }: { note: WhoKnewNote; config: Confi
   const unusual = verdict !== undefined && UNUSUAL.has(verdict.label);
   const source = sourceOf(note.news.url);
   const after = line?.after;
+  const titles = newsTitles(note.news);
   return (
     <li data-mint={note.token.mint} data-search={searchText(note.token)}>
       <NewsRow
@@ -65,10 +67,11 @@ export function WhoKnewCard({ note, config }: { note: WhoKnewNote; config: Confi
             </ScoreBox>
           )
         }
-        headline={note.news.title}
+        headline={<NewsHeadline titles={titles} />}
         href={`/who-knew/${note.id}`}
         summary={
           <>
+            <OriginalTitle titles={titles} />
             <EnglishSummary summary={note.news.summary} max={config.webCardSummaryChars} />
             {flow ? (
               line && (

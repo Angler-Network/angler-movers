@@ -1,5 +1,6 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -16,7 +17,16 @@ export const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['
     end_too_old: 'The last candle before the end of the hour ended too long before it.',
     pool_not_found: 'CoinGecko no longer has the pool.',
     read_failed: 'The candles could not be read.',
+    price_jump:
+      'One trade in a near-empty pool can make this jump; nobody could sell at that price. Not counted.',
   };
+
+/** The price jump of an ungraded hour, from the prices kept with it: "Rose 798× in the hour, $a to $b." */
+function jumpText(outcome: Extract<Grade['outcome'], { status: 'ungraded' }>): string | undefined {
+  if (!outcome.start || !outcome.end) return undefined;
+  const times = Math.floor(outcome.end.usd / outcome.start.usd).toLocaleString('en-US');
+  return `Rose ${times}× in the hour, ${formatUsd(outcome.start.usd)} to ${formatUsd(outcome.end.usd)}.`;
+}
 
 const HIDDEN = 'The note text is hidden: the rules for notes changed after it was written.';
 
@@ -163,7 +173,10 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
           <ExternalAnchor href={grade.source.url} className="hover:underline">
             Ungraded.
           </ExternalAnchor>{' '}
-          <span className="text-[11px] leading-tight">{REASONS[outcome.reason]}</span>
+          <span className="text-[11px] leading-tight">
+            {jumpText(outcome) && <>{jumpText(outcome)} </>}
+            {REASONS[outcome.reason]}
+          </span>
         </td>
       )}
     </tr>
@@ -181,9 +194,12 @@ export function GradesTable({
   grades,
   demo,
   shown,
+  attribution,
 }: {
   title: string;
   subtitle: string;
+  /** The grades are read against CoinGecko candles: the line sits in the header, by the data. */
+  attribution: Attribution;
   grades: readonly Grade[];
   demo: boolean;
   /** Whether the text of a note is shown; a note of an earlier version keeps its grade and hides its text. */
@@ -194,6 +210,7 @@ export function GradesTable({
       <header className={M.header}>
         <h2 className={M.title}>{title}</h2>
         <p className={M.subtitle}>{subtitle}</p>
+        <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
       </header>
       <div className={M.scroll}>
         <table className={M.table}>

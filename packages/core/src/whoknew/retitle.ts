@@ -33,6 +33,7 @@ export function createRetitle(config: Config, read?: ReadItem) {
       ...(summary && { summary }),
       title: item.title,
       titleTranslated: true,
+      originalTitle: item.originalTitle ?? event.title,
       language: languageName(event.lang),
     };
   };

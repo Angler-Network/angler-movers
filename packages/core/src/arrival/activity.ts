@@ -196,8 +196,11 @@ export interface ActivityReport {
   lastNoteAt?: string;
   /** The window the counts cover, in hours, ending now. */
   hours: number;
+  /** Coin tags of news items decided in the window, one per coin an item is tagged with: `events` plus every skip. */
   tags: number;
+  /** The tags kept as news about a Solana token, each handed to the Who knew watcher. */
   events: number;
+  /** Who knew notes written in the window, live or by the backfill of earlier news: not a part of `tags`. */
   notes: number;
   /** Skipped tags by group, the largest first. */
   skipped: { reason: string; count: number }[];

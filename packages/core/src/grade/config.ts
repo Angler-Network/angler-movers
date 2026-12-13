@@ -15,6 +15,9 @@ export const gradeEnvShape = {
     .default(5),
   // A price is the close of the last candle that ended at or before its time, if it ended at most this long before.
   GRADE_MAX_CANDLE_AGE_SEC: z.coerce.number().int().min(60).max(3_600).default(900),
+  // A price that ends the hour this many times its start or more is not graded: one trade in a pool
+  // whose liquidity was pulled makes such a jump, and nobody could sell at that price.
+  GRADE_MAX_RISE_TIMES: z.coerce.number().min(2).max(100_000).default(100),
   // The coefficients of the three calls, as trained on the train rows of the backtest table, and the
   // held-out results of that training. Both are relative to the repo root.
   GRADE_MODEL_FILE: z.string().min(1).default('backtest/model.json'),
@@ -44,6 +47,7 @@ export function buildGradeConfig(env: GradeEnv) {
     candleSec: env.GRADE_CANDLE_MINUTES * SEC_PER_MIN,
     candleMinutes: env.GRADE_CANDLE_MINUTES,
     maxCandleAgeSec: env.GRADE_MAX_CANDLE_AGE_SEC,
+    maxRiseTimes: env.GRADE_MAX_RISE_TIMES,
     resultsFile: env.GRADE_RESULTS_FILE,
     resultsUrl: env.GRADE_RESULTS_URL,
     callDrivers: env.GRADE_CALL_DRIVERS,

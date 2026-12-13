@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { AttributionLine } from '@/components/attribution-line';
 import { BackLink } from '@/components/back-link';
 import { Badge } from '@/components/badge';
 import { Card, FoldCard } from '@/components/card';
@@ -11,10 +12,11 @@ import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
+import { SourceChips } from '@/components/source-chips';
 import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WrittenBy } from '@/components/written-by';
-
+import { coingeckoAttribution } from '@/src/attribution';
 import {
   causeLabel,
   causeOf,
@@ -23,11 +25,13 @@ import {
   loadConfig,
   moveSplitViews,
   NAME_NEWS_PREFIX,
+  showsCoingecko,
 } from '@/src/core';
 import { figuresAt } from '@/src/figures-at';
 import { moveShare } from '@/src/note-share';
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
+import { sourceChips } from '@/src/source-chip';
 
 export const dynamic = 'force-dynamic';
 
@@ -59,6 +63,7 @@ export default async function NotePage({ params }: Props) {
   const news = evidence.filter((item) => item.kind === 'news');
 
   const splits = moveSplitViews(evidence, config.backtest.sizeFlatPct);
+  const attribution = coingeckoAttribution(config);
   return (
     <>
       <BackLink href="/">All moves</BackLink>
@@ -94,6 +99,9 @@ export default async function NotePage({ params }: Props) {
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card>
           <SentenceList sentences={draft.sentences} byId={byId} />
+          {showsCoingecko(note) && (
+            <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
+          )}
         </Card>
 
         {(note.sections ?? []).map((section) => (
@@ -111,6 +119,8 @@ export default async function NotePage({ params }: Props) {
                   <NewsCard
                     url={item.source.url}
                     title={String(item.value)}
+                    originalTitle={item.source.originalTitle}
+                    lang={item.source.lang}
                     publishedAt={split?.publishedAt ?? item.source.publishedAt}
                     tag={item.label.startsWith(NAME_NEWS_PREFIX) ? item.label : undefined}
                   />
@@ -128,6 +138,12 @@ export default async function NotePage({ params }: Props) {
         <FoldCard title="Data behind the note" hint={`${evidence.length} figures`}>
           <EvidenceTable evidence={evidence} />
         </FoldCard>
+
+        <SourceChips
+          chips={sourceChips(evidence, {
+            geckoTerminalApiUrl: config.recorder.geckoTerminalApiUrl,
+          })}
+        />
       </div>
 
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />

@@ -2,15 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   bandLine,
   baselineLine,
+  beatText,
   callCount,
   callText,
-  directionLine,
   directionNeverLine,
   directionRule,
+  directionWithheldLine,
   dropLine,
   headlineLine,
   hiddenLine,
   populationLine,
+  sampleText,
+  shareText,
 } from './grade-card.ts';
 
 describe('the first card of the track record', () => {
@@ -123,22 +126,24 @@ describe('the live record of the calls', () => {
   });
 });
 
-describe('the direction line of the track record', () => {
-  it.each([
-    [
-      'no threshold beat the baselines',
-      { rate: null, gain: null },
-      null,
-      'Direction: not stated. It did not beat chance.',
-    ],
-    [
-      'a stated direction that beats its baseline',
-      { rate: 0.62, gain: 0.07 },
-      0.7,
-      'Direction: right in 62% of the calls it stated, 7 points above the best simple guess.',
-    ],
-  ])('says it for %s', (_, report, threshold, line) => {
-    expect(directionLine(report, threshold)).toBe(line);
+describe('the tiles of the track record', () => {
+  it('says plainly that the direction is not published, with the held-out count', () => {
+    expect(directionWithheldLine({ moves: 989, stated: 0 })).toBe(
+      'Direction is not published. In the held-out backtest no confidence chosen on the earlier moves made it beat the simple guesses, so the model stated a direction on 0 of 989 moves, and every note says the direction is unclear.',
+    );
+  });
+
+  it('gives a share with two decimals and the gap to the best simple guess with the true minus', () => {
+    expect(shareText(0.5763397)).toBe('57.63%');
+    expect(beatText(0.1132457)).toBe('beats it, +11.32\u00a0pts');
+    expect(beatText(-0.25)).toBe('does not beat it, \u221225.00\u00a0pts');
+    expect(beatText(0.00001)).toBe('level with it, 0.00\u00a0pts');
+  });
+
+  it('counts held-out moves, live graded notes and stated directions', () => {
+    expect(sampleText('size', false, 989)).toBe('989 moves');
+    expect(sampleText('risk', true, 1)).toBe('1 graded note');
+    expect(sampleText('direction', true, 4)).toBe('4 stated calls');
   });
 });
 

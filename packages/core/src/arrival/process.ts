@@ -151,6 +151,7 @@ export function createProcessor(deps: ProcessorDeps): NewsProcessor {
           newsId: news.id,
           title: news.title,
           titleTranslated: news.titleTranslated,
+          originalTitle: news.originalTitle,
           language: news.titleTranslated ? languageName(news.lang) : undefined,
           lang: news.lang,
           summary: news.summary,

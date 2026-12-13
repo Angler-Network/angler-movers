@@ -203,10 +203,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
   const history = view.finished.filter((past) => past !== run && past.id !== run?.id);
 
   return (
-    <section
-      aria-labelledby="agent-now"
-      className="mb-6 surface-card rounded-2xl px-card-x py-card-y"
-    >
+    <section aria-labelledby="agent-now" className="surface-card rounded-2xl px-card-x py-card-y">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
         <h2 id="agent-now" className="text-label font-semibold text-app-muted">
           The agent now
