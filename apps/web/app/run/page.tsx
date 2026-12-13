@@ -28,7 +28,7 @@ import {
 import { TONE } from '@/src/format';
 import { loadGrades } from '@/src/grades';
 import { utcSeconds } from '@/src/note-lead';
-import { pickNote, recordedRun, storedMarketCap } from '@/src/recorded-run';
+import { pickNote, recordedRun, runOrigin, storedMarketCap } from '@/src/recorded-run';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Watch the agent work' };
@@ -90,6 +90,7 @@ export default async function RunPage({ searchParams }: Props) {
     gradeDelaySec: config.grade.delaySec,
   });
   const { move } = run.trigger;
+  const asked = runOrigin(move, run.trigger.thresholdPct) === 'asked';
   const byId = evidenceById(note.evidence);
   const noteHref = `/notes/${note.id}`;
 
@@ -99,12 +100,16 @@ export default async function RunPage({ searchParams }: Props) {
       <p className="mt-3 text-body">
         {run.times === 'log'
           ? 'Step times are the ones the watcher logged while it ran.'
-          : 'The watcher kept no log of this run, so each step shows the time the note records for it.'}
+          : `The ${asked ? 'agent' : 'watcher'} kept no log of this run, so each step shows the time the note records for it.`}
       </p>
       <DetectToNoteLine note={note} className="mt-1 text-body" />
 
       <ol className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-4">
-        <RunStepCard index={1} title="The watcher found a move" at={spanText(run.trigger)}>
+        <RunStepCard
+          index={1}
+          title={asked ? 'The agent was asked about a token' : 'The watcher found a move'}
+          at={spanText(run.trigger)}
+        >
           <Facts
             rows={[
               [
@@ -129,12 +134,19 @@ export default async function RunPage({ searchParams }: Props) {
                   over {moveSpan(move)}
                 </>,
               ],
-              ['Found in', TRIGGERS[move.trigger]],
-              ['Detected', utcSeconds(move.detectedAt)],
-              [
-                'Threshold',
-                `${run.trigger.thresholdPct}% or more in a window (current detector setting)`,
-              ],
+              asked
+                ? ['Asked', 'on demand, by a symbol or mint typed into the ask field or the CLI']
+                : ['Found in', TRIGGERS[move.trigger]],
+              [asked ? 'Asked at' : 'Detected', utcSeconds(move.detectedAt)],
+              asked
+                ? [
+                    'Threshold',
+                    `none: an asked note is written for any change; the watcher needs ${run.trigger.thresholdPct}% or more`,
+                  ]
+                : [
+                    'Threshold',
+                    `${run.trigger.thresholdPct}% or more in a window (current detector setting)`,
+                  ],
             ]}
           />
         </RunStepCard>

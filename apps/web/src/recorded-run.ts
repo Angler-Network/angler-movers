@@ -203,3 +203,14 @@ export function pickNote(
   }
   return largest ?? complete[0] ?? notes[0];
 }
+
+/**
+ * Who started a run. The watcher writes a note only for a change at or over the threshold; a
+ * followed token under it was asked for on demand (the ask field or `movers explain`), which writes
+ * a note for any change. A list trigger always comes from the watcher.
+ */
+export function runOrigin(move: Note['move'], thresholdPct: number): 'watcher' | 'asked' {
+  return move.trigger === 'followed' && Math.abs(move.changePct) < thresholdPct
+    ? 'asked'
+    : 'watcher';
+}

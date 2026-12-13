@@ -1,6 +1,6 @@
 import type { AgentRun, Evidence, Grade, Note } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { endpointInputs, pickNote, recordedRun, toolCalls } from './recorded-run.ts';
+import { endpointInputs, pickNote, recordedRun, runOrigin, toolCalls } from './recorded-run.ts';
 
 const MINT = '7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh';
 const POOL = '6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS';
@@ -214,6 +214,29 @@ describe('the note whose run is shown', () => {
   it('is the note an id names, or none', () => {
     expect(pickNote(notes, [], 'newest')).toBe(newest);
     expect(pickNote(notes, [], 'missing')).toBeUndefined();
+  });
+});
+
+describe('who started a run', () => {
+  const move = (trigger: Note['move']['trigger'], changePct: number): Note['move'] => ({
+    ...note().move,
+    trigger,
+    changePct,
+  });
+
+  it('is an ask when a followed token moved less than the watcher needs', () => {
+    expect(runOrigin(move('followed', 5.11), 15)).toBe('asked');
+    expect(runOrigin(move('followed', -14.99), 15)).toBe('asked');
+  });
+
+  it('is the watcher when a followed token reached the threshold, up or down', () => {
+    expect(runOrigin(move('followed', 15), 15)).toBe('watcher');
+    expect(runOrigin(move('followed', -40), 15)).toBe('watcher');
+  });
+
+  it('is the watcher for a list trigger, whatever the change', () => {
+    expect(runOrigin(move('trending_pool', 2), 15)).toBe('watcher');
+    expect(runOrigin(move('gainers_losers', 2), 15)).toBe('watcher');
   });
 });
 
