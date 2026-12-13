@@ -11,7 +11,7 @@ const SIGNER_NOTE =
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
 
 /** A figure column of a window table: right-aligned in tabular figures once the table is a table. */
-const NUMBER_HEAD = 'py-1 pr-3 font-medium sm:text-right';
+const NUMBER_HEAD = 'py-1 pr-3 font-normal sm:text-right';
 const NUMBER_CELL = `${stacked.cell} tabular-nums sm:text-right`;
 
 const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
