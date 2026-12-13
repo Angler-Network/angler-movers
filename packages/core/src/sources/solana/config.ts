@@ -5,6 +5,8 @@ import { csvList } from '../../env-schema.ts';
 /** Env variables of the Solana reader, the explorer links and the wallet follow. */
 export const solanaEnvShape = {
   SOLANA_RPC_URL: z.httpUrl().default('https://api.mainnet-beta.solana.com'),
+  // A read the node rate-limits (HTTP 429), refuses for a moment or drops is sent once more after this wait; 0 sends it once.
+  SOLANA_RPC_RETRY_MS: z.coerce.number().int().min(0).max(30_000).default(2_000),
   SOLANA_EXPLORER_URL: z.httpUrl().default('https://solscan.io'),
   SOLANA_EXPLORER_TOKEN_PATH: z.string().min(1).default('/token/'),
   SOLANA_EXPLORER_ACCOUNT_PATH: z.string().min(1).default('/account/'),
@@ -34,6 +36,7 @@ export function buildSolanaConfig(env: SolanaEnv) {
   return {
     solana: {
       rpcUrl: env.SOLANA_RPC_URL,
+      rpcRetryMs: env.SOLANA_RPC_RETRY_MS,
       explorerUrl: env.SOLANA_EXPLORER_URL,
       explorerTokenPath: env.SOLANA_EXPLORER_TOKEN_PATH,
       explorerAccountPath: env.SOLANA_EXPLORER_ACCOUNT_PATH,

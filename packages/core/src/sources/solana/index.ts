@@ -37,12 +37,21 @@ export function createChainSource(config: Config): ChainSource {
   const explorer = { url: explorerUrl, tokenPath: explorerTokenPath };
   return config.demoMode
     ? createFixtureChainSource(explorer, fixturesRoot(config))
-    : createLiveChainSource({ rpcUrl, explorer, timeoutMs: config.httpTimeoutMs });
+    : createLiveChainSource({
+        rpcUrl,
+        explorer,
+        timeoutMs: config.httpTimeoutMs,
+        retryDelayMs: config.solana.rpcRetryMs,
+      });
 }
 
 /** Who received a token in a transaction: Solana RPC live, the recorded transactions in demo mode. */
 export function createTransferSource(config: Config): TransferSource {
   return config.demoMode
     ? createFixtureTransferSource(fixturesRoot(config))
-    : createLiveTransferSource(config.solana.rpcUrl, config.httpTimeoutMs);
+    : createLiveTransferSource(
+        config.solana.rpcUrl,
+        config.httpTimeoutMs,
+        config.solana.rpcRetryMs,
+      );
 }

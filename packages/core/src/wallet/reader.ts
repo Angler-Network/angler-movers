@@ -31,6 +31,7 @@ export function createWalletReader(config: Config, maxAccounts?: number): Wallet
     rpcUrl,
     config.httpTimeoutMs,
     maxAccounts === undefined ? undefined : maxAccounts * ACCOUNT_BYTES,
+    config.solana.rpcRetryMs,
   );
   return { tokenAccounts: (owner) => recordWalletAccounts(rpc, owner, tokenProgramIds) };
 }
