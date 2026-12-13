@@ -6,6 +6,8 @@ import { coingeckoSource } from './core.ts';
 export interface TokenMarket {
   price?: number | undefined;
   change24h?: number | undefined;
+  /** The top pool opened less than 24 h ago: its 24 h change runs from its first tiny trade, so it is not shown. */
+  young?: true;
   volume24h?: number | undefined;
   /** Closes of the top pool over 7 days, oldest first. */
   spark?: number[] | undefined;
