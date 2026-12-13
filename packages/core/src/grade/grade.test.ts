@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { gradeReaction, priceAt } from './grade.ts';
+import { gradeReaction, priceAt, withoutPriceJump } from './grade.ts';
 import {
   around,
   callsExpectation,
@@ -142,6 +142,51 @@ describe('gradeReaction of the three calls', () => {
     const wide = calls({ edges: { flatPct: 5, largePct: 9, crashPct: 10 } });
     expect(gradeReaction(wide, around(100, 105), READY, settings)).toMatchObject({
       calls: { size: { realized: 'small' } },
+    });
+  });
+});
+
+// A pool of a token that took the name Starknet: its price rose slowly for three hours, then one
+// trade after its liquidity was pulled closed a candle at 799 times the price of the note.
+const JUMP_START = 0.000001291;
+const JUMP_END = 0.00103186;
+
+describe('the price jump check', () => {
+  const calls = () =>
+    callsExpectation({ risk: { predicted: 'no_crash', confidence: 0.9, drivers: [] } });
+
+  it('does not grade an hour that ends at 799 times its start, and keeps both prices', () => {
+    const graded = gradeReaction(calls(), around(JUMP_START, JUMP_END), READY, settings);
+    expect(graded).toMatchObject({
+      status: 'ungraded',
+      reason: 'price_jump',
+      start: { usd: JUMP_START },
+      end: { usd: JUMP_END },
+    });
+  });
+
+  it('grades a fall of the same size: a token that loses its value is a real hour', () => {
+    const graded = gradeReaction(calls(), around(JUMP_END, JUMP_START), READY, settings);
+    expect(graded).toMatchObject({ status: 'graded', calls: { risk: { realized: 'crash' } } });
+  });
+
+  it('grades a rise just under the limit', () => {
+    const graded = gradeReaction(calls(), around(1, settings.maxRiseTimes - 0.01), READY, settings);
+    expect(graded).toMatchObject({ status: 'graded' });
+  });
+
+  it('marks a grade stored before the check when it is read', () => {
+    const stored = gradeReaction(calls(), around(JUMP_START, JUMP_END), READY, {
+      ...settings,
+      maxRiseTimes: Number.POSITIVE_INFINITY,
+    });
+    expect(stored).toMatchObject({ status: 'graded' });
+    if (stored.status === 'too_young') throw new Error('graded too early');
+    expect(withoutPriceJump(stored, settings.maxRiseTimes)).toEqual({
+      status: 'ungraded',
+      reason: 'price_jump',
+      start: expect.objectContaining({ usd: JUMP_START }),
+      end: expect.objectContaining({ usd: JUMP_END }),
     });
   });
 });
