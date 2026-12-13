@@ -1,8 +1,11 @@
 # Angler Movers
 
-**Who knew? The trades before the news, for every Solana token.**
+**Who knew? The trades before the news about Solana tokens.**
 
 When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
+
+- Watched all the time: the tokens that move (the live status line shows how many, checked every 5 minutes) and the trades of their top pools and of the trending pools, kept for the news.
+- On demand: any other Solana token with a CoinGecko pool. Ask for it by symbol or mint, and the agent reads it then.
 
 [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)
 
@@ -11,6 +14,10 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 <img src="docs/demo/movers-demo.webp" width="600" alt="An animation of the live instance: the Moving now table on the home page, the Note button of a moving token, the note with a source link on each figure, then the Who knew list with the buying and selling before each news item">
 
 The main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item.
+
+<img src="docs/screenshots/whoknew-note.png" width="600" alt="A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution">
+
+A Who knew note: the verdict, the figures it rests on, the flow in each minute around the news and the buyers before publication. Each figure opens the transactions that add up to it.
 
 ```sh
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
@@ -72,28 +79,6 @@ Every `npm run movers -- <command>` prints `.env not found. Continuing without i
 
 Built for the [Long Tail hackathon](https://superteam.fun/earn/hackathon/long-tail) (CoinGecko API x Superteam), AI Agents track.
 
-## What it looks like
-
-All four pictures are of the live instance (<https://movers.angler.network>), taken on 13 December 2026 with Playwright at the current `main`, in the dark theme (the default). The live data changes, so the site shows other notes and figures now.
-
-The home page on a 1440 px screen. The status line says when the agent last checked and how many tokens, pools and news items it watches. The hero asks "Who knew?" and takes a symbol or a mint to explain. "Moving now" is a table of the tokens that moved, one row per token with its price, 24 h change, the move, 24 h volume, a 7 day line and what the data shows next to the move, in tabs (most traded, gainers, losers, newest); "Before the news" on the right is the strongest Who knew note of the last days. A ticker of the watched tokens runs along the foot.
-
-![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
-
-A whole Who knew note about PUMP on a 1280 px screen: the news item, "Whole window covered", the verdict "Unusual buying before" with its sentence and the figures it rests on (bought, sold, wallets, bought before that, price after), the price before and after the publication, the chart of the USD bought and sold in each minute around the news, the buyers before publication with their explorer links, the line that says what the trade data covers and what it does not show, the closed groups (why the news is linked to the token, the other pools, every sentence with its source, every figure), and "Powered by CoinGecko API". Each figure opens the transactions that add up to it and the CoinGecko API call that returned them.
-
-![A whole Who knew note about PUMP on the live instance: the verdict, the figures, the price around the publication, the flow chart, the buyers before publication and the CoinGecko attribution](docs/screenshots/whoknew-note.png)
-
-The Who knew list on a 1280 px screen: the order and filter controls, then one row per news item, in the anatomy of a news feed: the token, a tag when the flow before the news was unusual, the source and the age, the headline, the USD bought and sold with the wallets and the window the trades cover, and the price change after. The column on the right counts the news items with a note and how the trades before them read (unusual buying, unusual selling, nothing unusual, too little data).
-
-![The Who knew list on the live instance: one row per news item with the flow before it and the price change after, and the counts of the verdicts on the right](docs/screenshots/whoknew-list.png)
-
-The home page on a 390 px phone screen: the same status line, hero and question field, then "Before the news" with the strongest Who knew note; the Moving now table follows further down.
-
-![The home page of the live instance on a phone: the status line, the hero with the question field, the strongest Who knew note, the ticker tape and the tab bar](docs/screenshots/home-phone.png)
-
-A move note has no picture here; `npm run movers -- explain PUMP` prints one, and the "Read the note" link of a move card opens it in the web view.
-
 ## Setup for live data
 
 Copy `.env.example` to `.env`. It has every variable with its default and a comment for each one. A blank value counts as unset. `.env` is ignored by git. Never put a real key in `.env.example`.
@@ -153,6 +138,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 
 | Page | What it holds |
 | --- | --- |
+| [docs/screenshots.md](docs/screenshots.md) | Every picture of the live instance, with what each one shows |
 | [docs/features.md](docs/features.md) | Move notes, silent movers, repeat early buyers, the Who knew watcher, self-grading, wallet follow, posts to Telegram and Discord, the web view |
 | [docs/commands.md](docs/commands.md) | Every command, every page of the web view, every variable of live mode, the language model |
 | [docs/mcp.md](docs/mcp.md) and [docs/agents.md](docs/agents.md) | The MCP server over stdio and over HTTP, the JSON routes, the tools and their cost |
