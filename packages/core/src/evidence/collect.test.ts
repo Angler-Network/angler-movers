@@ -97,7 +97,12 @@ describe('collectEvidence on fixtures', () => {
         const find = (kind: Evidence['kind']) => items.find((item) => item.kind === kind);
 
         expect(find('price')).toMatchObject({ value: token.price_usd, unit: 'usd' });
-        expect(find('volume')).toMatchObject({ value: token.volume_usd.h24, unit: 'usd' });
+        // The token endpoint counts Solana DEX pools only; the label says so, since a coin page also counts exchanges.
+        expect(find('volume')).toMatchObject({
+          value: token.volume_usd.h24,
+          unit: 'usd',
+          label: expect.stringMatching(/Solana DEX volume .*onchain pools only/),
+        });
         expect(find('market_cap')).toMatchObject({
           value: token.market_cap_usd ?? token.fdv_usd,
           unit: 'usd',

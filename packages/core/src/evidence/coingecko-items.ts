@@ -64,6 +64,12 @@ function capOf(
     : { label: 'Fully diluted valuation', value: fdv };
 }
 
+/**
+ * The token endpoint sums the trades of its onchain pools on Solana DEXes only. The volume on a coin
+ * page also counts centralised exchanges, so it can be many times larger: the label says which one.
+ */
+export const ONCHAIN_VOLUME_LABEL = 'Solana DEX volume over the last day (onchain pools only)';
+
 export function tokenItems(
   response: TokenResponse,
   at: string,
@@ -75,13 +81,7 @@ export function tokenItems(
   return [
     ...entry('token', TOKEN_LABEL, attributes.symbol, 'text', source),
     ...entry('price', 'Price', attributes.price_usd, 'usd', source),
-    ...entry(
-      'volume',
-      'Trading volume over the last day',
-      attributes.volume_usd.h24,
-      'usd',
-      source,
-    ),
+    ...entry('volume', ONCHAIN_VOLUME_LABEL, attributes.volume_usd.h24, 'usd', source),
     ...entry('market_cap', cap.label, cap.value, 'usd', source),
   ];
 }

@@ -40,7 +40,7 @@
     },
     {
       "kind": "volume",
-      "label": "Trading volume over the last day",
+      "label": "Solana DEX volume over the last day (onchain pools only)",
       "value": 79815.7803429115,
       "unit": "usd",
       "source": {
