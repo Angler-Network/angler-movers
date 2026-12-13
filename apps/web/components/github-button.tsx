@@ -13,7 +13,8 @@ export async function Stars({ repo }: { repo: ReturnType<typeof loadConfig>['sit
   // Read per request: a page built once would keep the count of the build.
   await connection();
   const stars = await githubStars(repo);
-  if (stars === undefined) return null;
+  // No count to show yet: a zero reads as a broken button, so the button says only "GitHub".
+  if (!stars) return null;
   return (
     <span className="border-l border-app-hairline pl-1.5 tabular-nums">
       <span className="sr-only">, stars: </span>
