@@ -1,6 +1,6 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
 import { ImageResponse } from 'next/og';
-import { flowChartData } from './flow-chart-data.ts';
+import { flowChartData, noChartText } from './flow-chart-data.ts';
 import type { Share } from './note-share.ts';
 import { IMAGE, SITE_NAME } from './share.ts';
 import { ShareChart } from './share-chart.tsx';
@@ -71,7 +71,6 @@ const PAD_PX = 48;
 const AVATAR_PX = 64;
 const CHART_HEIGHT_PX = 260;
 const CHART_WIDTH_PX = IMAGE.width - 2 * PAD_PX;
-const NO_CHART = 'No chart: the trade data for this pool is not stored.';
 const ATTRIBUTION = 'Powered by CoinGecko API';
 
 /** The token picture as a data address, so the image does not depend on a second fetch inside the renderer; undefined when it cannot be read. */
@@ -155,7 +154,7 @@ export async function whoKnewImage(
         {data ? (
           <ShareChart data={data} width={CHART_WIDTH_PX} height={CHART_HEIGHT_PX} colors={COLOR} />
         ) : (
-          <div style={{ fontSize: 28, color: COLOR.muted }}>{NO_CHART}</div>
+          <div style={{ fontSize: 28, color: COLOR.muted }}>{noChartText(note)}</div>
         )}
       </div>
       <div style={{ display: 'flex', gap: 56 }}>

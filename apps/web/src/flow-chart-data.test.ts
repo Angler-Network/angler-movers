@@ -1,6 +1,6 @@
-import type { FlowChart } from '@angler-movers/core';
+import type { Evidence, FlowChart, PoolSummary } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { flowChartData } from './flow-chart-data.ts';
+import { flowChartData, noChartText } from './flow-chart-data.ts';
 
 const MIN = 60_000;
 const FROM = Date.UTC(2026, 11, 11, 12, 40);
@@ -46,5 +46,31 @@ describe('coverage', () => {
     ['part', { from: FROM, to: FROM + 40 * MIN }],
   ] as const)('is %s for %j', (coverage, covered) => {
     expect(flowChartData(chart({ covered }), published)?.coverage).toBe(coverage);
+  });
+});
+
+describe('the reason a note shows no chart', () => {
+  const window = {
+    id: 'e9',
+    kind: 'trades',
+    label: 'Window before publication',
+    value: '2026-12-12T02:01:33.000Z to 2026-12-12T02:16:33.000Z',
+    unit: 'period',
+    source: {},
+  } as Evidence;
+  const pool = (over: Partial<PoolSummary>) =>
+    ({ pool: 'e8', series: 'all', window: 'e9', buyers: [], ...over }) as PoolSummary;
+
+  // The XBT note of 12 Dec 2026 read every trade of its window and found none, yet said the data was not stored.
+  it('says a covered window held no trade, with the window', () => {
+    const note = { summary: [pool({ empty: true, dataFor: 'whole' })], evidence: [window] };
+    expect(noChartText(note)).toBe(
+      'No trades in the window (12 Dec 2026, 02:01 to 02:16 UTC), so there is no chart.',
+    );
+  });
+
+  it('says the data is not stored only for a note that holds trades but no chart', () => {
+    const note = { summary: [pool({ empty: false })], evidence: [window] };
+    expect(noChartText(note)).toBe('No chart: the trade data for this pool is not stored.');
   });
 });
