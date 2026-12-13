@@ -23,7 +23,7 @@ export interface Share {
   label: string;
   tone: 'up' | 'down' | 'muted';
   tiles: { label: string; value: string; tone?: 'up' | 'down' }[];
-  /** When the news came out, for the image: "00:47 UTC, 12 Dec 2026". */
+  /** When the news came out, for the image: "12 Dec 2026, 00:47 UTC". */
   published?: string;
 }
 

@@ -88,10 +88,10 @@ describe('a note of a pool younger than its window', () => {
     const draft = await writeDraft(move, computed, model);
     const plain = plainOf(computed);
     expect(plain(draft?.headline ?? '')).toBe(
-      'AU79: +186.25% since its pool opened at 22:26 UTC, 8 Dec 2026',
+      'AU79: +186.25% since its pool opened at 8 Dec 2026, 22:26 UTC',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toBe(
-      'The top pool opened at 22:26 UTC, 8 Dec 2026, less than 1 hour before the data was read. The price went from the open of its first candle, $0.0002911, to $0.0008330 (+186.25%) over 22:27 to 22:57 UTC, 8 Dec 2026.',
+      'The top pool opened at 8 Dec 2026, 22:26 UTC, less than 1 hour before the data was read. The price went from the open of its first candle, $0.0002911, to $0.0008330 (+186.25%) over 8 Dec 2026, 22:27 to 22:57 UTC.',
     );
     expect(draft?.sentences[0]?.evidence).toEqual(expect.arrayContaining(['e5', 'e6']));
     expect(model.draft).toHaveBeenCalledTimes(1);
@@ -104,10 +104,10 @@ describe('a note of a pool younger than its window', () => {
     const draft = await writeDraft(move, late, model);
     const plain = plainOf(late);
     expect(plain(draft?.headline ?? '')).toBe(
-      'AU79: +186.25% since 22:27 UTC, 8 Dec 2026, 1 min after its pool opened',
+      'AU79: +186.25% since 8 Dec 2026, 22:27 UTC, 1 min after its pool opened',
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toContain(
-      'The pool had no trade in the minute of its creation, so its first candle starts at 22:27 UTC, 8 Dec 2026. The price went from the open of that candle, $0.0002911,',
+      'The pool had no trade in the minute of its creation, so its first candle starts at 8 Dec 2026, 22:27 UTC. The price went from the open of that candle, $0.0002911,',
     );
   });
 
@@ -139,7 +139,7 @@ describe('a note of a pool younger than its window', () => {
     const draft = await writeDraft(move, reported, model);
     const plain = plainOf(reported);
     expect(plain(draft?.headline ?? '')).toBe(
-      "AU79: +11,765.87% by CoinGecko's figure for a pool created at 22:26 UTC, 8 Dec 2026",
+      "AU79: +11,765.87% by CoinGecko's figure for a pool created at 8 Dec 2026, 22:26 UTC",
     );
     expect(plain(draft?.sentences[0]?.text ?? '')).toMatch(
       /covers less than the window\. No candle after its creation is stored/,

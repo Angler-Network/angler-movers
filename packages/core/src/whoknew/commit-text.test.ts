@@ -22,7 +22,7 @@ const commit = (over: Partial<NonNullable<WhoKnewNote['commit']>>) => ({
 describe('what a note says of its record on chain', () => {
   it('names the time and links the memo, before the price result', () => {
     const view = commitView(commit({}), solana);
-    expect(view?.text).toBe('Committed at 10:10 UTC, 8 Dec 2026, before the price result.');
+    expect(view?.text).toBe('Committed at 8 Dec 2026, 10:10 UTC, before the price result.');
     expect(view?.url).toBe(`${solana.explorerUrl.replace(/\/$/, '')}/tx/SIG`);
     expect(view?.howTo).toContain('movers whoknew verify 1-M');
   });

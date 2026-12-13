@@ -188,7 +188,9 @@ describe('MCP server over an in-memory transport', () => {
     const first = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
     const second = await client.callTool({ name: 'explain_token', arguments: { token: mint } });
     expect(textOf(first)).not.toContain('Stored note');
-    expect(textOf(second)).toMatch(/^Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, /);
+    expect(textOf(second)).toMatch(
+      /^Stored note [0-9a-f-]{36} from \d{1,2} \w{3} \d{4}, \d\d:\d\d UTC/,
+    );
   });
 
   it('analyses a news id that has no stored note, as the CLI does, instead of answering not found', async () => {

@@ -25,7 +25,7 @@ describe('silentSection causes', () => {
   it('states the window and the number of items, as "no news in the Angler feed"', () => {
     const [opening] = textOf({ pool: false, large: false, liquidity: false });
     expect(opening).toMatch(
-      /^No news in the Angler feed in 10:00 UTC, 7 Dec 2026 to 10:00 UTC, 8 Dec 2026:/,
+      /^No news in the Angler feed in 7 Dec 2026, 10:00 UTC to 8 Dec 2026, 10:00 UTC:/,
     );
     expect(opening).not.toMatch(/\d:\d\d:\d\d|\.\d{3}Z/);
     expect(opening).toContain(
@@ -74,7 +74,7 @@ describe('silentSection causes', () => {
     expect(bare).not.toMatch(/new pool|Trades above|largest holders|reserve/);
     const full = textOf({ holderShare: 70 }).join('\n');
     expect(full).toMatch(
-      /new pool of this token, which holds \$42\.4K in reserve now, was created at 04:00 UTC, 8 Dec 2026/,
+      /new pool of this token, which holds \$42\.4K in reserve now, was created at 8 Dec 2026, 04:00 UTC/,
     );
     expect(full).toMatch(
       /Trades above \$1K.*7 between .* 5 buys worth \$21K and 2 sells worth \$4K/,

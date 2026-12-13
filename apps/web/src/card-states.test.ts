@@ -9,7 +9,7 @@ describe('the states of a move card', () => {
 
   it('names the reason and the time when the model does not answer', () => {
     expect(summaryLine({ state: 'failing', lastOkAt: '2026-12-12T17:40:00.000Z' }, 300)).toBe(
-      'No summary: the language model has not answered since 17:40 UTC, 12 Dec 2026',
+      'No summary: the language model has not answered since 12 Dec 2026, 17:40 UTC',
     );
     expect(summaryLine({ state: 'failing' }, 300)).toBe(
       'No summary: the language model is not answering',
@@ -18,7 +18,7 @@ describe('the states of a move card', () => {
 
   it('names the time of a card made without the news feed', () => {
     expect(newsNotChecked('2026-12-12T17:40:00.000Z')).toBe(
-      'News not checked: the Angler feed did not answer at 17:40 UTC, 12 Dec 2026.',
+      'News not checked: the Angler feed did not answer at 12 Dec 2026, 17:40 UTC.',
     );
   });
 });

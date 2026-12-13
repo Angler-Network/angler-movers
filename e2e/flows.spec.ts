@@ -107,7 +107,7 @@ test('a figure of the Who knew note opens the transactions that add up to it and
   await expect(sheet.getByRole('heading', { level: 2 })).toContainText(
     /^(Bought|Sold|Wallets|Buys|Sells)/,
   );
-  await expect(sheet).toContainText(/Read \d\d:\d\d UTC, \d+ \w+ \d{4}\. The key is not shown/);
+  await expect(sheet).toContainText(/Read \d+ \w+ \d{4}, \d\d:\d\d UTC\. The key is not shown/);
   await expect(sheet).not.toContainText('not a sum of stored transactions');
   await expect(sheet.getByRole('link', { name: /in the explorer/ }).first()).toHaveAttribute(
     'href',

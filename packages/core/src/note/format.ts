@@ -96,33 +96,26 @@ export function formatPrice(value: number): string {
   return (size < UNDER_TEN ? priceUnderTen : priceFromTen).format(value);
 }
 
-const clock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-});
-const day = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
+/** Month names written out, not taken from the runtime: its locale data differs from one host to another. */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const pad = (n: number) => String(n).padStart(2, '0');
+const clock = (at: Date) => `${pad(at.getUTCHours())}:${pad(at.getUTCMinutes())}`;
+const day = (at: Date) => `${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
 const PERIOD_SEPARATOR = ' to ';
 
-/** `11:29 UTC, 8 Dec 2026`. An ISO text that does not parse is shown as stored. */
+/** `8 Dec 2026, 11:29 UTC`: the date first, then the time. An ISO text that does not parse is shown as stored. */
 export function formatTime(iso: string): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
-  return `${clock.format(at)} UTC, ${day.format(at)}`;
+  return `${day(at)}, ${clock(at)} UTC`;
 }
 
-/** `11:14 to 11:29 UTC, 8 Dec 2026`; across two days both days are named. */
+/** `8 Dec 2026, 11:14 to 11:29 UTC`; across two days both days are named. */
 export function formatPeriod(value: string): string {
   const [from, to] = value.split(PERIOD_SEPARATOR).map((part) => new Date(part));
   if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return value;
-  if (day.format(from) === day.format(to)) {
-    return `${clock.format(from)}${PERIOD_SEPARATOR}${clock.format(to)} UTC, ${day.format(to)}`;
+  if (day(from) === day(to)) {
+    return `${day(to)}, ${clock(from)}${PERIOD_SEPARATOR}${clock(to)} UTC`;
   }
   return `${formatTime(from.toISOString())}${PERIOD_SEPARATOR}${formatTime(to.toISOString())}`;
 }
