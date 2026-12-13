@@ -19,7 +19,9 @@ import {
 import {
   chainFixturePath,
   createChainSource,
+  holderAccountsFixturePath,
   type Rpc,
+  recordAccounts,
   recordMint,
 } from '../sources/solana/index.ts';
 import { removeFiles, writeJson } from './staging.ts';
@@ -78,12 +80,21 @@ export async function recordMove(
       largeTradeUsd: config.prenews.largeTradeUsd,
     });
     // The top-holders route needs a paid plan: a keyless recording has none, and the note has no holder figure.
-    const holders = config.coingecko.apiKey ? await recordTopHolders(live.coingecko, mint) : [];
+    const holders = config.coingecko.apiKey
+      ? await recordTopHolders(live.coingecko, mint)
+      : { files: [], addresses: [] };
     const chain = await recordMint(live.rpc, mint, now);
-    for (const file of [...coingecko, ...holders]) await write(`coingecko/${file.path}`, file.json);
+    const accounts =
+      holders.addresses.length > 0
+        ? await recordAccounts(live.rpc, mint, holders.addresses, now)
+        : undefined;
+    for (const file of [...coingecko, ...holders.files]) {
+      await write(`coingecko/${file.path}`, file.json);
+    }
     const newsFile = newsFixtureFile(symbol);
     if (news && newsFile) await write(`angler/${newsFile}`, news);
     await write(chainFixturePath(mint), chain);
+    if (accounts) await write(holderAccountsFixturePath(mint), accounts);
 
     const evidence = await collectEvidence(
       move,

@@ -39,6 +39,7 @@ const NAMES: Record<Kind, readonly string[]> = {
   window: [],
   pool: [],
   news_split: [],
+  top_holders: [],
   track_record: [],
   token: [],
 };

@@ -1,3 +1,4 @@
+import { HOLDER_KIND } from '../evidence/holder-types.ts';
 import type { Evidence, Move } from '../model.ts';
 import { feedUnread, SECTION_KINDS, silentHint } from '../silent/index.ts';
 import { SPLIT_KIND } from '../split/items.ts';
@@ -54,7 +55,9 @@ export function buildConversation(
     },
     evidence: evidence
       // The agent states these kinds in sections of its own; the model never sees them.
-      .filter(({ kind }) => !SECTION_KINDS.includes(kind) && kind !== SPLIT_KIND)
+      .filter(
+        ({ kind }) => !SECTION_KINDS.includes(kind) && kind !== SPLIT_KIND && kind !== HOLDER_KIND,
+      )
       .map(({ id, kind, label, value, unit }) => ({
         id,
         kind,

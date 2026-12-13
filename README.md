@@ -141,6 +141,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | --- | --- |
 | `getAccountInfo` (parsed) on the token mint | The total supply, the decimals, the mint authority and the freeze authority. A revoked authority shows as `revoked`. |
 | `getTransaction` (parsed) on a buy of a listed buyer | Which wallet received the token. CoinGecko's `tx_from_address` is the transaction signer, and a routed or bot transaction credits another wallet. The note calls a wallet a buyer only where the transaction shows it; else it says "signer". |
+| `getMultipleAccounts` (no data) on the top 10 holder addresses | The owner program of the account at each address, to label each holder a pool, a program account, a burn address or a wallet, and to state the share of the top 10 without pools and program accounts. |
 | `getTokenAccountsByOwner` for the Token program and the Token-2022 program | The token accounts of a wallet, for `movers follow` and the web preview. |
 
 - **Mints.** A Solana token is identified by its mint, never by its symbol. A mint that CoinGecko does not know is never followed.

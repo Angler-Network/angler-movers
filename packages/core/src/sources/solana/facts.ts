@@ -18,7 +18,7 @@ export function explorerPageUrl(explorerUrl: string, path: string, id: string): 
   return new URL(`${base}/${segments}/${id}`).toString();
 }
 
-export type ExplorerLinks = { url: string; tokenPath: string };
+export type ExplorerLinks = { url: string; tokenPath: string; accountPath: string };
 
 export function buildFacts(mint: string, raw: RawMint, explorer: ExplorerLinks): TokenFacts {
   const mintInfo = raw.account.value?.data.parsed.info;

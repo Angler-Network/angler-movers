@@ -1,3 +1,4 @@
+import { holderAccountsOf, recordAccounts } from './accounts.ts';
 import { buildFacts, type ExplorerLinks } from './facts.ts';
 import { recordMint } from './record.ts';
 import { createRpc } from './rpc.ts';
@@ -20,6 +21,9 @@ export function createLiveChainSource({
   return {
     async tokenFacts(mint: string): Promise<TokenFacts> {
       return buildFacts(mint, await recordMint(rpc, mint), explorer);
+    },
+    async holderAccounts(mint, addresses) {
+      return holderAccountsOf(await recordAccounts(rpc, mint, addresses), explorer);
     },
   };
 }

@@ -8,6 +8,7 @@ import { manifestSchema, readManifest } from './manifest.ts';
 import { noteFixtureSchema } from './note/fixtures.ts';
 import { apiNewsPageSchema } from './sources/angler/schema.ts';
 import { fixtureDirs } from './sources/coingecko/index.ts';
+import { rawAccountsSchema } from './sources/solana/accounts.ts';
 import { rawMintSchema } from './sources/solana/schema.ts';
 import { rawTransferSchema } from './sources/solana/transfer.ts';
 import { walletAccountsSchema } from './wallet/schema.ts';
@@ -20,6 +21,7 @@ const directories: Record<string, z.ZodType> = {
   angler: apiNewsPageSchema,
   llm: noteFixtureSchema,
   solana: rawMintSchema,
+  'solana/holders': rawAccountsSchema,
   'solana/tx': rawTransferSchema,
   'solana/wallets': walletAccountsSchema,
   ...Object.fromEntries(
@@ -60,7 +62,8 @@ describe('recorded fixtures', () => {
     const required = Object.keys(directories).filter(
       (dir) =>
         dir !== '.' &&
-        (dir !== 'coingecko/top_holders' || onchainProvider === 'coingecko') &&
+        ((dir !== 'coingecko/top_holders' && dir !== 'solana/holders') ||
+          onchainProvider === 'coingecko') &&
         !LIVE_ONLY.has(dir) &&
         (dir !== 'coingecko/coins' || tokens.some((token) => token.coingeckoId)) &&
         (dir !== 'solana/wallets' || wallet),

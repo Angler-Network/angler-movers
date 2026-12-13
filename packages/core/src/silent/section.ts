@@ -1,4 +1,5 @@
 import { LIQUIDITY_LABEL, POOL_CREATED_LABEL } from '../evidence/coingecko-items.ts';
+import { holderView } from '../evidence/holder-types.ts';
 import type { Evidence, NoteSection } from '../model.ts';
 import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
@@ -75,6 +76,8 @@ export function silentSection(
   if (opening.length === 0) return undefined;
 
   // A top pool younger than the window states its creation in the note's own sentence: once is enough.
+  const holders = holderView(evidence);
+  const typed = holders?.wallets && holders.walletShare ? holders : undefined;
   const created = find('new_pool', LABELS.poolCreated);
   const stated = created && created.value === find('pool', POOL_CREATED_LABEL)?.value;
   const causes = [
@@ -99,10 +102,16 @@ export function silentSection(
     ),
     ...coverage(large(LABELS.largeCovers)),
     ...sentence(
-      'The largest holders CoinGecko lists, {holders} in all, hold {share} of the supply together. The list can include pool and exchange accounts.',
+      `The largest holders CoinGecko lists, {holders} in all, hold {share} of the supply together. ${
+        typed
+          ? 'Without the pools, program accounts and burn addresses among the top holders, the {wallets} wallets left hold {walletShare}. Exchange wallets and multisig vaults count as wallets: the account data does not tell them apart.'
+          : 'The list can include pool and exchange accounts.'
+      }`,
       {
         holders: find('holder_concentration', LABELS.holdersCount),
         share: find('holder_concentration', LABELS.holdersShare),
+        wallets: typed?.wallets,
+        walletShare: typed?.walletShare,
       },
     ),
     ...sentence(

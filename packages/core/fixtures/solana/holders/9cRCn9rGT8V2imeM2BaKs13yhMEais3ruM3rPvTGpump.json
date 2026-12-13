@@ -1,0 +1,46 @@
+{
+  "fetchedAt": "2026-12-13T21:14:08.734Z",
+  "mint": "9cRCn9rGT8V2imeM2BaKs13yhMEais3ruM3rPvTGpump",
+  "accounts": [
+    {
+      "address": "7oU9nR9VEvFPwvp2PpXo2LQc6A92QRhcUTwhLWT7MsDM",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "87ZDLDDbMAqmHJwsAgNjpJVCf9gZvwMJJMbFbXNTrkva",
+      "owner": null
+    },
+    {
+      "address": "FnzKY6x7entQ1eR3D225dQyT7ybfka4PskBMQhb8L3CC",
+      "owner": "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+    },
+    {
+      "address": "9SLPTL41SPsYkgdsMzdfJsxymEANKr5bYoBsQzJyKpKS",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "79F6D51MSKfjdK621TLnVgz35U3srZj1W8b9dxwBHAT1",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "CLM6E4zpTviEC77nWKogpVLQoXx9tgoQCYJ8NibxKg1Q",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "CfmbsuBmZiHqFCDD6Msq3MYYWM4yhsCcbH66zsJUAhiA",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "2g9wfpmnsaU6eQsX6dRCXf9Mhiw9BbimzWoQWFRuB97Q",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "77v5PKZU6s5kMg8TXq2nknmTC7i8tnhbHnqLtS3nDRzE",
+      "owner": "11111111111111111111111111111111"
+    },
+    {
+      "address": "FPFzoyxg5co9FsqxYB6ZQHYKa4Q32XMsk8xTXTffhMiU",
+      "owner": null
+    }
+  ]
+}

@@ -13,6 +13,8 @@ The agent detects sharp moves on Solana tokens. It reads the CoinGecko Solana ca
 
 Each move also gets a label from fixed rules over the stored items, with no model. It says what the data shows next to the move, never why it moved: "Seen with the market" when SOL moved the same way over the same window by at least `MOVE_MARKET_SHARE` (half) of the token's change, then "Seen with its category" when the CoinGecko category of the token (the most specific one it lists, from `/coins/categories`) moved the same way over 24 hours by at least that share, then "Seen with news", "Seen with a new pool", "Seen with large trades", and "Cause not known" when the data shows none. When the cause is news, the card does not repeat it with a second "News found" badge. SOL's change is an evidence item from the same markets list the detector reads; the category change is an item from `/coins/categories`, for 24 hour moves; CoinGecko lists no 6 hour change, so a 6 hour move has no SOL item; the category change is for 24 hour moves only, because CoinGecko lists no other.
 
+The note page shows the top 10 holders CoinGecko lists, each with the type of the account at its address, and two shares of the supply: all ten, and the wallets among them ("without pools and program accounts"). The type comes from data the agent reads, not from a list of names. A holder is a pool when its address is a pool CoinGecko lists for the token. The agent then reads the account at each address with one Solana `getMultipleAccounts` call: an account a program other than the System Program owns is a program account (a pool vault, a token account). An address off the ed25519 curve with no account is a burn address: no private key exists for it and nothing lives there. Every other address is a wallet, including an exchange wallet or a multisig vault: the owner data does not tell them apart, and the page says so. An address off the curve that holds SOL looks like a multisig vault, so it stays a wallet rather than hide a team's tokens; the signing address of a pool CoinGecko does not list (such as a shared AMM authority) is then a wallet too. When the accounts cannot be read, each type but pool is unknown and no share without them is stated. Each figure is an evidence item linked to the CoinGecko list or the explorer page of the account. Demo mode replays the accounts recorded in `fixtures/solana/holders/`.
+
 Limits: the trade counts in a move note cover the period of the move, read with the trades range route up to a page limit (`COINGECKO_TRADES_RANGE_MAX_PAGES`, 300 trades a page). On a busy pool the read starts after the period does, and the note states the time range it covers. A note states a cause only when the data shows one. When it does not, it says so.
 
 ## Moves with no matching Angler news
@@ -23,7 +25,7 @@ The section lists the onchain facts that the data shows, each with its source:
 
 - a pool created shortly before the move;
 - the large trades in the window of the move: count, value, buy and sell split, and the time range they cover;
-- the share of the supply that the top holders own;
+- the share of the supply that the top holders own, and the share of the wallets among them when their accounts were read;
 - the current liquidity of the top pool. CoinGecko has no liquidity history, so the section states the current reserve and no change.
 
 The section lists candidates and does not claim a cause. A fixed template writes it, not the model. `SILENT_*` in `.env.example` set the limits.

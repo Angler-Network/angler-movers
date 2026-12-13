@@ -310,6 +310,435 @@
         "fetchedAt": "2026-12-08T11:06:52.791Z"
       },
       "id": "e23"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 1: address",
+      "value": "6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e24"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 1: share of the supply",
+      "value": 22.2887,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e25"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 1: account type",
+      "value": "pool",
+      "unit": "text",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/pools/6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/pools",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e26"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 2: address",
+      "value": "AH75Bn6QHSt5K2Ad4p1otns3JTwpSJWZTwiwKWNhmnKx",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/AH75Bn6QHSt5K2Ad4p1otns3JTwpSJWZTwiwKWNhmnKx",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e27"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 2: share of the supply",
+      "value": 4.407,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e28"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 2: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/AH75Bn6QHSt5K2Ad4p1otns3JTwpSJWZTwiwKWNhmnKx",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e29"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 3: address",
+      "value": "Hc43GVWipcg5EpCrd6J8tFAnjVYSBrMnD5Wm9xdLVkqD",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/Hc43GVWipcg5EpCrd6J8tFAnjVYSBrMnD5Wm9xdLVkqD",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e30"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 3: share of the supply",
+      "value": 2.7218,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e31"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 3: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/Hc43GVWipcg5EpCrd6J8tFAnjVYSBrMnD5Wm9xdLVkqD",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e32"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 4: address",
+      "value": "32AA3LkzUbtLG1UPiRTWFXbnZo6ZoRYwekPBWsyza1CH",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/32AA3LkzUbtLG1UPiRTWFXbnZo6ZoRYwekPBWsyza1CH",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e33"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 4: share of the supply",
+      "value": 2.6048,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e34"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 4: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/32AA3LkzUbtLG1UPiRTWFXbnZo6ZoRYwekPBWsyza1CH",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e35"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 5: address",
+      "value": "DvyVRgJhnh4f9XfKFMEi8uutHujwLjvQR84ecPWwfxjj",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/DvyVRgJhnh4f9XfKFMEi8uutHujwLjvQR84ecPWwfxjj",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e36"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 5: share of the supply",
+      "value": 2.2522,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e37"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 5: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/DvyVRgJhnh4f9XfKFMEi8uutHujwLjvQR84ecPWwfxjj",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e38"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 6: address",
+      "value": "BHoBzLYXrV1nh9rc3QFQ5cxyV6VQN38fSkEyX81zNEbt",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/BHoBzLYXrV1nh9rc3QFQ5cxyV6VQN38fSkEyX81zNEbt",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e39"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 6: share of the supply",
+      "value": 1.8296,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e40"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 6: account type",
+      "value": "program",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/BHoBzLYXrV1nh9rc3QFQ5cxyV6VQN38fSkEyX81zNEbt",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e41"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 7: address",
+      "value": "7dD5QNHJnrXt2HyFKLLcbu7ogd1VQ7sHxDoKu1SKXTa4",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/7dD5QNHJnrXt2HyFKLLcbu7ogd1VQ7sHxDoKu1SKXTa4",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e42"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 7: share of the supply",
+      "value": 1.7501,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e43"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 7: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/7dD5QNHJnrXt2HyFKLLcbu7ogd1VQ7sHxDoKu1SKXTa4",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e44"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 8: address",
+      "value": "rgdedn4AL4aGPgDjFCJtDGnTyykBrip7sdjzRipvQxQ",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/rgdedn4AL4aGPgDjFCJtDGnTyykBrip7sdjzRipvQxQ",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e45"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 8: share of the supply",
+      "value": 1.6738,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e46"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 8: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/rgdedn4AL4aGPgDjFCJtDGnTyykBrip7sdjzRipvQxQ",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e47"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 9: address",
+      "value": "CFJr1M2z3SZpQpBMoY3nagpafvS7Uzanq4L7KVXVKi22",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/CFJr1M2z3SZpQpBMoY3nagpafvS7Uzanq4L7KVXVKi22",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e48"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 9: share of the supply",
+      "value": 1.403,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e49"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 9: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/CFJr1M2z3SZpQpBMoY3nagpafvS7Uzanq4L7KVXVKi22",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e50"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 10: address",
+      "value": "3W2x1qu4sPNhq4sTERmKMS8mBcvbG1ApS89WE31jorSm",
+      "unit": "address",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/3W2x1qu4sPNhq4sTERmKMS8mBcvbG1ApS89WE31jorSm",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e51"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 10: share of the supply",
+      "value": 1.198,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e52"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Holder 10: account type",
+      "value": "wallet",
+      "unit": "text",
+      "source": {
+        "provider": "solana",
+        "url": "https://solscan.io/account/3W2x1qu4sPNhq4sTERmKMS8mBcvbG1ApS89WE31jorSm",
+        "endpoint": "solana:getMultipleAccounts",
+        "fetchedAt": "2026-12-13T21:14:08.759Z"
+      },
+      "id": "e53"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Share of the supply held by the top 10 holders",
+      "value": 42.129,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e54"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Share of the supply held by the wallets among the top 10 holders",
+      "value": 18.0107,
+      "unit": "pct",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e55"
+    },
+    {
+      "kind": "top_holders",
+      "label": "Wallets among the top 10 holders",
+      "value": 8,
+      "unit": "count",
+      "source": {
+        "provider": "coingecko",
+        "url": "https://www.geckoterminal.com/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh",
+        "endpoint": "/onchain/networks/solana/tokens/7K52aYQW9rWGjwZmQ7o2d1P6E7bji6hSMsqaLy5EcxLh/top_holders?holders=10",
+        "fetchedAt": "2026-12-08T11:06:52.791Z"
+      },
+      "id": "e56"
     }
   ],
   "draft": {
