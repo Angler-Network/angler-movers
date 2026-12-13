@@ -26,9 +26,9 @@ shared[STORE] = kept;
 const number = (value: number | null | undefined) =>
   typeof value === 'number' && Number.isFinite(value) ? value : undefined;
 
-/** The address of the pool a stored figure was read from: its route names it. */
-export function poolOf(endpoint: string | undefined): string | undefined {
-  return endpoint?.match(/\/pools\/([1-9A-HJ-NP-Za-km-z]{32,44})/)?.[1];
+/** The address of the pool a stored figure is about: its page or its route names it. */
+export function poolOf(address: string | undefined): string | undefined {
+  return address?.match(/\/pools\/([1-9A-HJ-NP-Za-km-z]{32,44})/)?.[1];
 }
 
 /**

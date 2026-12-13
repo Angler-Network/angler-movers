@@ -49,6 +49,11 @@ describe('the tabs of the moving table', () => {
         '/onchain/networks/solana/pools/9KuvnC5Bta3YnGxaJ9tNLUQdbSv8Tmjc5F3KUaGTNgtT/ohlcv/minute',
       ),
     ).toBe('9KuvnC5Bta3YnGxaJ9tNLUQdbSv8Tmjc5F3KUaGTNgtT');
+    expect(
+      poolOf(
+        'https://www.geckoterminal.com/solana/pools/BZNokmZvG8N6rA3ja22ZbHYtaU6sJavc6tbVQkhQ4gS8',
+      ),
+    ).toBe('BZNokmZvG8N6rA3ja22ZbHYtaU6sJavc6tbVQkhQ4gS8');
     expect(poolOf('/onchain/networks/solana/tokens/x')).toBeUndefined();
   });
 });
