@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import type { Config } from '../config.ts';
 import { createJsonDir, newestBy } from '../store/index.ts';
+import { withoutPriceJump } from './grade.ts';
 import { type Grade, gradeSchema } from './grade-schema.ts';
 
 export interface GradeStore {
@@ -17,7 +18,10 @@ const gradeKeys = {
   current: () => true,
 };
 
-/** One JSON file per graded note in `<dataDir>/grades`, validated with `gradeSchema` on every read. */
+/**
+ * One JSON file per graded note in `<dataDir>/grades`, validated with `gradeSchema` on every read.
+ * A file stored before the price jump check is read with it, so the file stays as it was written.
+ */
 export function createGradeStore(
   config: Pick<Config, 'dataDir' | 'grade'>,
   warn: (message: string) => void = console.warn,
@@ -32,7 +36,11 @@ export function createGradeStore(
   return {
     has: async (noteId) => (await dir.get(noteId)) !== undefined,
     save: dir.save,
-    list: dir.list,
+    list: async () =>
+      (await dir.list()).map((grade) => ({
+        ...grade,
+        outcome: withoutPriceJump(grade.outcome, config.grade.maxRiseTimes),
+      })),
   };
 }
 

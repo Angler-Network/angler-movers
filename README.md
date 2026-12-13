@@ -1,8 +1,11 @@
 # Angler Movers
 
-**Who knew? The trades before the news, for every Solana token.**
+**Who knew? The trades before the news about Solana tokens.**
 
 When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
+
+- Watched all the time: the tokens that move (the live status line shows how many, checked every 5 minutes) and the trades of their top pools and of the trending pools, kept for the news.
+- On demand: any other Solana token with a CoinGecko pool. Ask for it by symbol or mint, and the agent reads it then.
 
 [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)
 

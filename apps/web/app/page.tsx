@@ -24,6 +24,7 @@ import {
   readStatus,
   showsCoingecko,
 } from '@/src/core';
+import { coverageLines } from '@/src/coverage';
 import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
 import { sortRows, tabHref, tabOf, withYoungPools } from '@/src/moving-tabs';
@@ -74,6 +75,10 @@ export default async function NoteList({
   });
   const movingPage = paged(sortRows(perToken, tab, markets), page, config.webPageSize);
   const status = await readStatus(config);
+  const coverage = coverageLines(status, {
+    intervalSec: config.detector.intervalSec,
+    demo: config.demoMode,
+  });
   const agent = await agentView(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
@@ -93,14 +98,18 @@ export default async function NoteList({
         <h1 className="relative max-w-3xl text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[36px]">
           Who knew?{' '}
           <span className="bg-linear-to-r from-app-accent to-app-brand bg-clip-text text-transparent">
-            The trades before the news,
+            The trades before the news
           </span>{' '}
-          for every Solana token.
+          about Solana tokens.
         </h1>
         <p className="relative mt-2 max-w-xl text-[14px] leading-relaxed text-app-muted">
-          What traded before each news item about a Solana token, and what the price did next. Every
-          figure links to its source.
+          What traded before each news item about a token, and what the price did next. Every figure
+          links to its source.
         </p>
+        <ul className="relative mt-2 max-w-xl space-y-0.5 text-[13px] leading-relaxed text-app-muted">
+          <li>{coverage.watched}</li>
+          <li>{coverage.onDemand}</li>
+        </ul>
         <div className="relative mt-5 max-w-2xl">
           <AskForm examples={askExamples(all)} />
         </div>
