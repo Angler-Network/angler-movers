@@ -2,8 +2,9 @@ import { Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
-import { Card, FoldCard } from '@/components/card';
+import { FoldCard } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
+import { MarketFrame } from '@/components/market-frame';
 import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
@@ -63,9 +64,12 @@ export default async function RepeatEarlyBuyers({
         ) : (
           <>
             {traders.length > 0 && (
-              <Card>
+              <MarketFrame
+                title="Wallets"
+                subtitle={`${buyers.length} ${plural(buyers.length, 'wallet')} among the largest buyers before more than one news item, the most news items first`}
+              >
                 <RepeatBuyersTable buyers={traders} lines={lines} rules={config.whoKnew} />
-              </Card>
+              </MarketFrame>
             )}
             {bots.length > 0 && (
               <FoldCard title={`Likely routers and bots (${bots.length})`}>
