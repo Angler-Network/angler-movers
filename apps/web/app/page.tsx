@@ -9,6 +9,7 @@ import { MovingTable } from '@/components/moving-table';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import { StatusStrip } from '@/components/status-strip';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
@@ -24,7 +25,6 @@ import {
 import { groupByToken, listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
-import { SITE_TITLE } from '@/src/share';
 import { listWhoKnew } from '@/src/who-knew';
 import { strongestRecent } from '@/src/who-knew-view';
 
@@ -84,67 +84,82 @@ export default async function NoteList({
   const footAttributes = shown.some(showsCoingecko);
 
   return (
-    <>
+    <div data-wide className="space-y-4">
       <StatusStrip status={status} demo={config.demoMode} />
-      <section className="mb-6">
-        <h1 className="text-section font-semibold">{SITE_TITLE}</h1>
-        <p className="mt-1 text-body text-app-muted">
+      <section className="surface-card relative overflow-hidden rounded-2xl px-5 py-6 md:px-8 md:py-8">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-32 -top-40 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(var(--app-brand)/0.14),transparent)]"
+        />
+        <BrandMark className="pointer-events-none absolute -right-10 top-4 hidden size-[260px] text-app-accent opacity-[0.06] md:block" />
+        <h1 className="relative max-w-3xl text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[36px]">
+          Who knew?{' '}
+          <span className="bg-linear-to-r from-app-accent to-app-brand bg-clip-text text-transparent">
+            The trades before the news,
+          </span>{' '}
+          for every Solana token.
+        </h1>
+        <p className="relative mt-2 max-w-xl text-[14px] leading-relaxed text-app-muted">
           What traded before each news item about a Solana token, and what the price did next. Every
           figure links to its source.
         </p>
+        <div className="relative mt-5 max-w-2xl">
+          <AskForm examples={askExamples(all, moving)} />
+        </div>
       </section>
-      <div className="mb-6 surface-card rounded-2xl px-card-x py-card-y">
-        <AskForm examples={askExamples(all, moving)} />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
+        <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
+          {leadWhoKnew ? (
+            <WhoKnewLead
+              note={leadWhoKnew}
+              total={whoKnew.length}
+              config={config}
+              strongest={strongest !== undefined}
+            />
+          ) : (
+            <p className="text-body">
+              <Link href="/who-knew" className="font-medium underline">
+                Who knew?
+              </Link>{' '}
+              shows what traded in a token's pools before a news item about it came out.
+            </p>
+          )}
+          <WhoKnewResult notes={whoKnew} config={config} />
+        </aside>
+        <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
+          <ListControls
+            label="Filter the moves by token"
+            placeholder="Filter these moves"
+            noun="move"
+          />
+          {moving.length === 0 ? (
+            <StateFrame icon={Radar} title="Nothing is moving">
+              No token has moved {config.detector.thresholdPct}% or more since the last check.
+            </StateFrame>
+          ) : (
+            <MovingTable
+              rows={movingPage.rows}
+              siteDemo={config.demoMode}
+              subtitle="Newest first, one row per token. Each figure links to its source."
+            />
+          )}
+          <ShowMore
+            href={`/?page=${page + 1}`}
+            remaining={movingPage.remaining}
+            size={config.webPageSize}
+          />
+          <AgentSteps initial={agent} />
+        </div>
       </div>
-      <AgentSteps initial={agent} />
-      <WhoKnewResult notes={whoKnew} config={config} className="mb-4" />
-      {leadWhoKnew ? (
-        <WhoKnewLead
-          note={leadWhoKnew}
-          total={whoKnew.length}
-          config={config}
-          strongest={strongest !== undefined}
-        />
-      ) : (
-        <p className="mb-6 text-body">
-          <Link href="/who-knew" className="font-medium underline">
-            Who knew?
-          </Link>{' '}
-          shows what traded in a token's pools before a news item about it came out.
-        </p>
-      )}
-      <ListControls
-        label="Filter the moves by token"
-        placeholder="Filter these moves"
-        noun="move"
+      <WalletPanel
+        example={example}
+        attribution={
+          footAttributes
+            ? undefined
+            : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
+        }
       />
-      {moving.length === 0 ? (
-        <StateFrame icon={Radar} title="Nothing is moving">
-          No token has moved {config.detector.thresholdPct}% or more since the last check.
-        </StateFrame>
-      ) : (
-        <MovingTable
-          rows={movingPage.rows}
-          siteDemo={config.demoMode}
-          subtitle="Newest first, one row per token. Each figure links to its source."
-        />
-      )}
-      <ShowMore
-        href={`/?page=${page + 1}`}
-        remaining={movingPage.remaining}
-        size={config.webPageSize}
-      />
-      <div className="mt-8">
-        <WalletPanel
-          example={example}
-          attribution={
-            footAttributes
-              ? undefined
-              : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
-          }
-        />
-      </div>
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
-    </>
+    </div>
   );
 }
