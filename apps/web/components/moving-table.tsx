@@ -6,6 +6,7 @@ import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { marketTable as t } from '@/components/ui/market-table';
 import { Sparkline } from '@/components/ui/sparkline';
+import { WrittenBy } from '@/components/written-by';
 import { ageOf, spanOf } from '@/src/age';
 import { newPoolLead } from '@/src/card-states';
 import {
@@ -179,6 +180,7 @@ export function MovingTable({
         </h2>
         <p className={t.subtitle}>{subtitle}</p>
         <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
+        <WrittenBy kind="move" className="basis-full" />
       </div>
       {tab && (
         <nav

@@ -7,6 +7,7 @@ import { EnglishSummary, LanguageTag } from '@/components/news-language';
 import { NewsHeadline, OriginalTitle } from '@/components/news-title';
 import { RelativeTime } from '@/components/relative-time';
 import { TokenAvatar } from '@/components/token-avatar';
+import { WrittenBy } from '@/components/written-by';
 import { newsTitles } from '@/src/core';
 import { hostOf } from '@/src/format';
 
@@ -32,7 +33,8 @@ export function NoteHeader({ note }: { note: WhoKnewNote }) {
           {note.demo && <DemoBadge />}
         </div>
       </div>
-      <h1 className="mt-3 text-section font-semibold leading-tight">
+      <WrittenBy kind="whoknew" className="mt-2" />
+      <h1 className="mt-2 text-section font-semibold leading-tight">
         <ExternalAnchor href={news.url} className="inline-flex items-start gap-2 hover:underline">
           <NewsHeadline titles={titles} />
           <ExternalLink className="mt-1.5 size-4 shrink-0 text-app-faint" aria-hidden />

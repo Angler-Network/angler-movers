@@ -15,6 +15,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { SourceChips } from '@/components/source-chips';
 import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
+import { WrittenBy } from '@/components/written-by';
 import { coingeckoAttribution } from '@/src/attribution';
 import {
   causeLabel,
@@ -86,6 +87,7 @@ export default async function NotePage({ params }: Props) {
         </div>
       </div>
 
+      <WrittenBy kind="move" className="mb-1" />
       <p className="mb-2 text-label text-app-muted">
         Figures as read at <time dateTime={figuresAt(note)}>{formatTime(figuresAt(note))}</time>.
         The price of a fast token can be far from it minutes later.

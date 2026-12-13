@@ -107,6 +107,12 @@ export default async function NoteList({
         <div className="relative mt-5 max-w-2xl">
           <AskForm examples={askExamples(all)} />
         </div>
+        <p className="relative mt-3 text-body">
+          <Link href="/run" className="font-medium underline">
+            Watch the agent work
+          </Link>
+          <span className="text-app-muted">: one recorded run, step by step</span>
+        </p>
       </section>
       <AgentSteps initial={agent} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">

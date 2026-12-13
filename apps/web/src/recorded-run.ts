@@ -1,0 +1,183 @@
+import type { AgentRun, Evidence, Grade, Note, RunStep, StepKey } from '@angler-movers/core';
+
+/** A span of time a step took: a step read back from a note has only the instant it records. */
+export type Span = { startedAt: string; endedAt?: string | undefined };
+
+/** One input of an API call, read from its route or its query. */
+export type CallInput = { name: string; value: string; kind: 'address' | 'time' | 'text' };
+
+/** One read the agent made: the evidence items that share a route and a read time. */
+export interface ToolCall {
+  provider: Evidence['source']['provider'];
+  endpoint: string;
+  /** The route without its query. */
+  path: string;
+  inputs: CallInput[];
+  fetchedAt: string;
+  figures: Evidence[];
+}
+
+/** The five steps of one run of the move agent, read back from its stored note, its run and its grade. */
+export interface RecordedRun {
+  noteId: string;
+  /** `log`: the step times are the ones the watcher wrote while it ran; `note`: the ones the note records. */
+  times: 'log' | 'note';
+  trigger: Span & { move: Note['move']; thresholdPct: number };
+  calls: Span & { list: ToolCall[] };
+  evidence: {
+    at: string;
+    count: number;
+    providers: { provider: Evidence['source']['provider']; count: number }[];
+  };
+  note: Span & { writtenAt: string };
+  grade: { dueAt: string; grade?: Grade | undefined };
+}
+
+/** The route segments followed by the value they name. */
+const PATH_INPUTS: Record<string, string> = {
+  networks: 'network',
+  tokens: 'mint',
+  pools: 'pool',
+  ohlcv: 'timeframe',
+};
+const ADDRESS_INPUTS: ReadonlySet<string> = new Set(['mint', 'pool']);
+const UNIX_SECONDS = /^\d{9,11}$/;
+const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+const MS_PER_SEC = 1_000;
+
+function queryInput(name: string, value: string): CallInput {
+  if (UNIX_SECONDS.test(value) && (name === 'from' || name === 'to')) {
+    return { name, value: new Date(Number(value) * MS_PER_SEC).toISOString(), kind: 'time' };
+  }
+  if (ISO_INSTANT.test(value) && !Number.isNaN(Date.parse(value))) {
+    return { name, value, kind: 'time' };
+  }
+  return { name, value, kind: 'text' };
+}
+
+/**
+ * The route and inputs of a stored endpoint. An endpoint is a route of an HTTP API
+ * (`/onchain/networks/solana/pools/<pool>/ohlcv/hour?limit=25`) or the method of an RPC
+ * (`solana:getAccountInfo`), which states no input.
+ */
+export function endpointInputs(endpoint: string): { path: string; inputs: CallInput[] } {
+  const at = endpoint.indexOf('?');
+  const path = at < 0 ? endpoint : endpoint.slice(0, at);
+  const query = at < 0 ? '' : endpoint.slice(at + 1);
+  const segments = path.startsWith('/') ? path.split('/').filter(Boolean) : [];
+  const inputs: CallInput[] = [];
+  segments.forEach((segment, index) => {
+    const name = PATH_INPUTS[segment];
+    const value = segments[index + 1];
+    if (name && value && !(value in PATH_INPUTS)) {
+      inputs.push({ name, value, kind: ADDRESS_INPUTS.has(name) ? 'address' : 'text' });
+    }
+  });
+  for (const [name, value] of new URLSearchParams(query)) inputs.push(queryInput(name, value));
+  return { path, inputs };
+}
+
+/** The evidence grouped by read: one call per endpoint and read time, in the order they were read. */
+export function toolCalls(evidence: readonly Evidence[]): ToolCall[] {
+  const calls = new Map<string, ToolCall>();
+  for (const item of evidence) {
+    const { provider, endpoint, fetchedAt } = item.source;
+    const key = `${endpoint} ${fetchedAt}`;
+    const call = calls.get(key);
+    if (call) call.figures.push(item);
+    else
+      calls.set(key, {
+        provider,
+        endpoint,
+        fetchedAt,
+        ...endpointInputs(endpoint),
+        figures: [item],
+      });
+  }
+  // A stable sort: reads at the same instant keep the order of their first figure.
+  return [...calls.values()].sort((a, b) => Date.parse(a.fetchedAt) - Date.parse(b.fetchedAt));
+}
+
+function providerCounts(evidence: readonly Evidence[]): RecordedRun['evidence']['providers'] {
+  const counts = new Map<Evidence['source']['provider'], number>();
+  for (const item of evidence) {
+    counts.set(item.source.provider, (counts.get(item.source.provider) ?? 0) + 1);
+  }
+  return [...counts].map(([provider, count]) => ({ provider, count }));
+}
+
+const spanOf = (step: RunStep | undefined): Span | undefined =>
+  step && { startedAt: step.startedAt, endedAt: step.endedAt };
+
+/**
+ * The run of one note, step by step. The times come from the run the watcher logged for the note
+ * when there is one; otherwise from the note itself: the move's detection, the read time of each
+ * figure, the time the note was written, and the grade due `gradeDelaySec` after it.
+ */
+export function recordedRun(
+  note: Note,
+  {
+    grade,
+    run,
+    thresholdPct,
+    gradeDelaySec,
+  }: {
+    grade?: Grade | undefined;
+    run?: AgentRun | undefined;
+    thresholdPct: number;
+    gradeDelaySec: number;
+  },
+): RecordedRun {
+  const logged = run?.outcome?.noteId === note.id ? run : undefined;
+  const step = (key: StepKey) => logged?.steps.find((s) => s.key === key);
+  const reads = note.evidence.map((item) => item.source.fetchedAt).sort();
+  const firstRead = reads[0] ?? note.createdAt;
+  const lastRead = reads.at(-1) ?? note.createdAt;
+  const collected = step('evidence');
+  const written = step('note');
+  const dueAt =
+    step('grade')?.startedAt ??
+    new Date(Date.parse(note.createdAt) + gradeDelaySec * MS_PER_SEC).toISOString();
+
+  return {
+    noteId: note.id,
+    times: logged ? 'log' : 'note',
+    trigger: {
+      ...(spanOf(step('found')) ?? { startedAt: note.move.detectedAt }),
+      move: note.move,
+      thresholdPct,
+    },
+    calls: {
+      ...(collected
+        ? { startedAt: step('news')?.startedAt ?? collected.startedAt, endedAt: collected.endedAt }
+        : { startedAt: firstRead, endedAt: lastRead }),
+      list: toolCalls(note.evidence),
+    },
+    evidence: {
+      at: collected?.endedAt ?? lastRead,
+      count: note.evidence.length,
+      providers: providerCounts(note.evidence),
+    },
+    note: {
+      ...(spanOf(written) ?? { startedAt: note.createdAt }),
+      writtenAt: note.createdAt,
+    },
+    grade: { dueAt, ...(grade?.noteId === note.id && { grade }) },
+  };
+}
+
+/**
+ * The note whose run the page shows: the one `id` names, or the newest note with a grade that
+ * measured its hour, or the newest note when none has one yet. Notes come newest first.
+ */
+export function pickNote(
+  notes: readonly Note[],
+  grades: readonly Grade[],
+  id?: string,
+): Note | undefined {
+  if (id !== undefined) return notes.find((note) => note.id === id);
+  const graded = new Set(
+    grades.filter((grade) => grade.outcome.status === 'graded').map((grade) => grade.noteId),
+  );
+  return notes.find((note) => graded.has(note.id)) ?? notes[0];
+}
