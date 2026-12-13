@@ -4,7 +4,7 @@
 
 When news about a Solana token comes out, the agent shows who bought and sold in the minutes before it, how unusual that was, and what the price did next. Every figure links to the data behind it. It also watches sharp price moves and explains them. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
-[Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [Demo script](docs/demo-script.md) | [For agents](docs/agents.md)
+[Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [For agents](docs/agents.md)
 
 ![A Who knew note in demo mode with the sheet of a figure open: the transactions that add up to it and the API call](docs/screenshots/whoknew-note.png)
 
