@@ -33,6 +33,8 @@ export function callSection(
   calls: ThreeCalls | undefined,
   record: readonly Sentence[] = [],
   crash?: string,
+  /** The move itself was a fall at least as deep as a sharp drop: a call of "no sharp drop" would then read as advice to hold. */
+  fellPastCrash = false,
 ): NoteSection | undefined {
   if (!calls) return undefined;
   const { size, risk, direction, moveDirection, evidence } = calls;
@@ -44,7 +46,12 @@ export function callSection(
       evidence: why.evidence,
     });
   }
-  if (risk) {
+  if (risk && fellPastCrash) {
+    sentences.push({
+      text: `Risk: not shown. The token already fell by more than a sharp drop${crash ? ` (a low of {${crash}} or more under the price)` : ''} before this note, so a call on a further drop is left out here. The track record grades it all the same.`,
+      evidence: crash ? [crash] : [],
+    });
+  } else if (risk) {
     const why = resting(risk.drivers, evidence);
     const edge = crash
       ? ` A sharp drop is a low of {${crash}} or more under the price of the note.`

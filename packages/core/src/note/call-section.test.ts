@@ -48,6 +48,22 @@ describe('callSection', () => {
     expect(section?.sentences[2]?.text).toMatch(/^Direction: unclear\./);
   });
 
+  it('leaves out the risk call after a fall past a sharp drop, and says why, grounded', () => {
+    const edge = evidenceItem('e10', 'track_record', 'Fall that counts as a sharp drop', 10, 'pct');
+    const section = callSection(callsExpectation(), [], 'e10', true);
+    const risk = section?.sentences.find(({ text }) => text.startsWith('Risk:'));
+    expect(risk?.text).toMatch(
+      /^Risk: not shown\. The token already fell by more than a sharp drop/,
+    );
+    expect(risk?.text).not.toContain('expects no sharp drop');
+    expect(
+      checkGrounding({ headline: section?.title ?? '', sentences: section?.sentences ?? [] }, [
+        ...evidence,
+        edge,
+      ]),
+    ).toEqual({ ok: true });
+  });
+
   it('has no section for a note with no call', () => {
     expect(callSection(undefined)).toBeUndefined();
   });

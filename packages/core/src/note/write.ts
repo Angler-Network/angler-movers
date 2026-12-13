@@ -93,7 +93,12 @@ export async function writeNote(
     silentSection(source.evidence, { demo: config.demoMode }) ?? unreadSection(source.evidence),
     leftOutSection(source.evidence),
     splitSection(source.evidence),
-    callSection(calls?.expectation, calls?.record, calls?.crash),
+    callSection(
+      calls?.expectation,
+      calls?.record,
+      calls?.crash,
+      source.move.changePct <= -config.backtest.crashPct,
+    ),
   ].filter((section) => section !== undefined);
   const note: Note = {
     id: randomUUID(),
