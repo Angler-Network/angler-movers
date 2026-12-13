@@ -40,6 +40,12 @@ function validate(raw: unknown, evidence: readonly Evidence[]): Outcome {
   return { ok: true, draft: { ...draft, sentences: [...added, ...draft.sentences] } };
 }
 
+const REJECTION_CHARS = 160;
+const rejections = new Map<string, string>();
+
+/** Why the last draft for a token failed the checks, in one line: what the run log says of a note not written. */
+export const draftRejection = (mint: string): string | undefined => rejections.get(mint);
+
 /** Returns a grounded draft, or null when the model fails the check on every attempt. */
 export async function writeDraft(
   move: Move,
@@ -52,6 +58,10 @@ export async function writeDraft(
     const outcome = validate(raw, evidence);
     if (outcome.ok) return outcome.draft;
     feedback = { previous: raw, issues: outcome.issues };
+  }
+  const [first] = feedback?.issues ?? [];
+  if (first) {
+    rejections.set(move.token.mint, `${first.where}: ${first.problem}`.slice(0, REJECTION_CHARS));
   }
   return null;
 }

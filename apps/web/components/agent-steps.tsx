@@ -1,7 +1,7 @@
 'use client';
 
 import type { AgentRun, RunStep, StepKey } from '@angler-movers/core';
-import { Check, Clock, X } from 'lucide-react';
+import { Check, Clock, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { AgentView } from '@/src/agent-run';
@@ -66,7 +66,7 @@ function stateOf(step: RunStep | undefined, now: number): State {
 const MARK: Record<State, { className: string; text: string }> = {
   done: { className: 'border-app-accent bg-app-accent text-app-on-accent', text: 'done' },
   active: { className: 'border-app-brand text-app-brand motion-safe:animate-pulse', text: 'now' },
-  failed: { className: 'border-app-down bg-app-down text-app-on-accent', text: 'failed' },
+  failed: { className: 'border-app-hairline-strong text-app-muted', text: 'retrying' },
   due: { className: 'border-app-hairline-strong text-app-muted', text: 'due' },
   waiting: { className: 'border-app-hairline-strong text-app-faint', text: 'not reached' },
 };
@@ -79,7 +79,7 @@ function Mark({ state }: { state: State }) {
       className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 ${className}`}
     >
       {state === 'done' && <Check className="size-3.5" strokeWidth={3} />}
-      {state === 'failed' && <X className="size-3.5" strokeWidth={3} />}
+      {state === 'failed' && <RotateCw className="size-3.5" strokeWidth={2.5} />}
       {state === 'due' && <Clock className="size-3.5" />}
       {state === 'active' && <span className="size-2 rounded-full bg-app-brand" />}
     </span>
@@ -136,11 +136,7 @@ function Step({
       <div className="min-w-0 text-body">
         <p>{title}</p>
         {step?.result && (
-          <p
-            className={`text-label ${state === 'failed' ? 'text-app-danger' : 'text-app-muted'} [overflow-wrap:anywhere]`}
-          >
-            {step.result}
-          </p>
+          <p className="text-label text-app-muted [overflow-wrap:anywhere]">{step.result}</p>
         )}
         <p className="text-label text-app-faint">{when(step, state, now)}</p>
       </div>
@@ -161,6 +157,10 @@ export function StepList({ run, now }: { run: AgentRun; now: number }) {
 }
 
 const signed = signedPctText;
+const wroteNote = (run: AgentRun) => run.outcome?.kind === 'note';
+/** A run that wrote no note is tried again on the next pass: a state, not an alarm. */
+const retrying = (run: AgentRun) =>
+  run.outcome?.kind === 'no-note' || run.outcome?.kind === 'failed';
 export const moveText = (run: AgentRun) =>
   `${run.move.token.symbol} ${signed(run.move.changePct)} over ${run.move.window}`;
 
@@ -211,8 +211,9 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
     };
   }, [offset, view.refreshSec]);
 
-  const run = view.current ?? view.finished[0];
-  const history = view.current ? view.finished : view.finished.slice(1);
+  // Between two runs the strip shows the newest run that wrote a note; a run that wrote none is listed below as retrying.
+  const run = view.current ?? view.finished.find(wroteNote) ?? view.lastNote ?? view.finished[0];
+  const history = view.finished.filter((past) => past !== run && past.id !== run?.id);
 
   return (
     <section
@@ -236,7 +237,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
         <>
           {!view.current && (
             <p className="mt-1 text-body text-app-muted">
-              Steps of the last move: {moveText(run)}
+              Steps of the last note: {moveText(run)}
               {run.outcome && `. Outcome: ${run.outcome.text}`}.
             </p>
           )}
@@ -253,17 +254,13 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
               <li key={past.id} className="flex flex-wrap gap-x-2 py-1.5">
                 <span className="text-app-faint tabular-nums">{utc(past.startedAt)}</span>
                 <span className="font-medium">{moveText(past)}</span>
-                <span
-                  className={
-                    past.outcome?.kind === 'failed' || past.outcome?.kind === 'no-note'
-                      ? 'text-app-danger'
-                      : 'text-app-muted'
-                  }
-                >
+                <span className="text-app-muted" title={past.outcome?.text}>
                   {past.outcome?.noteId ? (
                     <Link href={`/notes/${past.outcome.noteId}#main`} className="underline">
                       {past.outcome.text}
                     </Link>
+                  ) : retrying(past) ? (
+                    'no note yet, retrying next pass'
                   ) : (
                     past.outcome?.text
                   )}

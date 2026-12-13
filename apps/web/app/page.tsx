@@ -1,8 +1,7 @@
-import type { MovingNow, Note } from '@angler-movers/core';
 import { Radar } from 'lucide-react';
 import Link from 'next/link';
 import { AgentSteps } from '@/components/agent-steps';
-import { type AskExample, AskForm } from '@/components/ask-form';
+import { AskForm } from '@/components/ask-form';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ListControls } from '@/components/list-controls';
 import { MovingTable } from '@/components/moving-table';
@@ -14,6 +13,7 @@ import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
 import { agentView } from '@/src/agent-run';
+import { askExamples } from '@/src/ask-examples';
 import {
   ATTRIBUTION_TEXT,
   demoWallets,
@@ -35,35 +35,6 @@ export const dynamic = 'force-dynamic';
  * token, and the latest mover. A token is used once, and each can be explained (in demo mode, each
  * has a recording).
  */
-function askExamples(notes: readonly Note[], moving: readonly MovingNow[]): AskExample[] {
-  const used = new Set<string>();
-  const take = (mint: string | undefined) => {
-    if (!mint || used.has(mint)) return false;
-    used.add(mint);
-    return true;
-  };
-  const symbol = notes.find((note) => take(note.move.token.mint))?.move.token;
-  const mint = notes.find((note) => take(note.move.token.mint))?.move.token;
-  const mover = moving.find((item) => take(item.move.token.mint))?.move.token;
-  return [
-    ...(symbol
-      ? [{ label: symbol.symbol, query: symbol.symbol, title: `By symbol: ${symbol.symbol}` }]
-      : []),
-    ...(mint
-      ? [{ label: `${mint.symbol} by mint`, query: mint.mint, title: `By mint: ${mint.mint}` }]
-      : []),
-    ...(mover
-      ? [
-          {
-            label: `${mover.symbol}, moving now`,
-            query: mover.mint,
-            title: `A recent mover: ${mover.symbol}`,
-          },
-        ]
-      : []),
-  ];
-}
-
 export default async function NoteList({
   searchParams,
 }: {
@@ -104,7 +75,7 @@ export default async function NoteList({
           figure links to its source.
         </p>
         <div className="relative mt-5 max-w-2xl">
-          <AskForm examples={askExamples(all, moving)} />
+          <AskForm examples={askExamples(all)} />
         </div>
       </section>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
