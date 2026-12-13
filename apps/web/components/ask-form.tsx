@@ -21,8 +21,11 @@ export function AskForm({
           Why did this token move?
         </label>
         <p id="ask-hint" className="mt-0.5 text-label text-app-muted">
-          A symbol or a Solana mint. A recent note opens at once; else the agent writes one in about
-          a minute.
+          A symbol or a Solana mint.
+          <span className="hidden sm:inline">
+            {' '}
+            A recent note opens at once; else the agent writes one in about a minute.
+          </span>
         </p>
         <div className="mt-2 flex gap-2">
           <span className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-app-field-border bg-app-field px-3 focus-within:border-app-brand">

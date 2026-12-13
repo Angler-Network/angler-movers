@@ -95,7 +95,7 @@ export default async function NoteList({
             before the news.
           </span>
         </h1>
-        <p className="relative mt-2 max-w-xl text-[14px] leading-relaxed text-app-muted">
+        <p className="relative mt-2 max-w-xl text-[13px] leading-relaxed text-app-muted md:text-[14px]">
           An autonomous Solana research agent: it watches moves, investigates the onchain trades
           around them and checks its own calls against CoinGecko data. Every figure links to its
           source.
