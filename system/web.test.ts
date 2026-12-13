@@ -42,7 +42,7 @@ type Visit = { symbol: string; headline: string } | undefined;
 const expected: Record<string, (visit: Visit) => string[]> = {
   '/': () => [
     'Moving now',
-    'Demo mode: recorded data',
+    'recorded data, no agent is running',
     ...tokens.map((token) => token.symbol),
     ATTRIBUTION,
   ],
