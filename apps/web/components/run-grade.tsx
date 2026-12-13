@@ -2,11 +2,12 @@ import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
 import { ExternalAnchor } from '@/components/external-link';
 import { CALL_ORDER, callsOf, REASONS } from '@/components/grade-row';
-import { Facts, utcSeconds } from '@/components/run-step';
+import { Facts } from '@/components/run-step';
 import { changeDirection, formatPrice, formatTime, signedPct } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { TONE } from '@/src/format';
 import { CALL_TITLES } from '@/src/grade-card';
+import { utcSeconds } from '@/src/note-lead';
 import type { RecordedRun } from '@/src/recorded-run';
 import { span } from '@/src/span';
 
