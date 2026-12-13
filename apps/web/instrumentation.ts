@@ -1,0 +1,18 @@
+/**
+ * Builds the reports that read every stored note once the server starts, so the first visitor
+ * after a deploy gets the Wallets and Active pages from the kept copy, not a build of many seconds.
+ * The pages and this hook share the copy through `globalThis` (src/kept.ts). A failed build is
+ * logged; the page then builds the report on its first visit, as before.
+ */
+export async function register(): Promise<void> {
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  const [{ loadConfig }, { earlyActiveReport, repeatBuyersView }] = await Promise.all([
+    import('./src/core.ts'),
+    import('./src/who-knew.ts'),
+  ]);
+  const config = loadConfig();
+  if (config.demoMode) return;
+  void Promise.all([repeatBuyersView(config), earlyActiveReport(config)]).catch((error: unknown) =>
+    console.warn(`The reports were not built at start: ${String(error)}`),
+  );
+}
