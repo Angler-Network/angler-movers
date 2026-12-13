@@ -315,3 +315,13 @@ describe('movers mcp as a process', () => {
     expect(stray).toEqual([]);
   });
 });
+
+describe('the version an MCP client reads', () => {
+  it('is the commit of the build, as the health and OpenAPI routes give it, else the package version', async () => {
+    const { serverVersion } = await import('./server.ts');
+    expect(serverVersion({ commit: '3267a54a846b07440684866b3fbc1bbc23178f14' })).toBe(
+      '3267a54a846b07440684866b3fbc1bbc23178f14',
+    );
+    expect(serverVersion({ commit: 'unknown' })).toMatch(/^\d+\.\d+\.\d+/);
+  });
+});
