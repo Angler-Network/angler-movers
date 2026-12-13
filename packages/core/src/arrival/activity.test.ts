@@ -40,6 +40,9 @@ describe('what the Who knew watcher did', () => {
       { reason: 'not about the token', count: 1 },
       { reason: 'price alert or market recap', count: 1 },
     ]);
+    // The status line breaks the tags down into events and skips: the parts must add up.
+    const skippedTags = all.skipped.reduce((sum, { count }) => sum + count, 0);
+    expect(all.events + skippedTags).toBe(all.tags);
 
     const lastHour = await readActivity({ ...config, hours: 1 }, now);
     expect(lastHour).toMatchObject({ tags: 2, events: 1, notes: 1 });

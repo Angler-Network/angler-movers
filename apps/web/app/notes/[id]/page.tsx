@@ -111,6 +111,8 @@ export default async function NotePage({ params }: Props) {
                   <NewsCard
                     url={item.source.url}
                     title={String(item.value)}
+                    originalTitle={item.source.originalTitle}
+                    lang={item.source.lang}
                     publishedAt={split?.publishedAt ?? item.source.publishedAt}
                     tag={item.label.startsWith(NAME_NEWS_PREFIX) ? item.label : undefined}
                   />

@@ -33,6 +33,8 @@ export function EarlierNote({ note }: { note: WhoKnewNote }) {
           <NewsCard
             url={note.news.url}
             title={note.news.title}
+            originalTitle={note.news.originalTitle}
+            lang={note.news.lang}
             publishedAt={note.news.publishedAt}
           />
         </Card>

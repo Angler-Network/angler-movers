@@ -29,6 +29,7 @@ describe('retitle', () => {
     expect(await retitle(event)).toMatchObject({
       title: 'TRUMP team moves 10M tokens',
       titleTranslated: true,
+      originalTitle: event.title,
       language: 'Chinese',
     });
   });

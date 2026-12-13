@@ -1,42 +1,72 @@
-import type { CallReport } from '@angler-movers/core';
-import { CALL_TITLES } from '@/src/grade-card';
+import type { CallKind, CallPair, RecordSide } from '@angler-movers/core';
+import { beatText, CALL_TITLES, sampleText, shareText } from '@/src/grade-card';
 
-const PERCENT = 100;
-const percent = (share: number) => `${Math.round(share * PERCENT)}%`;
-/** The gain over the best simple rule in percentage points, signed with the true minus. */
-const points = (gain: number) => {
-  const value = Math.round(gain * PERCENT);
-  return `${value > 0 ? '+' : value < 0 ? '−' : ''}${Math.abs(value)} pts`;
-};
-
-/**
- * One call on the held-out moves as a stat tile, in the anatomy of the Angler Trade portfolio card: the
- * label, the hit rate, and a small line with its gain over the best simple rule.
- */
-export function RateTile({ report }: { report: CallReport }) {
-  const baseline = report.rate !== null && report.gain !== null ? report.rate - report.gain : null;
+function Record({
+  title,
+  kind,
+  live,
+  side,
+  minRated,
+}: {
+  title: string;
+  kind: CallKind;
+  live: boolean;
+  side: RecordSide;
+  minRated: number;
+}) {
   return (
-    <section className="surface-card rounded-2xl px-4 py-3">
-      <h2 className="text-[11px] font-medium text-app-faint">{CALL_TITLES[report.kind]}</h2>
-      {report.rate === null || report.gain === null || baseline === null ? (
-        <p className="mt-2 text-[12px] text-app-muted">Not enough calls to rate.</p>
+    <div className="min-w-0">
+      <h3 className="text-label text-app-muted">{title}</h3>
+      {side.rated ? (
+        <>
+          <p className="mt-1 text-metric text-app-ink sm:text-metric-lg">
+            {shareText(side.rated.rate)}
+          </p>
+          <p className="text-label tabular-nums text-app-muted">
+            {sampleText(kind, live, side.sample)}
+          </p>
+          <p className="mt-1 text-label tabular-nums text-app-muted">
+            Best simple guess {shareText(side.rated.baseline)}: {beatText(side.rated.gain)}
+          </p>
+        </>
       ) : (
         <>
-          <p className="mt-1 text-[28px] font-semibold leading-tight tabular-nums text-app-ink">
-            {percent(report.rate)}
+          <p className="mt-1 text-metric text-app-ink sm:text-metric-lg">
+            {sampleText(kind, live, side.sample)}
           </p>
-          <p className="mt-0.5 text-[12px] tabular-nums text-app-muted">
-            <span
-              className={
-                report.gain > 0 ? 'text-app-accent' : report.gain < 0 ? 'text-app-danger' : ''
-              }
-            >
-              {points(report.gain)}
-            </span>{' '}
-            against {percent(baseline)} for the best simple rule
+          <p className="mt-1 text-label tabular-nums text-app-muted">
+            Too small a sample to rate. A rate and its simple guess show from {minRated}.
           </p>
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * One published call as a stat tile: its rate on the held-out backtest and its rate on the live
+ * graded notes side by side, each with its count and its own best simple guess, so neither is read alone.
+ */
+export function RateTile({ pair, minRated }: { pair: CallPair; minRated: number }) {
+  return (
+    <section className="surface-card rounded-card p-4">
+      <h2 className="text-title text-app-ink">{CALL_TITLES[pair.kind]}</h2>
+      <div className="mt-2 grid grid-cols-2 gap-4">
+        <Record
+          title="Held-out backtest"
+          kind={pair.kind}
+          live={false}
+          side={pair.heldOut}
+          minRated={minRated}
+        />
+        <Record
+          title="Live graded notes"
+          kind={pair.kind}
+          live
+          side={pair.live}
+          minRated={minRated}
+        />
+      </div>
     </section>
   );
 }

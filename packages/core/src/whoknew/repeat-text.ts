@@ -1,3 +1,4 @@
+import { newsTitleText } from '../arrival/translation.ts';
 import {
   ATTRIBUTION_TEXT,
   formatAddress,
@@ -8,7 +9,7 @@ import {
   plural,
 } from '../note/index.ts';
 import { sourceBook, table } from '../note/terminal-text.ts';
-import type { RepeatEvent, RepeatReport } from './repeat.ts';
+import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat.ts';
 
 /** What every view of the list says before it lists anything. */
 export const REPEAT_INTRO =
@@ -169,7 +170,7 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     for (const event of buyer.events) {
       const [source] = event.usdSources;
       lines.push(
-        `  - ${event.symbol}, [${event.newsTitle}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); ${soldText(event)}; window ${formatPeriod(event.window)}, ${windowText(event.covered)}; ${event.earlier ? EARLIER_NOTE : `note ${event.noteId}`}`,
+        `  - ${event.symbol}, [${newsTitleText(eventTitles(event))}](${event.newsUrl}), published ${formatTime(event.publishedAt)}: [${formatUsd(event.usd)}](${source})${amountQualifier(event)}; largest transaction ${formatUsd(event.txUsd)}, [${formatAddress(event.tx)}](${event.txUrl}); ${soldText(event)}; window ${formatPeriod(event.window)}, ${windowText(event.covered)}; ${event.earlier ? EARLIER_NOTE : `note ${event.noteId}`}`,
       );
     }
   }

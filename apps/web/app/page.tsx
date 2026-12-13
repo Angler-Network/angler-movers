@@ -24,6 +24,7 @@ import {
   readStatus,
   showsCoingecko,
 } from '@/src/core';
+import { coverageLines } from '@/src/coverage';
 import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
 import { sortRows, tabHref, tabOf, withYoungPools } from '@/src/moving-tabs';
@@ -74,6 +75,10 @@ export default async function NoteList({
   });
   const movingPage = paged(sortRows(perToken, tab, markets), page, config.webPageSize);
   const status = await readStatus(config);
+  const coverage = coverageLines(status, {
+    intervalSec: config.detector.intervalSec,
+    demo: config.demoMode,
+  });
   const agent = await agentView(config);
   const strongest = strongestRecent(whoKnew, config, Date.now());
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
@@ -91,20 +96,25 @@ export default async function NoteList({
         />
         <BrandMark className="pointer-events-none absolute -right-10 top-4 hidden size-[260px] text-app-accent opacity-[0.06] md:block" />
         <h1 className="relative max-w-3xl text-[26px] font-semibold leading-[1.1] tracking-[-0.03em] md:text-[36px]">
-          Who knew?{' '}
+          See what traded{' '}
           <span className="bg-linear-to-r from-app-accent to-app-brand bg-clip-text text-transparent">
-            The trades before the news,
-          </span>{' '}
-          for every Solana token.
+            before the news.
+          </span>
         </h1>
         <p className="relative mt-2 max-w-xl text-[14px] leading-relaxed text-app-muted">
-          What traded before each news item about a Solana token, and what the price did next. Every
-          figure links to its source.
+          An autonomous Solana research agent: it watches moves, investigates the onchain trades
+          around them and checks its own calls against CoinGecko data. Every figure links to its
+          source.
         </p>
+        <ul className="relative mt-2 max-w-xl space-y-0.5 text-[13px] leading-relaxed text-app-muted">
+          <li>{coverage.watched}</li>
+          <li>{coverage.onDemand}</li>
+        </ul>
         <div className="relative mt-5 max-w-2xl">
           <AskForm examples={askExamples(all)} />
         </div>
       </section>
+      <AgentSteps initial={agent} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
           {leadWhoKnew ? (
@@ -148,7 +158,6 @@ export default async function NoteList({
             remaining={movingPage.remaining}
             size={config.webPageSize}
           />
-          <AgentSteps initial={agent} />
         </div>
       </div>
       <WalletPanel

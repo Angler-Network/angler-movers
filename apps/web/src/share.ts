@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const SITE_NAME = 'Angler Movers';
-export const SITE_TITLE = 'Who knew? The trades before the news, for every Solana token.';
+export const SITE_TITLE = 'See what traded before the news about Solana tokens.';
 export const SITE_DESCRIPTION =
   'Who bought before the news? The trades in the minutes before each news item about a Solana token, and what the price did next. A source behind every figure.';
 

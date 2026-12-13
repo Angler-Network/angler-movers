@@ -35,6 +35,7 @@ export {
 export { soleSubject } from './entities.ts';
 export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 export { titleKind } from './kind.ts';
+export { type NewsTitles, newsTitles, newsTitleText } from './translation.ts';
 
 /** What decides whether a news item is an event, the same for the watcher and for an item asked for by hand. */
 const rulesOf = (config: Config, source: CoingeckoSource) => ({

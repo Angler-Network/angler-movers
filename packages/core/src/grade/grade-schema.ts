@@ -28,6 +28,8 @@ const UNGRADED_REASONS = [
   'pool_not_found',
   /** The candles could not be read in `GRADE_MAX_ATTEMPTS` runs. */
   'read_failed',
+  /** The price ended the hour `GRADE_MAX_RISE_TIMES` its start or more: a jump in a near-empty pool. */
+  'price_jump',
 ] as const;
 
 const hourSchema = {
@@ -48,6 +50,9 @@ const gradedOutcome = z.object({
 const ungradedOutcome = z.object({
   status: z.literal('ungraded'),
   reason: z.enum(UNGRADED_REASONS),
+  /** The prices that were read, kept for a `price_jump` so the row can show them. */
+  start: priceSchema.optional(),
+  end: priceSchema.optional(),
 });
 
 /** The hour of a note that stated the three calls: each call is judged on its own class. */
