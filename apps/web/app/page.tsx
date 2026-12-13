@@ -26,7 +26,7 @@ import {
 } from '@/src/core';
 import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
-import { sortRows, tabHref, tabOf } from '@/src/moving-tabs';
+import { sortRows, tabHref, tabOf, withYoungPools } from '@/src/moving-tabs';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -51,13 +51,14 @@ export default async function NoteList({
   const [all, whoKnew] = await Promise.all([listNotes(config), listWhoKnew(config)]);
   const moving = await listMoving(config, all);
   const perToken = groupByToken(moving);
-  const markets = await tokenMarkets(
+  const read = await tokenMarkets(
     config,
     perToken.map(({ item }) => ({
       mint: item.move.token.mint,
       pool: poolOf((item.pool ?? item.liquidity)?.source.url),
     })),
   );
+  const markets = withYoungPools(read, perToken, Date.now());
   const tape: TapeItem[] = perToken.flatMap(({ item: { move } }) => {
     const market = markets.get(move.token.mint);
     return market?.price !== undefined && market.change24h !== undefined

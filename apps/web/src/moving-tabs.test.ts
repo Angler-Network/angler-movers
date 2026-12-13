@@ -1,6 +1,6 @@
 import type { MovingNow } from '@angler-movers/core';
 import { describe, expect, it, vi } from 'vitest';
-import { sortRows, tabHref, tabOf } from './moving-tabs.ts';
+import { sortRows, tabHref, tabOf, withYoungPools } from './moving-tabs.ts';
 
 vi.mock('server-only', () => ({}));
 const { poolOf } = await import('./markets.ts');
@@ -33,6 +33,27 @@ describe('the tabs of the moving table', () => {
       'A',
     ]);
     expect(sortRows(rows, 'newest', live)).toEqual(rows);
+  });
+
+  it('leaves out the 24 h change of a pool younger than a day, and ranks it last', () => {
+    const NOW = Date.parse('2026-12-13T10:00:00Z');
+    const opened = (at: string, r: ReturnType<typeof row>) => ({
+      item: { ...r.item, created: { value: at } } as unknown as MovingNow,
+    });
+    // ZETA, 13 Dec: a pool opened an hour before read +1468787.66% over 24 h.
+    const young = opened('2026-12-13T09:00:00Z', row('ZETA', 900, 10));
+    const old = opened('2026-12-10T09:00:00Z', row('OLD', 3, 10));
+    const read = new Map([
+      ['ZETA-mint', { change24h: 1_468_787.66, price: 1 }],
+      ['OLD-mint', { change24h: 12 }],
+    ]);
+    const markets = withYoungPools(read, [young, old], NOW);
+    expect(markets.get('ZETA-mint')).toEqual({ price: 1, change24h: undefined, young: true });
+    expect(markets.get('OLD-mint')).toEqual({ change24h: 12 });
+    const order = (tab: 'gainers' | 'losers') =>
+      sortRows([young, old, ...rows], tab, markets).map((r) => r.item.move.token.symbol);
+    expect(order('gainers')).toEqual(['C', 'OLD', 'A', 'B', 'ZETA']);
+    expect(order('losers')).toEqual(['B', 'A', 'OLD', 'C', 'ZETA']);
   });
 
   it('reads the tab from the address and writes it back', () => {
