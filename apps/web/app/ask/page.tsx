@@ -43,7 +43,7 @@ export default async function AskPage({ searchParams }: Props) {
         <h1 className="sr-only">Why did this token move?</h1>
       )}
       {answer?.kind === 'job' && (
-        <AskProgress initial={answer.job} pollSec={config.webAsk.pollSec} />
+        <AskProgress initial={answer.job} pollSec={config.webAsk.pollSec} serverNow={Date.now()} />
       )}
       {answer?.kind === 'choose' && (
         <section aria-labelledby="ask-choose" className="mb-6">
