@@ -83,7 +83,7 @@ export default async function NoteList({
   return (
     <div data-wide className="space-y-4">
       <StatusStrip status={status} demo={config.demoMode} />
-      <section className="surface-card relative overflow-hidden rounded-2xl px-5 py-6 md:px-8 md:py-8">
+      <section className="surface-card relative overflow-hidden rounded-2xl px-5 py-5 md:px-8 md:py-8">
         <div
           aria-hidden
           className="pointer-events-none absolute -right-32 -top-40 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgb(var(--app-brand)/0.14),transparent)]"
@@ -104,10 +104,11 @@ export default async function NoteList({
           <li>{coverage.watched}</li>
           <li>{coverage.onDemand}</li>
         </ul>
-        <div className="relative mt-5 max-w-2xl">
+        <div className="relative mt-4 max-w-2xl md:mt-5">
           <AskForm examples={askExamples(all)} />
         </div>
-        <p className="relative mt-3 text-body">
+        {/* On a phone the agent panel below has the same link; the hero ends sooner so it shows. */}
+        <p className="relative mt-3 hidden text-body sm:block">
           <Link href="/run" className="font-medium underline">
             Watch the agent work
           </Link>
