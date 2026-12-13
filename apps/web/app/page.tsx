@@ -1,4 +1,5 @@
 import type { MovingNow, Note } from '@angler-movers/core';
+import { Radar } from 'lucide-react';
 import Link from 'next/link';
 import { AgentSteps } from '@/components/agent-steps';
 import { type AskExample, AskForm } from '@/components/ask-form';
@@ -6,6 +7,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { ListControls } from '@/components/list-controls';
 import { MovingCard } from '@/components/moving-card';
 import { ShowMore } from '@/components/show-more';
+import { StateFrame } from '@/components/state-frame';
 import { StatusStrip } from '@/components/status-strip';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
@@ -121,9 +123,9 @@ export default async function NoteList({
       />
 
       {moving.length === 0 ? (
-        <p className="text-body text-app-muted">
+        <StateFrame icon={Radar} title="Nothing is moving">
           No token has moved {config.detector.thresholdPct}% or more since the last check.
-        </p>
+        </StateFrame>
       ) : (
         <ul className="grid gap-3">
           {movingPage.rows.map(({ item, count, since }) => (

@@ -409,7 +409,7 @@ test.describe('the token field in the header', () => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(`/token/${unknown}`);
     await expect(page.locator('main')).toContainText(
-      /No Who knew note yet\. The agent reads news about .* as it arrives\./,
+      /No Who knew note yet.*The agent reads news about .* as it arrives\./,
     );
   });
 
@@ -457,7 +457,7 @@ test('the Who knew list can be put in order and filtered, and says so when no no
   await expect(page).toHaveURL(/show=move/);
   const note = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
   if ((await note.count()) === 0) {
-    await expect(page.locator('main')).toContainText('No note matches this filter.');
+    await expect(page.locator('main')).toContainText('No note matches this filter');
     await page.getByRole('link', { name: 'Show all notes' }).click();
     await expect(note.first()).toBeVisible();
   }

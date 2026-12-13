@@ -1,3 +1,4 @@
+import { Newspaper } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -6,6 +7,7 @@ import { BackLink } from '@/components/back-link';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { MovingCard } from '@/components/moving-card';
+import { StateFrame } from '@/components/state-frame';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhoKnewRows } from '@/components/who-knew-rows';
 import { base58Address, formatAddress, loadConfig } from '@/src/core';
@@ -74,19 +76,21 @@ export default async function TokenPage({ params }: Props) {
       <section>
         <h2 className="mb-3 text-title font-semibold">Before the news</h2>
         {mine.length === 0 ? (
-          <div className="space-y-2 text-body">
-            <p>
-              No Who knew note yet. The agent reads news about {identity ? symbol : 'this token'} as
-              it arrives.
-            </p>
-            <p className="text-app-muted">
-              {answer?.text}{' '}
-              <Link href="/who-knew" className="underline">
+          <StateFrame
+            icon={Newspaper}
+            title="No Who knew note yet"
+            action={
+              <Link
+                href="/who-knew"
+                className="inline-flex min-h-11 items-center text-body font-medium underline"
+              >
                 See all Who knew notes
               </Link>
-              .
-            </p>
-          </div>
+            }
+          >
+            The agent reads news about {identity ? symbol : 'this token'} as it arrives.{' '}
+            {answer?.text}
+          </StateFrame>
         ) : (
           <WhoKnewRows notes={mine} config={config} />
         )}

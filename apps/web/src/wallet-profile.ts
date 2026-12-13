@@ -1,5 +1,5 @@
 import type { WalletLine } from '@angler-movers/core';
-import { formatUsd, plural, pnlText, signedUsd } from './core.ts';
+import { plural, pnlText, signedUsd } from './core.ts';
 
 export type PnlRules = Parameters<typeof pnlText>[2];
 

@@ -1,9 +1,11 @@
+import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
 import { RateTile } from '@/components/rate-tile';
+import { StateFrame } from '@/components/state-frame';
 import { heldOutReports, loadConfig } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { directionLine } from '@/src/grade-card';
@@ -40,10 +42,9 @@ export default async function TrackRecord() {
       )}
       <h2 className="mb-2 mt-8 text-title font-semibold">Last graded notes</h2>
       {last.length === 0 ? (
-        <p className="text-body text-app-muted">
-          No graded note yet. A note is graded {formatDuration(config.grade.delaySec)} after it is
-          written.
-        </p>
+        <StateFrame icon={Clock} title="No graded note yet">
+          A note is graded {formatDuration(config.grade.delaySec)} after it is written.
+        </StateFrame>
       ) : (
         <ListCard>
           {last.map((grade) => (
