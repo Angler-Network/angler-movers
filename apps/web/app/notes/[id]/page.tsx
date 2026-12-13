@@ -8,6 +8,7 @@ import { Card, FoldCard } from '@/components/card';
 import { ChangeBadge } from '@/components/change-badge';
 import { DemoBadge } from '@/components/demo-badge';
 import { EvidenceTable } from '@/components/evidence-table';
+import { HoldersCard } from '@/components/holders-card';
 import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
@@ -22,6 +23,7 @@ import {
   causeOf,
   evidenceById,
   formatTime,
+  holderView,
   loadConfig,
   moveSplitViews,
   NAME_NEWS_PREFIX,
@@ -63,6 +65,7 @@ export default async function NotePage({ params }: Props) {
   const news = evidence.filter((item) => item.kind === 'news');
 
   const splits = moveSplitViews(evidence, config.backtest.sizeFlatPct);
+  const holders = holderView(evidence);
   const attribution = coingeckoAttribution(config);
   return (
     <>
@@ -134,6 +137,8 @@ export default async function NotePage({ params }: Props) {
             })}
           </Card>
         )}
+
+        {holders && <HoldersCard view={holders} byId={byId} attribution={attribution} />}
 
         <FoldCard title="Data behind the note" hint={`${evidence.length} figures`}>
           <EvidenceTable evidence={evidence} />

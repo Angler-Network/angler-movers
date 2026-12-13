@@ -55,6 +55,7 @@ export const {
   errorName,
   failureLine,
   evidenceById,
+  holderView,
   FixtureError,
   gradeProgress,
   fixturesRoot,

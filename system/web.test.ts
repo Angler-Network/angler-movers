@@ -237,9 +237,11 @@ describe('next start on the production build, with no key in the environment', (
         expect(link?.href, `${note.symbol}: ${figure} is a link`).toMatch(/^https:\/\//);
       }
 
-      // The note text runs from the headline to the first block that holds other data: news, then the evidence.
+      // The note text runs from the headline to the first block that holds other data: news, the holders, then the evidence.
       const start = html.indexOf('<h1');
-      const ends = ['>News<', 'Data behind the note'].map((marker) => html.indexOf(marker, start));
+      const ends = ['>News<', '>Top holders<', 'Data behind the note'].map((marker) =>
+        html.indexOf(marker, start),
+      );
       const end = html.lastIndexOf('<', Math.min(...ends.filter((index) => index > start)));
       expect(visibleText(withoutLinks(html.slice(start, end))), note.symbol).not.toMatch(/\p{N}/u);
     }
