@@ -1,9 +1,10 @@
 import type { WhoKnewNote } from '@angler-movers/core';
 import { formatValue, isFlatChange, leadPool, plural } from './core.ts';
 
-export interface CardFigure {
+/** The price change after the news, the figure at the end of a row: the only one that takes a colour. */
+export interface CardAfter {
   text: string;
-  /** The sign of a price change: the only figure of a card that takes a colour. */
+  /** Undefined for a change too small to call a direction. */
   direction?: 'up' | 'down';
 }
 
@@ -12,11 +13,13 @@ type Listed = Pick<WhoKnewNote, 'summary'> & {
 };
 
 /**
- * The one line of figures of a card: what the lead pool bought and sold before the news, its
- * wallets and the price after. Each is a stored item of the note; a figure the note lacks is left out.
+ * The figures of a row: what the lead pool bought and sold before the news and its wallets, then
+ * the price change after it. Each is a stored item of the note; a figure the note lacks is left out.
  * `window` is the time range that the trade data covers, from the stored item.
  */
-export function cardLine(note: Listed): { figures: CardFigure[]; window?: string } | undefined {
+export function cardLine(
+  note: Listed,
+): { figures: string[]; after?: CardAfter; window?: string } | undefined {
   const byId = new Map(note.evidence.map((item) => [item.id, item]));
   const pool = leadPool(note.summary ?? [], byId);
   if (!pool) return undefined;
@@ -24,26 +27,21 @@ export function cardLine(note: Listed): { figures: CardFigure[]; window?: string
     const item = id === undefined ? undefined : byId.get(id);
     return item && { text: formatValue(item), value: item.value };
   };
-  const figures: CardFigure[] = [];
+  const figures: string[] = [];
   const buy = shown(pool.buyUsd);
   const sell = shown(pool.sellUsd);
   const wallets = shown(pool.wallets);
-  const after = shown(pool.after?.change);
-  if (buy) figures.push({ text: buy.value === 0 ? 'Bought nothing' : `Bought ${buy.text}` });
-  if (sell) figures.push({ text: sell.value === 0 ? 'Sold nothing' : `Sold ${sell.text}` });
-  if (wallets) {
-    const count = Number(wallets.value);
-    figures.push({ text: `${wallets.text} ${plural(count, 'wallet')}` });
-  }
-  if (after) {
-    const change = Number(after.value);
-    const direction = isFlatChange(change) ? undefined : change > 0 ? 'up' : 'down';
-    figures.push({
-      text: `Price after ${after.text}`,
-      ...(direction && { direction }),
-    });
+  const change = shown(pool.after?.change);
+  if (buy) figures.push(buy.value === 0 ? 'Bought nothing' : `Bought ${buy.text}`);
+  if (sell) figures.push(sell.value === 0 ? 'Sold nothing' : `Sold ${sell.text}`);
+  if (wallets) figures.push(`${wallets.text} ${plural(Number(wallets.value), 'wallet')}`);
+  let after: CardAfter | undefined;
+  if (change) {
+    const pct = Number(change.value);
+    const direction = isFlatChange(pct) ? undefined : pct > 0 ? 'up' : 'down';
+    after = { text: change.text, ...(direction && { direction }) };
   }
   const whole = byId.get(pool.covered ?? '')?.value === 'yes';
   const window = shown(whole ? pool.window : (pool.covers ?? pool.window));
-  return { figures, ...(window && { window: window.text }) };
+  return { figures, ...(after && { after }), ...(window && { window: window.text }) };
 }

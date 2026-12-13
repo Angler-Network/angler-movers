@@ -2,11 +2,13 @@ import { AvatarImage } from '@/components/avatar-image';
 
 const AVATAR_SIZE = {
   card: 'size-avatar-card',
+  /** A news row: the 32 px icon of the Angler feeds. */
+  row: 'size-8',
   list: 'size-avatar-list',
   detail: 'size-avatar-detail',
 } as const;
 /** The letters that fit the circle: a 24 px mark holds two at the smallest type size. */
-const AVATAR_LETTERS = { card: 2, list: 3, detail: 3 } as const;
+const AVATAR_LETTERS = { card: 2, row: 2, list: 3, detail: 3 } as const;
 
 /** A round mark: the token's picture from CoinGecko, and the first letters of the ticker where it has none or does not load. */
 export function TokenAvatar({

@@ -4,10 +4,12 @@ import {
   expectNoSeriousViolation,
   expectNoSidewaysScroll,
   manifest,
+  ROW_TAGS,
   recordedNote,
   searchOnlyToken,
   shot,
   whoKnew,
+  whoKnewRow,
 } from './support.ts';
 
 const [first] = manifest.tokens;
@@ -130,7 +132,7 @@ test('the home page leads with the Who knew note; the wallet field is open after
   page,
 }, testInfo) => {
   await page.goto('/');
-  const lead = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
+  const lead = whoKnewRow(page);
   const firstMove = page.locator(`a[href="/notes/${first.mint}"]`);
   await expect(lead).toContainText(whoKnew.symbol);
   const [leadBox, moveBox] = [await lead.boundingBox(), await firstMove.boundingBox()];
@@ -186,8 +188,8 @@ for (const width of [390, 320]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto('/who-knew');
-    const card = page.locator(`a[href="/who-knew/${whoKnew.id}"]`);
-    const badges = await card.locator('.rounded-chip').all();
+    const card = whoKnewRow(page);
+    const badges = await card.locator(ROW_TAGS).all();
     expect(badges.length).toBeGreaterThan(0);
     for (const badge of badges) {
       const box = await badge.boundingBox();
@@ -196,7 +198,7 @@ for (const width of [390, 320]) {
     }
     const [time, headline] = [
       await card.locator('time').boundingBox(),
-      await card.locator('p').first().boundingBox(),
+      await card.locator('h3').first().boundingBox(),
     ];
     expect(time?.y, 'the time is above the headline').toBeLessThan(headline?.y ?? 0);
   });
@@ -204,7 +206,7 @@ for (const width of [390, 320]) {
 
 test('a Who knew card holds at most two pills when the data is whole', async ({ page }) => {
   await page.goto('/who-knew');
-  const pills = page.locator(`a[href="/who-knew/${whoKnew.id}"]`).first().locator('.rounded-chip');
+  const pills = whoKnewRow(page).locator(ROW_TAGS);
   const texts = await pills.allTextContents();
   expect(texts.filter((text) => text !== 'Demo data').length).toBeLessThanOrEqual(2);
 });
@@ -236,8 +238,7 @@ test('the first note of the Who knew list starts on the first screen of a 320 px
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/who-knew');
-  const card = page.locator(`a[href="/who-knew/${whoKnew.id}"]`).first();
-  expect((await card.boundingBox())?.y ?? Infinity).toBeLessThan(640);
+  expect((await whoKnewRow(page).boundingBox())?.y ?? Infinity).toBeLessThan(640);
 });
 
 test.describe('the wallet field', () => {
