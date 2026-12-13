@@ -23,7 +23,7 @@ export default async function TrackRecord() {
   const last = grades.filter((grade) => noteIds.has(grade.noteId)).slice(0, config.grade.lastShown);
 
   return (
-    <>
+    <div data-wide>
       <h1 className="text-section font-semibold">Track record</h1>
       <p className="mb-4 mt-1 text-body text-app-muted">
         We grade every call {formatDuration(config.grade.delaySec)} later against CoinGecko candles.
@@ -60,6 +60,6 @@ export default async function TrackRecord() {
         </Link>
       </p>
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
-    </>
+    </div>
   );
 }
