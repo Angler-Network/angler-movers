@@ -48,7 +48,7 @@ export default async function RepeatEarlyBuyers({
   const { traders, bots } = splitBotLike(rows, lines, (buyer) => buyer.totalUsd, config.whoKnew);
 
   return (
-    <>
+    <div data-wide>
       <BackLink href="/who-knew">All Who knew notes</BackLink>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-section font-semibold">Repeat early buyers</h1>
@@ -112,6 +112,6 @@ export default async function RepeatEarlyBuyers({
       </div>
 
       <CoingeckoAttribution url={config.attribution.coingeckoUrl} always />
-    </>
+    </div>
   );
 }

@@ -27,7 +27,9 @@ export function RateTile({ report }: { report: CallReport }) {
           </p>
           <p className="mt-0.5 text-[12px] tabular-nums text-app-muted">
             <span
-              className={report.gain > 0 ? 'text-app-up' : report.gain < 0 ? 'text-app-down' : ''}
+              className={
+                report.gain > 0 ? 'text-app-accent' : report.gain < 0 ? 'text-app-danger' : ''
+              }
             >
               {points(report.gain)}
             </span>{' '}

@@ -81,7 +81,7 @@ function CallCell({ call, graded }: { call: Call | undefined; graded: boolean })
           <span className={`block text-[11px] ${M.muted}`}>not stated</span>
         ) : (
           <span
-            className={`block text-[11px] font-medium ${call.hit ? 'text-app-up' : 'text-app-down'}`}
+            className={`block text-[11px] font-medium ${call.hit ? 'text-app-accent' : 'text-app-danger'}`}
           >
             {call.hit ? 'hit' : 'miss'}
           </span>

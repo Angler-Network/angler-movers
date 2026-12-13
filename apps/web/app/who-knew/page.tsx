@@ -34,7 +34,7 @@ export default async function WhoKnewList({
   const { rows: notes, remaining } = paged(all, page, config.webPageSize);
 
   return (
-    <>
+    <div data-wide>
       <h1 className="text-section font-semibold">Who knew?</h1>
       <p className="mb-2 mt-1 text-body text-app-muted">
         What traded in a token's top pools before a news item about it came out.{' '}
@@ -47,48 +47,58 @@ export default async function WhoKnewList({
           Repeat early buyers
         </Link>
       </nav>
-      <WhoKnewResult notes={listed} config={config} current={view.show} className="mb-4" />
-      <WhoKnewViewChips view={view} />
-      <ListControls
-        label="Filter the notes by token"
-        placeholder="Filter these notes"
-        noun="note"
-      />
-      {notes.length === 0 ? (
-        listed.length > 0 ? (
-          <StateFrame
-            icon={SearchX}
-            title="No note matches this filter"
-            action={
-              <Link
-                href="/who-knew"
-                className="inline-flex min-h-11 items-center text-body font-medium underline"
-              >
-                Show all notes
-              </Link>
-            }
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+        <aside className="min-w-0 lg:sticky lg:top-4 lg:col-start-2 lg:row-start-1">
+          <WhoKnewResult notes={listed} config={config} current={view.show} />
+        </aside>
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <WhoKnewViewChips view={view} />
+          <ListControls
+            label="Filter the notes by token"
+            placeholder="Filter these notes"
+            noun="note"
           />
-        ) : (
-          <StateFrame
-            icon={Newspaper}
-            title="No note yet"
-            action={
-              <ExternalAnchor
-                href={config.whoKnewDocsUrl}
-                className="inline-flex min-h-11 items-center text-body font-medium underline"
+          {notes.length === 0 ? (
+            listed.length > 0 ? (
+              <StateFrame
+                icon={SearchX}
+                title="No note matches this filter"
+                action={
+                  <Link
+                    href="/who-knew"
+                    className="inline-flex min-h-11 items-center text-body font-medium underline"
+                  >
+                    Show all notes
+                  </Link>
+                }
+              />
+            ) : (
+              <StateFrame
+                icon={Newspaper}
+                title="No note yet"
+                action={
+                  <ExternalAnchor
+                    href={config.whoKnewDocsUrl}
+                    className="inline-flex min-h-11 items-center text-body font-medium underline"
+                  >
+                    How the notes are written
+                  </ExternalAnchor>
+                }
               >
-                How the notes are written
-              </ExternalAnchor>
-            }
-          >
-            {WHOKNEW_EMPTY}
-          </StateFrame>
-        )
-      ) : (
-        <WhoKnewRows notes={notes} config={config} />
-      )}
-      <ShowMore href={viewHref(view, page + 1)} remaining={remaining} size={config.webPageSize} />
+                {WHOKNEW_EMPTY}
+              </StateFrame>
+            )
+          ) : (
+            <WhoKnewRows notes={notes} config={config} />
+          )}
+          <ShowMore
+            href={viewHref(view, page + 1)}
+            remaining={remaining}
+            size={config.webPageSize}
+          />
+        </div>
+      </div>
       <CoingeckoAttribution notes={notes} url={config.attribution.coingeckoUrl} always />
-    </>
+    </div>
   );
 }
