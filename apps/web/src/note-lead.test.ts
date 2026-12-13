@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { detectToNote, leadEnd, leadOf, newsSeenToNote } from './note-lead.ts';
+import { span } from './span.ts';
+
+const AT = '2026-12-13T14:02:11.000Z';
+const after = (ms: number) => new Date(Date.parse(AT) + ms).toISOString();
+
+describe('the time from a trigger to its note', () => {
+  it('is the time between the two stored instants', () => {
+    expect(leadOf(AT, after(89_000))).toEqual({ from: AT, to: after(89_000), ms: 89_000 });
+  });
+
+  it.each([
+    ['no start', undefined, after(1_000)],
+    ['no end', AT, undefined],
+    ['an unreadable start', 'not a time', after(1_000)],
+    ['an end before the start (clock skew)', AT, after(-1_000)],
+    ['the same instant twice (a fixture copies its detection time)', AT, AT],
+  ])('is null for %s', (_name, from, to) => {
+    expect(leadOf(from, to)).toBeNull();
+  });
+
+  it('reads the detection and the note of a move note', () => {
+    const lead = detectToNote({ move: { detectedAt: AT }, createdAt: after(16_082) });
+    expect(lead?.ms).toBe(16_082);
+  });
+
+  it('skips a Who knew note that stores no ingest time', () => {
+    expect(newsSeenToNote({ news: {}, createdAt: AT })).toBeNull();
+  });
+
+  it('reads the ingest time of a Who knew note when it is stored', () => {
+    const news = { ingestedAt: AT };
+    expect(newsSeenToNote({ news, createdAt: after(134_000) })?.ms).toBe(134_000);
+  });
+});
+
+describe('how a lead reads', () => {
+  it.each([
+    [16_082, '16 s'],
+    [89_000, '1 min 29 s'],
+    [134_000, '2 min 14 s'],
+  ])('%i ms is %s', (ms, text) => {
+    expect(span(ms)).toBe(text);
+  });
+
+  it('drops the day of the end on the day of the start', () => {
+    expect(leadEnd({ from: AT, to: after(89_000) })).toBe('14:03:40 UTC');
+  });
+
+  it('keeps the day of an end on the next day', () => {
+    expect(leadEnd({ from: '2026-12-13T23:59:50.000Z', to: '2026-12-14T00:00:20.000Z' })).toBe(
+      '14 Dec 2026, 00:00:20 UTC',
+    );
+  });
+});

@@ -5,8 +5,10 @@ import { Card } from '@/components/card';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { FigureLink } from '@/components/figure-link';
+import { LeadLine } from '@/components/lead-line';
 import { formatTime } from '@/src/core';
 import { hostOf } from '@/src/format';
+import { newsSeenToNote } from '@/src/note-lead';
 
 const PUBLISHED_LABEL = 'Time the news was published';
 
@@ -21,7 +23,8 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 /**
  * What identifies the note and is not said elsewhere on the page: the pool it leads with, where the
- * news came from and when, and the id of the note. The window and the price after are in the verdict.
+ * news came from and when, how long after Angler ingested it the note was published, and the id of
+ * the note. The window and the price after are in the verdict.
  */
 export function NoteFacts({
   note,
@@ -33,6 +36,7 @@ export function NoteFacts({
   byId: ReadonlyMap<string, Evidence>;
 }) {
   const published = note.evidence.find((item) => item.label.startsWith(PUBLISHED_LABEL));
+  const seen = newsSeenToNote(note);
   return (
     <Card title="This note">
       <dl className="mt-2 space-y-3">
@@ -58,6 +62,11 @@ export function NoteFacts({
             )}
           </span>
         </Fact>
+        {seen && (
+          <Fact label="News seen to note">
+            <LeadLine lead={seen} from="Angler ingested the news" to="note published" />
+          </Fact>
+        )}
         <Fact label="Note id">
           <span className="flex items-center">
             <code className="min-w-0 break-all font-mono">{note.id}</code>

@@ -1,6 +1,6 @@
 import { EvidenceTable } from '@/components/evidence-table';
-import { utcSeconds } from '@/components/run-step';
 import { formatAddress, formatTime, PROVIDER_NAMES, plural } from '@/src/core';
+import { utcSeconds } from '@/src/note-lead';
 import type { CallInput, ToolCall } from '@/src/recorded-run';
 
 const inputText = ({ kind, value }: CallInput) =>
