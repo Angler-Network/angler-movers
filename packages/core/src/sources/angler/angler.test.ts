@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
+import { failureKind, UnreachableError } from '../../http.ts';
 import { createNewsSource } from './index.ts';
 import { apiNewsPageSchema, toNewsItems } from './schema.ts';
 
@@ -128,6 +129,36 @@ describe('angler live mode: a short failure', () => {
       `HTTP ${status}`,
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  /** A kept-alive socket the server already closed: fetch fails with no answer and no timeout. */
+  const dropped = async (): Promise<Response> => {
+    throw new TypeError('fetch failed', {
+      cause: Object.assign(new Error('other side closed'), { code: 'UND_ERR_SOCKET' }),
+    });
+  };
+
+  it('sends a read whose connection broke again at once, on a new connection', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(dropped)
+      .mockImplementation(async () => page());
+    vi.stubGlobal('fetch', fetchMock);
+    const feed = await createNewsSource(loadConfig(env)).newsFeed(SYMBOL, FROM, TO);
+    expect(feed.items).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads again after the wait when the connection keeps breaking, then names the network error', async () => {
+    const fetchMock = vi.fn(dropped);
+    vi.stubGlobal('fetch', fetchMock);
+    const failure = await createNewsSource(loadConfig(env))
+      .newsFeed(SYMBOL, FROM, TO)
+      .catch((error: unknown) => error);
+    expect(failure).toBeInstanceOf(UnreachableError);
+    expect(failureKind(failure)).toBe('no answer (UND_ERR_SOCKET)');
+    // Two tries on a new connection, before and after the wait.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it('gives up after the one retry', async () => {
