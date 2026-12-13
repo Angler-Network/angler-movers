@@ -25,7 +25,7 @@ export async function Stars({ repo }: { repo: ReturnType<typeof loadConfig>['sit
 
 /**
  * The public repository, with its star count once GitHub has answered; without it, no number. A
- * phone narrower than 360 px has no room for it in the top bar: the foot of the page has it.
+ * phone narrower than 375 px has no room for it in the top bar: the foot of the page has it.
  */
 export function GithubButton() {
   const { repo } = loadConfig().site;
@@ -35,7 +35,7 @@ export function GithubButton() {
       target="_blank"
       rel="noopener noreferrer"
       title={`${repo.name} on GitHub`}
-      className="inline-flex h-11 items-center max-[359px]:hidden gap-1.5 rounded-control border border-app-hairline px-2.5 text-label font-medium text-app-muted transition-colors hover:bg-app-card/60 hover:text-app-ink sm:order-last sm:h-9"
+      className="inline-flex h-11 items-center max-[374px]:hidden gap-1.5 rounded-control border border-app-hairline px-2.5 text-label font-medium text-app-muted transition-colors hover:bg-app-card/60 hover:text-app-ink sm:order-last sm:h-9"
     >
       <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4">
         <path d={GITHUB_MARK} fill="currentColor" />
