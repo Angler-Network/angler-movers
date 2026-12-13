@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { Geist_Mono, Sora } from 'next/font/google';
-import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
 import { TokenSearchLink } from '@/components/token-search';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { loadConfig } from '@/src/core';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/share';
 import './globals.css';
@@ -35,26 +35,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${sora.variable} ${mono.variable}`}>
       <body className="font-sans text-app-ink antialiased">
         <header className="border-b border-app-hairline bg-app-panel">
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-4">
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-3">
             <Link
               href="/"
               className="flex min-h-11 items-center gap-2 text-body font-semibold tracking-tight sm:text-title"
             >
-              {/* The Angler mark, light on dark themes and dark on light ones. */}
-              <Image
-                src="/brand/angler-mark-light.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="hidden size-6 dark:block"
-              />
-              <Image
-                src="/brand/angler-mark-dark.svg"
-                alt=""
-                width={24}
-                height={24}
-                className="size-6 dark:hidden"
-              />
+              <BrandMark className="size-6 text-app-ink" />
               <span>
                 Angler <span className="text-app-muted">Movers</span>
               </span>
