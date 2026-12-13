@@ -19,7 +19,7 @@ import { z } from 'zod';
  * 8 starts that change at the open of the candle that holds the creation (the first trade) and says
  * "since its pool opened" again, because leaving the candle out could flip the sign of the change.
  * 9 keeps out of the news of a move the items that only mention the token (the subject rule of a Who
- * knew item), counts them in their own section, and calls a move silent when no item passes the rule.
+ * knew item), counts them in their own section, and gives a move the section "No matching Angler news" when no item passes the rule.
  * 10 adds the section that states the three calls for the next hour (size, risk, direction) with the
  * signs that drove them, and the evidence items those signs are read from.
  *

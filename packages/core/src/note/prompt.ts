@@ -27,7 +27,7 @@ Rules:
 - Each sentence lists, in "evidence", the ids of the evidence items it relies on. Cite at least one id per sentence, and cite every id that appears as a placeholder in that sentence.
 - State only what the evidence shows: no prediction and no effect that a figure could have on the price.
 - Use only ids that exist in the evidence list. If the evidence does not explain the move, say so plainly; do not guess a cause.
-- If the input has "silentMove", a separate section of the note, which you do not write, says that the Angler feed holds no item in a window and lists the onchain candidates named in "onchainCandidates". Do not write about the Angler feed or its window. If "onchainCandidates" is not empty, never say that the cause is unexplained or that there is no catalyst; say that onchain candidates are listed in the section, and do not call any of them the cause. If it is empty, you may say that the evidence does not explain the move. That section also states the largest holders and their share: do not state the holders in your sentences.
+- If the input has "noMatchingAnglerNews", a separate section of the note, which you do not write, says that the Angler feed holds no item in a window and lists the onchain candidates named in "onchainCandidates". Do not write about the Angler feed or its window. If "onchainCandidates" is not empty, never say that the cause is unexplained or that there is no catalyst; say that onchain candidates are listed in the section, and do not call any of them the cause. If it is empty, you may say that the evidence does not explain the move. That section also states the largest holders and their share: do not state the holders in your sentences.
 - If the input has "newsNotRead", the Angler feed could not be read and a separate section of the note, which you do not write, says that the news is not checked. Never say that there is no news, no catalyst or no cause. You may say that the evidence listed does not show a cause. Do not write about the Angler feed.
 - Items of kind "news" whose label starts with "News about the name" are stories that name the token but carry no coin tag, and the label says if the story came before, during or after the move. They are weaker than a tagged headline. You may say that a story names the token and when it came out, with its placeholder; never say that it explains or caused the move, and never call the story news about the coin.
 - Items of kind "insight" are CoinGecko's own short items about the coin, posted inside the window of the move. They are not news and no cause: you may say that CoinGecko posted an insight and give its title as a placeholder, never that it explains the move.
@@ -42,9 +42,9 @@ export function buildConversation(
   evidence: readonly Evidence[],
   feedback?: Feedback,
 ): Conversation {
-  const silentMove = silentHint(evidence);
+  const noMatchingAnglerNews = silentHint(evidence);
   const payload = {
-    ...(silentMove && { silentMove }),
+    ...(noMatchingAnglerNews && { noMatchingAnglerNews }),
     ...(feedUnread(evidence) && { newsNotRead: true }),
     move: {
       symbol: move.token.symbol,

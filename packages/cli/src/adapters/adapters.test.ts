@@ -245,7 +245,9 @@ describe('discord channel', () => {
       const sentence = { text: 'Price {e1}, then {e1}, then {e1}.', evidence: ['e1'] };
       return {
         ...note,
-        sections: [{ title: 'Silent move', sentences: Array(sentences).fill(sentence) }],
+        sections: [
+          { title: 'No matching Angler news', sentences: Array(sentences).fill(sentence) },
+        ],
       };
     };
 
@@ -253,7 +255,7 @@ describe('discord channel', () => {
       reply = { status: 204, body: {} };
       expect(await discord().send(noteOf(6))).toEqual({ ok: true });
       expect(sentEmbed().description.length).toBeLessThanOrEqual(DISCORD_EMBED_DESCRIPTION_LIMIT);
-      expect(sentEmbed().description).toContain('**Silent move**');
+      expect(sentEmbed().description).toContain('**No matching Angler news**');
       expect(sentEmbed().description).toContain('Price +23.40%, then +23.40%, then +23.40%.');
     });
 
@@ -268,7 +270,7 @@ describe('discord channel', () => {
       expect(embed.description).toContain(SHORT_POST_TEXT);
       expect(embed.description).toContain('[Full note](<https://movers.example.com/notes/n1>)');
       expect(embed.description).toContain('Powered by CoinGecko API');
-      expect(embed.description).not.toContain('Silent move');
+      expect(embed.description).not.toContain('No matching Angler news');
       expect(embedLength(embed)).toBeLessThanOrEqual(DISCORD_EMBED_TOTAL_LIMIT);
     });
 
