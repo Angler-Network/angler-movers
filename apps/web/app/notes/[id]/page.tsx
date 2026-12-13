@@ -81,16 +81,16 @@ export default async function NotePage({ params }: Props) {
         </div>
       </div>
 
+      <p className="mb-2 text-label text-app-muted">
+        Figures as read at <time dateTime={figuresAt(note)}>{formatTime(figuresAt(note))}</time>.
+        The price of a fast token can be far from it minutes later.
+      </p>
       <h1 className="mb-4 text-section font-semibold leading-tight">
         <NoteText text={draft.headline} byId={byId} />
       </h1>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card>
-          <p className="mb-2 text-label text-app-muted">
-            Figures as read at <time dateTime={figuresAt(note)}>{formatTime(figuresAt(note))}</time>
-            . The price of a fast token can be far from it minutes later.
-          </p>
           <SentenceList sentences={draft.sentences} byId={byId} />
         </Card>
 
