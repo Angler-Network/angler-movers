@@ -32,7 +32,7 @@ const progressSchema = z.object({
  * and an event whose note is stored is skipped at the cost of one store read, so the notes already
  * written stay. A change of what a note says raises `NOTE_FORMATS.whoknew` instead.
  */
-const LINK_RULES = 1;
+const LINK_RULES = 2;
 
 export interface BackfillDeps {
   config: Config;
@@ -110,7 +110,12 @@ export async function backfillWhoKnew(
       }
     }
   }
-  const items = [...byId.values()].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  // The last hours first, so a budget spent on old news never leaves today without notes; oldest
+  // first within each part, so a story is still merged into its first item.
+  const recentFrom = to.getTime() - config.whoKnew.backfillRecentHours * MS_PER_HOUR;
+  const oldestFirst = [...byId.values()].sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+  const isRecent = (news: ArrivedNews) => Date.parse(news.publishedAt) >= recentFrom;
+  const items = [...oldestFirst.filter(isRecent), ...oldestFirst.filter((news) => !isRecent(news))];
   const result: BackfillResult = {
     items: items.length,
     alreadyDone: items.filter((news) => done.has(news.id)).length,

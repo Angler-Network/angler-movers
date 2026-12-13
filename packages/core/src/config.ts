@@ -63,6 +63,13 @@ const envSchema = z
     COINGECKO_DEMO_BASE_URL: z.url().default('https://api.coingecko.com/api/v3'),
     GECKOTERMINAL_SITE_URL: z.url().default('https://www.geckoterminal.com'),
     COINGECKO_MARKETS_CATEGORY: z.string().min(1).default('solana-ecosystem'),
+    /** The coin of the chain itself (CoinGecko id) and the mint it trades under in the pools: SOL as wrapped SOL. */
+    COINGECKO_NATIVE_COIN_ID: z.string().min(1).default('solana'),
+    COINGECKO_NATIVE_MINT: z
+      .string()
+      .min(32)
+      .max(44)
+      .default('So11111111111111111111111111111111111111112'),
     COINGECKO_MARKETS_PER_PAGE: z.coerce.number().int().min(1).max(250).default(50),
     // The top-holders route returns 40 holders at most on Solana.
     COINGECKO_TOP_HOLDERS: z.coerce.number().int().min(1).max(40).default(10),
@@ -242,6 +249,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       siteUrl: env.COINGECKO_SITE_URL,
       terminalUrl: env.GECKOTERMINAL_SITE_URL,
       network: 'solana',
+      nativeCoin: { id: env.COINGECKO_NATIVE_COIN_ID, mint: env.COINGECKO_NATIVE_MINT },
       vsCurrency: 'usd',
       priceChangeWindows: '1h,24h',
       marketsCategory: env.COINGECKO_MARKETS_CATEGORY,

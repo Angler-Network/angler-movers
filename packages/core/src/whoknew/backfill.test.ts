@@ -82,11 +82,12 @@ function harness(maxItems = 3) {
 }
 
 describe('backfillWhoKnew', () => {
-  it('writes notes oldest news first, says why an event has none, and counts the calls', async () => {
+  it('writes the notes of the last hours first, oldest first within them, says why an event has none, and counts the calls', async () => {
     const h = harness();
     const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
-    expect(h.analysed).toEqual([1, 2, 3]);
-    expect(h.written).toEqual(['1-MintA', '3-MintA']);
+    // News 2 (20 h) and 3 (5 h) are within the last 48 hours; news 1 (50 h) comes after them.
+    expect(h.analysed).toEqual([2, 3, 1]);
+    expect(h.written).toEqual(['3-MintA', '1-MintA']);
     expect(result).toMatchObject({
       items: 3,
       events: 3,
@@ -113,11 +114,11 @@ describe('backfillWhoKnew', () => {
     const h = harness();
     const first = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 8 });
     expect(first.stoppedByBudget).toBe(true);
-    expect(h.analysed).toEqual([1]);
+    expect(h.analysed).toEqual([2]);
     const second = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
     expect(second).toMatchObject({ alreadyDone: 1, stoppedByBudget: false });
-    expect(h.analysed).toEqual([1, 2, 3]);
-    expect(h.written).toEqual(['1-MintA', '3-MintA']);
+    expect(h.analysed).toEqual([2, 3, 1]);
+    expect(h.written).toEqual(['3-MintA', '1-MintA']);
   });
 
   it('decides the news items again when its progress was kept under earlier linking rules', async () => {
@@ -126,7 +127,7 @@ describe('backfillWhoKnew', () => {
     await writeFile(file, JSON.stringify({ news: [1, 2, 3], format: NOTE_FORMATS.whoknew }));
     const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
     expect(result.alreadyDone).toBe(0);
-    expect(h.analysed).toEqual([1, 2, 3]);
+    expect(h.analysed).toEqual([2, 3, 1]);
   });
 
   it('decides the news items again when its progress was kept under an earlier format', async () => {
@@ -135,7 +136,7 @@ describe('backfillWhoKnew', () => {
     await writeFile(file, JSON.stringify({ news: [1, 2, 3], format: 7 }));
     const result = await backfillWhoKnew(h.deps, { days: 30, maxCalls: 1_000 });
     expect(result).toMatchObject({ alreadyDone: 0, written: 2 });
-    expect(h.analysed).toEqual([1, 2, 3]);
+    expect(h.analysed).toEqual([2, 3, 1]);
   });
 
   it('stops between two news items when its signal aborts', async () => {

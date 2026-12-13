@@ -38,6 +38,7 @@ export const whoKnewEnvShape = {
   // `movers whoknew backfill` reads the news of this many days, and stops once it has made this many
   // CoinGecko calls (a rerun goes on where it stopped).
   WHOKNEW_BACKFILL_DAYS: z.coerce.number().int().min(1).max(30).default(30),
+  WHOKNEW_BACKFILL_RECENT_HOURS: z.coerce.number().int().min(1).max(720).default(48),
   WHOKNEW_BACKFILL_MAX_CALLS: z.coerce.number().int().min(1).default(3_000),
   // The watcher runs that backfill once on start, in live mode, so a new data folder or a new note format fills without a command.
   WHOKNEW_BACKFILL_ON_START: z.stringbool().default(true),
@@ -102,6 +103,7 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     priceMovePct: env.WHOKNEW_PRICE_MOVE_PCT,
     leadHours: env.WHOKNEW_LEAD_HOURS,
     backfillDays: env.WHOKNEW_BACKFILL_DAYS,
+    backfillRecentHours: env.WHOKNEW_BACKFILL_RECENT_HOURS,
     backfillFile: 'whoknew-backfill.json',
     /** The news of a coin is read in slices of this many days: one read returns the newest items only, so a long window would reach no further back than its newest items. */
     backfillSliceDays: 3,
