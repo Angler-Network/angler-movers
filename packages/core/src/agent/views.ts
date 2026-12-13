@@ -132,6 +132,12 @@ export function whoKnewSplitView(note: WhoKnewNote, config: Rules) {
     : undefined;
 }
 
+/** Dollars to the cent and percents to two decimals: the precision a page shows; the evidence keeps the stored value. */
+const USD_DECIMALS = 2;
+const PCT_DECIMALS = 2;
+const rounded = (value: number | undefined, decimals: number): number | null =>
+  value === undefined ? null : Number(value.toFixed(decimals));
+
 /** The verdict of a note with its text in plain words and the figures it rests on. */
 export function whoKnewVerdict(note: WhoKnewNote, config: Rules): WhoKnewVerdict | null {
   const rules = { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd };
@@ -142,10 +148,10 @@ export function whoKnewVerdict(note: WhoKnewNote, config: Rules): WhoKnewVerdict
   return {
     label: verdict.label,
     text: toPlainText(verdict.text, byId),
-    bought: numberOf(byId, pool?.buyUsd) ?? null,
-    sold: numberOf(byId, pool?.sellUsd) ?? null,
+    bought: rounded(numberOf(byId, pool?.buyUsd), USD_DECIMALS),
+    sold: rounded(numberOf(byId, pool?.sellUsd), USD_DECIMALS),
     wallets: numberOf(byId, pool?.wallets) ?? null,
-    priceAfterPct: numberOf(byId, pool?.after?.change) ?? null,
+    priceAfterPct: rounded(numberOf(byId, pool?.after?.change), PCT_DECIMALS),
     covered: byId.get(pool?.covered ?? '')?.value === 'yes',
   };
 }

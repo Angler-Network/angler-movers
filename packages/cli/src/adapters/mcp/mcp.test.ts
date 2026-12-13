@@ -81,6 +81,10 @@ describe('MCP server over an in-memory transport', () => {
       covered: expect.any(Boolean),
     });
     expect(parsed[0]?.verdict?.text).not.toMatch(/\{e\d+\}/);
+    // Figures at the precision a page shows: cents and two decimals of a percent, never a long float.
+    for (const figure of [parsed[0]?.verdict?.bought, parsed[0]?.verdict?.priceAfterPct]) {
+      if (typeof figure === 'number') expect(Number(figure.toFixed(2))).toBe(figure);
+    }
     expect(parsed[0]?.path).toBe(`/who-knew/${parsed[0]?.id}`);
 
     const listed = await client.callTool({
