@@ -149,11 +149,11 @@ describe('the tiles of the track record', () => {
 
 describe('the threshold of a sharp drop', () => {
   it('names the fall a risk call is judged by, from the edge it is given', () => {
-    expect(callText('risk', 'no_crash', 28.79)).toBe('no drop of 28.8% or more');
-    expect(callText('risk', 'crash', 28.79)).toBe('a drop of 28.8% or more');
+    expect(callText('risk', 'no_crash', 28.79)).toBe('no drop of 28.79% or more');
+    expect(callText('risk', 'crash', 28.79)).toBe('a drop of 28.79% or more');
     expect(callText('size', 'large', 28.79)).toBe('large move');
     expect(dropLine(28.79)).toBe(
-      'A sharp drop is a lowest price of the hour 28.8% or more under the price of the note.',
+      'A sharp drop is a lowest price of the hour 28.79% or more under the price of the note.',
     );
   });
 });

@@ -3,6 +3,8 @@ import { formatCount, plural } from './core.ts';
 
 const percent = (share: number): string => shareText(share);
 
+const EDGE_DECIMALS = 2;
+
 /**
  * Says which notes the hit rate counts. The rate covers every stored grade, also the grades of
  * earlier note versions whose text is hidden; the progress line below it covers this version only.
@@ -60,8 +62,8 @@ export const CLASS_TEXT: Record<string, string> = {
   unclear: 'unclear',
 };
 
-/** A threshold of the results file as a reader checks it: one decimal, "28.8%". */
-export const edgePercent = (pct: number): string => `${Math.round(pct * 10) / 10}%`;
+/** A threshold of the results file with two decimals, "28.79%", as the note states it. */
+export const edgePercent = (pct: number): string => `${pct.toFixed(EDGE_DECIMALS)}%`;
 
 /** What a sharp drop is, so a grade of the risk call can be checked. */
 export const dropLine = (crashPct: number): string =>
