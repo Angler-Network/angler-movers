@@ -64,7 +64,14 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],
   '/token/[mint]': () => [event.symbol, 'Before the news', ATTRIBUTION],
-  '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
+  '/who-knew': () => [
+    'Who knew?',
+    event.symbol,
+    'Published',
+    // A median of price changes, not a price.
+    'Median price change in the hour after',
+    ATTRIBUTION,
+  ],
   '/who-knew/buyers': () => [
     'Repeat early buyers',
     'does not show who owns a wallet or why it bought',
