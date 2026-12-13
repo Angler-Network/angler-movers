@@ -151,7 +151,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | Page | What it holds |
 | --- | --- |
 | [docs/screenshots.md](docs/screenshots.md) | Every picture of the live instance, with what each one shows |
-| [docs/features.md](docs/features.md) | Move notes, silent movers, repeat early buyers, the Who knew watcher, self-grading, wallet follow, posts to Telegram and Discord, the web view |
+| [docs/features.md](docs/features.md) | Move notes, moves with no matching Angler news, repeat early buyers, the Who knew watcher, self-grading, wallet follow, posts to Telegram and Discord, the web view |
 | [docs/commands.md](docs/commands.md) | Every command, every page of the web view, every variable of live mode, the language model |
 | [docs/mcp.md](docs/mcp.md) and [docs/agents.md](docs/agents.md) | The MCP server over stdio and over HTTP, the JSON routes, the tools and their cost |
 | [docs/coingecko-calls.md](docs/coingecko-calls.md) | Every CoinGecko route, the cache, the call budget, the attribution |

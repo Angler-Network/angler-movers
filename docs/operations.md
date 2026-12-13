@@ -8,7 +8,7 @@ Demo mode runs on one recorded set in `packages/core/fixtures`: CoinGecko respon
 
 ```sh
 npm run record-fixtures              # a full new set (replaces the old one if the run ends well)
-npm run record-fixtures -- --silent  # add the silent move to the set
+npm run record-fixtures -- --silent  # add a move with no matching Angler news to the set
 npm run record-fixtures -- --whoknew # record the Who knew event
 npm run record-fixtures -- --grades  # record the candles of each note's pool: two days before it (the features of the calls) to the end of its hour (the grade)
 npm run record-fixtures -- --drafts  # write the note drafts again on the recorded evidence
