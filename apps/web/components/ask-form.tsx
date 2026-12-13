@@ -19,8 +19,8 @@ export function AskForm({
           Why did this token move?
         </label>
         <p id="ask-hint" className="mt-0.5 text-body text-app-muted">
-          Type a symbol or paste a Solana mint. A note younger than its window opens at once; else
-          the agent writes one now, in about a minute.
+          A symbol or a Solana mint. A recent note opens at once; else the agent writes one in about
+          a minute.
         </p>
         <div className="mt-2 flex gap-2">
           <input
