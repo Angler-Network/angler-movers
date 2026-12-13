@@ -23,7 +23,7 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 
 ## Phase 3b: "Who knew?" headline feature (8 to 12 December, top priority)
 
-Added by lead decision on 8 December, on top of everything above. Nothing built is dropped.
+Added on 8 December, on top of everything above. Nothing built is dropped.
 
 - News arrival: the Angler realtime channel (`POST /v1/ws/ticket`, `coin.*` channels) or a short poll; map the news coin to a Solana mint with CoinGecko data.
 - Trade buffer (superseded for Who knew notes by the trades range route, which has no 300-trade limit; the buffer now serves the "Early buyers are active" notes): the trades route returns at most 300 recent trades (about one minute on a busy pool). Keep a short rolling buffer of trades for the pools in scope (followed and trending tokens), within the call budget, and add a filtered call for large trades (`trade_volume_in_usd_greater_than`) that reaches further back.

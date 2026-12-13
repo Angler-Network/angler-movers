@@ -1,6 +1,6 @@
 # Deploy
 
-This page tells the person who runs the live instance how to start Angler Movers from the Docker image. It does not deploy anything. The lead does that after approval.
+This page tells the person who runs the live instance how to start Angler Movers from the Docker image. It does not deploy anything. The owner does that.
 
 ## What runs
 
@@ -18,7 +18,7 @@ The MCP server (`movers mcp`) is a third command. It talks over stdio, so it ope
 
 Both processes load the same `packages/core` source, the same fixtures and the same `node_modules`. The web app loads core at run time, so it needs the full workspace. Two images would copy the same 500 MB of dependencies twice. One image is smaller on disk and has one build to check.
 
-The image uses `node:26-alpine3.25` (Node 26.14.0, checked on 8 December 2026). It is 941 MB. The same image on `node:26-trixie-slim` is 1.05 GB. The image runs as the user `node` (uid 1000). It has no secrets: all settings come from environment variables at run time.
+The image uses `node:26-alpine3.25` (Node 26.14.0, checked on 8 December 2026); the code needs Node.js 24 or later. It is 941 MB. The same image on `node:26-trixie-slim` is 1.05 GB. The image runs as the user `node` (uid 1000). It has no secrets: all settings come from environment variables at run time.
 
 ## Environment variables
 
@@ -180,7 +180,7 @@ LLM_MODEL=<model name that the gateway serves>
 
 Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` to use the Anthropic API. `LLM_TIMEOUT_MS` (default 60000) sets how long the watcher waits for the model: with `LLM_STREAM=true` (OpenAI-compatible servers, off by default), the longest gap between two parts of the reply. Each process (web view, watcher, Who knew watcher) runs at most `LLM_MAX_CONCURRENCY` model calls at once (default 2); a call over the limit waits. A connection failure is tried again `LLM_CONNECT_RETRIES` times (default 2), and the log line names its cause (for example `UND_ERR_SOCKET: other side closed`) and how long the call ran.
 
-## What the lead must provide
+## What the operator must provide
 
 | Item | Variable | Needed for |
 | --- | --- | --- |

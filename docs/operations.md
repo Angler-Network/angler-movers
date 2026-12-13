@@ -24,7 +24,7 @@ npm run typecheck
 npm test
 ```
 
-A test stays only if it can catch a regression that a user or a judge would see, or a wrong number. The layers:
+A test stays only if it can catch a regression that a reader would see, or a wrong number. The layers:
 
 - **Unit** (`npm test`): the grounding check, the move detector, the grader, the Who knew analysis and the repeat buyers, the schemas of external responses.
 - **Contract** (`npm test`): `fixtures.contract.test.ts` parses every fixture file with the schema of its directory, so a fixture that drifts from the API fails.

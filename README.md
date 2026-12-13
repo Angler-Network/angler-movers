@@ -12,7 +12,7 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
 ```
 
-The command needs Node.js 24 or later and no key. The demo ran on Node.js 24.22.1; `.nvmrc` pins 26, the version of the deploy image. It prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. When the output is piped, or with `--markdown`, it prints the Markdown note with a link on every figure.
+The command needs Node.js 24 or later and no key (`.nvmrc` pins 24, the version CI runs; the deploy image runs 26). It prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. When the output is piped, or with `--markdown`, it prints the Markdown note with a link on every figure.
 
 ## What to check
 
@@ -74,7 +74,7 @@ All four pictures are demo data: the production build in demo mode, from the rec
 
 The home page on a 1280 px screen. The status line says demo mode runs no agent. Under it the page leads with a Who knew note about ETCHY: the verdict "Unusual buying before", the count of buyers before publication, the news item and when it was published, the USD bought and sold in the 15 minutes before it, and the price change after. "Moving now" lists the moves (PUMP, PQC, QI, ANSEM): each card has the change and its period, a label for what the data shows next to the move ("Seen with news", "Cause not known"), the volume and liquidity of the top pool, and a link to the move note. A filter field narrows the list, and the box "Your tokens" at the end previews the tokens a wallet holds.
 
-![The home page in demo mode: the status line, the lead Who knew note about ETCHY, then the move cards and the wallet box](docs/screenshots/home.png)
+![The home page in demo mode: the status line, the first Who knew note, about ETCHY, then the move cards and the wallet box](docs/screenshots/home.png)
 
 A Who knew note about ETCHY with the sheet of a figure open. Behind the sheet: the verdict and its sentence, the facts of the note, the chart of the USD bought and sold in each minute around the news, and "Buyers before publication" (1 buyer in this pool, 2 more in other pools). The sheet is what a click on the figure "Bought" opens: its value, the 10 transactions of the window that add up to $1,173.95 (time, side, wallet, USD, explorer link), and the CoinGecko API call that returned them, without the key.
 

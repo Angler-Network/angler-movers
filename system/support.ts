@@ -10,7 +10,7 @@ export const repo = fileURLToPath(new URL('../', import.meta.url));
 export const MAIN = join(repo, 'packages/cli/src/main.ts');
 export const FIXTURES = join(repo, 'packages/core/fixtures');
 
-/** What a judge has: the PATH and nothing else. No key, no `.env`, demo mode by default. */
+/** What a first-time reader has: the PATH and nothing else. No key, no `.env`, demo mode by default. */
 export function cleanEnv(extra: Record<string, string> = {}): Record<string, string> {
   return { PATH: process.env.PATH ?? '', ...extra };
 }

@@ -37,7 +37,7 @@ async function fixtureNotes(config: Config): Promise<Note[]> {
 
 /**
  * The one place the web view gets its notes: the store the CLI writes to. In demo mode an empty
- * store falls back to the recorded fixtures, so the view is never blank for a judge.
+ * store falls back to the recorded fixtures, so the view is never blank on a first run.
  */
 export async function listNotes(config: Config): Promise<Note[]> {
   const stored = await createNoteStore(config).list();

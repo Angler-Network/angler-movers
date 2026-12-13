@@ -144,7 +144,7 @@ const envSchema = z
     DISCORD_WEBHOOK_URL: z.string().optional(),
 
     // Where the web view of a note lives. A channel with a short limit links to it. Optional.
-    // A local web view (http://localhost:3000) is a valid place for a judge who runs it themselves.
+    // A local web view (http://localhost:3000) is a valid place for anyone who runs it themselves.
     NOTE_BASE_URL: z
       .url({
         protocol: /^https?$/,

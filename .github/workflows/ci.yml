@@ -41,7 +41,7 @@ jobs:
           if-no-files-found: ignore
       - run: npm run build -w apps/web
 
-  # The built artifact, started as a judge starts it and used from outside, in demo mode with no key.
+  # The built artifact, started as a reader starts it from the README and used from outside, in demo mode with no key.
   system:
     runs-on: ubuntu-latest
     timeout-minutes: 15
