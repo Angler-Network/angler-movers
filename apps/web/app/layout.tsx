@@ -1,10 +1,11 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist_Mono, Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { GithubButton } from '@/components/github-button';
 import { LiveDot } from '@/components/live-dot';
 import { MainNav } from '@/components/main-nav';
+import { MobileNav } from '@/components/mobile-nav';
 import { SiteFooter } from '@/components/site-footer';
 import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle';
 import { TokenSearchLink } from '@/components/token-search';
@@ -32,6 +33,9 @@ export function generateMetadata(): Metadata {
   };
 }
 
+// Lets the phone tab bar sit above the home indicator: env(safe-area-inset-bottom) is 0 without it.
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${mono.variable}`} suppressHydrationWarning>
@@ -39,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: a fixed script of our own, run before paint. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="font-sans text-app-ink antialiased">
+      <body className="pb-tab-bar font-sans text-app-ink antialiased sm:pb-0">
         <header className="border-b border-app-hairline bg-app-panel">
           <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2 px-4 py-1.5 sm:gap-x-3 md:px-6">
             <Link
@@ -67,6 +71,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <SiteFooter />
+        <MobileNav />
       </body>
     </html>
   );

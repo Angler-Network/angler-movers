@@ -64,7 +64,8 @@ test('Who knew: list to an event, a buyer in the explorer in a new tab, and back
     route.fulfill({ contentType: 'text/html', body: '<title>explorer</title>' }),
   );
   await page.goto('/');
-  await page.locator('header').getByRole('link', { name: 'Who knew', exact: true }).click();
+  // The header nav on a wide screen, the tab bar on a phone: one of the two is shown.
+  await page.getByRole('navigation').getByRole('link', { name: 'Who knew', exact: true }).click();
   await expect(page).toHaveURL('/who-knew');
   await page.locator(`a[href="/who-knew/${whoKnew.id}"]`).click();
   await expect(page).toHaveURL(`/who-knew/${whoKnew.id}`);
@@ -238,7 +239,10 @@ test('the first note of the Who knew list starts on the first screen of a 320 px
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/who-knew');
-  expect((await whoKnewRow(page).boundingBox())?.y ?? Infinity).toBeLessThan(640);
+  const bar = await page.getByRole('navigation', { name: 'Primary' }).boundingBox();
+  expect((await whoKnewRow(page).boundingBox())?.y ?? Infinity, 'above the tab bar').toBeLessThan(
+    bar?.y ?? 0,
+  );
 });
 
 test.describe('the wallet field', () => {
@@ -492,8 +496,8 @@ for (const width of [1280, 390, 360, 320]) {
     for (const path of ['/', '/who-knew', '/token', '/no-such-page']) {
       await page.goto(path);
       const header = await page.locator('header').boundingBox();
-      // The logo row (and, on a phone, the nav under it): never a third row.
-      expect(header?.height, `${path} header`).toBeLessThan(width === 1280 ? 70 : 105);
+      // One row of 44 px targets; on a phone the nav is the tab bar at the bottom, not a second row.
+      expect(header?.height, `${path} header`).toBeLessThan(70);
       expect(
         await page.locator('main input[type="search"], main input[type="text"]').count(),
         `${path} fields`,

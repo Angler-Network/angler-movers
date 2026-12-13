@@ -26,6 +26,8 @@
   --container-note: 70rem;
   --spacing-avatar-list: 2.5rem;
   --spacing-avatar-detail: 3rem;
+  /* The phone tab bar with the home indicator under it: h-tab-bar, pb-tab-bar, bottom-tab-bar. */
+  --spacing-tab-bar: calc(3.5rem + env(safe-area-inset-bottom));
 
   --color-app-accent: rgb(var(--app-accent));
   --color-app-brand: rgb(var(--app-brand));
