@@ -66,6 +66,7 @@ export default async function TokenPage({ params }: Props) {
         <div className="mb-8">
           <MovingTable
             rows={moving.map((item) => ({ item, count: 1, since: item.at }))}
+            markets={new Map()}
             siteDemo={config.demoMode}
             subtitle={`Every move of ${symbol} in the list, newest first.`}
           />

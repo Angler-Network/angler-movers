@@ -4,17 +4,13 @@ import { Badge } from '@/components/badge';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { marketTable as t } from '@/components/ui/market-table';
+import { Sparkline } from '@/components/ui/sparkline';
 import { ageOf, spanOf } from '@/src/age';
 import { newPoolLead } from '@/src/card-states';
-import { causeLabel } from '@/src/core';
+import { causeLabel, formatPrice, formatUsd, signedPct } from '@/src/core';
 import { searchText } from '@/src/format';
-
-const NEWS_TEXT = {
-  yes: 'In the Angler feed',
-  name: 'About the name',
-  no: 'None in the feed',
-  'not-checked': 'Not checked',
-} as const;
+import type { TokenMarket } from '@/src/markets';
+import { type MovingTab, TABS, tabHref } from '@/src/moving-tabs';
 
 type Figure = NonNullable<MovingNow['change']>;
 
@@ -25,13 +21,28 @@ export interface MovingRow {
   since: string;
 }
 
-function Row({ row, siteDemo }: { row: MovingRow; siteDemo: boolean }) {
+const NONE = (
+  <span className={t.missing}>
+    —<span className="sr-only">not read</span>
+  </span>
+);
+
+function Row({
+  row,
+  market,
+  siteDemo,
+}: {
+  row: MovingRow;
+  market: TokenMarket | undefined;
+  siteDemo: boolean;
+}) {
   const { item, count, since } = row;
   const { move, change, volume, liquidity, created, note } = item;
   const byId = new Map<string, Figure>(
     [change, volume, liquidity].flatMap((figure) => (figure ? [[figure.id, figure] as const] : [])),
   );
   const up = move.changePct >= 0;
+  const day = market?.change24h;
   return (
     <tr data-mint={move.token.mint} data-search={searchText(move.token)} className={t.row}>
       <td className={t.tdLeft}>
@@ -39,11 +50,21 @@ function Row({ row, siteDemo }: { row: MovingRow; siteDemo: boolean }) {
           <TokenAvatar symbol={move.token.symbol} image={move.token.image} />
           <span className="flex min-w-0 flex-col leading-tight">
             <span className="font-semibold text-app-ink">{move.token.symbol}</span>
-            <span className="max-w-[160px] truncate text-[11px] text-app-faint">
+            <span className="max-w-[140px] truncate text-[11px] text-app-faint">
               {move.token.name}
             </span>
           </span>
         </span>
+      </td>
+      <td className={`${t.td} text-app-ink`}>
+        {market?.price !== undefined ? formatPrice(market.price) : NONE}
+      </td>
+      <td className={`${t.td} hidden sm:table-cell`}>
+        {day === undefined ? (
+          NONE
+        ) : (
+          <span className={day >= 0 ? 'text-app-up' : 'text-app-down'}>{signedPct(day)}</span>
+        )}
       </td>
       <td className={t.td}>
         {move.sinceOpen ? (
@@ -62,29 +83,37 @@ function Row({ row, siteDemo }: { row: MovingRow; siteDemo: boolean }) {
           </span>
         )}
       </td>
-      <td className={`${t.td} ${t.muted} hidden sm:table-cell`}>
-        <FigureLink id={volume?.id} byId={byId} />
-      </td>
       <td className={`${t.td} ${t.muted} hidden md:table-cell`}>
-        <FigureLink id={liquidity?.id} byId={byId} />
+        {market?.volume24h !== undefined ? (
+          formatUsd(market.volume24h)
+        ) : (
+          <FigureLink id={volume?.id} byId={byId} />
+        )}
+      </td>
+      <td className={`${t.td} hidden md:table-cell`}>
+        {market?.spark ? (
+          <Sparkline points={market.spark} label={`${move.token.symbol}, 7 days of the top pool`} />
+        ) : (
+          NONE
+        )}
       </td>
       <td className={`${t.td} hidden lg:table-cell`}>
         <span className="inline-flex flex-col items-end gap-0.5 leading-tight">
           <Badge>{causeLabel(item.cause)}</Badge>
-          <span className="text-[11px] text-app-faint">{NEWS_TEXT[item.news]}</span>
-        </span>
-      </td>
-      <td className={`${t.td} ${t.muted} hidden sm:table-cell`}>
-        <span className="inline-flex flex-col items-end leading-tight">
-          <span>{siteDemo || item.demo ? 'Recorded' : ageOf(item.at)}</span>
-          {count > 1 && (
-            <Link
-              href={`/token/${move.token.mint}`}
-              className="text-[11px] text-app-faint underline-offset-2 hover:underline"
-            >
-              {count} moves{!item.demo && ` in ${spanOf(since)}`}
-            </Link>
-          )}
+          <span className="text-[11px] text-app-faint">
+            {siteDemo || item.demo ? 'Recorded' : ageOf(item.at)}
+            {count > 1 && (
+              <>
+                {' · '}
+                <Link
+                  href={`/token/${move.token.mint}`}
+                  className="underline-offset-2 hover:underline"
+                >
+                  {count} moves{!item.demo && ` in ${spanOf(since)}`}
+                </Link>
+              </>
+            )}
+          </span>
         </span>
       </td>
       <td className={t.td}>
@@ -107,17 +136,23 @@ function Row({ row, siteDemo }: { row: MovingRow; siteDemo: boolean }) {
 }
 
 /**
- * The tokens moving now, as the markets table of Angler Trade: one row per token, its newest move, each figure a
- * link to its source, and the note one press away.
+ * The tokens moving now, as the markets table of Angler Trade: tabs that order the rows, one row per
+ * token with its live price, 24 h change, the move the agent found, volume and a 7 d line, and the
+ * note one press away. The move is a stored figure with its source; the market columns are read live.
  */
 export function MovingTable({
   rows,
+  markets,
   siteDemo,
   subtitle,
+  tab,
 }: {
   rows: readonly MovingRow[];
+  markets: ReadonlyMap<string, TokenMarket>;
   siteDemo: boolean;
   subtitle: string;
+  /** The tab the rows are ordered by; without it the table shows no tabs. */
+  tab?: MovingTab | undefined;
 }) {
   return (
     <section aria-labelledby="moving-now" className={t.frame}>
@@ -127,27 +162,49 @@ export function MovingTable({
         </h2>
         <p className={t.subtitle}>{subtitle}</p>
       </div>
+      {tab && (
+        <nav
+          aria-label="Order the moves"
+          className="flex gap-1 overflow-x-auto border-b border-app-hairline px-3"
+        >
+          {TABS.map(({ key, label }) => (
+            <Link
+              key={key}
+              href={tabHref(key)}
+              aria-current={key === tab ? 'true' : undefined}
+              className={`inline-flex min-h-11 shrink-0 items-center px-2.5 text-[13px] font-medium transition-colors ${
+                key === tab ? 'accent-tab' : 'text-app-muted hover:text-app-ink'
+              }`}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <div className={t.scroll}>
         <table className={t.table}>
           <thead className={t.head}>
             <tr>
               <th scope="col" className={t.thLeft}>
-                Token
+                Asset
               </th>
               <th scope="col" className={t.th}>
-                Change
+                Price
               </th>
               <th scope="col" className={`${t.th} hidden sm:table-cell`}>
-                Traded
+                24h
+              </th>
+              <th scope="col" className={t.th}>
+                Move
               </th>
               <th scope="col" className={`${t.th} hidden md:table-cell`}>
-                Liquidity
+                24h vol
+              </th>
+              <th scope="col" className={`${t.th} hidden md:table-cell`}>
+                7d
               </th>
               <th scope="col" className={`${t.th} hidden lg:table-cell`}>
-                Cause and news
-              </th>
-              <th scope="col" className={`${t.th} hidden sm:table-cell`}>
-                Seen
+                Cause
               </th>
               <th scope="col" className={t.th}>
                 <span className="sr-only">Note</span>
@@ -156,7 +213,12 @@ export function MovingTable({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <Row key={row.item.id} row={row} siteDemo={siteDemo} />
+              <Row
+                key={row.item.id}
+                row={row}
+                market={markets.get(row.item.move.token.mint)}
+                siteDemo={siteDemo}
+              />
             ))}
           </tbody>
         </table>

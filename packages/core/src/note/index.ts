@@ -17,6 +17,7 @@ export {
   ELLIPSIS,
   formatAddress,
   formatPeriod,
+  formatPrice,
   formatTime,
   formatUsd,
   formatValue,

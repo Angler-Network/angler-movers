@@ -11,6 +11,7 @@ import {
   ohlcvTimeframeSchema,
   searchSchema,
   tokenInfoSchema,
+  tokenMarketsSchema,
   tokenPoolsSchema,
   tokenPricesSchema,
   tokenSchema,
@@ -135,6 +136,20 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
           query: {},
           schema: tokenPricesSchema,
           fixture: `token_prices/${first}.${mints.length}.json`,
+        },
+        `${terminal}/tokens/${first}`,
+      );
+    },
+    async tokenMarkets(rawMints) {
+      const mints = rawMints.map(segment.mint);
+      const [first] = mints;
+      if (first === undefined) throw new InvalidIdError('No Solana mint address to price');
+      return load(
+        {
+          path: `/onchain/simple/networks/${network}/token_price/${mints.join(',')}`,
+          query: { include_24hr_vol: 'true', include_24hr_price_change: 'true' },
+          schema: tokenMarketsSchema,
+          fixture: `token_markets/${first}.${mints.length}.json`,
         },
         `${terminal}/tokens/${first}`,
       );

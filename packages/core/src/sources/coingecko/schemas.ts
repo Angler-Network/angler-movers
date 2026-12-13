@@ -116,6 +116,17 @@ export const tokenPricesSchema = z.object({
   }),
 });
 
+/** Price, 24 h change and 24 h volume of several tokens at once, each map keyed by mint. A token with no trade is null. */
+export const tokenMarketsSchema = z.object({
+  data: z.object({
+    attributes: z.object({
+      token_prices: z.record(z.string(), decimal.nullable()),
+      h24_volume_usd: z.record(z.string(), decimal.nullable()).optional(),
+      h24_price_change_percentage: z.record(z.string(), decimal.nullable()).optional(),
+    }),
+  }),
+});
+
 export const tokenInfoSchema = z.object({
   data: z.object({
     attributes: z.object({
