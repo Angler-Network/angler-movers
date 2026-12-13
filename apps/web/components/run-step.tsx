@@ -1,14 +1,7 @@
 import type { ReactNode } from 'react';
 import { SURFACE } from '@/components/card';
-import { utcSeconds } from '@/src/note-lead';
-import type { Span } from '@/src/recorded-run';
-import { span } from '@/src/span';
 
-/** When a step started and, when it took time, how long. */
-export function spanText({ startedAt, endedAt }: Span): string {
-  const took = endedAt ? Date.parse(endedAt) - Date.parse(startedAt) : 0;
-  return took > 0 ? `${utcSeconds(startedAt)}, took ${span(took)}` : utcSeconds(startedAt);
-}
+export { spanText } from '@/src/note-lead';
 
 /** A list of facts: a faint name and its value, side by side. */
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {

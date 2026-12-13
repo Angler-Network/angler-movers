@@ -38,6 +38,7 @@ function Pill({ item, focusable }: { item: TapeItem; focusable: boolean }) {
         <span
           className={`inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums ${TONE[direction]}`}
         >
+          <span className="text-[11px] font-normal text-app-faint">24h</span>
           {signedPctText(item.change24h)}
           <Icon className="size-3" aria-label={label} />
         </span>
@@ -88,7 +89,11 @@ export function TickerTape({ items }: { items: readonly TapeItem[] }) {
           } as CSSProperties
         }
       >
-        <ul ref={group} aria-label="Watched tokens" className="flex shrink-0 items-center">
+        <ul
+          ref={group}
+          aria-label="Tokens that moved: price and change over 24 hours"
+          className="flex shrink-0 items-center"
+        >
           {items.map((item) => (
             <Pill key={item.mint} item={item} focusable />
           ))}
