@@ -16,7 +16,7 @@ const NO_LIST =
 
 export interface FigureDetail {
   label: string;
-  /** "Bought, 05:05 to 05:20 UTC, 7 Dec 2026": what a sum is and the period it covers. Absent for a figure that is not a sum. */
+  /** "Bought, 7 Dec 2026, 05:05 to 05:20 UTC": what a sum is and the period it covers. Absent for a figure that is not a sum. */
   heading?: string;
   value: string;
   /** What the figure is, for one that is not a sum of stored transactions. */
@@ -56,7 +56,7 @@ function periodOf(note: WhoKnewNote, id: string | undefined): [number, number] |
     : [from, to];
 }
 
-/** ", 05:05 to 05:20 UTC, 7 Dec 2026" for the period an item holds; nothing where it holds none. */
+/** ", 7 Dec 2026, 05:05 to 05:20 UTC" for the period an item holds; nothing where it holds none. */
 function periodText(note: WhoKnewNote, id: string | undefined): string {
   const value = note.evidence.find((item) => item.id === id)?.value;
   return typeof value === 'string' && periodOf(note, id) ? `, ${formatPeriod(value)}` : '';

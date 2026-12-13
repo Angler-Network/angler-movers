@@ -37,16 +37,16 @@ describe('formatValue', () => {
   });
 
   it.each([
-    ['time', '2026-12-08T11:29:31.000Z', '11:29 UTC, 8 Dec 2026'],
+    ['time', '2026-12-08T11:29:31.000Z', '8 Dec 2026, 11:29 UTC'],
     [
       'period',
       '2026-12-08T11:14:31.000Z to 2026-12-08T11:29:31.000Z',
-      '11:14 to 11:29 UTC, 8 Dec 2026',
+      '8 Dec 2026, 11:14 to 11:29 UTC',
     ],
     [
       'period',
       '2026-12-07T23:50:00.000Z to 2026-12-08T00:05:00.000Z',
-      '23:50 UTC, 7 Dec 2026 to 00:05 UTC, 8 Dec 2026',
+      '7 Dec 2026, 23:50 UTC to 8 Dec 2026, 00:05 UTC',
     ],
     ['period', 'not a period', 'not a period'],
   ] as const)('shows a %s in UTC without seconds or milliseconds: %s', (unit, value, shown) => {

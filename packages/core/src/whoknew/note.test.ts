@@ -329,8 +329,8 @@ describe('Who knew note', () => {
   it('says how little of the horizon one late candle covers, as the pool was silent until minute 5', async () => {
     const n = await note(liveConfig, { trades, candles: [candle(5, 1, 0.9)] });
     const out = text(n);
-    expect(out).toContain('over 12:05 to 12:06 UTC, 8 Dec 2026, measured on 1 candle,');
-    expect(out).toContain('12:00 to 13:00 UTC, 8 Dec 2026');
+    expect(out).toContain('over 8 Dec 2026, 12:05 to 12:06 UTC, measured on 1 candle,');
+    expect(out).toContain('8 Dec 2026, 12:00 to 13:00 UTC');
     expect(out).toContain(
       'It had not passed when the data was read, so the price after covers only part of it',
     );
@@ -444,8 +444,8 @@ describe('Who knew note', () => {
 
   it('shows times as a clock range in UTC, and keeps the ISO text in the evidence', async () => {
     const n = await note(liveConfig, covered);
-    expect(text(n)).toContain('11:50 to 12:00 UTC, 8 Dec 2026');
-    expect(text(n)).toContain('12:00 UTC, 8 Dec 2026');
+    expect(text(n)).toContain('8 Dec 2026, 11:50 to 12:00 UTC');
+    expect(text(n)).toContain('8 Dec 2026, 12:00 UTC');
     expect(
       n?.evidence.some(
         (i) =>
@@ -529,7 +529,7 @@ describe('Who knew note: trades the route has not indexed yet (issue 247)', () =
     const ends = '11:59:40 UTC, 20 s';
     const n = await note(liveConfig, covered, event, undefined, creditsSigner, T + 10 * SEC);
     expect(text(n)).toContain(
-      `cover only part of the window, 11:50 to 11:59 UTC, 8 Dec 2026, so the figures describe that part of it. The data ends at ${ends} before publication.`,
+      `cover only part of the window, 8 Dec 2026, 11:50 to 11:59 UTC, so the figures describe that part of it. The data ends at ${ends} before publication.`,
     );
     const end = n?.evidence.find((i) => i.id === n.summary?.[0]?.dataEnd);
     expect(end?.value).toBe(`at ${ends} before publication`);

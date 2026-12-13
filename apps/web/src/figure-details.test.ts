@@ -101,9 +101,9 @@ describe('figureDetails', () => {
 
   it('heads a sum with what it is and the period it covers, and says when the route was read in the site format', () => {
     expect(details.figures.e2?.heading).toMatch(
-      /^Bought, \d\d:\d\d to \d\d:\d\d UTC, \d+ \w+ 2026$/,
+      /^Bought, \d+ \w+ 2026, \d\d:\d\d to \d\d:\d\d UTC$/,
     );
-    expect(details.figures.e2?.read).toMatch(/^\d\d:\d\d UTC, 11 Dec 2026$/);
+    expect(details.figures.e2?.read).toMatch(/^11 Dec 2026, \d\d:\d\d UTC$/);
     expect(details.figures.e5?.heading).toBeUndefined();
     expect(details.figures.e5?.what).toMatch(/keeps no list of the transactions/);
   });

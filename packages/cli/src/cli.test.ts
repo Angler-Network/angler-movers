@@ -68,7 +68,7 @@ describe('eventLine', () => {
       mint: 'M',
       symbol: 'S',
     });
-    expect(line).toBe('news arrived: S, news 1, published 04:32 UTC, 9 Dec 2026: Title');
+    expect(line).toBe('news arrived: S, news 1, published 9 Dec 2026, 04:32 UTC: Title');
   });
 });
 
@@ -127,7 +127,7 @@ describe('movers in demo mode', () => {
     expect(first.out).toMatch(/Stored as note [0-9a-f-]{36}/);
     const second = await movers('explain', recorded.mint);
     expect(second.out).toMatch(
-      /Stored note [0-9a-f-]{36} from \d\d:\d\d UTC, .* not written again\. Run it again with --force/,
+      /Stored note [0-9a-f-]{36} from \d{1,2} \w{3} \d{4}, \d\d:\d\d UTC.* not written again\. Run it again with --force/,
     );
     const forced = await movers('explain', recorded.mint, '--force');
     expect(forced.out).toMatch(/Stored as note [0-9a-f-]{36}/);
@@ -140,7 +140,7 @@ describe('movers in demo mode', () => {
     const watched = await movers('whoknew', 'watch');
     expect(watched.code).toBe(0);
     const eventLine =
-      /^news arrived: \S+, news \d+, published \d\d:\d\d UTC, \d{1,2} \w{3} \d{4}: .+/;
+      /^news arrived: \S+, news \d+, published \d{1,2} \w{3} \d{4}, \d\d:\d\d UTC: .+/;
     const lines = watched.out.split('\n');
     expect(lines.filter((line) => eventLine.test(line)).length).toBeGreaterThan(0);
     // The one other kind of line is the Who knew note of the recorded event.
@@ -177,7 +177,9 @@ describe('movers in demo mode', () => {
     expect(stored.split('\n')[0]).toMatch(/^Token +When +Mint +Headline +Id$/);
     for (const line of noteLines) expect(stored).toContain(line.split('  ')[0] ?? '');
     // The list reads like the pages: the time in UTC to the minute, the change as a note writes it.
-    expect(stored).toMatch(/^\S+ [+-]\d+(\.\d{1,2})?% \d+h +\d\d:\d\d UTC, \d{1,2} \w{3} \d{4} /m);
+    expect(stored).toMatch(
+      /^\S+ [+\-−]\d+(\.\d{1,2})?% \d+h +\d{1,2} \w{3} \d{4}, \d\d:\d\d UTC /m,
+    );
     expect(stored).not.toMatch(/\d{4}-\d\d-\d\dT[\d:.]+Z/);
 
     const second = await movers('watch', '--once');

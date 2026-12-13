@@ -3,7 +3,7 @@ import { plural } from './core.ts';
 const UNITS = [
   ['day', 'd', 86_400_000],
   ['hour', 'h', 3_600_000],
-  ['minute', 'min', 60_000],
+  ['minute', 'm', 60_000],
 ] as const;
 
 function split(iso: string, now: number) {
@@ -20,14 +20,14 @@ export function ageOf(iso: string, now: number = Date.now()): string {
   return age ? `${age.count} ${plural(age.count, age.name)} ago` : 'just now';
 }
 
-/** The short form for a place with little room: "17 h ago", "5 min ago". */
+/** The short form for a place with little room: "17h ago", "5m ago". */
 export function shortAgeOf(iso: string, now: number = Date.now()): string {
   const age = split(iso, now);
-  return age ? `${age.count} ${age.short} ago` : 'just now';
+  return age ? `${age.count}${age.short} ago` : 'just now';
 }
 
-/** How long ago, with no "ago": "6 h", "45 min". For "3 moves in 6 h". */
+/** How long ago, with no "ago": "6h", "45m". For "3 moves in 6h". */
 export function spanOf(iso: string, now: number = Date.now()): string {
   const age = split(iso, now);
-  return age ? `${age.count} ${age.short}` : 'under a minute';
+  return age ? `${age.count}${age.short}` : 'under a minute';
 }
