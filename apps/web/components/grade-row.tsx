@@ -1,5 +1,6 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -192,9 +193,12 @@ export function GradesTable({
   grades,
   demo,
   shown,
+  attribution,
 }: {
   title: string;
   subtitle: string;
+  /** The grades are read against CoinGecko candles: the line sits in the header, by the data. */
+  attribution: Attribution;
   grades: readonly Grade[];
   demo: boolean;
   /** Whether the text of a note is shown; a note of an earlier version keeps its grade and hides its text. */
@@ -205,6 +209,7 @@ export function GradesTable({
       <header className={M.header}>
         <h2 className={M.title}>{title}</h2>
         <p className={M.subtitle}>{subtitle}</p>
+        <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
       </header>
       <div className={M.scroll}>
         <table className={M.table}>

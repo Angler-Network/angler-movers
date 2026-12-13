@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { AttributionLine } from '@/components/attribution-line';
 import { BackLink } from '@/components/back-link';
 import { BuyersTable } from '@/components/buyers-table';
 import { Card, FoldCard } from '@/components/card';
@@ -19,6 +20,7 @@ import { SentenceList } from '@/components/sentence-list';
 import { SplitBar } from '@/components/split-bar';
 import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
+import { coingeckoAttribution } from '@/src/attribution';
 import {
   evidenceById,
   formatCount,
@@ -91,6 +93,7 @@ export default async function WhoKnewPage({ params }: Props) {
   const inOthers = listedBuyers(note) - inLead;
 
   const split = whoKnewSplitView(note, config);
+  const attribution = coingeckoAttribution(config);
   const main = (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {verdict && <VerdictBlock verdict={verdict} byId={byId} />}
@@ -103,7 +106,7 @@ export default async function WhoKnewPage({ params }: Props) {
           </p>
         </Card>
       )}
-      <FlowChartCard note={note} />
+      <FlowChartCard note={note} attribution={attribution} />
       {lead && (
         <Card title="Buyers before publication">
           {(inLead > 0 || inOthers > 0) && (
@@ -118,6 +121,7 @@ export default async function WhoKnewPage({ params }: Props) {
             <p className="text-body text-app-muted">No buyer is listed for this pool.</p>
           )}
           <BoughtAndSold summary={lead} byId={byId} />
+          <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
         </Card>
       )}
       <div className="space-y-1 px-1">

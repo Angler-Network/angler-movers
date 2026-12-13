@@ -1,4 +1,5 @@
 import type { WhoKnewNote } from '@angler-movers/core';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { Card } from '@/components/card';
 import { FlowChart } from '@/components/flow-chart';
 import { formatUsd } from '@/src/core';
@@ -11,7 +12,14 @@ const CHART_LABEL =
 /** Said where a note keeps no chart: the card is never hidden without a reason. */
 const NO_CHART = 'No chart: the trade data for this pool is not stored.';
 
-export function FlowChartCard({ note }: { note: Pick<WhoKnewNote, 'chart' | 'news'> }) {
+export function FlowChartCard({
+  note,
+  attribution,
+}: {
+  note: Pick<WhoKnewNote, 'chart' | 'news'>;
+  /** The trades and the candles of the chart are CoinGecko data. */
+  attribution: Attribution;
+}) {
   const data = note.chart && flowChartData(note.chart, Date.parse(note.news.publishedAt));
   if (!data) {
     return (
@@ -28,6 +36,7 @@ export function FlowChartCard({ note }: { note: Pick<WhoKnewNote, 'chart' | 'new
         label={CHART_LABEL}
         tallest={tallest > 0 ? formatUsd(tallest) : undefined}
       />
+      <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
     </Card>
   );
 }

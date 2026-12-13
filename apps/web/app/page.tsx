@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { AgentSteps } from '@/components/agent-steps';
 import { AskForm } from '@/components/ask-form';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { AttributionLine } from '@/components/attribution-line';
 import { ListControls } from '@/components/list-controls';
 import { MovingTable } from '@/components/moving-table';
 import { ShowMore } from '@/components/show-more';
@@ -15,15 +16,8 @@ import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
 import { agentView } from '@/src/agent-run';
 import { askExamples } from '@/src/ask-examples';
-import {
-  ATTRIBUTION_TEXT,
-  demoWallets,
-  formatPrice,
-  leadNote,
-  loadConfig,
-  readStatus,
-  showsCoingecko,
-} from '@/src/core';
+import { coingeckoAttribution } from '@/src/attribution';
+import { demoWallets, formatPrice, leadNote, loadConfig, readStatus } from '@/src/core';
 import { coverageLines } from '@/src/coverage';
 import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
@@ -84,7 +78,7 @@ export default async function NoteList({
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
   const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
-  const footAttributes = shown.some(showsCoingecko);
+  const attribution = coingeckoAttribution(config);
 
   return (
     <div data-wide className="space-y-4">
@@ -149,6 +143,7 @@ export default async function NoteList({
               markets={markets}
               tab={tab}
               siteDemo={config.demoMode}
+              attribution={attribution}
               subtitle="One row per token. The move links to its source; price, 24h and 7d are read from CoinGecko."
             />
           )}
@@ -160,18 +155,16 @@ export default async function NoteList({
           <AgentSteps initial={agent} />
         </div>
       </div>
-      <WalletPanel
-        example={example}
-        attribution={
-          footAttributes
-            ? undefined
-            : { text: ATTRIBUTION_TEXT, url: config.attribution.coingeckoUrl }
-        }
-      />
+      <WalletPanel example={example} attribution={attribution} />
       <CoingeckoAttribution notes={shown} url={config.attribution.coingeckoUrl} />
       {tape.length > 0 && (
         <div className="sticky bottom-tab-bar z-20 -mx-4 flex border-t border-app-hairline bg-app-panel/90 py-1.5 backdrop-blur sm:bottom-0 md:-mx-6">
           <TickerTape items={tape} />
+          <AttributionLine
+            text={attribution.text}
+            url={attribution.url}
+            className="shrink-0 self-center whitespace-nowrap px-3"
+          />
         </div>
       )}
     </div>

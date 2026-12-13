@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CoingeckoAttribution } from '@/components/attribution';
+import { AttributionLine } from '@/components/attribution-line';
 import { BackLink } from '@/components/back-link';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
@@ -10,6 +11,7 @@ import { MovingTable } from '@/components/moving-table';
 import { StateFrame } from '@/components/state-frame';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhoKnewRows } from '@/components/who-knew-rows';
+import { coingeckoAttribution } from '@/src/attribution';
 import { base58Address, formatAddress, loadConfig } from '@/src/core';
 import { listMoving } from '@/src/moving';
 import { listNotes } from '@/src/notes';
@@ -40,6 +42,7 @@ export default async function TokenPage({ params }: Props) {
   const identity = known ?? answer?.identity;
   const symbol = identity?.symbol ?? 'Token';
   const { explorerUrl, explorerAccountPath } = config.solana;
+  const attribution = coingeckoAttribution(config);
 
   return (
     <>
@@ -68,6 +71,7 @@ export default async function TokenPage({ params }: Props) {
             rows={moving.map((item) => ({ item, count: 1, since: item.at }))}
             markets={new Map()}
             siteDemo={config.demoMode}
+            attribution={attribution}
             subtitle={`Every move of ${symbol} in the list, newest first.`}
           />
         </div>
@@ -92,7 +96,10 @@ export default async function TokenPage({ params }: Props) {
             {answer?.text}
           </StateFrame>
         ) : (
-          <WhoKnewRows notes={mine} config={config} />
+          <>
+            <WhoKnewRows notes={mine} config={config} />
+            <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
+          </>
         )}
       </section>
       <CoingeckoAttribution notes={mine} url={config.attribution.coingeckoUrl} always />
