@@ -167,8 +167,20 @@ export function recordedRun(
 }
 
 /**
- * The note whose run the page shows: the one `id` names, or the newest note with a grade that
- * measured its hour, or the newest note when none has one yet. Notes come newest first.
+ * The market cap a note stored, read from CoinGecko at the note. A fully diluted valuation does not
+ * count: a token with no market cap is not ranked by it.
+ */
+export function storedMarketCap(note: Note): number | null {
+  const item = note.evidence.find(
+    (evidence) => evidence.kind === 'market_cap' && evidence.label === 'Market cap',
+  );
+  return typeof item?.value === 'number' ? item.value : null;
+}
+
+/**
+ * The note whose run is shown: the one an id names; else, among the notes with a measured hour,
+ * the one with the largest stored market cap, so the run is of the best-known token; else the
+ * newest note with a measured hour; else the newest note.
  */
 export function pickNote(
   notes: readonly Note[],
@@ -179,5 +191,15 @@ export function pickNote(
   const graded = new Set(
     grades.filter((grade) => grade.outcome.status === 'graded').map((grade) => grade.noteId),
   );
-  return notes.find((note) => graded.has(note.id)) ?? notes[0];
+  const complete = notes.filter((note) => graded.has(note.id));
+  let largest: Note | undefined;
+  let largestCap = -1;
+  for (const note of complete) {
+    const cap = storedMarketCap(note);
+    if (cap !== null && cap > largestCap) {
+      largest = note;
+      largestCap = cap;
+    }
+  }
+  return largest ?? complete[0] ?? notes[0];
 }

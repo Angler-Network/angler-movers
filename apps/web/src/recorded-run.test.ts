@@ -216,3 +216,33 @@ describe('the note whose run is shown', () => {
     expect(pickNote(notes, [], 'missing')).toBeUndefined();
   });
 });
+
+describe('the best-known token among the complete runs', () => {
+  const capped = (id: string, label: string, value: number): Note => ({
+    ...note(id),
+    evidence: [
+      ...note(id).evidence,
+      { ...item('e9', TOKEN_ROUTE), kind: 'market_cap', label, value },
+    ],
+  });
+  const small = capped('small', 'Market cap', 1_390_000);
+  const large = capped('large', 'Market cap', 1_820_000_000);
+  const fdvOnly = capped('fdv', 'Fully diluted valuation', 9_000_000_000);
+  const graded = (...ids: string[]) => ids.map((id) => grade('graded', id));
+
+  it('is the graded note with the largest stored market cap, not the newest', () => {
+    expect(pickNote([small, large], graded('small', 'large'))).toBe(large);
+  });
+
+  it('skips a larger market cap whose hour is not measured yet', () => {
+    expect(pickNote([large, small], [grade('ungraded', 'large'), ...graded('small')])).toBe(small);
+  });
+
+  it('does not rank by a fully diluted valuation', () => {
+    expect(pickNote([fdvOnly, small], graded('fdv', 'small'))).toBe(small);
+  });
+
+  it('is the newest graded note when no graded note stores a market cap', () => {
+    expect(pickNote([fdvOnly, note('plain')], graded('fdv', 'plain'))).toBe(fdvOnly);
+  });
+});
