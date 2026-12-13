@@ -8,6 +8,10 @@ When news about a Solana token comes out, the agent shows who bought and sold in
 
 ![The home page of the live instance: the hero with the question field, the Moving now table and the strongest Who knew note of the last days](docs/screenshots/home.png)
 
+<img src="docs/demo/movers-demo.webp" width="600" alt="An animation of the live instance: the Moving now table on the home page, the Note button of a moving token, the note with a source link on each figure, then the Who knew list with the buying and selling before each news item">
+
+The main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item.
+
 ```sh
 git clone https://github.com/Angler-Network/angler-movers.git && cd angler-movers && npm ci && npm run demo
 ```
