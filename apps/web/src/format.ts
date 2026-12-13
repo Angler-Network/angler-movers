@@ -21,3 +21,13 @@ export function shortened(text: string, max: number): string {
   const space = cut.lastIndexOf(' ');
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,.;:]+$/, '')}…`;
 }
+
+/**
+ * A change in percent with the true minus sign, rounded before it is signed: the rule of core
+ * `signedPct`, for a component that runs in the browser, where the core package is not loaded.
+ */
+export function signedPctText(pct: number): string {
+  const rounded = Number(pct.toFixed(2));
+  if (rounded === 0) return '0.00%';
+  return `${rounded > 0 ? '+' : '\u2212'}${Math.abs(rounded).toFixed(2)}%`;
+}

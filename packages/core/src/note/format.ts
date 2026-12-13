@@ -10,6 +10,8 @@ const DECIMALS_UNDER_TEN = 3;
 /** An address shows its first and last characters; the link behind it holds the whole. */
 const ADDRESS_EDGE = 4;
 export const ELLIPSIS = '…';
+/** The minus sign (U+2212), not the hyphen: a negative figure reads as one in every font. */
+export const MINUS = '\u2212';
 
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
 const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
@@ -55,14 +57,31 @@ const priceUnderTen = priceDecimals(DECIMALS_UNDER_TEN);
 const priceFromTen = priceDecimals(DECIMALS_FROM_TEN);
 const UNDER_TEN = 10;
 
+/** A formatted figure with the true minus sign in place of the hyphen the number formatter writes. */
+const withMinus = (text: string): string => text.replace(/^-/, MINUS);
+
+/**
+ * A change in percent, rounded before it is signed: `+6.57%`, `\u22126.57%`, and `0.00%` with no sign when it
+ * rounds to zero.
+ */
+export function signedPct(pct: number, decimals = CHANGE_DECIMALS): string {
+  const rounded = Number(pct.toFixed(decimals));
+  if (rounded === 0) return `${(0).toFixed(decimals)}%`;
+  return `${rounded > 0 ? '+' : MINUS}${Math.abs(rounded).toFixed(decimals)}%`;
+}
+
+/** An amount in USD with its direction: `+$1.20K`, `\u2212$380.40`. */
+export const signedUsd = (usd: number): string =>
+  `${usd < 0 ? MINUS : '+'}${formatUsd(Math.abs(usd))}`;
+
 /** A change that rounds to zero at the precision a note shows: no direction, so no up or down. */
 export const isFlatChange = (pct: number): boolean => Math.abs(pct) < 0.5 * 10 ** -CHANGE_DECIMALS;
 
 export function formatUsd(value: number): string {
   const size = Math.abs(value);
-  if (size >= COMPACT_FROM) return usdLarge.format(value);
-  if (size >= 1 || size === 0) return usdNormal.format(value);
-  return usdSmall.format(value);
+  if (size >= COMPACT_FROM) return withMinus(usdLarge.format(value));
+  if (size >= 1 || size === 0) return withMinus(usdNormal.format(value));
+  return withMinus(usdSmall.format(value));
 }
 
 /**
@@ -156,7 +175,7 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
       return kind === 'price' || kind === 'ohlcv' ? formatPrice(value) : formatUsd(value);
     case 'pct':
       if (kind !== 'price_change') return `${share.format(value)}%`;
-      return `${(isFlatChange(value) ? flatChange : change).format(value)}%`;
+      return `${withMinus((isFlatChange(value) ? flatChange : change).format(value))}%`;
     case 'count':
     case 'tokens':
       return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);

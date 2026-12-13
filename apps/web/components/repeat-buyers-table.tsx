@@ -5,7 +5,7 @@ import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { RelativeTime } from '@/components/relative-time';
 import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
-import { formatAddress, formatUsd, isBotLike } from '@/src/core';
+import { formatAddress, formatUsd, isBotLike, signedUsd } from '@/src/core';
 import type { PnlRules } from '@/src/wallet-profile';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
@@ -75,10 +75,7 @@ export function RepeatBuyersTable({
         const sold = soldOf(buyer);
         const line = lines.get(buyer.wallet);
         const bot = isBotLike(line, buyer.totalUsd, rules);
-        const net =
-          sold === undefined
-            ? undefined
-            : `${buyer.totalUsd >= sold ? '+' : '-'}${formatUsd(Math.abs(buyer.totalUsd - sold))}`;
+        const net = sold === undefined ? undefined : signedUsd(buyer.totalUsd - sold);
         const soldText = sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold);
         const [last] = buyer.events;
         return (

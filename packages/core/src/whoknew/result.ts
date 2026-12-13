@@ -1,4 +1,4 @@
-import { formatDuration, plural } from '../note/format.ts';
+import { formatDuration, plural, signedPct } from '../note/format.ts';
 import { SEC_PER_MIN } from '../time.ts';
 import type { WhoKnewNote } from './model.ts';
 import type { Ranked } from './rank.ts';
@@ -81,8 +81,7 @@ export const horizonWords = (afterHorizonSec: number): string => {
   return words === '1 hour' ? 'the hour' : `the ${words}`;
 };
 
-export const signedPct = (pct: number): string =>
-  `${pct > 0 ? '+' : pct < 0 ? '-' : ''}${Math.abs(pct).toFixed(2)}%`;
+export { signedPct };
 
 /**
  * The result as plain text for a terminal and an MCP client: the range, the counts, and the middle

@@ -1,10 +1,10 @@
 import type { WalletLine } from '@angler-movers/core';
-import { formatUsd, plural, pnlText } from './core.ts';
+import { formatUsd, plural, pnlText, signedUsd } from './core.ts';
 
 export type PnlRules = Parameters<typeof pnlText>[2];
 
 export const percent = (share: number) => `${Math.round(share * 100)}%`;
-export const signed = (usd: number) => `${usd < 0 ? '-' : '+'}${formatUsd(Math.abs(usd))}`;
+export const signed = signedUsd;
 
 /** The reason the wallet reads as a router or a bot, in the words of the figures that make it so. */
 export function botReason(line: WalletLine, bought: number, rules: PnlRules): string | undefined {
