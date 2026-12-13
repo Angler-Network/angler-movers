@@ -21,6 +21,7 @@ import { splitItems } from '../split/items.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
+import { collectHolderTypes } from './collect-holders.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
 import {
   collectCategory,
@@ -230,8 +231,15 @@ export async function collectEvidence(
     silent && news.unreadReason
       ? feedUnreadItems(silent.news.newsPageUrl, ctx.at, news.unreadReason)
       : [];
+  const holderTypes = await collectHolderTypes(
+    move,
+    sources.chain,
+    sources.coingecko,
+    coingecko,
+    ctx,
+  );
   return numberEvidence(
-    // The market, the category and the insights come last, so the ids of the items the recorded drafts cite stay the same.
+    // The items added after the drafts were recorded come last, so the ids those drafts cite stay the same.
     [
       ...coingecko.drafts,
       ...chain,
@@ -243,6 +251,7 @@ export async function collectEvidence(
       ...category,
       ...insights,
       ...splitDrafts,
+      ...holderTypes,
     ],
     warn,
   );

@@ -8,6 +8,7 @@ import { NewsNotReadError } from '../sources/angler/index.ts';
 import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
+import { HOLDER_KIND } from './holder-types.ts';
 import { AT, demo, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS } from './window.ts';
 
@@ -150,7 +151,7 @@ describe('a failing source', () => {
             categoryMarkets: fail,
           }),
         },
-        chain: failed === 'solana' ? { tokenFacts: fail } : sources.chain,
+        chain: failed === 'solana' ? { tokenFacts: fail, holderAccounts: fail } : sources.chain,
         news:
           failed === 'angler'
             ? { newsForCoin: fail, newsFeed: fail, newsByName: fail }
@@ -162,10 +163,12 @@ describe('a failing source', () => {
 
       expect(fromProvider(full, failed).length).toBeGreaterThan(0);
       expect(fromProvider(partial, failed)).toEqual([]);
+      // The holder types join the CoinGecko list and the Solana read: either failing changes them.
+      const single = (items: Evidence[]) => items.filter((item) => item.kind !== HOLDER_KIND);
       for (const provider of ['coingecko', 'solana', 'angler'] as const) {
         if (provider === failed) continue;
-        expect(withoutIds(fromProvider(partial, provider))).toEqual(
-          withoutIds(fromProvider(full, provider)),
+        expect(withoutIds(single(fromProvider(partial, provider)))).toEqual(
+          withoutIds(single(fromProvider(full, provider))),
         );
       }
       expect(partial.map((item) => item.id)).toEqual(sequential(partial));
@@ -317,7 +320,9 @@ describe('the top-holders share', () => {
       coingecko: { ...sources.coingecko, topHolders: () => Promise.reject(error) },
     };
     const partial = await collect(move, from, (m) => warnings.push(m));
-    expect(withoutIds(partial)).toEqual(withoutIds(full.filter((item) => item.kind !== 'holders')));
+    expect(withoutIds(partial)).toEqual(
+      withoutIds(full.filter((item) => item.kind !== 'holders' && item.kind !== HOLDER_KIND)),
+    );
     expect(warnings).toEqual([`Evidence source failed: coingecko top_holders${kind}`]);
   });
 });

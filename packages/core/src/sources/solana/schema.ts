@@ -49,6 +49,11 @@ export type TokenFacts = {
   freezeAuthority: Fact<string | null>;
 };
 
+/** The owner program of the account at a holder address, `null` when the address holds no account. */
+export type HolderAccount = { address: string; owner: string | null; source: Source };
+
 export interface ChainSource {
   tokenFacts(mint: string): Promise<TokenFacts>;
+  /** The accounts at the top-holder addresses of a mint. Demo mode answers for the addresses recorded only. */
+  holderAccounts(mint: string, addresses: readonly string[]): Promise<HolderAccount[]>;
 }

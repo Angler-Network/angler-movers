@@ -32,7 +32,11 @@ import { AT, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS, youngPoolCandles } from './window.ts';
 
 const mint = '1'.repeat(32);
-const explorer = { url: 'https://explorer.example.com', tokenPath: '/token/' };
+const explorer = {
+  url: 'https://explorer.example.com',
+  tokenPath: '/token/',
+  accountPath: '/account/',
+};
 
 function rawMint(authorities: [string | null, string | null] = [null, null]) {
   const raw: RawMint = {

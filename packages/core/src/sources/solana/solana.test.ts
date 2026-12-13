@@ -12,7 +12,11 @@ import { createRpc, RpcError, RpcUnavailableError } from './rpc.ts';
 import { mintAccountResultSchema, type RawMint, rawMintSchema } from './schema.ts';
 
 const MINT = '1'.repeat(32);
-const EXPLORER = { url: 'https://explorer.example.com', tokenPath: '/token/' };
+const EXPLORER = {
+  url: 'https://explorer.example.com',
+  tokenPath: '/token/',
+  accountPath: '/account/',
+};
 const RPC_URL = 'https://rpc.example.com/key-in-url';
 const LIVE_ENV = {
   DEMO_MODE: 'false',

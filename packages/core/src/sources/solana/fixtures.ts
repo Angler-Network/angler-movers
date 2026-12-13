@@ -1,4 +1,5 @@
 import { readFixture } from '../../fixtures.ts';
+import { holderAccountsFixturePath, holderAccountsOf, rawAccountsSchema } from './accounts.ts';
 import { buildFacts, type ExplorerLinks } from './facts.ts';
 import { type ChainSource, mintSchema, rawMintSchema, type TokenFacts } from './schema.ts';
 
@@ -12,6 +13,16 @@ export function createFixtureChainSource(explorer: ExplorerLinks, root: string):
       mintSchema.parse(mint);
       const raw = await readFixture(root, chainFixturePath(mint), rawMintSchema);
       return buildFacts(mint, raw, explorer);
+    },
+    /** Replays `solana/holders/<mint>.json`; an address that was not recorded has no answer, so it stays unknown. */
+    async holderAccounts(mint, addresses) {
+      mintSchema.parse(mint);
+      const raw = await readFixture(root, holderAccountsFixturePath(mint), rawAccountsSchema);
+      const asked = new Set(addresses);
+      return holderAccountsOf(
+        { ...raw, accounts: raw.accounts.filter(({ address }) => asked.has(address)) },
+        explorer,
+      );
     },
   };
 }

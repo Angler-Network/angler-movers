@@ -6,6 +6,13 @@ import type { ChainSource } from './schema.ts';
 import type { TransferSource } from './transfer.ts';
 import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
 
+export {
+  holderAccountsFixturePath,
+  type RawAccounts,
+  recordAccounts,
+  SYSTEM_PROGRAM,
+} from './accounts.ts';
+export { isOnCurve } from './curve.ts';
 export { buildFacts, explorerPageUrl } from './facts.ts';
 export { receiverFailure } from './failure.ts';
 export { chainFixturePath } from './fixtures.ts';
@@ -22,7 +29,7 @@ export {
 } from './memo.ts';
 export { recordMint } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
-export type { ChainSource, Fact, RawMint, TokenFacts } from './schema.ts';
+export type { ChainSource, Fact, HolderAccount, RawMint, TokenFacts } from './schema.ts';
 export {
   type RawTransfer,
   type Receiver,
@@ -33,8 +40,12 @@ export {
 } from './transfer.ts';
 
 export function createChainSource(config: Config): ChainSource {
-  const { rpcUrl, explorerUrl, explorerTokenPath } = config.solana;
-  const explorer = { url: explorerUrl, tokenPath: explorerTokenPath };
+  const { rpcUrl, explorerUrl, explorerTokenPath, explorerAccountPath } = config.solana;
+  const explorer = {
+    url: explorerUrl,
+    tokenPath: explorerTokenPath,
+    accountPath: explorerAccountPath,
+  };
   return config.demoMode
     ? createFixtureChainSource(explorer, fixturesRoot(config))
     : createLiveChainSource({
