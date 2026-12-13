@@ -10,6 +10,10 @@ const SIGNER_NOTE =
 
 type Props = { summary: PoolSummary; byId: ReadonlyMap<string, Evidence> };
 
+/** A figure column of a window table: right-aligned in tabular figures once the table is a table. */
+const NUMBER_HEAD = 'py-1 pr-3 font-medium sm:text-right';
+const NUMBER_CELL = `${stacked.cell} tabular-nums sm:text-right`;
+
 const isCovered = (summary: PoolSummary, byId: ReadonlyMap<string, Evidence>) =>
   summary.covered !== undefined && byId.get(summary.covered)?.value === 'yes';
 
@@ -145,8 +149,8 @@ export function BoughtAndSold({ summary, byId }: Props) {
         <thead className={stacked.head}>
           <tr>
             <th className="py-1 pr-3 font-medium">Wallet</th>
-            <th className="py-1 pr-3 font-medium">Bought in window</th>
-            <th className="py-1 font-medium">Sold in window</th>
+            <th className={NUMBER_HEAD}>Bought in window</th>
+            <th className={NUMBER_HEAD}>Sold in window</th>
           </tr>
         </thead>
         <tbody className={stacked.body}>
@@ -155,10 +159,10 @@ export function BoughtAndSold({ summary, byId }: Props) {
               <td data-label="Wallet" className={stacked.cell}>
                 {figure(wallet.wallet)}
               </td>
-              <td data-label="Bought in window" className={stacked.cell}>
+              <td data-label="Bought in window" className={NUMBER_CELL}>
                 {figure(wallet.usd)}
               </td>
-              <td data-label="Sold in window" className={stacked.cell}>
+              <td data-label="Sold in window" className={NUMBER_CELL}>
                 {soldCell(wallet, byId)}
               </td>
             </tr>
@@ -224,8 +228,8 @@ export function PoolSummaryCard({ summary, byId }: Props) {
             <thead className={stacked.head}>
               <tr>
                 <th className="py-1 pr-3 font-medium">Wallet</th>
-                <th className="py-1 pr-3 font-medium">Bought in window</th>
-                <th className="py-1 pr-3 font-medium">Sold in window</th>
+                <th className={NUMBER_HEAD}>Bought in window</th>
+                <th className={NUMBER_HEAD}>Sold in window</th>
                 <th className="py-1 font-medium">Largest transaction</th>
               </tr>
             </thead>
@@ -235,10 +239,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
                   <td data-label="Wallet" className={stacked.cell}>
                     {walletCell(buyer, byId)}
                   </td>
-                  <td data-label="Bought in window" className={stacked.cell}>
+                  <td data-label="Bought in window" className={NUMBER_CELL}>
                     {figure(buyer.usd)}
                   </td>
-                  <td data-label="Sold in window" className={stacked.cell}>
+                  <td data-label="Sold in window" className={NUMBER_CELL}>
                     {soldCell(buyer, byId)}
                   </td>
                   <td data-label="Largest transaction" className={stacked.cell}>
