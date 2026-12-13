@@ -23,8 +23,8 @@ import {
   moveSplitViews,
   NAME_NEWS_PREFIX,
 } from '@/src/core';
+import { figuresAt } from '@/src/figures-at';
 import { moveShare } from '@/src/note-share';
-
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
 
@@ -81,6 +81,10 @@ export default async function NotePage({ params }: Props) {
         </div>
       </div>
 
+      <p className="mb-2 text-label text-app-muted">
+        Figures as read at <time dateTime={figuresAt(note)}>{formatTime(figuresAt(note))}</time>.
+        The price of a fast token can be far from it minutes later.
+      </p>
       <h1 className="mb-4 text-section font-semibold leading-tight">
         <NoteText text={draft.headline} byId={byId} />
       </h1>
