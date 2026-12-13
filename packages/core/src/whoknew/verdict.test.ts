@@ -151,6 +151,18 @@ describe('the verdict of a Who knew note', () => {
     expect(verdict?.text).not.toContain('before that');
   });
 
+  // A SOL note of 4 Dec 2026 read "Not enough data" under "Trade data covers the whole window", with no reason.
+  it('says why a whole window is not rated: the period before it is not whole', () => {
+    const input = note({ buy: 860_124.02, sell: 892_206.68 });
+    const verdict = verdictOf(input, RULES);
+    const byId = new Map(input.evidence.map((e) => [e.id, e]));
+    expect(verdict?.label).toBe('not-enough-data');
+    expect(verdict && toPlainText(verdict.text, byId)).toBe(
+      'In the 15 minutes before the article, 23 wallets traded JUP: buys were $860.12K and sells $892.21K. The trade data does not cover the whole 15 minutes before that, so the flow is not compared with it.',
+    );
+    expect(verdict?.evidence).toEqual(expect.arrayContaining(['e6', 'e7']));
+  });
+
   it('names the part of the window a cut read holds, with its source', () => {
     const covers = '2026-12-11T13:04:00.000Z to 2026-12-11T13:10:00.000Z';
     const verdict = verdictOf(note({ buy: 8_850, sell: 684, whole: false, covers }), RULES);

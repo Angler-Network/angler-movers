@@ -151,6 +151,15 @@ export function verdictOf(note: Input, rules: VerdictRules): Verdict | undefined
       `In ${baseWords ? `the ${baseWords}` : 'the period'} before that, ${sides(baseBuy ?? 1, baseline.buyUsd, baseSell ?? 1, baseline.sellUsd)}.`,
     );
     evidence.push(baseline.buyUsd, baseline.sellUsd, baseline.range);
+  } else if (whole && !baselineWhole) {
+    // The window is whole, so the label rests on the period before it: say why that period cannot rate it.
+    const baseLength = lengthSec(byId, baseline?.range);
+    const baseWords = baseLength === undefined ? undefined : phrase(baseLength);
+    parts.push(
+      `The trade data does not cover the whole ${baseWords ?? 'period'} before that, so the flow is not compared with it.`,
+    );
+    if (baseline?.range) evidence.push(baseline.range);
+    if (baseline?.covered) evidence.push(baseline.covered);
   }
   if (after?.change) {
     const horizonLength = lengthSec(byId, after.horizon);
