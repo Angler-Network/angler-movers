@@ -7,6 +7,7 @@ import {
   newestFirst,
   noteSchema,
   silentSection,
+  withoutOffTopicNames,
 } from './core.ts';
 import { shown } from './shown.ts';
 
@@ -42,7 +43,8 @@ async function fixtureNotes(config: Config): Promise<Note[]> {
 export async function listNotes(config: Config): Promise<Note[]> {
   const stored = await createNoteStore(config).list();
   const notes = stored.length === 0 && config.demoMode ? await fixtureNotes(config) : stored;
-  return newestFirst(shown(notes));
+  const words = config.angler.nameContextWords;
+  return newestFirst(shown(notes.map((note) => withoutOffTopicNames(note, words))));
 }
 
 export async function getNote(config: Config, id: string): Promise<Note | undefined> {

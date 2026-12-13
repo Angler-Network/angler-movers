@@ -97,6 +97,7 @@ export const {
   WalletTooLargeError,
   STALL_RULE_CHANGE,
   silentSection,
+  withoutOffTopicNames,
   soldText,
   newsItems,
   EARLIER_NOTE,
