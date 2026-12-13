@@ -1,5 +1,6 @@
 import type { MovingNow } from '@angler-movers/core';
 import Link from 'next/link';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { Badge } from '@/components/badge';
 import { FigureLink } from '@/components/figure-link';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -159,6 +160,7 @@ export function MovingTable({
   siteDemo,
   subtitle,
   tab,
+  attribution,
 }: {
   rows: readonly MovingRow[];
   markets: ReadonlyMap<string, TokenMarket>;
@@ -166,6 +168,8 @@ export function MovingTable({
   subtitle: string;
   /** The tab the rows are ordered by; without it the table shows no tabs. */
   tab?: MovingTab | undefined;
+  /** The market columns are CoinGecko data: the line sits in the header, by the data. */
+  attribution: Attribution;
 }) {
   return (
     <section aria-labelledby="moving-now" className={t.frame}>
@@ -174,6 +178,7 @@ export function MovingTable({
           Moving now
         </h2>
         <p className={t.subtitle}>{subtitle}</p>
+        <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
       </div>
       {tab && (
         <nav
