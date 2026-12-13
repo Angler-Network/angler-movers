@@ -22,15 +22,14 @@ import {
   summarizeGrades,
 } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { bandLine, headlineLine, hiddenLine, populationLine } from '@/src/grade-card';
+import { bandLine, headlineLine, hiddenLine, populationLine, shareText } from '@/src/grade-card';
 import { loadGrades } from '@/src/grades';
 import { paged, pageOf } from '@/src/paging';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Method' };
 
-const percent = (share: number | null) =>
-  share === null ? 'none yet' : `${Math.round(share * 100)}%`;
+const percent = (share: number | null) => (share === null ? 'none yet' : shareText(share));
 
 export default async function MethodPage({
   searchParams,

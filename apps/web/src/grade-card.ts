@@ -1,7 +1,7 @@
 import type { CallKind, CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
 import { formatCount, plural } from './core.ts';
 
-const percent = (share: number) => `${Math.round(share * 100)}%`;
+const percent = (share: number): string => shareText(share);
 
 /**
  * Says which notes the hit rate counts. The rate covers every stored grade, also the grades of
@@ -96,14 +96,14 @@ export function baselineLine(
   return `Simple guesses to beat: always the most common answer of the earlier moves, ${percent(report.trainMajority)}; always the most common answer of these moves, ${percent(report.heldOutMajority)}; a coin flip, ${percent(report.coinFlip)}. The gain is measured against the best of them. Moves counted: ${report.n}.`;
 }
 
-const points = (share: number) => Math.round(Math.abs(share) * 100);
+const points = (share: number) => Number((Math.abs(share) * 100).toFixed(TILE_DECIMALS));
 
 /** How far a call stands above (or below) the better of its two baselines, in points of rate. */
 export function gainLine(gain: number | null): string {
   if (gain === null) return 'no call stated yet';
   const size = points(gain);
   if (size === 0) return 'level with the best simple guess';
-  return `${size} ${size === 1 ? 'point' : 'points'} ${gain > 0 ? 'above' : 'below'} the best simple guess`;
+  return `${size.toFixed(TILE_DECIMALS)} points ${gain > 0 ? 'above' : 'below'} the best simple guess`;
 }
 
 /** The one line that leads the card of the test on unseen moves: the call with the largest gain, said plainly when the gain is none. */
@@ -127,7 +127,7 @@ export function headlineLine(
 export function directionRule(threshold: number | null): string {
   return threshold === null
     ? 'No confidence chosen on the earlier moves made the direction beat the simple guesses, so no direction is stated and every note says it is unclear.'
-    : `The direction is stated when the model gives continuing or turning a probability of at least ${percent(threshold)}.`;
+    : `The direction is stated when the model gives continuing or turning a probability of at least ${Math.round(threshold * 100)}%.`;
 }
 
 /** The line of a direction that no graded call has stated; undefined when the model states directions. */

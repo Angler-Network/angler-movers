@@ -66,7 +66,7 @@ describe('the first card of the track record', () => {
   it('shows the size band only from the number of graded notes that the hit rate needs', () => {
     expect(bandLine({ graded: 1, bandRate: 1 }, 10)).toBeUndefined();
     expect(bandLine({ graded: 0, bandRate: null }, 10)).toBeUndefined();
-    expect(bandLine({ graded: 62, bandRate: 0.48 }, 10)).toBe('The size band was right in 48%.');
+    expect(bandLine({ graded: 62, bandRate: 0.48 }, 10)).toBe('The size band was right in 48.00%.');
   });
 });
 
@@ -76,12 +76,12 @@ describe('the held-out headline', () => {
     [
       'a call above its baselines',
       { kind: 'size', rate: 0.66, gain: 0.18 },
-      'The call that gains most over the best simple guess is size: right in 66% of its calls, 18 points above the best simple guess.',
+      'The call that gains most over the best simple guess is size: right in 66.00% of its calls, 18.00 points above the best simple guess.',
     ],
     [
       'a best call that still does not beat its baselines',
       { kind: 'risk', rate: 0.9, gain: -0.04 },
-      'No call beats the best simple guess. The best is risk: right in 90% of its calls, 4 points below the best simple guess.',
+      'No call beats the best simple guess. The best is risk: right in 90.00% of its calls, 4.00 points below the best simple guess.',
     ],
   ] as const)('says %s plainly', (_, report, line) => {
     expect(headlineLine(report)).toBe(line);
@@ -118,7 +118,7 @@ describe('the live record of the calls', () => {
     ],
     [
       989,
-      'Simple guesses to beat: always the most common answer of the earlier moves, 30%; always the most common answer of these moves, 46%; a coin flip, 33%. The gain is measured against the best of them. Moves counted: 989.',
+      'Simple guesses to beat: always the most common answer of the earlier moves, 29.90%; always the most common answer of these moves, 46.30%; a coin flip, 33.33%. The gain is measured against the best of them. Moves counted: 989.',
     ],
   ])('shows the baselines only from the moves a rate needs: %i moves', (n, line) => {
     const shares = { trainMajority: 0.299, heldOutMajority: 0.463, coinFlip: 1 / 3 };
