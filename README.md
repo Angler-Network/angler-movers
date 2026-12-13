@@ -7,7 +7,7 @@ An autonomous Solana research agent: it watches moves, investigates the onchain 
 [Watch the agent work](https://movers.angler.network/run): one recorded run of the move agent, from the move it found to the grade of its note, step by step.
 
 - **Live:** <https://movers.angler.network>
-- **Video:** no video is published yet. The animation below shows the main flow. When `DEMO_VIDEO_URL` is set, the site footer links to the video.
+- **Video:** no video is published yet. The animation below shows the main flow. When `DEMO_VIDEO_URL` is set, the site footer links to the video. The script of the video, shot by shot, is in [docs/demo-script.md](docs/demo-script.md).
 - **Quickstart (2 minutes):** Node.js 24 or later, no key:
 
   ```sh
