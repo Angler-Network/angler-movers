@@ -5,7 +5,7 @@ import { Check, Clock, X } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { AgentView } from '@/src/agent-run';
-import { signedPct } from '@/src/core';
+import { signedPctText } from '@/src/format';
 
 const STEPS: { key: StepKey; label: string }[] = [
   { key: 'found', label: 'Found the move' },
@@ -160,7 +160,7 @@ export function StepList({ run, now }: { run: AgentRun; now: number }) {
   );
 }
 
-const signed = signedPct;
+const signed = signedPctText;
 export const moveText = (run: AgentRun) =>
   `${run.move.token.symbol} ${signed(run.move.changePct)} over ${run.move.window}`;
 
