@@ -11,6 +11,8 @@ export interface TokenMarket {
   volume24h?: number | undefined;
   /** Closes of the top pool over 7 days, oldest first. */
   spark?: number[] | undefined;
+  /** Start of the oldest candle with a trade in those 7 days, in ms: a pool that first traded under a day ago is young. */
+  firstTradeAt?: number | undefined;
 }
 
 /** The most mints the price route takes in one call. */
@@ -58,9 +60,9 @@ export async function tokenMarkets(
     await Promise.all(
       batch.map(async ({ mint, pool }) => {
         const candles = pool ? await source.ohlcv(pool, SPARK).catch(() => undefined) : undefined;
-        const closes = candles?.data.data.attributes.ohlcv_list
-          .map(([, , , , close]) => close)
-          .reverse();
+        const list = candles?.data.data.attributes.ohlcv_list;
+        const closes = list?.map(([, , , , close]) => close).reverse();
+        const opened = list?.length ? Math.min(...list.map(([at]) => at)) * MS_PER_SEC : undefined;
         kept.set(mint, {
           at: now,
           market: {
@@ -68,6 +70,7 @@ export async function tokenMarkets(
             change24h: number(attributes?.h24_price_change_percentage?.[mint]),
             volume24h: number(attributes?.h24_volume_usd?.[mint]),
             spark: closes && closes.length > 1 ? closes : undefined,
+            firstTradeAt: opened,
           },
         });
       }),
