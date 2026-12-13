@@ -21,6 +21,7 @@ import { VerdictBlock } from '@/components/verdict';
 import { WhyToken } from '@/components/why-token';
 import {
   evidenceById,
+  formatCount,
   leadPool,
   listedBuyers,
   loadConfig,
@@ -107,7 +108,7 @@ export default async function WhoKnewPage({ params }: Props) {
         <Card title="Buyers before publication">
           {(inLead > 0 || inOthers > 0) && (
             <p className="mb-2 text-body text-app-muted">
-              {inLead} {plural(inLead, 'buyer')} in this pool
+              {formatCount(inLead)} {plural(inLead, 'buyer')} in this pool
               {inOthers > 0 && `, ${inOthers} more in other pools (see "Other pools" below)`}.
             </p>
           )}

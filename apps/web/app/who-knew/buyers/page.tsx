@@ -10,6 +10,7 @@ import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import {
   EARLIER_NOTE,
+  formatCount,
   formatPeriod,
   formatTime,
   loadConfig,
@@ -90,8 +91,8 @@ export default async function RepeatEarlyBuyers({
           <p className="mb-2 text-body text-app-muted">{REPEAT_INTRO}</p>
           <p className="mb-2 text-body text-app-muted">{REPEAT_LIMITS}</p>
           <p className="mb-2 text-body text-app-muted">
-            {report.notesRead} {plural(report.notesRead, 'note')} read; {covered} of the{' '}
-            {windows.length} listed hold the whole window of their publication.{' '}
+            {formatCount(report.notesRead)} {plural(report.notesRead, 'note')} read; {covered} of
+            the {windows.length} listed hold the whole window of their publication.{' '}
             {windowsNote(report)}
           </p>
           <ul className="divide-y divide-app-hairline text-body">

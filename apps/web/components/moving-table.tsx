@@ -7,8 +7,15 @@ import { marketTable as t } from '@/components/ui/market-table';
 import { Sparkline } from '@/components/ui/sparkline';
 import { ageOf, spanOf } from '@/src/age';
 import { newPoolLead } from '@/src/card-states';
-import { causeLabel, formatPrice, formatUsd, signedPct } from '@/src/core';
-import { searchText } from '@/src/format';
+import {
+  causeLabel,
+  changeDirection,
+  formatCount,
+  formatPrice,
+  formatUsd,
+  signedPct,
+} from '@/src/core';
+import { searchText, TONE } from '@/src/format';
 import type { TokenMarket } from '@/src/markets';
 import { type MovingTab, TABS, tabHref } from '@/src/moving-tabs';
 
@@ -41,7 +48,6 @@ function Row({
   const byId = new Map<string, Figure>(
     [change, volume, liquidity].flatMap((figure) => (figure ? [[figure.id, figure] as const] : [])),
   );
-  const up = move.changePct >= 0;
   const day = market?.change24h;
   return (
     <tr data-mint={move.token.mint} data-search={searchText(move.token)} className={t.row}>
@@ -67,7 +73,7 @@ function Row({
         ) : day === undefined ? (
           NONE
         ) : (
-          <span className={day >= 0 ? 'text-app-up' : 'text-app-down'}>{signedPct(day)}</span>
+          <span className={TONE[changeDirection(day)]}>{signedPct(day)}</span>
         )}
       </td>
       <td className={t.td}>
@@ -80,7 +86,7 @@ function Row({
           </span>
         ) : (
           <span className="inline-flex flex-col items-end leading-tight">
-            <span className={up ? 'text-app-up' : 'text-app-down'}>
+            <span className={TONE[changeDirection(move.changePct)]}>
               <FigureLink id={change?.id} byId={byId} />
             </span>
             <span className="text-[11px] text-app-faint">
@@ -116,7 +122,7 @@ function Row({
                   href={`/token/${move.token.mint}`}
                   className="underline-offset-2 hover:underline"
                 >
-                  {count} moves{!item.demo && ` in ${spanOf(since)}`}
+                  {formatCount(count)} moves{!item.demo && ` in ${spanOf(since)}`}
                 </Link>
               </>
             )}

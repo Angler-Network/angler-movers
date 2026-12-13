@@ -1,11 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { formatUsd, formatValue, plural, signedPct, signedUsd } from './format.ts';
+import {
+  changeDirection,
+  formatCount,
+  formatUsd,
+  formatValue,
+  plural,
+  signedPct,
+  signedUsd,
+  usdDirection,
+} from './format.ts';
 
 describe('formatValue', () => {
   it.each([
-    ['signs a price change up', 'price_change', 12.5, '+12.5%'],
-    ['signs a price change down', 'price_change', -6.7, '−6.7%'],
+    ['signs a price change up and keeps its trailing zero', 'price_change', 12.5, '+12.50%'],
+    ['signs a price change down', 'price_change', -6.7, '\u22126.70%'],
+    ['groups the thousands of a large change', 'price_change', 1_468_787.66, '+1,468,787.66%'],
     ['does not sign a share of supply', 'holders', 64.69, '64.69%'],
+    ['keeps two decimals on a share of supply', 'holders', 45, '45.00%'],
   ] as const)('%s', (_name, kind, value, shown) => {
     expect(formatValue({ kind, value, unit: 'pct' })).toBe(shown);
   });
@@ -26,8 +37,21 @@ describe('formatValue', () => {
     expect(formatValue({ kind: 'price', value: second, unit: 'usd' })).toBe(b);
   });
 
-  it('keeps the compact figure for a volume', () => {
+  it('keeps the compact figure for a volume, with two decimals', () => {
     expect(formatValue({ kind: 'volume', value: 818_990, unit: 'usd' })).toBe('$818.99K');
+    expect(formatValue({ kind: 'volume', value: 72_700, unit: 'usd' })).toBe('$72.70K');
+  });
+
+  it.each([
+    [995, '995'],
+    [2_010, '2,010'],
+    [14_599, '14,599'],
+    [999_999, '999,999'],
+    [1_520_000, '1.52M'],
+    [2_000_000, '2.00M'],
+  ])('writes a count of %d as "%s": whole below a million, compact from it', (value, shown) => {
+    expect(formatValue({ kind: 'trades', value, unit: 'count' })).toBe(shown);
+    expect(formatCount(value)).toBe(shown);
   });
 
   it('shortens an address to its edges and leaves a short one whole', () => {
@@ -87,19 +111,46 @@ describe('signed figures use the true minus sign (U+2212), never the hyphen', ()
     [-0.004, '0.00%'],
     [0.004, '0.00%'],
     [-0.005, '\u22120.01%'],
+    [57.5, '+57.50%'],
+    [1_468_787.66, '+1,468,787.66%'],
   ])('a change of %d is "%s", rounded before it is signed', (pct, shown) => {
     expect(signedPct(pct)).toBe(shown);
   });
 
   it.each([
-    [1200, '+$1.2K'],
+    [1200, '+$1.20K'],
     [-380.4, '\u2212$380.40'],
+    [0, '$0.00'],
   ])('an amount of %d USD is "%s"', (usd, shown) => {
     expect(signedUsd(usd)).toBe(shown);
   });
 
   it('a negative amount or price change never prints a hyphen', () => {
-    expect(formatUsd(-1500)).toBe('\u2212$1.5K');
+    expect(formatUsd(-1500)).toBe('\u2212$1.50K');
     expect(formatValue({ kind: 'price_change', value: -0.001, unit: 'pct' })).toBe('\u22120.001%');
+  });
+
+  it('writes a change of exactly zero as 0.00%, with no sign', () => {
+    expect(formatValue({ kind: 'price_change', value: 0, unit: 'pct' })).toBe('0.00%');
+  });
+});
+
+describe('the direction of a signed figure', () => {
+  it.each([
+    [5.16, 'up'],
+    [-2.3, 'down'],
+    [0, 'flat'],
+    [0.004, 'flat'],
+    [-0.004, 'flat'],
+  ] as const)('a change of %d is %s: one shown as 0.00%% has no direction', (pct, direction) => {
+    expect(changeDirection(pct)).toBe(direction);
+  });
+
+  it.each([
+    [12, 'up'],
+    [-12, 'down'],
+    [0, 'flat'],
+  ] as const)('an amount of %d USD is %s', (usd, direction) => {
+    expect(usdDirection(usd)).toBe(direction);
   });
 });

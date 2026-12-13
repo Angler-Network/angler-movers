@@ -1,9 +1,15 @@
 'use client';
 
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { signedPctText } from '@/src/format';
+import { pctDirection, signedPctText, TONE } from '@/src/format';
+
+const ARROW = {
+  up: { Icon: ArrowUpRight, label: 'Up' },
+  down: { Icon: ArrowDownRight, label: 'Down' },
+  flat: { Icon: Minus, label: 'Flat' },
+} as const;
 
 export interface TapeItem {
   symbol: string;
@@ -18,8 +24,8 @@ const SPEED = 40;
 const MIN_COPIES = 2;
 
 function Pill({ item, focusable }: { item: TapeItem; focusable: boolean }) {
-  const up = item.change24h >= 0;
-  const Arrow = up ? ArrowUpRight : ArrowDownRight;
+  const direction = pctDirection(item.change24h);
+  const { Icon, label } = ARROW[direction];
   return (
     <li className="flex shrink-0 items-center pr-2">
       <Link
@@ -30,10 +36,10 @@ function Pill({ item, focusable }: { item: TapeItem; focusable: boolean }) {
         <span className="text-[13px] font-semibold text-app-ink">{item.symbol}</span>
         <span className="text-[13px] tabular-nums text-app-ink">{item.price}</span>
         <span
-          className={`inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums ${up ? 'text-app-up' : 'text-app-down'}`}
+          className={`inline-flex items-center gap-0.5 text-[13px] font-medium tabular-nums ${TONE[direction]}`}
         >
           {signedPctText(item.change24h)}
-          <Arrow className="size-3" aria-label={up ? 'Up' : 'Down'} />
+          <Icon className="size-3" aria-label={label} />
         </span>
       </Link>
     </li>

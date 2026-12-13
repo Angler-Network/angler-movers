@@ -4,6 +4,7 @@ import type { AgentRun, RunStep, StepKey } from '@angler-movers/core';
 import { Check, Clock, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { ageOf } from '@/src/age';
 import type { AgentView } from '@/src/agent-run';
 import { signedPctText } from '@/src/format';
 
@@ -178,7 +179,7 @@ function headline(view: AgentView, now: number): string {
     return `Working on ${moveText(run)}: ${what}${active ? `, ${span(now - Date.parse(active.startedAt))} so far` : ''}.`;
   }
   if (view.scanningSince) {
-    return `Scanning CoinGecko for moves, started ${span(now - Date.parse(view.scanningSince))} ago.`;
+    return `Scanning CoinGecko for moves, started ${ageOf(view.scanningSince, now)}.`;
   }
   if (view.nextCheckAt) {
     const left = Date.parse(view.nextCheckAt) - now;

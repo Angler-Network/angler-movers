@@ -15,8 +15,11 @@ export {
   noteFixtureSchema,
 } from './fixtures.ts';
 export {
+  changeDirection,
+  type Direction,
   ELLIPSIS,
   formatAddress,
+  formatCount,
   formatPeriod,
   formatPrice,
   formatTime,
@@ -26,6 +29,7 @@ export {
   MINUS,
   plural,
   signedUsd,
+  usdDirection,
 } from './format.ts';
 export {
   checkGrounding,

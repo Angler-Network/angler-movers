@@ -1,8 +1,6 @@
 import type { ActivityReport } from '@angler-movers/core';
 import { ageOf } from './age.ts';
-import { plural } from './core.ts';
-
-const count = (n: number) => n.toLocaleString('en-US');
+import { formatCount as count, plural } from './core.ts';
 
 /**
  * What the Who knew watcher did, in one sentence a visitor can check against the list: when it last

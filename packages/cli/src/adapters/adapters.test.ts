@@ -100,7 +100,7 @@ describe('telegram channel', () => {
     expect(seen[0]?.url).toBe(`/bot${BOT_TOKEN}/sendMessage`);
     expect(seen[0]?.body).toMatchObject({ chat_id: '-1001', parse_mode: 'HTML' });
     const text = String(seen[0]?.body.text);
-    expect(text).toContain(`<a href="${PAGE}">+23.4%</a>`);
+    expect(text).toContain(`<a href="${PAGE}">+23.40%</a>`);
     expect(text).toContain('<a href="https://www.coingecko.com/en/api/">');
   });
 
@@ -185,9 +185,9 @@ describe('discord channel', () => {
     expect(seen[0]?.body.allowed_mentions).toEqual({ parse: [] });
     expect(seen[0]?.body.content).toBeUndefined();
     expect(sentEmbed()).toEqual({
-      title: 'Example Token rose 23.4%',
+      title: 'Example Token rose 23.40%',
       url: 'https://movers.example.com/notes/n1',
-      description: expect.stringContaining(`[+23.4%](<${PAGE}>)`),
+      description: expect.stringContaining(`[+23.40%](<${PAGE}>)`),
       footer: { text: 'Powered by CoinGecko API' },
     });
     expect(sentEmbed().description).not.toContain('Example Token rose');
@@ -254,7 +254,7 @@ describe('discord channel', () => {
       expect(await discord().send(noteOf(6))).toEqual({ ok: true });
       expect(sentEmbed().description.length).toBeLessThanOrEqual(DISCORD_EMBED_DESCRIPTION_LIMIT);
       expect(sentEmbed().description).toContain('**Silent move**');
-      expect(sentEmbed().description).toContain('Price +23.4%, then +23.4%, then +23.4%.');
+      expect(sentEmbed().description).toContain('Price +23.40%, then +23.40%, then +23.40%.');
     });
 
     it('falls back to the short post, with a link to the full note, when even that is too long', async () => {
@@ -308,7 +308,7 @@ describe('discord channel', () => {
       });
       expect(sentEmbed().description).toContain(SHORT_POST_TEXT);
       expect(sentEmbed().description).not.toContain('Full note');
-      expect(sentEmbed().title).toBe('Example Token rose 23.4%');
+      expect(sentEmbed().title).toBe('Example Token rose 23.40%');
     });
 
     it('refuses a headline over the title limit and sends nothing', async () => {
@@ -408,9 +408,9 @@ describe('the card post of a note', () => {
   it('gives a move note the token, the change and its period, the cause label and the first sentence', () => {
     const { card } = withCard(configFor({}), buildNote());
     expect(card).toMatchObject({
-      title: 'EXMPL +23.4% in 24h. Cause not known',
+      title: 'EXMPL +23.40% in 24h. Cause not known',
       tone: 'up',
-      verdict: 'The price changed +23.4% in a day.',
+      verdict: 'The price changed +23.40% in a day.',
     });
     expect(card?.fields.map((field) => field.name)).toEqual(['Change']);
   });

@@ -27,9 +27,9 @@ describe('renderNote', () => {
       'markdown',
       options,
     );
-    expect(out).toContain(`**The token moved [+23.4%](${PAGE})**`);
+    expect(out).toContain(`**The token moved [+23.40%](${PAGE})**`);
     expect(out).toContain(`[$0.00002314](${PAGE})`);
-    expect(out).toContain(`[$187.5M](${PAGE})`);
+    expect(out).toContain(`[$187.50M](${PAGE})`);
   });
 
   it('never reads {e10} as {e1} followed by a zero', () => {
@@ -47,8 +47,8 @@ describe('renderNote', () => {
       'markdown',
       options,
     );
-    expect(out).toContain('Rose [5%](https://example.com/ten)');
-    expect(out).toContain(`[+23.4%](${PAGE})`);
+    expect(out).toContain('Rose [5.00%](https://example.com/ten)');
+    expect(out).toContain(`[+23.40%](${PAGE})`);
   });
 
   it('leaves parentheses plain in Markdown, and escapes them where Discord would read them', () => {

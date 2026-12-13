@@ -53,7 +53,7 @@ export function WhoKnewCard({ note, config }: { note: WhoKnewNote; config: Confi
             {note.demo && !config.demoMode && <DemoBadge />}
             <span className="whitespace-nowrap tabular-nums">
               <span className="sr-only">Published </span>
-              <RelativeTime iso={note.news.publishedAt} short />
+              <RelativeTime iso={note.news.publishedAt} />
             </span>
           </>
         }

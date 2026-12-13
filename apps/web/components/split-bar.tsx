@@ -1,5 +1,5 @@
 import type { SplitView } from '@angler-movers/core';
-import { formatTime, formatValue } from '@/src/core';
+import { formatTime, formatValue, MINUS } from '@/src/core';
 
 const WHOLE = 100;
 
@@ -7,7 +7,11 @@ const WHOLE = 100;
 const clock = (iso: string) => formatTime(iso).split(',')[0] ?? iso;
 
 const price = (usd: number) => formatValue({ kind: 'price', value: usd, unit: 'usd' });
-const pct = (value: number) => `${Math.round(value)}%`;
+/** A share of the move in whole percent: a split is read at a glance, not to the decimal. */
+const pct = (value: number) => {
+  const rounded = Math.round(value);
+  return `${rounded < 0 ? MINUS : ''}${Math.abs(rounded)}%`;
+};
 const change = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
 /** The width of a segment: a share past the whole move fills the bar, one below none is empty. */
 const width = (share: number) => `${Math.min(WHOLE, Math.max(0, share))}%`;

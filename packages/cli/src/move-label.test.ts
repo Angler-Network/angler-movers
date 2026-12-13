@@ -13,7 +13,7 @@ const move = (over: Partial<Move>): Move => ({
 
 describe('moveLabel', () => {
   it('gives the token, the change and the span of a move', () => {
-    expect(moveLabel(move({ changePct: 12.5 }))).toBe('UOF +12.5% 24h');
+    expect(moveLabel(move({ changePct: 12.5 }))).toBe('UOF +12.50% 24h');
   });
 
   it('names a new pool, and prints no percentage that reads as a move of millions of percent', () => {

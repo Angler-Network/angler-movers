@@ -1,5 +1,5 @@
 import type { GradeProgress } from '@angler-movers/core';
-import { plural } from '@/src/core';
+import { formatCount, plural } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 
 /** Where the notes stand in the grading step, so an empty hit rate has a reason. */
@@ -13,19 +13,20 @@ export function GradeProgressList({
   const { notes, withoutExpectation, waiting, due, graded, ungraded, firstHourPassed } = progress;
   if (notes === 0) return null;
   const noCall = withoutExpectation === notes && firstHourPassed;
-  const parts = [
+  const counts: [number, string][] = [
     [withoutExpectation, 'without a call'],
     [waiting, `waiting for ${plural(waiting, 'its', 'their')} hour`],
     [due, 'ready and not graded yet'],
     [graded, 'graded'],
     [ungraded, 'could not be graded'],
-  ]
+  ];
+  const parts = counts
     .filter(([count]) => count !== 0)
-    .map(([count, what]) => `${count} ${what}`);
+    .map(([count, what]) => `${formatCount(count)} ${what}`);
   return (
     <div className="mt-1.5 space-y-1.5 text-body text-app-muted">
       <p>
-        {notes} {plural(notes, 'note')} so far: {parts.join(', ')}.
+        {formatCount(notes)} {plural(notes, 'note')} so far: {parts.join(', ')}.
       </p>
       {noCall && (
         <p>

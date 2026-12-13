@@ -1,5 +1,5 @@
 import type { CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
-import { plural } from './core.ts';
+import { formatCount, plural } from './core.ts';
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
 
@@ -11,9 +11,9 @@ export function populationLine(
   summary: Pick<GradeSummary, 'graded'>,
   progress: Pick<GradeProgress, 'notes' | 'graded'>,
 ): string {
-  const all = `${summary.graded} graded ${plural(summary.graded, 'note')}`;
+  const all = `${formatCount(summary.graded)} graded ${plural(summary.graded, 'note')}`;
   if (progress.notes === 0 || progress.graded === summary.graded) return `${all}.`;
-  return `${progress.graded} ${plural(progress.graded, 'note')} graded under the current rules, ${summary.graded} including notes under older rules.`;
+  return `${formatCount(progress.graded)} ${plural(progress.graded, 'note')} graded under the current rules, ${formatCount(summary.graded)} including notes under older rules.`;
 }
 
 /** The share of notes whose size band was right: shown only from the number of graded notes that the hit rate also needs. */
@@ -91,7 +91,7 @@ export function baselineLine(
   minRated: number,
 ): string {
   if (report.n < minRated) {
-    return `The simple guesses are not shown: ${report.n} ${plural(report.n, 'move')} counted is too small a sample for them to mean anything.`;
+    return `The simple guesses are not shown: ${formatCount(report.n)} ${plural(report.n, 'move')} counted is too small a sample for them to mean anything.`;
   }
   return `Simple guesses to beat: always the most common answer of the earlier moves, ${percent(report.trainMajority)}; always the most common answer of these moves, ${percent(report.heldOutMajority)}; a coin flip, ${percent(report.coinFlip)}. The gain is measured against the best of them. Moves counted: ${report.n}.`;
 }

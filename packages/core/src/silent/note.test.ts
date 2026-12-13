@@ -75,7 +75,7 @@ describe('a note of a silent move', () => {
       /returned \[0\]\(https:\/\/api.example.com[^)]*\) items that have this token as their subject in this window/,
     );
     expect(out).not.toMatch(/\\[()]/);
-    expect(out).toMatch(/\[\$250K\]\(https:\/\/www.geckoterminal.com\/solana\/pools\/pool1\)/);
+    expect(out).toMatch(/\[\$250.00K\]\(https:\/\/www.geckoterminal.com\/solana\/pools\/pool1\)/);
     expect(out).not.toMatch(FORBIDDEN);
   });
 

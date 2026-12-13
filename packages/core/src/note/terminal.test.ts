@@ -27,12 +27,12 @@ describe('terminalMoveNote', () => {
     const text = terminalMoveNote(note, options);
     const lines = text.split('\n');
     const sourcesAt = lines.indexOf('Sources');
-    expect(lines[0]).toBe('The token moved +23.4%');
+    expect(lines[0]).toBe('The token moved +23.40%');
     expect(sourcesAt).toBeGreaterThan(0);
     expect(lines.slice(0, sourcesAt).join('\n')).not.toMatch(/https?:\/\/|\]\(|\*\*/);
     expect(lines.slice(2, sourcesAt - 1)).toEqual([
-      expect.stringMatching(/^Price \$0\.00002314, volume \$187\.5M\. ?\[\d+\]/),
-      expect.stringMatching(/^Volume again \$187\.5M\. ?\[\d+\]/),
+      expect.stringMatching(/^Price \$0\.00002314, volume \$187\.50M\. ?\[\d+\]/),
+      expect.stringMatching(/^Volume again \$187\.50M\. ?\[\d+\]/),
     ]);
     expect(text.match(/https:\/\/www\.coingecko\.com\/en\/coins\/example-token/g)).toHaveLength(1);
     expect(text).toContain('Powered by CoinGecko API: https://www.coingecko.com/en/api/');

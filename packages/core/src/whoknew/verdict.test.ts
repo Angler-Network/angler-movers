@@ -107,7 +107,7 @@ describe('the verdict of a Who knew note', () => {
     const verdict = verdictOf(input, RULES);
     const byId = new Map(input.evidence.map((e) => [e.id, e]));
     expect(verdict && toPlainText(verdict.text, byId)).toBe(
-      'In the 15 minutes before the article, 23 wallets traded JUP: buys were $8.85K and sells $684.00. In the 15 minutes before that, buys were $3.84K and sells $5.08K. In the hour after, the pool price changed -0.96%.',
+      'In the 15 minutes before the article, 23 wallets traded JUP: buys were $8.85K and sells $684.00. In the 15 minutes before that, buys were $3.84K and sells $5.08K. In the hour after, the pool price changed \u22120.96%.',
     );
     const placeholders = [...(verdict?.text.matchAll(/\{(e\d+)\}/g) ?? [])].map((m) => m[1]);
     expect(placeholders.every((id) => id && verdict?.evidence.includes(id))).toBe(true);

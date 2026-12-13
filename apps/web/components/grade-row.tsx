@@ -4,7 +4,8 @@ import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { TokenAvatar } from '@/components/token-avatar';
 import { marketTable as M } from '@/components/ui/market-table';
-import { formatTime, formatUsd, formatValue } from '@/src/core';
+import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core';
+import { TONE } from '@/src/format';
 import { callText, edgePercent } from '@/src/grade-card';
 
 const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
@@ -25,7 +26,6 @@ type Kind = 'size' | 'risk' | 'direction';
 const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
 
 const pct = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
-const signTone = (value: number) => (value > 0 ? 'text-app-up' : value < 0 ? 'text-app-down' : '');
 
 const Missing = ({ what }: { what: string }) => (
   <span className={M.missing}>
@@ -137,7 +137,7 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
             <ExternalAnchor
               href={grade.source.url}
               title={`${formatUsd(outcome.start.usd)} to ${formatUsd(outcome.end.usd)}, from CoinGecko pool candles`}
-              className={`font-semibold hover:underline ${signTone(outcome.returnPct)}`}
+              className={`font-semibold hover:underline ${TONE[changeDirection(outcome.returnPct)]}`}
             >
               {pct(outcome.returnPct)}
               <span className="sr-only">, price source: CoinGecko pool candles</span>

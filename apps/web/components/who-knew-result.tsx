@@ -1,6 +1,8 @@
 import type { Config, ResultGroup, WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
 import {
+  changeDirection,
+  formatCount,
   horizonWords,
   plural,
   rankNotes,
@@ -9,9 +11,8 @@ import {
   resultRange,
   signedPct,
 } from '@/src/core';
+import { TONE } from '@/src/format';
 import { type Show, viewHref } from '@/src/who-knew-view';
-
-const tone = (pct: number) => (pct > 0 ? 'text-app-up' : pct < 0 ? 'text-app-down' : '');
 
 /**
  * One count of notes, its label and figure on one line. The whole tile opens the list of the notes it
@@ -30,7 +31,9 @@ function Tile({
 }) {
   const body = (
     <>
-      <span className="text-title font-semibold leading-tight tabular-nums">{count}</span>
+      <span className="text-title font-semibold leading-tight tabular-nums">
+        {formatCount(count)}
+      </span>
       <span className="text-label leading-tight text-app-muted">{label}</span>
     </>
   );
@@ -57,14 +60,14 @@ function Tile({
 function Inline({ count, show, current }: { count: number; show: Show; current: Show }) {
   return show === current ? (
     <strong aria-current="true" className="tabular-nums">
-      {count}
+      {formatCount(count)}
     </strong>
   ) : (
     <Link
       href={viewHref({ order: 'strongest', show })}
       className="font-semibold tabular-nums underline"
     >
-      {count}
+      {formatCount(count)}
     </Link>
   );
 }
@@ -78,7 +81,7 @@ function Median({ name, group }: { name: string; group: ResultGroup }) {
       {/* The fragment keeps this link apart from the card of the same note on the page. */}
       <Link
         href={`/who-knew/${noteId}#price-after`}
-        className={`font-semibold tabular-nums underline ${tone(changePct)}`}
+        className={`font-semibold tabular-nums underline ${TONE[changeDirection(changePct)]}`}
       >
         {signedPct(changePct)}
       </Link>{' '}
@@ -118,10 +121,10 @@ export function WhoKnewResult({
       <h2 id="whoknew-result" className="hidden text-body sm:block">
         <span className="font-semibold">
           {current === 'all' ? (
-            `${result.notes} ${plural(result.notes, 'news item')}`
+            `${formatCount(result.notes)} ${plural(result.notes, 'news item')}`
           ) : (
             <Link href={viewHref({ order: 'newest', show: 'all' })} className="underline">
-              {result.notes} {plural(result.notes, 'news item')}
+              {formatCount(result.notes)} {plural(result.notes, 'news item')}
             </Link>
           )}
         </span>{' '}
@@ -131,7 +134,7 @@ export function WhoKnewResult({
       </h2>
       <p className="text-body sm:hidden">
         <span className="font-semibold">
-          {result.notes} {plural(result.notes, 'news item')}, {range}:
+          {formatCount(result.notes)} {plural(result.notes, 'news item')}, {range}:
         </span>{' '}
         unusual buying <Inline count={buying.count} show="buying" current={current} />, unusual
         selling <Inline count={selling.count} show="selling" current={current} />, nothing unusual{' '}

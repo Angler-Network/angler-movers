@@ -2,7 +2,14 @@ import type { Evidence } from '../model.ts';
 import { HOURS_PER_DAY, MIN_PER_HOUR } from '../time.ts';
 
 const LOCALE = 'en-US';
+/** An amount in USD is compact from a thousand: "$72.70K". */
 const COMPACT_FROM = 1000;
+/** A count is written whole, with separators, below a million ("14,599") and compact from it ("1.52M"). */
+const COUNT_COMPACT_FROM = 1_000_000;
+/** Every percent and every compact figure keeps this many decimals, trailing zeros too, so a column lines up. */
+const FIXED_DECIMALS = 2;
+/** A ratio keeps one decimal, trailing zero too: "3.0x". */
+const RATIO_DECIMALS = 1;
 /** A price keeps this many significant digits, trailing zeros too, so two prices show a small change. */
 const PRICE_DIGITS = 4;
 const DECIMALS_FROM_TEN = 2;
@@ -13,26 +20,28 @@ export const ELLIPSIS = '…';
 /** The minus sign (U+2212), not the hyphen: a negative figure reads as one in every font. */
 export const MINUS = '\u2212';
 
-const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 2 });
-const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
-const ratio = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
-const CHANGE_DECIMALS = 2;
-const change = new Intl.NumberFormat(LOCALE, {
-  maximumFractionDigits: CHANGE_DECIMALS,
-  signDisplay: 'exceptZero',
+const fixedDigits = (digits: number) => ({
+  minimumFractionDigits: digits,
+  maximumFractionDigits: digits,
 });
+const compact = new Intl.NumberFormat(LOCALE, {
+  notation: 'compact',
+  ...fixedDigits(FIXED_DECIMALS),
+});
+const plain = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: FIXED_DECIMALS });
+const ratio = new Intl.NumberFormat(LOCALE, fixedDigits(RATIO_DECIMALS));
+const CHANGE_DECIMALS = FIXED_DECIMALS;
+const twoDecimals = new Intl.NumberFormat(LOCALE, fixedDigits(FIXED_DECIMALS));
 /** A flat change keeps its significant digits: "+0.001%" is a figure, "0%" would hide it. */
 const flatChange = new Intl.NumberFormat(LOCALE, {
   maximumSignificantDigits: 2,
   signDisplay: 'exceptZero',
 });
-/** A share of supply has no direction, so it carries no sign. */
-const share = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 const usdLarge = new Intl.NumberFormat(LOCALE, {
   style: 'currency',
   currency: 'USD',
   notation: 'compact',
-  maximumFractionDigits: 2,
+  ...fixedDigits(FIXED_DECIMALS),
 });
 const usdNormal = new Intl.NumberFormat(LOCALE, { style: 'currency', currency: 'USD' });
 const usdSmall = new Intl.NumberFormat(LOCALE, {
@@ -61,21 +70,37 @@ const UNDER_TEN = 10;
 const withMinus = (text: string): string => text.replace(/^-/, MINUS);
 
 /**
- * A change in percent, rounded before it is signed: `+6.57%`, `\u22126.57%`, and `0.00%` with no sign when it
- * rounds to zero.
+ * A change in percent, rounded before it is signed, with separators and two decimals: `+6.50%`,
+ * `\u22126.57%`, `+1,468,787.66%`, and `0.00%` with no sign when it rounds to zero.
  */
-export function signedPct(pct: number, decimals = CHANGE_DECIMALS): string {
-  const rounded = Number(pct.toFixed(decimals));
-  if (rounded === 0) return `${(0).toFixed(decimals)}%`;
-  return `${rounded > 0 ? '+' : MINUS}${Math.abs(rounded).toFixed(decimals)}%`;
+export function signedPct(pct: number): string {
+  const rounded = Number(pct.toFixed(CHANGE_DECIMALS));
+  const size = twoDecimals.format(Math.abs(rounded));
+  if (rounded === 0) return `${size}%`;
+  return `${rounded > 0 ? '+' : MINUS}${size}%`;
 }
 
-/** An amount in USD with its direction: `+$1.20K`, `\u2212$380.40`. */
+/** An amount in USD with its direction: `+$1.20K`, `\u2212$380.40`, and `$0.00` with no sign. */
 export const signedUsd = (usd: number): string =>
-  `${usd < 0 ? MINUS : '+'}${formatUsd(Math.abs(usd))}`;
+  `${usd < 0 ? MINUS : usd > 0 ? '+' : ''}${formatUsd(Math.abs(usd))}`;
 
 /** A change that rounds to zero at the precision a note shows: no direction, so no up or down. */
 export const isFlatChange = (pct: number): boolean => Math.abs(pct) < 0.5 * 10 ** -CHANGE_DECIMALS;
+
+/** Which way a signed figure points, for its colour. A flat one is neither up nor down. */
+export type Direction = 'up' | 'down' | 'flat';
+
+/** The direction of a change in percent as it is shown: one that rounds to 0.00% is flat. */
+export const changeDirection = (pct: number): Direction =>
+  isFlatChange(pct) ? 'flat' : pct > 0 ? 'up' : 'down';
+
+/** The direction of an amount in USD: zero is flat. */
+export const usdDirection = (usd: number): Direction =>
+  usd === 0 ? 'flat' : usd > 0 ? 'up' : 'down';
+
+/** A count: whole with separators below a million, `14,599`; compact from it, `1.52M`. */
+export const formatCount = (count: number): string =>
+  withMinus((Math.abs(count) >= COUNT_COMPACT_FROM ? compact : plain).format(count));
 
 export function formatUsd(value: number): string {
   const size = Math.abs(value);
@@ -152,7 +177,7 @@ export function formatDuration(minutes: number): string {
   const rounded = Math.round(total / MIN_PER_HOUR);
   if (rounded < DAYS_FROM_HOURS) return `${rounded} ${plural(rounded, 'hour')}`;
   const days = Math.round(rounded / HOURS_PER_DAY);
-  return `${plain.format(days)} ${plural(days, 'day')}`;
+  return `${formatCount(days)} ${plural(days, 'day')}`;
 }
 
 /** Display text of an evidence value. A string value is shown as stored. */
@@ -167,11 +192,14 @@ export function formatValue(evidence: Pick<Evidence, 'kind' | 'value' | 'unit'>)
     case 'usd':
       return kind === 'price' || kind === 'ohlcv' ? formatPrice(value) : formatUsd(value);
     case 'pct':
-      if (kind !== 'price_change') return `${share.format(value)}%`;
-      return `${withMinus((isFlatChange(value) ? flatChange : change).format(value))}%`;
+      // A share of supply has no direction, so it carries no sign.
+      if (kind !== 'price_change') return `${withMinus(twoDecimals.format(value))}%`;
+      return isFlatChange(value) && value !== 0
+        ? `${withMinus(flatChange.format(value))}%`
+        : signedPct(value);
     case 'count':
     case 'tokens':
-      return Math.abs(value) >= COMPACT_FROM ? compact.format(value) : plain.format(value);
+      return formatCount(value);
     case 'minutes':
       return formatDuration(value);
     case 'times':

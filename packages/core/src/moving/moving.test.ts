@@ -78,7 +78,7 @@ describe('Moving now', () => {
   it('replaces the card by the note of the same token and window, with the model paragraph in plain text', () => {
     const [only, ...rest] = movingNow(input([note('2026-12-11T11:40:00.000Z')]));
     expect(rest).toEqual([]);
-    expect(only?.note?.paragraph).toBe('JUP rose 21% on volume of $125K.');
+    expect(only?.note?.paragraph).toBe('JUP rose 21.00% on volume of $125.00K.');
     expect(only?.news).toBe('yes');
   });
 
@@ -86,7 +86,7 @@ describe('Moving now', () => {
     const opened = { ...note('2026-12-11T11:40:00.000Z'), move: { ...move, sinceOpen: true } };
     const [only] = movingNow(input([opened as Note]));
     expect(only?.note?.paragraph).toBeUndefined();
-    expect(only?.note?.headline).toBe('JUP: up 21%');
+    expect(only?.note?.headline).toBe('JUP: up 21.00%');
   });
 
   it('drops a move whose own window has passed', () => {
