@@ -5,7 +5,7 @@ import { AgentSteps } from '@/components/agent-steps';
 import { type AskExample, AskForm } from '@/components/ask-form';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ListControls } from '@/components/list-controls';
-import { MovingCard } from '@/components/moving-card';
+import { MovingTable } from '@/components/moving-table';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import { StatusStrip } from '@/components/status-strip';
@@ -113,31 +113,21 @@ export default async function NoteList({
           shows what traded in a token's pools before a news item about it came out.
         </p>
       )}
-      <h2 className="text-section font-semibold">Moving now</h2>
-      <p className="mb-4 text-body text-app-muted">Newest first.</p>
       <ListControls
         label="Filter the moves by token"
         placeholder="Filter these moves"
         noun="move"
       />
-
       {moving.length === 0 ? (
         <StateFrame icon={Radar} title="Nothing is moving">
           No token has moved {config.detector.thresholdPct}% or more since the last check.
         </StateFrame>
       ) : (
-        <ul className="grid gap-3">
-          {movingPage.rows.map(({ item, count, since }) => (
-            <MovingCard
-              key={item.id}
-              item={item}
-              siteDemo={config.demoMode}
-              writer={status.services.llm}
-              passIntervalSec={config.detector.intervalSec}
-              moves={{ count, since }}
-            />
-          ))}
-        </ul>
+        <MovingTable
+          rows={movingPage.rows}
+          siteDemo={config.demoMode}
+          subtitle="Newest first, one row per token. Each figure links to its source."
+        />
       )}
       <ShowMore
         href={`/?page=${page + 1}`}

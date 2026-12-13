@@ -525,10 +525,17 @@ test('no page names an earlier version of the agent', async ({ page }) => {
   }
 });
 
-test('a move card says what it is from one line of stored figures', async ({ page }) => {
+test('the moving now table has one row per token, each change a link to its source', async ({
+  page,
+}) => {
   await page.goto('/');
-  for (const card of await page.locator('ul.grid > li[data-mint]').all()) {
-    const body = await card.locator('p').first().textContent();
-    expect((body ?? '').length, body ?? '').toBeLessThan(120);
+  const rows = page.locator('section[aria-labelledby="moving-now"] tbody tr[data-mint]');
+  expect(await rows.count()).toBeGreaterThan(0);
+  const mints = await rows.evaluateAll((items) =>
+    items.map((item) => (item as HTMLElement).dataset.mint),
+  );
+  expect(new Set(mints).size, 'one row per token').toBe(mints.length);
+  for (const row of await rows.all()) {
+    await expect(row.locator('a[data-figure]').first()).toHaveAttribute('href', /^https:\/\//);
   }
 });
