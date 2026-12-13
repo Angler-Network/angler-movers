@@ -6,7 +6,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
-import { MovingCard } from '@/components/moving-card';
+import { MovingTable } from '@/components/moving-table';
 import { StateFrame } from '@/components/state-frame';
 import { TokenAvatar } from '@/components/token-avatar';
 import { WhoKnewRows } from '@/components/who-knew-rows';
@@ -63,14 +63,13 @@ export default async function TokenPage({ params }: Props) {
       </div>
 
       {moving.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3 text-title font-semibold">Moving now</h2>
-          <ul className="grid gap-3">
-            {moving.map((item) => (
-              <MovingCard key={item.id} item={item} siteDemo={config.demoMode} />
-            ))}
-          </ul>
-        </section>
+        <div className="mb-8">
+          <MovingTable
+            rows={moving.map((item) => ({ item, count: 1, since: item.at }))}
+            siteDemo={config.demoMode}
+            subtitle={`Every move of ${symbol} in the list, newest first.`}
+          />
+        </div>
       )}
 
       <section>
