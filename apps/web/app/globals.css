@@ -308,6 +308,12 @@ html[data-theme="angler-navy"] {
     border-color: rgb(var(--app-hairline));
   }
 
+  /* A modal sheet is the only scroll while it is open: the page behind it holds still. */
+  html:has(dialog[open]:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
