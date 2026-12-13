@@ -54,8 +54,14 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     'Live graded notes',
     'Too small a sample to rate',
     'Direction is not published',
+    'The live graded notes were written from',
   ],
-  '/grades/method': () => ['Method', 'Held-out backtest on moves the model had not seen'],
+  '/grades/method': () => [
+    'Method',
+    'Held-out backtest on moves the model had not seen',
+    'The live graded notes were written from',
+    'graded, newest first',
+  ],
   '/run': () => [
     'Watch the agent work',
     'Recorded run',

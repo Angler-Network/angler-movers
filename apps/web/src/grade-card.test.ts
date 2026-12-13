@@ -9,8 +9,10 @@ import {
   directionRule,
   directionWithheldLine,
   dropLine,
+  gradesTableLine,
   headlineLine,
   hiddenLine,
+  liveWindowLine,
   populationLine,
   sampleText,
   shareText,
@@ -155,5 +157,28 @@ describe('the threshold of a sharp drop', () => {
     expect(dropLine(28.79)).toBe(
       'A sharp drop is a lowest price of the hour 28.8% or more under the price of the note.',
     );
+  });
+});
+
+describe('the sample and the window of the graded notes', () => {
+  const graded = (notedAt: string) => ({ notedAt, outcome: { status: 'graded' } }) as const;
+  const ungraded = (notedAt: string) =>
+    ({ notedAt, outcome: { status: 'ungraded', reason: 'end_too_old' } }) as const;
+
+  it('counts the notes that could not be graded apart from the graded ones', () => {
+    const grades = [graded('2026-12-13T22:10:00Z'), ungraded('2026-12-13T21:00:00Z')];
+    expect(gradesTableLine(grades)).toBe('2 notes, 1 graded, newest first');
+  });
+
+  it('gives the window the live graded notes were written in, and nothing with none', () => {
+    const grades = [
+      graded('2026-12-13T22:10:00Z'),
+      ungraded('2026-12-01T09:00:00Z'),
+      graded('2026-12-09T08:00:00Z'),
+    ];
+    expect(liveWindowLine(grades)).toBe(
+      'The live graded notes were written from 9 Dec 2026, 08:00 UTC to 13 Dec 2026, 22:10 UTC.',
+    );
+    expect(liveWindowLine([ungraded('2026-12-01T09:00:00Z')])).toBeUndefined();
   });
 });

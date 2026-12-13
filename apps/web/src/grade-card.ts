@@ -1,5 +1,5 @@
-import type { CallKind, CallReport, GradeProgress, GradeSummary } from '@angler-movers/core';
-import { formatCount, plural } from './core.ts';
+import type { CallKind, CallReport, Grade, GradeProgress, GradeSummary } from '@angler-movers/core';
+import { formatCount, formatTime, plural } from './core.ts';
 
 const percent = (share: number): string => shareText(share);
 
@@ -163,4 +163,26 @@ export function sampleText(kind: CallKind, live: boolean, count: number): string
   return live
     ? `${formatCount(count)} graded ${plural(count, 'note')}`
     : `${formatCount(count)} ${plural(count, 'move')}`;
+}
+
+/** A grade as these lines read it: when its note was written and whether its hour was graded. */
+type Graded = { notedAt: string; outcome: { status: Grade['outcome']['status'] } };
+
+const isGraded = (grade: Pick<Graded, 'outcome'>) => grade.outcome.status === 'graded';
+
+/** The subtitle of the table of grades: it lists the notes that could not be graded too. */
+export function gradesTableLine(grades: readonly Pick<Graded, 'outcome'>[]): string {
+  const graded = grades.filter(isGraded).length;
+  return `${formatCount(grades.length)} ${plural(grades.length, 'note')}, ${formatCount(graded)} graded, newest first`;
+}
+
+/** When the live graded notes were written, so a live rate is read with its window; undefined with none. */
+export function liveWindowLine(grades: readonly Graded[]): string | undefined {
+  const times = grades
+    .filter(isGraded)
+    .map((grade) => grade.notedAt)
+    .sort();
+  const [from, to] = [times[0], times.at(-1)];
+  if (!from || !to) return undefined;
+  return `The live graded notes were written from ${formatTime(from)} to ${formatTime(to)}.`;
 }
