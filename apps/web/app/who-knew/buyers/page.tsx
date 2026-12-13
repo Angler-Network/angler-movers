@@ -1,3 +1,4 @@
+import { Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
@@ -5,6 +6,7 @@ import { Card, FoldCard } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
 import { ShowMore } from '@/components/show-more';
+import { StateFrame } from '@/components/state-frame';
 import {
   EARLIER_NOTE,
   formatPeriod,
@@ -57,9 +59,7 @@ export default async function RepeatEarlyBuyers({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {buyers.length === 0 ? (
-          <Card>
-            <p className="text-title">{REPEAT_EMPTY}</p>
-          </Card>
+          <StateFrame icon={Wallet} title={REPEAT_EMPTY} />
         ) : (
           <>
             {traders.length > 0 && (

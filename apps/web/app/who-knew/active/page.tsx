@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
@@ -5,6 +6,7 @@ import { Card } from '@/components/card';
 import { DemoBadge } from '@/components/demo-badge';
 import { SentenceList } from '@/components/sentence-list';
 import { ShowMore } from '@/components/show-more';
+import { StateFrame } from '@/components/state-frame';
 import { TokenAvatar } from '@/components/token-avatar';
 import {
   EARLIER_NOTE,
@@ -49,9 +51,7 @@ export default async function EarlyBuyersActive({
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         {notes.length === 0 ? (
-          <Card>
-            <p className="text-title">{earlyEmpty({ watched, demo: config.demoMode })}</p>
-          </Card>
+          <StateFrame icon={Eye} title={earlyEmpty({ watched, demo: config.demoMode })} />
         ) : (
           notes.map((note) => {
             const byId = evidenceById(note.evidence);

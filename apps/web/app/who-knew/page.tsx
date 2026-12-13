@@ -1,8 +1,10 @@
+import { Newspaper, SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { ExternalAnchor } from '@/components/external-link';
 import { ListControls } from '@/components/list-controls';
 import { ShowMore } from '@/components/show-more';
+import { StateFrame } from '@/components/state-frame';
 import { WhoKnewResult } from '@/components/who-knew-result';
 import { WhoKnewRows } from '@/components/who-knew-rows';
 import { WhoKnewViewChips } from '@/components/who-knew-view-chips';
@@ -54,19 +56,33 @@ export default async function WhoKnewList({
       />
       {notes.length === 0 ? (
         listed.length > 0 ? (
-          <p className="text-app-muted">
-            No note matches this filter.{' '}
-            <Link href="/who-knew" className="font-medium underline">
-              Show all notes
-            </Link>
-          </p>
+          <StateFrame
+            icon={SearchX}
+            title="No note matches this filter"
+            action={
+              <Link
+                href="/who-knew"
+                className="inline-flex min-h-11 items-center text-body font-medium underline"
+              >
+                Show all notes
+              </Link>
+            }
+          />
         ) : (
-          <p className="text-app-muted">
-            {WHOKNEW_EMPTY}{' '}
-            <ExternalAnchor href={config.whoKnewDocsUrl} className="font-medium underline">
-              How the notes are written
-            </ExternalAnchor>
-          </p>
+          <StateFrame
+            icon={Newspaper}
+            title="No note yet"
+            action={
+              <ExternalAnchor
+                href={config.whoKnewDocsUrl}
+                className="inline-flex min-h-11 items-center text-body font-medium underline"
+              >
+                How the notes are written
+              </ExternalAnchor>
+            }
+          >
+            {WHOKNEW_EMPTY}
+          </StateFrame>
         )
       ) : (
         <WhoKnewRows notes={notes} config={config} />

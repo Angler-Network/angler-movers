@@ -1,3 +1,4 @@
+import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import { CoingeckoAttribution } from '@/components/attribution';
 import { BackLink } from '@/components/back-link';
@@ -8,6 +9,7 @@ import { GradeProgressList } from '@/components/grade-progress';
 import { GradeRow } from '@/components/grade-row';
 import { ListCard } from '@/components/list-card';
 import { ShowMore } from '@/components/show-more';
+import { StateFrame } from '@/components/state-frame';
 import {
   formatTime,
   gradeProgress,
@@ -158,10 +160,9 @@ export default async function MethodPage({
         </FoldCard>
 
         {grades.length === 0 ? (
-          <p className="text-app-muted">
-            No graded notes yet. A note is graded {formatDuration(config.grade.delaySec)} after it
-            is written.
-          </p>
+          <StateFrame icon={Clock} title="No graded note yet">
+            A note is graded {formatDuration(config.grade.delaySec)} after it is written.
+          </StateFrame>
         ) : (
           <ListCard>
             {shown.map((grade) => (
