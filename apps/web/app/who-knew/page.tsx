@@ -8,6 +8,7 @@ import { StateFrame } from '@/components/state-frame';
 import { WhoKnewResult } from '@/components/who-knew-result';
 import { WhoKnewRows } from '@/components/who-knew-rows';
 import { WhoKnewViewChips } from '@/components/who-knew-view-chips';
+import { WRITTEN_BY } from '@/components/written-by';
 import { loadConfig, WHOKNEW_EMPTY } from '@/src/core';
 import { paged, pageOf } from '@/src/paging';
 import { listWhoKnew } from '@/src/who-knew';
@@ -38,11 +39,12 @@ export default async function WhoKnewList({
       <h1 className="text-section font-semibold">Who knew?</h1>
       <p className="mb-2 mt-1 text-body text-app-muted">
         What traded in a token's top pools before a news item about it came out.{' '}
+        {WRITTEN_BY.whoknew}.{' '}
         <ExternalAnchor href={config.whoKnewDocsUrl} className="font-medium underline">
           How it works
         </ExternalAnchor>
       </p>
-      <nav aria-label="More on Who knew" className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-body">
+      <nav aria-label="More on Who knew" className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-body">
         <Link href="/who-knew/buyers" className="font-medium underline">
           Repeat early buyers
         </Link>

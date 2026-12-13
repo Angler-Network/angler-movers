@@ -4,6 +4,8 @@
 
 An autonomous Solana research agent: it watches moves, investigates the onchain trades around them and checks its own calls against CoinGecko data. Every figure links to the data behind it. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
+[Watch the agent work](https://movers.angler.network/run): one recorded run of the move agent, from the move it found to the grade of its note, step by step.
+
 - **Live:** <https://movers.angler.network>
 - **Video:** no video is published yet. The animation below shows the main flow. When `DEMO_VIDEO_URL` is set, the site footer links to the video.
 - **Quickstart (2 minutes):** Node.js 24 or later, no key:

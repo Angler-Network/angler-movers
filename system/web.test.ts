@@ -56,6 +56,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     'Direction is not published',
   ],
   '/grades/method': () => ['Method', 'Held-out backtest on moves the model had not seen'],
+  '/run': () => ['Watch the agent work', 'Recorded run', 'not a live replay'],
   '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],
   '/token/[mint]': () => [event.symbol, 'Before the news', ATTRIBUTION],
   '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],

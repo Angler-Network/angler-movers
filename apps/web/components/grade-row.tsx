@@ -1,5 +1,6 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
+import { type Attribution, AttributionLine } from '@/components/attribution-line';
 import { DemoBadge } from '@/components/demo-badge';
 import { ExternalAnchor } from '@/components/external-link';
 import { TokenAvatar } from '@/components/token-avatar';
@@ -8,16 +9,17 @@ import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core'
 import { TONE } from '@/src/format';
 import { callText, edgePercent } from '@/src/grade-card';
 
-const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> = {
-  start_missing: 'No candle ended before the note.',
-  start_too_old: 'The last candle before the note ended too long before it.',
-  end_missing: 'No candle ended before the end of the hour.',
-  end_too_old: 'The last candle before the end of the hour ended too long before it.',
-  pool_not_found: 'CoinGecko no longer has the pool.',
-  read_failed: 'The candles could not be read.',
-  price_jump:
-    'One trade in a near-empty pool can make this jump; nobody could sell at that price. Not counted.',
-};
+export const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> =
+  {
+    start_missing: 'No candle ended before the note.',
+    start_too_old: 'The last candle before the note ended too long before it.',
+    end_missing: 'No candle ended before the end of the hour.',
+    end_too_old: 'The last candle before the end of the hour ended too long before it.',
+    pool_not_found: 'CoinGecko no longer has the pool.',
+    read_failed: 'The candles could not be read.',
+    price_jump:
+      'One trade in a near-empty pool can make this jump; nobody could sell at that price. Not counted.',
+  };
 
 /** The price jump of an ungraded hour, from the prices kept with it: "Rose 798× in the hour, $a to $b." */
 function jumpText(outcome: Extract<Grade['outcome'], { status: 'ungraded' }>): string | undefined {
@@ -32,7 +34,7 @@ const HEAD = ['Token', 'Size call', 'Risk call', 'Direction', 'Change', 'Low'];
 const RIGHT: ReadonlySet<string> = new Set(['Change', 'Low']);
 
 type Kind = 'size' | 'risk' | 'direction';
-const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
+export const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
 
 const pct = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
 
@@ -46,7 +48,7 @@ const Missing = ({ what }: { what: string }) => (
 type Call = { text: string; detail?: string; title?: string; hit?: boolean };
 
 /** The calls of a grade in table order; a note of the first rule stated a size band and a direction, and no risk call. */
-function callsOf(grade: Grade): Partial<Record<Kind, Call>> {
+export function callsOf(grade: Grade): Partial<Record<Kind, Call>> {
   const { expected, outcome } = grade;
   const graded = outcome.status === 'graded' ? outcome : undefined;
   if (!('rule' in expected)) {
@@ -192,9 +194,12 @@ export function GradesTable({
   grades,
   demo,
   shown,
+  attribution,
 }: {
   title: string;
   subtitle: string;
+  /** The grades are read against CoinGecko candles: the line sits in the header, by the data. */
+  attribution: Attribution;
   grades: readonly Grade[];
   demo: boolean;
   /** Whether the text of a note is shown; a note of an earlier version keeps its grade and hides its text. */
@@ -205,6 +210,7 @@ export function GradesTable({
       <header className={M.header}>
         <h2 className={M.title}>{title}</h2>
         <p className={M.subtitle}>{subtitle}</p>
+        <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
       </header>
       <div className={M.scroll}>
         <table className={M.table}>

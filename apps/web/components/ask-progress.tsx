@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { DOING, moveText, StepList, span } from '@/components/agent-steps';
+import { DOING, moveText, StepList } from '@/components/agent-steps';
 import type { AskJob } from '@/src/ask';
+import { span } from '@/src/span';
 
 const MS_PER_SEC = 1_000;
 

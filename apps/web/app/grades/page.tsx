@@ -5,6 +5,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { GradesTable } from '@/components/grade-row';
 import { RateTile } from '@/components/rate-tile';
 import { StateFrame } from '@/components/state-frame';
+import { coingeckoAttribution } from '@/src/attribution';
 import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core';
 import { formatDuration } from '@/src/duration';
 import { directionWithheldLine } from '@/src/grade-card';
@@ -57,6 +58,7 @@ export default async function TrackRecord() {
             subtitle={`The ${last.length} newest, each graded ${formatDuration(config.grade.delaySec)} after it was written`}
             grades={last}
             demo={config.demoMode}
+            attribution={coingeckoAttribution(config)}
             shown={() => true}
           />
         </div>

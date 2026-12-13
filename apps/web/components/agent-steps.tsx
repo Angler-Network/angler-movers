@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ageOf } from '@/src/age';
 import type { AgentView } from '@/src/agent-run';
 import { signedPctText } from '@/src/format';
+import { span } from '@/src/span';
 
 const STEPS: { key: StepKey; label: string }[] = [
   { key: 'found', label: 'Found the move' },
@@ -30,8 +31,6 @@ export const DOING: Record<StepKey, string> = {
 };
 
 const MS_PER_SEC = 1_000;
-const SEC_PER_MIN = 60;
-const MIN_PER_HOUR = 60;
 
 const clock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
@@ -39,19 +38,6 @@ const clock = new Intl.DateTimeFormat('en-GB', {
   minute: '2-digit',
 });
 const utc = (iso: string) => `${clock.format(new Date(iso))} UTC`;
-
-/** "45 s", "1 min 40 s", "52 min", "2 h 5 min". */
-export function span(ms: number): string {
-  const sec = Math.max(0, Math.round(ms / MS_PER_SEC));
-  if (sec < SEC_PER_MIN) return `${sec} s`;
-  const min = Math.floor(sec / SEC_PER_MIN);
-  if (min < MIN_PER_HOUR) {
-    const rest = sec % SEC_PER_MIN;
-    return min < 10 && rest > 0 ? `${min} min ${rest} s` : `${min} min`;
-  }
-  const rest = min % MIN_PER_HOUR;
-  return `${Math.floor(min / MIN_PER_HOUR)} h${rest > 0 ? ` ${rest} min` : ''}`;
-}
 
 type State = 'done' | 'active' | 'failed' | 'due' | 'waiting';
 
@@ -242,6 +228,11 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
           <StepList run={run} now={now} />
         </>
       )}
+      <p className="mt-3 text-body">
+        <Link href="/run" className="font-medium underline">
+          See a whole run, with every call and figure
+        </Link>
+      </p>
       {history.length > 0 && (
         <details className="mt-3 text-body">
           <summary className="min-h-11 cursor-pointer py-3 font-medium">

@@ -9,6 +9,7 @@ import { GradeProgressList } from '@/components/grade-progress';
 import { GradesTable } from '@/components/grade-row';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
+import { coingeckoAttribution } from '@/src/attribution';
 import {
   formatCount,
   formatTime,
@@ -169,6 +170,7 @@ export default async function MethodPage({
             subtitle={`${grades.length} graded, newest first`}
             grades={shown}
             demo={config.demoMode}
+            attribution={coingeckoAttribution(config)}
             shown={(noteId) => noteIds.has(noteId)}
           />
         )}

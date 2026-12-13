@@ -2,6 +2,7 @@ import type { Config, WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
 import { WhoKnewCard } from '@/components/who-knew-card';
 import { FEED } from '@/components/who-knew-rows';
+import { WrittenBy } from '@/components/written-by';
 
 const lastHours = (hours: number) =>
   hours % 24 === 0 ? `${hours / 24} ${hours === 24 ? 'day' : 'days'}` : `${hours} hours`;
@@ -29,6 +30,7 @@ export function WhoKnewLead({
           ? `The strongest of the last ${lastHours(config.whoKnew.leadHours)}: the flow furthest from normal before a news item, with the price change after it.`
           : "The latest note: what traded in a token's pools before a news item about it came out."}
       </p>
+      <WrittenBy kind="whoknew" className="-mt-2 mb-3" />
       <ul className={FEED}>
         <WhoKnewCard note={note} config={config} />
       </ul>
