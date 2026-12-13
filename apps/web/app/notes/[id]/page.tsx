@@ -11,6 +11,7 @@ import { MintLine } from '@/components/mint-line';
 import { NewsCard } from '@/components/news-card';
 import { NoteText } from '@/components/note-text';
 import { SentenceList } from '@/components/sentence-list';
+import { SourceChips } from '@/components/source-chips';
 import { SplitBar } from '@/components/split-bar';
 import { TokenAvatar } from '@/components/token-avatar';
 
@@ -27,6 +28,7 @@ import { figuresAt } from '@/src/figures-at';
 import { moveShare } from '@/src/note-share';
 import { getNote } from '@/src/notes';
 import { shareMetadata } from '@/src/share';
+import { sourceChips } from '@/src/source-chip';
 
 export const dynamic = 'force-dynamic';
 
@@ -128,6 +130,12 @@ export default async function NotePage({ params }: Props) {
         <FoldCard title="Data behind the note" hint={`${evidence.length} figures`}>
           <EvidenceTable evidence={evidence} />
         </FoldCard>
+
+        <SourceChips
+          chips={sourceChips(evidence, {
+            geckoTerminalApiUrl: config.recorder.geckoTerminalApiUrl,
+          })}
+        />
       </div>
 
       <CoingeckoAttribution notes={[note]} url={config.attribution.coingeckoUrl} />
