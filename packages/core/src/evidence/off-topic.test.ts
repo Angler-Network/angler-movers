@@ -55,10 +55,13 @@ const note = {
   sections: [
     {
       title: 'Before and after the news',
-      sentences: Object.keys(HEADLINES).map((id) => ({
-        text: `{s${id}} of the rise came before {${id}}.`,
-        evidence: [`s${id}`, id],
-      })),
+      sentences: [
+        { text: 'The top pool price went from {e5}.', evidence: ['e5'] },
+        ...Object.keys(HEADLINES).map((id) => ({
+          text: `{s${id}} of the rise came before {${id}}.`,
+          evidence: [`s${id}`, id],
+        })),
+      ],
     },
   ],
 } as unknown as Note;
@@ -69,7 +72,12 @@ describe('a stored note without the name stories about something else', () => {
     const titles = shown.evidence.filter((e) => e.kind === 'news').map((e) => e.value);
     expect(titles).toEqual([HEADLINES.e22, HEADLINES.e24, HEADLINES.e25]);
     expect(shown.evidence.map((e) => e.id)).not.toContain('se23');
-    expect(shown.sections?.[0]?.sentences.map((s) => s.evidence[1])).toEqual(['e22', 'e24', 'e25']);
+    expect(shown.sections?.[0]?.sentences.map((s) => s.evidence[1])).toEqual([
+      undefined,
+      'e22',
+      'e24',
+      'e25',
+    ]);
     expect(shown.draft).toEqual(note.draft);
   });
 
