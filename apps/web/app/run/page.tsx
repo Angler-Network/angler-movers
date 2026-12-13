@@ -28,7 +28,7 @@ import {
 import { TONE } from '@/src/format';
 import { loadGrades } from '@/src/grades';
 import { utcSeconds } from '@/src/note-lead';
-import { pickNote, recordedRun } from '@/src/recorded-run';
+import { pickNote, recordedRun, storedMarketCap } from '@/src/recorded-run';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Watch the agent work' };
@@ -41,7 +41,7 @@ const TRIGGERS = {
 
 type Props = { searchParams: Promise<{ note?: string | string[] }> };
 
-function Intro() {
+function Intro({ picked }: { picked: boolean }) {
   return (
     <>
       <BackLink href="/">All moves</BackLink>
@@ -52,6 +52,8 @@ function Intro() {
       <p className="mt-1 text-body text-app-muted">
         One run of the move agent, read back from the stored note, its sources and its grade. It is
         not a live replay.
+        {picked &&
+          ' Of the notes graded so far, it shows the token with the largest market cap at the note.'}
       </p>
       <p className="mt-1 text-body text-app-muted">
         <Link href="/who-knew" className="underline">
@@ -73,7 +75,7 @@ export default async function RunPage({ searchParams }: Props) {
     if (id !== undefined) notFound();
     return (
       <>
-        <Intro />
+        <Intro picked={false} />
         <StateFrame icon={Radar} title="No run yet" className="mt-6">
           The agent has not written a move note yet.
         </StateFrame>
@@ -93,7 +95,7 @@ export default async function RunPage({ searchParams }: Props) {
 
   return (
     <>
-      <Intro />
+      <Intro picked={id === undefined && storedMarketCap(note) !== null} />
       <p className="mt-3 text-body">
         {run.times === 'log'
           ? 'Step times are the ones the watcher logged while it ran.'
