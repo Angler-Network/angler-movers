@@ -37,7 +37,8 @@ export function namesToken(item: Pick<NewsItem, 'title' | 'summary'>, name: stri
 }
 
 const wordPattern = (word: string, flags: string) =>
-  new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegex(word)}(?![\\p{L}\\p{N}])`, flags);
+  // Only a Latin letter or a digit joins a word: "Swap测试版" holds the word "Swap", "Swaps" does not.
+  new RegExp(`(?<![A-Za-z0-9])${escapeRegex(word)}(?![A-Za-z0-9])`, flags);
 
 /**
  * A name is shared with things that are not the token: a planet, a campus, a person. A story counts
