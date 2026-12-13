@@ -115,19 +115,19 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
                 <table className="w-full text-left text-label">
                   <thead className="text-app-faint">
                     <tr>
-                      <th scope="col" className="py-1 pr-2 font-medium">
+                      <th scope="col" className="py-1 pr-2 font-normal">
                         Time
                       </th>
-                      <th scope="col" className="py-1 pr-2 font-medium">
+                      <th scope="col" className="py-1 pr-2 font-normal">
                         Side
                       </th>
-                      <th scope="col" className="py-1 pr-2 font-medium">
+                      <th scope="col" className="py-1 pr-2 font-normal">
                         Wallet
                       </th>
-                      <th scope="col" className="py-1 pr-2 text-right font-medium">
+                      <th scope="col" className="py-1 pr-2 text-right font-normal">
                         USD
                       </th>
-                      <th scope="col" className="py-1 font-medium">
+                      <th scope="col" className="py-1 font-normal">
                         <span className="sr-only">Transaction in the explorer</span>
                       </th>
                     </tr>

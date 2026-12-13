@@ -148,7 +148,7 @@ export function BoughtAndSold({ summary, byId }: Props) {
       <table className={stacked.table}>
         <thead className={stacked.head}>
           <tr>
-            <th className="py-1 pr-3 font-medium">Wallet</th>
+            <th className="py-1 pr-3 font-normal">Wallet</th>
             <th className={NUMBER_HEAD}>Bought in window</th>
             <th className={NUMBER_HEAD}>Sold in window</th>
           </tr>
@@ -227,10 +227,10 @@ export function PoolSummaryCard({ summary, byId }: Props) {
           <table className={stacked.table}>
             <thead className={stacked.head}>
               <tr>
-                <th className="py-1 pr-3 font-medium">Wallet</th>
+                <th className="py-1 pr-3 font-normal">Wallet</th>
                 <th className={NUMBER_HEAD}>Bought in window</th>
                 <th className={NUMBER_HEAD}>Sold in window</th>
-                <th className="py-1 font-medium">Largest transaction</th>
+                <th className="py-1 font-normal">Largest transaction</th>
               </tr>
             </thead>
             <tbody className={stacked.body}>

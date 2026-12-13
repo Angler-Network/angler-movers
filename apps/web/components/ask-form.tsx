@@ -42,7 +42,7 @@ export function AskForm({
           </span>
           <button
             type="submit"
-            className="min-h-11 shrink-0 rounded-xl bg-app-accent px-5 text-[13px] font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
+            className="min-h-11 shrink-0 rounded-control bg-app-accent px-5 text-[13px] font-semibold text-app-on-accent transition-colors duration-150 hover:bg-app-accent/85 active:translate-y-px"
           >
             Explain
           </button>
