@@ -66,7 +66,11 @@ function Row({
         {market?.price !== undefined ? formatPrice(market.price) : NONE}
       </td>
       <td className={`${t.td} hidden sm:table-cell`}>
-        {day === undefined ? (
+        {market?.young ? (
+          <span className={t.missing} title="The pool opened less than 24 h ago">
+            —<span className="sr-only">the pool opened less than 24 h ago</span>
+          </span>
+        ) : day === undefined ? (
           NONE
         ) : (
           <span className={TONE[changeDirection(day)]}>{signedPct(day)}</span>
