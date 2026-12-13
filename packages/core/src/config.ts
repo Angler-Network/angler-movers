@@ -20,6 +20,7 @@ import type { Results } from './grade/results-schema.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
 import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
+import { buildSiteConfig, siteEnvShape } from './site-config.ts';
 import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
 import { buildStatusConfig, statusEnvShape } from './status/config.ts';
 import { SEC_PER_MIN } from './time.ts';
@@ -204,6 +205,7 @@ const envSchema = z
     ...silentEnvShape,
     ...whoKnewEnvShape,
     ...earlyEnvShape,
+    ...siteEnvShape,
     ...gradeEnvShape,
     ...backtestEnvShape,
     ...backtestModelEnvShape,
@@ -342,6 +344,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     silent: buildSilentConfig(env),
     whoKnew: buildWhoKnewConfig(env),
     early: buildEarlyConfig(env),
+    site: buildSiteConfig(env),
     grade: {
       ...buildGradeConfig(env),
       get model() {

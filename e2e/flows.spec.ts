@@ -52,7 +52,7 @@ test('list to a note, a source in a new tab at the right address, and back', asy
   // The header, on the screen of the project: to the track record and home again.
   await page.getByRole('link', { name: 'Track record' }).click();
   await expect(page).toHaveURL('/grades');
-  await page.getByRole('link', { name: 'Angler Movers' }).click();
+  await page.getByRole('banner').getByRole('link', { name: 'Angler Movers' }).click();
   await expect(page).toHaveURL('/');
 });
 
