@@ -24,11 +24,10 @@ import { WhyToken } from '@/components/why-token';
 import { coingeckoAttribution } from '@/src/attribution';
 import {
   evidenceById,
-  formatCount,
   leadPool,
   listedBuyers,
   loadConfig,
-  plural,
+  poolBuyersLine,
   priceAfterUpdated,
   storedWalletLines,
   whoKnewSplitView,
@@ -112,10 +111,7 @@ export default async function WhoKnewPage({ params }: Props) {
       {lead && (
         <Card title="Buyers before publication">
           {(inLead > 0 || inOthers > 0) && (
-            <p className="mb-2 text-body text-app-muted">
-              {formatCount(inLead)} {plural(inLead, 'buyer')} in this pool
-              {inOthers > 0 && `, ${inOthers} more in other pools (see "Other pools" below)`}.
-            </p>
+            <p className="mb-2 text-body text-app-muted">{poolBuyersLine(inLead, inOthers)}</p>
           )}
           {lead.buyers.length > 0 ? (
             <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} />

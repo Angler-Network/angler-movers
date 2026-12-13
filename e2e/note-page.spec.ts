@@ -71,7 +71,7 @@ test('the buyers of a note have one row for each receiver, and the heading count
   await page.goto(NOTE);
   const line =
     (await page
-      .getByText(/buyers? in this pool/)
+      .getByText(/buyers? listed for this pool/)
       .first()
       .textContent()) ?? '';
   const inPool = Number(/^(\d+)/.exec(line)?.[1]);
