@@ -1,5 +1,7 @@
+import { execFile } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { checkGrounding, type Note, noteSchema } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -8,6 +10,7 @@ import {
   movers,
   recordedTokens,
   recordedWhoKnew,
+  repo,
   withoutLinks,
 } from './support.ts';
 
@@ -27,6 +30,22 @@ function expectGrounded(note: Note) {
   expect(checkGrounding(note.draft, note.evidence)).toEqual({ ok: true });
   for (const item of note.evidence) expect(item.source.url, item.id).toMatch(/^https:\/\//);
 }
+
+describe('npm run demo, the first command of the README', () => {
+  it('prints the Who knew note of the recorded event with no key and no `.env`', async () => {
+    const event = await recordedWhoKnew();
+    const { stdout, stderr } = await promisify(execFile)('npm', ['run', 'demo'], {
+      env: cleanEnv({ MOVERS_DATA_DIR: await dataDir() }),
+      cwd: repo,
+      timeout: 60_000,
+    });
+
+    expect(stdout, stderr).toContain(`**[${event.symbol}](https://`);
+    expect(stdout).toContain('Buyer before publication');
+    expect(stdout).toContain('Powered by CoinGecko API');
+    expect(stdout).toContain('(demo mode: recorded data)');
+  });
+});
 
 describe('movers explain, from a clean environment', () => {
   it.each(tokens.map((token) => [token.symbol]))(
