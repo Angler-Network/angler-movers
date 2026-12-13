@@ -14,6 +14,14 @@ import { registerStoreTools, type StoreToolContext } from './store-tools.ts';
 import { registerTools } from './tools.ts';
 
 const SERVER_NAME = 'angler-movers';
+const UNKNOWN_COMMIT = 'unknown';
+
+/**
+ * The version an MCP client reads: the commit the server was built from, as `/api/openapi.json` and
+ * `/api/health` give it, so the three agree; the package version where no commit is known.
+ */
+export const serverVersion = (config: Pick<Config, 'commit'>): string =>
+  config.commit === UNKNOWN_COMMIT ? CLI_VERSION : config.commit;
 
 export function createMcpServer(
   config: Config,
@@ -21,7 +29,7 @@ export function createMcpServer(
   whoKnew: WhoKnew,
   warn: (message: string) => void,
 ): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: CLI_VERSION });
+  const server = new McpServer({ name: SERVER_NAME, version: serverVersion(config) });
   registerTools(server, { config, pipeline, whoKnew, secrets: secretsOf(config), warn });
   return server;
 }
@@ -51,7 +59,7 @@ export function createReadOnlyMcpServer(
   moves: StoreToolContext['moves'] | undefined,
   warn: (message: string) => void,
 ): McpServer {
-  const server = new McpServer({ name: SERVER_NAME, version: CLI_VERSION });
+  const server = new McpServer({ name: SERVER_NAME, version: serverVersion(config) });
   registerStoreTools(
     server,
     {
