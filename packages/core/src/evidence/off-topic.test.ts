@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Note } from '../model.ts';
+import { feedUnreadItems } from '../silent/evidence.ts';
 import { splitNewsLabels } from '../split/items.ts';
 import { nameNewsLabel } from './name-news.ts';
 import { withoutOffTopicNames } from './off-topic.ts';
@@ -70,6 +71,18 @@ describe('a stored note without the name stories about something else', () => {
     expect(shown.evidence.map((e) => e.id)).not.toContain('se23');
     expect(shown.sections?.[0]?.sentences.map((s) => s.evidence[1])).toEqual(['e22', 'e24', 'e25']);
     expect(shown.draft).toEqual(note.draft);
+  });
+
+  it('drops every name story when the note says the Angler feed could not be read', () => {
+    const unread = feedUnreadItems(
+      'https://news.test/x',
+      SOURCE.fetchedAt,
+      'Angler could not be reached.',
+    ).map((draft, index) => ({ ...draft, id: `u${index}` }) as Evidence);
+    const shown = withoutOffTopicNames({ ...note, evidence: [...note.evidence, ...unread] }, WORDS);
+    expect(shown.evidence.filter((e) => e.kind === 'news' || e.kind === 'news_split')).toEqual([]);
+    expect(shown.sections).toEqual([]);
+    expect(shown.evidence.filter((e) => e.kind === 'news_check')).toHaveLength(unread.length);
   });
 
   it('leaves a note as it was when its own text cites one of them', () => {

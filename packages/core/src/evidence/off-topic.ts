@@ -1,22 +1,27 @@
 import type { Note } from '../model.ts';
 import { placeholderIds } from '../note/grounding.ts';
+import { feedUnread } from '../silent/hint.ts';
 import { splitNewsLabels } from '../split/items.ts';
 import { inTokenContext, NAME_NEWS_PREFIX } from './name-news.ts';
 
 /**
  * A stored note without the stories found by the token's name that do not speak of the token (a
- * campus or a planet that shares the name), as notes written before that rule have them. Their
+ * campus or a planet that shares the name), as notes written before that rule have them. When the
+ * note says the Angler feed could not be read, it makes no claim about the news, so it shows none
+ * of the name stories either: notes written before that rule have them. Their
  * split figures go with them, and so does every sentence that cites one of them; the rest of the
  * note, each figure with its source, stays. A note whose own text would lose a sentence is left as
  * it was: the agent never rewrites what the model wrote.
  */
 export function withoutOffTopicNames(note: Note, contextWords: readonly string[]): Note {
   const symbol = note.move.token.symbol;
+  const unread = feedUnread(note.evidence);
   const offTopic = note.evidence.filter(
     (item) =>
       item.kind === 'news' &&
       item.label.startsWith(NAME_NEWS_PREFIX) &&
-      !inTokenContext({ title: String(item.value), summary: undefined }, symbol, contextWords),
+      (unread ||
+        !inTokenContext({ title: String(item.value), summary: undefined }, symbol, contextWords)),
   );
   if (offTopic.length === 0) return note;
   const splitLabels = new Set(
