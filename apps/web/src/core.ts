@@ -17,6 +17,7 @@ export const {
   sharedText,
   SHARED_TX_LIMITS,
   listedBuyers,
+  PUBLICATION_OUTCOME_TEXT,
   boundedAnswer,
   cardFigures,
   POOL_LIQUIDITY_NAME,

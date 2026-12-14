@@ -98,6 +98,39 @@ const poolSummarySchema = z.object({
 });
 export type PoolSummary = z.infer<typeof poolSummarySchema>;
 
+const publicationOutcomeSchema = z.enum([
+  'after-earlier-coverage',
+  'inconclusive',
+  'no-earlier-coverage',
+]);
+export type PublicationOutcome = z.infer<typeof publicationOutcomeSchema>;
+
+/**
+ * Whether each listed buyer's largest buy came after an earlier item of the same story, as Angler
+ * groups items: the earliest such item, the transaction and the selected news, by their times. The
+ * times show an order only, never when anyone learned of the story.
+ */
+const firstPublicationSchema = z.object({
+  /** The time the selected news was published. */
+  published: evidenceId,
+  /** How many items Angler groups with the news. Absent when the read failed: every check is then inconclusive. */
+  related: evidenceId.optional(),
+  /** The time and title of the earliest of them published before the news. Absent when none was. */
+  earliest: evidenceId.optional(),
+  earliestTitle: evidenceId.optional(),
+  checks: z.array(
+    z.object({
+      pool: evidenceId,
+      wallet: evidenceId,
+      tx: evidenceId,
+      /** The block time of the transaction. Absent when the stored trades do not hold it. */
+      at: evidenceId.optional(),
+      outcome: publicationOutcomeSchema,
+    }),
+  ),
+});
+export type FirstPublication = z.infer<typeof firstPublicationSchema>;
+
 /**
  * What the agent says about the trades of a token before one news item: one note per news item and
  * token. The agent builds the draft from stored evidence; the model writes none of it. The id is
@@ -133,6 +166,8 @@ export const whoKnewNoteSchema = z.object({
   why: z.object({ tag: evidenceId, coin: evidenceId.optional(), match: evidenceId }).optional(),
   /** Indexes of the sentences a short post keeps: the coverage and the limits. */
   brief: z.array(z.number().int().min(0)).optional(),
+  /** Absent in notes stored before the check existed and when the related stories were not read (no key, no recording). */
+  firstPublication: firstPublicationSchema.optional(),
   evidence: z.array(evidenceSchema),
   /**
    * The price after is measured over a fixed horizon from the publication. `complete` is false when

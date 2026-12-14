@@ -48,7 +48,7 @@ function titleOf(title: string, english: string | null | undefined) {
 }
 
 /** A publisher offset is possible (the realtime stage is raw), so a time is normalised to UTC. */
-const utcTime = z.iso
+export const utcTime = z.iso
   .datetime({ offset: true })
   .transform((value) => (value.endsWith('Z') ? value : new Date(value).toISOString()));
 
