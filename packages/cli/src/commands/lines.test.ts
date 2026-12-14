@@ -38,7 +38,7 @@ describe('whoKnewLine', () => {
     [
       'one buyer, whole window',
       [pool({ dataFor: 'whole', buyers: [buyer('e1')] })],
-      'note written: KMNO, news 7, 1 buyer before publication, whole window covered',
+      'note written: KMNO, news 7, 1 buyer listed before publication, whole window covered',
     ],
     [
       'the same wallet in two series counts once, data for part of the window',
@@ -46,7 +46,7 @@ describe('whoKnewLine', () => {
         pool({ dataFor: 'part', buyers: [buyer('e1')] }),
         pool({ series: 'large', dataFor: 'whole', buyers: [buyer('e1'), buyer('e2')] }),
       ],
-      'note written: KMNO, news 7, 2 buyers before publication, part of the window covered',
+      'note written: KMNO, news 7, 2 buyers listed before publication, part of the window covered',
     ],
     [
       'a covered window with no trade',
