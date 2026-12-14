@@ -317,6 +317,7 @@ describe('next start on the production build, with no key in the environment', (
     expect(llmsText).toMatch(/https?:\/\/\S+\/mcp \(Streamable HTTP\)/);
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
+    expect(sitemap).toContain('/who-knew/active</loc>');
   });
 
   it('serves only the read-only MCP tools over HTTP, each valid against its output schema', async () => {
