@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
-import { buyersLine, leadNote, listedBuyers } from './buyers.ts';
+import { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './buyers.ts';
 import type { PoolSummary } from './model.ts';
 
 const item = (id: string, label: string, value: string | number, unit: Evidence['unit']) =>
@@ -30,8 +30,12 @@ describe('the buyers of a Who knew note, for a list card', () => {
   });
 
   it.each([
-    ['one buyer', note([pool(false, 'e2')], wallet('e2', 'AAA')), '1 buyer before publication'],
-    ['several buyers', four, '3 buyers before publication'],
+    [
+      'one buyer',
+      note([pool(false, 'e2')], wallet('e2', 'AAA')),
+      '1 buyer listed before publication',
+    ],
+    ['several buyers', four, '3 buyers listed before publication'],
     ['trades and no buyer', note([pool(false)]), 'No buyer above $100.00'],
     ['no trade at all: the card says why', note([pool(true)]), undefined],
     ['a note stored before the summary', note(undefined), undefined],
@@ -46,4 +50,24 @@ describe('the buyers of a Who knew note, for a list card', () => {
     expect(leadNote([none, note([pool(true)])])).toBe(none);
     expect(leadNote([])).toBeUndefined();
   });
+
+  // The note lists the largest buyers only: a pool where 39 wallets bought lists 5, so "5 buyers in this pool" was false.
+  it.each([
+    [5, 0, '5 buyers listed for this pool.'],
+    [
+      1,
+      5,
+      '1 buyer listed for this pool, 5 buyers listed in other pools (see "Other pools" below).',
+    ],
+    [
+      0,
+      1,
+      '0 buyers listed for this pool, 1 buyer listed in other pools (see "Other pools" below).',
+    ],
+  ])(
+    'says %i buyers of the lead pool and %i of the others are the listed ones',
+    (lead, others, line) => {
+      expect(poolBuyersLine(lead, others)).toBe(line);
+    },
+  );
 });

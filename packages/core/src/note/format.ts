@@ -74,10 +74,33 @@ const withMinus = (text: string): string => text.replace(/^-/, MINUS);
  * `\u22126.57%`, `+1,468,787.66%`, and `0.00%` with no sign when it rounds to zero.
  */
 export function signedPct(pct: number): string {
+  const decimals = fallDecimals(pct);
+  if (decimals > CHANGE_DECIMALS) {
+    return `${MINUS}${new Intl.NumberFormat(LOCALE, fixedDigits(decimals)).format(Math.abs(Number(pct.toFixed(decimals))))}%`;
+  }
   const rounded = Number(pct.toFixed(CHANGE_DECIMALS));
   const size = twoDecimals.format(Math.abs(rounded));
   if (rounded === 0) return `${size}%`;
   return `${rounded > 0 ? '+' : MINUS}${size}%`;
+}
+
+const TOTAL_FALL = -100;
+const MAX_FALL_DECIMALS = 8;
+
+/**
+ * The decimals a fall needs so it does not read as a total loss: −99.996% rounds to −100.00%, which
+ * says the price went to zero when it did not, so it keeps the decimals that tell it apart.
+ */
+export function fallDecimals(pct: number): number {
+  let decimals = CHANGE_DECIMALS;
+  while (
+    pct > TOTAL_FALL &&
+    Number(pct.toFixed(decimals)) <= TOTAL_FALL &&
+    decimals < MAX_FALL_DECIMALS
+  ) {
+    decimals += 1;
+  }
+  return decimals;
 }
 
 /** An amount in USD with its direction: `+$1.20K`, `\u2212$380.40`, and `$0.00` with no sign. */
@@ -133,6 +156,12 @@ export function formatTime(iso: string): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return iso;
   return `${day(at)}, ${clock(at)} UTC`;
+}
+
+/** `11:29 UTC`: the clock of a time, where the date is said once nearby. An ISO text that does not parse is shown as stored. */
+export function formatClock(iso: string): string {
+  const at = new Date(iso);
+  return Number.isNaN(at.getTime()) ? iso : `${clock(at)} UTC`;
 }
 
 /** `8 Dec 2026, 11:14 to 11:29 UTC`; across two days both days are named. */

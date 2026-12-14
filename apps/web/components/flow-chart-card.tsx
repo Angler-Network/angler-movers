@@ -3,20 +3,17 @@ import { type Attribution, AttributionLine } from '@/components/attribution-line
 import { Card } from '@/components/card';
 import { FlowChart } from '@/components/flow-chart';
 import { formatUsd } from '@/src/core';
-import { flowChartData } from '@/src/flow-chart-data';
+import { flowChartData, noChartText } from '@/src/flow-chart-data';
 
 /** The text of the chart for a reader who does not see it: what it draws, with no figure that is not in the note. */
 const CHART_LABEL =
   'Chart of the USD bought and sold in each minute and the pool price, from before the publication of the news to after it. The figures of the note give the same data.';
 
-/** Said where a note keeps no chart: the card is never hidden without a reason. */
-const NO_CHART = 'No chart: the trade data for this pool is not stored.';
-
 export function FlowChartCard({
   note,
   attribution,
 }: {
-  note: Pick<WhoKnewNote, 'chart' | 'news'>;
+  note: Pick<WhoKnewNote, 'chart' | 'news' | 'summary' | 'evidence'>;
   /** The trades and the candles of the chart are CoinGecko data. */
   attribution: Attribution;
 }) {
@@ -24,7 +21,8 @@ export function FlowChartCard({
   if (!data) {
     return (
       <Card title="Flow around the news">
-        <p className="text-body text-app-muted">{NO_CHART}</p>
+        {/* The card is never hidden without a reason. */}
+        <p className="text-body text-app-muted">{noChartText(note)}</p>
       </Card>
     );
   }

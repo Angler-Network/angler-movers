@@ -89,6 +89,36 @@ describe('sourceChips', () => {
     });
   });
 
+  it('names a holder account read by the type the note gives the holder, a wallet otherwise', () => {
+    const WALLET = 'A5X9nJ7oQGLUThaWaSakrhfxu3CKzhRytL8Xn659xqXT';
+    const account = (address: string): Source => ({
+      provider: 'solana',
+      endpoint: 'solana:getMultipleAccounts',
+      url: `https://explorer.example/account/${address}`,
+      fetchedAt: READ_AT,
+    });
+    const holder = (source: Source, label: string, value: string): Evidence => ({
+      ...item(source, label, value),
+      kind: 'top_holders',
+    });
+    const pools = `/onchain/networks/solana/tokens/${MINT}/pools`;
+    const chips = chipsOf([
+      holder(account(POOL), 'Holder 1: address', POOL),
+      holder(
+        { ...account(POOL), provider: 'coingecko', endpoint: pools },
+        'Holder 1: account type',
+        'pool',
+      ),
+      holder(account(WALLET), 'Holder 2: address', WALLET),
+      holder(account(WALLET), 'Holder 2: account type', 'wallet'),
+    ]);
+    expect(chips.map((chip) => [chip.endpoint, chip.subject?.role, chip.figures])).toEqual([
+      ['solana:getMultipleAccounts', 'pool', 1],
+      [pools, 'pool', 1],
+      ['solana:getMultipleAccounts', 'wallet', 2],
+    ]);
+  });
+
   it('links an Angler article to its page, with the time it was published', () => {
     const url = 'https://news.example/newsflash/543666';
     const source = { provider: 'angler', url, endpoint: '/v1/news' } as const;

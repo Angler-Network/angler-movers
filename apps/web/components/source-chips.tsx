@@ -10,6 +10,8 @@ const ROLE_WORDS: Record<SubjectRole, string> = {
   pool: 'Pool',
   token: 'Mint',
   wallet: 'Wallet',
+  program: 'Program account',
+  burn: 'Burn address',
   tx: 'Transaction',
 };
 

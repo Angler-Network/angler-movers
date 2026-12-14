@@ -11,6 +11,7 @@ import {
   AmbiguousTokenError,
   createPipeline,
   failureLine,
+  figuresWords,
   signedPct,
   UnknownTokenError,
 } from './core.ts';
@@ -80,13 +81,13 @@ function progressOf(job: AskJob): RunProgress {
     async collected(news, items) {
       const at = iso();
       Object.assign(step('news') ?? {}, { endedAt: at, result: news });
-      Object.assign(step('evidence') ?? {}, {
-        endedAt: at,
-        result: `${items} stored figures, each with its source`,
-      });
+      Object.assign(step('evidence') ?? {}, { endedAt: at, result: figuresWords(items) });
     },
     async writing() {
       job.run.steps.push({ key: 'note', startedAt: iso() });
+    },
+    async stored(items) {
+      Object.assign(step('evidence') ?? {}, { result: figuresWords(items) });
     },
   };
 }

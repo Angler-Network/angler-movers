@@ -49,7 +49,7 @@ Set `DEMO_MODE=false` and these variables:
 | `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `MOVE_MIN_RESERVE_USD`, `MOVE_MIN_VOLUME_SHARE`, `WATCH_INTERVAL_SEC` | No | The move detector. A pool below `MOVE_MIN_RESERVE_USD` of reserve (default 10000 USD) is not read: a token with no larger pool gets no note. Of the pools that traded in the window, one with less than `MOVE_MIN_VOLUME_SHARE` (default 0.01, 1 percent) of the volume of the busiest pool is not the top pool. |
 | `LLM_MAX_CONCURRENCY`, `LLM_STREAM`, `LLM_CONNECT_RETRIES`, `LLM_RETRY_BACKOFF_MS` | No | How model calls run. At most `LLM_MAX_CONCURRENCY` (default 2, at most 3) run at once in one process; further calls wait, they do not fail. `LLM_STREAM` (default false, OpenAI-compatible servers only) streams the reply, so a slow reply is not cut while it is written; `LLM_TIMEOUT_MS` is then the longest gap between two parts. A call that could not reach the model is tried `LLM_CONNECT_RETRIES` (2) more times, after `LLM_RETRY_BACKOFF_MS` (2000) and twice that. The error line names the cause and how long the call ran. |
 
-If a required variable is missing, the command stops and names the variable. It never prints the value of a key. `npm run movers` and the web view read `.env` in the repository root. The MCP server does not read `.env`. It reads only the environment that the MCP client gives it (see [MCP server](#mcp-server)).
+If a required variable is missing, the command stops and names the variable. It never prints the value of a key. `npm run movers` and the web view read `.env` in the repository root. The MCP server does not read `.env`. It reads only the environment that the MCP client gives it (see [MCP server](mcp.md)).
 
 ## Language model
 

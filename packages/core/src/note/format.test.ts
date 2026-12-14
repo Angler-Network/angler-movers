@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   changeDirection,
+  formatClock,
   formatCount,
   formatUsd,
   formatValue,
@@ -92,6 +93,12 @@ describe('a length of time', () => {
   });
 });
 
+// The split of a move showed "Start: $0.002288 at 5 Dec 2026": the date part of a time, where the clock was meant.
+it('writes the clock of a time, not its date', () => {
+  expect(formatClock('2026-12-05T08:45:00.000Z')).toBe('08:45 UTC');
+  expect(formatClock('not a time')).toBe('not a time');
+});
+
 describe('plural', () => {
   it.each([
     [1, 'trade', undefined, 'trade'],
@@ -113,6 +120,11 @@ describe('signed figures use the true minus sign (U+2212), never the hyphen', ()
     [-0.005, '\u22120.01%'],
     [57.5, '+57.50%'],
     [1_468_787.66, '+1,468,787.66%'],
+    // A fall that is not total never reads as −100.00%: the price did not go to zero.
+    [-99.996, '\u221299.996%'],
+    [-99.99996, '\u221299.99996%'],
+    [-100, '\u2212100.00%'],
+    [-99.994, '\u221299.99%'],
   ])('a change of %d is "%s", rounded before it is signed', (pct, shown) => {
     expect(signedPct(pct)).toBe(shown);
   });

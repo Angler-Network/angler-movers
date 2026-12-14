@@ -28,6 +28,7 @@ import {
   percent,
   signed,
   walletSentence,
+  wholeWallet,
 } from '@/src/wallet-profile';
 
 /** The wallet column of a wide table: the tokens and the realized profit, short. The figure links to its source. */
@@ -83,7 +84,7 @@ export function CoingeckoLine({
       {hasNoPnlRecord(line) && <p>{NO_PNL_RECORD}</p>}
       {pnl && (
         <p>
-          Whole wallet: {formatCount(pnl.tokens)} {plural(pnl.tokens, 'token')}, realized PnL{' '}
+          {wholeWallet(line)}: {formatCount(pnl.tokens)} {plural(pnl.tokens, 'token')}, realized PnL{' '}
           {figure(pnl.realizedUsd)}
           {pnl.stableShare !== undefined && ` (${percent(pnl.stableShare)} stablecoin)`}, unrealized
           PnL {figure(pnl.unrealizedUsd)}.

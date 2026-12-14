@@ -1,10 +1,7 @@
 import type { SplitView } from '@angler-movers/core';
-import { formatTime, formatValue, MINUS } from '@/src/core';
+import { formatClock as clock, formatTime, formatValue, MINUS } from '@/src/core';
 
 const WHOLE = 100;
-
-/** "05:06 UTC": the clock of a time; the date is said once, on the publication. */
-const clock = (iso: string) => formatTime(iso).split(',')[0] ?? iso;
 
 const price = (usd: number) => formatValue({ kind: 'price', value: usd, unit: 'usd' });
 /** A share of the move in whole percent: a split is read at a glance, not to the decimal. */

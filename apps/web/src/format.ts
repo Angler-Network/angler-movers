@@ -35,6 +35,12 @@ const twoDecimals = new Intl.NumberFormat('en-US', {
  * `signedPct`, for a component that runs in the browser, where the core package is not loaded.
  */
 export function signedPctText(pct: number): string {
+  let decimals = PCT_DECIMALS;
+  while (pct > -100 && Number(pct.toFixed(decimals)) <= -100 && decimals < 8) decimals += 1;
+  if (decimals > PCT_DECIMALS) {
+    const size = Math.abs(Number(pct.toFixed(decimals))).toFixed(decimals);
+    return `\u2212${size}%`;
+  }
   const rounded = Number(pct.toFixed(PCT_DECIMALS));
   const size = twoDecimals.format(Math.abs(rounded));
   if (rounded === 0) return `${size}%`;

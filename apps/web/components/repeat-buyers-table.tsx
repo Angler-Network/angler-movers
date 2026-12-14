@@ -7,7 +7,7 @@ import { RelativeTime } from '@/components/relative-time';
 import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
 import { marketTable as M } from '@/components/ui/market-table';
 import { formatAddress, formatUsd, isBotLike, signedUsd } from '@/src/core';
-import type { PnlRules } from '@/src/wallet-profile';
+import { type PnlRules, walletCounts } from '@/src/wallet-profile';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
 type Tag = { label: string; title: string };
@@ -145,11 +145,7 @@ export function RepeatBuyersTable({
               <td colSpan={HEAD.length} className="block pb-1 sm:table-cell sm:px-3 sm:pb-2">
                 <details>
                   <summary className="flex min-h-11 cursor-pointer items-center py-0.5 text-body tabular-nums sm:py-2">
-                    <span className="sm:hidden">
-                      {buyer.newsCount} news · {buyer.tokenCount} tokens · Bought{' '}
-                      {formatUsd(buyer.totalUsd)}
-                      {net && ` · Net ${net}`}
-                    </span>
+                    <span className="sm:hidden">{walletCounts(buyer, net)}</span>
                     <span className="hidden font-medium sm:inline">
                       Events ({buyer.events.length})
                     </span>

@@ -54,12 +54,15 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     'Live graded notes',
     'Too small a sample to rate',
     'Direction is not published',
+    'The live graded notes were written from',
     // The held-out rate with the two decimals a note states it with.
     '57.63%',
   ],
   '/grades/method': () => [
     'Method',
     'Held-out backtest on moves the model had not seen',
+    'The live graded notes were written from',
+    'graded, newest first',
     '57.63%',
     'probably between 54.53% and 60.68%',
     'the hour 28.79% or more',
@@ -72,7 +75,14 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/token': () => ['Token', 'Type a symbol or paste a mint', ATTRIBUTION],
   '/token/[mint]': () => [event.symbol, 'Before the news', ATTRIBUTION],
-  '/who-knew': () => ['Who knew?', event.symbol, 'Published', ATTRIBUTION],
+  '/who-knew': () => [
+    'Who knew?',
+    event.symbol,
+    'Published',
+    // A median of price changes, not a price.
+    'Median price change in the hour after',
+    ATTRIBUTION,
+  ],
   '/who-knew/buyers': () => [
     'Repeat early buyers',
     'does not show who owns a wallet or why it bought',
@@ -300,6 +310,11 @@ describe('next start on the production build, with no key in the environment', (
 
     const { html } = await page(`/who-knew/${id}`);
     expect(html).toContain(`type="application/json" href="/api/who-knew/${id}"`);
+    // Each price of the split says the minute it was read at, not only the day.
+    const shown = html.replaceAll('<!-- -->', '');
+    for (const at of [note.split?.start.at, note.split?.end.at]) {
+      expect(shown).toContain(` at ${at?.slice(11, 16)} UTC`);
+    }
     const llms = await fetch(`${base}/llms.txt`);
     expect(llms.headers.get('content-type')).toContain('text/plain');
     const llmsText = await llms.text();
@@ -309,6 +324,12 @@ describe('next start on the production build, with no key in the environment', (
     expect(llmsText).toMatch(/https?:\/\/\S+\/mcp \(Streamable HTTP\)/);
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
+    expect(sitemap).toContain('/who-knew/active</loc>');
+    const robots = await fetch(`${base}/robots.txt`);
+    expect(robots.status).toBe(200);
+    const robotsText = await robots.text();
+    expect(robotsText).toContain('Allow: /');
+    expect(robotsText).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
   });
 
   it('serves only the read-only MCP tools over HTTP, each valid against its output schema', async () => {
