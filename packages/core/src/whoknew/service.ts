@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { createNewsArrival, eventsOfNews, type NewsEvent, type NewsLog } from '../arrival/index.ts';
 import { type Config, ConfigError } from '../config.ts';
+import { errorName } from '../error-name.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { HttpError } from '../http.ts';
 import { readManifest } from '../manifest.ts';
@@ -9,7 +10,9 @@ import { createNewsSource, fetchNewsItem, type NewsSource } from '../sources/ang
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { isCurrent } from '../store/format.ts';
 import { newestFirst } from '../store/json-dir.ts';
+import { MS_PER_SEC } from '../time.ts';
 import { type Analyzer, createAnalyzer } from './analyzer.ts';
+import { runFirstPublicationBackfill } from './first-publication-backfill.ts';
 import { stillMapped } from './mapping.ts';
 import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
 import { type Audience, noNoteAnswer } from './no-note.ts';
@@ -239,6 +242,20 @@ export function createWhoKnew(
         retitle: createRetitle(config),
       });
       watcher.resume();
+      if (!config.demoMode) {
+        runFirstPublicationBackfill({
+          store,
+          check: (note) => analyzer.firstPublication(note),
+          attempts: new Map(),
+          maxPerPass: config.grade.maxPerRun,
+          maxAttempts: config.grade.maxAttempts,
+          log: options.log,
+          intervalMs: config.arrival.pollIntervalSec * MS_PER_SEC,
+          signal: options.signal,
+        }).catch((error: unknown) =>
+          options.log.warn(`whoknew: first publication backfill stopped: ${errorName(error)}`),
+        );
+      }
       return watcher;
     },
   };

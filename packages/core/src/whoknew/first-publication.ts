@@ -1,14 +1,11 @@
-import type { NewsEvent } from '../arrival/event.ts';
 import type { Config } from '../config.ts';
-import { entry } from '../evidence/draft.ts';
+import { entry, numberKeyed } from '../evidence/draft.ts';
 import { anglerSource, explorerSource } from '../evidence/source.ts';
-import { buyerRank, type KeyedDraft } from '../prenews/index.ts';
+import type { Evidence } from '../model.ts';
 import { RELATED_ENDPOINT, type RelatedItem } from '../sources/angler/related.ts';
 import { citableUrl } from '../sources/angler/schema.ts';
-import { explorerPageUrl } from '../sources/solana/index.ts';
 import { MS_PER_SEC } from '../time.ts';
-import type { FirstPublication, PublicationOutcome } from './model.ts';
-import type { Chosen } from './sentences.ts';
+import type { FirstPublication, PublicationOutcome, WhoKnewNote } from './model.ts';
 
 /** What a view says for each outcome: the wording of the check, never a claim about what anyone knew. */
 export const PUBLICATION_OUTCOME_TEXT: Record<PublicationOutcome, string> = {
@@ -60,117 +57,140 @@ export function publicationOutcome({
   return second(txMs) === second(firstMs) ? 'inconclusive' : 'after-earlier-coverage';
 }
 
-/** The block time of a buyer's largest buy, from the trades the note stored for its pool. */
-const txTime = (pool: Chosen, txHash: string) =>
-  pool.trades.trades.find((trade) => trade.tx === txHash)?.at;
-
 const isRead = (read: RelatedRead): read is { items: readonly RelatedItem[] } => 'items' in read;
 
+const idNumber = (id: string) => Number(id.slice(1));
+const TX_LABEL = /: largest buy transaction$/;
+
 export interface CheckContext {
-  event: Pick<NewsEvent, 'newsId' | 'publishedAt'>;
+  /** The time of the read, for the sources of the items it adds. */
   at: string;
-  config: Pick<Config, 'angler' | 'solana'>;
+  config: Pick<Config, 'angler'>;
+  warn: (message: string) => void;
 }
 
-/** The items the check cites: how many related items Angler listed, the earliest earlier one, and the block time of each listed buyer's largest buy. */
-export function firstPublicationItems(
+type Draft = { key: string; draft: Omit<Evidence, 'id'> };
+
+/**
+ * The note with the first publication check added, and nothing else changed: the items it cites
+ * (how many items Angler groups with the news, the earliest earlier one, the block time of each
+ * listed buyer's largest buy) are added after the stored ones. A written note and a stored one
+ * get the same check.
+ */
+export function withFirstPublication(
+  note: WhoKnewNote,
   read: RelatedRead,
-  pools: readonly Chosen[],
-  { event, at, config }: CheckContext,
-): KeyedDraft[] {
-  if (!isRead(read)) return [];
-  const listSource = anglerSource(config.angler.newsPageUrl, at, { endpoint: RELATED_ENDPOINT });
-  const keyed = (key: string, drafts: KeyedDraft['draft'][]) =>
-    drafts.map((draft) => ({ key, draft }));
-  const items = keyed(
-    'first.related',
-    entry(
-      'news',
-      'Other items Angler groups with this news as the same story',
-      read.items.filter((item) => item.id !== event.newsId).length,
-      'count',
-      listSource,
-    ),
-  );
-  const first = earliestEarlier(read.items, event.newsId, event.publishedAt);
+  { at, config, warn }: CheckContext,
+): WhoKnewNote {
+  const byId = new Map(note.evidence.map((item) => [item.id, item]));
+  const drafts: Draft[] = [];
+  const add = (key: string, made: Omit<Evidence, 'id'>[]) =>
+    drafts.push(...made.map((draft) => ({ key, draft })));
+
+  const published = note.evidence.find(
+    (item) => item.kind === 'news' && item.unit === 'time' && item.value === note.news.publishedAt,
+  )?.id;
+  if (!published) {
+    add(
+      'published',
+      entry(
+        'news',
+        'Time the news was published',
+        note.news.publishedAt,
+        'time',
+        anglerSource(note.news.url, at, { publishedAt: note.news.publishedAt }),
+      ),
+    );
+  }
+  const first = isRead(read)
+    ? earliestEarlier(read.items, note.news.id, note.news.publishedAt)
+    : undefined;
+  if (isRead(read)) {
+    const others = read.items.filter((item) => item.id !== note.news.id).length;
+    const listSource = anglerSource(config.angler.newsPageUrl, at, { endpoint: RELATED_ENDPOINT });
+    add(
+      'related',
+      entry(
+        'news',
+        'Other items Angler groups with this news as the same story',
+        others,
+        'count',
+        listSource,
+      ),
+    );
+  }
   if (first) {
     const source = anglerSource(first.url, at, {
       publishedAt: first.published_at,
       endpoint: RELATED_ENDPOINT,
     });
     const label = 'Earliest item Angler groups with this news';
-    if (first.title)
-      items.push(
-        ...keyed('first.title', entry('news', `${label}: title`, first.title, 'text', source)),
-      );
-    items.push(
-      ...keyed(
-        'first.published',
-        entry('news', `${label}: time published`, first.published_at, 'time', source),
-      ),
-    );
+    if (first.title) add('title', entry('news', `${label}: title`, first.title, 'text', source));
+    add('earliest', entry('news', `${label}: time published`, first.published_at, 'time', source));
   }
-  const { explorerUrl, explorerTxPath } = config.solana;
-  for (const pool of pools) {
-    for (const [index, buyer] of pool.flow.analysis.window.largestBuyers.entries()) {
-      const ms = txTime(pool, buyer.txHash);
-      if (ms === undefined) continue;
-      const url = explorerPageUrl(explorerUrl, explorerTxPath, buyer.txHash);
-      const label = `${buyerRank(index, pool.flow.windowScope)}: block time of its largest buy`;
-      items.push(
-        ...keyed(
-          `${pool.pool}.buyer.${index}.at`,
-          entry('trades', label, new Date(ms).toISOString(), 'time', explorerSource(url, 'tx', at)),
+
+  const rows: { pool: string; wallet: string; tx: string; ms: number | undefined }[] = [];
+  for (const pool of note.summary ?? []) {
+    const trades = note.trades?.find((stored) => stored.pool === pool.pool)?.trades ?? [];
+    for (const buyer of pool.buyers) {
+      const tx = byId.get(buyer.tx);
+      const ms = trades.find((trade) => trade.tx === tx?.value)?.at;
+      const row = rows.push({ pool: pool.pool, wallet: buyer.wallet, tx: buyer.tx, ms }) - 1;
+      if (!tx || ms === undefined) continue;
+      const label = TX_LABEL.test(tx.label)
+        ? tx.label.replace(TX_LABEL, ': block time of its largest buy')
+        : 'Block time of a largest buy before publication';
+      add(
+        `at.${row}`,
+        entry(
+          'trades',
+          label,
+          new Date(ms).toISOString(),
+          'time',
+          explorerSource(tx.source.url, 'tx', at),
         ),
       );
     }
   }
-  return items;
-}
 
-/** The check as the note keeps it: evidence ids and one outcome per listed buyer. */
-export function firstPublicationSummary(
-  read: RelatedRead,
-  pools: readonly Chosen[],
-  ids: ReadonlyMap<string, string>,
-  event: Pick<NewsEvent, 'newsId' | 'publishedAt'>,
-): FirstPublication | undefined {
-  const published = ids.get('news.published');
-  if (!published) return undefined;
-  const first = isRead(read)
-    ? earliestEarlier(read.items, event.newsId, event.publishedAt)
-    : undefined;
-  const related = ids.get('first.related');
-  const earliest = ids.get('first.published');
-  const title = ids.get('first.title');
-  const checks: FirstPublication['checks'] = [];
-  for (const pool of pools) {
-    const poolId = ids.get(`${pool.pool}.address`);
-    for (const [index, buyer] of pool.flow.analysis.window.largestBuyers.entries()) {
-      const key = (name: string) => ids.get(`${pool.pool}.buyer.${index}.${name}`);
-      const wallet = key('wallet');
-      const tx = key('tx');
-      const at = key('at');
-      if (!poolId || !wallet || !tx) continue;
-      checks.push({
-        pool: poolId,
-        wallet,
-        tx,
-        ...(at && { at }),
-        outcome: publicationOutcome({
-          read: related !== undefined,
-          firstMs: first && earliest ? Date.parse(first.published_at) : undefined,
-          txMs: at ? txTime(pool, buyer.txHash) : undefined,
-          selectedMs: Date.parse(event.publishedAt),
-        }),
-      });
-    }
-  }
-  return {
-    published,
+  const next = Math.max(0, ...note.evidence.map((item) => idNumber(item.id)));
+  const numbered = numberKeyed(drafts, warn);
+  const shift = (id: string) => `e${next + idNumber(id)}`;
+  const id = (key: string) => {
+    const found = numbered.ids.get(key);
+    return found && shift(found);
+  };
+  const related = id('related');
+  const earliest = id('earliest');
+  const title = id('title');
+  const check: FirstPublication = {
+    published: published ?? id('published') ?? '',
     ...(related && { related }),
     ...(earliest && { earliest }),
     ...(title && { earliestTitle: title }),
-    checks,
+    checks: rows.map((row, index) => {
+      const time = id(`at.${index}`);
+      return {
+        pool: row.pool,
+        wallet: row.wallet,
+        tx: row.tx,
+        ...(time && { at: time }),
+        outcome: publicationOutcome({
+          read: related !== undefined,
+          firstMs: first && earliest ? Date.parse(first.published_at) : undefined,
+          txMs: time ? row.ms : undefined,
+          selectedMs: Date.parse(note.news.publishedAt),
+        }),
+      };
+    }),
+  };
+  if (!check.published) return note;
+  return {
+    ...note,
+    firstPublication: check,
+    evidence: [
+      ...note.evidence,
+      ...numbered.evidence.map((item) => ({ ...item, id: shift(item.id) })),
+    ],
   };
 }

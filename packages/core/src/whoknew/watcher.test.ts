@@ -63,6 +63,7 @@ function fakeAnalyzer() {
       calls.refresh++;
       return note;
     },
+    firstPublication: async () => undefined,
     analyze: async (e) => noteOf(e),
   };
   return { analyzer, calls };

@@ -7,11 +7,7 @@ import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/ind
 import type { KeyedDraft } from '../prenews/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
-import {
-  firstPublicationItems,
-  firstPublicationSummary,
-  type RelatedRead,
-} from './first-publication.ts';
+import { type RelatedRead, withFirstPublication } from './first-publication.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
@@ -54,7 +50,6 @@ function assembleNote(
   evidence: WhoKnewNote['evidence'],
   chart: WhoKnewNote['chart'],
   trades: NonNullable<WhoKnewNote['trades']>,
-  firstPublication: WhoKnewNote['firstPublication'],
 ): WhoKnewNote {
   const { draft, summary, brief, why, afterParts } = built;
   const foreign = foreignTitle(event);
@@ -83,7 +78,6 @@ function assembleNote(
     trades,
     ...(why && { why }),
     brief,
-    ...(firstPublication && { firstPublication }),
     evidence,
     priceAfter: {
       horizonEndsAt: iso(horizonEnd),
@@ -146,9 +140,6 @@ export async function finish(
     return null;
   }
 
-  const related = await readRelated(event, deps);
-  const check = { event, at: input.at, config: deps.config };
-  if (related) items.push(...firstPublicationItems(related, chosen, check));
   const { evidence, ids } = numberKeyed(items, deps.warn);
   const ordered = tradedFirst(chosen);
   const built = buildDraft(
@@ -171,7 +162,7 @@ export async function finish(
   }
   const leadId = leadPool(built.summary, new Map(evidence.map((item) => [item.id, item])))?.pool;
   const lead = ordered.find((pool) => ids.get(`${pool.pool}.address`) === leadId);
-  return assembleNote(
+  const note = assembleNote(
     input,
     built,
     evidence,
@@ -180,6 +171,9 @@ export async function finish(
       const id = ids.get(`${pool}.address`);
       return id ? [{ pool: id, ...trades }] : [];
     }),
-    related && firstPublicationSummary(related, ordered, ids, event),
   );
+  const related = await readRelated(event, deps);
+  return related
+    ? withFirstPublication(note, related, { at: input.at, config: deps.config, warn: deps.warn })
+    : note;
 }

@@ -5,8 +5,10 @@ import { readManifest } from '../manifest.ts';
 import { createRelatedSource, type RelatedSource } from '../sources/angler/related.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
+import { iso } from '../time.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
 import { createCommitter } from './commit.ts';
+import { withFirstPublication } from './first-publication.ts';
 import type { WhoKnewNote } from './model.ts';
 import { refreshPriceAfter } from './refresh.ts';
 
@@ -21,6 +23,11 @@ export interface Analyzer {
   ): Promise<WhoKnewNote | null>;
   /** The stored note with its price after read again, or undefined when that cannot be done: the note is then kept. */
   refresh(note: WhoKnewNote): Promise<WhoKnewNote | undefined>;
+  /**
+   * The stored note with the first publication check added, or undefined when the related stories
+   * cannot be read here (no key, no recording). Throws when the read fails: the note is then kept as it is.
+   */
+  firstPublication(note: WhoKnewNote): Promise<WhoKnewNote | undefined>;
   /** `prepare` and `finish` at once, for an event asked for by hand. */
   analyze(event: NewsEvent, onSkip?: (reason: string) => void): Promise<WhoKnewNote | null>;
 }
@@ -58,6 +65,11 @@ export function createAnalyzer(
     },
     async refresh(note) {
       return refreshPriceAfter(note, await deps());
+    },
+    async firstPublication(note) {
+      const { now } = await deps();
+      const items = await related.related(note.news.id);
+      return items && withFirstPublication(note, { items }, { at: iso(now()), config, warn });
     },
     async analyze(event, onSkip) {
       return analyzer.finish(event, await analyzer.prepare(event), onSkip);
