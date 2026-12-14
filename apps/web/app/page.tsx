@@ -75,8 +75,15 @@ export default async function NoteList({
     intervalSec: config.detector.intervalSec,
     demo: config.demoMode,
   });
-  const agent = await agentView(config);
-  const sharedTx = mostSharedTransaction((await repeatBuyersReport(config)).buyers);
+  const [agent, repeat] = await Promise.all([
+    agentView(config),
+    // The link is extra: when the report cannot be read the page shows without it.
+    repeatBuyersReport(config).catch((error: unknown) => {
+      console.warn(`The shared transaction link was left out: ${String(error)}`);
+      return { buyers: [] };
+    }),
+  ]);
+  const sharedTx = mostSharedTransaction(repeat.buyers);
   const watched = watcherNote(agent.fromNotes ? [] : agent.finished, all);
   const strongest = strongestRecent(whoKnew, config, Date.now());
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
