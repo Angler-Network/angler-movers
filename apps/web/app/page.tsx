@@ -6,6 +6,7 @@ import { CoingeckoAttribution } from '@/components/attribution';
 import { AttributionLine } from '@/components/attribution-line';
 import { ListControls } from '@/components/list-controls';
 import { MovingTable } from '@/components/moving-table';
+import { ProofLinks } from '@/components/proof-links';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import { StatusStrip } from '@/components/status-strip';
@@ -19,12 +20,13 @@ import { askExamples } from '@/src/ask-examples';
 import { coingeckoAttribution } from '@/src/attribution';
 import { demoWallets, formatPrice, leadNote, loadConfig, readStatus } from '@/src/core';
 import { coverageLines } from '@/src/coverage';
+import { mostSharedTransaction, watcherNote } from '@/src/home-proof';
 import { poolOf, tokenMarkets } from '@/src/markets';
 import { groupByToken, listMoving } from '@/src/moving';
 import { sortRows, tabHref, tabOf, withYoungPools } from '@/src/moving-tabs';
 import { listNotes } from '@/src/notes';
 import { paged, pageOf } from '@/src/paging';
-import { listWhoKnew } from '@/src/who-knew';
+import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
 import { strongestRecent } from '@/src/who-knew-view';
 
 export const dynamic = 'force-dynamic';
@@ -73,7 +75,16 @@ export default async function NoteList({
     intervalSec: config.detector.intervalSec,
     demo: config.demoMode,
   });
-  const agent = await agentView(config);
+  const [agent, repeat] = await Promise.all([
+    agentView(config),
+    // The link is extra: when the report cannot be read the page shows without it.
+    repeatBuyersReport(config).catch((error: unknown) => {
+      console.warn(`The shared transaction link was left out: ${String(error)}`);
+      return { buyers: [] };
+    }),
+  ]);
+  const sharedTx = mostSharedTransaction(repeat.buyers);
+  const watched = watcherNote(agent.fromNotes ? [] : agent.finished, all);
   const strongest = strongestRecent(whoKnew, config, Date.now());
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
   const [example] = config.demoMode ? await demoWallets(config) : [];
@@ -115,6 +126,7 @@ export default async function NoteList({
           <span className="text-app-muted">: one recorded run, step by step</span>
         </p>
       </section>
+      <ProofLinks tx={sharedTx} note={watched} />
       <AgentSteps initial={agent} />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <aside className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">

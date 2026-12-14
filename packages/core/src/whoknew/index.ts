@@ -71,11 +71,13 @@ export {
   alsoSharedText,
   BOUGHT_ONCE_NOTE,
   boughtOnce,
+  LOWER_BOUND_TOTAL,
   SHARED_TX_LIMITS,
   type SharedTransaction,
   sharedInNote,
   sharedText,
   sharedTransactions,
+  totalText,
 } from './shared-tx.ts';
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';

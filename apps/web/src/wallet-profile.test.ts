@@ -2,8 +2,11 @@ import type { WalletLine } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
 import {
   botReason,
+  boughtShort,
   NO_PNL_RECORD,
   noProfileReason,
+  sharedBoxId,
+  sharedHref,
   walletCounts,
   walletSentence,
 } from './wallet-profile.ts';
@@ -56,10 +59,30 @@ describe('the wallet line of CoinGecko', () => {
 // A wallet of one token read "52 news · 1 tokens" on a phone.
 describe('the phone line of a repeat buyer', () => {
   it('says one token in the singular, and the net only where sales are stored', () => {
-    const buyer = { newsCount: 52, tokenCount: 1, totalUsd: 292_567.41 };
+    const buyer = { newsCount: 52, tokenCount: 1, totalUsd: 292_567.41, folded: 0 };
     expect(walletCounts(buyer, undefined)).toBe('52 news · 1 token · Bought $292.57K');
     expect(walletCounts({ ...buyer, tokenCount: 4 }, '+$480.75K')).toBe(
       '52 news · 4 tokens · Bought $292.57K · Net +$480.75K',
     );
+  });
+});
+
+// A total that folds events with overlapping windows read as an exact sum.
+describe('the total of a repeat buyer', () => {
+  it('is marked as a lower bound only when events were folded', () => {
+    expect(boughtShort({ totalUsd: 323_780, folded: 0 })).toBe('$323.78K');
+    expect(boughtShort({ totalUsd: 323_780, folded: 4 })).toBe('≥ $323.78K');
+    const buyer = { newsCount: 63, tokenCount: 1, totalUsd: 323_780, folded: 4 };
+    expect(walletCounts(buyer, undefined)).toBe('63 news · 1 token · Bought ≥ $323.78K');
+  });
+});
+
+// The shared transactions flag opened the first shared transaction, whose page shows fewer headlines than the flag.
+describe('the shared transactions flag of a repeat buyer', () => {
+  it("leads to the wallet's own box of shared transactions, not to one transaction", () => {
+    const wallet = '8FnXwallet';
+    expect(sharedHref(wallet)).toBe(`#${sharedBoxId(wallet)}`);
+    expect(sharedHref(wallet)).not.toContain('/who-knew/tx/');
+    expect(sharedBoxId(wallet)).not.toBe(sharedBoxId('OtherWallet'));
   });
 });

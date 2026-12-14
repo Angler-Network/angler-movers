@@ -10,7 +10,7 @@ import {
 } from '../note/index.ts';
 import { sourceBook, table } from '../note/terminal-text.ts';
 import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat.ts';
-import { sharedText } from './shared-tx.ts';
+import { sharedText, totalText } from './shared-tx.ts';
 
 /** What every view of the list says before it lists anything. */
 export const REPEAT_INTRO =
@@ -102,7 +102,7 @@ export function repeatTerminal(report: RepeatReport, options: { coingeckoUrl: st
         ['Wallet', 'Total', 'News items', 'Tokens'],
         report.buyers.map((buyer) => [
           `${formatAddress(buyer.wallet)}${book.citeUrl(buyer.walletUrl, `Wallet ${formatAddress(buyer.wallet)}`)}`,
-          formatUsd(buyer.totalUsd),
+          totalText(buyer),
           String(buyer.newsCount),
           String(buyer.tokenCount),
         ]),
@@ -166,7 +166,7 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
   else lines.push(REPEAT_TOTAL, '');
   for (const buyer of buyers) {
     lines.push(
-      `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${formatUsd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}, ${tokensText(buyer.tokenCount)}`,
+      `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${totalText(buyer)} in total, before ${newsItems(buyer.newsCount)}, ${tokensText(buyer.tokenCount)}`,
     );
     for (const group of buyer.shared) {
       lines.push(
