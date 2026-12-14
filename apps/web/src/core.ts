@@ -31,6 +31,7 @@ export const {
   resultRange,
   horizonWords,
   signedPct,
+  figuresWords,
   amountQualifier,
   EARLY_INTRO,
   foldEarlier,

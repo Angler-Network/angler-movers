@@ -84,12 +84,21 @@ const NEWS_WORDS: Record<NewsState, string> = {
 /** What the evidence of a move says of the news, as a step of a run says it. */
 export const newsWords = (evidence: readonly Evidence[]): string => NEWS_WORDS[newsState(evidence)];
 
+/** The result of the evidence step: how many figures the note holds. */
+export const figuresWords = (items: number): string =>
+  `${items} stored figures, each with its source`;
+
 /** The steps of one run, as the pipeline reports them. */
 export interface RunProgress {
   /** The evidence is collected: the news state and how many items there are. */
   collected(news: string, items: number): Promise<void>;
   /** The model is asked for the draft. */
   writing(): Promise<void>;
+  /**
+   * The note is stored with all its figures. The calls add theirs after the evidence step, so the
+   * step states the count of the stored note, as the note page does.
+   */
+  stored(items: number): Promise<void>;
 }
 
 export interface RunRecorder {
@@ -162,11 +171,16 @@ export function recordRuns(settings: Settings, now: () => number = Date.now): Ru
           change((log) => {
             if (!log.current) return;
             finish(log.current, 'news', news);
-            finish(log.current, 'evidence', `${items} stored figures, each with its source`);
+            finish(log.current, 'evidence', figuresWords(items));
           }),
         writing: () =>
           change((log) => {
             if (log.current) begin(log.current, 'note');
+          }),
+        stored: (items) =>
+          change((log) => {
+            const found = log.current && step(log.current, 'evidence');
+            if (found) found.result = figuresWords(items);
           }),
       };
     },
@@ -236,7 +250,7 @@ export function runsFromNotes(
           key: 'evidence',
           startedAt: read,
           endedAt: read,
-          result: `${note.evidence.length} stored figures, each with its source`,
+          result: figuresWords(note.evidence.length),
         },
         {
           key: 'note',
