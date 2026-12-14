@@ -10,6 +10,7 @@ import {
   recordStatus,
 } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
+import { bot } from './commands/bot.ts';
 import { demo } from './commands/demo.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
@@ -30,7 +31,7 @@ import { errorLine, secretsOf } from './errors.ts';
 import { type Io, logOf } from './log.ts';
 
 /** The commands that send a note to a channel. */
-const POSTING: ReadonlySet<Command['name']> = new Set(['post', 'watch', 'whoknew-watch']);
+const POSTING: ReadonlySet<Command['name']> = new Set(['post', 'watch', 'whoknew-watch', 'bot']);
 
 function execute(
   command: Exclude<Command, { name: 'help' }>,
@@ -72,6 +73,8 @@ function execute(
       return whoknewActive(config, io.out, io.tty === true && !command.markdown);
     case 'whoknew':
       return whoknewShow(config, command.query, io.out, io.tty === true && !command.markdown);
+    case 'bot':
+      return bot(config, logOf(io), signal);
     case 'mcp':
       return mcp(config, pipeline, io.err, signal);
     case 'watch': {

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { GITHUB_MARK, Stars } from '@/components/github-button';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -27,6 +28,11 @@ export function SiteFooter() {
           <a href={site.demoVideoUrl} className={LINK} {...OUT}>
             Watch the demo
           </a>
+        )}
+        {config.alerts.username && (
+          <Link href="/alerts" className={LINK}>
+            Telegram alerts
+          </Link>
         )}
         <a href={site.anglerHomeUrl} className={LINK} {...OUT}>
           <BrandMark className="size-3.5" />

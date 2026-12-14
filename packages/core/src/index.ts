@@ -1,5 +1,6 @@
 export { base58Address } from './address.ts';
 export * from './agent/index.ts';
+export * from './alerts/index.ts';
 export * from './arrival/index.ts';
 export * from './backtest/index.ts';
 export { assertChannelUrls } from './channel-urls.ts';

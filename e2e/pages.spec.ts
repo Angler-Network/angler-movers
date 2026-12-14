@@ -65,6 +65,12 @@ const visits: Visit[] = [
       'Demo mode: the candles are recorded',
     ],
   },
+  {
+    name: 'Telegram alerts',
+    path: '/alerts',
+    status: 200,
+    shows: ['Telegram alerts', 'What you get', '/watch <token>', 'What the bot answers to /start'],
+  },
   ...noteVisits,
   {
     name: 'Who knew list',

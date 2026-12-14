@@ -135,6 +135,25 @@ WALLET=$(node -p "JSON.parse(fs.readFileSync('packages/core/fixtures/manifest.js
 npm run movers -- follow "$WALLET"
 ```
 
+## Personal Telegram alerts
+
+A second Telegram bot sends each person only the notes that match a list they set. Make the bot with @BotFather and set `TELEGRAM_ALERT_BOT_TOKEN`. Run `movers bot` (one instance only: two would answer every message twice). `watch` and `whoknew watch` read the same token and send the alerts. They keep the channel and Discord posts as they are.
+
+A person messages the bot, in a private chat:
+
+| Command | What it does |
+| --- | --- |
+| `/watch <token>` | Watch a token by symbol or mint address. A symbol matches every token with that symbol; a mint matches one. |
+| `/follow <wallet>` | Follow a Solana wallet address. |
+| `/min <pct>` | The smallest move to send, in percent, up or down. The default is 0. |
+| `/list` | Show the list. |
+| `/stop` | Delete the list and stop all alerts. |
+| `/unwatch <token>`, `/unfollow <wallet>` | Remove one entry. |
+
+A move note is sent when its token is watched and its change is at least the minimum. A Who knew note is sent when its token is watched, or when a followed wallet is among the largest buyers before the news. The wallet check reads the same buyers the note lists, so an alert says "bought before the news" and nothing more. Each alert opens with the reason, then the short post of the note (the card, 600 characters at most) with the link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution. The early buyers notes are not sent.
+
+The lists are in `telegram-subscriptions.json` in the data folder, by chat id: no name, no username. `/alerts` on the web view shows the bot link, the rules and the `/start` text. A chat that blocks the bot is a warning in the log and does not stop a watcher.
+
 ## Telegram and Discord
 
 A post is a card: the finding first (a Who knew note: the token and its label, then the verdict sentence; a move note: the token, the change and its period, and the cause label), three figures (Bought, Sold and Price after, or Change, Volume and Liquidity), the pages behind them, a link to the full note when `NOTE_BASE_URL` is set, and the CoinGecko attribution. Discord shows it as an embed with a colour (teal for buying or a rise, red for selling or a fall, grey otherwise) and three inline fields; Telegram posts the same order as one message. A card is about 600 characters. A note with no card (the early buyers notes) is posted as the full render.

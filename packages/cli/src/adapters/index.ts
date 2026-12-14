@@ -1,4 +1,5 @@
 import type { Config } from '@angler-movers/core';
+import { deliverAlerts } from './alerts.ts';
 import { withCard } from './card.ts';
 import type { Channel, Postable } from './channel.ts';
 import { discordChannel } from './discord.ts';
@@ -23,4 +24,5 @@ export async function deliver(
     const result = await channel.send(withCard(config, note));
     if (!result.ok) warn(`${channel.name} failed: ${result.error}`);
   }
+  await deliverAlerts(config, note, warn);
 }

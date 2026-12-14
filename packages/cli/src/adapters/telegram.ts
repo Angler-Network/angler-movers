@@ -17,9 +17,9 @@ function visibleText(html: string): string {
     .replace(/&amp;/g, '&');
 }
 
-const html = (text: string) =>
+export const html = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const link = (label: string, url: string) =>
+export const link = (label: string, url: string) =>
   `<a href="${html(new URL(url).href).replace(/"/g, '&quot;')}">${html(label)}</a>`;
 
 /**
@@ -27,7 +27,7 @@ const link = (label: string, url: string) =>
  * figures on one line, the sources and the link to the full note, the attribution, and the demo
  * marker last.
  */
-function cardText(config: Config, note: Postable, attribution: string): string | undefined {
+export function cardText(config: Config, note: Postable, attribution: string): string | undefined {
   const { card } = note;
   if (!card) return undefined;
   const url = noteUrlOf(config, note);
