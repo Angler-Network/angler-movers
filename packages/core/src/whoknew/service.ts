@@ -18,9 +18,10 @@ import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
 import { type Audience, noNoteAnswer } from './no-note.ts';
 import { openPending } from './pending.ts';
 import { type Ranked, rankNotes, rankRules, strongest } from './rank.ts';
-import { type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
+import { collectEvents, type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
 import { createRetitle } from './retitle.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
+import { type WalletTrackReport, walletTrackRecords } from './track-record.ts';
 import { createWatcher, type Watcher, type WatcherOptions } from './watcher.ts';
 
 export class WhoKnewNotFoundError extends Error {
@@ -57,6 +58,8 @@ export interface WhoKnew {
   repeatNotes(): Promise<WhoKnewNote[]>;
   /** The wallets among the largest buyers before more than one news item, from the grounded notes `repeatNotes` returns. */
   repeatBuyers(): Promise<RepeatReport>;
+  /** The track record of every wallet that was a top net buyer before a note, from the same notes as `repeatBuyers`. */
+  walletTracks(): Promise<WalletTrackReport>;
   /** The handler that `createNewsArrival` calls for each event. Resumes the events a stop left pending. */
   watcher(options: Pick<WatcherOptions, 'log' | 'signal' | 'onNote'>): Promise<Watcher>;
 }
@@ -197,6 +200,15 @@ export function createWhoKnew(
       return repeatEarlyBuyers(grounded, {
         maxWindows: config.whoKnew.repeatMaxWindows,
         minBuyUsd: config.whoKnew.minBuyUsd,
+      });
+    },
+    async walletTracks() {
+      const grounded = groundedOnly(await repeatNotes(), (note) =>
+        warn(`Note ${note.id} is left out of the wallet track records.`),
+      );
+      return walletTrackRecords(collectEvents(grounded, config.whoKnew.minBuyUsd), {
+        minRateNotes: config.whoKnew.trackMinRateNotes,
+        makerQuantile: config.whoKnew.trackMakerQuantile,
       });
     },
 

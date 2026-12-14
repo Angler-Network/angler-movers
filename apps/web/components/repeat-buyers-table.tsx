@@ -1,4 +1,4 @@
-import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
+import type { RepeatBuyer, WalletLine, WalletTrack } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
 import { Badge, pillClass } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
@@ -36,9 +36,13 @@ function soldOf(buyer: RepeatBuyer): number | undefined {
     : undefined;
 }
 
-function tags(buyer: RepeatBuyer, bot: boolean): Tag[] {
+const MAKER_TITLE =
+  'This wallet buys and sells a lot in the same windows, or is a top buyer before many tokens, against all wallets read. A hint, not a finding: it may be a market maker, a router or a bot.';
+
+function tags(buyer: RepeatBuyer, bot: boolean, maker: boolean): Tag[] {
   const some = (test: (event: RepeatBuyer['events'][number]) => boolean) => buyer.events.some(test);
   return [
+    maker && { label: 'Likely market maker or bot', title: MAKER_TITLE },
     bot && { label: 'Likely bot', title: BOT_TITLE },
     some((event) => event.signerOnly) && {
       label: 'Signer only',
@@ -56,10 +60,20 @@ function tags(buyer: RepeatBuyer, bot: boolean): Tag[] {
   ].filter((tag) => tag !== false);
 }
 
-const HEAD = ['Wallet', 'News', 'Tokens', 'Bought', 'Net', 'Wallet profile', 'Last seen'] as const;
+const HEAD = [
+  'Wallet',
+  'News',
+  'Tokens',
+  'Bought',
+  'Net',
+  'Before the news',
+  'Wallet profile',
+  'Last seen',
+] as const;
 
 /** The headers over a right-aligned column, so the digits line up: the figures and the age. */
 const RIGHT: ReadonlySet<string> = new Set(['News', 'Tokens', 'Bought', 'Net', 'Last seen']);
+const TRACK_CELL = `hidden whitespace-nowrap sm:table-cell ${M.td}`;
 const NUMBER_CELL = `hidden whitespace-nowrap sm:table-cell ${M.td}`;
 /**
  * The market table classes from the `sm` width, written out: on a phone a row is a block with its own
@@ -77,10 +91,12 @@ export function RepeatBuyersTable({
   buyers,
   lines,
   rules,
+  tracks,
 }: {
   buyers: readonly RepeatBuyer[];
   lines: ReadonlyMap<string, WalletLine>;
   rules: PnlRules;
+  tracks: ReadonlyMap<string, WalletTrack>;
 }) {
   return (
     <table className={`block w-full text-left text-body sm:table sm:text-[12px] sm:tabular-nums`}>
@@ -102,6 +118,7 @@ export function RepeatBuyersTable({
       {buyers.map((buyer) => {
         const sold = soldOf(buyer);
         const line = lines.get(buyer.wallet);
+        const track = tracks.get(buyer.wallet);
         const bot = isBotLike(line, buyer.totalUsd, rules);
         const net = sold === undefined ? undefined : signedUsd(buyer.totalUsd - sold);
         const soldText =
@@ -147,7 +164,7 @@ export function RepeatBuyersTable({
                     {sharedText(buyer.shared)}
                   </OpenDetailsLink>
                 )}
-                {tags(buyer, bot).map(({ label, title }) => (
+                {tags(buyer, bot, track?.likelyMarketMaker === true).map(({ label, title }) => (
                   <Badge key={label} tone="warn" title={title} className="mr-1">
                     {label}
                   </Badge>
@@ -175,6 +192,19 @@ export function RepeatBuyersTable({
                       {buyer.folded > 0 ? 'sales not summed: windows overlap' : 'sales not stored'}
                     </span>
                   </span>
+                )}
+              </td>
+              <td className={`${TRACK_CELL} text-left`}>
+                {track ? (
+                  <span title="In how many notes the wallet was a top net buyer before the publication, and in how many the pool price rose in the hour after. A count of what the data holds, not a sign of what the wallet knew.">
+                    {track.n}× · price followed{' '}
+                    <span className="font-medium">
+                      {track.k} of {track.n}
+                    </span>
+                    {track.rate !== null && ` · ${Math.round(track.rate * 100)}%`}
+                  </span>
+                ) : (
+                  <span className={M.missing}>no price after yet</span>
                 )}
               </td>
               <td className={`hidden sm:table-cell ${SM_CELL_LEFT}`}>

@@ -22,6 +22,7 @@ Wording rule: the notes describe "buyers before publication" and "repeat early b
 - [One Who knew note](${base}/api/who-knew/{id}): every figure with its source, buyers, chart and trades.
 - [Move notes](${base}/api/moves): why a token moved, newest first.
 - [Repeat early buyers](${base}/api/wallets): wallets among the largest buyers before more than one news item.
+- [Track record before news](${base}/api/wallets/track-record): for each wallet, in how many notes it bought before the news (n) and in how many the price followed (k). Likely market makers are left out unless includeMarketMakers=true. One wallet: /api/wallets/{address}.
 - [Track record](${base}/api/grades): each graded call of a move note.
 - [OpenAPI 3.1](${base}/api/openapi.json): the schema of every route.
 - [Sitemap](${base}/sitemap.xml): every note page.

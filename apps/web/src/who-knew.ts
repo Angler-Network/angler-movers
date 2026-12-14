@@ -6,6 +6,8 @@ import type {
   RepeatReport,
   TxCheck,
   WalletLine,
+  WalletTrack,
+  WalletTrackReport,
   WhoKnewNote,
 } from '@angler-movers/core';
 import {
@@ -70,6 +72,11 @@ export async function repeatBuyersReport(config: Config): Promise<RepeatReport> 
   );
 }
 
+/** The track record of every wallet that was a top net buyer before a note. It reads every stored note, so it is kept like the repeat early buyers report. */
+export async function walletTrackReport(config: Config): Promise<WalletTrackReport> {
+  return kept('wallet-track', config.webReportCacheSec, () => createWhoKnew(config).walletTracks());
+}
+
 /** What Solana says about a transaction, kept once read; undefined when the node did not answer, so a view shows the link match only. */
 export async function checkedTransaction(
   config: Config,
@@ -112,14 +119,20 @@ async function linesOf(config: Config, report: RepeatReport): Promise<Map<string
   }
 }
 
-/** The list with the CoinGecko line of each wallet; the lines cost CoinGecko calls, so they are kept as long as the report. */
-export async function repeatBuyersView(
-  config: Config,
-): Promise<{ report: RepeatReport; lines: Map<string, WalletLine> }> {
-  const report = await repeatBuyersReport(config);
-  if (report.buyers.length === 0) return { report, lines: new Map() };
+/** The list with the CoinGecko line and the track record of each wallet; the lines cost CoinGecko calls, so they are kept as long as the report. */
+export async function repeatBuyersView(config: Config): Promise<{
+  report: RepeatReport;
+  lines: Map<string, WalletLine>;
+  tracks: Map<string, WalletTrack>;
+}> {
+  const [report, track] = await Promise.all([
+    repeatBuyersReport(config),
+    walletTrackReport(config),
+  ]);
+  const tracks = new Map(track.wallets.map((wallet) => [wallet.wallet, wallet]));
+  if (report.buyers.length === 0) return { report, lines: new Map(), tracks };
   const lines = await kept('wallet-lines', config.webReportCacheSec, () => linesOf(config, report));
-  return { report, lines };
+  return { report, lines, tracks };
 }
 
 /**

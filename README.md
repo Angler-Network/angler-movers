@@ -61,6 +61,12 @@ The wording is fixed. The note names "buyers before publication" and "repeat ear
 
 Coverage: the agent reads the window and the 15 minutes before it with the CoinGecko trades range route (`/onchain/networks/solana/pools/{pool}/trades/range`, absolute `from` and `to`, cursor paging). The route needs a paid plan (the Analyst plan or higher; the hackathon key is one). It works for news that is days old. Every note states the time window that its trades cover. A read that a busy pool cuts at `COINGECKO_TRADES_RANGE_MAX_PAGES` pages of 300 trades says so, and the note shows its figures as partial.
 
+### Track record of wallets before news
+
+Each wallet on the repeat early buyers page shows a count: in how many notes it was a top net buyer before the publication (N), and in how many of those the pool price rose in the hour after (K). The page says "bought before news 4 times, price followed 3 of 4". The rate K/N shows from three notes, and the list is ranked by it, with N as the tie-break. N is always shown. A note whose price after is not complete is not counted. A wallet that buys and sells a lot in the same windows, or before many tokens, reads as a likely market maker or bot. The cuts are the `WHOKNEW_TRACK_MAKER_QUANTILE` quantile of those two figures over all wallets read, never a list. Such a wallet is listed apart. The JSON is `GET /api/wallets/track-record` and `GET /api/wallets/{address}`.
+
+Limits: the samples are small. The window is one hour and one pool, the lead pool of the note. A price that followed a purchase does not show that the wallet knew anything: it is a count of what the data holds, not a sign of what anyone knew.
+
 [docs/features.md](docs/features.md) describes each part in detail: the watcher, the verdict, the repeat early buyers, the move notes, the self-grading and the wallet follow.
 
 ## Run the demo

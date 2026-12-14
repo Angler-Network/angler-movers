@@ -9,6 +9,7 @@ import {
   whoKnewQuerySchema,
   whoKnewViewSchema,
 } from './views.ts';
+import { walletTrackPageSchema, walletTrackQuerySchema, walletTrackViewSchema } from './wallets.ts';
 
 /** What every JSON item adds to its view: the address of its own JSON. */
 const selfField = { self: z.string().describe('The JSON of this item, from the root') };
@@ -64,8 +65,8 @@ function parameters(schema: z.ZodObject) {
   }));
 }
 
-const idParameter = (description: string) => ({
-  name: 'id',
+const idParameter = (description: string, name = 'id') => ({
+  name,
   in: 'path',
   required: true,
   description,
@@ -127,6 +128,27 @@ export function openApi(base: string | undefined, version: string) {
           summary:
             'Repeat early buyers: wallets among the largest buyers before more than one news item',
           responses: { 200: body(apiWalletsSchema, 'The list and the notes it reads'), ...limited },
+        },
+      },
+      '/api/wallets/track-record': {
+        get: {
+          summary:
+            'Track record before news: for each wallet, in how many notes it was a top net buyer before the publication (n) and in how many the pool price rose in the hour after (k)',
+          description:
+            'The rate (k / n) is given from `minRateNotes` notes. It counts what the data holds: a price that followed a purchase does not show that the wallet knew anything. Likely market makers and bots are left out unless `includeMarketMakers` is true.',
+          parameters: parameters(walletTrackQuerySchema),
+          responses: { 200: body(walletTrackPageSchema, 'A page of wallets'), ...limited },
+        },
+      },
+      '/api/wallets/{address}': {
+        get: {
+          summary: 'The track record of one wallet, with each note it counts',
+          parameters: [idParameter('A Solana wallet address', 'address')],
+          responses: {
+            200: body(walletTrackViewSchema, 'The wallet'),
+            404: body(errorSchema, 'No stored note lists this wallet as a top net buyer'),
+            ...limited,
+          },
         },
       },
       '/api/grades': {

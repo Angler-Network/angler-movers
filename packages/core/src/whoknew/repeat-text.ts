@@ -23,6 +23,16 @@ export const REPEAT_LIMITS =
 export const REPEAT_LIMITS_SHORT =
   'This shows trades, not who owns a wallet or why it bought. A wallet that is a top buyer before many tokens may be a router or a bot.';
 
+/** What a view says about the track record column: the method and its limits, in the words of the notes. */
+export const TRACK_METHOD =
+  'Bought before news: in how many notes the wallet was a top net buyer before the publication (N), and in how many of those the pool price rose in the hour after it (K). A note whose price after is not complete is not counted. The rate K/N shows from three notes. It counts what the data holds: a price that followed a purchase does not show that the wallet knew anything, the hour is one window, and a few notes are a small sample. A wallet that buys and sells a lot in the same windows, or before many tokens, reads as a likely market maker or bot and is listed apart.';
+
+/** "bought before news 4 times, price followed 3 of 4 (75%)": N is always shown, the rate only when the track record has one. */
+export function trackText(track: { n: number; k: number; rate: number | null }): string {
+  const rate = track.rate === null ? '' : ` (${Math.round(track.rate * 100)}%)`;
+  return `bought before news ${track.n} ${plural(track.n, 'time')}, price followed ${track.k} of ${track.n}${rate}`;
+}
+
 export const REPEAT_EMPTY =
   'No wallet is among the largest buyers before the publication of two news items in the notes read.';
 
