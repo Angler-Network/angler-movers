@@ -12,7 +12,7 @@ The first screen of the home page on a 1440 px screen. The status line says when
 
 ## Main flow
 
-An animation of the main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item.
+An animation of the main flow on the live instance: a token moves, its note links every figure to its source, and the Who knew list shows what traded before each news item. It was recorded on 13 December 2026 at 1200 px and is stored at 960 px wide to keep the file small.
 
 <img src="demo/movers-demo.webp" width="600" alt="An animation of the live instance: the Moving now table on the home page, the Note button of a moving token, the note with a source link on each figure, then the Who knew list with the buying and selling before each news item">
 

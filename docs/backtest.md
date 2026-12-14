@@ -1,10 +1,10 @@
 # Backtest: the contract
 
-Tracking issue: #327. This page is the contract between the recorder and dataset (bt-data), the
-model (bt-model) and the product (bt-product). Change it in a pull request that says why.
+This page is the contract between the recorder and its dataset, the model and the product. Change
+it in a pull request that says why.
 
-The goal: every graded note carries three calls (size, risk, continuation), each graded on its own
-against its own baseline. A direction is stated only when the continuation call is strong. For every
+The goal: every graded note carries three calls (size, risk, direction), each graded on its own
+against its own baseline. A direction is stated only when the direction call is strong. For every
 call the page shows the held-out hit rate beside its baselines and its held-out sample size, and
 never a train-split rate. This page defines the data and the labels. It does not define the models.
 
@@ -68,9 +68,9 @@ The three calls and their classes, from a graded row:
 | --- | --- | --- |
 | Size | `flat`, `small`, `large` | `abs(returnPct)` under `BACKTEST_SIZE_FLAT_PCT`, from `BACKTEST_SIZE_LARGE_PCT`, or between (same rule as `bandOf`) |
 | Risk | `crash`, `no_crash` | `crash` when `maxDropPct` is at or under `-BACKTEST_CRASH_PCT`. A graded row with null `maxDropPct` is `no_crash` |
-| Continuation | `continued`, `reversed`, `flat` | The sign of `returnPct` against `moveDirection`; `flat` when the size class is `flat` |
+| Direction (`continuation` in `results.json`) | `continued`, `reversed`, `flat` | The sign of `returnPct` against `moveDirection`; `flat` when the size class is `flat` |
 
-A direction is stated only when the continuation call is strong: it is a call between `continued`
+A direction is stated only when the direction call is strong: it is a call between `continued`
 and `reversed`, and it is stated only above the confidence threshold chosen on `train`. Below it the
 note says "direction unclear". The size and risk calls always stand.
 
@@ -215,7 +215,7 @@ The table has no raw responses. Rebuild it from the raw recordings with no CoinG
 
 Everything is in `packages/core/src/backtest/config.ts` (`BACKTEST_*` variables, typed, with the
 limits). The thresholds, windows, horizon and band edges are the ones of the detector and the grader.
-Coefficients and the confidence threshold of the model are `bt-model`'s config; they are not here.
+Coefficients and the confidence threshold of the model are in `backtest/model.json`; they are not here.
 
 ## The model and its result
 

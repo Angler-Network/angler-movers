@@ -72,7 +72,7 @@ URL: <https://movers.angler.network/grades>
 
 Show: the Size tile and the Risk tile, each with "Held-out backtest" next to "Live graded notes" and their counts, then the line "Direction is not published."
 
-Voice-over (figures of 13 December, 22:50 UTC; read the current ones from the screen): "Size calls: 57.63% right on 989 held-out moves, and 57.98% on 326 live graded notes, each above its best simple guess. Risk calls: 88.57% held out; live, 77.91%, just under its best simple guess, and the page says so. The direction model did not beat the simple guesses, so the agent does not publish a direction."
+Voice-over (read each figure from the screen on the day of recording; the live figures change as notes are graded): "Size calls: [held-out rate] right on [N] held-out moves, and [live rate] on [M] live graded notes. Risk calls: [held-out rate] held out, and [live rate] live. Each rate stands next to its best simple guess, and the page says which one is above it. The direction model did not beat the simple guesses, so the agent does not publish a direction."
 
 ### 1:55–2:15 Holder concentration
 
