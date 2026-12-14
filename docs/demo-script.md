@@ -33,6 +33,8 @@ URL: <https://movers.angler.network/notes/031b6090-3703-4f4c-98dc-388cdd8b446e>
 
 The watcher found this move in the CoinGecko trending pools, over the detector threshold, with no question from a user. Its recorded run says so: <https://movers.angler.network/run?note=031b6090-3703-4f4c-98dc-388cdd8b446e> shows "The watcher found a move" and "Found in: CoinGecko trending pools". "Starknet" is the name of a Solana token here; the mint line under the name shows its Solana address.
 
+You can also open a move that the watcher found from the home page, if the home page has a link to one. Use the direct URL above when it does not.
+
 Show:
 
 1. The top of the note: the token, the change badge and the line "Detected [time] UTC; note published [time] UTC, [N] s later".
