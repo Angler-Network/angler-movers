@@ -8,6 +8,7 @@ import {
   holderItems,
   holderType,
   holderView,
+  WALLET_SHARE_WORDS,
 } from './holder-types.ts';
 
 /** Real addresses, checked on mainnet: on the curve or off it, and what owns the account there. */
@@ -21,6 +22,15 @@ const SPL_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 const PUMP_AMM = 'pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA';
 
 const NO_POOLS = new Set<string>();
+
+// The share without pools read as a share of private wallets only.
+describe('the wallet share words', () => {
+  it('say that exchange and multisig accounts are still counted', () => {
+    expect(WALLET_SHARE_WORDS).toBe(
+      'without pools and program accounts (exchange and multisig accounts still counted)',
+    );
+  });
+});
 
 describe('holderType', () => {
   it('reads the type from the pools read and the owner of the account, not from names', () => {
