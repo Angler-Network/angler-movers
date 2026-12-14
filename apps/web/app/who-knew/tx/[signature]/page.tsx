@@ -67,7 +67,11 @@ export default async function SharedTransactionPage({
               </ExternalAnchor>
             </p>
             <p>
-              Bought in it: {formatUsd(first.txUsd)}, counted once. Wallet{' '}
+              Bought in it:{' '}
+              <Link href={`/who-knew/${first.noteId}`} className="font-semibold underline">
+                {formatUsd(first.txUsd)}
+              </Link>
+              , counted once. Wallet{' '}
               {wallets.map((event, index) => (
                 <span key={event.wallet}>
                   {index > 0 && ', '}
@@ -83,8 +87,10 @@ export default async function SharedTransactionPage({
                 <Badge tone={check.succeeded ? 'ok' : 'warn'} className="mr-2">
                   {check.succeeded ? 'Checked on Solana' : 'Failed on Solana'}
                 </Badge>
-                Block time {formatTime(check.blockTime)}; Solana RPC says the transaction{' '}
-                {check.succeeded ? 'succeeded' : 'failed'}.
+                Block time {formatTime(check.blockTime)}
+                {Date.parse(check.blockTime) < Date.parse(headlines[0]?.publishedAt ?? '') &&
+                  ', before the first of the publications'}
+                ; Solana RPC says the transaction {check.succeeded ? 'succeeded' : 'failed'}.
               </p>
             ) : (
               <p className="text-app-muted">
