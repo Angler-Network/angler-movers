@@ -16,6 +16,19 @@ npm run record-fixtures -- --drafts  # write the note drafts again on the record
 
 The recorder picks the tokens from live data and never by hand. It needs `ANGLER_API_KEY` and, for the note drafts, `LLM_API_KEY` and `LLM_MODEL`. `--drafts` needs only the language model (`LLM_*`, and `COINGECKO_API_TIER=demo` so that the config loads without a key): it keeps every token and every recorded response and writes only the drafts. A full run replaces the set, so run `--silent`, `--whoknew` and `--grades` after it (`--grades` at least `GRADE_DELAY_SEC` plus `GRADE_SETTLE_SEC` after the notes). `RECORDER_*` in `.env.example` set the counts, the pauses and the retries. Without a CoinGecko key the recorder reads the onchain routes from the public GeckoTerminal API and skips the top holders; `manifest.json` says so in `onchainProvider`.
 
+## Backtest table and models
+
+The three calls of a note come from small models fitted on a table of past moves (`backtest/moves.jsonl`). Two scripts rebuild them. [backtest.md](backtest.md) has the steps, the call budget and the files.
+
+```sh
+npm run backtest -- record   # read past moves of Solana pools from CoinGecko (Pro key; stops at BACKTEST_MAX_CALLS)
+npm run backtest -- build    # turn the recordings into the table (no call)
+npm run backtest -- edges    # print the size edges and the crash size that the train rows suggest
+npm run train-backtest       # fit the models and write backtest/model.json and backtest/results.json
+```
+
+The agent stops at start when `GRADE_MODEL_FILE` or `GRADE_RESULTS_FILE` is missing or not valid.
+
 ## Tests and CI
 
 ```sh

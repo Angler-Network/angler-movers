@@ -19,7 +19,7 @@ Deadline: 15 December 2026, 23:59 UTC. The demo path comes first; polish comes a
 
 - Telegram and Discord delivery.
 - MCP server that exposes the agent's tools.
-- Wallet follow: connect a Solana wallet (Solana Actions or a signed message) to follow its tokens.
+- Wallet follow: follow the tokens of a Solana wallet, from its address (`movers follow`) or the read-only "Connect wallet" button of the web view. It signs nothing.
 
 ## Phase 3b: "Who knew?" headline feature (8 to 12 December, top priority)
 
@@ -35,12 +35,12 @@ Added on 8 December, on top of everything above. Nothing built is dropped.
 
 ## Phase 3c: self-grading (8 to 12 December)
 
-- Expected reaction per note (direction and size band, from the evidence only), graded one hour later against the pool's minute candles; `movers grade`, a grading step in `movers watch`.
-- Public track record page: running hit rate, graded notes, period covered, the method in one paragraph. Demo mode grades the recorded notes from recorded candles.
+- Three calls per note (size, risk and direction), each from a small model fitted on past moves ([docs/backtest.md](backtest.md)), graded one hour later against the pool's minute candles; `movers grade`, a grading step in `movers watch`. The direction call is stated only when it beats its baselines, and it has not so far.
+- Public track record page `/grades`, with the held-out backtest next to the live rate of each call, and the method on `/grades/method`. Demo mode grades the recorded notes from recorded candles.
 
 ## Phase 4: ship (13 to 15 December)
 
 - Not built: a public Telegram channel for the live instance. The agent posts to Telegram and Discord when a bot token and a chat are set (see the README); the live instance shows the notes on its web view.
 - README complete: setup, "How CoinGecko API is used", "How Solana is used", screenshots.
-- Later: the demo video. [docs/demo-script.md](demo-script.md) is its script, shot by shot, with the URL of each shot.
+- Not yet published: the demo video. [docs/demo-script.md](demo-script.md) is its script, shot by shot, with the URL of each shot. `DEMO_VIDEO_URL` links it from the site footer once it exists.
 - Submission on Superteam Earn.

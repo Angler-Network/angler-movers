@@ -7,6 +7,7 @@ npm run movers -- watch [--once]                 # detect moves, write and post 
 npm run movers -- notes                          # the stored notes, newest first
 npm run movers -- post <note-id> --to telegram   # or discord
 npm run movers -- whoknew <news-id|symbol|mint>  # the Who knew notes of a news item or a token
+npm run movers -- whoknew verify <news-id|symbol|mint>  # compare a stored note with its record on chain
 npm run movers -- whoknew buyers                 # repeat early buyers
 npm run movers -- whoknew active                 # early buyers are active
 npm run movers -- whoknew backfill               # Who knew notes for the news of the last 30 days
@@ -14,9 +15,22 @@ npm run movers -- whoknew watch                  # news arrival, trade buffer, W
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
 npm run movers -- grade                          # grade the notes whose hour is over
 npm run movers -- mcp                            # serve the tools over stdio
+npm run movers -- help                           # the usage text (also `-h` and `--help`)
 ```
 
-Notes are JSON files in `MOVERS_DATA_DIR` (Who knew notes in its `whoknew` subfolder). A relative path is read from the repository root. The web view reads the same folder. A failure prints one line and no stack.
+Options:
+
+| Option | Commands | What it does |
+| --- | --- | --- |
+| `--window 1h\|6h\|24h` | `explain` | The window of the note. Without it, the note uses the largest change of the token. |
+| `--force` | `explain` | Writes a new note even when one is younger than its window. The older one stays in the list. |
+| `--once` | `watch` | Runs one pass and stops. |
+| `--markdown` | `demo`, `explain`, `whoknew`, `whoknew buyers`, `whoknew active` | Prints the Markdown note, with a link on every figure. The commands print Markdown by themselves when the output is piped. |
+| `--days <n>` | `whoknew backfill` | Days of news to read (30 at most, and `WHOKNEW_BACKFILL_DAYS` by default). |
+| `--max-calls <n>` | `whoknew backfill` | Stops after this many CoinGecko calls (`WHOKNEW_BACKFILL_MAX_CALLS` by default). |
+| `--to telegram\|discord` | `post` | The channel to post the stored note to. |
+
+`whoknew verify` computes the hash of each stored note again and compares it with the memo that the chain holds (`NOTE_COMMIT_RPC_URL`, else `SOLANA_RPC_URL`). A note stored without `NOTE_COMMIT_SECRET_KEY` has no record on chain, and the command says so in one line. Notes are JSON files in `MOVERS_DATA_DIR` (Who knew notes in its `whoknew` subfolder). A relative path is read from the repository root. The web view reads the same folder. A failure prints one line and no stack.
 
 ## Pages of the web view
 
@@ -34,10 +48,22 @@ Notes are JSON files in `MOVERS_DATA_DIR` (Who knew notes in its `whoknew` subfo
 | `/token/<mint>` | What the agent holds about one token: its Who knew notes and its current move |
 | `/grades` | The track record |
 | `/grades/method` | How the calls are made and graded |
+| `/notes/<id>/image`, `/who-knew/<id>/image` | The share picture of a note (1200 x 630), for a link preview. |
 
-## Live mode (all variables)
+Routes that are not pages:
 
-Copy [`.env.example`](../.env.example) to `.env`. It has every variable with its default and a comment for each one. A blank value counts as unset. `.env` is ignored by git. Never put a real key in `.env.example`.
+| Route | What it gives |
+| --- | --- |
+| `/api/who-knew`, `/api/moves`, `/api/wallets`, `/api/grades` | The read-only JSON of the stored notes, with the OpenAPI schema at `/api/openapi.json`. [docs/agents.md](agents.md) has the query and the limit of each. |
+| `/api/health` | The status of the instance: `status` (`ok` or `degraded`), the `commit` of the image, `demo`, `lastCheckAt`, `watchers` (`running` or `stopped`), the state of each service in `dependencies`, and what the Who knew watcher read, skipped and wrote in the last `WHOKNEW_ACTIVITY_HOURS` hours in `whoKnew`. It never holds a key, a URL or an error body. Watchers count as stopped when none finished a pass in `STATUS_STALE_SEC` seconds (1200 by default). |
+| `/mcp` | The MCP server over Streamable HTTP. It reads the stored notes only. See [MCP server](mcp.md). |
+| `/llms.txt` | The summary for agents, as plain text. |
+| `/sitemap.xml`, `/robots.txt` | Every page and every stored note, and the crawl rule (all pages are public). |
+| `/api/agent`, `/api/ask/<id>`, `/api/token-suggest` | Routes of the pages themselves. They may change. |
+
+## Live mode
+
+Copy [`.env.example`](../.env.example) to `.env`. It has every variable with its default and a comment for each one. The table below lists the ones you set first. A blank value counts as unset. `.env` is ignored by git. Never put a real key in `.env.example`.
 
 ```sh
 cp .env.example .env
@@ -48,7 +74,7 @@ Set `DEMO_MODE=false` and these variables:
 | Variable | Needed | What changes |
 | --- | --- | --- |
 | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | Yes | All prices, pools, candles and trades come live from CoinGecko. The tier is `pro` (paid plan) or `demo` (free key). The top holders route needs a paid plan. |
-| `LLM_API_KEY`, `LLM_MODEL` | Only to write a move note (`explain`, `watch`, the MCP tool `explain_token`) | A language model writes the move notes. The Who knew notes, `whoknew buyers`, `whoknew active`, `whoknew backfill`, `follow`, `notes`, `grade` and the web view never call it and run with the CoinGecko and Angler keys alone. See [Language model](#language-model). `LLM_PROVIDER` and `LLM_BASE_URL` choose the provider. For an OpenAI-compatible server the path is part of `LLM_BASE_URL`: most servers need `/v1` (`https://llm.example.com/v1`). A wrong path answers HTTP 401 or 404. |
+| `LLM_API_KEY`, `LLM_MODEL` | Only to write a move note (`explain`, `watch`, the MCP tool `explain_token`, and the "Why did this token move?" field of the web view when it has to write a new note) | A language model writes the move notes. The Who knew notes, `whoknew buyers`, `whoknew active`, `whoknew backfill`, `follow`, `notes`, `grade` and the web view never call it and run with the CoinGecko and Angler keys alone. See [Language model](#language-model). `LLM_PROVIDER` and `LLM_BASE_URL` choose the provider. For an OpenAI-compatible server the path is part of `LLM_BASE_URL`: most servers need `/v1` (`https://llm.example.com/v1`). A wrong path answers HTTP 401 or 404. |
 | `ANGLER_API_KEY` | For news | News comes from the Angler API. Without the key, live move notes carry no news (they never mix live prices with recorded news), and `movers whoknew watch` stops with a configuration error. A key that Angler rejects (HTTP 401 or 403) stops it with one line that names `ANGLER_API_KEY` and exit code 1, so `restart: on-failure` and a health check see the failure. |
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to Telegram. |
