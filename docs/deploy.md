@@ -31,7 +31,7 @@ The image sets two variables that you must not override:
 
 An `.env` file made from `.env.example` has `MOVERS_DATA_DIR=data`. If you pass that file with `docker run --env-file`, set `-e MOVERS_DATA_DIR=/data` after it. `compose.yaml` does this for you.
 
-Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) both processes stop with a configuration error if `COINGECKO_API_KEY`, `LLM_API_KEY` or `LLM_MODEL` is missing. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error, and a key that Angler rejects (HTTP 401 or 403) stops it with the line "Angler rejected the key (HTTP 401). Check ANGLER_API_KEY." and exit code 1
+Demo mode (`DEMO_MODE=true`, the default) needs no key. In live mode (`DEMO_MODE=false`) every process stops with a configuration error if `COINGECKO_API_KEY` is missing. The watcher (`movers watch`) also needs `LLM_API_KEY` and `LLM_MODEL`, because it writes move notes. The web view and the Who knew watcher start without them: the Who knew notes never call the model. The web view needs them only when a visitor asks about a token that has no fresh note, and then it says why the note could not be written. Give the web view and both watchers the same variables. The Who knew watcher also needs `ANGLER_API_KEY` in live mode: without it, it stops with a configuration error, and a key that Angler rejects (HTTP 401 or 403) stops it with the line "Angler rejected the key (HTTP 401). Check ANGLER_API_KEY." and exit code 1.
 
 ## Memory
 
@@ -90,7 +90,7 @@ GitHub Actions builds the image on every push to `main` (`.github/workflows/imag
 
 The package is public, so the host pulls it without a login. If it is ever made private, run `docker login ghcr.io` on the host first with a token that has only the `read:packages` scope.
 
-Every image carries the commit it was built from: `GET /api/health` answers `{"status":"ok","commit":"<sha>"}`. After a deploy, compare that commit with `main` to know the new image is live. The container health check uses the same route.
+Every image carries the commit it was built from (the build argument `GIT_SHA`, which sets `MOVERS_COMMIT`; do not set it by hand). `GET /api/health` answers with it, for example `{"status":"ok","commit":"<sha>", ...}`, with more fields: `demo`, `lastCheckAt`, `watchers` (`running` or `stopped`), `dependencies` (the state of each service) and `whoKnew` (what the Who knew watcher read, skipped and wrote in the last `WHOKNEW_ACTIVITY_HOURS` hours). In live mode `status` is `degraded` when a service is failing or no watcher finished a pass in `STATUS_STALE_SEC` seconds (1200 by default). The answer is HTTP 200 in both cases. After a deploy, compare the commit with `main` to know the new image is live. The container health check uses the same route.
 
 Do not build the image on the host. Pull it:
 
@@ -195,7 +195,7 @@ Leave `LLM_BASE_URL` empty to use the OpenAI API. Set `LLM_PROVIDER=anthropic` t
 | Item | Variable | Needed for |
 | --- | --- | --- |
 | CoinGecko API key (hackathon plan) and tier | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | All live data. Required in live mode. The top holders share needs a paid plan, which the hackathon key has. |
-| Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing notes. Required in live mode. |
+| Model key and model name; gateway URL if used | `LLM_API_KEY`, `LLM_MODEL`, `LLM_BASE_URL` | Writing move notes. Required by the watcher in live mode. The Who knew notes never use it. |
 | Telegram bot token and chat id | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Posts to Telegram. Both are needed. |
 | Discord webhook URL | `DISCORD_WEBHOOK_URL` | Posts to Discord. |
 | Angler API key | `ANGLER_API_KEY` | News in notes. Without it, live notes have no news, and the Who knew watcher does not start. |

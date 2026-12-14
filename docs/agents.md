@@ -46,7 +46,7 @@ The web pages also call three routes of their own, which are not part of this AP
 
 ## 3. JSON routes
 
-All routes are `GET`, read-only, open to any origin, and read the stored notes only. One address may make 60 requests a minute; after that the answer is HTTP 429 with `Retry-After`. [`/api/openapi.json`](https://movers.angler.network/api/openapi.json) is the OpenAPI 3.1 schema of every route. Every item has `path` and `url` (its page) and `self` (its JSON). A list has `total` and, when there is more, `nextOffset` and `next`. An error is `{ "error": "<one sentence>", "code": "bad_request" | "not_found" | "rate_limited" }`: branch on `code`, show `error` to a person.
+All routes are `GET`, read-only, open to any origin, and read the stored notes only. One address may make 60 requests a minute (`WEB_API_RATE_PER_MIN` on your own instance); after that the answer is HTTP 429 with `Retry-After`. A client or a cache may keep an answer for 60 seconds (`WEB_API_CACHE_SEC`). [`/api/openapi.json`](https://movers.angler.network/api/openapi.json) is the OpenAPI 3.1 schema of every route. Every item has `path` and `url` (its page) and `self` (its JSON). A list has `total` and, when there is more, `nextOffset` and `next`. An error is `{ "error": "<one sentence>", "code": "bad_request" | "not_found" | "rate_limited" }`: branch on `code`, show `error` to a person.
 
 The strongest Who knew events with unusual buying before the news:
 
@@ -93,7 +93,7 @@ curl -s 'https://movers.angler.network/api/who-knew?token=JUP&sort=newest&limit=
 curl -s 'https://movers.angler.network/api/moves?limit=3'
 ```
 
-Each note page also links its JSON with `<link rel="alternate" type="application/json">`. [`/sitemap.xml`](https://movers.angler.network/sitemap.xml) lists every note page.
+Each note page also links its JSON with `<link rel="alternate" type="application/json">`. [`/sitemap.xml`](https://movers.angler.network/sitemap.xml) lists every note page, and [`/robots.txt`](https://movers.angler.network/robots.txt) allows every crawler. [`/api/health`](https://movers.angler.network/api/health) gives the state of the instance: the commit it runs, whether the watchers are running and what each service last did (see [docs/commands.md](commands.md)).
 
 ## 4. How to cite
 

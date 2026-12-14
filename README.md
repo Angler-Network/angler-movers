@@ -107,7 +107,7 @@ Set `DEMO_MODE=false` and these variables:
 | --- | --- | --- |
 | `COINGECKO_API_KEY`, `COINGECKO_API_TIER` | Yes | Prices, pools, candles and trades come live from CoinGecko. The tier is `pro` (paid plan) or `demo` (free key). The top holders and the trades range routes need a paid plan. |
 | `ANGLER_API_KEY` | For news | News comes from the Angler API. Without the key, live move notes carry no news, and `movers whoknew watch` stops with a configuration error. |
-| `LLM_API_KEY`, `LLM_MODEL` | Only to write a move note | A language model writes the move notes. The Who knew notes never call it. `LLM_MAX_CONCURRENCY`, `LLM_STREAM`, `LLM_CONNECT_RETRIES` and `LLM_RETRY_BACKOFF_MS` set how model calls run: see [docs/commands.md](docs/commands.md). |
+| `LLM_API_KEY`, `LLM_MODEL` | Only to write a move note (`explain`, `watch`, and the question field of the web view) | A language model writes the move notes. The Who knew notes never call it. `LLM_MAX_CONCURRENCY`, `LLM_STREAM`, `LLM_CONNECT_RETRIES` and `LLM_RETRY_BACKOFF_MS` set how model calls run: see [docs/commands.md](docs/commands.md). |
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `DISCORD_WEBHOOK_URL` | No | Post notes to Telegram or Discord. |
 
@@ -160,6 +160,9 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 | [docs/commands.md](docs/commands.md) | Every command, every page of the web view, every variable of live mode, the language model |
 | [docs/mcp.md](docs/mcp.md) and [docs/agents.md](docs/agents.md) | The MCP server over stdio and over HTTP, the JSON routes, the tools and their cost |
 | [docs/coingecko-calls.md](docs/coingecko-calls.md) | Every CoinGecko route, the cache, the call budget, the attribution |
+| [docs/backtest.md](docs/backtest.md) | The backtest table, the three calls and their models, the held-out results, and how to record and train again |
+| [docs/demo-script.md](docs/demo-script.md) | The script of the demo video, shot by shot |
+| [docs/roadmap.md](docs/roadmap.md) | The plan by phase |
 | [docs/operations.md](docs/operations.md) and [docs/deploy.md](docs/deploy.md) | Demo fixtures, the tests, CI, the deploy and its limits |
 | [docs/architecture.md](docs/architecture.md) | The design and its limits |
 
