@@ -29,6 +29,7 @@ import {
   loadConfig,
   poolBuyersLine,
   priceAfterUpdated,
+  sharedInNote,
   storedWalletLines,
   whoKnewSplitView,
 } from '@/src/core';
@@ -37,7 +38,7 @@ import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
 import { sourceChips } from '@/src/source-chip';
 import { noteVerdict } from '@/src/verdict';
-import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
+import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews, repeatBuyersReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,6 +85,7 @@ export default async function WhoKnewPage({ params }: Props) {
 
   const { draft, evidence } = note;
   const wallets = { lines: await storedWalletLines(config), rules: config.whoKnew };
+  const shared = sharedInNote((await repeatBuyersReport(config)).buyers, note.id);
   const byId = evidenceById(evidence);
   const verdict = noteVerdict(note, config);
   const pools = note.summary ?? [];
@@ -114,7 +116,7 @@ export default async function WhoKnewPage({ params }: Props) {
             <p className="mb-2 text-body text-app-muted">{poolBuyersLine(inLead, inOthers)}</p>
           )}
           {lead.buyers.length > 0 ? (
-            <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} />
+            <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} shared={shared} />
           ) : (
             <p className="text-body text-app-muted">No buyer is listed for this pool.</p>
           )}

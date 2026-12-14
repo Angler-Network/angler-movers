@@ -66,10 +66,12 @@ export {
 } from './result.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
 export {
+  alsoSharedText,
   BOUGHT_ONCE_NOTE,
   boughtOnce,
   SHARED_TX_LIMITS,
   type SharedTransaction,
+  sharedInNote,
   sharedText,
   sharedTransactions,
 } from './shared-tx.ts';

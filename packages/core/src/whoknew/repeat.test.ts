@@ -10,7 +10,7 @@ import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown, repeatTerminal, soldText } from './repeat-text.ts';
 import { createWhoKnew } from './service.ts';
-import { sharedText } from './shared-tx.ts';
+import { alsoSharedText, sharedInNote, sharedText } from './shared-tx.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
 const ACCUSATION =
@@ -611,6 +611,14 @@ describe('repeatEarlyBuyers: one trade under several headlines', () => {
     expect(
       repeatMarkdown(read([...overlapping, apart]), { coingeckoUrl: 'https://cg.test' }),
     ).toContain('3 headlines · 1 shared transaction');
+  });
+
+  it('marks the shared transaction on each note it is the evidence of, with the other headlines', () => {
+    const { buyers } = read([...overlapping, apart]);
+    expect([...sharedInNote(buyers, '11-SOL')]).toEqual([['SharedSig', 2]]);
+    expect(alsoSharedText(2)).toBe('Also the largest purchase before 2 other headlines');
+    expect(alsoSharedText(1)).toBe('Also the largest purchase before 1 other headline');
+    expect(sharedInNote(buyers, '20-SOL').size).toBe(0);
   });
 
   it('never sums the trades of overlapping windows twice', () => {
