@@ -126,6 +126,8 @@ Powered by [CoinGecko API](https://www.coingecko.com/en/api/). CoinGecko data is
 | `/onchain/wallets/{address}/pnl` and `/top_traders` | The CoinGecko line under a repeat early buyer: realized profit and loss for the whole wallet. |
 | `/coins/markets` and `/onchain/networks/solana/trending_pools` | The move detector: Solana coins by change, and trending pools. |
 | `/coins/{id}`, `/coins/categories` and `/search` | Map a news tag or a symbol to a Solana mint. The category change of a move. The symbol search of the web view. |
+| `/onchain/simple/networks/solana/token_price/{addresses}` | The value of the holdings of a connected wallet, to rank the tokens to follow. No figure in a note comes from it. |
+| `/onchain/networks/solana/tokens/{address}/info` | The fixture recorder only. |
 | `/insights` | CoinGecko's own short items about a coin, labelled as such. |
 | `/onchain/networks/solana/pools/{pool}/trades` | The rolling trade buffer of the "Early buyers are active" notes. |
 

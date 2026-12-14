@@ -40,7 +40,7 @@ Added on 8 December, on top of everything above. Nothing built is dropped.
 
 ## Phase 4: ship (13 to 15 December)
 
-- A live instance posting notes to a public Telegram channel.
+- Not built: a public Telegram channel for the live instance. The agent posts to Telegram and Discord when a bot token and a chat are set (see the README); the live instance shows the notes on its web view.
 - README complete: setup, "How CoinGecko API is used", "How Solana is used", screenshots.
-- 3-minute demo video: opens with "Who knew?" on a real news event, then a real move, the note, the sources.
+- Later: the demo video. [docs/demo-script.md](demo-script.md) is its script, shot by shot, with the URL of each shot.
 - Submission on Superteam Earn.

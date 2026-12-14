@@ -6,7 +6,7 @@ These instructions apply to every coding agent and contributor. Read them before
 
 Angler Movers is an AI agent that explains why a Solana token moved.
 
-Headline feature, "Who knew?" (in development, see docs/roadmap.md Phase 3b):
+Headline feature, "Who knew?" (live, see docs/roadmap.md Phase 3b):
 
 - When a news item about a Solana token arrives, the agent reads the recent trades in the token's top pools from Coingecko. It measures the flow before the article was published: buy and sell volume, the number of wallets and the largest buyers. It compares them with the same pool's earlier flow.
 - The trades range route (`/onchain/networks/{network}/pools/{pool}/trades/range`, absolute `from` and `to`, cursor paging) returns the trades of any window, so the agent reads the window and the baseline before the article directly, also for old news. A read can still be cut, by the page limit on a busy pool or by the index lag on fresh news.
@@ -30,7 +30,7 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track, 
 - Grounded: every figure in a note is traceable to a stored data point. The agent never invents a number. A note with a figure that has no source is a bug.
 - Coingecko data is attributed wherever it is shown (https://brand.coingecko.com/resources/attribution-guide).
 - The README has: setup steps, `.env.example`, "How Coingecko API is used", "How Solana is used", 2 to 4 screenshots or GIFs.
-- A judge must be able to run it from the README. Every feature that needs Angler data also works in demo mode from recorded fixtures in the repo.
+- A reader must be able to run it from the README. Every feature that needs Angler data also works in demo mode from recorded fixtures in the repo.
 
 ## Principles
 
@@ -51,7 +51,7 @@ Built for the Long Tail hackathon (Coingecko API x Superteam), AI Agents track, 
 ## Secrets
 
 - Never commit a secret. `.env` files are ignored; `.env.example` holds fake values only.
-- Run `gitleaks git --staged` (or the pre-commit hook) before every commit. A leaked key removes the entry from the hackathon.
+- Run `gitleaks git --staged` (or the pre-commit hook) before every commit. A leaked key is a security incident.
 - Never print a secret in logs, in a note, or in a PR.
 
 ## Tests

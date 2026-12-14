@@ -22,11 +22,18 @@ Notes are JSON files in `MOVERS_DATA_DIR` (Who knew notes in its `whoknew` subfo
 
 | Page | What it shows |
 | --- | --- |
-| `/` | The moves: the stored notes, or the notes built from the recorded data while the store is empty |
-| `/who-knew` | The Who knew notes. Each card says how many buyers before publication the note lists ("3 buyers before publication"), or the smallest total a wallet needed to be listed ("No buyer above $100.00"). The home page leads with the highest scoring note of the last `WHOKNEW_LEAD_HOURS` hours whose verdict says unusual buying or selling (the score below), and with the newest note that lists a buyer ("The latest note") when none of that time is flagged. The list can be put in order "Strongest first" and filtered to "Unusual flow" or "With a price move" (`?order=strongest&show=unusual`). `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
+| `/` | The home page: a field to ask about a token, "The agent now" with the run in progress, "Moving now" with the tokens that moved and their notes, and "Before the news" with the strongest Who knew note. With no stored note, it shows the notes built from the recorded data. |
+| `/who-knew` | The Who knew notes. Each card says how many buyers before publication the note lists ("3 buyers before publication"), or the smallest total a wallet needed to be listed ("No buyer above $100.00"). The home page leads with the highest scoring note of the last `WHOKNEW_LEAD_HOURS` hours whose verdict says unusual buying or selling (the one with the flow furthest from normal and the largest price change after), and with the newest note that lists a buyer ("The latest note") when none of that time is flagged. The list can be put in order "Strongest first" and filtered to "Unusual flow" or "With a price move" (`?order=strongest&show=unusual`). `/who-knew/<news id>-<mint>` shows one; the news id alone (`/who-knew/<news id>`) opens it too. |
 | `/who-knew/buyers` | The repeat early buyers |
 | `/who-knew/active` | Early buyers that are active |
+| `/who-knew/tx/<signature>` | One transaction that is the largest purchase of a wallet before more than one news item: the headlines, the amount once, and the block time read on Solana |
+| `/notes/<id>` | One move note: the move, the sentences with a source link on each figure, the news, the holders and the data behind the note |
+| `/run` | A recorded run of the agent, step by step; `/run?note=<id>` opens the run of one note |
+| `/ask?q=<symbol or mint>` | The answer to "why did this token move?": the note when one is fresh, the agent at work while it writes one, or why there is no answer |
+| `/token` | Where the search field lands: a symbol or a mint of one token opens its page |
+| `/token/<mint>` | What the agent holds about one token: its Who knew notes and its current move |
 | `/grades` | The track record |
+| `/grades/method` | How the calls are made and graded |
 
 ## Live mode (all variables)
 
