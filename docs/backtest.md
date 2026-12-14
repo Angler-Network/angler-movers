@@ -252,7 +252,7 @@ and points with two decimals.
 - **Headline: the size call.** It has the largest gain over the highest baseline. The class of train that is
   most frequent (`small`, 29.93%) is not the most frequent class of the test rows (`large`, 46.31%), so against
   the train majority alone the gain would read +27.70. The product uses the stricter baseline: +11.32.
-- **Risk** is better than "no crash" by 3.54 points. It says "crash" 101 times and is right 68 times
+- **Risk** is better than "no crash" by 3.54 points on these held-out moves. It says "crash" 101 times and is right 68 times
   (67.33%). The test rows hold about 148 crashes, so it finds about 46% of them. The gain is small.
 - **Direction.** No confidence of the train rows reached 90% precision, so the threshold is null: **no
   direction is stated, coverage is 0%, and every note says "direction unclear"**. The model has no skill
