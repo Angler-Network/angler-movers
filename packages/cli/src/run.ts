@@ -1,6 +1,7 @@
 import {
   assertChannelUrls,
   type Config,
+  createFollowUps,
   createGrader,
   createPipeline,
   loadConfig,
@@ -12,7 +13,7 @@ import { type Command, parseCommand, USAGE } from './args.ts';
 import { demo } from './commands/demo.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
-import { grade, gradingPass } from './commands/grade.ts';
+import { followUpPass, grade, gradingPass } from './commands/grade.ts';
 import { mcp } from './commands/mcp.ts';
 import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
@@ -76,10 +77,14 @@ function execute(
     case 'watch': {
       const log = logOf(io);
       const grader = createGrader(config);
+      const followUps = createFollowUps(config);
       return watch(config, pipeline, log, {
         once: command.once,
         signal,
-        grade: (stop) => gradingPass(grader, log, stop),
+        grade: async (stop) => {
+          await gradingPass(grader, log, stop);
+          await followUpPass(followUps, log, stop);
+        },
         status: recordStatus(config, 'watch'),
         ...(!config.demoMode && { runs: recordRuns(config) }),
       });

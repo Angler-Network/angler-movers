@@ -62,8 +62,9 @@ export default async function NotePage({ params }: Props) {
   const note = await getNote(config, (await params).id);
   if (!note) notFound();
 
-  const { move, draft, evidence } = note;
+  const { move, draft, evidence, followUp } = note;
   const byId = evidenceById(evidence);
+  const followUpById = followUp && evidenceById([...evidence, ...followUp.evidence]);
   const news = evidence.filter((item) => item.kind === 'news');
 
   const splits = moveSplitViews(evidence, config.backtest.sizeFlatPct);
@@ -120,6 +121,12 @@ export default async function NotePage({ params }: Props) {
           </Card>
         ))}
 
+        {followUp && followUpById && (
+          <Card title="One-hour check">
+            <SentenceList sentences={followUp.sentences} byId={followUpById} />
+          </Card>
+        )}
+
         {news.length > 0 && (
           <Card title="News">
             {news.map((item) => {
@@ -149,6 +156,12 @@ export default async function NotePage({ params }: Props) {
 
         <FoldCard title="Data behind the note" hint={`${evidence.length} figures`}>
           <EvidenceTable evidence={evidence} />
+          {followUp && (
+            <>
+              <h3 className="mt-4 mb-2 text-label font-semibold text-app-muted">One-hour check</h3>
+              <EvidenceTable evidence={followUp.evidence} />
+            </>
+          )}
         </FoldCard>
 
         <SourceChips

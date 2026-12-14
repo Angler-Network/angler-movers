@@ -30,6 +30,20 @@ The section lists the onchain facts that the data shows, each with its source:
 
 The section lists candidates and does not claim a cause. A fixed template writes it, not the model. `SILENT_*` in `.env.example` set the limits.
 
+### The one-hour check
+
+One hour (`GRADE_DELAY_SEC`) after the first look, `movers watch` reads the Angler feed again, once, for each note with this section, older notes too. The first look is the end of the window that the note checked. The check reads the same coin and the window from the start of the first window to one hour after the first look. It counts only items that had entered the feed by the end of that window, so a check that runs late gives the same answer. An item counts only when Angler names a coin entity with the token's symbol and name as a primary subject, and the item passes the subject rule that the first look used. A match on the ticker alone (a tag in `coins`, or an entity of the same symbol with another name) is never linked. The check compares the time the item was published (`published_at`) and the time it entered the feed (`ingested_at`) with the first look:
+
+| Times of the item | What the page shows |
+|---|---|
+| Published before the first look, entered the feed after it | Published earlier, entered the feed later. |
+| Published and entered the feed after the first look | Published after the first look. |
+| Published and entered the feed before the first look | Check the first match. |
+| No item about the token, and the page of results was not full | No match in the one-hour check. |
+| Times that disagree, a missing time or link, a full page, or a feed that could not be read | Result unclear. |
+
+The result is stored apart from the note (`<data>/followups`), so the note stays as it was written. The note page shows it in a "One-hour check" card, and `GET /api/moves/{id}` returns it as `followUp`. Each time, count and headline is an item with its source. The check never says that the news caused the move. A read that fails is tried again on the next pass; after `GRADE_MAX_ATTEMPTS` failed reads the result is "Result unclear.". Demo mode does not run the check: the recorded news has no time an item entered the feed.
+
 ## Repeat early buyers
 
 A wallet is a repeat early buyer when it was among the largest buyers before the publication of more than one news item. `movers whoknew buyers`, the MCP tool `repeat_early_buyers` and the page `/who-knew/buyers` list them. The list is computed from the stored Who knew notes each time, so it keeps no state of its own. A wallet is ranked by the number of distinct news items.

@@ -26,6 +26,8 @@ export const apiNewsItemSchema = z.object({
   /** False when Angler found the same story in another item. */
   is_unique: z.boolean().optional(),
   published_at: z.iso.datetime(),
+  /** When the item entered the Angler feed. A string, not a datetime: an odd value must not fail the whole page. */
+  ingested_at: z.string().nullish(),
 });
 
 /** Response of `GET /v1/news`. The API sends `items: null`, not an empty list, for a coin with no news. */
@@ -53,6 +55,8 @@ export type NewsText = {
   /** The coin each tag names, by symbol. Absent where Angler gave no entities. */
   coinNames?: Record<string, string> | undefined;
   publishedAt: string;
+  /** When the item entered the Angler feed, as Angler sends it. Absent where Angler gave none. */
+  ingestedAt?: string | undefined;
 };
 
 /** A news item that can back a claim: it always has a URL a reader can open. */
@@ -85,6 +89,7 @@ function toNewsText(item: ApiNewsItem): NewsText {
     entities: item.entities ?? undefined,
     coinNames: item.entities ? coinNamesOf(item.entities) : undefined,
     publishedAt: item.published_at,
+    ...(item.ingested_at && { ingestedAt: item.ingested_at }),
   };
 }
 

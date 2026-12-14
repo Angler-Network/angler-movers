@@ -11,6 +11,7 @@ export * from './evidence/index.ts';
 export * from './explain/index.ts';
 export { failureLine } from './failure.ts';
 export { FixtureError, fixturesRoot } from './fixtures.ts';
+export * from './followup/index.ts';
 export * from './grade/index.ts';
 export { fetchJson, HttpError, SchemaError, UnreachableError } from './http.ts';
 export { type Manifest, readManifest } from './manifest.ts';
