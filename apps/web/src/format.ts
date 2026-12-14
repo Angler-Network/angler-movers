@@ -17,6 +17,12 @@ export const searchText = (token: { symbol: string; name?: string; mint: string 
   [token.symbol, token.name, token.mint].filter(Boolean).join(' ').toLowerCase();
 
 /** The text cut at the last word that fits in `max` characters, with an ellipsis; a text that fits is returned as it is. */
+/**
+ * A text with its first letter in upper case, for a sentence that starts with a shared phrase. A
+ * first-letter style needs a block box, and a block box breaks the line before the full stop after it.
+ */
+export const sentenceCase = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+
 export function shortened(text: string, max: number): string {
   if (text.length <= max) return text;
   const cut = text.slice(0, max);

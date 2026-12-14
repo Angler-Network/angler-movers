@@ -1,6 +1,6 @@
 import { changeDirection, signedPct } from '@angler-movers/core';
 import { describe, expect, it } from 'vitest';
-import { pctDirection, signedPctText } from './format.ts';
+import { pctDirection, sentenceCase, signedPctText } from './format.ts';
 
 describe('the signed percent of the browser', () => {
   const CASES = [
@@ -19,5 +19,15 @@ describe('the signed percent of the browser', () => {
   it('keeps the trailing zero and groups the thousands', () => {
     expect(signedPctText(57.5)).toBe('+57.50%');
     expect(signedPctText(1_468_787.66)).toBe('+1,468,787.66%');
+  });
+});
+
+// The sold line of a wallet event put its full stop alone on the next line on a phone.
+describe('a sentence that starts with a shared phrase', () => {
+  it('gets its first letter in upper case as text, not as a style', () => {
+    expect(sentenceCase('the same wallet made no sell in the window')).toBe(
+      'The same wallet made no sell in the window',
+    );
+    expect(sentenceCase('')).toBe('');
   });
 });
