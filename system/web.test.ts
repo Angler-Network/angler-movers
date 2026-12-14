@@ -60,6 +60,13 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     // The held-out rate with the two decimals a note states it with.
     '57.63%',
   ],
+  '/alerts': () => [
+    'Telegram alerts',
+    'What you get',
+    '/watch <token>',
+    'What the bot answers to /start',
+    'No bot on this instance',
+  ],
   '/grades/method': () => [
     'Method',
     'only when it beats the best simple guess; each result below says whether it does',
