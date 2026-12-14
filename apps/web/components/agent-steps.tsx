@@ -8,6 +8,7 @@ import { ageOf } from '@/src/age';
 import type { AgentView } from '@/src/agent-run';
 import { signedPctText } from '@/src/format';
 import { span } from '@/src/span';
+import { dueText, stepTime } from '@/src/step-time';
 
 const STEPS: { key: StepKey; label: string }[] = [
   { key: 'found', label: 'Found the move' },
@@ -31,13 +32,6 @@ export const DOING: Record<StepKey, string> = {
 };
 
 const MS_PER_SEC = 1_000;
-
-const clock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'UTC',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const utc = (iso: string) => `${clock.format(new Date(iso))} UTC`;
 
 type State = 'done' | 'active' | 'failed' | 'due' | 'waiting';
 
@@ -77,13 +71,8 @@ function Mark({ state }: { state: State }) {
 function when(step: RunStep | undefined, state: State, now: number): string {
   if (!step) return '';
   if (state === 'active') return `${span(now - Date.parse(step.startedAt))} so far`;
-  if (state === 'due') {
-    const left = Date.parse(step.startedAt) - now;
-    return left > 0
-      ? `due at ${utc(step.startedAt)}, in ${span(left)}`
-      : `due at ${utc(step.startedAt)}: see the track record`;
-  }
-  return utc(step.endedAt ?? step.startedAt);
+  if (state === 'due') return dueText(step.startedAt, now);
+  return stepTime(step.endedAt ?? step.startedAt, now);
 }
 
 function Step({
@@ -210,7 +199,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
         </h2>
         {run && (
           <span className="text-label text-app-muted">
-            {view.current ? 'Run started' : 'Last run'} {utc(run.startedAt)}
+            {view.current ? 'Run started' : 'Last run'} {stepTime(run.startedAt, now)}
           </span>
         )}
       </div>
@@ -241,7 +230,7 @@ export function AgentSteps({ initial }: { initial: AgentView }) {
           <ul className="divide-y divide-app-hairline">
             {history.map((past) => (
               <li key={past.id} className="flex flex-wrap gap-x-2 py-1.5">
-                <span className="text-app-faint tabular-nums">{utc(past.startedAt)}</span>
+                <span className="text-app-faint tabular-nums">{stepTime(past.startedAt, now)}</span>
                 <span className="font-medium">{moveText(past)}</span>
                 <span className="text-app-muted" title={past.outcome?.text}>
                   {past.outcome?.noteId ? (
