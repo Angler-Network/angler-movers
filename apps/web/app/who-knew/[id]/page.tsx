@@ -11,6 +11,7 @@ import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { FigureSheet } from '@/components/figure-sheet';
+import { FirstPublicationCheck } from '@/components/first-publication';
 import { FlowChartCard } from '@/components/flow-chart-card';
 import { NoteFacts } from '@/components/note-facts';
 import { NoteHeader } from '@/components/note-header';
@@ -29,6 +30,7 @@ import {
   loadConfig,
   poolBuyersLine,
   priceAfterUpdated,
+  sharedInNote,
   storedWalletLines,
   whoKnewSplitView,
 } from '@/src/core';
@@ -37,7 +39,7 @@ import { whoKnewShare } from '@/src/note-share';
 import { shareMetadata } from '@/src/share';
 import { sourceChips } from '@/src/source-chip';
 import { noteVerdict } from '@/src/verdict';
-import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews } from '@/src/who-knew';
+import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews, repeatBuyersReport } from '@/src/who-knew';
 
 export const dynamic = 'force-dynamic';
 
@@ -84,6 +86,7 @@ export default async function WhoKnewPage({ params }: Props) {
 
   const { draft, evidence } = note;
   const wallets = { lines: await storedWalletLines(config), rules: config.whoKnew };
+  const shared = sharedInNote((await repeatBuyersReport(config)).buyers, note.id);
   const byId = evidenceById(evidence);
   const verdict = noteVerdict(note, config);
   const pools = note.summary ?? [];
@@ -114,12 +117,17 @@ export default async function WhoKnewPage({ params }: Props) {
             <p className="mb-2 text-body text-app-muted">{poolBuyersLine(inLead, inOthers)}</p>
           )}
           {lead.buyers.length > 0 ? (
-            <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} />
+            <BuyersTable buyers={lead.buyers} byId={byId} wallets={wallets} shared={shared} />
           ) : (
             <p className="text-body text-app-muted">No buyer is listed for this pool.</p>
           )}
           <BoughtAndSold summary={lead} byId={byId} />
           <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
+        </Card>
+      )}
+      {note.firstPublication && (
+        <Card title="First publication check">
+          <FirstPublicationCheck check={note.firstPublication} lead={lead?.pool} byId={byId} />
         </Card>
       )}
       <div className="space-y-1 px-1">

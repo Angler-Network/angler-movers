@@ -121,6 +121,29 @@ export const noteSectionSchema = z.object({
 });
 export type NoteSection = z.infer<typeof noteSectionSchema>;
 
+/** What the one-hour check of a move with no matching Angler news found. The screen text of each is in `followup`. */
+export const followUpOutcomeSchema = z.enum([
+  'entered_later',
+  'published_after',
+  'check_first_match',
+  'no_match',
+  'unclear',
+]);
+export type FollowUpOutcome = z.infer<typeof followUpOutcomeSchema>;
+
+/**
+ * The one check of the Angler feed an hour after the first look of a note with no matching news.
+ * Stored apart from the note: the note stays as it was written. Its sentences cite its own evidence.
+ */
+export const followUpSchema = z.object({
+  noteId: z.string(),
+  checkedAt: z.iso.datetime(),
+  outcome: followUpOutcomeSchema,
+  sentences: z.array(sentenceSchema).min(1),
+  evidence: z.array(evidenceSchema).min(1),
+});
+export type FollowUp = z.infer<typeof followUpSchema>;
+
 export const noteSchema = z.object({
   id: z.string(),
   move: moveSchema,
@@ -133,5 +156,7 @@ export const noteSchema = z.object({
   format: formatSchema,
   createdAt: z.iso.datetime(),
   demo: z.boolean(),
+  /** The one-hour check of a note with no matching Angler news; absent until it ran. */
+  followUp: followUpSchema.optional(),
 });
 export type Note = z.infer<typeof noteSchema>;

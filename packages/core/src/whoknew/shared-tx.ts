@@ -100,3 +100,25 @@ export const SHARED_TX_LIMITS =
 
 export const BOUGHT_ONCE_NOTE =
   'Where the windows of two news items about one token overlap, they hold the same trades: the total adds only the larger figure of the two, so it is a lower bound and no trade is counted twice.';
+
+/**
+ * For one note, the transactions of its buyers that are also the largest purchase before other
+ * headlines: the signature and how many other headlines. Read from the shared transactions of the
+ * repeat early buyers, so the note and the list never disagree.
+ */
+export function sharedInNote(
+  buyers: readonly { shared: readonly SharedTransaction[] }[],
+  noteId: string,
+): Map<string, number> {
+  const others = new Map<string, number>();
+  for (const group of buyers.flatMap((buyer) => buyer.shared)) {
+    if (group.noteIds.includes(noteId)) {
+      others.set(group.tx, Math.max(others.get(group.tx) ?? 0, group.noteIds.length - 1));
+    }
+  }
+  return others;
+}
+
+/** The line under a transaction of a note: "Also the largest purchase before 2 other headlines". */
+export const alsoSharedText = (others: number) =>
+  `Also the largest purchase before ${formatCount(others)} other ${plural(others, 'headline')}`;

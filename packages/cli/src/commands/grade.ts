@@ -1,4 +1,11 @@
-import { type Config, countOlder, errorName, type Grader } from '@angler-movers/core';
+import {
+  type Config,
+  countOlder,
+  errorName,
+  type FollowUps,
+  type Grader,
+  OUTCOME_TEXT,
+} from '@angler-movers/core';
 import type { Log } from '../log.ts';
 import { gradeLine, legendLines, runLine } from './lines.ts';
 
@@ -29,5 +36,17 @@ export async function gradingPass(grader: Grader, log: Log, signal: AbortSignal)
     await gradeAndPrint(grader, log, signal);
   } catch (error) {
     log.warn(`grade: pass failed: ${errorName(error)}`);
+  }
+}
+
+/** The one-hour check of notes with no matching Angler news, after each grading pass of `movers watch`. */
+export async function followUpPass(followUps: FollowUps, log: Log, signal: AbortSignal) {
+  try {
+    const run = await followUps.run({ warn: log.warn, signal });
+    for (const item of run.checked) {
+      log.out(`follow-up: ${item.noteId} ${OUTCOME_TEXT[item.outcome]}`);
+    }
+  } catch (error) {
+    log.warn(`follow-up: pass failed: ${errorName(error)}`);
   }
 }

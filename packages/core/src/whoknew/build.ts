@@ -1,11 +1,13 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import { foreignTitle, ownTitle } from '../arrival/translation.ts';
+import { errorName } from '../error-name.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
+import { type RelatedRead, withFirstPublication } from './first-publication.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
@@ -88,6 +90,18 @@ function assembleNote(
   };
 }
 
+/** The items Angler groups with the news, or a failed read; undefined when they cannot be read here. */
+async function readRelated(event: NewsEvent, deps: BuildDeps): Promise<RelatedRead | undefined> {
+  if (!deps.related) return undefined;
+  try {
+    const items = await deps.related.related(event.newsId);
+    return items && { items };
+  } catch (error) {
+    deps.warn(`whoknew: related stories of news ${event.newsId} not read: ${errorName(error)}`);
+    return { failed: true };
+  }
+}
+
 /**
  * The note for one news event, from the trades of its pools in the range before the publication.
  * Null when no pool has trade data: a note with nothing to show is not written, and `onSkip` is
@@ -148,7 +162,7 @@ export async function finish(
   }
   const leadId = leadPool(built.summary, new Map(evidence.map((item) => [item.id, item])))?.pool;
   const lead = ordered.find((pool) => ids.get(`${pool.pool}.address`) === leadId);
-  return assembleNote(
+  const note = assembleNote(
     input,
     built,
     evidence,
@@ -158,4 +172,8 @@ export async function finish(
       return id ? [{ pool: id, ...trades }] : [];
     }),
   );
+  const related = await readRelated(event, deps);
+  return related
+    ? withFirstPublication(note, related, { at: input.at, config: deps.config, warn: deps.warn })
+    : note;
 }

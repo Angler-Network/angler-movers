@@ -34,6 +34,16 @@ describe('the committed Who knew demo event', () => {
     for (const flag of flags ?? []) expect(flag.value).toBe('yes');
   });
 
+  it('runs the first publication check on the recorded related stories: Angler groups no item with this news', async () => {
+    const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
+    const check = note?.firstPublication;
+    const byId = new Map(note?.evidence.map((item) => [item.id, item]));
+    expect(byId.get(check?.related ?? '')?.value).toBe(0);
+    expect(check?.earliest).toBeUndefined();
+    expect(check?.checks.length).toBeGreaterThan(0);
+    for (const row of check?.checks ?? []) expect(row.outcome).toBe('no-earlier-coverage');
+  });
+
   it('says a baseline window with no trade had no trades, and prints no zero amount as a finding', async () => {
     const [note] = await createWhoKnew(config).find(String(recorded?.newsId));
     const text = note

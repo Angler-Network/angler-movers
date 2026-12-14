@@ -6,6 +6,7 @@ import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { newsFixtureFile } from '../sources/angler/fixture-name.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { fromApiItem } from '../sources/angler/index.ts';
+import { type RelatedItem, relatedFixturePath } from '../sources/angler/related.ts';
 import { type ApiNewsPage, apiNewsPageSchema } from '../sources/angler/schema.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
@@ -20,6 +21,8 @@ import type { LiveSources } from './token.ts';
 export type WhoKnewLive = LiveSources & {
   /** The newest items of the whole feed between `from` and `to`, with their tags and coin names. */
   recentNews: (from: Date, to: Date, limit: number) => Promise<ArrivedNews[]>;
+  /** The items Angler groups with one news item: demo mode replays them for the first publication check. */
+  related: (id: number) => Promise<RelatedItem[]>;
 };
 
 export type WhoKnewRunOptions = { now: Date; warn: (message: string) => void };
@@ -210,7 +213,7 @@ async function scoreOf(
 
 async function record(
   config: Config,
-  live: LiveSources,
+  live: WhoKnewLive,
   { event, reads, transfers }: Attempt,
   { now, warn }: WhoKnewRunOptions,
   manifest: Manifest,
@@ -236,6 +239,9 @@ async function record(
   );
   await writeJson(staging, `angler/${newsPath}`, mergedPage(old, page));
   written.push(`angler/${newsPath}`);
+  const relatedPath = relatedFixturePath(event.newsId);
+  await writeJson(staging, relatedPath, { items: await live.related(event.newsId) });
+  written.push(relatedPath);
   const next: Manifest = {
     ...manifest,
     whoknew: {

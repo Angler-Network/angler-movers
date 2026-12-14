@@ -1,10 +1,12 @@
 import type { Evidence, PoolSummary, WalletLine } from '@angler-movers/core';
+import Link from 'next/link';
 import { AddressLine } from '@/components/address-line';
 import { Badge } from '@/components/badge';
 import { FigureLink, TransactionLink } from '@/components/figure-link';
 import { marketTable as M } from '@/components/ui/market-table';
 import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
 import {
+  alsoSharedText,
   formatAddress,
   formatCount,
   formatUsd,
@@ -123,13 +125,17 @@ function Row({
   byId,
   signers,
   wallets,
+  shared,
 }: {
   row: BuyerRow;
   byId: ById;
   signers: boolean;
   wallets: WalletLines | undefined;
+  shared: ReadonlyMap<string, number> | undefined;
 }) {
   const { buyer } = row;
+  const tx = String(value(byId, buyer.tx));
+  const others = shared?.get(tx);
   const receiver = buyer.receiver ?? buyer.wallet;
   const bought = value(byId, buyer.usd);
   const bot =
@@ -177,6 +183,14 @@ function Row({
         data-label="Largest transaction"
       >
         <TransactionLink id={buyer.tx} byId={byId} />
+        {others !== undefined && (
+          <Link
+            href={`/who-knew/tx/${tx}`}
+            className="block whitespace-normal text-label text-app-warn underline"
+          >
+            {alsoSharedText(others)}
+          </Link>
+        )}
         {buyer.txUsd && (
           // Under the link, not beside it: with a signer column the row is wider than the card.
           <span className="hidden text-label md:block">
@@ -227,10 +241,13 @@ export function BuyersTable({
   buyers,
   byId,
   wallets,
+  shared,
 }: {
   buyers: PoolSummary['buyers'];
   byId: ById;
   wallets?: WalletLines;
+  /** Transactions of this note that are also the largest purchase before other headlines, with how many. */
+  shared?: ReadonlyMap<string, number>;
 }) {
   const rows = rowsByReceiver(buyers, byId);
   if (rows.length === 0) return null;
@@ -246,6 +263,7 @@ export function BuyersTable({
             byId={byId}
             signers={signers}
             wallets={wallets}
+            shared={shared}
           />
         ))}
       </tbody>
