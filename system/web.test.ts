@@ -40,6 +40,8 @@ type Visit = { symbol: string; headline: string } | undefined;
 
 /** What each route must show a visitor, as text. A route found in `app/` with no entry here fails the suite. */
 const expected: Record<string, (visit: Visit) => string[]> = {
+  // The recording holds no wallet that bought before two news items, so no transaction page exists: the 404 test visits it.
+  '/who-knew/tx/[signature]': () => [],
   '/': () => [
     'Moving now',
     'recorded data, no agent is running',
@@ -228,18 +230,20 @@ describe('next start on the production build, with no key in the environment', (
       const check = expected[route];
       if (!check) throw new Error(`${route} has no expected content: add it to \`expected\``);
       const visits =
-        route === '/who-knew/[id]'
-          ? [{ path: `/who-knew/${event.newsId}-${event.mint}`, note: undefined }]
-          : route === '/token/[mint]'
-            ? [{ path: `/token/${event.mint}`, note: undefined }]
-            : route.includes('[id]')
-              ? await Promise.all(
-                  tokens.map(async ({ mint }) => ({
-                    path: route.replace('[id]', mint),
-                    note: await recordedNote(mint),
-                  })),
-                )
-              : [{ path: route, note: undefined }];
+        route === '/who-knew/tx/[signature]'
+          ? []
+          : route === '/who-knew/[id]'
+            ? [{ path: `/who-knew/${event.newsId}-${event.mint}`, note: undefined }]
+            : route === '/token/[mint]'
+              ? [{ path: `/token/${event.mint}`, note: undefined }]
+              : route.includes('[id]')
+                ? await Promise.all(
+                    tokens.map(async ({ mint }) => ({
+                      path: route.replace('[id]', mint),
+                      note: await recordedNote(mint),
+                    })),
+                  )
+                : [{ path: route, note: undefined }];
       for (const { path, note } of visits) {
         const { status, html } = await page(path);
         expect(status, path).toBe(200);
@@ -394,5 +398,6 @@ describe('next start on the production build, with no key in the environment', (
   it('answers 404 for a note that does not exist', async () => {
     expect((await page('/notes/no-such-note')).status).toBe(404);
     expect((await page('/who-knew/no-such-note')).status).toBe(404);
+    expect((await page('/who-knew/tx/no-such-transaction')).status).toBe(404);
   });
 });

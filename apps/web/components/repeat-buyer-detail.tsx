@@ -17,6 +17,8 @@ import {
   newsTitles,
   plural,
   pnlText,
+  SHARED_TX_LIMITS,
+  sharedText,
   soldText,
   windowText,
 } from '@/src/core';
@@ -108,39 +110,76 @@ export function CoingeckoLine({
   );
 }
 
-export function Events({ buyer }: { buyer: RepeatBuyer }) {
+/** The transactions that are the evidence under more than one headline of the wallet, each a link to its page. */
+function SharedTransactions({ buyer }: { buyer: RepeatBuyer }) {
+  if (buyer.shared.length === 0) return null;
   return (
-    <ul className="divide-y divide-app-hairline">
-      {buyer.events.map((event) => (
-        <li key={event.noteId} className="py-2.5 text-body [overflow-wrap:anywhere]">
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            <span className="font-semibold">{event.symbol}</span>
-            <ExternalAnchor href={event.newsUrl} className="underline">
-              <NewsHeadline titles={newsTitles(eventTitles(event))} />
-            </ExternalAnchor>
-            <LanguageTag language={event.newsLanguage} />
-          </div>
-          <OriginalTitle titles={newsTitles(eventTitles(event))} />
-          <EnglishSummary summary={event.newsSummary} />
-          <p className="mt-0.5 text-app-muted">
-            <RelativeTime iso={event.publishedAt} />. Bought{' '}
-            <Link href={`/who-knew/${event.noteId}`} className="font-semibold underline">
-              {formatUsd(event.usd)}
-            </Link>
-            {amountQualifier(event)}. Largest transaction {formatUsd(event.txUsd)},{' '}
-            <ExternalAnchor href={event.txUrl} className="underline">
-              {formatAddress(event.tx)}
-            </ExternalAnchor>
-            . <span className="inline-block first-letter:uppercase">{soldText(event)}</span>.
-          </p>
-          <p className="text-app-muted">
-            Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-            {event.earlier && (
-              <span className="inline-block first-letter:uppercase">{EARLIER_NOTE}. </span>
-            )}
-          </p>
-        </li>
-      ))}
-    </ul>
+    <div className="mb-2 rounded-control bg-app-warn/10 px-3 py-2 text-body [overflow-wrap:anywhere]">
+      <p className="font-semibold">{sharedText(buyer.shared)}</p>
+      <ul>
+        {buyer.shared.map((group) => (
+          <li key={group.tx}>
+            <Link href={`/who-knew/tx/${group.tx}`} className="font-mono underline">
+              {formatAddress(group.tx)}
+            </Link>{' '}
+            ({formatUsd(group.txUsd)}) is the largest purchase before {group.noteIds.length}{' '}
+            headlines.
+          </li>
+        ))}
+      </ul>
+      <p className="mt-1 text-app-muted">{SHARED_TX_LIMITS}</p>
+    </div>
+  );
+}
+
+export function Events({ buyer }: { buyer: RepeatBuyer }) {
+  const shared = new Map(buyer.shared.map((group) => [group.tx, group]));
+  return (
+    <>
+      <SharedTransactions buyer={buyer} />
+      <ul className="divide-y divide-app-hairline">
+        {buyer.events.map((event) => (
+          <li key={event.noteId} className="py-2.5 text-body [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-semibold">{event.symbol}</span>
+              <ExternalAnchor href={event.newsUrl} className="underline">
+                <NewsHeadline titles={newsTitles(eventTitles(event))} />
+              </ExternalAnchor>
+              <LanguageTag language={event.newsLanguage} />
+            </div>
+            <OriginalTitle titles={newsTitles(eventTitles(event))} />
+            <EnglishSummary summary={event.newsSummary} />
+            <p className="mt-0.5 text-app-muted">
+              <RelativeTime iso={event.publishedAt} />. Bought{' '}
+              <Link href={`/who-knew/${event.noteId}`} className="font-semibold underline">
+                {formatUsd(event.usd)}
+              </Link>
+              {amountQualifier(event)}. Largest transaction {formatUsd(event.txUsd)},{' '}
+              <ExternalAnchor href={event.txUrl} className="underline">
+                {formatAddress(event.tx)}
+              </ExternalAnchor>
+              {shared.has(event.tx) && (
+                <>
+                  {' '}
+                  (
+                  <Link href={`/who-knew/tx/${event.tx}`} className="underline">
+                    shared with {(shared.get(event.tx)?.noteIds.length ?? 1) - 1} other{' '}
+                    {plural((shared.get(event.tx)?.noteIds.length ?? 1) - 1, 'headline')}
+                  </Link>
+                  )
+                </>
+              )}
+              . <span className="inline-block first-letter:uppercase">{soldText(event)}</span>.
+            </p>
+            <p className="text-app-muted">
+              Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
+              {event.earlier && (
+                <span className="inline-block first-letter:uppercase">{EARLIER_NOTE}. </span>
+              )}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

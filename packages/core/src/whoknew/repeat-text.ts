@@ -10,6 +10,7 @@ import {
 } from '../note/index.ts';
 import { sourceBook, table } from '../note/terminal-text.ts';
 import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat.ts';
+import { sharedText } from './shared-tx.ts';
 
 /** What every view of the list says before it lists anything. */
 export const REPEAT_INTRO =
@@ -30,7 +31,7 @@ export const WHOKNEW_EMPTY =
   "This page lists what traded in a token's top pools before a news item about it was published, with the time window the trade data covers. It holds no note now. News about a Solana token is rare in the feed: most news items name a coin that is not on Solana, or name a token in passing. The agent reads the news as it arrives and writes a note here for each such item, so this page can stay empty for hours.";
 
 export const REPEAT_TOTAL =
-  'The total is the sum of the event figures, each a sum of the figures in the linked Who knew note.';
+  'The total is the sum of the event figures, each a sum of the figures in the linked Who knew note. Where the windows of two news items about one token overlap, they hold the same trades: the total adds only the larger figure, so no trade is counted twice.';
 
 export const LARGE_TRADES_ONLY =
   'large trades only: the figure is a lower bound, because smaller trades are not in the data';
@@ -167,6 +168,11 @@ export function repeatMarkdown(report: RepeatReport, options: { coingeckoUrl: st
     lines.push(
       `- [${formatAddress(buyer.wallet)}](${buyer.walletUrl}): ${formatUsd(buyer.totalUsd)} in total, before ${newsItems(buyer.newsCount)}, ${tokensText(buyer.tokenCount)}`,
     );
+    for (const group of buyer.shared) {
+      lines.push(
+        `  - ${sharedText([group])}: [${formatAddress(group.tx)}](${group.txUrl}) (${formatUsd(group.txUsd)}) is the largest purchase before each; it is one purchase, counted once in the total`,
+      );
+    }
     for (const event of buyer.events) {
       const [source] = event.usdSources;
       lines.push(

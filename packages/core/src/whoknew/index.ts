@@ -65,6 +65,14 @@ export {
   type WhoKnewResult,
 } from './result.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
+export {
+  BOUGHT_ONCE_NOTE,
+  boughtOnce,
+  SHARED_TX_LIMITS,
+  type SharedTransaction,
+  sharedText,
+  sharedTransactions,
+} from './shared-tx.ts';
 export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';
 export { terminalNote } from './terminal.ts';

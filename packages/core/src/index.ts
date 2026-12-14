@@ -27,9 +27,11 @@ export {
   type ChainSource,
   createChainSource,
   createRpc,
+  createTxChecker,
   explorerPageUrl,
   recordMint,
   type TokenFacts,
+  type TxCheck,
 } from './sources/solana/index.ts';
 export * from './split/index.ts';
 export * from './status/index.ts';

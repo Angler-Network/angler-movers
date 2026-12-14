@@ -11,6 +11,9 @@ const core: typeof import('@angler-movers/core') = await import(
 
 export const {
   ATTRIBUTION_TEXT,
+  createTxChecker,
+  sharedText,
+  SHARED_TX_LIMITS,
   listedBuyers,
   boundedAnswer,
   cardFigures,
