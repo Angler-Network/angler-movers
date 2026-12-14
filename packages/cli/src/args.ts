@@ -25,6 +25,7 @@ export const USAGE = `Usage: movers <command>
   follow <wallet>                  also watch the CoinGecko coins a Solana wallet holds
   notes                            list the stored notes
   post <note-id> --to <channel>    post a stored note to telegram or discord
+  bot                              answer the personal alerts bot (/watch, /follow, /min, /list, /stop)
   mcp                              serve the tools to an MCP client over stdio
   help                             show this text`;
 
@@ -42,6 +43,7 @@ export type Command =
   | { name: 'follow'; wallet: string }
   | { name: 'notes' }
   | { name: 'post'; noteId: string; to: ChannelName }
+  | { name: 'bot' }
   | { name: 'mcp' }
   | { name: 'help' };
 
@@ -115,6 +117,7 @@ export function parseCommand(argv: string[]): Command {
       return { name, markdown: values.markdown === true };
     case 'grade':
     case 'notes':
+    case 'bot':
     case 'mcp':
       return { name };
     case 'post': {

@@ -10,9 +10,9 @@ import type { Postable } from './channel.ts';
 /** The characters a card post holds at most, visible text only: a chat reader gives a post two seconds. */
 export const CARD_TEXT_LIMIT = 600;
 
-const isWhoKnew = (note: Postable): note is Postable & WhoKnewNote =>
+export const isWhoKnew = (note: Postable): note is Postable & WhoKnewNote =>
   'summary' in note || 'news' in note;
-const isMove = (note: Postable): note is Postable & Note => 'move' in note;
+export const isMove = (note: Postable): note is Postable & Note => 'move' in note;
 
 /**
  * A note ready for a chat: its card, the finding first. A note with no card (an early-buyers note,

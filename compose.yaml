@@ -1,4 +1,4 @@
-# Runs the detector loop, the Who knew watcher and the web view on one data volume.
+# Runs the detector loop, the Who knew watcher, the alerts bot and the web view on one data volume.
 # Settings come from .env (copy .env.example); the data folder is fixed here.
 # The image is built by GitHub Actions (.github/workflows/image.yml) on every push to main.
 x-movers: &movers
@@ -29,6 +29,14 @@ services:
   whoknew:
     <<: *movers
     command: ["movers", "whoknew", "watch"]
+    working_dir: /app
+    healthcheck:
+      disable: true
+
+  # The personal Telegram alerts bot. Needs TELEGRAM_ALERT_BOT_TOKEN; run one instance only.
+  bot:
+    <<: *movers
+    command: ["movers", "bot"]
     working_dir: /app
     healthcheck:
       disable: true

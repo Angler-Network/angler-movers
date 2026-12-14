@@ -7,6 +7,7 @@ export function secretsOf(config: Config): string[] {
     config.angler.apiKey,
     config.llm.apiKey,
     config.telegram.botToken,
+    config.alerts.botToken,
     config.discord.webhookUrl,
     config.noteCommit.secretKey,
   ].filter((value): value is string => Boolean(value));

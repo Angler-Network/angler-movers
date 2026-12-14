@@ -10,6 +10,9 @@ const core: typeof import('@angler-movers/core') = await import(
 );
 
 export const {
+  ALERT_COMMANDS,
+  ALERT_RULES,
+  START_TEXT,
   ATTRIBUTION_TEXT,
   createTxChecker,
   alsoSharedText,

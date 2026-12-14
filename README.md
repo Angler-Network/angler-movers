@@ -116,6 +116,7 @@ Set `DEMO_MODE=false` and these variables:
 | `LLM_API_KEY`, `LLM_MODEL` | Only to write a move note (`explain`, `watch`, and the question field of the web view) | A language model writes the move notes. The Who knew notes never call it. `LLM_MAX_CONCURRENCY`, `LLM_STREAM`, `LLM_CONNECT_RETRIES` and `LLM_RETRY_BACKOFF_MS` set how model calls run: see [docs/commands.md](docs/commands.md). |
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `DISCORD_WEBHOOK_URL` | No | Post notes to Telegram or Discord. |
+| `TELEGRAM_ALERT_BOT_TOKEN` | No | The personal alerts bot: a person messages it a list of tokens and wallets and gets only the matching notes. |
 
 If a required variable is missing, the command stops and names the variable. It never prints the value of a key. [docs/commands.md](docs/commands.md) has the full table of variables and the language model settings. [docs/deploy.md](docs/deploy.md) has the Docker deploy.
 

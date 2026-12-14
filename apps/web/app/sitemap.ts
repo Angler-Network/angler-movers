@@ -16,6 +16,7 @@ const PAGES = [
   '/grades/method',
   '/token',
   '/run',
+  '/alerts',
 ];
 
 /** Every page and every stored note, so a crawler or an agent finds them without following links. */

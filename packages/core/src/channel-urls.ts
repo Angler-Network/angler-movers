@@ -11,9 +11,10 @@ const channelUrl = secureUrl('https');
 export function assertChannelUrls({
   telegram,
   discord,
-}: Pick<Config, 'telegram' | 'discord'>): void {
+  alerts,
+}: Pick<Config, 'telegram' | 'discord' | 'alerts'>): void {
   const urls = [
-    ...(telegram.botToken && telegram.chatId
+    ...((telegram.botToken && telegram.chatId) || alerts.botToken
       ? [['TELEGRAM_API_BASE_URL', telegram.apiBaseUrl] as const]
       : []),
     ...(discord.webhookUrl ? [['DISCORD_WEBHOOK_URL', discord.webhookUrl] as const] : []),

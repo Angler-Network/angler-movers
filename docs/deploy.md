@@ -4,12 +4,13 @@ This page tells the person who runs the live instance how to start Angler Movers
 
 ## What runs
 
-One image has three commands. They share the same code and the same data folder.
+One image has four long-running commands. They share the same code and the same data folder.
 
 | Process | Command | Job | Port |
 | --- | --- | --- | --- |
 | Web view | `next start` (the image default) | Shows the stored notes. Each figure links to its source. | 3000 (HTTP) |
 | Watcher | `movers watch` | Finds moves, writes notes, stores them, posts them to Telegram and Discord. | none |
+| Alerts bot | `movers bot` | Answers the personal Telegram alerts bot (`/watch`, `/follow`, `/min`, `/list`, `/stop`) and stores each chat's list. Run one instance. Needs `TELEGRAM_ALERT_BOT_TOKEN`; the watchers need the same variable to send the alerts. | none |
 | Who knew watcher | `movers whoknew watch` | Listens for news about Solana tokens, keeps the trade buffer of the pools in scope, writes a Who knew note for each news event, writes the "Early buyers are active" notes, stores them and posts them. | none |
 
 The MCP server (`movers mcp`) is a third command. It talks over stdio and opens no port of its own. An MCP client starts it with `docker run -i --rm`. The web view also serves MCP over HTTP at `/mcp`. See [Run the MCP server](#run-the-mcp-server).
@@ -61,7 +62,7 @@ Before, the web view ran out of its 512 MB in 7.5 s after start: it built two re
 
 ## Data volume
 
-The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes (`early-active/`), the grades (`grades/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`, which records the note format each id was decided under: after a format change the start-up back-fill decides those ids again) the Who knew events that wait for their note (`whoknew-pending.json`) and the hourly counts of what the Who knew watcher read, skipped and wrote (`whoknew-activity.json`, shown in the status line and `/api/health`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
+The notes, the Who knew notes (`whoknew/`), the "Early buyers are active" notes (`early-active/`), the grades (`grades/`), the list of seen moves (`detector-seen.json`), the followed wallets (`followed-wallets.json`), the lists of the alerts bot by chat id (`telegram-subscriptions.json`), the trade buffer (`prenews-trades.json`), the seen news (`whoknew-seen.json`, which records the note format each id was decided under: after a format change the start-up back-fill decides those ids again) the Who knew events that wait for their note (`whoknew-pending.json`) and the hourly counts of what the Who knew watcher read, skipped and wrote (`whoknew-activity.json`, shown in the status line and `/api/health`) are JSON files in `/data`. The web view and the watchers must mount the same volume. If they do not, the web view shows no new notes.
 
 - Use a named volume (`-v movers-data:/data`). Docker gives it to the user `node`.
 - With a bind mount, make the folder writable first: `chown 1000:1000 <folder>`. Without this, `movers explain` and `movers watch` fail to store a note.

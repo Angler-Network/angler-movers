@@ -13,6 +13,7 @@ npm run movers -- whoknew active                 # early buyers are active
 npm run movers -- whoknew backfill               # Who knew notes for the news of the last 30 days
 npm run movers -- whoknew watch                  # news arrival, trade buffer, Who knew notes
 npm run movers -- follow <wallet>                # also watch the coins of a Solana wallet
+npm run movers -- bot                            # answer the personal Telegram alerts bot
 npm run movers -- grade                          # grade the notes whose hour is over
 npm run movers -- mcp                            # serve the tools over stdio
 npm run movers -- help                           # the usage text (also `-h` and `--help`)
@@ -46,6 +47,7 @@ Options:
 | `/ask?q=<symbol or mint>` | The answer to "why did this token move?": the note when one is fresh, the agent at work while it writes one, or why there is no answer |
 | `/token` | Where the search field lands: a symbol or a mint of one token opens its page |
 | `/token/<mint>` | What the agent holds about one token: its Who knew notes and its current move |
+| `/alerts` | The personal Telegram alerts: the bot link, what a list matches and the commands (shown when `TELEGRAM_ALERT_BOT_USERNAME` is set) |
 | `/grades` | The track record |
 | `/grades/method` | How the calls are made and graded |
 | `/notes/<id>/image`, `/who-knew/<id>/image` | The share picture of a note (1200 x 630), for a link preview. |
@@ -79,6 +81,7 @@ Set `DEMO_MODE=false` and these variables:
 | `SOLANA_RPC_URL` | No | The default is the public Solana node. |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | No | Post notes to Telegram. |
 | `DISCORD_WEBHOOK_URL` | No | Post notes to Discord. |
+| `TELEGRAM_ALERT_BOT_TOKEN`, `TELEGRAM_ALERT_BOT_USERNAME`, `ALERTS_MAX_TOKENS`, `ALERTS_MAX_WALLETS`, `ALERTS_MAX_CHATS`, `ALERTS_POLL_TIMEOUT_SEC`, `ALERTS_RETRY_SEC` | No | The personal Telegram alerts bot. See [Personal alerts](features.md#personal-telegram-alerts). |
 | `FOLLOWED_TOKENS`, `MOVE_THRESHOLD_PCT`, `MOVE_MIN_RESERVE_USD`, `MOVE_MIN_VOLUME_SHARE`, `WATCH_INTERVAL_SEC` | No | The move detector. A pool below `MOVE_MIN_RESERVE_USD` of reserve (default 10000 USD) is not read: a token with no larger pool gets no note. Of the pools that traded in the window, one with less than `MOVE_MIN_VOLUME_SHARE` (default 0.01, 1 percent) of the volume of the busiest pool is not the top pool. |
 | `LLM_MAX_CONCURRENCY`, `LLM_STREAM`, `LLM_CONNECT_RETRIES`, `LLM_RETRY_BACKOFF_MS` | No | How model calls run. At most `LLM_MAX_CONCURRENCY` (default 2, at most 3) run at once in one process; further calls wait, they do not fail. `LLM_STREAM` (default false, OpenAI-compatible servers only) streams the reply, so a slow reply is not cut while it is written; `LLM_TIMEOUT_MS` is then the longest gap between two parts. A call that could not reach the model is tried `LLM_CONNECT_RETRIES` (2) more times, after `LLM_RETRY_BACKOFF_MS` (2000) and twice that. The error line names the cause and how long the call ran. |
 

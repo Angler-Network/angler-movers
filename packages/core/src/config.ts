@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { base58Address } from './address.ts';
+import { alertsEnvShape, buildAlertsConfig } from './alerts/config.ts';
 import {
   arrivalEnvSchema,
   buildArrivalConfig,
@@ -202,6 +203,7 @@ const envSchema = z
     ...silentEnvShape,
     ...whoKnewEnvShape,
     ...earlyEnvShape,
+    ...alertsEnvShape,
     ...siteEnvShape,
     ...gradeEnvShape,
     ...backtestEnvShape,
@@ -340,6 +342,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     silent: buildSilentConfig(env),
     whoKnew: buildWhoKnewConfig(env),
     early: buildEarlyConfig(env),
+    alerts: buildAlertsConfig(env),
     site: buildSiteConfig(env),
     grade: {
       ...buildGradeConfig(env),
