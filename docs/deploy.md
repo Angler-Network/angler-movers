@@ -12,7 +12,7 @@ One image has three commands. They share the same code and the same data folder.
 | Watcher | `movers watch` | Finds moves, writes notes, stores them, posts them to Telegram and Discord. | none |
 | Who knew watcher | `movers whoknew watch` | Listens for news about Solana tokens, keeps the trade buffer of the pools in scope, writes a Who knew note for each news event, writes the "Early buyers are active" notes, stores them and posts them. | none |
 
-The MCP server (`movers mcp`) is a third command. It talks over stdio and opens no port of its own. The web view also serves MCP over HTTP at `/mcp`. An MCP client starts it with `docker run -i --rm`. See [Run the MCP server](#run-the-mcp-server).
+The MCP server (`movers mcp`) is a third command. It talks over stdio and opens no port of its own. An MCP client starts it with `docker run -i --rm`. The web view also serves MCP over HTTP at `/mcp`. See [Run the MCP server](#run-the-mcp-server).
 
 ### Why one image
 
