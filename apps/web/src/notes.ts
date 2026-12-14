@@ -1,5 +1,6 @@
 import type { Config, Note, NoteFixture } from '@angler-movers/core';
 import {
+  createFollowUpStore,
   createNoteStore,
   llmFixturesDir,
   loadNoteFixtures,
@@ -41,8 +42,19 @@ async function fixtureNotes(config: Config): Promise<Note[]> {
  * The one place the web view gets its notes: the store the CLI writes to. In demo mode an empty
  * store falls back to the recorded fixtures, so the view is never blank on a first run.
  */
+/** Each note with its one-hour check, when one ran: the check is stored apart, the note as it was written. */
+async function withFollowUps(config: Config, notes: Note[]): Promise<Note[]> {
+  const followUps = new Map(
+    (await createFollowUpStore(config).list()).map((item) => [item.noteId, item]),
+  );
+  return notes.map((note) => {
+    const followUp = followUps.get(note.id);
+    return followUp ? { ...note, followUp } : note;
+  });
+}
+
 export async function listNotes(config: Config): Promise<Note[]> {
-  const stored = await createNoteStore(config).list();
+  const stored = await withFollowUps(config, await createNoteStore(config).list());
   const notes = stored.length === 0 && config.demoMode ? await fixtureNotes(config) : stored;
   const words = config.angler.nameContextWords;
   const crashPct = config.backtest.crashPct;
