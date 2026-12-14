@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { formatCount, plural } from '../note/index.ts';
+import { formatCount, formatUsd, plural } from '../note/index.ts';
 
 /** The fields of an event this module reads: a structural subset, so repeat.ts can import it back. */
 interface EventLike {
@@ -100,6 +100,14 @@ export const SHARED_TX_LIMITS =
 
 export const BOUGHT_ONCE_NOTE =
   'Where the windows of two news items about one token overlap, they hold the same trades: the total adds only the larger figure of the two, so it is a lower bound and no trade is counted twice.';
+
+/** Why a total is marked: `boughtOnce` folded events whose windows overlap into their largest figure. */
+export const LOWER_BOUND_TOTAL =
+  'Lower bound: events with overlapping windows are counted once, at the largest figure';
+
+/** The total of a wallet in words: "at least $5.10K" when `boughtOnce` folded events, else the exact sum. */
+export const totalText = (buyer: { totalUsd: number; folded: number }) =>
+  `${buyer.folded > 0 ? 'at least ' : ''}${formatUsd(buyer.totalUsd)}`;
 
 /**
  * For one note, the transactions of its buyers that are also the largest purchase before other

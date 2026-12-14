@@ -10,7 +10,7 @@ import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown, repeatTerminal, soldText } from './repeat-text.ts';
 import { createWhoKnew } from './service.ts';
-import { alsoSharedText, sharedInNote, sharedText } from './shared-tx.ts';
+import { alsoSharedText, sharedInNote, sharedText, totalText } from './shared-tx.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
 const ACCUSATION =
@@ -626,6 +626,20 @@ describe('repeatEarlyBuyers: one trade under several headlines', () => {
     // The largest of the three overlapping figures, plus the window that stands apart.
     expect(buyer?.totalUsd).toBe(5_002 + 100);
     expect(buyer?.folded).toBe(2);
+  });
+
+  it('marks a total with folded events as a lower bound in every text view', () => {
+    const report = read([...overlapping, apart]);
+    const options = { coingeckoUrl: 'https://cg.test' };
+    expect(repeatMarkdown(report, options)).toContain('at least $5.10K in total');
+    expect(repeatTerminal(report, options)).toContain('at least $5.10K');
+  });
+
+  it('shows an exact total with no mark when no event is folded', () => {
+    expect(totalText({ totalUsd: 5_100, folded: 0 })).toBe('$5.10K');
+    expect(totalText({ totalUsd: 5_100, folded: 1 })).toBe('at least $5.10K');
+    const report = read([overlapping[0] as WhoKnewNote, apart]);
+    expect(repeatMarkdown(report, { coingeckoUrl: 'https://cg.test' })).not.toContain('at least');
   });
 
   it('flags nothing and sums every event when no window overlaps another', () => {

@@ -28,6 +28,7 @@ import {
   noProfileReason,
   type PnlRules,
   percent,
+  sharedBoxId,
   signed,
   walletSentence,
   wholeWallet,
@@ -114,7 +115,11 @@ export function CoingeckoLine({
 function SharedTransactions({ buyer }: { buyer: RepeatBuyer }) {
   if (buyer.shared.length === 0) return null;
   return (
-    <div className="mb-2 rounded-control bg-app-warn/10 px-3 py-2 text-body [overflow-wrap:anywhere]">
+    // The scroll margin keeps the box clear of the sticky column headers when the flag jumps to it.
+    <div
+      id={sharedBoxId(buyer.wallet)}
+      className="mb-2 scroll-mt-16 rounded-control bg-app-warn/10 px-3 py-2 text-body [overflow-wrap:anywhere]"
+    >
       <p className="font-semibold">{sharedText(buyer.shared)}</p>
       <ul>
         {buyer.shared.map((group) => (

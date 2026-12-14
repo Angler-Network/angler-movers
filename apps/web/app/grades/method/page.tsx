@@ -71,8 +71,8 @@ export default async function MethodPage({
       <p className="mb-4 mt-1 text-body text-app-muted">
         Each note states three calls about the next hour: the size of the move, the risk of a sharp
         drop, and whether the move goes on or turns. After {formatDuration(config.grade.delaySec)}{' '}
-        the agent grades each call on its own against the CoinGecko candles. A call counts only
-        above the best simple guess.
+        the agent grades each call on its own against the CoinGecko candles. A call is worth
+        something only when it beats the best simple guess; each result below says whether it does.
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Card title="Held-out backtest on moves the model had not seen">

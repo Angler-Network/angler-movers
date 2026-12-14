@@ -31,6 +31,13 @@ export type HolderType = 'pool' | 'program' | 'burn' | 'wallet' | 'unknown';
 /** The types left out of the share "without pools and program accounts". */
 const LEFT_OUT: ReadonlySet<HolderType> = new Set(['pool', 'program', 'burn']);
 
+/**
+ * The words after the wallet share on the card. The owner data does not tell an exchange wallet or a
+ * multisig vault from a wallet, so the share still holds them and says so.
+ */
+export const WALLET_SHARE_WORDS =
+  'without pools and program accounts (exchange and multisig accounts still counted)';
+
 /** `owner`: the owner program of the account at the address, `null` for no account, `undefined` when not read. */
 export function holderType(
   address: string,

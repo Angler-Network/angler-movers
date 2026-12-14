@@ -62,6 +62,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/grades/method': () => [
     'Method',
+    'only when it beats the best simple guess; each result below says whether it does',
     'Held-out backtest on moves the model had not seen',
     'The live graded notes were written from',
     'graded, newest first',
@@ -114,6 +115,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     visit?.symbol ?? '',
     visit?.headline ?? '',
     'Time from detection to note: not recorded',
+    'exchange and multisig accounts still counted',
     'Data behind the note',
     ATTRIBUTION,
   ],
