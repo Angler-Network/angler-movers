@@ -114,6 +114,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
     visit?.symbol ?? '',
     visit?.headline ?? '',
     'Time from detection to note: not recorded',
+    'exchange and multisig accounts still counted',
     'Data behind the note',
     ATTRIBUTION,
   ],

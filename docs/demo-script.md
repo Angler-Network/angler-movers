@@ -78,7 +78,7 @@ Voice-over (read each figure from the screen on the day of recording; the live f
 
 URL: <https://movers.angler.network/notes/4a731ff6-9649-4555-b661-34d2a5fb97ad>
 
-Show: scroll to "Top holders". The line "Top 10 holders: 38.15% of supply · 31.02% without pools and program accounts", holder 3 with the type "Pool" (7.13%), and the explanation under the list.
+Show: scroll to "Top holders". The line "Top 10 holders: 38.15% of supply · 31.02% without pools and program accounts (exchange and multisig accounts still counted)", holder 3 with the type "Pool" (7.13%), and the explanation under the list.
 
 Voice-over: "Top-holder shares usually count the pool as a holder. The agent labels each holder from data: a pool CoinGecko lists, an account a program owns, a burn address, or a wallet. For PENGUIN, the top 10 hold 38.15%; without the pool, 31.02%."
 

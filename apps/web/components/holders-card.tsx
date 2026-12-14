@@ -5,7 +5,7 @@ import { Card } from '@/components/card';
 import { ExternalAnchor } from '@/components/external-link';
 import { FigureLink } from '@/components/figure-link';
 import { marketTable as M } from '@/components/ui/market-table';
-import { formatTime } from '@/src/core';
+import { formatTime, WALLET_SHARE_WORDS } from '@/src/core';
 
 type ById = ReadonlyMap<string, Evidence>;
 
@@ -43,7 +43,7 @@ function Summary({ view, byId }: { view: HolderView; byId: ById }) {
       {view.walletShare ? (
         <>
           {' '}
-          · <FigureLink id={view.walletShare.id} byId={byId} /> without pools and program accounts
+          · <FigureLink id={view.walletShare.id} byId={byId} /> {WALLET_SHARE_WORDS}
         </>
       ) : (
         '. The accounts could not be read, so no share without pools is stated.'

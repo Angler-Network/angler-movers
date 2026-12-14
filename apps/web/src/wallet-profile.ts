@@ -49,14 +49,24 @@ export function walletSentence(line: WalletLine, bought: number, rules: PnlRules
   return `${wholeWallet(line)}: ${formatCount(pnl.tokens)} ${plural(pnl.tokens, 'token')}, realized PnL ${signed(pnl.realizedUsd)}${stable}, unrealized PnL ${signed(pnl.unrealizedUsd)}.`;
 }
 
+/** The total of a repeat buyer, short: "≥ $323.78K" when it is a lower bound (see LOWER_BOUND_TOTAL), else the exact sum. */
+export const boughtShort = (buyer: Pick<RepeatBuyer, 'totalUsd' | 'folded'>) =>
+  `${buyer.folded > 0 ? '≥ ' : ''}${formatUsd(buyer.totalUsd)}`;
+
 /** The phone line of a repeat buyer: "52 news · 1 token · Bought $292.57K · Net +$480.75K"; the net only where sales are stored. */
 export const walletCounts = (
-  buyer: Pick<RepeatBuyer, 'newsCount' | 'tokenCount' | 'totalUsd'>,
+  buyer: Pick<RepeatBuyer, 'newsCount' | 'tokenCount' | 'totalUsd' | 'folded'>,
   net: string | undefined,
 ) =>
   [
     `${formatCount(buyer.newsCount)} news`,
     tokensText(buyer.tokenCount),
-    `Bought ${formatUsd(buyer.totalUsd)}`,
+    `Bought ${boughtShort(buyer)}`,
     ...(net ? [`Net ${net}`] : []),
   ].join(' · ');
+
+/** The id of the box that lists the shared transactions of a wallet, in its row of the list. */
+export const sharedBoxId = (wallet: string) => `shared-${wallet}`;
+
+/** Where the shared transactions flag of a wallet leads: its own box, which lists every shared transaction. */
+export const sharedHref = (wallet: string): `#${string}` => `#${sharedBoxId(wallet)}`;

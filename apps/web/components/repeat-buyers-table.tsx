@@ -1,14 +1,22 @@
 import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import Link from 'next/link';
 import { Badge, pillClass } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
+import { OpenDetailsLink } from '@/components/open-details-link';
 import { RelativeTime } from '@/components/relative-time';
 import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
 import { marketTable as M } from '@/components/ui/market-table';
-import { formatAddress, formatUsd, isBotLike, sharedText, signedUsd } from '@/src/core';
-import { type PnlRules, walletCounts } from '@/src/wallet-profile';
+import {
+  formatAddress,
+  formatUsd,
+  isBotLike,
+  LOWER_BOUND_TOTAL,
+  sharedText,
+  signedUsd,
+  totalText,
+} from '@/src/core';
+import { boughtShort, type PnlRules, sharedHref, walletCounts } from '@/src/wallet-profile';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
 type Tag = { label: string; title: string };
@@ -130,14 +138,14 @@ export function RepeatBuyersTable({
                     <ExternalLink className="size-4" aria-hidden />
                   </ExternalAnchor>
                 </span>
-                {buyer.shared[0] && (
-                  <Link
-                    href={`/who-knew/tx/${buyer.shared[0].tx}`}
-                    title="One transaction is the largest purchase before several news items: their windows overlap. It is one purchase, counted once."
+                {buyer.shared.length > 0 && (
+                  <OpenDetailsLink
+                    href={sharedHref(buyer.wallet)}
+                    title="Show the shared transactions of this wallet. One transaction is the largest purchase before several news items: their windows overlap. It is one purchase, counted once."
                     className={`${pillClass('warn')} mr-1 py-0.5 underline`}
                   >
                     {sharedText(buyer.shared)}
-                  </Link>
+                  </OpenDetailsLink>
                 )}
                 {tags(buyer, bot).map(({ label, title }) => (
                   <Badge key={label} tone="warn" title={title} className="mr-1">
@@ -147,7 +155,18 @@ export function RepeatBuyersTable({
               </td>
               <td className={NUMBER_CELL}>{buyer.newsCount}</td>
               <td className={NUMBER_CELL}>{buyer.tokenCount}</td>
-              <td className={NUMBER_CELL}>{formatUsd(buyer.totalUsd)}</td>
+              <td className={NUMBER_CELL}>
+                {buyer.folded > 0 ? (
+                  <span title={LOWER_BOUND_TOTAL}>
+                    <span aria-hidden>{boughtShort(buyer)}</span>
+                    <span className="sr-only">
+                      {totalText(buyer)}. {LOWER_BOUND_TOTAL}.
+                    </span>
+                  </span>
+                ) : (
+                  formatUsd(buyer.totalUsd)
+                )}
+              </td>
               <td className={NUMBER_CELL}>
                 {net ?? (
                   <span className={M.missing}>
