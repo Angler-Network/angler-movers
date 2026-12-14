@@ -325,6 +325,11 @@ describe('next start on the production build, with no key in the environment', (
     const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
     expect(sitemap).toContain(`/who-knew/${id}</loc>`);
     expect(sitemap).toContain('/who-knew/active</loc>');
+    const robots = await fetch(`${base}/robots.txt`);
+    expect(robots.status).toBe(200);
+    const robotsText = await robots.text();
+    expect(robotsText).toContain('Allow: /');
+    expect(robotsText).toMatch(/Sitemap: https?:\/\/\S+\/sitemap\.xml/);
   });
 
   it('serves only the read-only MCP tools over HTTP, each valid against its output schema', async () => {
