@@ -18,11 +18,18 @@ export const tabHref = (tab: MovingTab) => (tab === 'traded' ? '/' : `/?tab=${ta
 
 type Row = { item: MovingNow };
 
-/** The 24 h volume of a token: read live when the read answered, else the volume its move stored. */
+/**
+ * The volume a move stored, when it is a 24 h volume: the move stores the pool volume over its own
+ * window, so a 1 h or 6 h move holds no 24 h figure.
+ */
+export const storedDayVolume = (item: Pick<MovingNow, 'move' | 'volume'>) =>
+  item.move.window === '24h' ? item.volume : undefined;
+
+/** The 24 h volume of a token: read live when the read answered, else the 24 h volume its move stored. */
 const volumeOf = (row: Row, markets: ReadonlyMap<string, TokenMarket>) => {
   const live = markets.get(row.item.move.token.mint)?.volume24h;
   if (live !== undefined) return live;
-  const stored = row.item.volume?.value;
+  const stored = storedDayVolume(row.item)?.value;
   return typeof stored === 'number' ? stored : 0;
 };
 
