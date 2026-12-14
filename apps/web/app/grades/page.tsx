@@ -8,7 +8,7 @@ import { StateFrame } from '@/components/state-frame';
 import { coingeckoAttribution } from '@/src/attribution';
 import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { directionWithheldLine } from '@/src/grade-card';
+import { directionWithheldLine, liveWindowLine } from '@/src/grade-card';
 import { loadGrades } from '@/src/grades';
 
 export const dynamic = 'force-dynamic';
@@ -39,7 +39,7 @@ export default async function TrackRecord() {
         Held-out backtest: {formatCount(results.test.rows)} moves from{' '}
         {formatTime(results.test.from)} to {formatTime(results.test.to)}, later than every move the
         models learned from. Live: the notes of the agent, graded after their hour; a note that
-        could not be graded is not counted.
+        could not be graded is not counted. {liveWindowLine(calls)}
         {config.demoMode && ' Demo data: recorded notes graded on recorded candles.'}
       </p>
       {record.directionWithheld && (

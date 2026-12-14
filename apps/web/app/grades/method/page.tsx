@@ -23,7 +23,15 @@ import {
   summarizeGrades,
 } from '@/src/core';
 import { formatDuration } from '@/src/duration';
-import { bandLine, headlineLine, hiddenLine, populationLine, shareText } from '@/src/grade-card';
+import {
+  bandLine,
+  gradesTableLine,
+  headlineLine,
+  hiddenLine,
+  liveWindowLine,
+  populationLine,
+  shareText,
+} from '@/src/grade-card';
 import { loadGrades } from '@/src/grades';
 import { paged, pageOf } from '@/src/paging';
 
@@ -91,7 +99,8 @@ export default async function MethodPage({
               </p>
             )}
             <p className="text-body text-app-muted">
-              Notes of the agent graded after their hour, per call, against the same simple guesses.
+              Notes of the agent graded after their hour, per call, against the same simple guesses.{' '}
+              {liveWindowLine(calls)}
             </p>
             <CallReports
               reports={live}
@@ -167,7 +176,7 @@ export default async function MethodPage({
         ) : (
           <GradesTable
             title="Graded notes"
-            subtitle={`${grades.length} graded, newest first`}
+            subtitle={gradesTableLine(grades)}
             grades={shown}
             demo={config.demoMode}
             attribution={coingeckoAttribution(config)}
