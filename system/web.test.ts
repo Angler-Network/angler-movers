@@ -62,6 +62,7 @@ const expected: Record<string, (visit: Visit) => string[]> = {
   ],
   '/grades/method': () => [
     'Method',
+    'only when it beats the best simple guess; each result below says whether it does',
     'Held-out backtest on moves the model had not seen',
     'The live graded notes were written from',
     'graded, newest first',
