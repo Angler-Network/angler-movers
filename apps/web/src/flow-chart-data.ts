@@ -1,4 +1,5 @@
-import type { FlowChart } from '@angler-movers/core';
+import type { FlowChart, WhoKnewNote } from '@angler-movers/core';
+import { formatValue, noFlowLine } from './core.ts';
 
 const MS_PER_MIN = 60_000;
 
@@ -94,4 +95,18 @@ export function flowChartData(chart: FlowChart, publishedAt: number): FlowChartD
     noPrice,
     price: { low: Math.min(...prices), high: Math.max(...prices) },
   };
+}
+
+/** Said where a note that holds trades keeps no chart: one stored before the chart was kept. */
+const NO_CHART = 'No chart: the trade data for this pool is not stored.';
+
+/**
+ * Why a note shows no chart. A window the data covers with no trade in it is a finding, so it is said
+ * with the window; "not stored" is left for a note that holds trades but no chart.
+ */
+export function noChartText(note: Pick<WhoKnewNote, 'summary' | 'evidence'>): string {
+  const line = noFlowLine(note);
+  if (!line) return NO_CHART;
+  const window = note.evidence.find((item) => item.id === note.summary?.[0]?.window);
+  return `${line}${window ? ` (${formatValue(window)})` : ''}, so there is no chart.`;
 }
