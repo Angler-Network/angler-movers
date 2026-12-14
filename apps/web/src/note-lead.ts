@@ -1,5 +1,6 @@
 import type { Note, WhoKnewNote } from '@angler-movers/core';
 import { formatTime } from './core.ts';
+import { span } from './span.ts';
 
 /** Two stored instants of a note, the trigger and the note, and the time between them. */
 export interface Lead {
@@ -47,4 +48,22 @@ export function leadEnd({ from, to }: Pick<Lead, 'from' | 'to'>): string {
   const end = utcSeconds(to);
   const day = (iso: string) => new Date(iso).toISOString().slice(0, 10);
   return day(from) === day(to) ? end.slice(end.indexOf(', ') + 2) : end;
+}
+
+/**
+ * When a step started and, when it took a second or more, how long: a step read back from a note
+ * shares its read time with the next one, and "took 0 s" would claim a duration nothing measured.
+ */
+export function spanText({
+  startedAt,
+  endedAt,
+}: {
+  startedAt: string;
+  endedAt?: string | undefined;
+}): string {
+  const took = endedAt ? Date.parse(endedAt) - Date.parse(startedAt) : 0;
+  const length = span(took);
+  return took > 0 && length !== span(0)
+    ? `${utcSeconds(startedAt)}, took ${length}`
+    : utcSeconds(startedAt);
 }

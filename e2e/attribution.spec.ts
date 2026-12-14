@@ -23,7 +23,7 @@ test('the Moving now table and the ticker tape each carry the CoinGecko line', a
   await expectAttributed(titled(page, 'Moving now'));
   // Demo mode reads no live market, so its tape is empty and not drawn.
   const tape = page.locator('div.sticky', {
-    has: page.getByRole('list', { name: 'Watched tokens' }),
+    has: page.getByRole('list', { name: 'Tokens that moved: price and change over 24 hours' }),
   });
   if ((await tape.count()) > 0) await expectAttributed(tape);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectToNote, leadEnd, leadOf, newsSeenToNote } from './note-lead.ts';
+import { detectToNote, leadEnd, leadOf, newsSeenToNote, spanText } from './note-lead.ts';
 import { span } from './span.ts';
 
 const AT = '2026-12-13T14:02:11.000Z';
@@ -69,5 +69,22 @@ describe('how a lead reads', () => {
     expect(leadEnd({ from: '2026-12-13T23:59:50.000Z', to: '2026-12-14T00:00:20.000Z' })).toBe(
       '14 Dec 2026, 00:00:20 UTC',
     );
+  });
+});
+
+describe('the time of a run step', () => {
+  const START = '2026-12-13T18:58:32.000Z';
+
+  it('says how long a step took when it took a second or more', () => {
+    expect(spanText({ startedAt: START, endedAt: '2026-12-13T18:58:51.000Z' })).toBe(
+      '13 Dec 2026, 18:58:32 UTC, took 19 s',
+    );
+  });
+
+  it('claims no length for a step under half a second or with no end', () => {
+    expect(spanText({ startedAt: START, endedAt: '2026-12-13T18:58:32.300Z' })).toBe(
+      '13 Dec 2026, 18:58:32 UTC',
+    );
+    expect(spanText({ startedAt: START })).toBe('13 Dec 2026, 18:58:32 UTC');
   });
 });
