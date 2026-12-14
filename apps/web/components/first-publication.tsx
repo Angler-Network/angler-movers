@@ -61,20 +61,38 @@ function Coverage({ check, byId }: { check: FirstPublication; byId: ById }) {
   );
 }
 
+type Row = FirstPublication['checks'][number];
+
+function CheckRow({ row, byId }: { row: Row; byId: ById }) {
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-app-hairline pt-2">
+      <AddressLine id={row.wallet} byId={byId} where="the explorer" />
+      <span className="text-body">
+        <span className="text-app-muted">largest buy at </span>
+        <TimeLink id={row.at} byId={byId} />
+      </span>
+      <Badge tone={TONE[row.outcome]}>{PUBLICATION_OUTCOME_TEXT[row.outcome]}</Badge>
+    </li>
+  );
+}
+
 /**
- * Whether each buy of the lead pool came after an earlier item of the same story: the earliest
- * coverage found, the transaction and the selected news, each time a stored figure with its link.
+ * Whether each listed buy came after an earlier item of the same story: the earliest coverage
+ * found, the transaction and the selected news, each time a stored figure with its link. The lead
+ * pool comes first; a note with buyers in more than one pool names the pool of each group.
  */
 export function FirstPublicationCheck({
   check,
-  pool,
+  lead,
   byId,
 }: {
   check: NonNullable<WhoKnewNote['firstPublication']>;
-  pool: string | undefined;
+  lead: string | undefined;
   byId: ById;
 }) {
-  const rows = check.checks.filter((row) => pool === undefined || row.pool === pool);
+  const pools = [...new Set(check.checks.map((row) => row.pool))].sort(
+    (a, b) => Number(b === lead) - Number(a === lead),
+  );
   return (
     <div className="grid gap-3">
       <Coverage check={check} byId={byId} />
@@ -82,23 +100,22 @@ export function FirstPublicationCheck({
         <span className="text-app-muted">Selected news published: </span>
         <TimeLink id={check.published} byId={byId} />
       </p>
-      {rows.length > 0 && (
-        <ul className="grid gap-2">
-          {rows.map((row) => (
-            <li
-              key={row.tx}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-app-hairline pt-2"
-            >
-              <AddressLine id={row.wallet} byId={byId} where="the explorer" />
-              <span className="text-body">
-                <span className="text-app-muted">largest buy at </span>
-                <TimeLink id={row.at} byId={byId} />
-              </span>
-              <Badge tone={TONE[row.outcome]}>{PUBLICATION_OUTCOME_TEXT[row.outcome]}</Badge>
-            </li>
-          ))}
-        </ul>
-      )}
+      {pools.map((pool) => (
+        <div key={pool} className="grid gap-1">
+          {pools.length > 1 && (
+            <p className="flex items-center gap-1 text-label text-app-muted">
+              Pool <AddressLine id={pool} byId={byId} where="the pool page" />
+            </p>
+          )}
+          <ul className="grid gap-2">
+            {check.checks
+              .filter((row) => row.pool === pool)
+              .map((row) => (
+                <CheckRow key={row.tx} row={row} byId={byId} />
+              ))}
+          </ul>
+        </div>
+      ))}
       <p className="text-label text-app-muted">
         After earlier coverage means: the earliest item found &lt; the transaction &lt; the selected
         news. The same second is inconclusive. The times show an order only, not when anyone learned

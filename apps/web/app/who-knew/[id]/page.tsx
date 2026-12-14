@@ -125,7 +125,7 @@ export default async function WhoKnewPage({ params }: Props) {
       )}
       {note.firstPublication && (
         <Card title="First publication check">
-          <FirstPublicationCheck check={note.firstPublication} pool={lead?.pool} byId={byId} />
+          <FirstPublicationCheck check={note.firstPublication} lead={lead?.pool} byId={byId} />
         </Card>
       )}
       <div className="space-y-1 px-1">
