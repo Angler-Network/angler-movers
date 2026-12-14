@@ -303,6 +303,11 @@ describe('next start on the production build, with no key in the environment', (
 
     const { html } = await page(`/who-knew/${id}`);
     expect(html).toContain(`type="application/json" href="/api/who-knew/${id}"`);
+    // Each price of the split says the minute it was read at, not only the day.
+    const shown = html.replaceAll('<!-- -->', '');
+    for (const at of [note.split?.start.at, note.split?.end.at]) {
+      expect(shown).toContain(` at ${at?.slice(11, 16)} UTC`);
+    }
     const llms = await fetch(`${base}/llms.txt`);
     expect(llms.headers.get('content-type')).toContain('text/plain');
     const llmsText = await llms.text();

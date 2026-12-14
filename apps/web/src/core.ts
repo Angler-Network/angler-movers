@@ -70,6 +70,7 @@ export const {
   noFlowLine,
   formatAddress,
   formatPeriod,
+  formatClock,
   formatTime,
   formatPrice,
   formatUsd,

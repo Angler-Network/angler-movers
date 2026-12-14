@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   changeDirection,
+  formatClock,
   formatCount,
   formatUsd,
   formatValue,
@@ -90,6 +91,12 @@ describe('a length of time', () => {
   ] as const)('%s', (_name, minutes, shown) => {
     expect(formatValue({ kind: 'pool', value: minutes, unit: 'minutes' })).toBe(shown);
   });
+});
+
+// The split of a move showed "Start: $0.002288 at 5 Dec 2026": the date part of a time, where the clock was meant.
+it('writes the clock of a time, not its date', () => {
+  expect(formatClock('2026-12-05T08:45:00.000Z')).toBe('08:45 UTC');
+  expect(formatClock('not a time')).toBe('not a time');
 });
 
 describe('plural', () => {
