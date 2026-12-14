@@ -2,9 +2,11 @@ import type { Config } from '../../config.ts';
 import { fixturesRoot } from '../../fixtures.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createLiveChainSource } from './live.ts';
+import { createRpc } from './rpc.ts';
 import type { ChainSource } from './schema.ts';
 import type { TransferSource } from './transfer.ts';
 import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
+import { checkTransaction, type TxCheck } from './tx-check.ts';
 
 export {
   holderAccountsFixturePath,
@@ -38,6 +40,7 @@ export {
   type TransferSource,
   transferFixturePath,
 } from './transfer.ts';
+export { checkTransaction, type TxCheck } from './tx-check.ts';
 
 export function createChainSource(config: Config): ChainSource {
   const { rpcUrl, explorerUrl, explorerTokenPath, explorerAccountPath } = config.solana;
@@ -65,4 +68,21 @@ export function createTransferSource(config: Config): TransferSource {
         config.httpTimeoutMs,
         config.solana.rpcRetryMs,
       );
+}
+
+/**
+ * Reads a transaction on Solana RPC: its block time and whether it succeeded. Demo mode reads no
+ * node, so every check fails and a view shows the link match only.
+ */
+export function createTxChecker(config: Config): (signature: string) => Promise<TxCheck> {
+  if (config.demoMode) {
+    return () => Promise.reject(new Error('Demo mode reads no Solana node'));
+  }
+  const rpc = createRpc(
+    config.solana.rpcUrl,
+    config.httpTimeoutMs,
+    undefined,
+    config.solana.rpcRetryMs,
+  );
+  return (signature) => checkTransaction(rpc, signature);
 }

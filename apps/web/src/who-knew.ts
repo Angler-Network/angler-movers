@@ -2,13 +2,16 @@ import type {
   Config,
   EarlyActiveNote,
   Evidence,
+  RepeatEvent,
   RepeatReport,
+  TxCheck,
   WalletLine,
   WhoKnewNote,
 } from '@angler-movers/core';
 import {
   coingeckoSource,
   createEarlyActive,
+  createTxChecker,
   createWhoKnew,
   isCurrent,
   walletLines,
@@ -65,6 +68,38 @@ export async function repeatBuyersReport(config: Config): Promise<RepeatReport> 
   return kept('repeat-report', config.webReportCacheSec, () =>
     createWhoKnew(config).repeatBuyers(),
   );
+}
+
+/** What Solana says about a transaction, kept once read; undefined when the node did not answer, so a view shows the link match only. */
+export async function checkedTransaction(
+  config: Config,
+  signature: string,
+): Promise<TxCheck | undefined> {
+  try {
+    return await kept(`tx-check:${signature}`, config.webReportCacheSec, () =>
+      createTxChecker(config)(signature),
+    );
+  } catch (error) {
+    console.warn(`The transaction was not checked on Solana: ${String(error)}`);
+    return undefined;
+  }
+}
+
+/** One event of a listed wallet whose largest transaction is the one asked for, with the wallet. */
+export type SharedEvent = RepeatEvent & { wallet: string; walletUrl: string };
+
+/** The events of the listed wallets whose largest transaction is `signature`, oldest publication first. */
+export async function eventsOfTransaction(
+  config: Config,
+  signature: string,
+): Promise<SharedEvent[]> {
+  const { buyers } = await repeatBuyersReport(config);
+  return buyers
+    .flatMap(({ wallet, walletUrl, events }) =>
+      events.map((event) => ({ ...event, wallet, walletUrl })),
+    )
+    .filter((event) => event.tx === signature)
+    .sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
 }
 
 /** The CoinGecko line of each wallet. Without a key, or when CoinGecko does not answer, the lines are left out and the list stands. */

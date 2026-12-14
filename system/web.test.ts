@@ -394,5 +394,6 @@ describe('next start on the production build, with no key in the environment', (
   it('answers 404 for a note that does not exist', async () => {
     expect((await page('/notes/no-such-note')).status).toBe(404);
     expect((await page('/who-knew/no-such-note')).status).toBe(404);
+    expect((await page('/who-knew/tx/no-such-transaction')).status).toBe(404);
   });
 });

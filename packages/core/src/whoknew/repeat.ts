@@ -3,6 +3,7 @@ import { storyKeys } from '../arrival/kind.ts';
 import type { Evidence } from '../model.ts';
 import { isCurrent } from '../store/format.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
+import { boughtOnce, sharedTransactionSchema, sharedTransactions } from './shared-tx.ts';
 
 /** What one wallet bought before the publication of one news item, in the pools of one token. */
 const repeatEventSchema = z.object({
@@ -69,8 +70,15 @@ export const eventTitles = (event: RepeatEvent) => ({
 export const repeatBuyerSchema = z.object({
   wallet: z.string(),
   walletUrl: z.httpUrl(),
-  /** The sum of the event figures, each a sum of stored figures: a lower bound when an event is. */
+  /**
+   * The sum of the event figures, each a sum of stored figures: a lower bound when an event is.
+   * Events of one token whose windows overlap hold the same trades and add only their largest figure.
+   */
   totalUsd: z.number(),
+  /** The events whose figure the total leaves out because their window overlaps another of the same token. */
+  folded: z.number().int().min(0),
+  /** The transactions that are the evidence under more than one headline of this wallet. */
+  shared: z.array(sharedTransactionSchema),
   /** The distinct news items of the events: two or more. */
   newsCount: z.number().int().min(2),
   /** The distinct tokens of the events: a wallet that is a top buyer before many unrelated tokens may be a router or a bot. */
@@ -288,7 +296,15 @@ export function repeatEarlyBuyers(
     .map(({ wallet, walletUrl, events }) => ({
       wallet,
       walletUrl,
-      totalUsd: events.reduce((sum, event) => sum + event.usd, 0),
+      events,
+      once: boughtOnce(events),
+    }))
+    .map(({ wallet, walletUrl, events, once }) => ({
+      wallet,
+      walletUrl,
+      totalUsd: once.usd,
+      folded: once.folded,
+      shared: sharedTransactions(events),
       newsCount: new Set(events.map((event) => event.newsId)).size,
       tokenCount: new Set(events.map((event) => event.mint)).size,
       events: [...events].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),

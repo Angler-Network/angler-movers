@@ -1,12 +1,13 @@
 import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { Badge } from '@/components/badge';
+import Link from 'next/link';
+import { Badge, pillClass } from '@/components/badge';
 import { CopyButton } from '@/components/copy-button';
 import { ExternalAnchor } from '@/components/external-link';
 import { RelativeTime } from '@/components/relative-time';
 import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
 import { marketTable as M } from '@/components/ui/market-table';
-import { formatAddress, formatUsd, isBotLike, signedUsd } from '@/src/core';
+import { formatAddress, formatUsd, isBotLike, sharedText, signedUsd } from '@/src/core';
 import { type PnlRules, walletCounts } from '@/src/wallet-profile';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
@@ -15,8 +16,12 @@ type Tag = { label: string; title: string };
 const BOT_TITLE =
   "CoinGecko's profit and loss line for the whole wallet reads like a router or a bot: mostly stablecoin, or far above what the wallet bought before these news items. A hint, not a finding.";
 
-/** What the wallet sold over its events; absent when an event does not say, so a sum never hides a gap. */
+/**
+ * What the wallet sold over its events; absent when an event does not say, so a sum never hides a
+ * gap, and when two windows overlap, so a sell is never counted twice.
+ */
 function soldOf(buyer: RepeatBuyer): number | undefined {
+  if (buyer.folded > 0) return undefined;
   const sold = buyer.events.map((event) => event.soldUsd);
   return sold.every((usd) => usd !== undefined)
     ? sold.reduce<number>((sum, usd) => sum + (usd ?? 0), 0)
@@ -91,7 +96,14 @@ export function RepeatBuyersTable({
         const line = lines.get(buyer.wallet);
         const bot = isBotLike(line, buyer.totalUsd, rules);
         const net = sold === undefined ? undefined : signedUsd(buyer.totalUsd - sold);
-        const soldText = sold === undefined ? 'not stored' : sold === 0 ? 'none' : formatUsd(sold);
+        const soldText =
+          buyer.folded > 0
+            ? 'not summed, because the windows of some events overlap'
+            : sold === undefined
+              ? 'not stored'
+              : sold === 0
+                ? 'none'
+                : formatUsd(sold);
         const [last] = buyer.events;
         return (
           <tbody
@@ -118,6 +130,15 @@ export function RepeatBuyersTable({
                     <ExternalLink className="size-4" aria-hidden />
                   </ExternalAnchor>
                 </span>
+                {buyer.shared[0] && (
+                  <Link
+                    href={`/who-knew/tx/${buyer.shared[0].tx}`}
+                    title="One transaction is the largest purchase before several news items: their windows overlap. It is one purchase, counted once."
+                    className={`${pillClass('warn')} mr-1 py-0.5 underline`}
+                  >
+                    {sharedText(buyer.shared)}
+                  </Link>
+                )}
                 {tags(buyer, bot).map(({ label, title }) => (
                   <Badge key={label} tone="warn" title={title} className="mr-1">
                     {label}
@@ -130,7 +151,10 @@ export function RepeatBuyersTable({
               <td className={NUMBER_CELL}>
                 {net ?? (
                   <span className={M.missing}>
-                    —<span className="sr-only">sales not stored</span>
+                    —
+                    <span className="sr-only">
+                      {buyer.folded > 0 ? 'sales not summed: windows overlap' : 'sales not stored'}
+                    </span>
                   </span>
                 )}
               </td>

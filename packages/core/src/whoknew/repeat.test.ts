@@ -10,6 +10,7 @@ import type { WhoKnewNote } from './model.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown, repeatTerminal, soldText } from './repeat-text.ts';
 import { createWhoKnew } from './service.ts';
+import { sharedText } from './shared-tx.ts';
 
 /** What a reader must never be told: nothing here accuses a wallet. */
 const ACCUSATION =
@@ -39,6 +40,8 @@ interface Spec {
   coinName?: string;
   /** The words around the match when it stood in the summary; defaults to the title. */
   quote?: string;
+  /** The window before publication, `<from> to <to>`; defaults to an empty one at the publication. */
+  window?: string;
 }
 
 /** A Who knew note with the evidence its summary points to. */
@@ -52,6 +55,7 @@ function noteOf({
   url = `https://news.test/${newsId}`,
   coinName,
   quote = title,
+  window = `${publishedAt} to ${publishedAt}`,
 }: Spec) {
   const evidence: Evidence[] = [];
   const add = (
@@ -71,7 +75,6 @@ function noteOf({
     });
     return id;
   };
-  const window = `${publishedAt} to ${publishedAt}`;
   const summary = pools.map((pool, index) => ({
     pool: add('trades', `Pool${index}`, 'address', `https://pool.test/${index}`),
     series: pool.series ?? ('all' as const),
@@ -563,5 +566,77 @@ describe('soldText', () => {
     [{}, 'the note holds no figure for what it sold in the window'],
   ])('says what the wallet sold in plain words: %j', (event, text) => {
     expect(soldText(event)).toBe(text);
+  });
+});
+
+describe('repeatEarlyBuyers: one trade under several headlines', () => {
+  // Three news items about one token, published 90 s apart: their 15-minute windows overlap and the
+  // same transaction is the largest purchase of the wallet before each.
+  const at = (time: string) => `2026-11-19T${time}.000Z`;
+  const overlapping = [
+    ['11:00:00', '10:45:00'],
+    ['11:01:02', '10:46:02'],
+    ['11:01:31', '10:46:31'],
+  ].map(([published = '', from = ''], index) =>
+    noteOf({
+      newsId: 10 + index,
+      symbol: 'SOL',
+      title: `Headline ${index}`,
+      publishedAt: at(published),
+      window: `${at(from)} to ${at(published)}`,
+      pools: [covered({ wallet: 'W', usd: 5_000 + index, tx: 'SharedSig', txUsd: 5_000 })],
+    }),
+  );
+  const apart = noteOf({
+    newsId: 20,
+    symbol: 'SOL',
+    title: 'A later headline',
+    publishedAt: at('15:00:00'),
+    window: `${at('14:45:00')} to ${at('15:00:00')}`,
+    pools: [covered({ wallet: 'W', usd: 100, tx: 'OtherSig' })],
+  });
+
+  it('flags the transaction once, with the headlines it is the evidence under', () => {
+    const [buyer] = read([...overlapping, apart]).buyers;
+    expect(buyer?.newsCount).toBe(4);
+    expect(buyer?.shared).toEqual([
+      {
+        tx: 'SharedSig',
+        txUrl: 'https://explorer.test/tx',
+        txUsd: 5_000,
+        noteIds: ['10-SOL', '11-SOL', '12-SOL'],
+      },
+    ]);
+    expect(sharedText(buyer?.shared ?? [])).toBe('3 headlines · 1 shared transaction');
+    expect(
+      repeatMarkdown(read([...overlapping, apart]), { coingeckoUrl: 'https://cg.test' }),
+    ).toContain('3 headlines · 1 shared transaction');
+  });
+
+  it('never sums the trades of overlapping windows twice', () => {
+    const [buyer] = read([...overlapping, apart]).buyers;
+    // The largest of the three overlapping figures, plus the window that stands apart.
+    expect(buyer?.totalUsd).toBe(5_002 + 100);
+    expect(buyer?.folded).toBe(2);
+  });
+
+  it('flags nothing and sums every event when no window overlaps another', () => {
+    const [buyer] = read([overlapping[0] as WhoKnewNote, apart]).buyers;
+    expect(buyer?.shared).toEqual([]);
+    expect(buyer?.folded).toBe(0);
+    expect(buyer?.totalUsd).toBe(5_000 + 100);
+  });
+
+  it('keeps windows of two tokens apart, even when they overlap in time', () => {
+    const other = noteOf({
+      newsId: 30,
+      symbol: 'BBB',
+      publishedAt: at('11:00:00'),
+      window: `${at('10:45:00')} to ${at('11:00:00')}`,
+      pools: [covered({ wallet: 'W', usd: 70 })],
+    });
+    const [buyer] = read([overlapping[0] as WhoKnewNote, other]).buyers;
+    expect(buyer?.totalUsd).toBe(5_000 + 70);
+    expect(buyer?.folded).toBe(0);
   });
 });
