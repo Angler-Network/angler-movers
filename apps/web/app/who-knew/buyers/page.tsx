@@ -9,6 +9,7 @@ import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
 import { ShowMore } from '@/components/show-more';
 import { StateFrame } from '@/components/state-frame';
 import {
+  byWalletTrack,
   EARLIER_NOTE,
   formatCount,
   formatPeriod,
@@ -21,6 +22,7 @@ import {
   REPEAT_LIMITS_SHORT,
   REPEAT_TOTAL,
   splitBotLike,
+  TRACK_METHOD,
   windowsNote,
   windowText,
 } from '@/src/core';
@@ -41,12 +43,20 @@ export default async function RepeatEarlyBuyers({
 }) {
   const config = loadConfig();
   const page = pageOf((await searchParams).page);
-  const { report, lines } = await repeatBuyersView(config);
-  const { buyers, windows } = report;
+  const { report, lines, tracks } = await repeatBuyersView(config);
+  const { windows } = report;
+  // The wallets with a track record first, best rate first with the number of notes shown; the rest as the list gives them.
+  const buyers = [...report.buyers].sort((a, b) => {
+    const [x, y] = [tracks.get(a.wallet), tracks.get(b.wallet)];
+    return x && y ? byWalletTrack(x, y) : x ? -1 : y ? 1 : 0;
+  });
   const covered = windows.filter((read) => read.covered).length;
   const size = config.webWhoKnewPageSize;
   const { rows, remaining } = paged(buyers, page, size);
-  const { traders, bots } = splitBotLike(rows, lines, (buyer) => buyer.totalUsd, config.whoKnew);
+  const split = splitBotLike(rows, lines, (buyer) => buyer.totalUsd, config.whoKnew);
+  const makers = split.traders.filter((buyer) => tracks.get(buyer.wallet)?.likelyMarketMaker);
+  const traders = split.traders.filter((buyer) => !makers.includes(buyer));
+  const bots = [...makers, ...split.bots];
 
   return (
     <div data-wide>
@@ -67,14 +77,24 @@ export default async function RepeatEarlyBuyers({
             {traders.length > 0 && (
               <MarketFrame
                 title="Wallets"
-                subtitle={`${buyers.length} ${plural(buyers.length, 'wallet')} among the largest buyers before more than one news item, the most news items first`}
+                subtitle={`${buyers.length} ${plural(buyers.length, 'wallet')} among the largest buyers before more than one news item, best track record first`}
               >
-                <RepeatBuyersTable buyers={traders} lines={lines} rules={config.whoKnew} />
+                <RepeatBuyersTable
+                  buyers={traders}
+                  lines={lines}
+                  rules={config.whoKnew}
+                  tracks={tracks}
+                />
               </MarketFrame>
             )}
             {bots.length > 0 && (
-              <FoldCard title={`Likely routers and bots (${bots.length})`}>
-                <RepeatBuyersTable buyers={bots} lines={lines} rules={config.whoKnew} />
+              <FoldCard title={`Likely market makers and bots (${bots.length})`}>
+                <RepeatBuyersTable
+                  buyers={bots}
+                  lines={lines}
+                  rules={config.whoKnew}
+                  tracks={tracks}
+                />
               </FoldCard>
             )}
             <ShowMore
@@ -90,6 +110,7 @@ export default async function RepeatEarlyBuyers({
         <FoldCard title="How the list is made" hint="method and the notes read">
           <p className="mb-2 text-body text-app-muted">{REPEAT_INTRO}</p>
           <p className="mb-2 text-body text-app-muted">{REPEAT_LIMITS}</p>
+          <p className="mb-2 text-body text-app-muted">{TRACK_METHOD}</p>
           <p className="mb-2 text-body text-app-muted">
             {formatCount(report.notesRead)} {plural(report.notesRead, 'note')} read; {covered} of
             the {windows.length} listed hold the whole window of their publication.{' '}

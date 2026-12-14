@@ -19,6 +19,7 @@ import {
   pnlText,
   SHARED_TX_LIMITS,
   sharedText,
+  signedPct,
   soldText,
   windowText,
 } from '@/src/core';
@@ -178,6 +179,9 @@ export function Events({ buyer }: { buyer: RepeatBuyer }) {
               . {sentenceCase(soldText(event))}.
             </p>
             <p className="text-app-muted">
+              {event.priceAfterPct !== undefined && (
+                <>Price in the hour after: {signedPct(event.priceAfterPct)}. </>
+              )}
               Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
               {event.earlier && <>{sentenceCase(EARLIER_NOTE)}. </>}
             </p>

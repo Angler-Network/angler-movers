@@ -4,6 +4,7 @@ import type { Evidence } from '../model.ts';
 import { isCurrent } from '../store/format.ts';
 import type { PoolSummary, WhoKnewNote } from './model.ts';
 import { boughtOnce, sharedTransactionSchema, sharedTransactions } from './shared-tx.ts';
+import { leadPool, numberOf } from './verdict.ts';
 
 /** What one wallet bought before the publication of one news item, in the pools of one token. */
 const repeatEventSchema = z.object({
@@ -49,6 +50,11 @@ const repeatEventSchema = z.object({
    */
   soldUsd: z.number().optional(),
   soldCount: z.number().int().optional(),
+  /**
+   * The change of the lead pool price in the hour after the publication, a stored figure of the note.
+   * Absent when the note holds no price after, or one that is not complete.
+   */
+  priceAfterPct: z.number().optional(),
   /** The window before publication: `<from> to <to>`, ISO. */
   window: z.string(),
   /** The trade data holds the whole window, in every pool the wallet is listed in. */
@@ -123,6 +129,18 @@ const textOf = (byId: ById, id: string | undefined) => {
 };
 
 const isCovered = (byId: ById, pool: PoolSummary) => textOf(byId, pool.covered) === 'yes';
+
+/**
+ * The change of the lead pool price over the horizon after the publication. Undefined where the note
+ * has none, or was written before the horizon ended and not yet read again: a figure that is not
+ * final is not counted.
+ */
+function priceAfterOf(note: WhoKnewNote, byId: ById, pools: readonly PoolSummary[]) {
+  if (note.priceAfter?.complete === false) return undefined;
+  const after = leadPool(pools, byId)?.after;
+  if (textOf(byId, after?.complete) === 'no') return undefined;
+  return numberOf(byId, after?.change);
+}
 
 /** The window every pool of a note shares: the publication fixes it. */
 function windowOf(byId: ById, pools: readonly PoolSummary[]): string | undefined {
@@ -200,7 +218,12 @@ function purchasesOf(byId: ById, pool: PoolSummary, minBuyUsd: number): Purchase
 }
 
 /** A wallet's purchases in one note, as one event: the sum over the pools, and its largest transaction. */
-function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase[]): RepeatEvent {
+function eventOf(
+  note: WhoKnewNote,
+  window: string,
+  purchases: readonly Purchase[],
+  priceAfterPct: number | undefined,
+): RepeatEvent {
   const solds = purchases.flatMap((p) => (p.sold ? [p.sold] : []));
   const sold =
     solds.length === purchases.length
@@ -230,6 +253,7 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
     largeTradesOnly: purchases.some((p) => p.large),
     signerOnly: purchases.some((p) => p.signerOnly),
     ...sold,
+    ...(priceAfterPct !== undefined && { priceAfterPct }),
     window,
     covered: purchases.every((p) => p.covered),
     demo: note.demo,
@@ -237,18 +261,14 @@ function eventOf(note: WhoKnewNote, window: string, purchases: readonly Purchase
   };
 }
 
-/**
- * The wallets that were among the largest buyers before the publication of more than one news
- * item, from the stored Who knew notes. A wallet is listed once per news item it is a largest buyer
- * before, with at least `minBuyUsd` bought and more bought than sold (a wallet that sold as much or
- * more is in the note's `boughtAndSold`, not here); the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
- * buyers to read and is left out. Nothing here says why a wallet bought or who owns it: it is
- * a list of what the trade data holds, window by window.
- */
-export function repeatEarlyBuyers(
-  notes: readonly WhoKnewNote[],
-  { maxWindows, minBuyUsd }: { maxWindows: number; minBuyUsd: number },
-): RepeatReport {
+/** What each wallet bought before each news item, from the stored notes: the events and the windows read. */
+export interface CollectedEvents {
+  byWallet: Map<string, { walletUrl: string; events: RepeatEvent[] }>;
+  windows: WindowRead[];
+}
+
+/** A wallet is listed once per news item it is a largest buyer before, with at least `minBuyUsd` bought and more bought than sold. */
+export function collectEvents(notes: readonly WhoKnewNote[], minBuyUsd: number): CollectedEvents {
   const windows: WindowRead[] = [];
   const byWallet = new Map<string, { walletUrl: string; events: RepeatEvent[] }>();
 
@@ -274,6 +294,7 @@ export function repeatEarlyBuyers(
       earlier: !isCurrent('whoknew', note.format),
     });
 
+    const priceAfterPct = priceAfterOf(note, byId, pools);
     const perWallet = new Map<string, Purchase[]>();
     for (const pool of pools) {
       for (const purchase of purchasesOf(byId, pool, minBuyUsd)) {
@@ -285,10 +306,26 @@ export function repeatEarlyBuyers(
         walletUrl: purchases[0]?.walletUrl ?? '',
         events: [],
       };
-      known.events.push(eventOf(note, window, purchases));
+      known.events.push(eventOf(note, window, purchases, priceAfterPct));
       byWallet.set(wallet, known);
     }
   }
+  return { byWallet, windows };
+}
+
+/**
+ * The wallets that were among the largest buyers before the publication of more than one news
+ * item, from the stored Who knew notes. A wallet is listed once per news item it is a largest buyer
+ * before, with at least `minBuyUsd` bought and more bought than sold (a wallet that sold as much or
+ * more is in the note's `boughtAndSold`, not here); the count of news items, not of events, ranks the list. A note built before notes carried a summary has no
+ * buyers to read and is left out. Nothing here says why a wallet bought or who owns it: it is
+ * a list of what the trade data holds, window by window.
+ */
+export function repeatEarlyBuyers(
+  notes: readonly WhoKnewNote[],
+  { maxWindows, minBuyUsd }: { maxWindows: number; minBuyUsd: number },
+): RepeatReport {
+  const { byWallet, windows } = collectEvents(notes, minBuyUsd);
 
   const buyers = [...byWallet]
     .map(([wallet, { walletUrl, events }]) => ({ wallet, walletUrl, events }))

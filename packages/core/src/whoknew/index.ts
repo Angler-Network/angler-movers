@@ -51,7 +51,9 @@ export {
   repeatMarkdown,
   repeatTerminal,
   soldText,
+  TRACK_METHOD,
   tokensText,
+  trackText,
   WHOKNEW_EMPTY,
   WHOLE_WINDOW,
   windowsNote,
@@ -83,6 +85,14 @@ export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export type { PoolTrades, StoredTrade } from './stored-trades.ts';
 export { terminalNote } from './terminal.ts';
 export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './token-answer.ts';
+export {
+  byWalletTrack,
+  type WalletTrack,
+  type WalletTrackNote,
+  type WalletTrackReport,
+  walletTrackRecords,
+  walletTrackSchema,
+} from './track-record.ts';
 export { priceAfterUpdated } from './updated.ts';
 export {
   leadPool,

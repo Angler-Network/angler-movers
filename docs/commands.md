@@ -54,7 +54,7 @@ Routes that are not pages:
 
 | Route | What it gives |
 | --- | --- |
-| `/api/who-knew`, `/api/moves`, `/api/wallets`, `/api/grades` | The read-only JSON of the stored notes, with the OpenAPI schema at `/api/openapi.json`. [docs/agents.md](agents.md) has the query and the limit of each. |
+| `/api/who-knew`, `/api/moves`, `/api/wallets`, `/api/wallets/track-record`, `/api/wallets/<address>`, `/api/grades` | The read-only JSON of the stored notes, with the OpenAPI schema at `/api/openapi.json`. [docs/agents.md](agents.md) has the query and the limit of each. |
 | `/api/health` | The status of the instance: `status` (`ok` or `degraded`), the `commit` of the image, `demo`, `lastCheckAt`, `watchers` (`running` or `stopped`), the state of each service in `dependencies`, and what the Who knew watcher read, skipped and wrote in the last `WHOKNEW_ACTIVITY_HOURS` hours in `whoKnew`. It never holds a key, a URL or an error body. Watchers count as stopped when none finished a pass in `STATUS_STALE_SEC` seconds (1200 by default). |
 | `/mcp` | The MCP server over Streamable HTTP. It reads the stored notes only. See [MCP server](mcp.md). |
 | `/llms.txt` | The summary for agents, as plain text. |

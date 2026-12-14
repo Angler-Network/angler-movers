@@ -6,7 +6,7 @@ This page tells an agent, or the person who connects one, how to read the data o
 
 - **Who knew?** For each news item about a Solana token, what traded in the token's top pools in the window before publication. The verdict says if the flow was unusual against the period before. The note lists the largest buyers and gives the price change after the news.
 - **Why did a token move?** A move note gives the price action, the liquidity and the news, with the cause where the data shows one.
-- **Repeat early buyers.** These are wallets that were among the largest buyers before more than one news item.
+- **Repeat early buyers.** These are wallets that were among the largest buyers before more than one news item. Each has a track record: in how many notes it bought before the news (N), and in how many the price followed (K). It counts what the data holds, not what a wallet knew.
 - **Track record.** Each move note states three calls for the next hour. The agent grades each call one hour later against CoinGecko candles.
 
 Every figure is a stored data point with its source. The model writes no number.
@@ -86,6 +86,8 @@ curl -s 'https://movers.angler.network/api/who-knew?sort=strongest&label=unusual
 | `/api/who-knew/{id}` | One full note: verdict, pool summaries, evidence with sources, buyers, chart and the trades that the figures add up. |
 | `/api/moves`, `/api/moves/{id}` | Move notes, newest first, and one note. Query: `limit`, `offset`. |
 | `/api/wallets` | The repeat early buyers and the notes the list reads. |
+| `/api/wallets/track-record` | The track record of wallets before news: for each wallet, `n` (notes where it was a top net buyer before the publication, with a complete price after), `k` (of those, notes where the pool price rose in the hour after), `rate` (`k / n`, given from `minRateNotes` notes, else `null`), `likelyMarketMaker`, `lastNoteAt`, and `notes[]` with `id`, `symbol`, `mint`, `publishedAt`, `netUsd`, `priceAfterPct`, and the page of each note. Ranked by rate, then by `n`. Likely market makers and bots are left out unless `includeMarketMakers=true`. Query: `includeMarketMakers`, `limit` (1 to 100), `offset`. |
+| `/api/wallets/{address}` | The same record for one wallet, with `self`. 404 when no stored note lists the wallet as a top net buyer. |
 | `/api/grades` | Each graded call. |
 
 ```sh

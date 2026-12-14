@@ -62,6 +62,13 @@ export const whoKnewEnvShape = {
   ).pipe(z.array(base58Address)),
   WHOKNEW_STABLE_SHARE: z.coerce.number().min(0).max(1).default(0.5),
   WHOKNEW_PNL_OUTSIZED_RATIO: z.coerce.number().positive().default(1_000),
+  // The track record of a wallet before news (price after, in the direction of its net buy): the rate is shown from this many notes.
+  WHOKNEW_TRACK_MIN_RATE_NOTES: z.coerce.number().int().min(1).default(3),
+  // The track record list holds the wallets that were a top buyer before at least this many notes with a price after.
+  WHOKNEW_TRACK_MIN_NOTES: z.coerce.number().int().min(1).default(2),
+  // A wallet reads as a likely market maker or bot when the number of its tokens, or the share it sold of what it bought, is above this
+  // quantile (0 to 1) of the same figure over all wallets of the notes read. The cut is computed from the notes, never listed by hand.
+  WHOKNEW_TRACK_MAKER_QUANTILE: z.coerce.number().gt(0).lt(1).default(0.9),
 };
 
 const whoKnewEnvSchema = z.object(whoKnewEnvShape);
@@ -117,6 +124,9 @@ export function buildWhoKnewConfig(env: z.infer<typeof whoKnewEnvSchema>) {
     stableMints: env.WHOKNEW_STABLE_MINTS,
     stableShare: env.WHOKNEW_STABLE_SHARE,
     pnlOutsizedRatio: env.WHOKNEW_PNL_OUTSIZED_RATIO,
+    trackMinRateNotes: env.WHOKNEW_TRACK_MIN_RATE_NOTES,
+    trackMinNotes: env.WHOKNEW_TRACK_MIN_NOTES,
+    trackMakerQuantile: env.WHOKNEW_TRACK_MAKER_QUANTILE,
     walletLinesFile: 'whoknew-wallet-lines.json',
     tokenAnswerTtlSec: env.WHOKNEW_TOKEN_ANSWER_TTL_SEC,
     tokenReadsPerHour: env.WHOKNEW_TOKEN_READS_PER_HOUR,
