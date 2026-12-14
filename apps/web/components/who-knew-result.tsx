@@ -154,7 +154,7 @@ export function WhoKnewResult({
       </ul>
       {(buying.median || selling.median) && (
         <p className="mt-1 text-label text-app-muted sm:mt-2">
-          Median price in {horizon} after: <Median name="buying" group={buying} />
+          Median price change in {horizon} after: <Median name="buying" group={buying} />
           {buying.median && selling.median && ', '}
           <Median name="selling" group={selling} />
           <span className="hidden sm:inline">, each the figure of one note</span>.
