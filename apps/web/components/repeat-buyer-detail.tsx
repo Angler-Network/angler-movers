@@ -22,6 +22,7 @@ import {
   soldText,
   windowText,
 } from '@/src/core';
+import { sentenceCase } from '@/src/format';
 import {
   botReason,
   NO_PNL_RECORD,
@@ -174,13 +175,11 @@ export function Events({ buyer }: { buyer: RepeatBuyer }) {
                   )
                 </>
               )}
-              . <span className="inline-block first-letter:uppercase">{soldText(event)}</span>.
+              . {sentenceCase(soldText(event))}.
             </p>
             <p className="text-app-muted">
               Window {formatPeriod(event.window)}: {windowText(event.covered)}.{' '}
-              {event.earlier && (
-                <span className="inline-block first-letter:uppercase">{EARLIER_NOTE}. </span>
-              )}
+              {event.earlier && <>{sentenceCase(EARLIER_NOTE)}. </>}
             </p>
           </li>
         ))}
