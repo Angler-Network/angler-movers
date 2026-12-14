@@ -20,6 +20,7 @@ import {
   swapIn,
 } from '../src/recorder/index.ts';
 import { fetchRecentNews, recordNews } from '../src/sources/angler/index.ts';
+import { fetchRelated } from '../src/sources/angler/related.ts';
 import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
 import { createRpc } from '../src/sources/solana/index.ts';
 
@@ -117,6 +118,7 @@ async function main(): Promise<void> {
                 recentNews: async (from, to, limit) =>
                   (await pacer(() => fetchRecentNews(newsOptions, from, limit, undefined, to)))
                     .items,
+                related: (id) => pacer(() => fetchRelated(newsOptions, id)),
               },
               { now, warn },
             )

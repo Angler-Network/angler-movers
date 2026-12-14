@@ -12,6 +12,7 @@ import {
   poolFlow,
   rangeSeries,
 } from '../prenews/index.ts';
+import type { RelatedSource } from '../sources/angler/related.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
@@ -27,6 +28,8 @@ export interface BuildDeps {
   config: Config;
   source: ReadSource;
   transfers: TransferSource;
+  /** Absent where the first publication check is not run. */
+  related?: RelatedSource;
   warn: (message: string) => void;
   now: () => number;
 }

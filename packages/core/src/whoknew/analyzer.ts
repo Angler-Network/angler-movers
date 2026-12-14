@@ -2,6 +2,7 @@ import type { NewsEvent } from '../arrival/event.ts';
 import type { Config } from '../config.ts';
 import { fixturesRoot } from '../fixtures.ts';
 import { readManifest } from '../manifest.ts';
+import { createRelatedSource, type RelatedSource } from '../sources/angler/related.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
@@ -33,6 +34,7 @@ export function createAnalyzer(
   source: CoingeckoSource,
   warn: (message: string) => void,
   transfers: TransferSource = createTransferSource(config),
+  related: RelatedSource = createRelatedSource(config),
 ): Analyzer {
   const recording = config.demoMode
     ? readManifest(fixturesRoot(config)).then(({ recordedAt, whoknew }) =>
@@ -42,7 +44,7 @@ export function createAnalyzer(
 
   const deps = async (): Promise<BuildDeps> => {
     const recordedAt = recording ? await recording : undefined;
-    return { config, source, transfers, warn, now: () => recordedAt ?? Date.now() };
+    return { config, source, transfers, related, warn, now: () => recordedAt ?? Date.now() };
   };
 
   const committer = createCommitter(config, warn);

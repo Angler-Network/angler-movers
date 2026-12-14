@@ -1,11 +1,17 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import { foreignTitle, ownTitle } from '../arrival/translation.ts';
+import { errorName } from '../error-name.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { iso, MS_PER_SEC } from '../time.ts';
+import {
+  firstPublicationItems,
+  firstPublicationSummary,
+  type RelatedRead,
+} from './first-publication.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {
   type BuildDeps,
@@ -48,6 +54,7 @@ function assembleNote(
   evidence: WhoKnewNote['evidence'],
   chart: WhoKnewNote['chart'],
   trades: NonNullable<WhoKnewNote['trades']>,
+  firstPublication: WhoKnewNote['firstPublication'],
 ): WhoKnewNote {
   const { draft, summary, brief, why, afterParts } = built;
   const foreign = foreignTitle(event);
@@ -76,6 +83,7 @@ function assembleNote(
     trades,
     ...(why && { why }),
     brief,
+    ...(firstPublication && { firstPublication }),
     evidence,
     priceAfter: {
       horizonEndsAt: iso(horizonEnd),
@@ -86,6 +94,18 @@ function assembleNote(
     createdAt: at,
     demo: deps.config.demoMode,
   };
+}
+
+/** The items Angler groups with the news, or a failed read; undefined when they cannot be read here. */
+async function readRelated(event: NewsEvent, deps: BuildDeps): Promise<RelatedRead | undefined> {
+  if (!deps.related) return undefined;
+  try {
+    const items = await deps.related.related(event.newsId);
+    return items && { items };
+  } catch (error) {
+    deps.warn(`whoknew: related stories of news ${event.newsId} not read: ${errorName(error)}`);
+    return { failed: true };
+  }
 }
 
 /**
@@ -126,6 +146,9 @@ export async function finish(
     return null;
   }
 
+  const related = await readRelated(event, deps);
+  const check = { event, at: input.at, config: deps.config };
+  if (related) items.push(...firstPublicationItems(related, chosen, check));
   const { evidence, ids } = numberKeyed(items, deps.warn);
   const ordered = tradedFirst(chosen);
   const built = buildDraft(
@@ -157,5 +180,6 @@ export async function finish(
       const id = ids.get(`${pool}.address`);
       return id ? [{ pool: id, ...trades }] : [];
     }),
+    related && firstPublicationSummary(related, ordered, ids, event),
   );
 }

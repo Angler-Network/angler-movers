@@ -11,6 +11,7 @@ import { EarlierNote } from '@/components/earlier-note';
 import { EvidenceGroups } from '@/components/evidence-groups';
 import { EvidenceTable } from '@/components/evidence-table';
 import { FigureSheet } from '@/components/figure-sheet';
+import { FirstPublicationCheck } from '@/components/first-publication';
 import { FlowChartCard } from '@/components/flow-chart-card';
 import { NoteFacts } from '@/components/note-facts';
 import { NoteHeader } from '@/components/note-header';
@@ -120,6 +121,11 @@ export default async function WhoKnewPage({ params }: Props) {
           )}
           <BoughtAndSold summary={lead} byId={byId} />
           <AttributionLine text={attribution.text} url={attribution.url} className="mt-2" />
+        </Card>
+      )}
+      {note.firstPublication && (
+        <Card title="First publication check">
+          <FirstPublicationCheck check={note.firstPublication} pool={lead?.pool} byId={byId} />
         </Card>
       )}
       <div className="space-y-1 px-1">
