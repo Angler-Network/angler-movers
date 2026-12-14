@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 
+/** Theme colours: the fixed amber of the dark theme reads at 2 to 1 on the white card of the light one. */
 const TONE = {
-  breaking: 'border-[#ef5350]/60 text-[#ef5350]',
-  important: 'border-[#f5a524]/60 text-[#f5a524]',
+  breaking: 'border-severity-breaking/60 text-severity-breaking',
+  important: 'border-severity-important/60 text-severity-important',
   neutral: 'border-app-hairline-strong text-app-ink',
 } as const;
 
