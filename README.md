@@ -4,7 +4,7 @@
 
 An autonomous Solana research agent: it watches moves, investigates the onchain trades around them and checks its own calls against CoinGecko data. Every figure links to the data behind it. Powered by [CoinGecko API](https://www.coingecko.com/en/api/).
 
-[Watch the agent work](https://movers.angler.network/run): one recorded run of the move agent, from the move it found to the grade of its note, step by step.
+[Watch the agent work](https://movers.angler.network/run): one recorded run of the move agent, from the move it found or the token it was asked about to the grade of its note, step by step.
 
 - **Live:** <https://movers.angler.network>
 - **Video:** no video is published yet. The animation below shows the main flow. When `DEMO_VIDEO_URL` is set, the site footer links to the video. The script of the video, shot by shot, is in [docs/demo-script.md](docs/demo-script.md).
@@ -35,7 +35,7 @@ Three example notes on the live instance:
 
 - [Who knew? PUMP: unusual buying before the news](https://movers.angler.network/who-knew/1181117-pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn). Written by fixed rules from the trades, with no model.
 - [Who knew? MET: unusual buying before the news](https://movers.angler.network/who-knew/897131-METvsvVRapdj9cFLzq4Tr43xK4tAjQfwX76z3n6mWQL). Written by fixed rules from the trades, with no model.
-- [Move note: ORDILINK +49.56% in the graded hour](https://movers.angler.network/notes/c67ce6a3-54c2-4243-bbe8-16a4456d4953). Written by a language model; every figure is checked against its stored source, and the size and risk calls were graded one hour later.
+- [Move note: ORDILINK +69.17% in 1h](https://movers.angler.network/notes/c67ce6a3-54c2-4243-bbe8-16a4456d4953). Written by a language model; every figure is checked against its stored source. [Its recorded run](https://movers.angler.network/run?note=c67ce6a3-54c2-4243-bbe8-16a4456d4953) ends with the grade one hour later: the price rose +49.56% in the graded hour.
 
 The demo command prints the Who knew note of a recorded news item: the verdict, a table, the buyers and the numbered sources. `.nvmrc` pins Node.js 24, the version CI runs; the deploy image runs 26. When the output is piped, or with `--markdown`, it prints the Markdown note with a link on every figure. [Live instance](https://movers.angler.network) | [Run it](#run-the-demo) | [What to check](#what-to-check) | [What is new](#what-is-new-in-this-project) | [For agents](docs/agents.md)
 
