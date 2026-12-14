@@ -89,7 +89,7 @@ GitHub Actions builds the image on every push to `main` (`.github/workflows/imag
 - `ghcr.io/angler-network/angler-movers:main`: the latest build of `main`.
 - `ghcr.io/angler-network/angler-movers:sha-<short commit>`: one build, for a pinned deploy or a rollback.
 
-The package is public, so the host pulls it without a login. If it is ever made private, run `docker login ghcr.io` on the host first with a token that has only the `read:packages` scope.
+The package is private. Before the host pulls, run `docker login ghcr.io` on the host with a token that has only the `read:packages` scope. A pull without the login fails with `denied`.
 
 Every image carries the commit it was built from (the build argument `GIT_SHA`, which sets `MOVERS_COMMIT`; do not set it by hand). `GET /api/health` answers with it, for example `{"status":"ok","commit":"<sha>", ...}`, with more fields: `demo`, `lastCheckAt`, `watchers` (`running` or `stopped`), `dependencies` (the state of each service) and `whoKnew` (what the Who knew watcher read, skipped and wrote in the last `WHOKNEW_ACTIVITY_HOURS` hours). In live mode `status` is `degraded` when a service is failing or no watcher finished a pass in `STATUS_STALE_SEC` seconds (1200 by default). The answer is HTTP 200 in both cases. After a deploy, compare the commit with `main` to know the new image is live. The container health check uses the same route.
 
