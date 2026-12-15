@@ -1,9 +1,7 @@
 'use client';
 
-import { ExternalLink, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { FigureTradesTable, shorten } from '@/components/note/figures/figure-trades-table.tsx';
-import { CopyButton } from '@/components/ui/copy-button.tsx';
+import { FigureSheetBody } from '@/components/note/figures/figure-sheet-body.tsx';
 import type { FigureDetails } from '@/src/notes/view/figure-details.ts';
 
 /**
@@ -51,76 +49,14 @@ export function FigureSheet({ details }: { details: FigureDetails }) {
       className="m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-2xl border border-app-hairline-strong bg-app-card p-0 text-app-ink backdrop:bg-black/60 sm:m-auto sm:max-w-xl sm:rounded-2xl"
     >
       {figure && (
-        <div className="flex max-h-[85dvh] flex-col">
-          <div className="flex items-start justify-between gap-4 border-b border-app-hairline px-5 py-4">
-            <div className="min-w-0">
-              <h2 id="figure-sheet-title" className="text-body font-semibold">
-                {figure.heading ?? figure.label}
-              </h2>
-              <p className="mt-1 text-section font-semibold [overflow-wrap:anywhere]">
-                {figure.value}
-              </p>
-              {figure.heading && <p className="mt-1 text-label text-app-muted">{figure.label}</p>}
-            </div>
-            <button
-              type="button"
-              onClick={() => dialog.current?.close()}
-              aria-label="Close"
-              className="inline-flex size-11 shrink-0 items-center justify-center rounded-control text-app-muted hover:text-app-ink"
-            >
-              <X className="size-5" aria-hidden />
-            </button>
-          </div>
-          <div className="overflow-y-auto px-5 py-4">
-            {trades.length > 0 ? (
-              <>
-                {figure.receiver && (
-                  <p className="mb-2 text-label text-app-muted">
-                    These are the trades of the signer. The wallet that received the token is{' '}
-                    <a
-                      href={`${details.explorer.account}${figure.receiver}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-mono underline"
-                      title={figure.receiver}
-                    >
-                      {shorten(figure.receiver)}
-                    </a>
-                    .
-                  </p>
-                )}
-                <FigureTradesTable
-                  trades={trades}
-                  measure={figure.measure}
-                  all={all}
-                  onShowAll={() => setAll(true)}
-                  explorer={details.explorer}
-                />
-              </>
-            ) : (
-              <p className="text-body text-app-muted">{figure.what}</p>
-            )}
-            <h3 className="mt-5 text-label text-app-muted">API call</h3>
-            <div className="mt-1 flex items-start gap-2 rounded-inset bg-app-chip py-1 pl-3 pr-1">
-              <code className="min-w-0 flex-1 py-1.5 font-mono text-label text-app-muted [overflow-wrap:anywhere]">
-                GET {figure.endpoint}
-              </code>
-              <CopyButton value={`GET ${figure.endpoint}`} label="Copy the API call" />
-            </div>
-            <p className="mt-1 text-label text-app-faint">
-              Read {figure.read}. The key is not shown.
-            </p>
-            <a
-              href={figure.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex min-h-11 items-center gap-1.5 text-body underline"
-            >
-              Open the source page
-              <ExternalLink className="size-4" aria-hidden />
-            </a>
-          </div>
-        </div>
+        <FigureSheetBody
+          figure={figure}
+          trades={trades}
+          explorer={details.explorer}
+          all={all}
+          onShowAll={() => setAll(true)}
+          onClose={() => dialog.current?.close()}
+        />
       )}
     </dialog>
   );
