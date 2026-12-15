@@ -84,6 +84,28 @@ export const baseOf = (request: Request, config: Config) =>
 export const queryOf = (request: Request) =>
   Object.fromEntries(new URL(request.url).searchParams.entries());
 
+/** What a zod schema gives back: enough of its shape to read a query without importing zod here. */
+type QuerySchema<T> = {
+  safeParse(input: unknown):
+    | { success: true; data: T }
+    | {
+        success: false;
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] };
+      };
+};
+
+/** The query of a request read with `schema`: its data, or the 400 answer that names every problem. */
+export function parsedQuery<T>(
+  request: Request,
+  config: Config,
+  schema: QuerySchema<T>,
+): { data: T } | { response: Response } {
+  const query = schema.safeParse(queryOf(request));
+  if (query.success) return { data: query.data };
+  const problems = query.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+  return { response: badRequest(config, problems) };
+}
+
 /** The address of the next page: the same query with the next offset. */
 export function nextOf(request: Request, nextOffset: number | undefined): string | undefined {
   if (nextOffset === undefined) return undefined;

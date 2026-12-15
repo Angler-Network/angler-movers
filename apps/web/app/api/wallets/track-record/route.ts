@@ -1,5 +1,5 @@
 import { loadConfig, walletTrackPage, walletTrackQuerySchema } from '@/src/core.ts';
-import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/lib/api.ts';
+import { baseOf, json, nextOf, parsedQuery, rateLimited } from '@/src/lib/api.ts';
 import { walletTrackReport } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';
@@ -12,12 +12,8 @@ export async function GET(request: Request): Promise<Response> {
   const config = loadConfig();
   const limited = rateLimited(request, config);
   if (limited) return limited;
-  const query = walletTrackQuerySchema.safeParse(queryOf(request));
-  if (!query.success)
-    return badRequest(
-      config,
-      query.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
-    );
+  const query = parsedQuery(request, config, walletTrackQuerySchema);
+  if ('response' in query) return query.response;
   const page = walletTrackPage(
     await walletTrackReport(config),
     query.data,
