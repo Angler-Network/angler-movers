@@ -46,7 +46,7 @@ The demo command prints the Who knew note of a recorded news item: the verdict, 
 | An original question | Reads the trades of a token's pools before each news item, and states what was bought, by which wallets, and what the price did after | `npm run demo`; [Who knew?](#who-knew) |
 | CoinGecko data | Pools, trades (including the trades range route), OHLCV, token info, top holders, gainers and losers, trending pools | [How CoinGecko API is used](#how-coingecko-api-is-used) |
 | Solana | Reads the receiving wallet of each listed buyer from the transaction, and the mint and freeze authority | [How Solana is used](#how-solana-is-used) |
-| Grounded figures | The model writes placeholders, never a digit; a check rejects a figure with no stored source | `packages/core/src/note/grounding.test.ts` |
+| Grounded figures | The model writes placeholders, never a digit; a check rejects a figure with no stored source | `packages/core/src/note/checks/grounding.test.ts` |
 | Honest results | Grades every call against candles. The direction call is not stated because it did not beat chance | The `/grades` page of the web view |
 | One result across all notes | A line on `/` and `/who-knew` counts the notes by verdict, each count linking to the filtered list, and gives the median price after buying from one note's stored figure. The MCP tool `list_notes` returns it as `whoKnewResult` | `/who-knew`; [docs/agents.md](docs/agents.md) |
 | Runs with no key | Demo mode replays recorded data in this repository | [Run the demo](#run-the-demo) |

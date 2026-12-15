@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import { EVIDENCE, MOVE } from '../testing/note-evidence.ts';
+import { checkGrounding } from './checks/grounding.ts';
 import { llmFixturesDir, loadNoteFixtures } from './fixtures.ts';
-import { checkGrounding } from './grounding.ts';
-import type { NoteModel } from './provider.ts';
-import { renderNote } from './render.ts';
+import type { NoteModel } from './llm/provider.ts';
+import { renderNote } from './render/render.ts';
 import { draftRejection, writeDraft, writeNote } from './write.ts';
 
 const good = {

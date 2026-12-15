@@ -1,4 +1,4 @@
-import { ELLIPSIS } from '../note/format.ts';
+import { ELLIPSIS } from '../note/render/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { SubjectField, SubjectMatch } from './subject-match.ts';
 import { languageName, summaryTranslated } from './translation.ts';

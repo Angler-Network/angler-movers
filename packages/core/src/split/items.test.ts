@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { type EvidenceDraft, numberEvidence } from '../evidence/draft.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
 import { anglerSource } from '../evidence/source.ts';
-import { checkGrounding } from '../note/grounding.ts';
+import { checkGrounding } from '../note/checks/grounding.ts';
 import { readSplits, splitItems } from './items.ts';
 import { splitSection } from './section.ts';
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { Move, Note } from '../model.ts';
-import { UngroundedNoteError } from '../note/placeholders.ts';
-import { buildConversation } from '../note/prompt.ts';
-import type { NoteModel } from '../note/provider.ts';
-import { renderNote } from '../note/render.ts';
+import { buildConversation } from '../note/llm/prompt.ts';
+import type { NoteModel } from '../note/llm/provider.ts';
+import { UngroundedNoteError } from '../note/render/placeholders.ts';
+import { renderNote } from '../note/render/render.ts';
 import { writeNote } from '../note/write.ts';
 import { silentEvidence } from '../testing/silent.ts';
 

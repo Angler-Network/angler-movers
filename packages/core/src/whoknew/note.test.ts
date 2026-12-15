@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
 import { loadConfig } from '../config/config.ts';
 import { checkGrounding, toPlainText } from '../note/index.ts';
-import { evidenceById } from '../note/placeholders.ts';
+import { evidenceById } from '../note/render/placeholders.ts';
 import {
   type RawTransfer,
   RpcUnavailableError,

@@ -3,7 +3,7 @@ import { detectMoves } from '../detect/index.ts';
 import { feedBySubject } from '../evidence/news-subject.ts';
 import { resolveMove } from '../explain/resolve.ts';
 import { loadDemoFixture } from '../note/index.ts';
-import type { NoteModel } from '../note/provider.ts';
+import type { NoteModel } from '../note/llm/provider.ts';
 import { hasSilentSection, isSilent, itemsInWindow } from '../silent/index.ts';
 import { toNewsFeed } from '../sources/angler/schema.ts';
 import { MANIFEST_FILE, type Manifest, readManifest } from '../util/manifest.ts';

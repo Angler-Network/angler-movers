@@ -1,6 +1,6 @@
-import { citedSources } from '../note/cited.ts';
-import { evidenceById, toPlainText } from '../note/placeholders.ts';
-import { firstSentences, type PostCard, shownFigure } from '../note/post-card.ts';
+import { citedSources } from '../note/render/cited.ts';
+import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
+import { firstSentences, type PostCard, shownFigure } from '../note/render/post-card.ts';
 import type { WhoKnewNote } from './model.ts';
 import { VERDICT_TEXT, type VerdictLabel, type VerdictRules, verdictOf } from './verdict.ts';
 
