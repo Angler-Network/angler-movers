@@ -1,4 +1,4 @@
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Expectation, ThreeCalls } from './expectation-schema.ts';

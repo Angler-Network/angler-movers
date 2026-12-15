@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { numberEvidence } from '../evidence/draft.ts';
 import { poolFlowItems } from './evidence.ts';
 import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from './testing.ts';

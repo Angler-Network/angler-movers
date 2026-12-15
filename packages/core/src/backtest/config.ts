@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import { z } from 'zod';
-import { csvList } from '../env-schema.ts';
+import { csvList } from '../config/env-schema.ts';
 
 /** Largest total of CoinGecko calls one backtest recording may make, across every run of it. */
 const CALL_CEILING = 49_999;

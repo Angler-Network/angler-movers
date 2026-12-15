@@ -2,11 +2,11 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { type ActivityReport, readActivity } from '../arrival/activity.ts';
-import type { Config } from '../config.ts';
-import { isMissingFile } from '../fs-error.ts';
+import type { Config } from '../config/config.ts';
 import { readBuffer } from '../prenews/buffer-file.ts';
-import type { Service } from '../service.ts';
-import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
+import { isMissingFile } from '../util/fs-error.ts';
+import type { Service } from '../util/service.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 import { SERVICES, writerStatusSchema } from './recorder.ts';
 
 /** `ok`: the last call answered. `failing`: the last call did not. `unknown`: no call seen yet. */

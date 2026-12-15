@@ -1,10 +1,10 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { entry, numberKeyed } from '../evidence/draft.ts';
 import { anglerSource, explorerSource } from '../evidence/source.ts';
 import type { Evidence } from '../model.ts';
 import { RELATED_ENDPOINT, type RelatedItem } from '../sources/angler/related.ts';
 import { citableUrl } from '../sources/angler/schema.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { FirstPublication, PublicationOutcome, WhoKnewNote } from './model.ts';
 
 /** What a view says for each outcome: the wording of the check, never a claim about what anyone knew. */

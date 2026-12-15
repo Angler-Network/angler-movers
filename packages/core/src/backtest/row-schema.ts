@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { base58Address } from '../address.ts';
 import { moveSchema } from '../model.ts';
+import { base58Address } from '../util/address.ts';
 
 const finite = z.number().finite();
 /** A figure the candles may not reach: a pool younger than the span, or a gap. Never filled in. */

@@ -1,7 +1,7 @@
 import { existsSync, renameSync } from 'node:fs';
 import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
-import { isMissingFile } from '../fs-error.ts';
+import { isMissingFile } from '../util/fs-error.ts';
 
 /** A scratch directory beside the fixtures, so the final swap is a rename on one file system. */
 export function createStaging(root: string): Promise<string> {

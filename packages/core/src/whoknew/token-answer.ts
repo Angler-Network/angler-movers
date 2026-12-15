@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { writeFileAtomic } from '../atomic-file.ts';
-import type { Config } from '../config.ts';
-import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
+import type { Config } from '../config/config.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 
 const answerSchema = z.object({
   /** What the agent knows about why the token has no note, from what CoinGecko and the Angler feed held. */

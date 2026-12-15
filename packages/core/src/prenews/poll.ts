@@ -1,8 +1,8 @@
-import type { Config } from '../config.ts';
-import { mapLimit } from '../detect/concurrency.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { errorName } from '../util/error-name.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { BufferState, PoolBuffer } from './buffer-file.ts';
 import type { PoolRef } from './scope.ts';
 import { observe, type Series, type SeriesRules } from './series.ts';

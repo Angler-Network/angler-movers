@@ -1,5 +1,5 @@
-import { base58Address } from '../address.ts';
 import type { Rpc } from '../sources/solana/index.ts';
+import { base58Address } from '../util/address.ts';
 import { type TokenAccount, tokenAccountsResultSchema, type WalletAccounts } from './schema.ts';
 
 /**

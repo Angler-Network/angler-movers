@@ -1,6 +1,6 @@
 import { createServer, type Server } from 'node:http';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SchemaError } from '../../http.ts';
+import { SchemaError } from '../../util/http.ts';
 import { fromApiItem, fromEnrichedMessage } from './arrived.ts';
 import { fetchNewsItem } from './feed.ts';
 import { apiNewsItemSchema, apiNewsPageSchema } from './schema.ts';

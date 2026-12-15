@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ConfigError, loadConfig } from '../../config.ts';
-import { errorName } from '../../error-name.ts';
-import { FixtureError } from '../../fixtures.ts';
-import { SchemaError } from '../../http.ts';
+import { ConfigError, loadConfig } from '../../config/config.ts';
+import { errorName } from '../../util/error-name.ts';
+import { FixtureError } from '../../util/fixtures.ts';
+import { SchemaError } from '../../util/http.ts';
 import { coingeckoSource, createCoingeckoSource, InvalidIdError, liveTransport } from './index.ts';
 import {
   marketsSchema,

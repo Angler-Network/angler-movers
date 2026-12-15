@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { withTwoDecimalHeldOutRates } from '../grade/held-out-rates.ts';
 import type { Results } from '../grade/results-schema.ts';
 import { type Note, noteSchema } from '../model.ts';

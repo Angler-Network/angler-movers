@@ -4,7 +4,7 @@ import { sourceOf } from '../evidence/source.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import type { Sourced } from '../sources/coingecko/index.ts';
 import type { ohlcvSchema } from '../sources/coingecko/schemas.ts';
-import { iso, MS_PER_SEC } from '../time.ts';
+import { iso, MS_PER_SEC } from '../util/time.ts';
 
 const PCT = 100;
 

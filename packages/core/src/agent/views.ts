@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
 import { moveSplitViews, splitView, splitViewSchema, whoKnewSplit } from '../split/index.ts';
-import { MS_PER_SEC, SEC_PER_MIN } from '../time.ts';
+import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
 import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/model.ts';
 import { rankNotes, rankRules } from '../whoknew/rank.ts';
 import { leadPool, numberOf, verdictOf } from '../whoknew/verdict.ts';

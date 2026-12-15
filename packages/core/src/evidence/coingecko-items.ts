@@ -1,7 +1,7 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { iso, MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
+import { iso, MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../util/time.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { sourceOf } from './source.ts';
 import { candleSeconds, type MoveWindow, WINDOWS, youngPoolCandles } from './window.ts';

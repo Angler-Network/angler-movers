@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { createJsonDir, newestBy } from '../store/index.ts';
 import { withoutPriceJump } from './grade.ts';
 import { type Grade, gradeSchema } from './grade-schema.ts';

@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { ELLIPSIS } from '../note/format.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';

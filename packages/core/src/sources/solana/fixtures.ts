@@ -1,4 +1,4 @@
-import { readFixture } from '../../fixtures.ts';
+import { readFixture } from '../../util/fixtures.ts';
 import { holderAccountsFixturePath, holderAccountsOf, rawAccountsSchema } from './accounts.ts';
 import { buildFacts, type ExplorerLinks } from './facts.ts';
 import { type ChainSource, mintSchema, rawMintSchema, type TokenFacts } from './schema.ts';

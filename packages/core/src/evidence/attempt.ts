@@ -1,6 +1,6 @@
-import { errorName } from '../error-name.ts';
-import { failureLine } from '../failure.ts';
 import type { Source } from '../model.ts';
+import { errorName } from '../util/error-name.ts';
+import { failureLine } from '../util/failure.ts';
 
 export type Context = {
   /** Fetch time of the whole collection, stored in every source. */

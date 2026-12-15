@@ -6,9 +6,9 @@ import {
 } from '../evidence/coingecko-items.ts';
 import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
-import { failureLine } from '../failure.ts';
 import { NewsNotReadError, type NewsRequest } from '../sources/angler/index.ts';
-import { iso } from '../time.ts';
+import { failureLine } from '../util/failure.ts';
+import { iso } from '../util/time.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
 

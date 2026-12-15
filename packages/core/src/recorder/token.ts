@@ -1,5 +1,5 @@
 import { relative } from 'node:path';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
 import { withNoteChange } from '../evidence/move-change.ts';
 import { candleLimit, WINDOWS } from '../evidence/window.ts';

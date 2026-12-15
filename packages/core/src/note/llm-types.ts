@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { Feedback } from './prompt.ts';
 

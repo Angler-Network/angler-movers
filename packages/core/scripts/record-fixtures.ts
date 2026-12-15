@@ -2,8 +2,7 @@ import { rmSync } from 'node:fs';
 import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { constants, tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadConfig } from '../src/config.ts';
-import { fixturesRoot } from '../src/fixtures.ts';
+import { loadConfig } from '../src/config/config.ts';
 import { createNoteModel } from '../src/note/index.ts';
 import {
   createPacer,
@@ -23,6 +22,7 @@ import { fetchRecentNews, recordNews } from '../src/sources/angler/index.ts';
 import { fetchRelated } from '../src/sources/angler/related.ts';
 import { createCoingeckoSource } from '../src/sources/coingecko/index.ts';
 import { createRpc } from '../src/sources/solana/index.ts';
+import { fixturesRoot } from '../src/util/fixtures.ts';
 
 /** A process killed by a signal exits with this base plus the signal number. */
 const SIGNAL_EXIT_BASE = 128;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { fetchJson } from '../../http.ts';
+import { fetchJson } from '../../util/http.ts';
 import { bearer, type LiveOptions, routeUrl } from './live.ts';
 
 const TICKET_ENDPOINT = '/v1/ws/ticket';

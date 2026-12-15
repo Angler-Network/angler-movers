@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { formatTime } from '../note/format.ts';
 import { explorerPageUrl, type Rpc, readMemo } from '../sources/solana/index.ts';
 import { MEMO_PREFIX, memoText, noteHash } from './commit.ts';

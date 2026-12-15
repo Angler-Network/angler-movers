@@ -1,7 +1,7 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { createTtlCache } from '../sources/coingecko/cache.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { type FollowDeps, parseWallet, previewWallet, type WalletPreview } from './follow.ts';
 import { createPreviewGate } from './gate.ts';
 import { createWalletReader } from './reader.ts';

@@ -1,13 +1,13 @@
-import { base58Address } from '../address.ts';
 import { mapSymbol } from '../arrival/map-token.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { feedBySubject } from '../evidence/news-subject.ts';
 import { UnknownTokenError } from '../explain/resolve.ts';
 import { unreadReason } from '../silent/index.ts';
 import type { NewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing, tokenSymbol } from '../sources/coingecko/index.ts';
-import { stablecoinCategory } from '../stablecoin.ts';
-import { MS_PER_SEC, SEC_PER_HOUR } from '../time.ts';
+import { base58Address } from '../util/address.ts';
+import { stablecoinCategory } from '../util/stablecoin.ts';
+import { MS_PER_SEC, SEC_PER_HOUR } from '../util/time.ts';
 
 /** Most news ids named in an answer: enough to pick one, short enough to read. */
 const NAMED_IDS = 5;

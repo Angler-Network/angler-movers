@@ -2,7 +2,7 @@ import { type EvidenceDraft, entry, yesNo } from '../evidence/draft.ts';
 import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
-import { iso, SEC_PER_HOUR, SEC_PER_MIN } from '../time.ts';
+import { iso, SEC_PER_HOUR, SEC_PER_MIN } from '../util/time.ts';
 import {
   type AnalysisOptions,
   analyzeFlow,

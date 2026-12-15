@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Evidence } from '../model.ts';
-import { iso } from '../time.ts';
+import { iso } from '../util/time.ts';
 import { readSplits } from './items.ts';
 import type { Split } from './split.ts';
 

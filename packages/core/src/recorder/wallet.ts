@@ -1,9 +1,9 @@
 import { z } from 'zod';
-import { base58Address } from '../address.ts';
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
+import { base58Address } from '../util/address.ts';
+import { errorName } from '../util/error-name.ts';
 import { balancesByMint, recordWalletAccounts } from '../wallet/index.ts';
 
 /** `getTransaction` with `jsonParsed`: the first account key pays the fee, so it is the swapper. */

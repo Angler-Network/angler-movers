@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { z } from 'zod';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { causeOf } from '../evidence/cause.ts';
 import {
   LIQUIDITY_LABEL,

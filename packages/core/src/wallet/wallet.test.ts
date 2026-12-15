@@ -2,12 +2,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../fixtures.ts';
-import { HttpError, SchemaError } from '../http.ts';
-import { readManifest } from '../manifest.ts';
+import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
+import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../util/fixtures.ts';
+import { HttpError, SchemaError } from '../util/http.ts';
+import { readManifest } from '../util/manifest.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
 import {
   couldNotLookUpLine,

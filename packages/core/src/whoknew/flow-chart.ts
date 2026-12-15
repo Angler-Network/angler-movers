@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Trade } from '../prenews/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 
 const MS_PER_MIN = 60 * MS_PER_SEC;
 

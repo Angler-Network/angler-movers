@@ -1,6 +1,6 @@
-import { mapLimit } from '../detect/concurrency.ts';
 import type { TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
+import { mapLimit } from '../util/concurrency.ts';
 
 /** A wrapped coin is listed under its native coin's symbol with this prefix: SOL, WSOL. */
 const WRAPPED_SYMBOL_PREFIX = 'w';

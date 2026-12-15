@@ -1,4 +1,4 @@
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { bandOf, directionOf } from './bands.ts';
 import { realizedClasses } from './calls.ts';
 import type { Expectation, ThreeCalls } from './expectation-schema.ts';

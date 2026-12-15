@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { tradesRangeSchema } from '../sources/coingecko/schemas.ts';
 import type { Sourced } from '../sources/coingecko/types.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { Series } from './series.ts';
 import { type Trade, toTrades } from './trade.ts';
 

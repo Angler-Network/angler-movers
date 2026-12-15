@@ -1,11 +1,11 @@
 import { Centrifuge } from 'centrifuge';
-import { isKeyRejected } from '../failure.ts';
 import {
   type ArrivedNews,
   enrichedChannels,
   fromEnrichedMessage,
   type Ticket,
 } from '../sources/angler/index.ts';
+import { isKeyRejected } from '../util/failure.ts';
 import type { NewsLog } from './event.ts';
 import { hideNodeLocalStorage } from './local-storage.ts';
 

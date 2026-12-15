@@ -1,7 +1,7 @@
-import { FixtureMissingError } from '../fixtures.ts';
 import type { Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
 import { attempt, type Context } from './attempt.ts';
 import type { EvidenceDraft } from './draft.ts';
 import type { CoingeckoPart } from './fetch-coingecko.ts';

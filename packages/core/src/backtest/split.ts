@@ -1,4 +1,4 @@
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { BacktestRow } from './row-schema.ts';
 
 export interface TimeSplit {

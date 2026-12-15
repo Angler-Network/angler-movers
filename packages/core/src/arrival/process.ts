@@ -1,6 +1,6 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { NewsEventHandler, NewsLog } from './event.ts';
 import { storyKeys, type TitleKind, type TitleRule, titleKind } from './kind.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import {
   BUY_TRADES_LABEL,
   POOL_CHOICE_LABEL,

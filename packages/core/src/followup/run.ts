@@ -1,10 +1,10 @@
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence, FollowUp, Note } from '../model.ts';
 import { feedUnread, hasSilentSection } from '../silent/hint.ts';
 import { LABELS } from '../silent/labels.ts';
 import { type NewsFeed, type NewsSource, newsRequest } from '../sources/angler/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { buildFollowUp } from './build.ts';
 import { classify } from './classify.ts';
 import type { FollowUpStore } from './store.ts';

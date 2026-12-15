@@ -1,8 +1,6 @@
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import { feedBySubject } from '../evidence/news-subject.ts';
 import { sourceOf } from '../evidence/source.ts';
-import { createHourCap } from '../hour-cap.ts';
 import { groundedOnly } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { isSilent, itemsInWindow } from '../silent/decide.ts';
@@ -14,7 +12,9 @@ import {
   receiverOf,
   type TransferSource,
 } from '../sources/solana/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { createHourCap } from '../util/hour-cap.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
 import { repeatEarlyBuyers } from '../whoknew/repeat.ts';
 import { buildEarlyActive } from './build.ts';

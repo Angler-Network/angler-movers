@@ -5,7 +5,7 @@ import type { ExplorerPaths } from '../prenews/index.ts';
 import { newsCheckItems } from '../silent/evidence.ts';
 import type { NewsRequest } from '../sources/angler/index.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
-import { iso } from '../time.ts';
+import { iso } from '../util/time.ts';
 import type { EarlierBuy } from './earlier.ts';
 import type { Buy, Candidate, PoolRead } from './signal.ts';
 

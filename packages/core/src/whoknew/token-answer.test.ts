@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { boundedAnswer, NOT_READ_YET } from './token-answer.ts';
 
 const NOW = new Date('2026-12-12T12:00:00Z');

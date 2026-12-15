@@ -1,4 +1,4 @@
-import { walletAddress } from '../address.ts';
+import { walletAddress } from '../util/address.ts';
 import { parseTokenInput } from './match.ts';
 import type { Subscription } from './subscriptions.ts';
 import { START_TEXT } from './text.ts';

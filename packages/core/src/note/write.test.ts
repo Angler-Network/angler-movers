@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { llmFixturesDir, loadNoteFixtures } from './fixtures.ts';
 import { checkGrounding } from './grounding.ts';
 import type { NoteModel } from './provider.ts';

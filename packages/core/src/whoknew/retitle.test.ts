@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { createRetitle } from './retitle.ts';
 

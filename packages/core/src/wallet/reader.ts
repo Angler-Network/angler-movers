@@ -1,7 +1,7 @@
-import { base58Address } from '../address.ts';
-import type { Config } from '../config.ts';
-import { fixturesRoot, listFixtureIds, readFixture } from '../fixtures.ts';
+import type { Config } from '../config/config.ts';
 import { createRpc } from '../sources/solana/index.ts';
+import { base58Address } from '../util/address.ts';
+import { fixturesRoot, listFixtureIds, readFixture } from '../util/fixtures.ts';
 import { recordWalletAccounts } from './accounts.ts';
 import { type WalletReader, walletAccountsSchema } from './schema.ts';
 

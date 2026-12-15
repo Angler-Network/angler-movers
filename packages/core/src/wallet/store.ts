@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { base58Address } from '../address.ts';
-import { writeFileAtomic } from '../atomic-file.ts';
-import { isMissingFile } from '../fs-error.ts';
+import { base58Address } from '../util/address.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { isMissingFile } from '../util/fs-error.ts';
 import { type FollowedToken, followedTokenSchema } from './schema.ts';
 
 const storeSchema = z.object({

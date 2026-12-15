@@ -1,4 +1,4 @@
-import { listFixtureIds, readFixture } from '../../fixtures.ts';
+import { listFixtureIds, readFixture } from '../../util/fixtures.ts';
 import type { ArrivedNews } from './arrived.ts';
 import { fromApiItem } from './arrived.ts';
 import { apiNewsPageSchema } from './schema.ts';

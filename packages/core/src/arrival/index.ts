@@ -1,7 +1,5 @@
 import { join } from 'node:path';
-import { type Config, ConfigError } from '../config.ts';
-import { isKeyRejected } from '../failure.ts';
-import { fixturesRoot } from '../fixtures.ts';
+import { type Config, ConfigError } from '../config/config.ts';
 import {
   type ArrivedNews,
   fetchNewsItem,
@@ -9,8 +7,10 @@ import {
   mintTicket,
 } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import { stablecoinCategory } from '../stablecoin.ts';
-import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
+import { isKeyRejected } from '../util/failure.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { stablecoinCategory } from '../util/stablecoin.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 import { type Activity, openActivity } from './activity.ts';
 import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
 import { backfill, runPoll, skippedLine } from './poll.ts';

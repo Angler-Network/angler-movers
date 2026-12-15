@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import { SEC, T, trade } from '../prenews/testing.ts';

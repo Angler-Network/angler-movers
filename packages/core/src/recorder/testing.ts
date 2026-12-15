@@ -1,8 +1,8 @@
-import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { readManifest } from '../manifest.ts';
+import { loadConfig } from '../config/config.ts';
 import { type CoingeckoSource, coingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { readManifest } from '../util/manifest.ts';
 
 /** The committed set stands in for the live APIs: its responses are the ones a recording reads. */
 export const committed = loadConfig({});

@@ -2,17 +2,17 @@ import { readdir, readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
-import { loadConfig } from './config.ts';
+import { loadConfig } from '../config/config.ts';
+import { noteFixtureSchema } from '../note/fixtures.ts';
+import { relatedPageSchema } from '../sources/angler/related.ts';
+import { apiNewsPageSchema } from '../sources/angler/schema.ts';
+import { fixtureDirs } from '../sources/coingecko/index.ts';
+import { rawAccountsSchema } from '../sources/solana/accounts.ts';
+import { rawMintSchema } from '../sources/solana/schema.ts';
+import { rawTransferSchema } from '../sources/solana/transfer.ts';
+import { walletAccountsSchema } from '../wallet/schema.ts';
 import { fixturesRoot } from './fixtures.ts';
 import { manifestSchema, readManifest } from './manifest.ts';
-import { noteFixtureSchema } from './note/fixtures.ts';
-import { relatedPageSchema } from './sources/angler/related.ts';
-import { apiNewsPageSchema } from './sources/angler/schema.ts';
-import { fixtureDirs } from './sources/coingecko/index.ts';
-import { rawAccountsSchema } from './sources/solana/accounts.ts';
-import { rawMintSchema } from './sources/solana/schema.ts';
-import { rawTransferSchema } from './sources/solana/transfer.ts';
-import { walletAccountsSchema } from './wallet/schema.ts';
 
 const root = fixturesRoot(loadConfig({}));
 

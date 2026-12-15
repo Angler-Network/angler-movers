@@ -4,7 +4,7 @@ import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
 import { sourceOf } from '../evidence/source.ts';
 import type { Evidence, Source } from '../model.ts';
-import { iso } from '../time.ts';
+import { iso } from '../util/time.ts';
 import { type Candle, type Split, splitMove } from './split.ts';
 
 /**

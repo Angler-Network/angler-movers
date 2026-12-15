@@ -1,5 +1,5 @@
-import type { Config } from '../../config.ts';
-import { fixturesRoot } from '../../fixtures.ts';
+import type { Config } from '../../config/config.ts';
+import { fixturesRoot } from '../../util/fixtures.ts';
 import { createFixtureChainSource } from './fixtures.ts';
 import { createLiveChainSource } from './live.ts';
 import { createRpc } from './rpc.ts';

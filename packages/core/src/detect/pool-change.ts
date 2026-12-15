@@ -1,4 +1,3 @@
-import { errorName } from '../error-name.ts';
 import {
   ohlcvItems,
   type PoolFloors,
@@ -11,11 +10,12 @@ import {
 import type { EvidenceDraft } from '../evidence/draft.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
 import { youngPoolCandles } from '../evidence/window.ts';
-import { FixtureMissingError } from '../fixtures.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { SEC_PER_HOUR } from '../time.ts';
-import { mapLimit } from './concurrency.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { errorName } from '../util/error-name.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
+import { SEC_PER_HOUR } from '../util/time.ts';
 import { usualRange } from './usual-range.ts';
 
 /** No pool of the token holds the reserve a price change needs to mean anything. */

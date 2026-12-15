@@ -7,7 +7,7 @@ import { observe, type Series } from '../prenews/series.ts';
 import { toTrades } from '../prenews/trade.ts';
 import { type NewsText, newsRequest } from '../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
-import { MS_PER_HOUR } from '../time.ts';
+import { MS_PER_HOUR } from '../util/time.ts';
 import { largeFlow, newPool } from './causes.ts';
 import { isSilent, itemsInWindow } from './decide.ts';
 import {

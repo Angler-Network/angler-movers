@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { writeFileAtomic } from '../atomic-file.ts';
 import { moveSchema } from '../model.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 
 const seenEntrySchema = z.object({
   mint: z.string(),

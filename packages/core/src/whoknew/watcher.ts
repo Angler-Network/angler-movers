@@ -1,8 +1,8 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import type { NewsEvent, NewsEventHandler, NewsLog } from '../arrival/event.ts';
-import { errorName } from '../error-name.ts';
-import { createHourCap } from '../hour-cap.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { createHourCap } from '../util/hour-cap.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { Analyzer } from './analyzer.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';

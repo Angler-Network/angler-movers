@@ -1,7 +1,7 @@
-import { mapLimit } from '../detect/concurrency.ts';
-import { errorName } from '../error-name.ts';
-import { HttpError } from '../http.ts';
 import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../sources/coingecko/schemas.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { errorName } from '../util/error-name.ts';
+import { HttpError } from '../util/http.ts';
 import { BudgetExhaustedError } from './budget.ts';
 import { candlesFileSchema, type PoolRef, universeFileSchema } from './raw.ts';
 import type { Recorder } from './recorder.ts';

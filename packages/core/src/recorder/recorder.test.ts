@@ -2,7 +2,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { tempDir } from '../testing.ts';
 import { createPacer } from './pace.ts';
 import { createStaging, restoreInterrupted, swapIn, writeJson } from './staging.ts';

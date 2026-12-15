@@ -1,13 +1,13 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { detectMoves } from '../detect/index.ts';
 import { feedBySubject } from '../evidence/news-subject.ts';
 import { resolveMove } from '../explain/resolve.ts';
-import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { loadDemoFixture } from '../note/index.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { hasSilentSection, isSilent, itemsInWindow } from '../silent/index.ts';
 import { toNewsFeed } from '../sources/angler/schema.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MANIFEST_FILE, type Manifest, readManifest } from '../util/manifest.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { NothingRecordedError, readNews, triable } from './run.ts';
 import { writeJson } from './staging.ts';
 import { type LiveSources, recordMove } from './token.ts';

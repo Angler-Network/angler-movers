@@ -7,7 +7,7 @@ import { trainEdges } from '../src/backtest/edges.ts';
 import { createRawStore } from '../src/backtest/raw.ts';
 import { record } from '../src/backtest/record.ts';
 import { splitByTime } from '../src/backtest/split.ts';
-import { loadConfig } from '../src/config.ts';
+import { loadConfig } from '../src/config/config.ts';
 
 const USAGE = 'usage: backtest <record | build | edges>';
 

@@ -2,10 +2,10 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { FixtureMissingError } from '../fixtures.ts';
+import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { topTradersSchema, walletPnlSchema } from '../sources/coingecko/schemas.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
 import type { RepeatBuyer } from './repeat.ts';
 import {
   hasNoPnlRecord,

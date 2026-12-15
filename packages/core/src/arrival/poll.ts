@@ -1,9 +1,9 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { isKeyRejected } from '../failure.ts';
 import { formatTime } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type ConnectOptions, fetchRecentNews } from '../sources/angler/index.ts';
-import { MS_PER_HOUR } from '../time.ts';
+import { isKeyRejected } from '../util/failure.ts';
+import { MS_PER_HOUR } from '../util/time.ts';
 import type { NewsLog } from './event.ts';
 import { type Decision, type NewsProcessor, reason } from './process.ts';
 

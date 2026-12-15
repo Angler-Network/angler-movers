@@ -5,10 +5,10 @@ import {
   topPool,
 } from '../evidence/coingecko-items.ts';
 import { AT, aboutItem, demo, fixtureMoves, sources } from '../evidence/testing.ts';
-import { FixtureMissingError } from '../fixtures.ts';
 import type { Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
 import { collectSilent, type SilentInput } from './collect.ts';
 import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';

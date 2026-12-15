@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { writeFileAtomic } from '../atomic-file.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
 import {
   candlesFileSchema,
   type RawStore,

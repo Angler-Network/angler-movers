@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { base58Address } from '../../address.ts';
-import { csvList } from '../../env-schema.ts';
+import { csvList } from '../../config/env-schema.ts';
+import { base58Address } from '../../util/address.ts';
 
 /** Env variables of the Solana reader, the explorer links and the wallet follow. */
 export const solanaEnvShape = {

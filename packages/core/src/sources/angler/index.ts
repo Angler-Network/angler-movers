@@ -1,4 +1,4 @@
-import type { Config } from '../../config.ts';
+import type { Config } from '../../config/config.ts';
 import { createFixtureNewsSource } from './fixtures.ts';
 import { createLiveNewsSource } from './live.ts';
 import type { NewsSource } from './schema.ts';

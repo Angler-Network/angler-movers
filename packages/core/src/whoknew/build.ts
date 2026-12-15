@@ -1,12 +1,12 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import { foreignTitle, ownTitle } from '../arrival/translation.ts';
-import { errorName } from '../error-name.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../note/index.ts';
 import type { KeyedDraft } from '../prenews/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
-import { iso, MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { iso, MS_PER_SEC } from '../util/time.ts';
 import { type RelatedRead, withFirstPublication } from './first-publication.ts';
 import { type WhoKnewNote, whoKnewNoteId } from './model.ts';
 import {

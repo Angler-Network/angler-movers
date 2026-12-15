@@ -1,4 +1,4 @@
-import { base58Address } from '../address.ts';
+import { base58Address } from '../util/address.ts';
 
 /** What a chat asked for: tokens by symbol or mint, wallets, and the smallest move to send. */
 export type Watchlist = {

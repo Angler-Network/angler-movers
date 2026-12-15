@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { SERVER_ERROR, TOO_MANY_REQUESTS } from '../../failure.ts';
-import { HttpError, UnreachableError } from '../../http.ts';
+import { SERVER_ERROR, TOO_MANY_REQUESTS } from '../../util/failure.ts';
+import { HttpError, UnreachableError } from '../../util/http.ts';
 
 /** A failure that a short wait can cure: a rate limit, a server error, a call that timed out or a broken connection. */
 export function isShortFailure(error: unknown): boolean {
