@@ -164,15 +164,7 @@ export async function eventsOfNews(
   log: NewsLog,
   source: CoingeckoSource = coingeckoSource(config),
 ): Promise<NewsEvent[]> {
-  const events: NewsEvent[] = [];
-  const process = createProcessor({
-    ...rulesOf(config, source),
-    seen: await openSeenStore(undefined, config.arrival.seenTtlHours, log),
-    emit: (event) => void events.push(event),
-    log,
-  });
-  await process(news);
-  return events;
+  return (await newsEventReader(config, log, source))(news);
 }
 
 /**
