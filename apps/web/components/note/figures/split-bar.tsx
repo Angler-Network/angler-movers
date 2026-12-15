@@ -1,5 +1,6 @@
 import type { SplitView } from '@angler-movers/core';
 import { formatClock as clock, formatTime, formatValue, MINUS } from '@/src/core.ts';
+import { changeText } from '@/src/lib/format/change-text.ts';
 
 const WHOLE = 100;
 
@@ -9,7 +10,6 @@ const pct = (value: number) => {
   const rounded = Math.round(value);
   return `${rounded < 0 ? MINUS : ''}${Math.abs(rounded)}%`;
 };
-const change = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
 /** The width of a segment: a share past the whole move fills the bar, one below none is empty. */
 const width = (share: number) => `${Math.min(WHOLE, Math.max(0, share))}%`;
 
@@ -17,7 +17,7 @@ const width = (share: number) => `${Math.min(WHOLE, Math.max(0, share))}%`;
 export function splitSentence(split: SplitView, subject = 'the news'): string {
   const move = split.changePct >= 0 ? 'rise' : 'drop';
   if (split.kind === 'flat' || split.beforePct === undefined || split.afterPct === undefined) {
-    return `Too small to split: the price changed ${change(split.changePct)}, under ${split.flatPct}%.`;
+    return `Too small to split: the price changed ${changeText(split.changePct)}, under ${split.flatPct}%.`;
   }
   if (split.beforePct > WHOLE) {
     return `The price went past the whole ${move} before ${subject} (${pct(split.beforePct)}), then turned back after it (${pct(split.afterPct)}).`;
@@ -85,7 +85,7 @@ export function SplitBar({
           <div>
             <dt className="inline">End: </dt>
             <dd className="inline tabular-nums">
-              {price(split.end.usd)} at {clock(split.end.at)} ({change(split.changePct)})
+              {price(split.end.usd)} at {clock(split.end.at)} ({changeText(split.changePct)})
             </dd>
           </div>
           <div className="sm:col-span-3">

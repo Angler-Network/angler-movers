@@ -6,8 +6,9 @@ import { AttributionLine } from '@/components/note/sources/attribution-line.tsx'
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
-import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core.ts';
+import { changeDirection, formatTime, formatUsd } from '@/src/core.ts';
 import { callText, edgePercent } from '@/src/grades/grade-card.ts';
+import { changeText } from '@/src/lib/format/change-text.ts';
 import { TONE } from '@/src/lib/format/format.ts';
 import type { Attribution } from '@/src/notes/view/attribution.ts';
 
@@ -37,8 +38,6 @@ const RIGHT: ReadonlySet<string> = new Set(['Change', 'Low']);
 
 type Kind = 'size' | 'risk' | 'direction';
 export const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
-
-const pct = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
 
 const Missing = ({ what }: { what: string }) => (
   <span className={M.missing}>
@@ -152,7 +151,7 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
               title={`${formatUsd(outcome.start.usd)} to ${formatUsd(outcome.end.usd)}, from CoinGecko pool candles`}
               className={`font-semibold hover:underline ${TONE[changeDirection(outcome.returnPct)]}`}
             >
-              {pct(outcome.returnPct)}
+              {changeText(outcome.returnPct)}
               <span className="sr-only">, price source: CoinGecko pool candles</span>
             </ExternalAnchor>
           </td>
@@ -161,7 +160,7 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
               outcome.maxDropPct === null ? (
                 <Missing what="no low read" />
               ) : (
-                pct(outcome.maxDropPct)
+                changeText(outcome.maxDropPct)
               )
             ) : (
               <span className={M.muted}>
