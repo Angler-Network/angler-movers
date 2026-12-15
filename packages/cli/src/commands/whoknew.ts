@@ -23,7 +23,7 @@ import {
   terminalNote,
   verifyCommit,
 } from '@angler-movers/core';
-import { deliver } from '../adapters/index.ts';
+import { deliver } from '../channels/index.ts';
 import { errorText, secretsOf } from '../errors.ts';
 import type { Log, Out } from '../log.ts';
 import { withOlder } from '../older.ts';

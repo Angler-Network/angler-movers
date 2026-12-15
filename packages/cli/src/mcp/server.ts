@@ -8,8 +8,8 @@ import {
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import { secretsOf } from '../../errors.ts';
-import { CLI_VERSION } from '../../version.ts';
+import { secretsOf } from '../errors.ts';
+import { CLI_VERSION } from '../version.ts';
 import { registerStoreTools, type StoreToolContext } from './store-tools.ts';
 import { registerTools } from './tools.ts';
 

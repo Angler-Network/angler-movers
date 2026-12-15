@@ -10,7 +10,7 @@ import {
   type RunRecorder,
   type StatusRecorder,
 } from '@angler-movers/core';
-import { deliver } from '../adapters/index.ts';
+import { deliver } from '../channels/index.ts';
 import { errorText, secretsOf } from '../errors.ts';
 import type { Log } from '../log.ts';
 import { noteLine } from './lines.ts';
