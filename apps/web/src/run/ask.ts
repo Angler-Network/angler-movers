@@ -15,6 +15,7 @@ import {
   signedPct,
   UnknownTokenError,
 } from '../core.ts';
+import { MS_PER_SEC } from '../lib/time.ts';
 import { getNote } from '../notes/notes.ts';
 
 /**
@@ -40,7 +41,6 @@ export type AskAnswer =
   | { kind: 'wait'; seconds: number }
   | { kind: 'busy' };
 
-const MS_PER_SEC = 1_000;
 const QUERY = /^[A-Za-z0-9.$_-]{1,64}$/;
 
 /**

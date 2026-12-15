@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Config } from '@angler-movers/core';
 import { coingeckoSource } from '../core.ts';
+import { MS_PER_SEC } from '../lib/time.ts';
 
 /** What the markets table shows of a token beside its move: read live, kept for `webMarket.cacheSec`. */
 export interface TokenMarket {
@@ -19,7 +20,6 @@ export interface TokenMarket {
 const BATCH = 30;
 /** Seven days of 4-hour candles. */
 const SPARK = { timeframe: 'hour', aggregate: 4, limit: 42 } as const;
-const MS_PER_SEC = 1000;
 
 type Kept = { at: number; market: TokenMarket };
 const STORE = Symbol.for('angler-movers.markets');

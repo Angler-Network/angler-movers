@@ -4,9 +4,8 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DOING, moveText, StepList } from '@/components/home/agent-steps.tsx';
 import { span } from '@/src/lib/span.ts';
+import { MS_PER_SEC } from '@/src/lib/time.ts';
 import type { AskJob } from '@/src/run/ask.ts';
-
-const MS_PER_SEC = 1_000;
 
 /**
  * A note being written for a visitor: the steps as they happen, read again every `pollSec`. When the

@@ -1,4 +1,5 @@
 import type { Config } from '@angler-movers/core';
+import { MS_PER_MIN } from './time.ts';
 
 /**
  * The read-only JSON routes: one answer shape, open to any origin, kept by caches for
@@ -6,7 +7,6 @@ import type { Config } from '@angler-movers/core';
  * read the store only, so a client cannot make the agent call an outside service.
  */
 
-const MS_PER_MIN = 60_000;
 // One count for every route of the process: each route is its own bundle with its own copy of this module.
 const HITS_KEY = Symbol.for('angler-movers.api-hits');
 const sharedHits = globalThis as Record<

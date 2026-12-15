@@ -1,4 +1,5 @@
-const MS_PER_SEC = 1_000;
+import { MS_PER_SEC } from './time.ts';
+
 const SEC_PER_MIN = 60;
 const MIN_PER_HOUR = 60;
 
