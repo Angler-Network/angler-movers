@@ -1,5 +1,5 @@
 import { formatCount, formatValue, plural } from '../../note/index.ts';
-import { MIN_BUY_LABEL } from '../../trades-before-news/evidence.ts';
+import { MIN_BUY_LABEL } from '../../trades-before-news/analysis/evidence.ts';
 import { hasFlow, type WhoKnewNote } from '../note-schema.ts';
 
 type Listed = Pick<WhoKnewNote, 'summary' | 'evidence'>;

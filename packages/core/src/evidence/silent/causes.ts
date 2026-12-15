@@ -1,4 +1,4 @@
-import type { Series } from '../../trades-before-news/series.ts';
+import type { Series } from '../../trades-before-news/analysis/series.ts';
 import { holdsReserve, type Pool, poolsByLiquidity } from '../items/coingecko-items.ts';
 
 /**

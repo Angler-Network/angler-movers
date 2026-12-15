@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config/config.ts';
-import { numberEvidence } from '../evidence/collect/draft.ts';
-import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from '../testing/prenews.ts';
+import { loadConfig } from '../../config/config.ts';
+import { numberEvidence } from '../../evidence/collect/draft.ts';
+import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from '../../testing/prenews.ts';
 import { poolFlowItems } from './evidence.ts';
 
 const config = loadConfig({});

@@ -1,4 +1,4 @@
-import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
+import { MS_PER_SEC, SEC_PER_MIN } from '../../util/time.ts';
 import type { Series } from './series.ts';
 import type { Trade } from './trade.ts';
 

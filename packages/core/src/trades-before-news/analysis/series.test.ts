@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SEC, T, trade } from '../testing/prenews.ts';
+import { SEC, T, trade } from '../../testing/prenews.ts';
 import { observe, type SeriesRules } from './series.ts';
 
 const rules: SeriesRules = {

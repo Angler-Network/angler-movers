@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SEC, T } from '../testing/prenews.ts';
-import type { BufferState } from '../trades-before-news/index.ts';
+import { SEC, T } from '../../testing/prenews.ts';
+import type { BufferState } from '../../trades-before-news/index.ts';
 import { watchedBuys } from './signal.ts';
 
 const settings = { lookbackMs: 600 * SEC, minBuyUsd: 100 };

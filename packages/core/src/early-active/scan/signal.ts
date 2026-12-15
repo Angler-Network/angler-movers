@@ -1,4 +1,4 @@
-import type { BufferState, Series } from '../trades-before-news/index.ts';
+import type { BufferState, Series } from '../../trades-before-news/index.ts';
 
 export interface SignalSettings {
   lookbackMs: number;

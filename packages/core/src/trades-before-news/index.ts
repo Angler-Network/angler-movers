@@ -5,15 +5,7 @@ export {
   type Coverage,
   type FlowAnalysis,
   type FlowFigures,
-} from './analyze.ts';
-export {
-  type BufferState,
-  emptyBuffer,
-  type PoolBuffer,
-  poolBufferSchema,
-  readBuffer,
-  writeBuffer,
-} from './buffer-file.ts';
+} from './analysis/analyze.ts';
 export {
   buyerRank,
   type ExplorerPaths,
@@ -22,10 +14,18 @@ export {
   poolFlow,
   poolFlowItems,
   type SeriesFlow,
-} from './evidence.ts';
-export { type PollDeps, pollOnce } from './poll.ts';
-export { runTradePoller } from './poller.ts';
-export { type RangeRead, rangeSeries } from './range.ts';
-export { type PoolRef, resolveScope } from './scope.ts';
-export type { Series } from './series.ts';
-export type { Trade } from './trade.ts';
+} from './analysis/evidence.ts';
+export { type RangeRead, rangeSeries } from './analysis/range.ts';
+export type { Series } from './analysis/series.ts';
+export type { Trade } from './analysis/trade.ts';
+export {
+  type BufferState,
+  emptyBuffer,
+  type PoolBuffer,
+  poolBufferSchema,
+  readBuffer,
+  writeBuffer,
+} from './polling/buffer-file.ts';
+export { type PollDeps, pollOnce } from './polling/poll.ts';
+export { runTradePoller } from './polling/poller.ts';
+export { type PoolRef, resolveScope } from './polling/scope.ts';

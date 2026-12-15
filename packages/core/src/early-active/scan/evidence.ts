@@ -1,12 +1,12 @@
-import { type EvidenceDraft, entry } from '../evidence/collect/draft.ts';
-import { explorerSource, sourceOf } from '../evidence/items/source.ts';
-import { newsCheckItems } from '../evidence/silent/evidence.ts';
-import type { Source } from '../model.ts';
-import type { NewsRequest } from '../sources/angler/index.ts';
-import { explorerPageUrl } from '../sources/solana/index.ts';
-import type { ExplorerPaths } from '../trades-before-news/index.ts';
-import { iso } from '../util/time.ts';
-import type { EarlierBuy } from './earlier.ts';
+import { type EvidenceDraft, entry } from '../../evidence/collect/draft.ts';
+import { explorerSource, sourceOf } from '../../evidence/items/source.ts';
+import { newsCheckItems } from '../../evidence/silent/evidence.ts';
+import type { Source } from '../../model.ts';
+import type { NewsRequest } from '../../sources/angler/index.ts';
+import { explorerPageUrl } from '../../sources/solana/index.ts';
+import type { ExplorerPaths } from '../../trades-before-news/index.ts';
+import { iso } from '../../util/time.ts';
+import type { EarlierBuy } from '../note/earlier.ts';
 import type { Buy, Candidate, PoolRead } from './signal.ts';
 
 export interface BuildInput {

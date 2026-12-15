@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { errorName } from '../util/error-name.ts';
-import { MS_PER_SEC } from '../util/time.ts';
+import { errorName } from '../../util/error-name.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
 import { type BufferState, readBuffer, writeBuffer } from './buffer-file.ts';
 import { type PollDeps, pollOnce } from './poll.ts';
 import type { PoolRef } from './scope.ts';
