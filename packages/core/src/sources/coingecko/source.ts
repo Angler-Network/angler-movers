@@ -98,6 +98,26 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
     return { ...category, data: selectMovers(category.data, stable.data) };
   }
 
+  /** A route under `/tokens/{mint}`: its page is the token page, its recorded answer `<fixtureDir>/<mint>.json`. */
+  async function tokenCall<S extends z.ZodType>(
+    rawMint: string,
+    suffix: string,
+    query: Request<S>['query'],
+    schema: S,
+    fixtureDir: string,
+  ) {
+    const mint = segment.mint(rawMint);
+    return load(
+      {
+        path: `${onchain}/tokens/${mint}${suffix}`,
+        query,
+        schema,
+        fixture: `${fixtureDir}/${mint}.json`,
+      },
+      `${terminal}/tokens/${mint}`,
+    );
+  }
+
   /** The token price route for up to a batch of mints; `fixtureDir` names the recorded answer of this variant. */
   async function priceCall<S extends z.ZodType>(
     rawMints: readonly string[],
@@ -135,18 +155,7 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         `${terminal}/pools`,
       );
     },
-    async token(rawMint) {
-      const mint = segment.mint(rawMint);
-      return load(
-        {
-          path: `${onchain}/tokens/${mint}`,
-          query: {},
-          schema: tokenSchema,
-          fixture: `tokens/${mint}.json`,
-        },
-        `${terminal}/tokens/${mint}`,
-      );
-    },
+    token: (rawMint) => tokenCall(rawMint, '', {}, tokenSchema, 'tokens'),
     tokenPrices: (rawMints) => priceCall(rawMints, {}, tokenPricesSchema, 'token_prices'),
     tokenMarkets: (rawMints) =>
       priceCall(
@@ -155,54 +164,19 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         tokenMarketsSchema,
         'token_markets',
       ),
-    async tokenInfo(rawMint) {
-      const mint = segment.mint(rawMint);
-      return load(
-        {
-          path: `${onchain}/tokens/${mint}/info`,
-          query: {},
-          schema: tokenInfoSchema,
-          fixture: `token_info/${mint}.json`,
-        },
-        `${terminal}/tokens/${mint}`,
-      );
-    },
-    async tokenPools(rawMint, options) {
-      const mint = segment.mint(rawMint);
-      return load(
-        {
-          path: `${onchain}/tokens/${mint}/pools`,
-          query: options?.withToken ? { include: 'base_token' } : {},
-          schema: tokenPoolsSchema,
-          fixture: `token_pools/${mint}.json`,
-        },
-        `${terminal}/tokens/${mint}`,
-      );
-    },
-    async topHolders(rawMint) {
-      const mint = segment.mint(rawMint);
-      return load(
-        {
-          path: `${onchain}/tokens/${mint}/top_holders`,
-          query: { holders: topHolders },
-          schema: topHoldersSchema,
-          fixture: `top_holders/${mint}.json`,
-        },
-        `${terminal}/tokens/${mint}`,
-      );
-    },
-    async topTraders(rawMint) {
-      const mint = segment.mint(rawMint);
-      return load(
-        {
-          path: `${onchain}/tokens/${mint}/top_traders`,
-          query: {},
-          schema: topTradersSchema,
-          fixture: `top_traders/${mint}.json`,
-        },
-        `${terminal}/tokens/${mint}`,
-      );
-    },
+    tokenInfo: (rawMint) => tokenCall(rawMint, '/info', {}, tokenInfoSchema, 'token_info'),
+    tokenPools: (rawMint, options) =>
+      tokenCall(
+        rawMint,
+        '/pools',
+        options?.withToken ? { include: 'base_token' } : {},
+        tokenPoolsSchema,
+        'token_pools',
+      ),
+    topHolders: (rawMint) =>
+      tokenCall(rawMint, '/top_holders', { holders: topHolders }, topHoldersSchema, 'top_holders'),
+    topTraders: (rawMint) =>
+      tokenCall(rawMint, '/top_traders', {}, topTradersSchema, 'top_traders'),
     async walletPnl(rawAddress) {
       const address = segment.wallet(rawAddress);
       return load(
