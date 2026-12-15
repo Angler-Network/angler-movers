@@ -8,11 +8,11 @@ import {
   parseSecretKey,
 } from '../../sources/solana/index.ts';
 import { errorName } from '../../util/error-name.ts';
+import { MS_PER_HOUR } from '../../util/time.ts';
 import type { WhoKnewNote } from '../note-schema.ts';
 
 /** What the memo says before the hash: the program of the text and the version of the canonical form. */
 export const MEMO_PREFIX = 'angler-movers/whoknew/1:';
-const MS_PER_HOUR = 3_600_000;
 
 type Json = null | string | number | boolean | Json[] | { [key: string]: Json };
 

@@ -1,10 +1,10 @@
 import { z } from 'zod';
+import { MS_PER_SEC } from '../../util/time.ts';
 import { type Rpc, RpcError } from './rpc.ts';
 import { signatureSchema } from './transfer.ts';
 
 /** The node refuses a transaction of a newer version than this; the field takes at most a byte. */
 const MAX_TRANSACTION_VERSION = 255;
-const MS_PER_SEC = 1_000;
 
 /** `getTransaction`: only the block time and the error field. Null when the node does not hold the transaction. */
 const checkResultSchema = z

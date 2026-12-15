@@ -1,4 +1,5 @@
 import { HttpError, NotJsonError, type Service, UnreachableError } from './http.ts';
+import { MS_PER_SEC } from './time.ts';
 
 const LATER = 'Run again later.';
 
@@ -65,8 +66,6 @@ function statusLine(error: HttpError, fix: boolean): string {
   }
   return `${name} answered HTTP ${status}${why}.`;
 }
-
-const MS_PER_SEC = 1_000;
 
 /** " (ECONNRESET: socket hang up, after 61.2 s)": what the network said and how long the call ran. */
 function causeText({ detail, elapsedMs }: UnreachableError): string {
