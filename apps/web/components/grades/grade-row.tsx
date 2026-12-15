@@ -1,6 +1,7 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
+import { MarketFrame } from '@/components/note/figures/market-frame.tsx';
 import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { marketTable as M } from '@/components/ui/table/market-table.ts';
@@ -207,39 +208,38 @@ export function GradesTable({
   shown: (noteId: string) => boolean;
 }) {
   return (
-    <section className={M.frame} aria-label={title}>
-      <header className={M.header}>
-        <h2 className={M.title}>{title}</h2>
-        <p className={M.subtitle}>{subtitle}</p>
+    <MarketFrame
+      title={title}
+      subtitle={subtitle}
+      aside={
         <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
-      </header>
-      <div className={M.scroll}>
-        <table className={M.table}>
-          <thead className={M.head}>
-            <tr>
-              {HEAD.map((name) => (
-                <th
-                  key={name}
-                  scope="col"
-                  className={`whitespace-nowrap ${RIGHT.has(name) ? M.th : M.thLeft}`}
-                >
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {grades.map((grade) => (
-              <GradeRow
-                key={grade.noteId}
-                grade={grade}
-                demo={demo}
-                noteShown={shown(grade.noteId)}
-              />
+      }
+    >
+      <table className={M.table}>
+        <thead className={M.head}>
+          <tr>
+            {HEAD.map((name) => (
+              <th
+                key={name}
+                scope="col"
+                className={`whitespace-nowrap ${RIGHT.has(name) ? M.th : M.thLeft}`}
+              >
+                {name}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+          </tr>
+        </thead>
+        <tbody>
+          {grades.map((grade) => (
+            <GradeRow
+              key={grade.noteId}
+              grade={grade}
+              demo={demo}
+              noteShown={shown(grade.noteId)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </MarketFrame>
   );
 }
