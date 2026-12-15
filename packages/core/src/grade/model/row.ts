@@ -1,4 +1,4 @@
-import type { Classes } from '../classes.ts';
+import type { Classes } from '../../backtest/classes.ts';
 
 export type CallName = keyof Classes;
 

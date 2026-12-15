@@ -10,12 +10,12 @@ import {
   seenOutlivesPoll,
 } from '../arrival/env.ts';
 import { type BacktestConfig, backtestEnvShape, buildBacktestConfig } from '../backtest/config.ts';
-import { backtestModelEnvShape, buildBacktestModelConfig } from '../backtest/model/config.ts';
-import type { ModelFile } from '../backtest/model/file.ts';
 import { buildEarlyConfig, earlyEnvShape } from '../early/config.ts';
 import { buildSilentConfig, silentEnvShape } from '../evidence/silent/config.ts';
 import { CallModelError, loadCallModel, loadResults } from '../grade/call-model.ts';
 import { buildGradeConfig, gradeEnvShape } from '../grade/config.ts';
+import { backtestModelEnvShape, buildBacktestModelConfig } from '../grade/model/config.ts';
+import type { ModelFile } from '../grade/model/file.ts';
 import type { Results } from '../grade/results-schema.ts';
 import { buildPrenewsConfig, prenewsEnvShape } from '../prenews/config.ts';
 import { buildRecorderConfig, recorderEnvShape } from '../recorder/config.ts';

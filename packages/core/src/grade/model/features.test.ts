@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BacktestRow } from '../row-schema.ts';
+import type { BacktestRow } from '../../backtest/row-schema.ts';
 import { modelRows } from './features.ts';
 
 const edges = { sizeFlatPct: 1, sizeLargePct: 5, crashPct: 10 };

@@ -1,6 +1,4 @@
 import { LOOKBACK_SEC, liveFeatures } from '../backtest/live.ts';
-import { asOfFeatures, type FeatureRow } from '../backtest/model/features.ts';
-import { type Pipeline, scoreFeatures, stated } from '../backtest/model/pipeline.ts';
 import type { Config } from '../config/config.ts';
 import { PRICE_CHANGE_LABEL } from '../evidence/coingecko-items.ts';
 import { sourceOf } from '../evidence/source.ts';
@@ -11,6 +9,8 @@ import { iso, MS_PER_SEC } from '../util/time.ts';
 import { type FigureItem, figureOf } from './call-figures.ts';
 import { recordSentences } from './call-record.ts';
 import { type Driver, type ThreeCalls, threeCallsSchema } from './expectation-schema.ts';
+import { asOfFeatures, type FeatureRow } from './model/features.ts';
+import { type Pipeline, scoreFeatures, stated } from './model/pipeline.ts';
 import { poolOf } from './pool.ts';
 
 /**
