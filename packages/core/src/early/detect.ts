@@ -16,7 +16,7 @@ import { errorName } from '../util/error-name.ts';
 import { createHourCap } from '../util/hour-cap.ts';
 import { MS_PER_SEC } from '../util/time.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
-import { repeatEarlyBuyers } from '../whoknew/repeat.ts';
+import { repeatEarlyBuyers } from '../whoknew/repeat/repeat.ts';
 import { buildEarlyActive } from './build.ts';
 import { type EarlierBuy, earlierBuys } from './earlier.ts';
 import type { BuildInput } from './evidence.ts';

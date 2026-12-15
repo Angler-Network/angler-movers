@@ -4,9 +4,9 @@ import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
 import { moveSplitViews, splitView, splitViewSchema, whoKnewSplit } from '../split/index.ts';
 import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
+import { rankNotes, rankRules } from '../whoknew/analysis/rank.ts';
+import { leadPool, numberOf, verdictOf } from '../whoknew/analysis/verdict.ts';
 import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/model.ts';
-import { rankNotes, rankRules } from '../whoknew/rank.ts';
-import { leadPool, numberOf, verdictOf } from '../whoknew/verdict.ts';
 
 /**
  * What an agent reads from a note without the code that builds it: the page of the note, and for a

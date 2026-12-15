@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { evidenceSchema, noteDraftSchema } from '../model.ts';
 import { formatSchema } from '../store/format.ts';
-import { flowChartSchema } from './flow-chart.ts';
-import { poolTradesSchema } from './stored-trades.ts';
+import { poolTradesSchema } from './analysis/stored-trades.ts';
+import { flowChartSchema } from './view/flow-chart.ts';
 
 /** An evidence id: every cell of a summary table is a stored item, never a computed value. */
 const evidenceId = z.string().regex(/^e\d+$/);

@@ -11,18 +11,18 @@ import { fixturesRoot } from '../util/fixtures.ts';
 import { HttpError } from '../util/http.ts';
 import { readManifest } from '../util/manifest.ts';
 import { MS_PER_SEC } from '../util/time.ts';
-import { type Analyzer, createAnalyzer } from './analyzer.ts';
-import { runFirstPublicationBackfill } from './first-publication-backfill.ts';
-import { stillMapped } from './mapping.ts';
+import { type Analyzer, createAnalyzer } from './analysis/analyzer.ts';
+import { stillMapped } from './analysis/mapping.ts';
+import { type Ranked, rankNotes, rankRules, strongest } from './analysis/rank.ts';
+import { createRetitle } from './analysis/retitle.ts';
 import { byPublication, flowFirst, type WhoKnewNote } from './model.ts';
-import { type Audience, noNoteAnswer } from './no-note.ts';
-import { openPending } from './pending.ts';
-import { type Ranked, rankNotes, rankRules, strongest } from './rank.ts';
-import { collectEvents, type RepeatReport, repeatEarlyBuyers } from './repeat.ts';
-import { createRetitle } from './retitle.ts';
+import { collectEvents, type RepeatReport, repeatEarlyBuyers } from './repeat/repeat.ts';
+import { type WalletTrackReport, walletTrackRecords } from './repeat/track-record.ts';
 import { createWhoKnewStore, type WhoKnewStore } from './store.ts';
-import { type WalletTrackReport, walletTrackRecords } from './track-record.ts';
-import { createWatcher, type Watcher, type WatcherOptions } from './watcher.ts';
+import { type Audience, noNoteAnswer } from './view/no-note.ts';
+import { runFirstPublicationBackfill } from './watch/first-publication-backfill.ts';
+import { openPending } from './watch/pending.ts';
+import { createWatcher, type Watcher, type WatcherOptions } from './watch/watcher.ts';
 
 export class WhoKnewNotFoundError extends Error {
   override name = 'WhoKnewNotFoundError';

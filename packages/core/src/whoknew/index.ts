@@ -1,22 +1,5 @@
-export { type Analyzer, createAnalyzer } from './analyzer.ts';
-export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './backfill.ts';
-export { type BackfillOptions, runBackfill } from './backfill-live.ts';
-export { buyerWallets } from './buyer-wallets.ts';
-export { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './buyers.ts';
-export { committedPayload, memoText, noteHash } from './commit.ts';
-export { type CommitView, commitView, type Verification, verifyCommit } from './commit-text.ts';
-export { PUBLICATION_OUTCOME_TEXT } from './first-publication.ts';
-export type { FlowChart } from './flow-chart.ts';
-export {
-  type FirstPublication,
-  hasFlow,
-  type PoolSummary,
-  type WhoKnewNote,
-  whoKnewNoteId,
-  whoKnewNoteSchema,
-} from './model.ts';
-export { NO_DATA_TEXT, type NoFlow, noFlowKind, noFlowLine } from './no-flow.ts';
-export { whoKnewCard } from './post-card.ts';
+export { type Analyzer, createAnalyzer } from './analysis/analyzer.ts';
+export { NO_DATA_TEXT, type NoFlow, noFlowKind, noFlowLine } from './analysis/no-flow.ts';
 export {
   type EventScore,
   eventScore,
@@ -25,7 +8,34 @@ export {
   rankNotes,
   rankRules,
   strongest,
-} from './rank.ts';
+} from './analysis/rank.ts';
+export type { PoolTrades, StoredTrade } from './analysis/stored-trades.ts';
+export {
+  leadPool,
+  VERDICT_TEXT,
+  type Verdict,
+  type VerdictLabel,
+  type VerdictRules,
+  type VerdictTile,
+  verdictOf,
+} from './analysis/verdict.ts';
+export { committedPayload, memoText, noteHash } from './commit/commit.ts';
+export {
+  type CommitView,
+  commitView,
+  type Verification,
+  verifyCommit,
+} from './commit/commit-text.ts';
+export {
+  type FirstPublication,
+  hasFlow,
+  type PoolSummary,
+  type WhoKnewNote,
+  whoKnewNoteId,
+  whoKnewNoteSchema,
+} from './model.ts';
+export { buyerWallets } from './repeat/buyer-wallets.ts';
+export { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './repeat/buyers.ts';
 export {
   eventTitles,
   type RepeatBuyer,
@@ -35,7 +45,7 @@ export {
   repeatEarlyBuyers,
   repeatReportSchema,
   type WindowRead,
-} from './repeat.ts';
+} from './repeat/repeat.ts';
 export {
   amountQualifier,
   EARLIER_NOTE,
@@ -59,17 +69,7 @@ export {
   WHOLE_WINDOW,
   windowsNote,
   windowText,
-} from './repeat-text.ts';
-export {
-  horizonWords,
-  type ResultGroup,
-  resultAcross,
-  resultRange,
-  resultText,
-  signedPct,
-  type WhoKnewResult,
-} from './result.ts';
-export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
+} from './repeat/repeat-text.ts';
 export {
   alsoSharedText,
   BOUGHT_ONCE_NOTE,
@@ -81,11 +81,7 @@ export {
   sharedText,
   sharedTransactions,
   totalText,
-} from './shared-tx.ts';
-export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
-export type { PoolTrades, StoredTrade } from './stored-trades.ts';
-export { terminalNote } from './terminal.ts';
-export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './token-answer.ts';
+} from './repeat/shared-tx.ts';
 export {
   byWalletTrack,
   type WalletTrack,
@@ -93,17 +89,7 @@ export {
   type WalletTrackReport,
   walletTrackRecords,
   walletTrackSchema,
-} from './track-record.ts';
-export { priceAfterUpdated } from './updated.ts';
-export {
-  leadPool,
-  VERDICT_TEXT,
-  type Verdict,
-  type VerdictLabel,
-  type VerdictRules,
-  type VerdictTile,
-  verdictOf,
-} from './verdict.ts';
+} from './repeat/track-record.ts';
 export {
   hasNoPnlRecord,
   isBotLike,
@@ -113,5 +99,24 @@ export {
   storedWalletLines,
   type WalletLine,
   walletLines,
-} from './wallet-lines.ts';
-export type { Watcher } from './watcher.ts';
+} from './repeat/wallet-lines.ts';
+export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
+export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
+export { PUBLICATION_OUTCOME_TEXT } from './view/first-publication.ts';
+export type { FlowChart } from './view/flow-chart.ts';
+export { whoKnewCard } from './view/post-card.ts';
+export {
+  horizonWords,
+  type ResultGroup,
+  resultAcross,
+  resultRange,
+  resultText,
+  signedPct,
+  type WhoKnewResult,
+} from './view/result.ts';
+export { terminalNote } from './view/terminal.ts';
+export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './view/token-answer.ts';
+export { priceAfterUpdated } from './view/updated.ts';
+export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './watch/backfill.ts';
+export { type BackfillOptions, runBackfill } from './watch/backfill-live.ts';
+export type { Watcher } from './watch/watcher.ts';

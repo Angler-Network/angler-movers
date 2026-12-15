@@ -180,7 +180,7 @@ The code in this repository was written from 8 December 2026 for the hackathon. 
 | Piece | What it does | Code |
 | --- | --- | --- |
 | Who knew pipeline | Reads the trades of a token's pools before each news item with the CoinGecko trades range route, compares them with the earlier flow and writes the note by fixed rules | `packages/core/src/whoknew`, `packages/core/src/prenews` |
-| Repeat early buyers | Lists the wallets that were among the largest buyers before more than one news item | `packages/core/src/whoknew/repeat.ts` |
+| Repeat early buyers | Lists the wallets that were among the largest buyers before more than one news item | `packages/core/src/whoknew/repeat/repeat.ts` |
 | Move detector | Finds sharp moves in gainers, losers, trending pools and followed tokens | `packages/core/src/detect` |
 | Evidence collector | Reads price, liquidity, pools, holders, news and Solana facts for a move, each as a stored figure with its source | `packages/core/src/evidence` |
 | Note writer and grounding check | The language model writes placeholders, never a digit; a check rejects any figure with no stored source | `packages/core/src/note` |

@@ -1,6 +1,6 @@
 import type { Note } from '../model.ts';
-import { buyerWallets } from '../whoknew/buyer-wallets.ts';
 import type { WhoKnewNote } from '../whoknew/model.ts';
+import { buyerWallets } from '../whoknew/repeat/buyer-wallets.ts';
 import type { AlertSubject } from './match.ts';
 
 /** The facts a list is matched against, read from a move note. */
