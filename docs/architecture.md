@@ -6,7 +6,7 @@ Angler Movers finds a sharp move on a Solana token, collects the facts about it,
 
 ```
 packages/core      library: config, data clients, detector, evidence, note writer, Who knew, store
-packages/cli       the `movers` command, and thin adapters: MCP server, Telegram, Discord
+packages/cli       the `movers` command, and thin adapters: MCP server (`mcp/`), Telegram and Discord (`channels/`)
 apps/web           Next.js view of the stored notes, with every source clickable
 ```
 
@@ -16,16 +16,16 @@ Core modules (one job each):
 
 | Module | Job |
 | --- | --- |
-| `config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
-| `http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
+| `config/config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
+| `util/http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
 | `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
 | `sources/coingecko` | CoinGecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
 | `sources/angler` | Angler news client: news by coin and time window. |
 | `sources/solana` | Solana RPC reader: supply, mint and freeze authority, and the token accounts of a wallet. |
 | `wallet` | Wallet follow: reads the token accounts of a wallet, resolves mints to CoinGecko coins, leaves out stablecoins, stores the followed tokens (`followed-wallets.json`). The web preview uses the same code with its own limits (token accounts read, CoinGecko calls, one preview at a time). |
-| `fixtures` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
+| `util/fixtures.ts` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
-| `manifest` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
+| `util/manifest.ts` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
 | `arrival` | News arrival ("Who knew?"): Angler realtime channel plus a short poll, tag to Solana mint through CoinGecko, one `NewsEvent` per mapped coin to a single handler, decided ids kept in the data dir. `movers whoknew watch` prints the events. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. A move is listed with the change its note states: for a top pool younger than the window, the change from the open of its first candle (the detector reads those candles), else the pool's change for the window. The evidence header and the list show the same figure as the note. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. The "top pool" of a move is the most liquid base-token pool that traded in the window of the move (volume over zero) with at least `MOVE_MIN_VOLUME_SHARE` of the volume of the busiest pool; the most liquid one when none traded. The note says so, and says when more liquid pools were skipped for their volume (evidence kind `pool`). A pool with reserve and no trades reports 0% and is not chosen. Who knew uses the same choice for its pools (the 24 hour volume). |
@@ -34,7 +34,7 @@ Core modules (one job each):
 | `whoknew` | "Who knew?" note: reads the token's pools when an event arrives, reads the trades of the window and the baseline for each pool with the range route, builds the flow evidence and the price after (pool candles), and writes the note from templates, not from the model. Stored in `MOVERS_DATA_DIR/whoknew`. `WhoKnew` is the one service the CLI, the MCP tool and the web view call. |
 | `grade` | Self-grading: `call` derives the three calls (size, risk, direction) of a note from `backtest/model.json` (`GRADE_MODEL_FILE`); the note stores the calls, their drivers and the edges of the labels. `grade` is a pure function that compares the price at the note with the price one delay later, read from the pool's minute candles. `run` grades the due notes and stores each grade (`MOVERS_DATA_DIR/grades`); `summary` computes the record of the earlier rule and `report` the rate, baselines and gain of each call; its `trackRecord` pairs the held-out and the live record of each published call, so the first view of the page never shows one alone. |
 | `early-active` | "Early buyers are active": after each trade poll of `whoknew watch`, finds buys by a repeat early buyer in a buffered pool, checks that the Angler feed holds no item for the token, and builds a note from templates. Stored in `MOVERS_DATA_DIR/early-active`. |
-| `note` | Note writer (LLM), grounding check, renderer (Markdown, Telegram, Discord). |
+| `note` | Note writer (LLM, in `llm/`), grounding check (`grounding.ts`) and other checks (`checks/`), renderer (`render/`: Markdown, Telegram, Discord). |
 | `store` | Notes as JSON files in `MOVERS_DATA_DIR`, read by the web view. |
 | `explain` | Resolves a symbol or mint to a `Move` and runs detect, evidence, note and store as one `Pipeline`. The CLI only parses arguments and prints. |
 
