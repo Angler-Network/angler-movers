@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { formatCount, formatUsd, plural } from '../../note/index.ts';
 
-/** The fields of an event this module reads: a structural subset, so repeat.ts can import it back. */
+/** The fields of an event this module reads: a structural subset, so repeat-schema.ts can import it back. */
 interface EventLike {
   noteId: string;
   newsId: number;

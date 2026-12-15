@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import type { CollectedEvents, RepeatEvent } from './repeat.ts';
+import type { CollectedEvents } from './repeat-events.ts';
+import type { RepeatEvent } from './repeat-schema.ts';
 
 /**
  * The track record of a wallet before news: in how many notes it was a top net buyer before the
