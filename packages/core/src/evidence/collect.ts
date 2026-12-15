@@ -1,4 +1,4 @@
-import type { SubjectField } from '../arrival/subject.ts';
+import type { SubjectField } from '../arrival/subject-match.ts';
 import type { Config } from '../config.ts';
 import type { Evidence, Move } from '../model.ts';
 import {

@@ -1,5 +1,5 @@
 import { entitySkip } from '../arrival/entities.ts';
-import type { SubjectField } from '../arrival/subject.ts';
+import type { SubjectField } from '../arrival/subject-match.ts';
 import { subjectVerdict } from '../arrival/verdict.ts';
 import type { FollowUpOutcome, TokenRef } from '../model.ts';
 import type { NewsFeed, NewsItem, NewsText } from '../sources/angler/index.ts';

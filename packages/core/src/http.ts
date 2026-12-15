@@ -1,8 +1,8 @@
 import type { z } from 'zod';
+import type { Service } from './service.ts';
 import { reportService } from './status/observe.ts';
 
-/** The outside services the agent calls. `failureLine` names each one in an error. */
-export type Service = 'coingecko' | 'angler' | 'solana' | 'llm';
+export type { Service };
 
 export class HttpError extends Error {
   override name = 'HttpError';

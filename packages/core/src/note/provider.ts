@@ -1,42 +1,19 @@
 import type { Config } from '../config.ts';
 import { failureKind, HttpError, showsFailure, UnreachableError } from '../http.ts';
-import type { Evidence, Move } from '../model.ts';
 import { reportService } from '../status/observe.ts';
 import { createAnthropicModel } from './anthropic.ts';
 import { processCallLimit } from './call-limit.ts';
 import { connectionCause, isConnectionFailure, isTimeout } from './connection.ts';
 import { providerDetail } from './llm-error.ts';
 import { createOpenAiModel } from './openai.ts';
-import type { Feedback } from './prompt.ts';
 
-/**
- * A language model that writes a note draft. It returns the raw structured output; the caller
- * validates it with `noteDraftSchema` and runs the grounding check.
- */
-export type NoteModel = {
-  draft(move: Move, evidence: readonly Evidence[], feedback?: Feedback): Promise<unknown>;
-};
+export { LlmTruncatedError, type NoteModel } from './llm-types.ts';
+
+import type { ModelOptions, NoteModel } from './llm-types.ts';
 
 export class LlmConfigError extends Error {
   override name = 'LlmConfigError';
 }
-
-/** Config with the settings a live call cannot work without. */
-export type LlmSettings = Config['llm'] & { apiKey: string; model: string };
-
-/** The provider stopped the reply at its output limit, so the draft is incomplete. */
-export class LlmTruncatedError extends Error {
-  override name = 'LlmTruncatedError';
-  constructor() {
-    super('The model reply was cut off at the output limit. Raise LLM_MAX_TOKENS.');
-  }
-}
-
-export type ModelOptions = {
-  fetch?: typeof fetch;
-  /** The wait between two tries; a test gives one that does not wait. */
-  sleep?: (ms: number) => Promise<void>;
-};
 
 /**
  * Both SDKs throw an error with the HTTP status, or a connection error with none: say which service

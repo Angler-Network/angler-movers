@@ -1,19 +1,7 @@
 import { z } from 'zod';
 import { base58Address } from '../address.ts';
+import { bandEdgesSchema, bandSchema, directionSchema } from './band-schema.ts';
 import { directionCallSchema, edgesSchema, riskSchema, sizeSchema } from './calls.ts';
-
-export const directionSchema = z.enum(['up', 'down', 'flat']);
-export type Direction = z.infer<typeof directionSchema>;
-
-export const bandSchema = z.enum(['flat', 'small', 'large']);
-export type Band = z.infer<typeof bandSchema>;
-
-/** Where the band edges lie, in percent of price. Stored with the expectation, so a later config change never re-grades a note. */
-const bandEdgesSchema = z.object({
-  flatPct: z.number().positive(),
-  largePct: z.number().positive(),
-});
-export type BandEdges = z.infer<typeof bandEdgesSchema>;
 
 /** What the rule of before 9 December 2026 read from config, stored with its expectation and grade. */
 export const legacyThresholdsSchema = bandEdgesSchema.extend({

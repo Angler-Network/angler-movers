@@ -5,7 +5,7 @@ import type { NewsEventHandler, NewsLog } from './event.ts';
 import { storyKeys, type TitleKind, type TitleRule, titleKind } from './kind.ts';
 import { type MapSkip, mapSymbol } from './map-token.ts';
 import { type SeenStore, seenKey } from './seen.ts';
-import type { SubjectField } from './subject.ts';
+import type { SubjectField } from './subject-match.ts';
 import { languageName } from './translation.ts';
 import { type SubjectSkipKind, subjectVerdict } from './verdict.ts';
 

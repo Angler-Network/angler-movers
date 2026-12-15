@@ -1,4 +1,4 @@
-import type { SubjectMatch } from '../arrival/subject.ts';
+import type { SubjectMatch } from '../arrival/subject-match.ts';
 import { matchPlace } from '../arrival/translation.ts';
 import type { NoteDraft } from '../model.ts';
 import { plural } from '../note/index.ts';

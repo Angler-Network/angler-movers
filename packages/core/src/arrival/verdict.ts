@@ -1,6 +1,7 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type EntitySkipKind, entitySkip } from './entities.ts';
-import { namedAnywhere, type SubjectField, type SubjectMatch, subjectMatch } from './subject.ts';
+import { namedAnywhere, subjectMatch } from './subject.ts';
+import type { SubjectField, SubjectMatch } from './subject-match.ts';
 
 export type SubjectSkipKind =
   | EntitySkipKind

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SubjectField } from '../arrival/subject.ts';
+import type { SubjectField } from '../arrival/subject-match.ts';
 import type { Move } from '../model.ts';
 import { checkGrounding } from '../note/grounding.ts';
 import { silentEvidence } from '../silent/testing.ts';
