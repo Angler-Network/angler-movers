@@ -1,4 +1,4 @@
-import { formatDuration, plural, signedPct } from '../../note/render/format.ts';
+import { formatDuration, plural, signedPct } from '../../note/format.ts';
 import { SEC_PER_MIN } from '../../util/time.ts';
 import type { Ranked } from '../analysis/rank.ts';
 import type { WhoKnewNote } from '../note-schema.ts';

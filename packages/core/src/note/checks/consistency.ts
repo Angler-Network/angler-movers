@@ -7,10 +7,10 @@ import {
   TRADES_RANGE_LABEL,
 } from '../../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
-import { isFlatChange } from '../render/format.ts';
-import { poolCreated, youngPoolIssues, youngPoolRepeatIssues } from '../render/young-pool.ts';
-import { type GroundingIssue, placeholderIds, placeholderPattern } from './grounding.ts';
+import { isFlatChange } from '../format.ts';
+import { type GroundingIssue, placeholderIds, placeholderPattern } from '../grounding.ts';
 import { rangeIssues } from './range-check.ts';
+import { poolCreated, youngPoolIssues, youngPoolRepeatIssues } from './young-pool.ts';
 import { zeroCountIssues } from './zero-check.ts';
 
 type Where = GroundingIssue['where'];

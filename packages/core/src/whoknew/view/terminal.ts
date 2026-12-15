@@ -1,8 +1,8 @@
 import { newsTitleText } from '../../arrival/translation.ts';
 import type { Config } from '../../config/config.ts';
 import type { Evidence } from '../../model.ts';
+import { formatAddress, formatTime, formatValue } from '../../note/format.ts';
 import { ATTRIBUTION_TEXT } from '../../note/render/cited.ts';
-import { formatAddress, formatTime, formatValue } from '../../note/render/format.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';
 import { clean, sourceBook, table } from '../../note/render/terminal-text.ts';
 import { noFlowLine } from '../analysis/no-flow.ts';

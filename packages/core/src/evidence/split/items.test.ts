@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkGrounding } from '../../note/checks/grounding.ts';
+import { checkGrounding } from '../../note/grounding.ts';
 import { type EvidenceDraft, numberEvidence } from '../draft.ts';
 import { NEWS_HEADLINE_LABEL } from '../news-items.ts';
 import { anglerSource } from '../source.ts';

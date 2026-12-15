@@ -1,5 +1,5 @@
 import type { Note } from '../../model.ts';
-import { checkGrounding, describeIssues } from '../checks/grounding.ts';
+import { checkGrounding, describeIssues } from '../grounding.ts';
 import { UngroundedNoteError } from './placeholders.ts';
 
 type Parts = Pick<Note, 'draft' | 'sections'>;

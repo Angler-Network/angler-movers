@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { checkGrounding } from '../note/checks/grounding.ts';
+import { formatValue } from '../note/format.ts';
+import { checkGrounding } from '../note/grounding.ts';
 import { callSection } from '../note/render/call-section.ts';
-import { formatValue } from '../note/render/format.ts';
 import { config, MOVE, moveEvidence, POOL, walkingSource } from '../testing/grade.ts';
 import { expectCalls } from './call.ts';
 

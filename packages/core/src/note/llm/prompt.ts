@@ -2,8 +2,8 @@ import { HOLDER_KIND } from '../../evidence/holder-types.ts';
 import { feedUnread, SECTION_KINDS, silentHint } from '../../evidence/silent/index.ts';
 import { SPLIT_KIND } from '../../evidence/split/items.ts';
 import type { Evidence, Move } from '../../model.ts';
-import { describeIssues, type GroundingIssue } from '../checks/grounding.ts';
-import { isFlatChange } from '../render/format.ts';
+import { isFlatChange } from '../format.ts';
+import { describeIssues, type GroundingIssue } from '../grounding.ts';
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
 

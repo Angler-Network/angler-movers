@@ -6,8 +6,8 @@ import {
 import { WINDOWS } from '../../evidence/window.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
-import { isFlatChange } from '../render/format.ts';
-import { poolCreated } from '../render/young-pool.ts';
+import { isFlatChange } from '../format.ts';
+import { poolCreated } from './young-pool.ts';
 
 const PERIOD_SEPARATOR = ' to ';
 

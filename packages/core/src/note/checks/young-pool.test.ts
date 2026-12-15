@@ -14,8 +14,8 @@ import {
 } from '../../evidence/coingecko-items.ts';
 import type { Evidence, Move } from '../../model.ts';
 import type { NoteModel } from '../llm/provider.ts';
+import { evidenceById, toPlainText } from '../render/placeholders.ts';
 import { writeDraft } from '../write.ts';
-import { evidenceById, toPlainText } from './placeholders.ts';
 
 const SOURCE = {
   provider: 'coingecko',

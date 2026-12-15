@@ -1,6 +1,6 @@
 import type { Evidence } from '../../model.ts';
-import { placeholderPattern } from '../checks/grounding.ts';
-import { formatValue } from './format.ts';
+import { formatValue } from '../format.ts';
+import { placeholderPattern } from '../grounding.ts';
 
 export class UngroundedNoteError extends Error {
   override name = 'UngroundedNoteError';
