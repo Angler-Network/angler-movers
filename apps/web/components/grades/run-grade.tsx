@@ -8,10 +8,9 @@ import { CALL_TITLES } from '@/src/grades/grade-card.ts';
 import { formatDuration } from '@/src/lib/duration.ts';
 import { TONE } from '@/src/lib/format.ts';
 import { span } from '@/src/lib/span.ts';
+import { MS_PER_SEC } from '@/src/lib/time.ts';
 import { utcSeconds } from '@/src/notes/note-lead.ts';
 import type { RecordedRun } from '@/src/run/recorded-run.ts';
-
-const MS_PER_SEC = 1_000;
 
 /** The id of a calls model file is the time it was made: shown as a time when it reads as one. */
 const modelName = (id: string) => (Number.isNaN(Date.parse(id)) ? id : `of ${formatTime(id)}`);

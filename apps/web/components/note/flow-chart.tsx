@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { MS_PER_MIN } from '@/src/lib/time.ts';
 import type { FlowChartData } from '@/src/who-knew/flow-chart-data.ts';
 
 const HEIGHT_PX = 340;
-const MS_PER_MIN = 60_000;
 const SHADE_ALPHA = 0.14;
 const COLORS = [
   'panel',

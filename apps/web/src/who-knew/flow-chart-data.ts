@@ -1,7 +1,6 @@
 import type { FlowChart, WhoKnewNote } from '@angler-movers/core';
 import { formatValue, noFlowLine } from '../core.ts';
-
-const MS_PER_MIN = 60_000;
+import { MS_PER_MIN } from '../lib/time.ts';
 
 export interface ChartBar {
   time: number;

@@ -1,5 +1,6 @@
 import type { Evidence, Source } from '@angler-movers/core';
 import { formatAddress, formatPeriod, formatTime, holderView, PROVIDER_NAMES } from '../core.ts';
+import { MS_PER_SEC } from '../lib/time.ts';
 
 /** What the address a source was read for is: a pool, a token mint, an account of one kind, or a transaction. */
 export type SubjectRole = 'pool' | 'token' | 'wallet' | 'program' | 'burn' | 'tx';
@@ -47,7 +48,6 @@ const RANGE_LABELS: readonly [string, WindowKind][] = [
   ['Time range of the candles', 'candles'],
 ];
 const PERIOD_SEPARATOR = ' to ';
-const MS_PER_SEC = 1000;
 
 /** A long text cut in its middle, so both ends stay readable. */
 export function middleShortened(text: string, max: number): string {

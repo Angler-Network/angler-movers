@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { ageOf } from '@/src/lib/age.ts';
 import { signedPctText } from '@/src/lib/format.ts';
 import { span } from '@/src/lib/span.ts';
+import { MS_PER_SEC } from '@/src/lib/time.ts';
 import type { AgentView } from '@/src/run/agent-run.ts';
 import { dueText, stepTime } from '@/src/run/step-time.ts';
 
@@ -30,8 +31,6 @@ export const DOING: Record<StepKey, string> = {
   note: 'the language model is writing the note',
   grade: 'grading the note',
 };
-
-const MS_PER_SEC = 1_000;
 
 type State = 'done' | 'active' | 'failed' | 'due' | 'waiting';
 

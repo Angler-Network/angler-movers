@@ -1,4 +1,6 @@
 import type { Config } from '@angler-movers/core';
+import { processState } from './process-state.ts';
+import { MS_PER_MIN } from './time.ts';
 
 /**
  * The read-only JSON routes: one answer shape, open to any origin, kept by caches for
@@ -6,15 +8,11 @@ import type { Config } from '@angler-movers/core';
  * read the store only, so a client cannot make the agent call an outside service.
  */
 
-const MS_PER_MIN = 60_000;
 // One count for every route of the process: each route is its own bundle with its own copy of this module.
-const HITS_KEY = Symbol.for('angler-movers.api-hits');
-const sharedHits = globalThis as Record<
-  symbol,
-  Map<string, { windowStart: number; count: number }> | undefined
->;
-const hits = sharedHits[HITS_KEY] ?? new Map<string, { windowStart: number; count: number }>();
-sharedHits[HITS_KEY] = hits;
+const hits = processState(
+  'api-hits',
+  () => new Map<string, { windowStart: number; count: number }>(),
+);
 
 function headers(config: Config, extra: Record<string, string> = {}): Record<string, string> {
   return {
@@ -85,6 +83,28 @@ export const baseOf = (request: Request, config: Config) =>
 /** The query of a request as a plain object, for a zod schema. */
 export const queryOf = (request: Request) =>
   Object.fromEntries(new URL(request.url).searchParams.entries());
+
+/** What a zod schema gives back: enough of its shape to read a query without importing zod here. */
+type QuerySchema<T> = {
+  safeParse(input: unknown):
+    | { success: true; data: T }
+    | {
+        success: false;
+        error: { issues: readonly { path: readonly PropertyKey[]; message: string }[] };
+      };
+};
+
+/** The query of a request read with `schema`: its data, or the 400 answer that names every problem. */
+export function parsedQuery<T>(
+  request: Request,
+  config: Config,
+  schema: QuerySchema<T>,
+): { data: T } | { response: Response } {
+  const query = schema.safeParse(queryOf(request));
+  if (query.success) return { data: query.data };
+  const problems = query.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
+  return { response: badRequest(config, problems) };
+}
 
 /** The address of the next page: the same query with the next offset. */
 export function nextOf(request: Request, nextOffset: number | undefined): string | undefined {

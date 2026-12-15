@@ -1,4 +1,5 @@
 import type { AgentRun, Evidence, Grade, Note, RunStep, StepKey } from '@angler-movers/core';
+import { MS_PER_SEC } from '../lib/time.ts';
 
 /** A span of time a step took: a step read back from a note has only the instant it records. */
 export type Span = { startedAt: string; endedAt?: string | undefined };
@@ -43,7 +44,6 @@ const PATH_INPUTS: Record<string, string> = {
 const ADDRESS_INPUTS: ReadonlySet<string> = new Set(['mint', 'pool']);
 const UNIX_SECONDS = /^\d{9,11}$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
-const MS_PER_SEC = 1_000;
 
 function queryInput(name: string, value: string): CallInput {
   if (UNIX_SECONDS.test(value) && (name === 'from' || name === 'to')) {

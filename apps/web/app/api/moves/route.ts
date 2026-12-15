@@ -1,5 +1,5 @@
 import { loadConfig, moveSummary, pageQuerySchema } from '@/src/core.ts';
-import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/lib/api.ts';
+import { baseOf, json, nextOf, parsedQuery, rateLimited } from '@/src/lib/api.ts';
 import { listNotes } from '@/src/notes/notes.ts';
 
 export const dynamic = 'force-dynamic';
@@ -9,12 +9,8 @@ export async function GET(request: Request): Promise<Response> {
   const config = loadConfig();
   const limited = rateLimited(request, config);
   if (limited) return limited;
-  const query = pageQuerySchema.safeParse(queryOf(request));
-  if (!query.success)
-    return badRequest(
-      config,
-      query.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
-    );
+  const query = parsedQuery(request, config, pageQuerySchema);
+  if ('response' in query) return query.response;
   const { limit, offset } = query.data;
   const notes = await listNotes(config);
   const end = offset + limit;
