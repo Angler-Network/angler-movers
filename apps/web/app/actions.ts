@@ -1,8 +1,8 @@
 'use server';
 
 import { loadConfig } from '@/src/core.ts';
-import { runPreview } from '@/src/follow/follow';
-import type { PreviewState } from '@/src/follow/follow-state';
+import { runPreview } from '@/src/follow/follow.ts';
+import type { PreviewState } from '@/src/follow/follow-state.ts';
 
 export async function previewWalletAction(
   _previous: PreviewState,

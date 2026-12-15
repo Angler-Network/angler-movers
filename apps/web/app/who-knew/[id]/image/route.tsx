@@ -1,7 +1,7 @@
 import { loadConfig } from '@/src/core.ts';
-import { whoKnewShare } from '@/src/notes/note-share';
-import { whoKnewImage } from '@/src/notes/share-image';
-import { getWhoKnew } from '@/src/who-knew/who-knew';
+import { whoKnewShare } from '@/src/notes/note-share.ts';
+import { whoKnewImage } from '@/src/notes/share-image.tsx';
+import { getWhoKnew } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';
 

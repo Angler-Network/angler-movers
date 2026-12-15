@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { CoingeckoAttribution } from '@/components/attribution.tsx';
-import { TokenRows } from '@/components/token-rows.tsx';
-import { TokenSearch as TokenSearchField } from '@/components/token-search.tsx';
+import { TokenRows } from '@/components/home/token-rows.tsx';
+import { TokenSearch as TokenSearchField } from '@/components/home/token-search.tsx';
+import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
 import { loadConfig } from '@/src/core.ts';
-import { resolveSymbol } from '@/src/markets/token-resolve';
-import { knownTokens, matchQuery } from '@/src/markets/tokens';
+import { resolveSymbol } from '@/src/markets/token-resolve.ts';
+import { knownTokens, matchQuery } from '@/src/markets/tokens.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Token' };

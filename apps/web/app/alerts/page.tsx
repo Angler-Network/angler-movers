@@ -1,8 +1,8 @@
 import { Bell } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Card } from '@/components/card.tsx';
-import { ExternalAnchor } from '@/components/external-link.tsx';
-import { StateFrame } from '@/components/state-frame.tsx';
+import { StateFrame } from '@/components/layout/state-frame.tsx';
+import { Card } from '@/components/ui/card.tsx';
+import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { ALERT_COMMANDS, ALERT_RULES, loadConfig, START_TEXT } from '@/src/core.ts';
 
 export const dynamic = 'force-dynamic';

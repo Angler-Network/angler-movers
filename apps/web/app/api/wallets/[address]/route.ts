@@ -1,6 +1,6 @@
 import { loadConfig, walletTrackView } from '@/src/core.ts';
-import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api';
-import { walletTrackReport } from '@/src/who-knew/who-knew';
+import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api.ts';
+import { walletTrackReport } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';
 

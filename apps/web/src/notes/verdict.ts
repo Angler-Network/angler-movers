@@ -1,5 +1,5 @@
 import type { Config, Verdict, VerdictLabel, WhoKnewNote } from '@angler-movers/core';
-import type { BadgeTone } from '@/components/badge.tsx';
+import type { BadgeTone } from '@/components/ui/badge.tsx';
 import { verdictOf } from '../core.ts';
 
 /** The verdict of a note by the rules in the config; undefined where the note holds no trade. */

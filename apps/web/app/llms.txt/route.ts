@@ -1,5 +1,5 @@
 import { loadConfig } from '@/src/core.ts';
-import { baseOf } from '@/src/lib/api';
+import { baseOf } from '@/src/lib/api.ts';
 
 export const dynamic = 'force-dynamic';
 

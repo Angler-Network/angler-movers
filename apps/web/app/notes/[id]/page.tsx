@@ -1,23 +1,23 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { CoingeckoAttribution } from '@/components/attribution.tsx';
-import { AttributionLine } from '@/components/attribution-line.tsx';
-import { BackLink } from '@/components/back-link.tsx';
-import { Badge } from '@/components/badge.tsx';
-import { Card, FoldCard } from '@/components/card.tsx';
-import { ChangeBadge } from '@/components/change-badge.tsx';
-import { DemoBadge } from '@/components/demo-badge.tsx';
-import { EvidenceTable } from '@/components/evidence-table.tsx';
-import { HoldersCard } from '@/components/holders-card.tsx';
-import { DetectToNoteLine } from '@/components/lead-line.tsx';
-import { MintLine } from '@/components/mint-line.tsx';
-import { NewsCard } from '@/components/news-card.tsx';
-import { NoteText } from '@/components/note-text.tsx';
-import { SentenceList } from '@/components/sentence-list.tsx';
-import { SourceChips } from '@/components/source-chips.tsx';
-import { SplitBar } from '@/components/split-bar.tsx';
-import { TokenAvatar } from '@/components/token-avatar.tsx';
-import { WrittenBy } from '@/components/written-by.tsx';
+import { BackLink } from '@/components/layout/back-link.tsx';
+import { DemoBadge } from '@/components/layout/demo-badge.tsx';
+import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { AttributionLine } from '@/components/note/attribution-line.tsx';
+import { EvidenceTable } from '@/components/note/evidence-table.tsx';
+import { HoldersCard } from '@/components/note/holders-card.tsx';
+import { DetectToNoteLine } from '@/components/note/lead-line.tsx';
+import { NewsCard } from '@/components/note/news-card.tsx';
+import { NoteText } from '@/components/note/note-text.tsx';
+import { SentenceList } from '@/components/note/sentence-list.tsx';
+import { SourceChips } from '@/components/note/source-chips.tsx';
+import { SplitBar } from '@/components/note/split-bar.tsx';
+import { WrittenBy } from '@/components/note/written-by.tsx';
+import { Badge } from '@/components/ui/badge.tsx';
+import { Card, FoldCard } from '@/components/ui/card.tsx';
+import { ChangeBadge } from '@/components/ui/change-badge.tsx';
+import { MintLine } from '@/components/ui/mint-line.tsx';
+import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
 import {
   causeLabel,
   causeOf,
@@ -29,13 +29,13 @@ import {
   NAME_NEWS_PREFIX,
   showsCoingecko,
 } from '@/src/core.ts';
-import { coingeckoAttribution } from '@/src/notes/attribution';
-import { figuresAt } from '@/src/notes/figures-at';
-import { moveShare } from '@/src/notes/note-share';
-import { getNote } from '@/src/notes/notes';
-import { shareMetadata } from '@/src/notes/share';
-import { sourceChips } from '@/src/notes/source-chip';
-import { runOrigin } from '@/src/run/recorded-run';
+import { coingeckoAttribution } from '@/src/notes/attribution.ts';
+import { figuresAt } from '@/src/notes/figures-at.ts';
+import { moveShare } from '@/src/notes/note-share.ts';
+import { getNote } from '@/src/notes/notes.ts';
+import { shareMetadata } from '@/src/notes/share.ts';
+import { sourceChips } from '@/src/notes/source-chip.ts';
+import { runOrigin } from '@/src/run/recorded-run.ts';
 
 export const dynamic = 'force-dynamic';
 

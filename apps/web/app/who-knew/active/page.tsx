@@ -1,13 +1,13 @@
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
-import { CoingeckoAttribution } from '@/components/attribution.tsx';
-import { BackLink } from '@/components/back-link.tsx';
-import { Card } from '@/components/card.tsx';
-import { DemoBadge } from '@/components/demo-badge.tsx';
-import { SentenceList } from '@/components/sentence-list.tsx';
-import { ShowMore } from '@/components/show-more.tsx';
-import { StateFrame } from '@/components/state-frame.tsx';
-import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { BackLink } from '@/components/layout/back-link.tsx';
+import { DemoBadge } from '@/components/layout/demo-badge.tsx';
+import { ShowMore } from '@/components/layout/show-more.tsx';
+import { StateFrame } from '@/components/layout/state-frame.tsx';
+import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { SentenceList } from '@/components/note/sentence-list.tsx';
+import { Card } from '@/components/ui/card.tsx';
+import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
 import {
   EARLIER_NOTE,
   EARLY_INTRO,
@@ -19,8 +19,8 @@ import {
   loadConfig,
   toPlainText,
 } from '@/src/core.ts';
-import { paged, pageOf } from '@/src/lib/paging';
-import { earlyActiveReport } from '@/src/who-knew/who-knew';
+import { paged, pageOf } from '@/src/lib/paging.ts';
+import { earlyActiveReport } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Early buyers are active' };

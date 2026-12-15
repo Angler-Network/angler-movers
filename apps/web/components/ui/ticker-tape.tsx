@@ -3,7 +3,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import Link from 'next/link';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
-import { pctDirection, signedPctText, TONE } from '@/src/lib/format';
+import { pctDirection, signedPctText, TONE } from '@/src/lib/format.ts';
 
 const ARROW = {
   up: { Icon: ArrowUpRight, label: 'Up' },
