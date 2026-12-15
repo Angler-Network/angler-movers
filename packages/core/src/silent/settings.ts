@@ -1,6 +1,6 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { seriesRules } from '../prenews/poll.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 
 /** What the silent collector needs from the config, in one place so a caller passes one value. */
 export function silentSettings(config: Config) {

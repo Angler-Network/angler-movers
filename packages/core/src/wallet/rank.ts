@@ -1,7 +1,7 @@
-import { mapLimit } from '../detect/concurrency.ts';
-import { HttpError, SchemaError } from '../http.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { isMissing } from '../sources/coingecko/missing.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { HttpError, SchemaError } from '../util/http.ts';
 import type { Holding } from './accounts.ts';
 
 /** A holding in whole tokens. Float precision is enough: it only orders mints. */

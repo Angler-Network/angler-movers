@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { base58Address } from '../../address.ts';
+import { base58Address } from '../../util/address.ts';
 
 export class InvalidIdError extends Error {
   override name = 'InvalidIdError';

@@ -1,14 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { writeFileAtomic } from '../atomic-file.ts';
-import type { Config } from '../config.ts';
-import { isMissingFile } from '../fs-error.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence } from '../model.ts';
 import { moveSchema, type Note } from '../model.ts';
 import { type NewsState, newsState } from '../moving/card.ts';
 import { signedPct } from '../note/format.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { isMissingFile } from '../util/fs-error.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 
 /**
  * What the move watcher is doing, step by step, so the web view can show it while it works: found

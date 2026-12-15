@@ -2,7 +2,7 @@ import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Evidence } from '../model.ts';
 import { MAPPING_RULES_FORMAT, NOTE_FORMATS } from '../store/format.ts';
 import { stillMapped } from './mapping.ts';

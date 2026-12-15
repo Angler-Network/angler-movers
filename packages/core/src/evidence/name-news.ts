@@ -1,7 +1,7 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import type { NewsItem, NewsSource } from '../sources/angler/index.ts';
-import { MS_PER_DAY, MS_PER_HOUR } from '../time.ts';
+import { MS_PER_DAY, MS_PER_HOUR } from '../util/time.ts';
 import { attempt, type Context } from './attempt.ts';
 import type { EvidenceDraft } from './draft.ts';
 import { newsItems } from './news-items.ts';

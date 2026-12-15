@@ -1,6 +1,6 @@
 import { numberKeyed } from '../evidence/draft.ts';
 import type { Evidence } from '../model.ts';
-import { iso } from '../time.ts';
+import { iso } from '../util/time.ts';
 import type { After } from './after.ts';
 import { withPrices } from './flow-chart.ts';
 import type { WhoKnewNote } from './model.ts';

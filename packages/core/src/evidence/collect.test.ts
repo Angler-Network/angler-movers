@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { FixtureError, FixtureMissingError, fixturesRoot, listFixtureIds } from '../fixtures.ts';
-import { HttpError, UnreachableError } from '../http.ts';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
 import { LABELS } from '../silent/labels.ts';
 import { silentSettings } from '../silent/settings.ts';
 import { NewsNotReadError } from '../sources/angler/index.ts';
+import {
+  FixtureError,
+  FixtureMissingError,
+  fixturesRoot,
+  listFixtureIds,
+} from '../util/fixtures.ts';
+import { HttpError, UnreachableError } from '../util/http.ts';
 import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';

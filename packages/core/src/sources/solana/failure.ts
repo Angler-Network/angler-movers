@@ -1,4 +1,4 @@
-import { errorName } from '../../error-name.ts';
+import { errorName } from '../../util/error-name.ts';
 import { RpcUnavailableError } from './rpc.ts';
 
 /**

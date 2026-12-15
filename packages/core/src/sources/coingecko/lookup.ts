@@ -1,4 +1,4 @@
-import { mapLimit } from '../../detect/concurrency.ts';
+import { mapLimit } from '../../util/concurrency.ts';
 import { isMissing } from './missing.ts';
 import type { CoingeckoSource } from './types.ts';
 

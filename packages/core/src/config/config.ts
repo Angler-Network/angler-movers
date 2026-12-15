@@ -1,35 +1,35 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import { base58Address } from './address.ts';
-import { alertsEnvShape, buildAlertsConfig } from './alerts/config.ts';
+import { alertsEnvShape, buildAlertsConfig } from '../alerts/config.ts';
 import {
   arrivalEnvSchema,
   buildArrivalConfig,
   reconnectRangeHolds,
   seenOutlivesBackfill,
   seenOutlivesPoll,
-} from './arrival/env.ts';
-import { type BacktestConfig, backtestEnvShape, buildBacktestConfig } from './backtest/config.ts';
-import { backtestModelEnvShape, buildBacktestModelConfig } from './backtest/model/config.ts';
-import type { ModelFile } from './backtest/model/file.ts';
-import { buildEarlyConfig, earlyEnvShape } from './early/config.ts';
-import { csvList } from './env-schema.ts';
-import { CallModelError, loadCallModel, loadResults } from './grade/call-model.ts';
-import { buildGradeConfig, gradeEnvShape } from './grade/config.ts';
-import type { Results } from './grade/results-schema.ts';
-import { buildPrenewsConfig, prenewsEnvShape } from './prenews/config.ts';
-import { buildRecorderConfig, recorderEnvShape } from './recorder/config.ts';
-import { buildSilentConfig, silentEnvShape } from './silent/config.ts';
-import { buildSiteConfig, siteEnvShape } from './site-config.ts';
-import { buildSolanaConfig, solanaEnvShape } from './sources/solana/config.ts';
-import { buildStatusConfig, statusEnvShape } from './status/config.ts';
-import { SEC_PER_MIN } from './time.ts';
+} from '../arrival/env.ts';
+import { type BacktestConfig, backtestEnvShape, buildBacktestConfig } from '../backtest/config.ts';
+import { backtestModelEnvShape, buildBacktestModelConfig } from '../backtest/model/config.ts';
+import type { ModelFile } from '../backtest/model/file.ts';
+import { buildEarlyConfig, earlyEnvShape } from '../early/config.ts';
+import { CallModelError, loadCallModel, loadResults } from '../grade/call-model.ts';
+import { buildGradeConfig, gradeEnvShape } from '../grade/config.ts';
+import type { Results } from '../grade/results-schema.ts';
+import { buildPrenewsConfig, prenewsEnvShape } from '../prenews/config.ts';
+import { buildRecorderConfig, recorderEnvShape } from '../recorder/config.ts';
+import { buildSilentConfig, silentEnvShape } from '../silent/config.ts';
+import { buildSolanaConfig, solanaEnvShape } from '../sources/solana/config.ts';
+import { buildStatusConfig, statusEnvShape } from '../status/config.ts';
+import { base58Address } from '../util/address.ts';
+import { SEC_PER_MIN } from '../util/time.ts';
 import {
   buildWhoKnewConfig,
   spanHoldsBaselineAndDelay,
   whoKnewEnvShape,
-} from './whoknew/config.ts';
+} from '../whoknew/config.ts';
+import { csvList } from './env-schema.ts';
+import { buildSiteConfig, siteEnvShape } from './site-config.ts';
 
 /** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
 /** The variable that sets each edge, for an error that names it. */
@@ -39,7 +39,7 @@ const BACKTEST_VARIABLES = {
   crashPct: 'BACKTEST_CRASH_PCT',
 } as const;
 
-const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
 
 const flag = z
   .string()

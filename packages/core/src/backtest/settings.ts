@@ -1,5 +1,5 @@
-import type { Config } from '../config.ts';
-import { MS_PER_SEC, SEC_PER_DAY } from '../time.ts';
+import type { Config } from '../config/config.ts';
+import { MS_PER_SEC, SEC_PER_DAY } from '../util/time.ts';
 import type { ReplaySettings } from './replay.ts';
 
 /** The span of scans and the settings of the replay, from the config and the instant the recording ends at. */

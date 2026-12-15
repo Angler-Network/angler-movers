@@ -1,12 +1,12 @@
 import { cp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
+import { loadConfig } from '../config/config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { groundedDraft } from '../note/testing.ts';
 import { tempDir } from '../testing.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
 import { recordDrafts } from './drafts.ts';
 import { NothingRecordedError } from './run.ts';
 import { committed } from './testing.ts';

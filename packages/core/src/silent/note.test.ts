@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Move, Note } from '../model.ts';
 import { UngroundedNoteError } from '../note/placeholders.ts';
 import { buildConversation } from '../note/prompt.ts';

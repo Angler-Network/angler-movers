@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { csvList } from '../../env-schema.ts';
+import { csvList } from '../../config/env-schema.ts';
 
 const numberList = (fallback: string) =>
   csvList(fallback)

@@ -1,5 +1,5 @@
-import { FixtureMissingError } from '../../fixtures.ts';
-import { HttpError } from '../../http.ts';
+import { FixtureMissingError } from '../../util/fixtures.ts';
+import { HttpError } from '../../util/http.ts';
 
 const NOT_FOUND = 404;
 

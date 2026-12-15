@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SEC_PER_MIN } from '../time.ts';
+import { SEC_PER_MIN } from '../util/time.ts';
 
 /** Env variables of self-grading: the expectation rule and the grader that checks it against the price. */
 export const gradeEnvShape = {

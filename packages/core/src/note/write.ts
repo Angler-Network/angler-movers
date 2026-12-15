@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { type Calls, expectCalls } from '../grade/index.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
 import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';

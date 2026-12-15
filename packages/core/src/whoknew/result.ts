@@ -1,5 +1,5 @@
 import { formatDuration, plural, signedPct } from '../note/format.ts';
-import { SEC_PER_MIN } from '../time.ts';
+import { SEC_PER_MIN } from '../util/time.ts';
 import type { WhoKnewNote } from './model.ts';
 import type { Ranked } from './rank.ts';
 

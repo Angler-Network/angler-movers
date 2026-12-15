@@ -1,5 +1,4 @@
-import { loadConfig } from '../config.ts';
-import { fixturesRoot, listFixtureIds } from '../fixtures.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import {
   createNewsSource,
@@ -9,6 +8,7 @@ import {
 } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
+import { fixturesRoot, listFixtureIds } from '../util/fixtures.ts';
 import type { EvidenceSources } from './collect.ts';
 
 /** Shared setup of the evidence tests: demo config, the fixture sources and one move per fixture token. */

@@ -1,4 +1,4 @@
-import { fetchJson } from '../../http.ts';
+import { fetchJson } from '../../util/http.ts';
 import {
   type ArrivedNews,
   type FeedItem,

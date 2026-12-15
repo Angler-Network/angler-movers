@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { NewsEvent } from '../arrival/event.ts';
-import { type Config, loadConfig } from '../config.ts';
+import { type Config, loadConfig } from '../config/config.ts';
 import { SEC, T, type trade } from '../prenews/testing.ts';
 import { createCoingeckoSource, type Request } from '../sources/coingecko/index.ts';
 

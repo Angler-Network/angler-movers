@@ -1,4 +1,4 @@
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { Expectation } from './expectation-schema.ts';
 import { type GradeSettings, readyAt } from './grade.ts';
 import type { Grade } from './grade-schema.ts';

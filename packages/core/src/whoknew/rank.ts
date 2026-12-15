@@ -1,6 +1,6 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence } from '../model.ts';
-import { MS_PER_HOUR } from '../time.ts';
+import { MS_PER_HOUR } from '../util/time.ts';
 import type { WhoKnewNote } from './model.ts';
 import { leadPool, numberOf, type VerdictLabel, type VerdictRules, verdictOf } from './verdict.ts';
 

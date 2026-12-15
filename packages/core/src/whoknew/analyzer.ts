@@ -1,11 +1,11 @@
 import type { NewsEvent } from '../arrival/event.ts';
-import type { Config } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { readManifest } from '../manifest.ts';
+import type { Config } from '../config/config.ts';
 import { createRelatedSource, type RelatedSource } from '../sources/angler/related.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource, type TransferSource } from '../sources/solana/index.ts';
-import { iso } from '../time.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { readManifest } from '../util/manifest.ts';
+import { iso } from '../util/time.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';
 import { createCommitter } from './commit.ts';
 import { withFirstPublication } from './first-publication.ts';

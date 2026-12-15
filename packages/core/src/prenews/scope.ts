@@ -1,8 +1,8 @@
-import type { Config } from '../config.ts';
-import { mapLimit } from '../detect/concurrency.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import { topPools } from '../evidence/coingecko-items.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { errorName } from '../util/error-name.ts';
 
 /** A pool to buffer and the token it is read for. */
 export interface PoolRef {

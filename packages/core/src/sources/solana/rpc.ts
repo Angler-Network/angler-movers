@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { errorName } from '../../error-name.ts';
+import { errorName } from '../../util/error-name.ts';
 import {
   fetchJson,
   HttpError,
@@ -7,7 +7,7 @@ import {
   SchemaError,
   schemaError,
   UnreachableError,
-} from '../../http.ts';
+} from '../../util/http.ts';
 import { retryOnce } from '../angler/retry.ts';
 
 export class RpcError extends Error {

@@ -1,7 +1,6 @@
 import type { NewsEvent } from '../arrival/event.ts';
 import { foreignTitle, matchPlace, titleLabel } from '../arrival/translation.ts';
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import { anglerSource, sourceOf } from '../evidence/source.ts';
 import { candleSeconds } from '../evidence/window.ts';
 import {
@@ -15,7 +14,8 @@ import {
 import type { RelatedSource } from '../sources/angler/related.ts';
 import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
-import { iso, MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { iso, MS_PER_SEC } from '../util/time.ts';
 import { type After, afterItems } from './after.ts';
 import { buildFlowChart } from './flow-chart.ts';
 import { groupByReceiver, readReceivers, receiverItems } from './receivers.ts';

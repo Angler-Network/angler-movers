@@ -1,6 +1,6 @@
 import type { z } from 'zod';
+import { reportService } from '../status/observe.ts';
 import type { Service } from './service.ts';
-import { reportService } from './status/observe.ts';
 
 export type { Service };
 

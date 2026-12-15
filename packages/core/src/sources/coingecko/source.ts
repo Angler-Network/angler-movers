@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Config } from '../../config.ts';
+import type { Config } from '../../config/config.ts';
 import { InvalidIdError, segment } from './ids.ts';
 import { selectMovers } from './movers.ts';
 import {

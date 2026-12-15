@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { expectCalls } from './call.ts';

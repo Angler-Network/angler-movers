@@ -1,13 +1,13 @@
-import { base58Address } from '../address.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
-import { mapLimit } from '../detect/concurrency.ts';
 import { collectCandidates } from '../detect/detect.ts';
 import { withPoolChange } from '../detect/pool-change.ts';
 import { selectMoves } from '../detect/select.ts';
-import { HttpError } from '../http.ts';
 import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint, tokenSymbol } from '../sources/coingecko/index.ts';
+import { base58Address } from '../util/address.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { HttpError } from '../util/http.ts';
 import { wrappedForm } from './wrapped-form.ts';
 
 const NOT_FOUND = 404;

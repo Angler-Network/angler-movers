@@ -1,7 +1,7 @@
-import type { Config } from './config.ts';
-import { createEarlyActiveStore } from './early/store.ts';
-import { createNoteStore } from './store/notes.ts';
-import { createWhoKnewStore } from './whoknew/store.ts';
+import type { Config } from '../config/config.ts';
+import { createEarlyActiveStore } from '../early/store.ts';
+import { createWhoKnewStore } from '../whoknew/store.ts';
+import { createNoteStore } from './notes.ts';
 
 export type OlderCounts = { notes: number; whoKnew: number; early: number };
 

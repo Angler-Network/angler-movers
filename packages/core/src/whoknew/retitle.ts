@@ -1,6 +1,6 @@
 import { type NewsEvent, titleKind } from '../arrival/index.ts';
 import { languageName } from '../arrival/translation.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { type ArrivedNews, fetchNewsItem } from '../sources/angler/index.ts';
 
 type ReadItem = (id: number) => Promise<ArrivedNews | undefined>;

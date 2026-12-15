@@ -1,8 +1,8 @@
 import type { z } from 'zod';
-import { type Config, ConfigError } from '../../config.ts';
-import { readFixture } from '../../fixtures.ts';
-import { fetchJson } from '../../http.ts';
-import { MS_PER_SEC } from '../../time.ts';
+import { type Config, ConfigError } from '../../config/config.ts';
+import { readFixture } from '../../util/fixtures.ts';
+import { fetchJson } from '../../util/http.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
 import { createTtlCache } from './cache.ts';
 
 export interface Request<S extends z.ZodType> {

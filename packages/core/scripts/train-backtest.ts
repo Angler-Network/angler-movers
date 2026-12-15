@@ -1,13 +1,13 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { writeFileAtomic } from '../src/atomic-file.ts';
 import { backtestManifestSchema, backtestRowSchema } from '../src/backtest/index.ts';
 import { callSpecs, FILTER_SPECS, modelRows } from '../src/backtest/model/features.ts';
 import { toModelFile } from '../src/backtest/model/file.ts';
 import { type Trained, trainAndEvaluate } from '../src/backtest/model/train.ts';
 import { splitByTime } from '../src/backtest/split.ts';
-import { loadConfig } from '../src/config.ts';
-import { MS_PER_SEC } from '../src/time.ts';
+import { loadConfig } from '../src/config/config.ts';
+import { writeFileAtomic } from '../src/util/atomic-file.ts';
+import { MS_PER_SEC } from '../src/util/time.ts';
 
 const config = loadConfig();
 const { backtest, backtestModel, grade } = config;

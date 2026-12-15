@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { detectMoves } from '../detect/index.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
-import { readManifest } from '../manifest.ts';
 import {
   coingeckoSource,
   createCoingeckoSource,
   type Transport,
 } from '../sources/coingecko/index.ts';
 import { tempDir } from '../testing.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { HttpError } from '../util/http.ts';
+import { readManifest } from '../util/manifest.ts';
 import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
 import { wrappedForm } from './wrapped-form.ts';
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { base58Address } from '../address.ts';
+import { base58Address } from '../util/address.ts';
 
 /** A raw token amount in base units. Digits only, so `BigInt` cannot throw or read hex. */
 const rawAmount = z.string().regex(/^\d+$/);

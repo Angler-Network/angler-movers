@@ -3,7 +3,7 @@ import type { Evidence, Move, Note } from '../model.ts';
 import { toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
 import { moveSplitViews, type SplitView } from '../split/view.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { cardFigures, type MoveCard, type NewsState, newsState } from './card.ts';
 
 /** One card of "Moving now": built from the detector's evidence, with the model's words when a note exists. */

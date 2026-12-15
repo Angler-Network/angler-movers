@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { failureLine } from '../failure.ts';
+import { loadConfig } from '../config/config.ts';
+import { failureLine } from '../util/failure.ts';
 import { createNoteModel, LlmTruncatedError } from './provider.ts';
 import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 

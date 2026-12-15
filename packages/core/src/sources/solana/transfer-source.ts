@@ -1,4 +1,4 @@
-import { readFixture } from '../../fixtures.ts';
+import { readFixture } from '../../util/fixtures.ts';
 import { createRpc } from './rpc.ts';
 import {
   rawTransferSchema,

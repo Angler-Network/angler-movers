@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import { llmFixturesDir, loadNoteFixtures, type NoteFixture } from './fixtures.ts';
 

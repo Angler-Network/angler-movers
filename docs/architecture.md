@@ -139,7 +139,7 @@ In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never 
 A test stays only if it can catch a regression that a reader would see, or a wrong number. The suite has these layers. The first three run in `npm test`:
 
 - Unit tests of the pure modules: the grounding check, the move detector, the grader, the schemas of external responses.
-- Contract: `packages/core/src/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
+- Contract: `packages/core/src/util/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
 - Integration: each `movers` command runs through `run()` in demo mode, and `explain` also runs in live mode. The outside APIs are fakes on a local port: Telegram and Discord (`adapters/fake-server.ts`), and CoinGecko, Angler, the Solana RPC and the model (`fake-apis.ts`). No test uses the real network.
 
 - System: `npm run test:system` (CI job `system`) uses the built artifact from outside, in demo mode with no key in the environment: `next start` on the production build (every route found in `apps/web/app` answers 200 with its content and the CoinGecko attribution), each `movers` command as a new process, the MCP server through the official SDK client over stdio, the Telegram and Discord adapters posting to a local server, and the live-mode error of each command with a key missing. It needs `npm run build -w apps/web` first and stays out of `npm test`.
@@ -176,4 +176,4 @@ The web app loads core at run time with a dynamic import (`apps/web/src/core.ts`
 
 ## Configuration
 
-`packages/core/src/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults there; keys have none. Logs and errors name a missing variable, never its value.
+`packages/core/src/config/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults there; keys have none. Logs and errors name a missing variable, never its value.

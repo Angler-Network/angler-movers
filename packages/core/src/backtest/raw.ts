@@ -2,8 +2,8 @@ import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { z } from 'zod';
-import { base58Address } from '../address.ts';
 import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../sources/coingecko/schemas.ts';
+import { base58Address } from '../util/address.ts';
 
 /** One pool of the universe, as the list that found it showed it on the day of the recording. */
 export const poolRefSchema = z.object({

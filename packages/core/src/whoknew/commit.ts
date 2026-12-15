@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import {
   createMemoSender,
   createRpc,
@@ -8,6 +7,7 @@ import {
   MemoUnconfirmedError,
   parseSecretKey,
 } from '../sources/solana/index.ts';
+import { errorName } from '../util/error-name.ts';
 import type { WhoKnewNote } from './model.ts';
 
 /** What the memo says before the hash: the program of the text and the version of the canonical form. */

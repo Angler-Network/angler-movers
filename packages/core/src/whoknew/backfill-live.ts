@@ -1,5 +1,5 @@
 import { type NewsLog, newsEventReader } from '../arrival/index.ts';
-import { type Config, ConfigError } from '../config.ts';
+import { type Config, ConfigError } from '../config/config.ts';
 import { fromApiItem } from '../sources/angler/index.ts';
 import { fetchNewsPage } from '../sources/angler/live.ts';
 import { countCalls, createCoingeckoSource, liveTransport } from '../sources/coingecko/index.ts';

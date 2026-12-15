@@ -1,11 +1,11 @@
 import { access, cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { MANIFEST_FILE, readManifest } from '../manifest.ts';
+import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { tempDir } from '../testing.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { MANIFEST_FILE, readManifest } from '../util/manifest.ts';
 import { recordGrades } from './grades.ts';
 import { NothingRecordedError } from './run.ts';
 import { writeJson } from './staging.ts';

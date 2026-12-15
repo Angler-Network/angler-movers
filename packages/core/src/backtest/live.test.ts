@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Candle } from '../grade/grade.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { featuresAt } from './features.ts';

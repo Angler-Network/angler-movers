@@ -1,11 +1,11 @@
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import { sourceOf } from '../evidence/source.ts';
-import { FixtureMissingError } from '../fixtures.ts';
-import { HttpError } from '../http.ts';
 import type { Move, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { errorName } from '../util/error-name.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
+import { HttpError } from '../util/http.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import type { Expectation } from './expectation-schema.ts';
 import type { Candle } from './grade.ts';
 import { gradeReaction, readyAt } from './grade.ts';

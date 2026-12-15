@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import { MemoUnconfirmedError } from '../sources/solana/index.ts';
 import { createCommitter, memoText, noteHash } from './commit.ts';
 import type { WhoKnewNote } from './model.ts';

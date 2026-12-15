@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { type FollowUp, followUpSchema } from '../model.ts';
 import { createJsonDir, newestBy } from '../store/index.ts';
 

@@ -1,7 +1,7 @@
-import { mapLimit } from '../detect/concurrency.ts';
 import type { TokenRef } from '../model.ts';
 import { type CoingeckoSource, InvalidIdError, isMissing } from '../sources/coingecko/index.ts';
-import { isStablecoin } from '../stablecoin.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { isStablecoin } from '../util/stablecoin.ts';
 
 /** The kinds of skip the mapping gives: a summary groups by them, the log line keeps the detail. */
 export type MapSkip =

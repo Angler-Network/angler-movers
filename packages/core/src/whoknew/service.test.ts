@@ -2,10 +2,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadConfig } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { readManifest } from '../manifest.ts';
+import { loadConfig } from '../config/config.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { readManifest } from '../util/manifest.ts';
 import { createWhoKnew, WhoKnewNotFoundError } from './service.ts';
 
 let dataDir: string;

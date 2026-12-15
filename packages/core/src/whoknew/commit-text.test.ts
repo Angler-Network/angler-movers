@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config.ts';
+import { loadConfig } from '../config/config.ts';
 import type { Rpc } from '../sources/solana/index.ts';
 import { memoText, noteHash } from './commit.ts';
 import { commitView, verifyCommit } from './commit-text.ts';

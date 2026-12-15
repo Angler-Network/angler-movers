@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { createNoteStore } from '../store/index.ts';
 import { type FollowUpRun, followUpDue } from './run.ts';

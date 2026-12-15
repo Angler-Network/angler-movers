@@ -1,8 +1,6 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
 import { withNoteChange } from '../evidence/move-change.ts';
-import { fixturesRoot } from '../fixtures.ts';
-import { type Manifest, readManifest } from '../manifest.ts';
 import type { Evidence } from '../model.ts';
 import {
   llmFixturesDir,
@@ -16,6 +14,8 @@ import { SECTION_KINDS, silentSettings } from '../silent/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { type Manifest, readManifest } from '../util/manifest.ts';
 import { NothingRecordedError } from './run.ts';
 
 /**

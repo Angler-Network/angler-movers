@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { walletAddress } from '../address.ts';
-import { writeFileAtomic } from '../atomic-file.ts';
-import { isMissingFile } from '../fs-error.ts';
+import { walletAddress } from '../util/address.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { isMissingFile } from '../util/fs-error.ts';
 
 const listSchema = z.object({
   tokens: z.array(z.string()),

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { GradeConfig } from '../grade/config.ts';
 import type { Move } from '../model.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { featuresAt } from './features.ts';
 import { labelMove } from './label.ts';
 import type { PoolRef, tokenInfoFileSchema, tradesFileSchema } from './raw.ts';

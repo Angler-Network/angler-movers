@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { writeFileAtomic } from '../atomic-file.ts';
-import type { Config } from '../config.ts';
-import { isMissingFile } from '../fs-error.ts';
-import { iso, MS_PER_HOUR } from '../time.ts';
+import type { Config } from '../config/config.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
+import { isMissingFile } from '../util/fs-error.ts';
+import { iso, MS_PER_HOUR } from '../util/time.ts';
 import type { MapSkip } from './map-token.ts';
 import type { Decision, SkipKind } from './process.ts';
 

@@ -1,7 +1,7 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC, SEC_PER_DAY } from '../time.ts';
+import { MS_PER_SEC, SEC_PER_DAY } from '../util/time.ts';
 import { featuresAt } from './features.ts';
 import { buildSeries } from './series.ts';
 

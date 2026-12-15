@@ -1,4 +1,4 @@
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
 import { noteMove, withNoteChange } from '../evidence/move-change.ts';
@@ -12,7 +12,7 @@ import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
 import { createNoteStore, type NoteStore } from '../store/index.ts';
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 import { demoOnly, recordedWindowOnly } from './demo-only.ts';
 import { resolveMove } from './resolve.ts';
 

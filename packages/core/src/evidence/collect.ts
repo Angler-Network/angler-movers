@@ -1,5 +1,5 @@
 import type { SubjectField } from '../arrival/subject-match.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence, Move } from '../model.ts';
 import {
   collectSilent,
@@ -18,7 +18,7 @@ import {
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { ChainSource } from '../sources/solana/index.ts';
 import { splitItems } from '../split/items.ts';
-import { MS_PER_HOUR, MS_PER_SEC } from '../time.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 import { attempt, type Context } from './attempt.ts';
 import { chainItems } from './chain-items.ts';
 import { collectHolderTypes } from './collect-holders.ts';

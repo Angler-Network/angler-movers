@@ -1,4 +1,4 @@
-import { MS_PER_SEC } from '../time.ts';
+import { MS_PER_SEC } from '../util/time.ts';
 
 /** A preview is running, or one ended less than the cooldown ago. `retryInSec` is when to ask again. */
 export class PreviewBusyError extends Error {

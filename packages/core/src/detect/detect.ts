@@ -1,10 +1,10 @@
-import type { Config } from '../config.ts';
-import { errorName } from '../error-name.ts';
+import type { Config } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
+import { mapLimit } from '../util/concurrency.ts';
+import { errorName } from '../util/error-name.ts';
 import { followedMints, readFollowStore } from '../wallet/store.ts';
 import { type Candidate, marketChanges, poolCandidates } from './candidates.ts';
-import { mapLimit } from './concurrency.ts';
 import { noteMoves } from './pool-change.ts';
 import { readSeen, writeSeen } from './seen.ts';
 import { exceedsThreshold, reportedEntries, selectMoves } from './select.ts';

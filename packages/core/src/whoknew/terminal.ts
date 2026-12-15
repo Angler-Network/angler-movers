@@ -1,5 +1,5 @@
 import { newsTitleText } from '../arrival/translation.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { Evidence } from '../model.ts';
 import { ATTRIBUTION_TEXT } from '../note/cited.ts';
 import { formatAddress, formatTime, formatValue } from '../note/format.ts';

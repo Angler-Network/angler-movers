@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { writeFileAtomic } from '../atomic-file.ts';
-import type { Config } from '../config.ts';
+import type { Config } from '../config/config.ts';
 import type { CoingeckoSource, Sourced } from '../sources/coingecko/index.ts';
 import { isMissing } from '../sources/coingecko/index.ts';
+import { writeFileAtomic } from '../util/atomic-file.ts';
 import type { RepeatBuyer } from './repeat.ts';
 
 /** Where a stored figure comes from: the public page, the route without its key, and when it was read. */

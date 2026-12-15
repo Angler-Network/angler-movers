@@ -1,12 +1,12 @@
 import { featureCandleLimit } from '../backtest/live.ts';
-import type { Config } from '../config.ts';
-import { fixturesRoot } from '../fixtures.ts';
+import type { Config } from '../config/config.ts';
 import { readyAt } from '../grade/grade.ts';
 import { candleRequest, expectCalls } from '../grade/index.ts';
 import { poolOf } from '../grade/pool.ts';
-import { MANIFEST_FILE, type Manifest, readManifest } from '../manifest.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import { fixturesRoot } from '../util/fixtures.ts';
+import { MANIFEST_FILE, type Manifest, readManifest } from '../util/manifest.ts';
 import { NothingRecordedError } from './run.ts';
 import { writeJson } from './staging.ts';
 
