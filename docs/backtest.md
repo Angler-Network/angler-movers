@@ -220,7 +220,7 @@ Coefficients and the confidence threshold of the model are in `backtest/model.js
 ## The model and its result
 
 `npm run train-backtest` fits one small model for each call on the `train` rows and measures it once on
-the `test` rows. The code is in `packages/core/src/backtest/model/`.
+the `test` rows. The code is in `packages/core/src/grade/model/`.
 
 **Method.**
 - Each call is a ridge logistic regression with one head for each class against the rest. A figure is

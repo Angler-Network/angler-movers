@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { backtestManifestSchema, backtestRowSchema } from '../src/backtest/index.ts';
-import { callSpecs, FILTER_SPECS, modelRows } from '../src/backtest/model/features.ts';
-import { toModelFile } from '../src/backtest/model/file.ts';
-import { type Trained, trainAndEvaluate } from '../src/backtest/model/train.ts';
 import { splitByTime } from '../src/backtest/split.ts';
 import { loadConfig } from '../src/config/config.ts';
+import { callSpecs, FILTER_SPECS, modelRows } from '../src/grade/model/features.ts';
+import { toModelFile } from '../src/grade/model/file.ts';
+import { type Trained, trainAndEvaluate } from '../src/grade/model/train.ts';
 import { writeFileAtomic } from '../src/util/atomic-file.ts';
 import { MS_PER_SEC } from '../src/util/time.ts';
 

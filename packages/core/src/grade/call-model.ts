@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { z } from 'zod';
-import { type ModelFile, modelFileSchema } from '../backtest/model/file.ts';
+import { type ModelFile, modelFileSchema } from './model/file.ts';
 import { type Results, resultsSchema } from './results-schema.ts';
 
 export class CallModelError extends Error {

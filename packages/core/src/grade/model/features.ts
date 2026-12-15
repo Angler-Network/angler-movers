@@ -1,6 +1,6 @@
+import { classesOf, type Edges } from '../../backtest/classes.ts';
+import type { BacktestRow } from '../../backtest/row-schema.ts';
 import { WINDOWS } from '../../evidence/window.ts';
-import { classesOf, type Edges } from '../classes.ts';
-import type { BacktestRow } from '../row-schema.ts';
 import type { FilterSpec } from './filter.ts';
 import type { ModelRow } from './row.ts';
 import type { CallSpecs } from './train.ts';
