@@ -12,6 +12,7 @@ import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
 import { WhoKnewRows } from '@/components/who-knew/who-knew-rows.tsx';
 import { base58Address, formatAddress, loadConfig } from '@/src/core.ts';
+import { keptNow } from '@/src/lib/kept.ts';
 import { listMoving } from '@/src/markets/moving.ts';
 import { noNoteAnswer } from '@/src/markets/tokens.ts';
 import { coingeckoAttribution } from '@/src/notes/attribution.ts';
@@ -38,7 +39,11 @@ export default async function TokenPage({ params }: Props) {
   const mine = events.filter((note) => note.token.mint === mint);
   const moving = (await listMoving(config, moves)).filter((item) => item.move.token.mint === mint);
   const known = mine[0]?.token ?? moving[0]?.move.token;
-  const answer = mine.length === 0 ? await noNoteAnswer(config, mint) : undefined;
+  // The reason a token has no note is read from CoinGecko and the Angler feed: the page shows it from the kept copy and never waits for the read.
+  const answer =
+    mine.length === 0
+      ? keptNow(`no-note:${mint}`, config.webReportCacheSec, () => noNoteAnswer(config, mint))
+      : undefined;
   const identity = known ?? answer?.identity;
   const symbol = identity?.symbol ?? 'Token';
   const { explorerUrl, explorerAccountPath } = config.solana;

@@ -48,6 +48,20 @@ export async function kept<T>(
   return has ? (entry.value as T) : (entry.building as Promise<T>);
 }
 
+/**
+ * The kept value of `key`, or undefined when none is built yet. A build starts when there is none
+ * or it is past `ttlSec`; it is never waited for, so a page that can do without the value is not
+ * held up by the outside services it reads.
+ */
+export function keptNow<T>(key: string, ttlSec: number, build: () => Promise<T>): T | undefined {
+  const entry = entries.get(key);
+  const value = entry && 'value' in entry ? (entry.value as T) : undefined;
+  kept(key, ttlSec, build).catch((error: unknown) =>
+    console.warn(`The kept ${key} was not built: ${String(error)}`),
+  );
+  return value;
+}
+
 /** Forgets every kept value: for tests. */
 export function forgetKept(): void {
   entries.clear();

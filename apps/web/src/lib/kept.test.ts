@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { forgetKept, kept } from './kept.ts';
+import { forgetKept, kept, keptNow } from './kept.ts';
 
 const TTL_SEC = 60;
 
@@ -79,5 +79,17 @@ describe('kept', () => {
   it('keeps each key apart', async () => {
     expect(await kept('a', TTL_SEC, async () => 'a')).toBe('a');
     expect(await kept('b', TTL_SEC, async () => 'b')).toBe('b');
+  });
+});
+
+describe('keptNow', () => {
+  afterEach(forgetKept);
+
+  it('does not wait for the first build and gives its value afterwards', async () => {
+    const { build } = counter();
+    expect(keptNow('answer', TTL_SEC, build)).toBeUndefined();
+    await kept('answer', TTL_SEC, build);
+    expect(keptNow('answer', TTL_SEC, build)).toBe(1);
+    expect(build).toHaveBeenCalledTimes(1);
   });
 });

@@ -14,7 +14,11 @@ import { getNote, listNotes } from './notes.ts';
 
 /** No note store under this folder, so the view falls back to the recorded fixtures. */
 const EMPTY_STORE = join(tmpdir(), 'movers-web-no-store');
-const config = loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: EMPTY_STORE });
+const config = loadConfig({
+  NODE_ENV: 'test',
+  WEB_HOME_CACHE_SEC: '0',
+  MOVERS_DATA_DIR: EMPTY_STORE,
+});
 const temp: string[] = [];
 
 afterEach(async () => {
@@ -71,7 +75,11 @@ describe('listNotes with a stored note', () => {
     temp.push(dataDir);
     await createNoteStore({ dataDir }).save({ ...base, id: 'stored-1' });
 
-    const stored = loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: dataDir });
+    const stored = loadConfig({
+      NODE_ENV: 'test',
+      WEB_HOME_CACHE_SEC: '0',
+      MOVERS_DATA_DIR: dataDir,
+    });
     expect((await listNotes(stored)).map((note) => note.id)).toEqual(['stored-1']);
     expect((await getNote(stored, 'stored-1'))?.id).toBe('stored-1');
   });
