@@ -140,14 +140,17 @@ export async function expectCalls(
     return [...named.values()];
   };
 
-  const pipelines = {
-    size: { model: file.size.model, filter: file.size.filter },
-    risk: { model: file.risk.model, filter: file.risk.filter },
-    direction: { model: file.continuation.model, filter: file.continuation.filter },
-  };
-  const size = scoreFeatures(pipelines.size, { features });
-  const risk = scoreFeatures(pipelines.risk, { features });
-  const direction = scoreFeatures(pipelines.direction, { features });
+  const stateCall = (
+    pipeline: Pipeline,
+    { predicted, confidence }: ReturnType<typeof scoreFeatures>,
+  ) => ({
+    predicted,
+    confidence,
+    drivers: drivers(pipeline, predicted),
+  });
+  const size = scoreFeatures(file.size, { features });
+  const risk = scoreFeatures(file.risk, { features });
+  const direction = scoreFeatures(file.continuation, { features });
   const said = stated(direction, file.continuation.threshold);
 
   const parsed = threeCallsSchema.safeParse({
@@ -161,20 +164,12 @@ export async function expectCalls(
       largePct: backtest.sizeLargePct,
       crashPct: backtest.crashPct,
     },
-    size: {
-      predicted: size.predicted,
-      confidence: size.confidence,
-      drivers: drivers(pipelines.size, size.predicted),
-    },
-    risk: {
-      predicted: risk.predicted,
-      confidence: risk.confidence,
-      drivers: drivers(pipelines.risk, risk.predicted),
-    },
+    size: stateCall(file.size, size),
+    risk: stateCall(file.risk, risk),
     direction: {
       call: said ?? 'unclear',
       confidence: direction.confidence,
-      drivers: said ? drivers(pipelines.direction, said) : [],
+      drivers: said ? drivers(file.continuation, said) : [],
     },
     evidence: [change.id, ...items.map((item) => item.id)],
   });
