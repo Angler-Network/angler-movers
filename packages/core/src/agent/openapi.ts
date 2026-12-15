@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { gradeSchema } from '../grade/grade-schema.ts';
 import { noteSchema } from '../model.ts';
-import { repeatReportSchema } from '../whoknew/repeat.ts';
+import { repeatReportSchema } from '../whoknew/repeat/repeat.ts';
 import {
   moveSummarySchema,
   moveViewFields,

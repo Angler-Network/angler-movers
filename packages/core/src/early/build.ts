@@ -1,7 +1,7 @@
 import { numberKeyed } from '../evidence/draft.ts';
 import { checkGrounding, describeIssues, plural, UngroundedNoteError } from '../note/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
-import { present, say, type Tagged } from '../whoknew/say.ts';
+import { present, say, type Tagged } from '../whoknew/view/say.ts';
 import type { EarlierBuy } from './earlier.ts';
 import { type BuildInput, evidenceItems, type Group, groupBuys } from './evidence.ts';
 import { EARLIER_START } from './fold.ts';

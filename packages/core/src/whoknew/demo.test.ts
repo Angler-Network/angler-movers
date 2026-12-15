@@ -6,9 +6,9 @@ import { loadConfig } from '../config/config.ts';
 import { checkGrounding, renderNote } from '../note/index.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { readManifest } from '../util/manifest.ts';
+import { leadPool } from './analysis/verdict.ts';
 import { createWhoKnew } from './service.ts';
-import { terminalNote } from './terminal.ts';
-import { leadPool } from './verdict.ts';
+import { terminalNote } from './view/terminal.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-whoknew-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));

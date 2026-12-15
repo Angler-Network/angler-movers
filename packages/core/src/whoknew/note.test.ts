@@ -10,13 +10,13 @@ import {
 } from '../sources/solana/index.ts';
 import { SEC, T, trade } from '../testing/prenews.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT } from '../testing/whoknew.ts';
-import { type BuildDeps, finish, prepare } from './build.ts';
-import { listedBuyers } from './buyers.ts';
+import { type BuildDeps, finish, prepare } from './analysis/build.ts';
+import { noFlowLine } from './analysis/no-flow.ts';
 import { whoKnewNoteSchema } from './model.ts';
-import { noFlowLine } from './no-flow.ts';
-import { refreshPriceAfter } from './refresh.ts';
-import { repeatEarlyBuyers } from './repeat.ts';
-import { repeatMarkdown } from './repeat-text.ts';
+import { listedBuyers } from './repeat/buyers.ts';
+import { repeatEarlyBuyers } from './repeat/repeat.ts';
+import { repeatMarkdown } from './repeat/repeat-text.ts';
+import { refreshPriceAfter } from './watch/refresh.ts';
 
 const NOW = T + 10 * 60 * SEC;
 
