@@ -49,6 +49,34 @@ function contributions({ model }: Pipeline, predicted: string, features: Feature
     .sort((a, b) => b.contribution - a.contribution);
 }
 
+/** The features of the move as they were at the note, from the candles of its pool; undefined when they cannot be read. */
+async function liveRow(
+  move: Move,
+  config: Config,
+  coingecko: Pick<CoingeckoSource, 'ohlcv' | 'trades' | 'tokenPools' | 'poolPageUrl'>,
+  pool: string,
+  at: string,
+  warn: (message: string) => void,
+): Promise<FeatureRow | undefined> {
+  try {
+    const pools = await coingecko.tokenPools(move.token.mint);
+    const createdAt =
+      pools.data.data.find((p) => p.attributes.address === pool)?.attributes.pool_created_at ??
+      null;
+    const live = await liveFeatures(coingecko, config, {
+      pool,
+      window: move.window,
+      at: new Date(at),
+      createdAt,
+    });
+    if (!live) return undefined;
+    return { ...live, window: move.window, moveDirection: move.changePct > 0 ? 'up' : 'down' };
+  } catch (error) {
+    warn(`calls: could not read the candles of ${move.token.symbol}: ${errorName(error)}`);
+    return undefined;
+  }
+}
+
 /**
  * The calls of one note, from the models of `backtest/model.json` scored on the features of the move
  * as they were at the note: computed from live candles by the function the recorder used for the
@@ -72,24 +100,8 @@ export async function expectCalls(
   const file = grade.model;
   const at = change.source.fetchedAt;
 
-  let row: FeatureRow;
-  try {
-    const pools = await coingecko.tokenPools(move.token.mint);
-    const createdAt =
-      pools.data.data.find((p) => p.attributes.address === pool)?.attributes.pool_created_at ??
-      null;
-    const live = await liveFeatures(coingecko, config, {
-      pool,
-      window: move.window,
-      at: new Date(at),
-      createdAt,
-    });
-    if (!live) return undefined;
-    row = { ...live, window: move.window, moveDirection: move.changePct > 0 ? 'up' : 'down' };
-  } catch (error) {
-    warn(`calls: could not read the candles of ${move.token.symbol}: ${errorName(error)}`);
-    return undefined;
-  }
+  const row = await liveRow(move, config, coingecko, pool, at, warn);
+  if (!row) return undefined;
 
   const features = asOfFeatures(row);
   const items: Evidence[] = [];
@@ -115,7 +127,7 @@ export async function expectCalls(
     };
   const store = storeFrom(source);
 
-  function drivers(pipeline: Pipeline, predicted: string): Driver[] {
+  const drivers = (pipeline: Pipeline, predicted: string): Driver[] => {
     const named = new Map<string, Driver>();
     for (const { feature, contribution } of contributions(pipeline, predicted, features)) {
       const figure = figureOf(feature, row, grade.candleSec);
@@ -126,7 +138,7 @@ export async function expectCalls(
       if (named.size === grade.callDrivers) break;
     }
     return [...named.values()];
-  }
+  };
 
   const pipelines = {
     size: { model: file.size.model, filter: file.size.filter },

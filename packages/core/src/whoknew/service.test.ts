@@ -6,7 +6,8 @@ import { loadConfig } from '../config/config.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { readManifest } from '../util/manifest.ts';
-import { createWhoKnew, WhoKnewNotFoundError } from './service.ts';
+import { WhoKnewNotFoundError } from './lookup.ts';
+import { createWhoKnew } from './service.ts';
 
 let dataDir: string;
 beforeEach(async () => {

@@ -26,6 +26,7 @@ export {
   type Verification,
   verifyCommit,
 } from './commit/commit-text.ts';
+export { WhoKnewNotFoundError } from './lookup.ts';
 export {
   type FirstPublication,
   hasFlow,
@@ -101,7 +102,7 @@ export {
   type WalletLine,
   walletLines,
 } from './repeat/wallet-lines.ts';
-export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
+export { createWhoKnew, type WhoKnew } from './service.ts';
 export { PUBLICATION_OUTCOME_TEXT } from './view/first-publication.ts';
 export type { FlowChart } from './view/flow-chart.ts';
 export { whoKnewCard } from './view/post-card.ts';
