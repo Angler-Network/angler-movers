@@ -3,10 +3,10 @@ import { type Config, ConfigError } from '../../config/config.ts';
 import { fromApiItem } from '../../sources/angler/index.ts';
 import { fetchNewsPage } from '../../sources/angler/live.ts';
 import { countCalls, createCoingeckoSource, liveTransport } from '../../sources/coingecko/index.ts';
+import { once } from '../../util/once.ts';
 import { createAnalyzer } from '../analysis/analyzer.ts';
 import { createWhoKnewStore, type WhoKnewStore } from '../note-store.ts';
 import { type BackfillResult, backfillWhoKnew } from './backfill.ts';
-import { once } from './once.ts';
 
 /** The store, calling `onNote` after each save. */
 function withHook(store: WhoKnewStore, onNote: (() => Promise<void>) | undefined): WhoKnewStore {
