@@ -2,13 +2,10 @@ import {
   ATTRIBUTION_TEXT,
   type Config,
   type Evidence,
-  evidenceById,
   formatValue,
   type Move,
   moveSchema,
-  type Note,
   PROVIDER_NAMES,
-  toPlainText,
 } from '@angler-movers/core';
 import { z } from 'zod';
 import { moveLabel } from '../../move-label.ts';
@@ -41,16 +38,6 @@ export const noteSummarySchema = z.object({
   headline: z.string(),
 });
 export type NoteSummary = z.infer<typeof noteSummarySchema>;
-
-export function noteSummary(note: Note): NoteSummary {
-  return {
-    id: note.id,
-    createdAt: note.createdAt,
-    demo: note.demo,
-    move: note.move,
-    headline: toPlainText(note.draft.headline, evidenceById(note.evidence)),
-  };
-}
 
 export function notesMarkdown(summaries: readonly NoteSummary[]): string {
   if (summaries.length === 0) return 'No notes yet. Call explain_token first.';

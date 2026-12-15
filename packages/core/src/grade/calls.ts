@@ -19,7 +19,6 @@ export type ClassOf<K extends CallKind> = (typeof CLASSES)[K][number];
 export const sizeSchema = z.enum(CLASSES.size);
 export const riskSchema = z.enum(CLASSES.risk);
 export const continuationSchema = z.enum(CLASSES.direction);
-export type Continuation = z.infer<typeof continuationSchema>;
 /** What a note says about the direction: the class it expects, or that it cannot tell. */
 export const directionCallSchema = z.enum(['continued', 'reversed', 'unclear']);
 

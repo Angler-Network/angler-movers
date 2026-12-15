@@ -8,26 +8,17 @@ import type { TransferSource } from './transfer.ts';
 import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
 import { checkTransaction, type TxCheck } from './tx-check.ts';
 
-export {
-  holderAccountsFixturePath,
-  type RawAccounts,
-  recordAccounts,
-  SYSTEM_PROGRAM,
-} from './accounts.ts';
+export { holderAccountsFixturePath, recordAccounts, SYSTEM_PROGRAM } from './accounts.ts';
 export { isOnCurve } from './curve.ts';
 export { buildFacts, explorerPageUrl } from './facts.ts';
 export { receiverFailure } from './failure.ts';
 export { chainFixturePath } from './fixtures.ts';
 export {
   createMemoSender,
-  type MemoKey,
-  type MemoOnChain,
   type MemoSender,
-  type MemoSent,
   MemoUnconfirmedError,
   parseSecretKey,
   readMemo,
-  signMemoTransaction,
 } from './memo.ts';
 export { recordMint } from './record.ts';
 export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
@@ -40,7 +31,7 @@ export {
   type TransferSource,
   transferFixturePath,
 } from './transfer.ts';
-export { checkTransaction, type TxCheck } from './tx-check.ts';
+export type { TxCheck } from './tx-check.ts';
 
 export function createChainSource(config: Config): ChainSource {
   const { rpcUrl, explorerUrl, explorerTokenPath, explorerAccountPath } = config.solana;

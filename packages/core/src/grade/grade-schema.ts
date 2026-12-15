@@ -71,7 +71,6 @@ const callsOutcome = z.object({
 const outcomeSchema = z.union([gradedOutcome, callsOutcome, ungradedOutcome]);
 export type Outcome = z.infer<typeof outcomeSchema>;
 export type GradedOutcome = z.infer<typeof gradedOutcome>;
-export type CallsOutcome = z.infer<typeof callsOutcome>;
 
 const gradeBase = {
   noteId: z.string(),
