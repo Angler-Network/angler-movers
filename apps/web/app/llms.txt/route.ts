@@ -1,4 +1,4 @@
-import { loadConfig } from '@/src/core.ts';
+import { loadConfig, withoutTrailingSlash } from '@/src/core.ts';
 import { baseOf } from '@/src/lib/api/api.ts';
 
 export const dynamic = 'force-dynamic';
@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
  */
 export function GET(request: Request): Response {
   const config = loadConfig();
-  const base = baseOf(request, config).replace(/\/+$/, '');
+  const base = withoutTrailingSlash(baseOf(request, config));
   const text = `# Angler Movers
 
 > An agent that explains why a Solana token moved. For each news item about a Solana token it reads the trades in the token's top pools before publication (CoinGecko onchain trades), says whether the flow was unusual against the period before, lists the largest buyers, and gives the price change after. Every figure is a stored data point with its source.
