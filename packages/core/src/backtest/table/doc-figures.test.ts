@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const root = new URL('../../../../', import.meta.url);
+const root = new URL('../../../../../', import.meta.url);
 const doc = readFileSync(new URL('docs/backtest.md', root), 'utf8');
 const results = JSON.parse(readFileSync(new URL('backtest/results.json', root), 'utf8'));
 

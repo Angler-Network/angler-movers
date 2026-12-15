@@ -2,9 +2,9 @@ import { access, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { z } from 'zod';
-import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../sources/coingecko/schemas.ts';
-import { base58Address } from '../util/address.ts';
-import { isMissingFile } from '../util/fs-error.ts';
+import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../../sources/coingecko/schemas.ts';
+import { base58Address } from '../../util/address.ts';
+import { isMissingFile } from '../../util/fs-error.ts';
 
 /** One pool of the universe, as the list that found it showed it on the day of the recording. */
 export const poolRefSchema = z.object({

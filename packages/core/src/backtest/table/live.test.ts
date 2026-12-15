@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config/config.ts';
-import type { Candle } from '../grade/grading/grade.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { candlesFrom, STEP_SEC } from '../testing/backtest.ts';
+import { loadConfig } from '../../config/config.ts';
+import type { Candle } from '../../grade/grading/grade.ts';
+import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
+import { candlesFrom, STEP_SEC } from '../../testing/backtest.ts';
+import { buildSeries } from '../replay/series.ts';
 import { featuresAt } from './features.ts';
 import { liveFeatures } from './live.ts';
 import { buildRow } from './row.ts';
-import { buildSeries } from './series.ts';
 
 const config = loadConfig({ DEMO_MODE: 'true' });
 const START = 1_800_000_000;

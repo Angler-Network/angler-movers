@@ -1,19 +1,19 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { Config } from '../config/config.ts';
-import { writeFileAtomic } from '../util/atomic-file.ts';
+import type { Config } from '../../config/config.ts';
+import { writeFileAtomic } from '../../util/atomic-file.ts';
 import {
   candlesFileSchema,
   type RawStore,
   tokenInfoFileSchema,
   tradesFileSchema,
   universeFileSchema,
-} from './raw.ts';
-import { replayMoves, spreadMoves } from './replay.ts';
+} from '../record/raw.ts';
+import { replayMoves, spreadMoves } from '../replay/replay.ts';
+import { buildSeries } from '../replay/series.ts';
+import { scanSettings } from '../replay/settings.ts';
 import { buildRow } from './row.ts';
 import type { BacktestManifest, BacktestRow } from './row-schema.ts';
-import { buildSeries } from './series.ts';
-import { scanSettings } from './settings.ts';
 import { splitByTime } from './split.ts';
 
 export interface BuiltTable {

@@ -140,7 +140,7 @@ never in the middle of one instant, are `train`. The rest are `test`. Never spli
 and its confidence threshold is chosen, on `train` only. Precision and coverage are measured once on `test`.
 The page shows the `test` figures and never a train rate.
 
-The split is the function `splitByTime` in `packages/core/src/backtest/split.ts`. Use it, do not write a second one.
+The split is the function `splitByTime` in `packages/core/src/backtest/table/split.ts`. Use it, do not write a second one.
 It leaves a gap: it drops from `train` every row whose label hour ends after the first `moveAt` of `test`
 (`moveAt` + `GRADE_DELAY_SEC` later than `testStart`), so no train label looks at prices of the test period.
 Moves on one day are correlated (a market-wide dump moves many pools at once), so say that
@@ -183,7 +183,7 @@ within the movement between two reads, and differ when a pool has a one-candle s
 ## Live features
 
 A live note computes the `asOf` and `trades` fields of a move with `liveFeatures`
-(`packages/core/src/backtest/live.ts`): one call of the 5-minute candles of the pool (the last two days) and one of
+(`packages/core/src/backtest/table/live.ts`): one call of the 5-minute candles of the pool (the last two days) and one of
 its recent trades, at the moment of the note. It and the recorder both call `featuresAt`, so a model trained on the
 table scores live moves with the same figures. A test fixes this: the same candles give the same features through
 both. The `today` fields are not computed live; a model must not use them (see above). The trades are null when
@@ -203,7 +203,7 @@ so the grounding check holds for them like any other figure.
 
 | Path | In git | Content |
 | --- | --- | --- |
-| `backtest/moves.jsonl` | yes | One `BacktestRow` (`packages/core/src/backtest/row-schema.ts`) per line, sorted by `moveAt` |
+| `backtest/moves.jsonl` | yes | One `BacktestRow` (`packages/core/src/backtest/table/row-schema.ts`) per line, sorted by `moveAt` |
 | `backtest/manifest.json` | yes | `BacktestManifest`: rows, days, calls, the settings used |
 | `backtest/model.json` | yes | The coefficients of the three calls, the filter cuts and the direction threshold (`modelFileSchema`). It has no rate |
 | `backtest/results.json` | yes | The held-out result of the model, from `npm run train-backtest`. It is the source of the numbers below |

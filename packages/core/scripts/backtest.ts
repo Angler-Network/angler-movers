@@ -1,12 +1,12 @@
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { openBudget } from '../src/backtest/budget.ts';
-import { buildRows, writeTable } from '../src/backtest/build.ts';
-import { createClient } from '../src/backtest/client.ts';
-import { trainEdges } from '../src/backtest/edges.ts';
-import { createRawStore } from '../src/backtest/raw.ts';
-import { record } from '../src/backtest/record.ts';
-import { splitByTime } from '../src/backtest/split.ts';
+import { openBudget } from '../src/backtest/record/budget.ts';
+import { createClient } from '../src/backtest/record/client.ts';
+import { createRawStore } from '../src/backtest/record/raw.ts';
+import { record } from '../src/backtest/record/record.ts';
+import { buildRows, writeTable } from '../src/backtest/table/build.ts';
+import { trainEdges } from '../src/backtest/table/edges.ts';
+import { splitByTime } from '../src/backtest/table/split.ts';
 import { loadConfig } from '../src/config/config.ts';
 
 const USAGE = 'usage: backtest <record | build | edges>';

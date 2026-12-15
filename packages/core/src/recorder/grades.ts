@@ -1,4 +1,4 @@
-import { featureCandleLimit } from '../backtest/live.ts';
+import { featureCandleLimit } from '../backtest/table/live.ts';
 import type { Config } from '../config/config.ts';
 import { readyAt } from '../grade/grading/grade.ts';
 import { poolOf } from '../grade/grading/pool.ts';

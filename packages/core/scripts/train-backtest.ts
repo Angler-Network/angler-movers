@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { backtestManifestSchema, backtestRowSchema } from '../src/backtest/index.ts';
-import { splitByTime } from '../src/backtest/split.ts';
+import { splitByTime } from '../src/backtest/table/split.ts';
 import { loadConfig } from '../src/config/config.ts';
 import { callSpecs, FILTER_SPECS, modelRows } from '../src/grade/model/features.ts';
 import { toModelFile } from '../src/grade/model/file.ts';
