@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { LOOPBACK_HOSTS } from './loopback.ts';
 
+/** A true/false variable: `true`, `false`, `1` or `0`, in any case. */
+export const flag = z
+  .string()
+  .transform((v) => v.toLowerCase())
+  .pipe(z.enum(['true', 'false', '1', '0']))
+  .transform((v) => v === 'true' || v === '1');
+
 /** A comma-separated variable as a list: entries trimmed, blank ones dropped. */
 export const csvList = (fallback: string) =>
   z
