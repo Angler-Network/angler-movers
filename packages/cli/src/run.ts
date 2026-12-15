@@ -11,7 +11,6 @@ import {
 } from '@angler-movers/core';
 import { type Command, parseCommand, USAGE } from './args.ts';
 import { bot } from './commands/bot.ts';
-import { demo } from './commands/demo.ts';
 import { explain } from './commands/explain.ts';
 import { follow } from './commands/follow.ts';
 import { followUpPass, grade, gradingPass } from './commands/grade.ts';
@@ -20,6 +19,7 @@ import { notes } from './commands/notes.ts';
 import { post } from './commands/post.ts';
 import { watch } from './commands/watch.ts';
 import {
+  demo,
   whoknewActive,
   whoknewBackfill,
   whoknewBuyers,

@@ -9,10 +9,12 @@ import {
   earlyActiveMarkdown,
   earlyActiveTerminal,
   errorName,
+  fixturesRoot,
   followedList,
   olderNotRead,
   openActivity,
   priceAfterUpdated,
+  readManifest,
   renderNote,
   repeatMarkdown,
   repeatTerminal,
@@ -142,6 +144,14 @@ export async function whoknewShow(
       `\nWho knew note ${note.id}${note.demo ? ' (demo mode: recorded data)' : ''}. ${priceAfterUpdated(note)}`.trimEnd(),
     );
   }
+}
+
+/** The first command of the README: the Who knew note of the news item the recorder picked. */
+export async function demo(config: Config, out: Out, terminal: boolean): Promise<void> {
+  if (!config.demoMode) throw new Error('demo runs on recorded data. Set DEMO_MODE=true.');
+  const { whoknew } = await readManifest(fixturesRoot(config));
+  if (!whoknew) throw new Error('The recorded set holds no Who knew event.');
+  await whoknewShow(config, String(whoknew.newsId), out, terminal);
 }
 
 /** The wallets among the largest buyers before more than one news item, with the windows read. */
