@@ -1,6 +1,6 @@
 import type { EvidenceDraft } from '../evidence/draft.ts';
 import type { Evidence } from '../model.ts';
-import type { WhoKnewNote } from '../whoknew/model.ts';
+import type { WhoKnewNote } from '../whoknew/note-schema.ts';
 
 /** One earlier appearance of a wallet among the largest buyers of one pool before a news item, as the stored note holds it. */
 export interface EarlierBuy {

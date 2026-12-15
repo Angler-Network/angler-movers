@@ -7,7 +7,7 @@ import type { KeyedDraft } from '../../prenews/index.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import { errorName } from '../../util/error-name.ts';
 import { iso, MS_PER_SEC } from '../../util/time.ts';
-import { type WhoKnewNote, whoKnewNoteId } from '../model.ts';
+import { type WhoKnewNote, whoKnewNoteId } from '../note-schema.ts';
 import { type RelatedRead, withFirstPublication } from '../view/first-publication.ts';
 import { type BuiltDraft, buildDraft, type Chosen } from '../view/sentences.ts';
 import {

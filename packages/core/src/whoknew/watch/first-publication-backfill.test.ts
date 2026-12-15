@@ -7,8 +7,8 @@ import type { TransferSource } from '../../sources/solana/index.ts';
 import { SEC, T, trade } from '../../testing/prenews.ts';
 import { candle, event, fakeCoingecko, liveConfig } from '../../testing/whoknew.ts';
 import { finish, prepare } from '../analysis/build.ts';
-import type { WhoKnewNote } from '../model.ts';
-import { createWhoKnewStore } from '../store.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
+import { createWhoKnewStore } from '../note-store.ts';
 import { withFirstPublication } from '../view/first-publication.ts';
 import { type BackfillPassDeps, firstPublicationPass } from './first-publication-backfill.ts';
 

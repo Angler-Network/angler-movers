@@ -1,5 +1,5 @@
 import type { Note } from '../model.ts';
-import type { WhoKnewNote } from '../whoknew/model.ts';
+import type { WhoKnewNote } from '../whoknew/note-schema.ts';
 import { buyerWallets } from '../whoknew/repeat/buyer-wallets.ts';
 import type { AlertSubject } from './match.ts';
 

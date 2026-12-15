@@ -1,6 +1,6 @@
 import type { Config } from '../config/config.ts';
-import { feedUnread, hasSilentSection } from '../evidence/silent/hint.ts';
 import { LABELS } from '../evidence/silent/labels.ts';
+import { feedUnread, hasSilentSection } from '../evidence/silent/silent-hint.ts';
 import type { Evidence, FollowUp, Note } from '../model.ts';
 import { type NewsFeed, type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import { errorName } from '../util/error-name.ts';

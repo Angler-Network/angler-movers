@@ -8,7 +8,7 @@ import { clean, sourceBook, table } from '../../note/render/terminal-text.ts';
 import { noFlowLine } from '../analysis/no-flow.ts';
 import { leadPool, VERDICT_TEXT, type VerdictRules, verdictOf } from '../analysis/verdict.ts';
 import { commitView } from '../commit/commit-text.ts';
-import type { PoolSummary, WhoKnewNote } from '../model.ts';
+import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 import { LIMITS_SENTENCE } from './sentences.ts';
 
 /** A figure as the note shows it; a zero amount is "none", never "$0.00". */

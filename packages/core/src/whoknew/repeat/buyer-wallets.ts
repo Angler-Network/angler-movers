@@ -1,4 +1,4 @@
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 
 /**
  * The wallets listed as largest buyers before the publication, in any pool of the note: the wallet

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../model.ts';
-import type { PoolSummary } from '../model.ts';
+import type { PoolSummary } from '../note-schema.ts';
 import { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './buyers.ts';
 
 const item = (id: string, label: string, value: string | number, unit: Evidence['unit']) =>

@@ -3,7 +3,7 @@ import { storyKeys } from '../../arrival/kind.ts';
 import type { Evidence } from '../../model.ts';
 import { isCurrent } from '../../store/format.ts';
 import { leadPool, numberOf } from '../analysis/verdict.ts';
-import type { PoolSummary, WhoKnewNote } from '../model.ts';
+import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 import { boughtOnce, sharedTransactionSchema, sharedTransactions } from './shared-tx.ts';
 
 /** What one wallet bought before the publication of one news item, in the pools of one token. */

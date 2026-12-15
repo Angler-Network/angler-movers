@@ -26,7 +26,7 @@ import {
 import { deliver } from '../channels/index.ts';
 import { errorText, secretsOf } from '../errors.ts';
 import type { Log, Out } from '../log.ts';
-import { withOlder } from '../older.ts';
+import { withOlder } from '../older-line.ts';
 import { earlyLine, eventLine, plain, whoKnewLine } from './lines.ts';
 
 /**

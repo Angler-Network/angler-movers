@@ -8,8 +8,8 @@ import type { ArrivedNews } from '../../sources/angler/index.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import type { Analyzer } from '../analysis/analyzer.ts';
-import type { WhoKnewNote } from '../model.ts';
-import type { WhoKnewStore } from '../store.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
+import type { WhoKnewStore } from '../note-store.ts';
 import { type BackfillDeps, backfillWhoKnew } from './backfill.ts';
 
 let dir: string;

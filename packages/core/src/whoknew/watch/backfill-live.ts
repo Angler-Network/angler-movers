@@ -4,7 +4,7 @@ import { fromApiItem } from '../../sources/angler/index.ts';
 import { fetchNewsPage } from '../../sources/angler/live.ts';
 import { countCalls, createCoingeckoSource, liveTransport } from '../../sources/coingecko/index.ts';
 import { createAnalyzer } from '../analysis/analyzer.ts';
-import { createWhoKnewStore, type WhoKnewStore } from '../store.ts';
+import { createWhoKnewStore, type WhoKnewStore } from '../note-store.ts';
 import { type BackfillResult, backfillWhoKnew } from './backfill.ts';
 import { once } from './once.ts';
 

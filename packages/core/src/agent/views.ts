@@ -11,7 +11,7 @@ import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
 import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
 import { rankNotes, rankRules } from '../whoknew/analysis/rank.ts';
 import { leadPool, numberOf, verdictOf } from '../whoknew/analysis/verdict.ts';
-import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/model.ts';
+import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/note-schema.ts';
 
 /**
  * What an agent reads from a note without the code that builds it: the page of the note, and for a

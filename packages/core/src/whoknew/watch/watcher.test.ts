@@ -8,8 +8,8 @@ import { SEC, T } from '../../testing/prenews.ts';
 import { event, liveConfig } from '../../testing/whoknew.ts';
 import { iso } from '../../util/time.ts';
 import type { Analyzer } from '../analysis/analyzer.ts';
-import type { WhoKnewNote } from '../model.ts';
-import { createWhoKnewStore } from '../store.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
+import { createWhoKnewStore } from '../note-store.ts';
 import { openPending } from './pending.ts';
 import { createWatcher } from './watcher.ts';
 

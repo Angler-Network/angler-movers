@@ -6,7 +6,7 @@ import type { TransferSource } from '../../sources/solana/index.ts';
 import { SEC, T, trade } from '../../testing/prenews.ts';
 import { candle, event, fakeCoingecko, liveConfig } from '../../testing/whoknew.ts';
 import { type BuildDeps, finish, prepare } from '../analysis/build.ts';
-import { whoKnewNoteSchema } from '../model.ts';
+import { whoKnewNoteSchema } from '../note-schema.ts';
 import {
   earliestEarlier,
   PUBLICATION_OUTCOME_TEXT,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Move, Note } from '../model.ts';
 import { moveCardOf } from './card.ts';
-import { movingNow } from './view.ts';
+import { movingNow } from './moving-now.ts';
 
 const NOW = Date.parse('2026-12-11T12:00:00.000Z');
 const WINDOWS = { '1h': 3_600, '6h': 21_600, '24h': 86_400 };

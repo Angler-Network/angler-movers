@@ -12,7 +12,7 @@ import { SEC, T, trade } from '../testing/prenews.ts';
 import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT } from '../testing/whoknew.ts';
 import { type BuildDeps, finish, prepare } from './analysis/build.ts';
 import { noFlowLine } from './analysis/no-flow.ts';
-import { whoKnewNoteSchema } from './model.ts';
+import { whoKnewNoteSchema } from './note-schema.ts';
 import { listedBuyers } from './repeat/buyers.ts';
 import { repeatEarlyBuyers } from './repeat/repeat.ts';
 import { repeatMarkdown } from './repeat/repeat-text.ts';

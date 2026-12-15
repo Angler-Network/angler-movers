@@ -1,7 +1,7 @@
 import { formatDuration, plural, signedPct } from '../../note/render/format.ts';
 import { SEC_PER_MIN } from '../../util/time.ts';
 import type { Ranked } from '../analysis/rank.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 
 /** The notes of one verdict, and the median price change after them, which is one stored figure. */
 export interface ResultGroup {

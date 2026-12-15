@@ -1,7 +1,7 @@
 import type { Config } from '../../config/config.ts';
 import { formatTime } from '../../note/render/format.ts';
 import { explorerPageUrl, type Rpc, readMemo } from '../../sources/solana/index.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 import { MEMO_PREFIX, memoText, noteHash } from './commit.ts';
 
 type Commit = NonNullable<WhoKnewNote['commit']>;

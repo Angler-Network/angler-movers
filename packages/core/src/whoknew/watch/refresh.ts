@@ -3,7 +3,7 @@ import type { Evidence } from '../../model.ts';
 import { iso } from '../../util/time.ts';
 import type { After } from '../analysis/after.ts';
 import { type BuildDeps, priceAfter } from '../analysis/pool-evidence.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 import { withPrices } from '../view/flow-chart.ts';
 import { afterSentences, afterSummary } from '../view/sentences.ts';
 

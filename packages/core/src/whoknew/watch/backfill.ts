@@ -12,8 +12,8 @@ import { errorName } from '../../util/error-name.ts';
 import { isMissingFile } from '../../util/fs-error.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
 import type { Analyzer } from '../analysis/analyzer.ts';
-import { whoKnewNoteId } from '../model.ts';
-import type { WhoKnewStore } from '../store.ts';
+import { whoKnewNoteId } from '../note-schema.ts';
+import type { WhoKnewStore } from '../note-store.ts';
 
 const HOURS_PER_DAY = 24;
 

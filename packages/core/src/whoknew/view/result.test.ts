@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Ranked } from '../analysis/rank.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 import { resultAcross, resultRange, resultText } from './result.ts';
 
 type Entry = Ranked<Pick<WhoKnewNote, 'id' | 'news'>>;

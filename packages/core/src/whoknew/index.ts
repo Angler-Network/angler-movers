@@ -33,7 +33,8 @@ export {
   type WhoKnewNote,
   whoKnewNoteId,
   whoKnewNoteSchema,
-} from './model.ts';
+} from './note-schema.ts';
+export { createWhoKnewStore, type WhoKnewStore } from './note-store.ts';
 export { buyerWallets } from './repeat/buyer-wallets.ts';
 export { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './repeat/buyers.ts';
 export {
@@ -101,10 +102,10 @@ export {
   walletLines,
 } from './repeat/wallet-lines.ts';
 export { createWhoKnew, type WhoKnew, WhoKnewNotFoundError } from './service.ts';
-export { createWhoKnewStore, type WhoKnewStore } from './store.ts';
 export { PUBLICATION_OUTCOME_TEXT } from './view/first-publication.ts';
 export type { FlowChart } from './view/flow-chart.ts';
 export { whoKnewCard } from './view/post-card.ts';
+export { priceAfterUpdated } from './view/price-after-updated.ts';
 export {
   horizonWords,
   type ResultGroup,
@@ -116,7 +117,6 @@ export {
 } from './view/result.ts';
 export { terminalNote } from './view/terminal.ts';
 export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './view/token-answer.ts';
-export { priceAfterUpdated } from './view/updated.ts';
 export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './watch/backfill.ts';
 export { type BackfillOptions, runBackfill } from './watch/backfill-live.ts';
 export type { Watcher } from './watch/watcher.ts';

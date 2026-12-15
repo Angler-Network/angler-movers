@@ -12,7 +12,7 @@ import {
 import { noteChangeItem } from '../evidence/move-change.ts';
 import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
-import { feedUnread } from '../evidence/silent/hint.ts';
+import { feedUnread } from '../evidence/silent/silent-hint.ts';
 import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
 import { createJsonDir, type JsonDir } from '../store/index.ts';
 
