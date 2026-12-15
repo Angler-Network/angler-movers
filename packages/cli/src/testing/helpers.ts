@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { run } from './run.ts';
+import { run } from '../run.ts';
 
 /** `movers <argv>` in this process: the exit code and everything it printed. */
 export async function movers(...argv: string[]) {

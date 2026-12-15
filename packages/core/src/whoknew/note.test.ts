@@ -3,12 +3,13 @@ import type { NewsEvent } from '../arrival/event.ts';
 import { loadConfig } from '../config/config.ts';
 import { checkGrounding, toPlainText } from '../note/index.ts';
 import { evidenceById } from '../note/placeholders.ts';
-import { SEC, T, trade } from '../prenews/testing.ts';
 import {
   type RawTransfer,
   RpcUnavailableError,
   type TransferSource,
 } from '../sources/solana/index.ts';
+import { SEC, T, trade } from '../testing/prenews.ts';
+import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT } from '../testing/whoknew.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import { listedBuyers } from './buyers.ts';
 import { whoKnewNoteSchema } from './model.ts';
@@ -16,7 +17,6 @@ import { noFlowLine } from './no-flow.ts';
 import { refreshPriceAfter } from './refresh.ts';
 import { repeatEarlyBuyers } from './repeat.ts';
 import { repeatMarkdown } from './repeat-text.ts';
-import { candle, demoConfig, event, fakeCoingecko, liveConfig, MINT } from './testing.ts';
 
 const NOW = T + 10 * 60 * SEC;
 

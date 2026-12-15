@@ -1,4 +1,4 @@
-import type { Evidence, Move } from '../../model.ts';
+import type { Evidence, Move } from '../model.ts';
 
 /** Synthetic evidence for unit tests, shaped by evidenceSchema. Not a real token. */
 

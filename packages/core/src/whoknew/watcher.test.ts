@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NewsEvent } from '../arrival/event.ts';
-import { SEC, T } from '../prenews/testing.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
+import { SEC, T } from '../testing/prenews.ts';
+import { event, liveConfig } from '../testing/whoknew.ts';
 import { iso } from '../util/time.ts';
 import type { Analyzer } from './analyzer.ts';
 import type { WhoKnewNote } from './model.ts';
 import { openPending } from './pending.ts';
 import { createWhoKnewStore } from './store.ts';
-import { event, liveConfig } from './testing.ts';
 import { createWatcher } from './watcher.ts';
 
 let dir: string;

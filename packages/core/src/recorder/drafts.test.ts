@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { NoteModel } from '../note/provider.ts';
-import { groundedDraft } from '../note/testing.ts';
-import { tempDir } from '../testing.ts';
+import { groundedDraft } from '../testing/note.ts';
+import { committed } from '../testing/recorder.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { recordDrafts } from './drafts.ts';
 import { NothingRecordedError } from './run.ts';
-import { committed } from './testing.ts';
 
 async function staged() {
   const parent = await tempDir('recorder-drafts-');

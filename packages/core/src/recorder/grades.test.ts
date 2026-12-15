@@ -3,13 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { tempDir } from '../testing.ts';
+import { committed } from '../testing/recorder.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { MANIFEST_FILE, readManifest } from '../util/manifest.ts';
 import { recordGrades } from './grades.ts';
 import { NothingRecordedError } from './run.ts';
 import { writeJson } from './staging.ts';
-import { committed } from './testing.ts';
 
 /** A copy of the committed set with no grading candles recorded yet, as the staging directory of a run. */
 async function staging() {

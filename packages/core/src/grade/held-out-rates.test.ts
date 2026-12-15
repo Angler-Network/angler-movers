@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
+import { config } from '../testing/grade.ts';
 import { withTwoDecimalHeldOutRates } from './held-out-rates.ts';
-import { config } from './testing.ts';
 
 const results = config.grade.results;
 const SIZE_RATE = 'Hit rate of the size call in the held-out backtest';

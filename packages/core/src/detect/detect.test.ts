@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import { withYoungPool } from '../sources/coingecko/testing.ts';
+import { withYoungPool } from '../testing/coingecko.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../util/fixtures.ts';
 import { HttpError } from '../util/http.ts';
 import { saveWalletFollow } from '../wallet/store.ts';

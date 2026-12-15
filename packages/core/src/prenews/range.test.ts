@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { SEC, T } from '../testing/prenews.ts';
 import { rangeSeries } from './range.ts';
-import { SEC, T } from './testing.ts';
 
 const response = (secondsBefore: number[], nextCursor: string | null) => ({
   data: {

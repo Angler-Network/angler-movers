@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../model.ts';
+import { EVIDENCE, MOVE } from '../testing/note-evidence.ts';
 import { citedSources, showsCoingecko } from './cited.ts';
 import { formatValue } from './format.ts';
 import {
@@ -8,7 +9,6 @@ import {
   toPlainText,
   UngroundedNoteError,
 } from './placeholders.ts';
-import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 const byId = evidenceById(EVIDENCE);
 

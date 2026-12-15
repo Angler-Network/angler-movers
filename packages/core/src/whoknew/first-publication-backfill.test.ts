@@ -2,15 +2,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
-import { SEC, T, trade } from '../prenews/testing.ts';
 import { fetchRelated, type RelatedItem } from '../sources/angler/related.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
+import { SEC, T, trade } from '../testing/prenews.ts';
+import { candle, event, fakeCoingecko, liveConfig } from '../testing/whoknew.ts';
 import { finish, prepare } from './build.ts';
 import { withFirstPublication } from './first-publication.ts';
 import { type BackfillPassDeps, firstPublicationPass } from './first-publication-backfill.ts';
 import type { WhoKnewNote } from './model.ts';
 import { createWhoKnewStore } from './store.ts';
-import { candle, event, fakeCoingecko, liveConfig } from './testing.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-first-publication-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));

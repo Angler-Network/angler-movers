@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { gradeReaction, priceAt, withoutPriceJump } from './grade.ts';
 import {
   around,
   callsExpectation,
@@ -8,7 +7,8 @@ import {
   expectation,
   NOTED_SEC,
   settings,
-} from './testing.ts';
+} from '../testing/grade.ts';
+import { gradeReaction, priceAt, withoutPriceJump } from './grade.ts';
 
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
 

@@ -1,6 +1,6 @@
 import { createServer, type IncomingMessage } from 'node:http';
 
-import { listenLoopback } from '../testing.ts';
+import { listenLoopback } from './helpers.ts';
 
 export type Posted = { url: string; body: Record<string, unknown> };
 export type Reply = { status: number; body: unknown };

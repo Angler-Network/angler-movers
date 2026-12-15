@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Move } from '../model.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { buildFacts, type RawMint } from '../sources/solana/index.ts';
+import { AT, fixtureMoves, limits, sources } from '../testing/evidence.ts';
 import { chainItems } from './chain-items.ts';
 import {
   BUY_TRADES_LABEL,
@@ -28,7 +29,6 @@ import {
 } from './coingecko-items.ts';
 import { numberEvidence } from './draft.ts';
 import { newsItems } from './news-items.ts';
-import { AT, fixtureMoves, limits, sources } from './testing.ts';
 import { WINDOWS, youngPoolCandles } from './window.ts';
 
 const mint = '1'.repeat(32);

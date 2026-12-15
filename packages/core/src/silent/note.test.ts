@@ -6,7 +6,7 @@ import { buildConversation } from '../note/prompt.ts';
 import type { NoteModel } from '../note/provider.ts';
 import { renderNote } from '../note/render.ts';
 import { writeNote } from '../note/write.ts';
-import { silentEvidence } from './testing.ts';
+import { silentEvidence } from '../testing/silent.ts';
 
 const config = loadConfig({});
 const move: Move = {

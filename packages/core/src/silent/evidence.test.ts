@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { collectEvidence } from '../evidence/collect.ts';
-import { AT, aboutItem, demo, feedOf, fixtureMoves, limits, sources } from '../evidence/testing.ts';
 import type { NewsFeed, NewsItem, NewsSource } from '../sources/angler/index.ts';
 import { NewsNotReadError } from '../sources/angler/index.ts';
+import { AT, aboutItem, demo, feedOf, fixtureMoves, limits, sources } from '../testing/evidence.ts';
 import { HttpError } from '../util/http.ts';
 import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';

@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/provider.ts';
-import { groundedModel as grounded } from '../note/testing.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
 import { type Rpc, RpcError } from '../sources/solana/index.ts';
-import { tempDir } from '../testing.ts';
+import { groundedModel as grounded } from '../testing/note.ts';
+import { committedSource, rpc, tokens, WALLET } from '../testing/recorder.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { HttpError } from '../util/http.ts';
 import { NothingRecordedError, recordFixtures } from './run.ts';
 import { createStaging } from './staging.ts';
-import { committedSource, rpc, tokens, WALLET } from './testing.ts';
 import { type LiveSources, recordMove } from './token.ts';
 
 const [demoToken] = tokens;

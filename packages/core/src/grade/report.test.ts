@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
+import { callsExpectation, NOTED_AT, POOL } from '../testing/grade.ts';
 import { baselines, gainOver } from './calls.ts';
 import type { CallsGrade } from './grade-schema.ts';
 import { callReport, headlineCall, heldOutReports, liveTallies, trackRecord } from './report.ts';
-import { callsExpectation, NOTED_AT, POOL } from './testing.ts';
 
 const result = (
   rows: number,

@@ -6,7 +6,7 @@ import {
   createCoingeckoSource,
   type Transport,
 } from '../sources/coingecko/index.ts';
-import { tempDir } from '../testing.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { HttpError } from '../util/http.ts';
 import { readManifest } from '../util/manifest.ts';

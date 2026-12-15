@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { EVIDENCE, MOVE } from '../testing/note-evidence.ts';
 import { buildConversation } from './prompt.ts';
-import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 describe('the instructions of the note writer', () => {
   const { system } = buildConversation(MOVE, EVIDENCE);

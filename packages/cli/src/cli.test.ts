@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeChannelServer } from './adapters/fake-server.ts';
 import { parseCommand, UsageError } from './args.ts';
 import { eventLine } from './commands/lines.ts';
 import { errorLine } from './errors.ts';
-import { movers } from './testing.ts';
+import { fakeChannelServer } from './testing/fake-server.ts';
+import { movers } from './testing/helpers.ts';
 
 const manifest = await readManifest(fixturesRoot(loadConfig({})));
 const [recorded] = manifest.tokens;

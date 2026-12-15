@@ -1,8 +1,8 @@
 import { loadConfig } from '../config/config.ts';
+import type { Expectation, ThreeCalls } from '../grade/expectation-schema.ts';
+import type { Candle, GradeSettings } from '../grade/grade.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import type { Expectation, ThreeCalls } from './expectation-schema.ts';
-import type { Candle, GradeSettings } from './grade.ts';
 
 export const POOL = '6qUUCwD9fyRafora8XVmdApQBxCkbUiZTMkcYD47rWsS';
 export const NOTED_AT = '2026-12-08T11:00:00.000Z';

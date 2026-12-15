@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { priceAt } from '../grade/grade.ts';
+import { candlesFrom, STEP_SEC } from '../testing/backtest.ts';
 import { gradedPrice } from './label.ts';
 import { buildSeries } from './series.ts';
-import { candlesFrom, STEP_SEC } from './testing.ts';
 
 /** A fixed pseudo-random run, so the test is the same on every machine. */
 function lcg(seed: number) {

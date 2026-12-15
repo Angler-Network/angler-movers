@@ -2,15 +2,15 @@ import { cp, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
-import { groundedModel as model } from '../note/testing.ts';
 import type { ApiNewsPage } from '../sources/angler/schema.ts';
-import { tempDir } from '../testing.ts';
+import { groundedModel as model } from '../testing/note.ts';
+import { committed, committedSource, rpc, tokens } from '../testing/recorder.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { MANIFEST_FILE, readManifest } from '../util/manifest.ts';
 import { NothingRecordedError } from './run.ts';
 import { recordSilentMove } from './silent.ts';
 import { writeJson } from './staging.ts';
-import { committed, committedSource, rpc, tokens } from './testing.ts';
 import type { LiveSources } from './token.ts';
 
 const NOW = new Date();

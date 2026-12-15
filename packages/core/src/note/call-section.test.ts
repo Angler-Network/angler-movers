@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { callsExpectation, evidenceItem } from '../grade/testing.ts';
 import type { Note } from '../model.ts';
+import { callsExpectation, evidenceItem } from '../testing/grade.ts';
 import { callSection, withoutRiskAfterCrash } from './call-section.ts';
 import { checkGrounding } from './grounding.ts';
 

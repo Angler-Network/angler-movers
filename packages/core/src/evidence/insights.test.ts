@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Move } from '../model.ts';
+import { AT, limits, sources } from '../testing/evidence.ts';
 import { collectInsights } from './fetch-coingecko.ts';
-import { AT, limits, sources } from './testing.ts';
 
 const move = (over: Partial<Move> = {}): Move => ({
   token: { symbol: 'X', name: 'X', mint: 'M', coingeckoId: 'coin-x' },

@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { describe, expect, it } from 'vitest';
-import { listenLoopback } from '../packages/cli/src/testing.ts';
+import { listenLoopback } from '../packages/cli/src/testing/helpers.ts';
 import { cleanEnv, dataDir, movers } from './support.ts';
 
 const EXIT_WITHIN_MS = 20_000;
