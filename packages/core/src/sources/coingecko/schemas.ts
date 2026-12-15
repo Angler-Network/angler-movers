@@ -73,26 +73,17 @@ const poolSchema = z.object({
   }),
 });
 
-export const trendingPoolsSchema = z.object({
+/** Pools with their base tokens, asked for with `include=base_token`. */
+const poolsWithTokensSchema = z.object({
   data: z.array(poolSchema),
-  included: z
-    .array(
-      z.object({
-        id: z.string(),
-        type: z.string(),
-        attributes: z.object(tokenIdentity),
-      }),
-    )
-    .optional(),
-});
-
-export const tokenPoolsSchema = z.object({
-  data: z.array(poolSchema),
-  /** The base tokens of the pools, asked for with `include=base_token`. */
   included: z
     .array(z.object({ id: z.string(), type: z.string(), attributes: z.object(tokenIdentity) }))
     .optional(),
 });
+
+export const trendingPoolsSchema = poolsWithTokensSchema;
+
+export const tokenPoolsSchema = poolsWithTokensSchema;
 
 export const tokenSchema = z.object({
   data: z.object({
