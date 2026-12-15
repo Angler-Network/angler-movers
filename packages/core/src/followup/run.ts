@@ -1,7 +1,7 @@
 import type { Config } from '../config/config.ts';
+import { feedUnread, hasSilentSection } from '../evidence/silent/hint.ts';
+import { LABELS } from '../evidence/silent/labels.ts';
 import type { Evidence, FollowUp, Note } from '../model.ts';
-import { feedUnread, hasSilentSection } from '../silent/hint.ts';
-import { LABELS } from '../silent/labels.ts';
 import { type NewsFeed, type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import { errorName } from '../util/error-name.ts';
 import { MS_PER_SEC } from '../util/time.ts';

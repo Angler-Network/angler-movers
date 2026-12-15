@@ -1,13 +1,13 @@
-import { attempt, type Context } from '../evidence/attempt.ts';
-import type { Pool, PoolsResponse, TopHoldersResponse } from '../evidence/coingecko-items.ts';
-import type { EvidenceDraft } from '../evidence/draft.ts';
-import { WINDOWS } from '../evidence/window.ts';
-import type { Move } from '../model.ts';
-import { observe, type Series } from '../prenews/series.ts';
-import { toTrades } from '../prenews/trade.ts';
-import { type NewsText, newsRequest } from '../sources/angler/index.ts';
-import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
-import { MS_PER_HOUR } from '../util/time.ts';
+import type { Move } from '../../model.ts';
+import { observe, type Series } from '../../prenews/series.ts';
+import { toTrades } from '../../prenews/trade.ts';
+import { type NewsText, newsRequest } from '../../sources/angler/index.ts';
+import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
+import { MS_PER_HOUR } from '../../util/time.ts';
+import { attempt, type Context } from '../attempt.ts';
+import type { Pool, PoolsResponse, TopHoldersResponse } from '../coingecko-items.ts';
+import type { EvidenceDraft } from '../draft.ts';
+import { WINDOWS } from '../window.ts';
 import { largeFlow, newPool } from './causes.ts';
 import { isSilent, itemsInWindow } from './decide.ts';
 import {

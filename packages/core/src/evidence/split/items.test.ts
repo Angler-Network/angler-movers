@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { type EvidenceDraft, numberEvidence } from '../evidence/draft.ts';
-import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
-import { anglerSource } from '../evidence/source.ts';
-import { checkGrounding } from '../note/checks/grounding.ts';
+import { checkGrounding } from '../../note/checks/grounding.ts';
+import { type EvidenceDraft, numberEvidence } from '../draft.ts';
+import { NEWS_HEADLINE_LABEL } from '../news-items.ts';
+import { anglerSource } from '../source.ts';
 import { readSplits, splitItems } from './items.ts';
 import { splitSection } from './section.ts';
 
@@ -109,7 +109,7 @@ describe('the split of a move as stored evidence', () => {
   });
 
   it('splits the move around a story that names the token, as around a tagged item', async () => {
-    const { NAME_NEWS_PREFIX } = await import('../evidence/name-news.ts');
+    const { NAME_NEWS_PREFIX } = await import('../name-news.ts');
     const named: EvidenceDraft = {
       ...news('Token named in a story', 'https://news.test/c'),
       label: `${NAME_NEWS_PREFIX}, published during the move`,

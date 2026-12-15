@@ -1,9 +1,9 @@
 import type { Config } from '../config/config.ts';
 import { feedBySubject } from '../evidence/news-subject.ts';
+import { isSilent, itemsInWindow } from '../evidence/silent/decide.ts';
 import { sourceOf } from '../evidence/source.ts';
 import { groundedOnly } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
-import { isSilent, itemsInWindow } from '../silent/decide.ts';
 import { type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import {

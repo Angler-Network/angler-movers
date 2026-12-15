@@ -1,7 +1,7 @@
 import { HOLDER_KIND } from '../../evidence/holder-types.ts';
+import { feedUnread, SECTION_KINDS, silentHint } from '../../evidence/silent/index.ts';
+import { SPLIT_KIND } from '../../evidence/split/items.ts';
 import type { Evidence, Move } from '../../model.ts';
-import { feedUnread, SECTION_KINDS, silentHint } from '../../silent/index.ts';
-import { SPLIT_KIND } from '../../split/items.ts';
 import { describeIssues, type GroundingIssue } from '../checks/grounding.ts';
 import { isFlatChange } from '../render/format.ts';
 

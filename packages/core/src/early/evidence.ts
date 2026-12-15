@@ -1,8 +1,8 @@
 import { type EvidenceDraft, entry } from '../evidence/draft.ts';
+import { newsCheckItems } from '../evidence/silent/evidence.ts';
 import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import type { ExplorerPaths } from '../prenews/index.ts';
-import { newsCheckItems } from '../silent/evidence.ts';
 import type { NewsRequest } from '../sources/angler/index.ts';
 import { explorerPageUrl } from '../sources/solana/index.ts';
 import { iso } from '../util/time.ts';
