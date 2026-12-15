@@ -4,6 +4,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../sources/coingecko/schemas.ts';
 import { base58Address } from '../util/address.ts';
+import { isMissingFile } from '../util/fs-error.ts';
 
 /** One pool of the universe, as the list that found it showed it on the day of the recording. */
 export const poolRefSchema = z.object({
@@ -45,7 +46,7 @@ export function createRawStore(root: string) {
       const text = gunzipSync(await readFile(path(name))).toString('utf8');
       return schema.parse(JSON.parse(text));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined;
+      if (isMissingFile(error)) return undefined;
       throw error;
     }
   }
