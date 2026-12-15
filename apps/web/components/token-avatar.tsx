@@ -1,4 +1,4 @@
-import { AvatarImage } from '@/components/avatar-image';
+import { AvatarImage } from '@/components/avatar-image.tsx';
 
 const AVATAR_SIZE = {
   card: 'size-avatar-card',

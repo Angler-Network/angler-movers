@@ -1,5 +1,5 @@
 import type { Evidence, WhoKnewNote } from '@angler-movers/core';
-import { FigureLink } from '@/components/figure-link';
+import { FigureLink } from '@/components/figure-link.tsx';
 
 /** Why the news is linked to the token: the tag, the coin Angler names, and the quoted words that matched the rule. */
 export function WhyToken({

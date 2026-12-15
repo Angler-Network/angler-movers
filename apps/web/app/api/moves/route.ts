@@ -1,6 +1,6 @@
-import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/api';
-import { loadConfig, moveSummary, pageQuerySchema } from '@/src/core';
-import { listNotes } from '@/src/notes';
+import { loadConfig, moveSummary, pageQuerySchema } from '@/src/core.ts';
+import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/lib/api';
+import { listNotes } from '@/src/notes/notes';
 
 export const dynamic = 'force-dynamic';
 

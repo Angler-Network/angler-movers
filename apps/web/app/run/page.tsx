@@ -2,19 +2,19 @@ import { Radar } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { DemoBadge } from '@/components/demo-badge';
-import { DetectToNoteLine } from '@/components/lead-line';
-import { MintLine } from '@/components/mint-line';
-import { NoteText } from '@/components/note-text';
-import { ToolCalls } from '@/components/run-calls';
-import { RunGrade } from '@/components/run-grade';
-import { Facts, RunStepCard, spanText } from '@/components/run-step';
-import { SentenceList } from '@/components/sentence-list';
-import { StateFrame } from '@/components/state-frame';
-import { Tag } from '@/components/ui/tag';
-import { WrittenBy } from '@/components/written-by';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { DetectToNoteLine } from '@/components/lead-line.tsx';
+import { MintLine } from '@/components/mint-line.tsx';
+import { NoteText } from '@/components/note-text.tsx';
+import { ToolCalls } from '@/components/run-calls.tsx';
+import { RunGrade } from '@/components/run-grade.tsx';
+import { Facts, RunStepCard, spanText } from '@/components/run-step.tsx';
+import { SentenceList } from '@/components/sentence-list.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
+import { Tag } from '@/components/ui/tag.tsx';
+import { WrittenBy } from '@/components/written-by.tsx';
 import {
   changeDirection,
   evidenceById,
@@ -24,17 +24,17 @@ import {
   plural,
   readRunLog,
   signedPct,
-} from '@/src/core';
-import { TONE } from '@/src/format';
-import { loadGrades } from '@/src/grades';
-import { utcSeconds } from '@/src/note-lead';
+} from '@/src/core.ts';
+import { loadGrades } from '@/src/grades/grades';
+import { TONE } from '@/src/lib/format';
+import { utcSeconds } from '@/src/notes/note-lead';
 import {
   pickNote,
   recordedRun,
   runOrigin,
   storedMarketCap,
   thresholdText,
-} from '@/src/recorded-run';
+} from '@/src/run/recorded-run';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Watch the agent work' };

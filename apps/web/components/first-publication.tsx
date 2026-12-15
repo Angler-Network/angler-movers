@@ -1,10 +1,10 @@
 import type { Evidence, FirstPublication, WhoKnewNote } from '@angler-movers/core';
-import { AddressLine } from '@/components/address-line';
-import { Badge, type BadgeTone } from '@/components/badge';
-import { ExternalAnchor } from '@/components/external-link';
-import { FIGURE_CLASS, FigureLink } from '@/components/figure-link';
-import { PUBLICATION_OUTCOME_TEXT } from '@/src/core';
-import { utcSeconds } from '@/src/note-lead';
+import { AddressLine } from '@/components/address-line.tsx';
+import { Badge, type BadgeTone } from '@/components/badge.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { FIGURE_CLASS, FigureLink } from '@/components/figure-link.tsx';
+import { PUBLICATION_OUTCOME_TEXT } from '@/src/core.ts';
+import { utcSeconds } from '@/src/notes/note-lead';
 
 type ById = ReadonlyMap<string, Evidence>;
 type Outcome = FirstPublication['checks'][number]['outcome'];

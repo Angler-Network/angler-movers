@@ -1,5 +1,5 @@
-import { json } from '@/src/api';
-import { loadConfig, openApi } from '@/src/core';
+import { loadConfig, openApi } from '@/src/core.ts';
+import { json } from '@/src/lib/api';
 
 export const dynamic = 'force-dynamic';
 

@@ -2,16 +2,16 @@ import type { Metadata, Viewport } from 'next';
 import { Geist_Mono, Sora } from 'next/font/google';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { GithubButton } from '@/components/github-button';
-import { LiveDot } from '@/components/live-dot';
-import { MainNav } from '@/components/main-nav';
-import { MobileNav } from '@/components/mobile-nav';
-import { SiteFooter } from '@/components/site-footer';
-import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle';
-import { TokenSearchLink } from '@/components/token-search';
-import { BrandMark } from '@/components/ui/brand-mark';
-import { loadConfig } from '@/src/core';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/share';
+import { GithubButton } from '@/components/github-button.tsx';
+import { LiveDot } from '@/components/live-dot.tsx';
+import { MainNav } from '@/components/main-nav.tsx';
+import { MobileNav } from '@/components/mobile-nav.tsx';
+import { SiteFooter } from '@/components/site-footer.tsx';
+import { THEME_SCRIPT, ThemeToggle } from '@/components/theme-toggle.tsx';
+import { TokenSearchLink } from '@/components/token-search.tsx';
+import { BrandMark } from '@/components/ui/brand-mark.tsx';
+import { loadConfig } from '@/src/core.ts';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/notes/share';
 import './globals.css';
 
 const sora = Sora({

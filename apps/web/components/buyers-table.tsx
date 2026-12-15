@@ -1,10 +1,9 @@
 import type { Evidence, PoolSummary, WalletLine } from '@angler-movers/core';
 import Link from 'next/link';
-import { AddressLine } from '@/components/address-line';
-import { Badge } from '@/components/badge';
-import { FigureLink, TransactionLink } from '@/components/figure-link';
-import { marketTable as M } from '@/components/ui/market-table';
-import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/buyer-rows';
+import { AddressLine } from '@/components/address-line.tsx';
+import { Badge } from '@/components/badge.tsx';
+import { FigureLink, TransactionLink } from '@/components/figure-link.tsx';
+import { marketTable as M } from '@/components/ui/market-table.ts';
 import {
   alsoSharedText,
   formatAddress,
@@ -14,9 +13,10 @@ import {
   plural,
   signedUsd,
   usdDirection,
-} from '@/src/core';
-import { TONE } from '@/src/format';
-import type { PnlRules } from '@/src/wallet-profile';
+} from '@/src/core.ts';
+import type { PnlRules } from '@/src/follow/wallet-profile';
+import { TONE } from '@/src/lib/format';
+import { type Buyer, type BuyerRow, rowsByReceiver } from '@/src/who-knew/buyer-rows';
 
 type ById = ReadonlyMap<string, Evidence>;
 

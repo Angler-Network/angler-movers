@@ -1,6 +1,6 @@
-import { baseOf, json, notFoundJson, rateLimited } from '@/src/api';
-import { loadConfig, whoKnewView } from '@/src/core';
-import { getWhoKnew } from '@/src/who-knew';
+import { loadConfig, whoKnewView } from '@/src/core.ts';
+import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api';
+import { getWhoKnew } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 

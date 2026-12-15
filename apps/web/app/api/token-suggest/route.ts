@@ -1,5 +1,5 @@
-import { loadConfig } from '@/src/core';
-import { suggest } from '@/src/token-suggest';
+import { loadConfig } from '@/src/core.ts';
+import { suggest } from '@/src/markets/token-suggest';
 
 export const dynamic = 'force-dynamic';
 

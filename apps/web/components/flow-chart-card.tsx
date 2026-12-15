@@ -1,9 +1,9 @@
 import type { WhoKnewNote } from '@angler-movers/core';
-import { type Attribution, AttributionLine } from '@/components/attribution-line';
-import { Card } from '@/components/card';
-import { FlowChart } from '@/components/flow-chart';
-import { formatUsd } from '@/src/core';
-import { flowChartData, noChartText } from '@/src/flow-chart-data';
+import { type Attribution, AttributionLine } from '@/components/attribution-line.tsx';
+import { Card } from '@/components/card.tsx';
+import { FlowChart } from '@/components/flow-chart.tsx';
+import { formatUsd } from '@/src/core.ts';
+import { flowChartData, noChartText } from '@/src/who-knew/flow-chart-data';
 
 /** The text of the chart for a reader who does not see it: what it draws, with no figure that is not in the note. */
 const CHART_LABEL =

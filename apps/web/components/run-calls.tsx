@@ -1,7 +1,7 @@
-import { EvidenceTable } from '@/components/evidence-table';
-import { formatAddress, formatTime, PROVIDER_NAMES, plural } from '@/src/core';
-import { utcSeconds } from '@/src/note-lead';
-import type { CallInput, ToolCall } from '@/src/recorded-run';
+import { EvidenceTable } from '@/components/evidence-table.tsx';
+import { formatAddress, formatTime, PROVIDER_NAMES, plural } from '@/src/core.ts';
+import { utcSeconds } from '@/src/notes/note-lead';
+import type { CallInput, ToolCall } from '@/src/run/recorded-run';
 
 const inputText = ({ kind, value }: CallInput) =>
   kind === 'address' ? formatAddress(value) : kind === 'time' ? formatTime(value) : value;

@@ -1,7 +1,7 @@
 import type { Move } from '@angler-movers/core';
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
-import { changeDirection, formatValue, moveSpan } from '@/src/core';
-import { TONE } from '@/src/format';
+import { changeDirection, formatValue, moveSpan } from '@/src/core.ts';
+import { TONE } from '@/src/lib/format';
 
 const ICON = { up: TrendingUp, down: TrendingDown, flat: Minus } as const;
 

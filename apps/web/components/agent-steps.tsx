@@ -4,11 +4,11 @@ import type { AgentRun, RunStep, StepKey } from '@angler-movers/core';
 import { Check, Clock, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ageOf } from '@/src/age';
-import type { AgentView } from '@/src/agent-run';
-import { signedPctText } from '@/src/format';
-import { span } from '@/src/span';
-import { dueText, stepTime } from '@/src/step-time';
+import { ageOf } from '@/src/lib/age';
+import { signedPctText } from '@/src/lib/format';
+import { span } from '@/src/lib/span';
+import type { AgentView } from '@/src/run/agent-run';
+import { dueText, stepTime } from '@/src/run/step-time';
 
 const STEPS: { key: StepKey; label: string }[] = [
   { key: 'found', label: 'Found the move' },

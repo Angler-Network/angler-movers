@@ -1,6 +1,6 @@
 import type { WhoKnewNote } from '@angler-movers/core';
-import { Badge } from '@/components/badge';
-import { windowCoverage } from '@/src/who-knew';
+import { Badge } from '@/components/badge.tsx';
+import { windowCoverage } from '@/src/who-knew/who-knew';
 
 /**
  * Says at a glance whether the trade data holds the whole window before the news, and whether some

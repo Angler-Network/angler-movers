@@ -1,15 +1,14 @@
 import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { CallReports } from '@/components/call-reports';
-import { Card, FoldCard } from '@/components/card';
-import { Method } from '@/components/grade-method';
-import { GradeProgressList } from '@/components/grade-progress';
-import { GradesTable } from '@/components/grade-row';
-import { ShowMore } from '@/components/show-more';
-import { StateFrame } from '@/components/state-frame';
-import { coingeckoAttribution } from '@/src/attribution';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { CallReports } from '@/components/call-reports.tsx';
+import { Card, FoldCard } from '@/components/card.tsx';
+import { Method } from '@/components/grade-method.tsx';
+import { GradeProgressList } from '@/components/grade-progress.tsx';
+import { GradesTable } from '@/components/grade-row.tsx';
+import { ShowMore } from '@/components/show-more.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
 import {
   formatCount,
   formatTime,
@@ -21,8 +20,7 @@ import {
   plural,
   STALL_RULE_CHANGE,
   summarizeGrades,
-} from '@/src/core';
-import { formatDuration } from '@/src/duration';
+} from '@/src/core.ts';
 import {
   bandLine,
   gradesTableLine,
@@ -31,9 +29,11 @@ import {
   liveWindowLine,
   populationLine,
   shareText,
-} from '@/src/grade-card';
-import { loadGrades } from '@/src/grades';
-import { paged, pageOf } from '@/src/paging';
+} from '@/src/grades/grade-card';
+import { loadGrades } from '@/src/grades/grades';
+import { formatDuration } from '@/src/lib/duration';
+import { paged, pageOf } from '@/src/lib/paging';
+import { coingeckoAttribution } from '@/src/notes/attribution';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Method' };

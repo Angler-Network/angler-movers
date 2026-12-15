@@ -1,6 +1,6 @@
 import type { GradeProgress } from '@angler-movers/core';
-import { formatCount, plural } from '@/src/core';
-import { formatDuration } from '@/src/duration';
+import { formatCount, plural } from '@/src/core.ts';
+import { formatDuration } from '@/src/lib/duration';
 
 /** Where the notes stand in the grading step, so an empty hit rate has a reason. */
 export function GradeProgressList({

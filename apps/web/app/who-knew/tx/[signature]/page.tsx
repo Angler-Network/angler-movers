@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { Badge } from '@/components/badge';
-import { ExternalAnchor } from '@/components/external-link';
-import { MarketFrame } from '@/components/market-frame';
-import { NewsHeadline } from '@/components/news-title';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { Badge } from '@/components/badge.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { MarketFrame } from '@/components/market-frame.tsx';
+import { NewsHeadline } from '@/components/news-title.tsx';
 import {
   eventTitles,
   formatAddress,
@@ -16,8 +16,8 @@ import {
   newsTitles,
   SHARED_TX_LIMITS,
   sharedText,
-} from '@/src/core';
-import { checkedTransaction, eventsOfTransaction } from '@/src/who-knew';
+} from '@/src/core.ts';
+import { checkedTransaction, eventsOfTransaction } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'One transaction, several headlines' };

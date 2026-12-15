@@ -1,9 +1,9 @@
 import { SearchX } from 'lucide-react';
 import Link from 'next/link';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { StateFrame } from '@/components/state-frame';
-import { TokenSearch } from '@/components/token-search';
-import { loadConfig } from '@/src/core';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
+import { TokenSearch } from '@/components/token-search.tsx';
+import { loadConfig } from '@/src/core.ts';
 
 const LINKS = [
   { href: '/who-knew', label: 'See all notes' },

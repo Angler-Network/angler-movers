@@ -1,12 +1,12 @@
 import type { WhoKnewNote } from '@angler-movers/core';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { Card } from '@/components/card';
-import { NewsCard } from '@/components/news-card';
-import { TokenAvatar } from '@/components/token-avatar';
-import { buyersLine, loadConfig, windowText } from '@/src/core';
-import { shown } from '@/src/shown';
-import { windowCoverage } from '@/src/who-knew';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { Card } from '@/components/card.tsx';
+import { NewsCard } from '@/components/news-card.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { buyersLine, loadConfig, windowText } from '@/src/core.ts';
+import { shown } from '@/src/lib/shown';
+import { windowCoverage } from '@/src/who-knew/who-knew';
 
 /** Said for a stored note written under rules that have changed. */
 const HIDDEN = 'This note is no longer shown: the rules for notes changed after it was written.';

@@ -1,7 +1,7 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { ExternalAnchor } from '@/components/external-link';
-import { formatValue } from '@/src/core';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { formatValue } from '@/src/core.ts';
 
 /** A figure is bold text. The link around it reaches past the text, so a tap hits it. */
 export const FIGURE_CLASS =

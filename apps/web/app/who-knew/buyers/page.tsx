@@ -1,13 +1,13 @@
 import { Wallet } from 'lucide-react';
 import Link from 'next/link';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { FoldCard } from '@/components/card';
-import { DemoBadge } from '@/components/demo-badge';
-import { MarketFrame } from '@/components/market-frame';
-import { RepeatBuyersTable } from '@/components/repeat-buyers-table';
-import { ShowMore } from '@/components/show-more';
-import { StateFrame } from '@/components/state-frame';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { FoldCard } from '@/components/card.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { MarketFrame } from '@/components/market-frame.tsx';
+import { RepeatBuyersTable } from '@/components/repeat-buyers-table.tsx';
+import { ShowMore } from '@/components/show-more.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
 import {
   byWalletTrack,
   EARLIER_NOTE,
@@ -25,9 +25,9 @@ import {
   TRACK_METHOD,
   windowsNote,
   windowText,
-} from '@/src/core';
-import { paged, pageOf } from '@/src/paging';
-import { repeatBuyersView } from '@/src/who-knew';
+} from '@/src/core.ts';
+import { paged, pageOf } from '@/src/lib/paging';
+import { repeatBuyersView } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Repeat early buyers' };

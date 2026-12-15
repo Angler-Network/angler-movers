@@ -7,7 +7,11 @@
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== 'nodejs') return;
   const [{ loadConfig }, { earlyActiveReport, repeatBuyersView }, { homeData }] = await Promise.all(
-    [import('./src/core.ts'), import('./src/who-knew.ts'), import('./src/home-data.ts')],
+    [
+      import('./src/core.ts'),
+      import('./src/who-knew/who-knew.ts'),
+      import('./src/home/home-data.ts'),
+    ],
   );
   const config = loadConfig();
   if (config.demoMode) return;

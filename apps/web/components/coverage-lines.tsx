@@ -1,5 +1,5 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
-import { FigureLink } from '@/components/figure-link';
+import { FigureLink } from '@/components/figure-link.tsx';
 
 const LIMITS =
   'This shows trades, not who owns a wallet or why. Amounts are those of the wallet that signed the transaction; the receiver is the wallet that got the token.';

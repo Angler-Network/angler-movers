@@ -1,14 +1,12 @@
 import type { MovingNow } from '@angler-movers/core';
 import Link from 'next/link';
-import { type Attribution, AttributionLine } from '@/components/attribution-line';
-import { Badge } from '@/components/badge';
-import { FigureLink } from '@/components/figure-link';
-import { TokenAvatar } from '@/components/token-avatar';
-import { marketTable as t } from '@/components/ui/market-table';
-import { Sparkline } from '@/components/ui/sparkline';
-import { WrittenBy } from '@/components/written-by';
-import { ageOf, spanOf } from '@/src/age';
-import { newPoolLead } from '@/src/card-states';
+import { type Attribution, AttributionLine } from '@/components/attribution-line.tsx';
+import { Badge } from '@/components/badge.tsx';
+import { FigureLink } from '@/components/figure-link.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { marketTable as t } from '@/components/ui/market-table.ts';
+import { Sparkline } from '@/components/ui/sparkline.tsx';
+import { WrittenBy } from '@/components/written-by.tsx';
 import {
   causeLabel,
   changeDirection,
@@ -16,10 +14,12 @@ import {
   formatPrice,
   formatUsd,
   signedPct,
-} from '@/src/core';
-import { searchText, TONE } from '@/src/format';
-import type { TokenMarket } from '@/src/markets';
-import { type MovingTab, storedDayVolume, TABS, tabHref } from '@/src/moving-tabs';
+} from '@/src/core.ts';
+import { ageOf, spanOf } from '@/src/lib/age';
+import { searchText, TONE } from '@/src/lib/format';
+import type { TokenMarket } from '@/src/markets/markets';
+import { type MovingTab, storedDayVolume, TABS, tabHref } from '@/src/markets/moving-tabs';
+import { newPoolLead } from '@/src/notes/card-states';
 
 type Figure = NonNullable<MovingNow['change']>;
 

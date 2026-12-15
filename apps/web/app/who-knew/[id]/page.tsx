@@ -1,28 +1,27 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { AttributionLine } from '@/components/attribution-line';
-import { BackLink } from '@/components/back-link';
-import { BuyersTable } from '@/components/buyers-table';
-import { Card, FoldCard } from '@/components/card';
-import { CommitLine } from '@/components/commit-line';
-import { CoverageLine, LimitsLine } from '@/components/coverage-lines';
-import { EarlierNote } from '@/components/earlier-note';
-import { EvidenceGroups } from '@/components/evidence-groups';
-import { EvidenceTable } from '@/components/evidence-table';
-import { FigureSheet } from '@/components/figure-sheet';
-import { FirstPublicationCheck } from '@/components/first-publication';
-import { FlowChartCard } from '@/components/flow-chart-card';
-import { NoteFacts } from '@/components/note-facts';
-import { NoteHeader } from '@/components/note-header';
-import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary';
-import { RelativeTime } from '@/components/relative-time';
-import { SentenceList } from '@/components/sentence-list';
-import { SourceChips } from '@/components/source-chips';
-import { SplitBar } from '@/components/split-bar';
-import { VerdictBlock } from '@/components/verdict';
-import { WhyToken } from '@/components/why-token';
-import { coingeckoAttribution } from '@/src/attribution';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { AttributionLine } from '@/components/attribution-line.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { BuyersTable } from '@/components/buyers-table.tsx';
+import { Card, FoldCard } from '@/components/card.tsx';
+import { CommitLine } from '@/components/commit-line.tsx';
+import { CoverageLine, LimitsLine } from '@/components/coverage-lines.tsx';
+import { EarlierNote } from '@/components/earlier-note.tsx';
+import { EvidenceGroups } from '@/components/evidence-groups.tsx';
+import { EvidenceTable } from '@/components/evidence-table.tsx';
+import { FigureSheet } from '@/components/figure-sheet.tsx';
+import { FirstPublicationCheck } from '@/components/first-publication.tsx';
+import { FlowChartCard } from '@/components/flow-chart-card.tsx';
+import { NoteFacts } from '@/components/note-facts.tsx';
+import { NoteHeader } from '@/components/note-header.tsx';
+import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/pool-summary.tsx';
+import { RelativeTime } from '@/components/relative-time.tsx';
+import { SentenceList } from '@/components/sentence-list.tsx';
+import { SourceChips } from '@/components/source-chips.tsx';
+import { SplitBar } from '@/components/split-bar.tsx';
+import { VerdictBlock } from '@/components/verdict.tsx';
+import { WhyToken } from '@/components/why-token.tsx';
 import {
   evidenceById,
   leadPool,
@@ -33,13 +32,19 @@ import {
   sharedInNote,
   storedWalletLines,
   whoKnewSplitView,
-} from '@/src/core';
-import { figureDetails } from '@/src/figure-details';
-import { whoKnewShare } from '@/src/note-share';
-import { shareMetadata } from '@/src/share';
-import { sourceChips } from '@/src/source-chip';
-import { noteVerdict } from '@/src/verdict';
-import { getEarlierWhoKnew, getWhoKnew, noteIdOfNews, repeatBuyersReport } from '@/src/who-knew';
+} from '@/src/core.ts';
+import { coingeckoAttribution } from '@/src/notes/attribution';
+import { figureDetails } from '@/src/notes/figure-details';
+import { whoKnewShare } from '@/src/notes/note-share';
+import { shareMetadata } from '@/src/notes/share';
+import { sourceChips } from '@/src/notes/source-chip';
+import { noteVerdict } from '@/src/notes/verdict';
+import {
+  getEarlierWhoKnew,
+  getWhoKnew,
+  noteIdOfNews,
+  repeatBuyersReport,
+} from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 

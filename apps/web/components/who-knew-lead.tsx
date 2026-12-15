@@ -1,8 +1,8 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
-import { WhoKnewCard } from '@/components/who-knew-card';
-import { FEED } from '@/components/who-knew-rows';
-import { WrittenBy } from '@/components/written-by';
+import { WhoKnewCard } from '@/components/who-knew-card.tsx';
+import { FEED } from '@/components/who-knew-rows.tsx';
+import { WrittenBy } from '@/components/written-by.tsx';
 
 const lastHours = (hours: number) =>
   hours % 24 === 0 ? `${hours / 24} ${hours === 24 ? 'day' : 'days'}` : `${hours} hours`;

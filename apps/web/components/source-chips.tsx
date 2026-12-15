@@ -1,10 +1,15 @@
 import { ExternalLink } from 'lucide-react';
 import { Fragment } from 'react';
-import { Badge } from '@/components/badge';
-import { Card } from '@/components/card';
-import { ExternalAnchor } from '@/components/external-link';
-import { plural } from '@/src/core';
-import type { SourceChip as Chip, CutReason, SubjectRole, WindowKind } from '@/src/source-chip';
+import { Badge } from '@/components/badge.tsx';
+import { Card } from '@/components/card.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { plural } from '@/src/core.ts';
+import type {
+  SourceChip as Chip,
+  CutReason,
+  SubjectRole,
+  WindowKind,
+} from '@/src/notes/source-chip';
 
 const ROLE_WORDS: Record<SubjectRole, string> = {
   pool: 'Pool',

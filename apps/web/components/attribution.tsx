@@ -1,6 +1,6 @@
 import type { Note } from '@angler-movers/core';
-import { AttributionLine } from '@/components/attribution-line';
-import { ATTRIBUTION_TEXT, showsCoingecko } from '@/src/core';
+import { AttributionLine } from '@/components/attribution-line.tsx';
+import { ATTRIBUTION_TEXT, showsCoingecko } from '@/src/core.ts';
 
 /** Shown when a figure or a cited source on the page comes from CoinGecko. */
 export function CoingeckoAttribution({

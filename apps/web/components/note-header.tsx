@@ -1,15 +1,15 @@
 import type { WhoKnewNote } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { CoverageBadge } from '@/components/coverage-badge';
-import { DemoBadge } from '@/components/demo-badge';
-import { ExternalAnchor } from '@/components/external-link';
-import { EnglishSummary, LanguageTag } from '@/components/news-language';
-import { NewsHeadline, OriginalTitle } from '@/components/news-title';
-import { RelativeTime } from '@/components/relative-time';
-import { TokenAvatar } from '@/components/token-avatar';
-import { WrittenBy } from '@/components/written-by';
-import { newsTitles } from '@/src/core';
-import { hostOf } from '@/src/format';
+import { CoverageBadge } from '@/components/coverage-badge.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { EnglishSummary, LanguageTag } from '@/components/news-language.tsx';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title.tsx';
+import { RelativeTime } from '@/components/relative-time.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { WrittenBy } from '@/components/written-by.tsx';
+import { newsTitles } from '@/src/core.ts';
+import { hostOf } from '@/src/lib/format';
 
 /** The token, the article that came out, where it came from and when. */
 export function NoteHeader({ note }: { note: WhoKnewNote }) {

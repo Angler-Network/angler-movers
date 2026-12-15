@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ORDERS, SHOWS, viewHref, type WhoKnewView } from '@/src/who-knew-view';
+import { ORDERS, SHOWS, viewHref, type WhoKnewView } from '@/src/who-knew/who-knew-view';
 
 function Group<T extends string>({
   label,

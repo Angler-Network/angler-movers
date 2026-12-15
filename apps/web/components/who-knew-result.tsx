@@ -10,9 +10,9 @@ import {
   resultAcross,
   resultRange,
   signedPct,
-} from '@/src/core';
-import { TONE } from '@/src/format';
-import { type Show, viewHref } from '@/src/who-knew-view';
+} from '@/src/core.ts';
+import { TONE } from '@/src/lib/format';
+import { type Show, viewHref } from '@/src/who-knew/who-knew-view';
 
 /**
  * One count of notes, its label and figure on one line. The whole tile opens the list of the notes it

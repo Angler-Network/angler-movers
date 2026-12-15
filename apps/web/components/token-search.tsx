@@ -15,4 +15,4 @@ export function TokenSearchLink() {
   );
 }
 
-export { TokenSearchField as TokenSearch } from '@/components/token-search-field';
+export { TokenSearchField as TokenSearch } from '@/components/token-search-field.tsx';

@@ -1,11 +1,11 @@
 import type { Evidence, Verdict } from '@angler-movers/core';
-import { Badge } from '@/components/badge';
-import { Card } from '@/components/card';
-import { FigureLink } from '@/components/figure-link';
-import { NoteText } from '@/components/note-text';
-import { SourceLinks } from '@/components/source-links';
-import { VERDICT_TEXT } from '@/src/core';
-import { VERDICT_TONE } from '@/src/verdict';
+import { Badge } from '@/components/badge.tsx';
+import { Card } from '@/components/card.tsx';
+import { FigureLink } from '@/components/figure-link.tsx';
+import { NoteText } from '@/components/note-text.tsx';
+import { SourceLinks } from '@/components/source-links.tsx';
+import { VERDICT_TEXT } from '@/src/core.ts';
+import { VERDICT_TONE } from '@/src/notes/verdict';
 
 type ById = ReadonlyMap<string, Evidence>;
 

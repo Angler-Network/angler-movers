@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { AskForm } from '@/components/ask-form';
-import { AskProgress } from '@/components/ask-progress';
-import { AskRetry } from '@/components/ask-retry';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { clientFrom } from '@/src/api';
-import { ask } from '@/src/ask';
-import { formatAddress, loadConfig } from '@/src/core';
+import { AskForm } from '@/components/ask-form.tsx';
+import { AskProgress } from '@/components/ask-progress.tsx';
+import { AskRetry } from '@/components/ask-retry.tsx';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { formatAddress, loadConfig } from '@/src/core.ts';
+import { clientFrom } from '@/src/lib/api';
+import { ask } from '@/src/run/ask';
 
 export const dynamic = 'force-dynamic';
 // The page may start a note: it is not for a search index.

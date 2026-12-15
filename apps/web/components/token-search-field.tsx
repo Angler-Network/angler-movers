@@ -3,8 +3,8 @@
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { TokenAvatar } from '@/components/token-avatar';
-import { SUGGEST_MIN_CHARS, type Suggestion } from '@/src/suggestion';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { SUGGEST_MIN_CHARS, type Suggestion } from '@/src/markets/suggestion';
 
 const DEBOUNCE_MS = 250;
 

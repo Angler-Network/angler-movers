@@ -1,4 +1,4 @@
-import { askJob } from '@/src/ask';
+import { askJob } from '@/src/run/ask';
 
 export const dynamic = 'force-dynamic';
 

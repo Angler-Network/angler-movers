@@ -1,5 +1,5 @@
 import type { CallKind, CallPair, RecordSide } from '@angler-movers/core';
-import { beatText, CALL_TITLES, sampleText, shareText } from '@/src/grade-card';
+import { beatText, CALL_TITLES, sampleText, shareText } from '@/src/grades/grade-card';
 
 function Record({
   title,
