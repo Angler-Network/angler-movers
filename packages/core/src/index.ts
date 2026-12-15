@@ -5,7 +5,7 @@ export * from './backtest/index.ts';
 export { assertChannelUrls } from './config/channel-urls.ts';
 export { type Config, ConfigError, loadConfig } from './config/config.ts';
 export * from './detect/index.ts';
-export * from './early/index.ts';
+export * from './early-active/index.ts';
 export * from './evidence/index.ts';
 export * from './evidence/silent/index.ts';
 export * from './evidence/split/index.ts';

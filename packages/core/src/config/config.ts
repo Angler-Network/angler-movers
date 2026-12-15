@@ -10,7 +10,7 @@ import {
   seenOutlivesPoll,
 } from '../arrival/env.ts';
 import { type BacktestConfig, backtestEnvShape, buildBacktestConfig } from '../backtest/config.ts';
-import { buildEarlyConfig, earlyEnvShape } from '../early/config.ts';
+import { buildEarlyConfig, earlyEnvShape } from '../early-active/config.ts';
 import { buildSilentConfig, silentEnvShape } from '../evidence/silent/config.ts';
 import { CallModelError, loadCallModel, loadResults } from '../grade/call-model.ts';
 import { buildGradeConfig, gradeEnvShape } from '../grade/config.ts';

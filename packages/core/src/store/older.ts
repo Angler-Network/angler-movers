@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import { createEarlyActiveStore } from '../early/store.ts';
+import { createEarlyActiveStore } from '../early-active/store.ts';
 import { createWhoKnewStore } from '../whoknew/store.ts';
 import { createNoteStore } from './notes.ts';
 
