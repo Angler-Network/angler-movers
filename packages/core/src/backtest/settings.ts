@@ -22,4 +22,3 @@ export function scanSettings(config: Config, recordedAt: Date) {
     toSec: recordedSec - grade.delaySec - grade.settleSec,
   };
 }
-export type ScanSettings = ReturnType<typeof scanSettings>;
