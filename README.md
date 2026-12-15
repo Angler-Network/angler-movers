@@ -161,7 +161,7 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 ## Project structure
 
 ```
-packages/core/src      the agent logic: everything the CLI, the MCP server and the web view call
+packages/core/src      the agent logic: everything the CLI, the MCP server and the web view call; index.ts is its one public barrel and data-model.ts holds the shapes of a move, its evidence and its note
   config/              env variables read once, validated, typed (the only reader of process.env)
   util/                shared helpers: time, address, amounts; files/ (file writes, fixtures reader, manifest), net/ (http, failure text, base URL)
   sources/             clients for CoinGecko, Angler and Solana, with a schema for every response; solana/ has tokens/, transactions/ and recording/
@@ -183,7 +183,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   testing/             helpers for tests only
 packages/core/fixtures recorded API responses for demo mode
 packages/cli/src       the movers command: commands/, channels/ (Telegram, Discord, alerts bot), mcp/ (MCP server), testing/
-apps/web               the Next.js app: app/ (pages and routes), components/ (layout, home, who-knew, grades, ui, and note/ with header, text, figures, sources, share), src/ (helpers by feature; lib/ has cache, format, api, styles and nav)
+apps/web               the Next.js app: app/ (pages and routes), components/ (layout, home, who-knew, grades, ui with badge, token and table, and note/ with header, text, figures, sources, share), src/ (helpers by feature: home, run, markets, notes, who-knew, follow, grades; lib/ has cache, format, api, styles and nav)
 backtest/              the committed backtest table, models and results
 e2e/, system/          browser tests and tests of the built app
 docs/                  the guides listed below
