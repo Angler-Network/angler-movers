@@ -1,7 +1,7 @@
-import { selectMovers } from './movers.ts';
+import { selectMovers } from '../movers.ts';
+import { marketsSchema, trendingDurationSchema, trendingPoolsSchema } from '../schemas.ts';
+import type { CoingeckoSource } from '../types.ts';
 import type { RouteKit } from './route-kit.ts';
-import { marketsSchema, trendingDurationSchema, trendingPoolsSchema } from './schemas.ts';
-import type { CoingeckoSource } from './types.ts';
 
 const MARKETS_ORDER = 'market_cap_desc';
 const MARKETS_PAGE = 1;

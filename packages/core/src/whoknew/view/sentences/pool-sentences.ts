@@ -1,9 +1,9 @@
-import { plural } from '../../note/index.ts';
+import { plural } from '../../../note/index.ts';
+import { type Ids, present, say, type Tagged } from '../sentence.ts';
 import { afterSentences } from './after-sentences.ts';
 import { buyerSentences } from './buyer-sentences.ts';
 import { baselineSentence, coverageSentence, emptySentence } from './coverage-sentences.ts';
 import type { Chosen } from './draft-types.ts';
-import { type Ids, present, say, type Tagged } from './sentence.ts';
 
 /** What one pool's trades showed before the publication, then what its price did after. */
 export function poolSentences(

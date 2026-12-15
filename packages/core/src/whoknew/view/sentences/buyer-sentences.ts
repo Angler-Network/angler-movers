@@ -1,7 +1,7 @@
-import { plural } from '../../note/index.ts';
-import type { SeriesFlow } from '../../trades-before-news/index.ts';
+import { plural } from '../../../note/index.ts';
+import type { SeriesFlow } from '../../../trades-before-news/index.ts';
+import { type Ids, say } from '../sentence.ts';
 import type { Key, Receivers } from './draft-types.ts';
-import { type Ids, say } from './sentence.ts';
 
 /**
  * A listed wallet is the signer of its transactions. The note calls it a buyer only where the

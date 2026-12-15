@@ -1,7 +1,7 @@
-import { plural } from '../../note/index.ts';
-import type { SeriesFlow } from '../../trades-before-news/index.ts';
+import { plural } from '../../../note/index.ts';
+import type { SeriesFlow } from '../../../trades-before-news/index.ts';
+import { type Ids, say } from '../sentence.ts';
 import type { Key } from './draft-types.ts';
-import { type Ids, say } from './sentence.ts';
 
 /** Why a window whose data starts early enough is still not covered, when the data ends before the publication. */
 const endReason = (key: Key, ids: Ids) =>

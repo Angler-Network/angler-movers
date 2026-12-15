@@ -1,10 +1,10 @@
 import type { z } from 'zod';
-import { segment } from './ids.ts';
+import { segment } from '../ids.ts';
+import { ohlcvSchema, ohlcvTimeframeSchema, type tradesRangeSchema } from '../schemas.ts';
+import { tradesRangeRequest, tradesRequest } from '../trades.ts';
+import { endpointOf, type Request } from '../transport.ts';
+import type { CoingeckoSource } from '../types.ts';
 import type { RouteKit } from './route-kit.ts';
-import { ohlcvSchema, ohlcvTimeframeSchema, type tradesRangeSchema } from './schemas.ts';
-import { tradesRangeRequest, tradesRequest } from './trades.ts';
-import { endpointOf, type Request } from './transport.ts';
-import type { CoingeckoSource } from './types.ts';
 
 type PoolRoutes = Pick<
   CoingeckoSource,

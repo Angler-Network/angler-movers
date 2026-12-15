@@ -1,6 +1,6 @@
-import { plural } from '../../note/index.ts';
+import { plural } from '../../../note/index.ts';
+import { type Ids, present, say, type Tagged } from '../sentence.ts';
 import type { Chosen } from './draft-types.ts';
-import { type Ids, present, say, type Tagged } from './sentence.ts';
 
 /** The sentences about the price after of one pool: its measure and horizon, or why there is none. */
 export function afterSentences(
