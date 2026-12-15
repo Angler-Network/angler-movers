@@ -291,8 +291,18 @@ describe('the read-only MCP server of the HTTP endpoint', () => {
   });
 });
 
+/**
+ * The test waits on events: the child's initialize answer, the tool result, the child's exit. Booting the child
+ * (Node loads the CLI and core) is CPU-bound, about 0.6 s alone and over 4 s on a loaded machine, so the 5 s
+ * default of the runner is the only limit it can reach. A child that hangs still fails at the client's own
+ * 60 s request timeout, so this budget does not hide a stuck process.
+ */
+const PROCESS_TEST_TIMEOUT_MS = 60_000;
+
 describe('movers mcp as a process', () => {
-  it('speaks only the protocol on stdout and stops when the client leaves', async () => {
+  it('speaks only the protocol on stdout and stops when the client leaves', {
+    timeout: PROCESS_TEST_TIMEOUT_MS,
+  }, async () => {
     const config = loadConfig({});
     const mint = await recordedMint(config);
     const transport = new StdioClientTransport({
