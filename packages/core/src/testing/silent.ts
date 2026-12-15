@@ -1,5 +1,5 @@
 import type { Evidence } from '../data-model.ts';
-import { LIQUIDITY_LABEL } from '../evidence/items/coingecko-items.ts';
+import { LIQUIDITY_LABEL } from '../evidence/items/pool-items.ts';
 import { LABELS } from '../evidence/silent/labels.ts';
 
 const AT = '2026-12-08T10:00:00.000Z';

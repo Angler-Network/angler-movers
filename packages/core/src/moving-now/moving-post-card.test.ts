@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { Evidence, Note } from '../data-model.ts';
-import { LIQUIDITY_LABEL, POOL_VOLUME_LABEL } from '../evidence/items/coingecko-items.ts';
+import { LIQUIDITY_LABEL, POOL_VOLUME_LABEL } from '../evidence/items/pool-items.ts';
 import { cardFigures, poolVolumeName } from './card.ts';
 import { moveCard } from './moving-post-card.ts';
 

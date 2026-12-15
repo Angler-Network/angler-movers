@@ -1,6 +1,7 @@
 import type { Evidence, Move } from '../../data-model.ts';
 import { exceedsThreshold } from '../../detect/select.ts';
-import { CHANGE_SINCE_OPEN_LABEL, PRICE_CHANGE_LABEL } from './coingecko-items.ts';
+import { CHANGE_SINCE_OPEN_LABEL } from './candle-items.ts';
+import { PRICE_CHANGE_LABEL } from './pool-items.ts';
 
 /**
  * The change the note cites: the one computed from the candles of a pool younger than the window when

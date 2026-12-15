@@ -1,7 +1,8 @@
 import type { Evidence } from '../../data-model.ts';
 import { type HolderAccount, isOnCurve, SYSTEM_PROGRAM } from '../../sources/solana/index.ts';
 import { type EvidenceDraft, entry } from '../collect/draft.ts';
-import type { PoolsResponse, TopHoldersResponse } from './coingecko-items.ts';
+import type { PoolsResponse, TopHoldersResponse } from './coingecko-types.ts';
+import { PCT_DECIMALS } from './percent.ts';
 import { sourceOf } from './source.ts';
 
 /** The kind of the items below. The agent shows them in a card of its own; the model never sees them. */
@@ -9,9 +10,6 @@ export const HOLDER_KIND = 'top_holders' as const;
 
 /** The holders the concentration covers, as CoinGecko's own `top_10` share of a token does. */
 export const TOP_HOLDERS = 10;
-
-/** CoinGecko sends the shares with four decimals; a sum of floats keeps no more than that. */
-const PCT_DECIMALS = 4;
 
 /**
  * What the account at a holder address is, from data the agent read, never from a list of names:

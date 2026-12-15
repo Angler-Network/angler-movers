@@ -1,7 +1,7 @@
 import type { NewsEvent } from '../../arrival/feed/event.ts';
 import { foreignTitle, ownTitle } from '../../arrival/subject/translation.ts';
 import { numberKeyed } from '../../evidence/collect/draft.ts';
-import { topPools } from '../../evidence/items/coingecko-items.ts';
+import { topPools } from '../../evidence/items/pool-items.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../../note/index.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import type { KeyedDraft } from '../../trades-before-news/index.ts';

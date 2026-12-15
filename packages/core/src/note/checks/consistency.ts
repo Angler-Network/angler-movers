@@ -1,12 +1,11 @@
 import type { Evidence, NoteDraft } from '../../data-model.ts';
+import { POOL_CHOICE_LABEL, PRICE_WINDOW_LABEL } from '../../evidence/items/pool-items.ts';
 import {
   BUY_TRADES_LABEL,
-  POOL_CHOICE_LABEL,
-  PRICE_WINDOW_LABEL,
   SELL_TRADES_LABEL,
   TRADES_COUNT_LABEL,
   TRADES_RANGE_LABEL,
-} from '../../evidence/items/coingecko-items.ts';
+} from '../../evidence/items/trade-items.ts';
 import { isFlatChange } from '../format.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from '../grounding.ts';
 import { rangeIssues } from './range-check.ts';

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../data-model.ts';
 import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from '../collect/fetch-coingecko.ts';
 import { causeLabel, causeOf } from './cause.ts';
-import { PRICE_CHANGE_LABEL } from './coingecko-items.ts';
+import { PRICE_CHANGE_LABEL } from './pool-items.ts';
 
 const item = (kind: Evidence['kind'], label: string, value: number | string) =>
   ({ id: 'e1', kind, label, value, unit: 'pct', source: {} }) as Evidence;
