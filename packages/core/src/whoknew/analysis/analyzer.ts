@@ -1,4 +1,4 @@
-import type { NewsEvent } from '../../arrival/event.ts';
+import type { NewsEvent } from '../../arrival/feed/event.ts';
 import type { Config } from '../../config/config.ts';
 import { createRelatedSource, type RelatedSource } from '../../sources/angler/related.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';

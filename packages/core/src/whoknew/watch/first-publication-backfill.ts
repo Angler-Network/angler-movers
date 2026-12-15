@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { NewsLog } from '../../arrival/event.ts';
+import type { NewsLog } from '../../arrival/feed/event.ts';
 import { errorName } from '../../util/error-name.ts';
 import { byPublication, type WhoKnewNote } from '../note-schema.ts';
 import type { WhoKnewStore } from '../note-store.ts';

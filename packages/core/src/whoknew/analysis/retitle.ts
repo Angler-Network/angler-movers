@@ -1,5 +1,5 @@
 import { type NewsEvent, titleKind } from '../../arrival/index.ts';
-import { languageName } from '../../arrival/translation.ts';
+import { languageName } from '../../arrival/subject/translation.ts';
 import type { Config } from '../../config/config.ts';
 import { type ArrivedNews, fetchNewsItem } from '../../sources/angler/index.ts';
 

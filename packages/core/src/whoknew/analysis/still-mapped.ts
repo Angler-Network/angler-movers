@@ -1,5 +1,5 @@
-import { subjectMatch } from '../../arrival/subject.ts';
-import type { SubjectField } from '../../arrival/subject-match.ts';
+import { subjectMatch } from '../../arrival/subject/subject.ts';
+import type { SubjectField } from '../../arrival/subject/subject-match.ts';
 import { MAPPING_RULES_FORMAT } from '../../store/format.ts';
 import type { WhoKnewNote } from '../note-schema.ts';
 

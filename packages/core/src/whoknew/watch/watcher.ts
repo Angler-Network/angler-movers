@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { NewsEvent, NewsEventHandler, NewsLog } from '../../arrival/event.ts';
+import type { NewsEvent, NewsEventHandler, NewsLog } from '../../arrival/feed/event.ts';
 import { errorName } from '../../util/error-name.ts';
 import { createHourCap } from '../../util/hour-cap.ts';
 import { MS_PER_SEC } from '../../util/time.ts';

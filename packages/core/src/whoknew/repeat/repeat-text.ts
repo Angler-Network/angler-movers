@@ -1,4 +1,4 @@
-import { newsTitleText } from '../../arrival/translation.ts';
+import { newsTitleText } from '../../arrival/subject/translation.ts';
 import {
   ATTRIBUTION_TEXT,
   formatAddress,

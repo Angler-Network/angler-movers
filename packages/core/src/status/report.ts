@@ -1,7 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import { type ActivityReport, readActivity } from '../arrival/activity.ts';
+import { type ActivityReport, readActivity } from '../arrival/feed/activity.ts';
 import type { Config } from '../config/config.ts';
 import { readBuffer } from '../prenews/buffer-file.ts';
 import { isMissingFile } from '../util/fs-error.ts';

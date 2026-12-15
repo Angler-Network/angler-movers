@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { storyKeys } from '../../arrival/kind.ts';
+import { storyKeys } from '../../arrival/subject/kind.ts';
 import type { Evidence } from '../../model.ts';
 import { isCurrent } from '../../store/format.ts';
 import { leadPool, numberOf } from '../analysis/verdict.ts';

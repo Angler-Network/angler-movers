@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { NewsEvent } from '../../arrival/event.ts';
+import type { NewsEvent } from '../../arrival/feed/event.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import { SEC, T } from '../../testing/prenews.ts';
 import { event, liveConfig } from '../../testing/whoknew.ts';
