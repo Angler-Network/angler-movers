@@ -39,5 +39,6 @@ export { FixtureError, fixturesRoot } from './util/fixtures.ts';
 export { fetchJson, HttpError, SchemaError, UnreachableError } from './util/http.ts';
 export { type Manifest, readManifest } from './util/manifest.ts';
 export { MS_PER_SEC } from './util/time.ts';
+export { withoutTrailingSlash } from './util/url.ts';
 export * from './wallet/index.ts';
 export * from './whoknew/index.ts';

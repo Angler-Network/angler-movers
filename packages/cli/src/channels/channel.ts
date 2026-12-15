@@ -6,6 +6,7 @@ import {
   type PostCard,
   renderBrief,
   renderNote,
+  withoutTrailingSlash,
 } from '@angler-movers/core';
 
 /**
@@ -68,7 +69,7 @@ function shortPost(text: string, coingeckoUrl: string, note: Postable): ShortPos
 /** Where the full note stands on the web, when the note base URL is set. */
 export function noteUrlOf(config: Config, note: Postable): string | undefined {
   return config.noteBaseUrl
-    ? `${config.noteBaseUrl.replace(/\/+$/, '')}/${note.path ?? `${note.page ?? 'notes'}/${note.id}`}`
+    ? `${withoutTrailingSlash(config.noteBaseUrl)}/${note.path ?? `${note.page ?? 'notes'}/${note.id}`}`
     : undefined;
 }
 

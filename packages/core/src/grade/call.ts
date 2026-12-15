@@ -6,6 +6,7 @@ import type { Evidence, Move, NoteSection, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { errorName } from '../util/error-name.ts';
 import { iso, MS_PER_SEC } from '../util/time.ts';
+import { withoutTrailingSlash } from '../util/url.ts';
 import { type FigureItem, figureOf } from './call-figures.ts';
 import { recordSentences } from './call-record.ts';
 import { type Driver, type ThreeCalls, threeCallsSchema } from './expectation-schema.ts';
@@ -27,7 +28,7 @@ export type Calls = {
 
 /** The track record page of the web view when the note base URL is set, else the results file. */
 function recordUrl({ noteBaseUrl, grade }: Pick<Config, 'noteBaseUrl' | 'grade'>): string {
-  return noteBaseUrl ? `${noteBaseUrl.replace(/\/+$/, '')}/${GRADES_PATH}` : grade.resultsUrl;
+  return noteBaseUrl ? `${withoutTrailingSlash(noteBaseUrl)}/${GRADES_PATH}` : grade.resultsUrl;
 }
 
 type Features = Record<string, number | null>;

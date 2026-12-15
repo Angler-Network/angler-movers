@@ -1,4 +1,4 @@
-import type { Config } from '@angler-movers/core';
+import { type Config, withoutTrailingSlash } from '@angler-movers/core';
 import { z } from 'zod';
 import { parseJson, redact, requestFailed } from './channel.ts';
 
@@ -23,7 +23,7 @@ export async function telegramCall<T>(
 ): Promise<CallResult<T>> {
   const { botToken } = config.alerts;
   if (!botToken) return { ok: false, error: 'TELEGRAM_ALERT_BOT_TOKEN is not set' };
-  const url = `${config.telegram.apiBaseUrl.replace(/\/+$/, '')}/bot${botToken}/${method}`;
+  const url = `${withoutTrailingSlash(config.telegram.apiBaseUrl)}/bot${botToken}/${method}`;
   const secrets = [url, botToken];
   const timeout = AbortSignal.timeout(config.httpTimeoutMs + waitSec * 1000);
   try {
