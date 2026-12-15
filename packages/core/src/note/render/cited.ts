@@ -1,5 +1,5 @@
 import type { Evidence, Note, Source } from '../../model.ts';
-import { placeholderIds } from '../checks/grounding.ts';
+import { placeholderIds } from '../grounding.ts';
 import { allSentences } from './sections.ts';
 
 export const PROVIDER_NAMES = {

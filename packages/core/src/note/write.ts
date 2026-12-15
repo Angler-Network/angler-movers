@@ -9,14 +9,14 @@ import { NOTE_FORMATS } from '../store/format.ts';
 import { candleCoverageSentence } from './checks/candle-coverage.ts';
 import { checkConsistency } from './checks/consistency.ts';
 import { checkFigureKinds } from './checks/figure-kind.ts';
-import { checkGrounding, type GroundingIssue } from './checks/grounding.ts';
+import { youngPoolSentence } from './checks/young-pool.ts';
 import { loadDemoFixture } from './demo.ts';
+import { checkGrounding, type GroundingIssue } from './grounding.ts';
 import type { Feedback } from './llm/prompt.ts';
 import { createNoteModel, type NoteModel } from './llm/provider.ts';
 import { callSection } from './render/call-section.ts';
 import { moveHeadline } from './render/headline.ts';
 import { assertGrounded } from './render/sections.ts';
-import { youngPoolSentence } from './render/young-pool.ts';
 
 /** The first try plus one retry that shows the model its errors. */
 const MAX_ATTEMPTS = 2;

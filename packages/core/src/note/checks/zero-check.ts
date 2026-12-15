@@ -1,5 +1,5 @@
 import type { Evidence } from '../../model.ts';
-import { type GroundingIssue, placeholderIds } from './grounding.ts';
+import { type GroundingIssue, placeholderIds } from '../grounding.ts';
 
 type Text = { where: GroundingIssue['where']; text: string };
 

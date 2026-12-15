@@ -1,5 +1,5 @@
 import type { Note } from '../../model.ts';
-import { placeholderIds } from '../checks/grounding.ts';
+import { placeholderIds } from '../grounding.ts';
 import { ATTRIBUTION_TEXT, showsCoingecko } from './cited.ts';
 import { evidenceById, toPlainText } from './placeholders.ts';
 import { DEMO_POST_TEXT } from './render.ts';

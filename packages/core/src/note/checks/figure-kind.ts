@@ -1,5 +1,5 @@
 import type { Evidence, NoteDraft } from '../../model.ts';
-import type { GroundingIssue } from './grounding.ts';
+import type { GroundingIssue } from '../grounding.ts';
 
 type Kind = Evidence['kind'];
 

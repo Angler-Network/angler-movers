@@ -1,5 +1,5 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import { formatTime } from '../note/render/format.ts';
+import { formatTime } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
 import { type ConnectOptions, fetchRecentNews } from '../sources/angler/index.ts';
 import { isKeyRejected } from '../util/failure.ts';

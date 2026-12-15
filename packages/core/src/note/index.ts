@@ -1,12 +1,3 @@
-export {
-  checkGrounding,
-  describeIssues,
-  type Groundable,
-  type GroundingIssue,
-  type GroundingResult,
-  groundedOnly,
-  placeholderPattern,
-} from './checks/grounding.ts';
 export { DemoFixtureError, loadDemoFixture } from './demo.ts';
 export {
   llmFixturesDir,
@@ -14,22 +5,6 @@ export {
   type NoteFixture,
   noteFixtureSchema,
 } from './fixtures.ts';
-export {
-  createNoteModel,
-  LlmConfigError,
-  LlmTruncatedError,
-  type NoteModel,
-} from './llm/provider.ts';
-export { recordNoteFixture, saveNoteFixture } from './record.ts';
-export { withoutRiskAfterCrash } from './render/call-section.ts';
-export {
-  ATTRIBUTION_TEXT,
-  type CitedSource,
-  citedSources,
-  PROVIDER_NAMES,
-  showsCoingecko,
-} from './render/cited.ts';
-export type { NoteFormat } from './render/dialects.ts';
 export {
   changeDirection,
   type Direction,
@@ -47,7 +22,32 @@ export {
   plural,
   signedUsd,
   usdDirection,
-} from './render/format.ts';
+} from './format.ts';
+export {
+  checkGrounding,
+  describeIssues,
+  type Groundable,
+  type GroundingIssue,
+  type GroundingResult,
+  groundedOnly,
+  placeholderPattern,
+} from './grounding.ts';
+export {
+  createNoteModel,
+  LlmConfigError,
+  LlmTruncatedError,
+  type NoteModel,
+} from './llm/provider.ts';
+export { recordNoteFixture, saveNoteFixture } from './record.ts';
+export { withoutRiskAfterCrash } from './render/call-section.ts';
+export {
+  ATTRIBUTION_TEXT,
+  type CitedSource,
+  citedSources,
+  PROVIDER_NAMES,
+  showsCoingecko,
+} from './render/cited.ts';
+export type { NoteFormat } from './render/dialects.ts';
 export {
   evidenceById,
   type NoteSegment,

@@ -12,8 +12,8 @@ import {
   TOKEN_LABEL,
 } from '../../evidence/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
-import { type GroundingIssue, placeholderIds } from '../checks/grounding.ts';
-import { headlineText } from './headline-text.ts';
+import { type GroundingIssue, placeholderIds } from '../grounding.ts';
+import { headlineText } from '../headline-text.ts';
 
 type Sentence = NoteDraft['sentences'][number];
 

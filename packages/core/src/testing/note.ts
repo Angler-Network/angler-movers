@@ -5,9 +5,9 @@ import {
 } from '../evidence/coingecko-items.ts';
 import { noteChangeItem } from '../evidence/move-change.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
+import { poolCreated } from '../note/checks/young-pool.ts';
 import type { NoteModel } from '../note/llm/provider.ts';
 import { moveHeadline } from '../note/render/headline.ts';
-import { poolCreated } from '../note/render/young-pool.ts';
 
 const labelled = (evidence: readonly Evidence[], label: string) =>
   evidence.find((item) => item.label === label);

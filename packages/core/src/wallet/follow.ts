@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import { formatAddress, plural } from '../note/render/format.ts';
+import { formatAddress, plural } from '../note/format.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { walletAddress } from '../util/address.ts';
 import { ResponseTooLargeError } from '../util/http.ts';

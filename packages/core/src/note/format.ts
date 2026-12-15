@@ -1,5 +1,5 @@
-import type { Evidence } from '../../model.ts';
-import { HOURS_PER_DAY, MIN_PER_HOUR } from '../../util/time.ts';
+import type { Evidence } from '../model.ts';
+import { HOURS_PER_DAY, MIN_PER_HOUR } from '../util/time.ts';
 
 const LOCALE = 'en-US';
 /** An amount in USD is compact from a thousand: "$72.70K". */

@@ -4,8 +4,8 @@ import {
   TOKEN_LABEL,
 } from '../../evidence/coingecko-items.ts';
 import type { Evidence } from '../../model.ts';
-import { headlineText } from './headline-text.ts';
-import { youngPoolHeadline } from './young-pool.ts';
+import { youngPoolHeadline } from '../checks/young-pool.ts';
+import { headlineText } from '../headline-text.ts';
 
 /**
  * The headline of a move note: the token, its signed change and the window, for every move and every

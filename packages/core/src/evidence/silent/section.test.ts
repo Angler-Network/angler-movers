@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../model.ts';
-import { checkGrounding } from '../../note/checks/grounding.ts';
+import { checkGrounding } from '../../note/grounding.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';
 import { type Parts, silentEvidence } from '../../testing/silent.ts';
 import { POOL_CREATED_LABEL } from '../coingecko-items.ts';

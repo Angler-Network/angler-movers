@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { NoteDraft } from '../../model.ts';
-import { EVIDENCE } from '../../testing/note-evidence.ts';
+import type { NoteDraft } from '../model.ts';
+import { EVIDENCE } from '../testing/note-evidence.ts';
 import { checkGrounding } from './grounding.ts';
 
 const draft = (headline: string, ...sentences: NoteDraft['sentences']): NoteDraft => ({
