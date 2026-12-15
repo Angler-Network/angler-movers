@@ -1,18 +1,16 @@
 import { z } from 'zod';
-import { evidenceSchema, noteDraftSchema } from '../model.ts';
+import { evidenceIdSchema, evidenceSchema, noteDraftSchema } from '../model.ts';
 import { formatSchema } from '../store/format.ts';
 import { poolTradesSchema } from './analysis/stored-trades.ts';
 import { flowChartSchema } from './view/flow-chart.ts';
 
 /** An evidence id: every cell of a summary table is a stored item, never a computed value. */
-const evidenceId = z.string().regex(/^e\d+$/);
-
 /** The figures of one pool, as ids of evidence items: what a view shows in tables above the sentences. */
 const poolSummarySchema = z.object({
-  pool: evidenceId,
+  pool: evidenceIdSchema,
   series: z.enum(['all', 'large']),
   /** The smallest trade of the large-trades series; absent for all trades and in notes stored before it was kept. */
-  minTrade: evidenceId.optional(),
+  minTrade: evidenceIdSchema.optional(),
   /** No trade in the data of the window: a view shows one line. It says "no trades" only where `dataFor` is `whole`. */
   empty: z.boolean(),
   /**
@@ -21,52 +19,52 @@ const poolSummarySchema = z.object({
    */
   dataFor: z.enum(['whole', 'part', 'none']).optional(),
   /** The first moment the trade data covers; kept only when `dataFor` is `none` and the data has a real range (not a recording). */
-  dataStart: evidenceId.optional(),
+  dataStart: evidenceIdSchema.optional(),
   /** Why a window the data starts before is still not covered: the data ends before the publication. */
-  dataEnd: evidenceId.optional(),
-  window: evidenceId.optional(),
+  dataEnd: evidenceIdSchema.optional(),
+  window: evidenceIdSchema.optional(),
   /** The part of the window the trade data holds, when it holds only part of it. Absent when the window is covered, when no part is, and in notes stored before it was kept. */
-  covers: evidenceId.optional(),
-  covered: evidenceId.optional(),
-  buyUsd: evidenceId.optional(),
-  buyCount: evidenceId.optional(),
-  sellUsd: evidenceId.optional(),
-  sellCount: evidenceId.optional(),
-  wallets: evidenceId.optional(),
+  covers: evidenceIdSchema.optional(),
+  covered: evidenceIdSchema.optional(),
+  buyUsd: evidenceIdSchema.optional(),
+  buyCount: evidenceIdSchema.optional(),
+  sellUsd: evidenceIdSchema.optional(),
+  sellCount: evidenceIdSchema.optional(),
+  wallets: evidenceIdSchema.optional(),
   /** Buys minus sells in the window, and the volume of the window against the period before it (a ratio): the figures of the verdict tiles. Absent in notes stored before they were kept; `against` is absent when the data does not hold both periods. */
-  net: evidenceId.optional(),
-  against: evidenceId.optional(),
+  net: evidenceIdSchema.optional(),
+  against: evidenceIdSchema.optional(),
   /** The same figures for the period before the window: what the verdict compares with. Absent when the data does not cover it, and in notes stored before it was kept. */
   baseline: z
     .object({
-      range: evidenceId,
-      covered: evidenceId,
-      buyUsd: evidenceId.optional(),
-      sellUsd: evidenceId.optional(),
-      net: evidenceId.optional(),
+      range: evidenceIdSchema,
+      covered: evidenceIdSchema,
+      buyUsd: evidenceIdSchema.optional(),
+      sellUsd: evidenceIdSchema.optional(),
+      net: evidenceIdSchema.optional(),
     })
     .optional(),
   buyers: z.array(
     z.object({
-      wallet: evidenceId,
-      usd: evidenceId,
-      tx: evidenceId,
+      wallet: evidenceIdSchema,
+      usd: evidenceIdSchema,
+      tx: evidenceIdSchema,
       /** The USD of that transaction. Absent in notes stored before it was kept. */
-      txUsd: evidenceId.optional(),
+      txUsd: evidenceIdSchema.optional(),
       /**
        * The wallet that received the token in that transaction, when the agent read it: the same
        * address as `wallet` or another. Absent when it was not read, and in notes stored before it
        * was: `wallet` is then only the signer.
        */
-      receiver: evidenceId.optional(),
+      receiver: evidenceIdSchema.optional(),
       /** What the signer sold in the same window: USD and number of sells. Absent in notes stored before they were kept. */
-      soldUsd: evidenceId.optional(),
-      soldCount: evidenceId.optional(),
+      soldUsd: evidenceIdSchema.optional(),
+      soldCount: evidenceIdSchema.optional(),
       /** How many signers credited this wallet, when more than one: they are one buyer. */
-      signers: evidenceId.optional(),
+      signers: evidenceIdSchema.optional(),
       /** Trades of the signer in the window, and what they show of automation (present only when they show something). A buyer with `signs` is listed last and is left out of the repeat early buyers. */
-      trades: evidenceId.optional(),
-      signs: evidenceId.optional(),
+      trades: evidenceIdSchema.optional(),
+      signs: evidenceIdSchema.optional(),
     }),
   ),
   /**
@@ -76,23 +74,23 @@ const poolSummarySchema = z.object({
   boughtAndSold: z
     .array(
       z.object({
-        wallet: evidenceId,
-        usd: evidenceId,
-        soldUsd: evidenceId,
-        soldCount: evidenceId,
+        wallet: evidenceIdSchema,
+        usd: evidenceIdSchema,
+        soldUsd: evidenceIdSchema,
+        soldCount: evidenceIdSchema,
       }),
     )
     .optional(),
   after: z
     .object({
       /** The horizon and whether it had passed when the candles were read. Absent in notes stored before they were kept. */
-      horizon: evidenceId.optional(),
-      complete: evidenceId.optional(),
-      candles: evidenceId.optional(),
-      range: evidenceId.optional(),
-      open: evidenceId.optional(),
-      close: evidenceId.optional(),
-      change: evidenceId.optional(),
+      horizon: evidenceIdSchema.optional(),
+      complete: evidenceIdSchema.optional(),
+      candles: evidenceIdSchema.optional(),
+      range: evidenceIdSchema.optional(),
+      open: evidenceIdSchema.optional(),
+      close: evidenceIdSchema.optional(),
+      change: evidenceIdSchema.optional(),
     })
     .optional(),
 });
@@ -112,19 +110,19 @@ export type PublicationOutcome = z.infer<typeof publicationOutcomeSchema>;
  */
 const firstPublicationSchema = z.object({
   /** The time the selected news was published. */
-  published: evidenceId,
+  published: evidenceIdSchema,
   /** How many items Angler groups with the news. Absent when the read failed: every check is then inconclusive. */
-  related: evidenceId.optional(),
+  related: evidenceIdSchema.optional(),
   /** The time and title of the earliest of them published before the news. Absent when none was. */
-  earliest: evidenceId.optional(),
-  earliestTitle: evidenceId.optional(),
+  earliest: evidenceIdSchema.optional(),
+  earliestTitle: evidenceIdSchema.optional(),
   checks: z.array(
     z.object({
-      pool: evidenceId,
-      wallet: evidenceId,
-      tx: evidenceId,
+      pool: evidenceIdSchema,
+      wallet: evidenceIdSchema,
+      tx: evidenceIdSchema,
       /** The block time of the transaction. Absent when the stored trades do not hold it. */
-      at: evidenceId.optional(),
+      at: evidenceIdSchema.optional(),
       outcome: publicationOutcomeSchema,
     }),
   ),
@@ -163,7 +161,9 @@ export const whoKnewNoteSchema = z.object({
   /** The trades the figures of each pool add up, so a reader can see what a figure is the sum of. Absent in notes stored before they were kept. */
   trades: z.array(poolTradesSchema).optional(),
   /** Why the news is linked to the token: the tag Angler gave, the coin it names, and where the symbol or name stands in the news. Absent when the subject rule was off. */
-  why: z.object({ tag: evidenceId, coin: evidenceId.optional(), match: evidenceId }).optional(),
+  why: z
+    .object({ tag: evidenceIdSchema, coin: evidenceIdSchema.optional(), match: evidenceIdSchema })
+    .optional(),
   /** Indexes of the sentences a short post keeps: the coverage and the limits. */
   brief: z.array(z.number().int().min(0)).optional(),
   /** Absent in notes stored before the check existed and when the related stories were not read (no key, no recording). */
@@ -183,8 +183,8 @@ export const whoKnewNoteSchema = z.object({
       pools: z
         .array(
           z.object({
-            pool: evidenceId,
-            items: z.array(evidenceId),
+            pool: evidenceIdSchema,
+            items: z.array(evidenceIdSchema),
             sentences: z.array(z.number().int().min(0)),
           }),
         )

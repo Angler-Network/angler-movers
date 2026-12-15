@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { rawAmount } from '../../util/raw-amount.ts';
 import { type Rpc, RpcError } from './rpc.ts';
 import { mintSchema } from './schema.ts';
 
@@ -8,8 +9,6 @@ const MAX_TRANSACTION_VERSION = 255;
 const BASE58_SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 
 export const signatureSchema = z.string().regex(BASE58_SIGNATURE);
-
-const rawAmount = z.string().regex(/^\d+$/);
 
 const tokenBalance = z.object({
   mint: z.string(),

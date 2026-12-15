@@ -1,7 +1,6 @@
 import { z } from 'zod';
+import { evidenceIdSchema } from '../../model.ts';
 import type { Trade } from '../../prenews/index.ts';
-
-const evidenceId = z.string().regex(/^e\d+$/);
 
 /** One swap of the window or the baseline, as a figure of the note is a sum of them. */
 export const storedTradeSchema = z.object({
@@ -18,7 +17,7 @@ export type StoredTrade = z.infer<typeof storedTradeSchema>;
 /** The trades of one pool that the figures of its summary add up. */
 export const poolTradesSchema = z.object({
   /** The evidence item of the pool address. */
-  pool: evidenceId,
+  pool: evidenceIdSchema,
   trades: z.array(storedTradeSchema),
   /** The pool had more trades than the note keeps: these are the largest, and no figure is shown as their sum. */
   cut: z.literal(true).optional(),
