@@ -15,19 +15,13 @@ import { type TapeItem, TickerTape } from '@/components/ui/ticker-tape';
 import { WalletPanel } from '@/components/wallet-panel';
 import { WhoKnewLead } from '@/components/who-knew-lead';
 import { WhoKnewResult } from '@/components/who-knew-result';
-import { agentView } from '@/src/agent-run';
 import { askExamples } from '@/src/ask-examples';
 import { coingeckoAttribution } from '@/src/attribution';
-import { demoWallets, formatPrice, leadNote, loadConfig, readStatus } from '@/src/core';
+import { formatPrice, leadNote, loadConfig } from '@/src/core';
 import { coverageLines } from '@/src/coverage';
-import { mostSharedTransaction, watcherNote } from '@/src/home-proof';
-import { poolOf, tokenMarkets } from '@/src/markets';
-import { groupByToken, listMoving } from '@/src/moving';
-import { sortRows, tabHref, tabOf, withYoungPools } from '@/src/moving-tabs';
-import { listNotes } from '@/src/notes';
+import { homeData } from '@/src/home-data';
+import { sortRows, tabHref, tabOf } from '@/src/moving-tabs';
 import { paged, pageOf } from '@/src/paging';
-import { listWhoKnew, repeatBuyersReport } from '@/src/who-knew';
-import { strongestRecent } from '@/src/who-knew-view';
 
 export const dynamic = 'force-dynamic';
 
@@ -45,17 +39,19 @@ export default async function NoteList({
   const params = await searchParams;
   const page = pageOf(params.page);
   const tab = tabOf(params.tab);
-  const [all, whoKnew] = await Promise.all([listNotes(config), listWhoKnew(config)]);
-  const moving = await listMoving(config, all);
-  const perToken = groupByToken(moving);
-  const read = await tokenMarkets(
-    config,
-    perToken.map(({ item }) => ({
-      mint: item.move.token.mint,
-      pool: poolOf((item.pool ?? item.liquidity)?.source.url),
-    })),
-  );
-  const markets = withYoungPools(read, perToken, Date.now());
+  const {
+    all,
+    whoKnew,
+    moving,
+    perToken,
+    markets,
+    status,
+    agent,
+    sharedTx,
+    watched,
+    strongest,
+    example,
+  } = await homeData(config);
   const tape: TapeItem[] = perToken.flatMap(({ item: { move } }) => {
     const market = markets.get(move.token.mint);
     return market?.price !== undefined && market.change24h !== undefined
@@ -70,24 +66,11 @@ export default async function NoteList({
       : [];
   });
   const movingPage = paged(sortRows(perToken, tab, markets), page, config.webPageSize);
-  const status = await readStatus(config);
   const coverage = coverageLines(status, {
     intervalSec: config.detector.intervalSec,
     demo: config.demoMode,
   });
-  const [agent, repeat] = await Promise.all([
-    agentView(config),
-    // The link is extra: when the report cannot be read the page shows without it.
-    repeatBuyersReport(config).catch((error: unknown) => {
-      console.warn(`The shared transaction link was left out: ${String(error)}`);
-      return { buyers: [] };
-    }),
-  ]);
-  const sharedTx = mostSharedTransaction(repeat.buyers);
-  const watched = watcherNote(agent.fromNotes ? [] : agent.finished, all);
-  const strongest = strongestRecent(whoKnew, config, Date.now());
   const leadWhoKnew = strongest ?? leadNote(whoKnew);
-  const [example] = config.demoMode ? await demoWallets(config) : [];
   const shown = leadWhoKnew ? [leadWhoKnew, ...all] : all;
   const attribution = coingeckoAttribution(config);
 
@@ -153,7 +136,7 @@ export default async function NoteList({
             placeholder="Filter these moves"
             noun="move"
           />
-          {moving.length === 0 ? (
+          {moving === 0 ? (
             <StateFrame icon={Radar} title="Nothing is moving">
               No token has moved {config.detector.thresholdPct}% or more since the last check.
             </StateFrame>
