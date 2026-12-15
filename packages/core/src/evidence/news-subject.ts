@@ -1,4 +1,4 @@
-import type { SubjectField } from '../arrival/subject.ts';
+import type { SubjectField } from '../arrival/subject-match.ts';
 import { subjectVerdict } from '../arrival/verdict.ts';
 import type { NewsFeed, NewsText } from '../sources/angler/index.ts';
 

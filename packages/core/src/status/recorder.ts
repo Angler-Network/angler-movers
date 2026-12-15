@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { writeFileAtomic } from '../atomic-file.ts';
 import type { Config } from '../config.ts';
-import type { Service } from '../http.ts';
+import type { Service } from '../service.ts';
 import { iso } from '../time.ts';
 import { observeServices } from './observe.ts';
 

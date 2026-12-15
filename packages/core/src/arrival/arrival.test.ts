@@ -15,7 +15,7 @@ import { createNewsArrival } from './index.ts';
 import { backfill, backfillSummary, pollOnce } from './poll.ts';
 import { createProcessor, type SkipKind } from './process.ts';
 import { openSeenStore } from './seen.ts';
-import type { SubjectField } from './subject.ts';
+import type { SubjectField } from './subject-match.ts';
 
 const config = loadConfig({});
 const KEY = 'angler-test-key';

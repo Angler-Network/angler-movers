@@ -1,4 +1,4 @@
-import type { Service } from '../http.ts';
+import type { Service } from '../service.ts';
 
 type Observer = (service: Service, answered: boolean, failure?: string) => void;
 

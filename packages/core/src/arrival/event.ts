@@ -1,4 +1,4 @@
-import type { SubjectMatch } from './subject.ts';
+import type { SubjectMatch } from './subject-match.ts';
 
 /** What the arrival emits for one coin that a news item mentions and that maps to a Solana mint. */
 export interface NewsEvent {

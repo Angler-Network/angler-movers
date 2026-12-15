@@ -1,24 +1,12 @@
 import { ELLIPSIS } from '../note/format.ts';
 import type { ArrivedNews } from '../sources/angler/index.ts';
+import type { SubjectField, SubjectMatch } from './subject-match.ts';
 import { languageName, summaryTranslated } from './translation.ts';
-
-export type SubjectField = 'title' | 'summary';
 
 /** A letter or digit of the Latin alphabet: the edge of a word for a ticker or a coin name. */
 const EDGE = '[A-Za-z0-9]';
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-/** What the rule found: which of the coin's two names stood where, and the words around it. */
-export interface SubjectMatch {
-  field: SubjectField;
-  kind: 'symbol' | 'name';
-  quote: string;
-  /** The quoted text is Angler's English title or summary of a post in another language. */
-  translated: boolean;
-  /** The English name of the post's language, when Angler gives it and the quote is a translation. */
-  language?: string | undefined;
-}
 
 /** Angler's summary is Markdown: a backslash before a punctuation mark only escapes it. */
 const withoutEscapes = (text: string) => text.replace(/\\([\\`*_{}[\]()#+\-.!~|])/g, '$1');

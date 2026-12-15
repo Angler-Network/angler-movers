@@ -1,13 +1,13 @@
 import OpenAI from 'openai';
 import { LlmIdleError } from './connection.ts';
 import { noteDraftJsonSchema } from './draft-schema.ts';
-import { buildConversation } from './prompt.ts';
 import {
   type LlmSettings,
   LlmTruncatedError,
   type ModelOptions,
   type NoteModel,
-} from './provider.ts';
+} from './llm-types.ts';
+import { buildConversation } from './prompt.ts';
 
 const SCHEMA_NAME = 'note_draft';
 

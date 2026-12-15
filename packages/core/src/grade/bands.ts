@@ -1,4 +1,4 @@
-import type { Band, BandEdges, Direction } from './expectation-schema.ts';
+import type { Band, BandEdges, Direction } from './band-schema.ts';
 
 /** A move of exactly the flat edge is already "small", and of exactly the large edge already "large". */
 export function bandOf(pct: number, { flatPct, largePct }: BandEdges): Band {

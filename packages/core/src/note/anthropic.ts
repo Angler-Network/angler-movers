@@ -1,12 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { noteDraftJsonSchema } from './draft-schema.ts';
-import { buildConversation } from './prompt.ts';
 import {
   type LlmSettings,
   LlmTruncatedError,
   type ModelOptions,
   type NoteModel,
-} from './provider.ts';
+} from './llm-types.ts';
+import { buildConversation } from './prompt.ts';
 
 const TOOL_NAME = 'write_note';
 /** One retry exists, in writeDraft, and it shows the model its errors. The SDK must not add its own. */

@@ -1,5 +1,5 @@
 import type { ArrivedNews } from '../sources/angler/index.ts';
-import type { SubjectMatch } from './subject.ts';
+import type { SubjectMatch } from './subject-match.ts';
 
 const names = new Intl.DisplayNames(['en'], { type: 'language' });
 

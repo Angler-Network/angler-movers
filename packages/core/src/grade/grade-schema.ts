@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { base58Address } from '../address.ts';
 import { sourceSchema } from '../model.ts';
 import { formatSchema } from '../store/format.ts';
+import { bandSchema, directionSchema } from './band-schema.ts';
 import {
   continuationSchema,
   directionCallSchema,
@@ -9,7 +10,7 @@ import {
   riskSchema,
   sizeSchema,
 } from './calls.ts';
-import { bandSchema, directionSchema, legacyThresholdsSchema } from './expectation-schema.ts';
+import { legacyThresholdsSchema } from './expectation-schema.ts';
 
 /** The price at one moment: the close of the last candle that ended at or before it. */
 const priceSchema = z.object({
