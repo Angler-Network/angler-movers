@@ -72,6 +72,76 @@ export async function watchedWallets(
   );
 }
 
+async function read(
+  { config, coingecko, news }: Pick<DetectorDeps, 'config' | 'coingecko' | 'news'>,
+  mint: string,
+  at: number,
+): Promise<Checked> {
+  const token = await coingecko.token(mint);
+  const { symbol } = token.data.data.attributes;
+  const to = new Date(at);
+  const from = new Date(at - config.early.newsWindowSec * MS_PER_SEC);
+  const feed = await news.newsFeed(symbol, from, to);
+  const { about } = feedBySubject(feed, symbol, config.arrival.subjectFields);
+  const published = about.map((item) => item.publishedAt);
+  return { token, symbol, from, to, count: itemsInWindow(published, from, to) };
+}
+
+/**
+ * The buys that a watched wallet signed and that credit the token to it, or whose transaction could
+ * not be read: CoinGecko names the signer, and a transaction that credits another wallet is not a
+ * purchase of this one. Each read is one Solana RPC call, `receiverMaxCalls` at most in a pass.
+ */
+async function ownBuys(
+  { transfers, warn }: Pick<DetectorDeps, 'transfers' | 'warn'>,
+  candidate: Candidate,
+  budget: { left: number },
+): Promise<Candidate> {
+  const buys: Buy[] = [];
+  for (const buy of candidate.buys) {
+    if (budget.left <= 0) {
+      buys.push(buy);
+      continue;
+    }
+    budget.left--;
+    const receiver = await transfers
+      .transfer(buy.txHash, candidate.mint)
+      .then((raw) => receiverOf(raw, buy.wallet))
+      .catch((error: unknown) => {
+        warn(`early: ${receiverFailure(error)}`);
+        // The node limits the calls: the rest of the pass would only wait for the same refusal.
+        if (error instanceof RpcUnavailableError) budget.left = 0;
+        return undefined;
+      });
+    if (receiver?.status !== 'other') buys.push(buy);
+  }
+  return { ...candidate, buys };
+}
+
+function buildInput(
+  { config, coingecko, warn }: Pick<DetectorDeps, 'config' | 'coingecko' | 'warn'>,
+  candidate: Candidate,
+  { token, symbol, from, to, count }: Checked,
+  earlier: ReadonlyMap<string, readonly EarlierBuy[]>,
+): BuildInput {
+  return {
+    token: { symbol, mint: candidate.mint, source: sourceOf(token, to.toISOString()) },
+    candidate,
+    check: { from, to, count, request: newsRequest(config.angler, symbol, from, to) },
+    earlier,
+    minBuyUsd: config.early.minBuyUsd,
+    poolPageUrl: coingecko.poolPageUrl,
+    explorer: {
+      url: config.solana.explorerUrl,
+      accountPath: config.solana.explorerAccountPath,
+      txPath: config.solana.explorerTxPath,
+    },
+    at: to.toISOString(),
+    demo: config.demoMode,
+    warn,
+  };
+}
+
 /**
  * Looks for purchases of the watched wallets in the buffered pools, and writes a note for a token
  * whose Angler feed held no item in the window. The feed is read once per token and pass, within
@@ -82,7 +152,7 @@ export async function watchedWallets(
  * window are listed by it.
  */
 export function createDetector(deps: DetectorDeps): Detector {
-  const { config, coingecko, news, store, transfers, warn } = deps;
+  const { config, store, warn } = deps;
   const now = deps.now ?? Date.now;
   const cap = createHourCap(config.early.maxPerHour, now);
   const decided = new Set<string>();
@@ -95,17 +165,6 @@ export function createDetector(deps: DetectorDeps): Detector {
     if (watched?.key !== key)
       watched = { key, wallets: await watchedWallets(notes, config.whoKnew.minBuyUsd) };
     return watched.wallets;
-  }
-
-  async function read(mint: string, at: number): Promise<Checked> {
-    const token = await coingecko.token(mint);
-    const { symbol } = token.data.data.attributes;
-    const to = new Date(at);
-    const from = new Date(at - config.early.newsWindowSec * MS_PER_SEC);
-    const feed = await news.newsFeed(symbol, from, to);
-    const { about } = feedBySubject(feed, symbol, config.arrival.subjectFields);
-    const published = about.map((item) => item.publishedAt);
-    return { token, symbol, from, to, count: itemsInWindow(published, from, to) };
   }
 
   /** The tokens with purchases of watched wallets that no stored note lists, are not decided and are not cooling. */
@@ -133,56 +192,6 @@ export function createDetector(deps: DetectorDeps): Detector {
     });
   }
 
-  /**
-   * The buys that a watched wallet signed and that credit the token to it, or whose transaction could
-   * not be read: CoinGecko names the signer, and a transaction that credits another wallet is not a
-   * purchase of this one. Each read is one Solana RPC call, `receiverMaxCalls` at most in a pass.
-   */
-  async function ownBuys(candidate: Candidate, budget: { left: number }): Promise<Candidate> {
-    const buys: Buy[] = [];
-    for (const buy of candidate.buys) {
-      if (budget.left <= 0) {
-        buys.push(buy);
-        continue;
-      }
-      budget.left--;
-      const receiver = await transfers
-        .transfer(buy.txHash, candidate.mint)
-        .then((raw) => receiverOf(raw, buy.wallet))
-        .catch((error: unknown) => {
-          warn(`early: ${receiverFailure(error)}`);
-          // The node limits the calls: the rest of the pass would only wait for the same refusal.
-          if (error instanceof RpcUnavailableError) budget.left = 0;
-          return undefined;
-        });
-      if (receiver?.status !== 'other') buys.push(buy);
-    }
-    return { ...candidate, buys };
-  }
-
-  function buildInput(
-    candidate: Candidate,
-    { token, symbol, from, to, count }: Checked,
-    earlier: ReadonlyMap<string, readonly EarlierBuy[]>,
-  ): BuildInput {
-    return {
-      token: { symbol, mint: candidate.mint, source: sourceOf(token, to.toISOString()) },
-      candidate,
-      check: { from, to, count, request: newsRequest(config.angler, symbol, from, to) },
-      earlier,
-      minBuyUsd: config.early.minBuyUsd,
-      poolPageUrl: coingecko.poolPageUrl,
-      explorer: {
-        url: config.solana.explorerUrl,
-        accountPath: config.solana.explorerAccountPath,
-        txPath: config.solana.explorerTxPath,
-      },
-      at: to.toISOString(),
-      demo: config.demoMode,
-      warn,
-    };
-  }
-
   return {
     async pass(buffer) {
       const earlier = await wallets();
@@ -197,7 +206,7 @@ export function createDetector(deps: DetectorDeps): Detector {
         }
         let checked: Checked;
         try {
-          checked = await read(found.mint, at);
+          checked = await read(deps, found.mint, at);
         } catch (error) {
           cap.refund();
           warn(`early: ${found.mint}: read failed (${errorName(error)}), tried again next pass`);
@@ -205,10 +214,10 @@ export function createDetector(deps: DetectorDeps): Detector {
         }
         for (const buy of found.buys) decided.add(buy.txHash);
         if (!isSilent({ read: true, items: checked.count })) continue;
-        const candidate = await ownBuys(found, budget);
+        const candidate = await ownBuys(deps, found, budget);
         if (candidate.buys.length === 0) continue;
         try {
-          const note = buildEarlyActive(buildInput(candidate, checked, earlier));
+          const note = buildEarlyActive(buildInput(deps, candidate, checked, earlier));
           await store.save(note);
           notes.push(note);
         } catch (error) {
