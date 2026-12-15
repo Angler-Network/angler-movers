@@ -1,6 +1,6 @@
-import { type Config, errorName } from '@angler-movers/core';
+import type { Config } from '@angler-movers/core';
 import { z } from 'zod';
-import { redact } from './channel.ts';
+import { parseJson, redact, requestFailed } from './channel.ts';
 
 const envelope = z.object({
   ok: z.boolean(),
@@ -33,14 +33,7 @@ export async function telegramCall<T>(
       body: JSON.stringify(body),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    const text = await response.text();
-    let json: unknown;
-    try {
-      json = JSON.parse(text);
-    } catch {
-      json = undefined;
-    }
-    const parsed = envelope.safeParse(json);
+    const parsed = envelope.safeParse(parseJson(await response.text()));
     if (!response.ok || !parsed.success || !parsed.data.ok) {
       const detail = parsed.success ? parsed.data.description : undefined;
       return {
@@ -53,8 +46,7 @@ export async function telegramCall<T>(
       ? { ok: true, value: value.data }
       : { ok: false, error: 'the answer of Telegram does not match its schema' };
   } catch (error) {
-    const code = error instanceof Error && error.cause instanceof Error ? error.cause.name : '';
-    return { ok: false, error: redact(`request failed (${code || errorName(error)})`, secrets) };
+    return { ok: false, error: requestFailed(error, secrets) };
   }
 }
 

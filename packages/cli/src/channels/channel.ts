@@ -141,7 +141,8 @@ export function redact(text: string, secrets: readonly string[]): string {
   return secrets.reduce((out, secret) => (secret ? out.replaceAll(secret, REDACTED) : out), text);
 }
 
-function parseJson(text: string): unknown {
+/** The body of an answer as JSON; undefined when it is not JSON. */
+export function parseJson(text: string): unknown {
   try {
     return JSON.parse(text);
   } catch {
@@ -159,6 +160,12 @@ export type PostOptions = {
   /** Set for a post that was shortened, so the result says what it holds. */
   short?: ShortPost;
 };
+
+/** What a failed request says: the name of the cause (a connection error) or of the error itself. */
+export function requestFailed(error: unknown, secrets: readonly string[]): string {
+  const code = error instanceof Error && error.cause instanceof Error ? error.cause.name : '';
+  return redact(`request failed (${code || errorName(error)})`, secrets);
+}
 
 /** Posts JSON. The URL holds a secret, so no message built here may carry it. */
 export async function postJson(
@@ -180,9 +187,7 @@ export async function postJson(
     const suffix = detail ? `: ${detail}` : '';
     return { ok: false, error: redact(`HTTP ${response.status}${suffix}`, secrets) };
   } catch (error) {
-    const code = error instanceof Error && error.cause instanceof Error ? error.cause.name : '';
-    const name = errorName(error);
-    return { ok: false, error: redact(`request failed (${code || name})`, secrets) };
+    return { ok: false, error: requestFailed(error, secrets) };
   }
 }
 
