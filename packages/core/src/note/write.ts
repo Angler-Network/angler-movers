@@ -6,17 +6,17 @@ import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } 
 import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';
 import { splitSection } from '../split/section.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
-import { callSection } from './call-section.ts';
-import { candleCoverageSentence } from './candle-coverage.ts';
-import { checkConsistency } from './consistency.ts';
+import { candleCoverageSentence } from './checks/candle-coverage.ts';
+import { checkConsistency } from './checks/consistency.ts';
+import { checkFigureKinds } from './checks/figure-kind.ts';
+import { checkGrounding, type GroundingIssue } from './checks/grounding.ts';
 import { loadDemoFixture } from './demo.ts';
-import { checkFigureKinds } from './figure-kind.ts';
-import { checkGrounding, type GroundingIssue } from './grounding.ts';
-import { moveHeadline } from './headline.ts';
-import type { Feedback } from './prompt.ts';
-import { createNoteModel, type NoteModel } from './provider.ts';
-import { assertGrounded } from './sections.ts';
-import { youngPoolSentence } from './young-pool.ts';
+import type { Feedback } from './llm/prompt.ts';
+import { createNoteModel, type NoteModel } from './llm/provider.ts';
+import { callSection } from './render/call-section.ts';
+import { moveHeadline } from './render/headline.ts';
+import { assertGrounded } from './render/sections.ts';
+import { youngPoolSentence } from './render/young-pool.ts';
 
 /** The first try plus one retry that shows the model its errors. */
 const MAX_ATTEMPTS = 2;

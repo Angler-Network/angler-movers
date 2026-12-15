@@ -8,7 +8,7 @@ import {
   formatUsd,
   plural,
 } from '../note/index.ts';
-import { sourceBook, table } from '../note/terminal-text.ts';
+import { sourceBook, table } from '../note/render/terminal-text.ts';
 import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat.ts';
 import { sharedText, totalText } from './shared-tx.ts';
 

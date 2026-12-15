@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
-import type { NoteModel } from '../note/provider.ts';
+import type { NoteModel } from '../note/llm/provider.ts';
 import { groundedDraft } from '../testing/note.ts';
 import { committed } from '../testing/recorder.ts';
 import { tempDir } from '../testing/temp-dir.ts';

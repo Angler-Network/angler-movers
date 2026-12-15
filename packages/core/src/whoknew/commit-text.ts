@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import { formatTime } from '../note/format.ts';
+import { formatTime } from '../note/render/format.ts';
 import { explorerPageUrl, type Rpc, readMemo } from '../sources/solana/index.ts';
 import { MEMO_PREFIX, memoText, noteHash } from './commit.ts';
 import type { WhoKnewNote } from './model.ts';

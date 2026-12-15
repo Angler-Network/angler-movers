@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SubjectField } from '../arrival/subject-match.ts';
 import type { Move } from '../model.ts';
-import { checkGrounding } from '../note/grounding.ts';
+import { checkGrounding } from '../note/checks/grounding.ts';
 import type { NewsEntity, NewsFeed, NewsItem, NewsSource } from '../sources/angler/index.ts';
 import { silentEvidence } from '../testing/silent.ts';
 import { buildFollowUp, OUTCOME_TEXT } from './build.ts';

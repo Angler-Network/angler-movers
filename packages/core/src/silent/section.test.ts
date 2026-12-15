@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { POOL_CREATED_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
-import { checkGrounding } from '../note/grounding.ts';
-import { evidenceById, toPlainText } from '../note/placeholders.ts';
+import { checkGrounding } from '../note/checks/grounding.ts';
+import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
 import { type Parts, silentEvidence } from '../testing/silent.ts';
 import { LABELS } from './labels.ts';
 import { LEFT_OUT_TITLE, leftOutSection, SECTION_TITLE, silentSection } from './section.ts';

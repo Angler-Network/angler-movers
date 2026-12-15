@@ -1,5 +1,5 @@
 import type { Note } from '../model.ts';
-import { placeholderIds } from '../note/grounding.ts';
+import { placeholderIds } from '../note/checks/grounding.ts';
 import { feedUnread } from '../silent/hint.ts';
 import { splitNewsLabels } from '../split/items.ts';
 import { SPLIT_SECTION_TITLE } from '../split/section.ts';

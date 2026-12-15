@@ -1,7 +1,7 @@
 import { type Cause, causeOf } from '../evidence/cause.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { toPlainText } from '../note/index.ts';
-import { evidenceById } from '../note/placeholders.ts';
+import { evidenceById } from '../note/render/placeholders.ts';
 import { moveSplitViews, type SplitView } from '../split/view.ts';
 import { MS_PER_SEC } from '../util/time.ts';
 import { cardFigures, type MoveCard, type NewsState, newsState } from './card.ts';

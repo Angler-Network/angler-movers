@@ -4,7 +4,7 @@ import { collectEvidence } from '../evidence/collect.ts';
 import { withNoteChange } from '../evidence/move-change.ts';
 import { candleLimit, WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
-import type { NoteModel } from '../note/provider.ts';
+import type { NoteModel } from '../note/llm/provider.ts';
 import { recordNoteFixture, saveNoteFixture } from '../note/record.ts';
 import { silentSettings } from '../silent/index.ts';
 import { newsFixtureFile } from '../sources/angler/fixture-name.ts';

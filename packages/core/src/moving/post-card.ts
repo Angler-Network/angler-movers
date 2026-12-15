@@ -1,9 +1,9 @@
 import { causeLabel, causeOf } from '../evidence/cause.ts';
 import type { Note } from '../model.ts';
-import { citedSources } from '../note/cited.ts';
-import { formatValue } from '../note/format.ts';
-import { evidenceById, toPlainText } from '../note/placeholders.ts';
-import { firstSentences, type PostCard, shownFigure } from '../note/post-card.ts';
+import { citedSources } from '../note/render/cited.ts';
+import { formatValue } from '../note/render/format.ts';
+import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
+import { firstSentences, type PostCard, shownFigure } from '../note/render/post-card.ts';
 import { cardFigures, POOL_LIQUIDITY_NAME, poolVolumeName } from './card.ts';
 
 /** The post of a move note: the token, the change and its period, the cause label, then the first sentence of the note. */

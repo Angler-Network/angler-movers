@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import { ELLIPSIS } from '../note/format.ts';
+import { ELLIPSIS } from '../note/render/format.ts';
 import type { NewsItem } from '../sources/angler/index.ts';
 import { type EvidenceDraft, entry } from './draft.ts';
 import { anglerSource } from './source.ts';
