@@ -39,6 +39,44 @@ export async function notFoundMessage(
     : `${found} Demo mode has no recorded news event.`;
 }
 
+function matches(query: string, note: WhoKnewNote): boolean {
+  const asId = /^\d+$/.test(query) ? Number(query) : undefined;
+  return asId !== undefined
+    ? note.news.id === asId
+    : note.token.mint === query || note.token.symbol.toLowerCase() === query.toLowerCase();
+}
+
+export interface Lookup {
+  whyNone(query: string, audience?: Audience): Promise<string>;
+  find(query: string, options?: { fetch?: boolean }): Promise<WhoKnewNote[]>;
+}
+
+/** The notes of a news id or of a token, or the one reason there is none. */
+export function createLookup(
+  config: Config,
+  deps: { coingecko: CoingeckoSource; news: NewsSource; analyzer: Analyzer; store: WhoKnewStore },
+  list: () => Promise<WhoKnewNote[]>,
+): Lookup {
+  const { coingecko, news, analyzer, store } = deps;
+  const notFound = (query: string, audience?: Audience) =>
+    notFoundMessage(config, { coingecko, news }, query, audience);
+  return {
+    whyNone: notFound,
+    async find(query, { fetch = true } = {}) {
+      const found = (await list()).filter((note) => matches(query, note));
+      if (found.length > 0) return found;
+      const fetched =
+        fetch && !config.demoMode && /^\d+$/.test(query)
+          ? await notesFromAngler(config, coingecko, analyzer, store, Number(query))
+          : [];
+      if (fetched.length > 0) return fetched;
+      // Without fetch nothing outside the store is read, also not to say why no note exists.
+      if (!fetch) throw new WhoKnewNotFoundError(`No stored Who knew note for ${query}.`);
+      throw new WhoKnewNotFoundError(await notFound(query));
+    },
+  };
+}
+
 /** The news item of an id, read from Angler, analysed now and stored; throws when it gives no note, with the reason. */
 export async function notesFromAngler(
   config: Config,
