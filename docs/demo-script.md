@@ -1,6 +1,6 @@
 # Demo video script
 
-A script for a video of 3 minutes or less about the live instance, <https://movers.angler.network>. Each shot has its exact URL, what to show and the voice-over.
+The script of [the demo video](https://youtu.be/BoDPg5jiccY), a video of 3 minutes or less about the live instance, <https://movers.angler.network>. Each shot has its exact URL, what to show and the voice-over.
 
 The video starts with the agent at work on its own: a move that the watcher (`movers watch`) found, with no question from a user. Then it shows a rule-based check that a reader can do again. Then it shows the pre-news trades, one recorded run, the track record and the repository.
 

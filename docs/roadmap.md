@@ -42,5 +42,5 @@ Added on 8 December, on top of everything above. Nothing built is dropped.
 
 - Not built: a public Telegram channel for the live instance. The agent posts to Telegram and Discord when a bot token and a chat are set (see the README); the live instance shows the notes on its web view.
 - README complete: setup, "How CoinGecko API is used", "How Solana is used", screenshots.
-- Not yet published: the demo video. [docs/demo-script.md](demo-script.md) is its script, shot by shot, with the URL of each shot. `DEMO_VIDEO_URL` links it from the site footer once it exists.
+- Published: [the demo video](https://youtu.be/BoDPg5jiccY), under 3 minutes. [docs/demo-script.md](demo-script.md) is its script, shot by shot, with the URL of each shot. `DEMO_VIDEO_URL` links it from the site footer.
 - Submission on Superteam Earn.
