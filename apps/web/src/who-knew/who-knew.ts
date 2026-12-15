@@ -21,9 +21,15 @@ import {
 import { kept } from '../lib/kept.ts';
 import { shown } from '../lib/shown.ts';
 
-/** Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the grounding check is not shown. */
+/**
+ * Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the
+ * grounding check is not shown. Kept `webHomeCacheSec`: a visit past it is served the kept copy
+ * while a new one is read, so no page waits for the store.
+ */
 export async function listWhoKnew(config: Config): Promise<WhoKnewNote[]> {
-  return shown(await createWhoKnew(config).list());
+  return kept('whoknew-list', config.webHomeCacheSec, async () =>
+    shown(await createWhoKnew(config).list()),
+  );
 }
 
 /** The notes an earlier build wrote: stored, with their text hidden. */
@@ -37,6 +43,8 @@ export async function noteIdOfNews(config: Config, newsId: string): Promise<stri
   const matches = (note: WhoKnewNote) => String(note.news.id) === newsId;
   return (
     (await listWhoKnew(config)).find(matches)?.id ??
+    // A note written after the kept list was read is found in the store.
+    shown(await createWhoKnew(config).list()).find(matches)?.id ??
     (await earlierWhoKnew(config)).find(matches)?.id
   );
 }

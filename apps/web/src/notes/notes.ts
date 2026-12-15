@@ -11,6 +11,7 @@ import {
   withoutOffTopicNames,
   withoutRiskAfterCrash,
 } from '../core.ts';
+import { kept } from '../lib/kept.ts';
 import { shown } from '../lib/shown.ts';
 
 /** A fixture has no id of its own: the mint is stable, unique per token and safe in a URL. */
@@ -53,7 +54,7 @@ async function withFollowUps(config: Config, notes: Note[]): Promise<Note[]> {
   });
 }
 
-export async function listNotes(config: Config): Promise<Note[]> {
+async function readNotes(config: Config): Promise<Note[]> {
   const stored = await withFollowUps(config, await createNoteStore(config).list());
   const notes = stored.length === 0 && config.demoMode ? await fixtureNotes(config) : stored;
   const words = config.angler.nameContextWords;
@@ -63,6 +64,13 @@ export async function listNotes(config: Config): Promise<Note[]> {
   );
 }
 
+/** The notes, kept `webHomeCacheSec`: a visit past it is served the kept copy while a new one is read, so no page waits for the store. */
+export function listNotes(config: Config): Promise<Note[]> {
+  return kept('notes', config.webHomeCacheSec, () => readNotes(config));
+}
+
 export async function getNote(config: Config, id: string): Promise<Note | undefined> {
-  return (await listNotes(config)).find((note) => note.id === id);
+  const found = (await listNotes(config)).find((note) => note.id === id);
+  // A note written after the kept copy was read (Ask the agent) is found in the store.
+  return found ?? (await readNotes(config)).find((note) => note.id === id);
 }
