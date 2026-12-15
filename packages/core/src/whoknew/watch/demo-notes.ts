@@ -17,7 +17,7 @@ export async function recordedEvent(config: Config, event: NewsEvent): Promise<b
   return recorded?.newsId === event.newsId && recorded.mint === event.mint;
 }
 
-/** The recorded event, analysed on the recorded trades once per process. Never stored: it is the same every time. */
+/** The recorded event, analysed on the recorded trades once for each service. Never stored: it is the same every time. */
 export function createDemoNotes(
   config: Config,
   source: CoingeckoSource,
