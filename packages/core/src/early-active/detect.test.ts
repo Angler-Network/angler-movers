@@ -8,7 +8,7 @@ import { checkGrounding } from '../note/index.ts';
 import { RpcUnavailableError, type TransferSource } from '../sources/solana/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { SEC, T } from '../testing/prenews.ts';
-import type { WhoKnewNote } from '../whoknew/model.ts';
+import type { WhoKnewNote } from '../whoknew/note-schema.ts';
 import { createDetector, watchedWallets } from './detect.ts';
 import { createEarlyActiveStore } from './store.ts';
 

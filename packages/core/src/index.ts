@@ -31,7 +31,7 @@ export {
 } from './sources/solana/index.ts';
 export * from './status/index.ts';
 export * from './store/index.ts';
-export { countOlder, type OlderCounts } from './store/older.ts';
+export { countOlder, type OlderCounts } from './store/older-notes.ts';
 export { base58Address } from './util/address.ts';
 export { errorName } from './util/error-name.ts';
 export { failureLine } from './util/failure.ts';

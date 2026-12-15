@@ -7,7 +7,7 @@ import { fixturesRoot } from '../../util/fixtures.ts';
 import { readManifest } from '../../util/manifest.ts';
 import { iso } from '../../util/time.ts';
 import { createCommitter } from '../commit/commit.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 import { withFirstPublication } from '../view/first-publication.ts';
 import { refreshPriceAfter } from '../watch/refresh.ts';
 import { type BuildDeps, finish, type Prepared, prepare } from './build.ts';

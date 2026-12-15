@@ -1,5 +1,5 @@
 import { formatValue } from '../../note/index.ts';
-import { hasFlow, type PoolSummary, type WhoKnewNote } from '../model.ts';
+import { hasFlow, type PoolSummary, type WhoKnewNote } from '../note-schema.ts';
 
 export const NO_DATA_TEXT = 'No data for the window';
 export const NO_TRADES_TEXT = 'No trades in the window';

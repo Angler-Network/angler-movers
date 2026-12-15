@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
 import { MemoUnconfirmedError } from '../../sources/solana/index.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 import { createCommitter, memoText, noteHash } from './commit.ts';
 
 const evidence = (id: string, value: string | number, kind = 'trades' as const) => ({

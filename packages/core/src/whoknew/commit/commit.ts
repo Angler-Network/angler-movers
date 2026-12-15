@@ -8,7 +8,7 @@ import {
   parseSecretKey,
 } from '../../sources/solana/index.ts';
 import { errorName } from '../../util/error-name.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 
 /** What the memo says before the hash: the program of the text and the version of the canonical form. */
 export const MEMO_PREFIX = 'angler-movers/whoknew/1:';

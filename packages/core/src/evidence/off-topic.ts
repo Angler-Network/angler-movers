@@ -1,7 +1,7 @@
 import type { Note } from '../model.ts';
 import { placeholderIds } from '../note/checks/grounding.ts';
 import { inTokenContext, NAME_NEWS_PREFIX } from './name-news.ts';
-import { feedUnread } from './silent/hint.ts';
+import { feedUnread } from './silent/silent-hint.ts';
 import { splitNewsLabels } from './split/items.ts';
 import { SPLIT_SECTION_TITLE } from './split/section.ts';
 

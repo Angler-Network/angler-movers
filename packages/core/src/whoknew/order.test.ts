@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
-import { flowFirst, hasFlow, type PoolSummary } from './model.ts';
+import { flowFirst, hasFlow, type PoolSummary } from './note-schema.ts';
 
 const pool = (empty: boolean) => ({ empty }) as PoolSummary;
 const note = (id: string, summary?: PoolSummary[]) => ({ id, summary });

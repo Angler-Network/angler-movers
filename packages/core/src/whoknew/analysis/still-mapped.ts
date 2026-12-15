@@ -1,7 +1,7 @@
 import { subjectMatch } from '../../arrival/subject.ts';
 import type { SubjectField } from '../../arrival/subject-match.ts';
 import { MAPPING_RULES_FORMAT } from '../../store/format.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 
 /**
  * Whether the news of a note of an earlier format would still be linked to its token. The entity

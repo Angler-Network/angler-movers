@@ -5,7 +5,7 @@ import type { Evidence } from '../../model.ts';
 import { RELATED_ENDPOINT, type RelatedItem } from '../../sources/angler/related.ts';
 import { citableUrl } from '../../sources/angler/schema.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
-import type { FirstPublication, PublicationOutcome, WhoKnewNote } from '../model.ts';
+import type { FirstPublication, PublicationOutcome, WhoKnewNote } from '../note-schema.ts';
 
 /** What a view says for each outcome: the wording of the check, never a claim about what anyone knew. */
 export const PUBLICATION_OUTCOME_TEXT: Record<PublicationOutcome, string> = {

@@ -7,7 +7,7 @@ import {
   type VerdictRules,
   verdictOf,
 } from '../analysis/verdict.ts';
-import type { WhoKnewNote } from '../model.ts';
+import type { WhoKnewNote } from '../note-schema.ts';
 
 const TONE: Record<VerdictLabel, PostCard['tone']> = {
   'unusual-buying': 'up',

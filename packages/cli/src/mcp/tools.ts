@@ -18,7 +18,7 @@ import {
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { withOlder } from '../older.ts';
+import { withOlder } from '../older-line.ts';
 import { storedNoteLine } from '../stored-note.ts';
 import { attributed, evidenceMarkdown, movesMarkdown } from './markdown.ts';
 import { guard, ok } from './result.ts';

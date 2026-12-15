@@ -1,6 +1,6 @@
 import type { Evidence } from '../../model.ts';
 import { MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
-import type { PoolSummary, WhoKnewNote } from '../model.ts';
+import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 
 /** What the trades before the news were, by fixed rules over stored figures; the model writes none of it. */
 export type VerdictLabel =

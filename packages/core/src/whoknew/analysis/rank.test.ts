@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../model.ts';
-import type { PoolSummary, WhoKnewNote } from '../model.ts';
+import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 import { eventScore, rankNotes, strongest } from './rank.ts';
 
 const RULES = { ratio: 3, minUsd: 1_000, priceMovePct: 3, priceWeight: 0.5 };

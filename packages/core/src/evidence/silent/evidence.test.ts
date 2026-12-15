@@ -12,9 +12,9 @@ import {
 } from '../../testing/evidence.ts';
 import { HttpError } from '../../util/http.ts';
 import { collectEvidence } from '../collect.ts';
-import { feedUnread, hasSilentSection } from './hint.ts';
 import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';
+import { feedUnread, hasSilentSection } from './silent-hint.ts';
 
 const [move] = await fixtureMoves();
 if (!move) throw new Error('no fixture token');

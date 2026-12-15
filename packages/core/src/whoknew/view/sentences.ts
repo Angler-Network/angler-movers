@@ -6,9 +6,9 @@ import type { SeriesFlow } from '../../prenews/index.ts';
 import type { Receiver } from '../../sources/solana/index.ts';
 import type { After } from '../analysis/after.ts';
 import type { PoolTrades } from '../analysis/stored-trades.ts';
-import type { PoolSummary, WhoKnewNote } from '../model.ts';
+import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 import type { ChartSeries } from './flow-chart.ts';
-import { type Ids, present, say, type Tagged } from './say.ts';
+import { type Ids, present, say, type Tagged } from './sentence.ts';
 
 type Key = (name: string) => string;
 

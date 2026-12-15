@@ -4,8 +4,8 @@ import { errorName } from '../../util/error-name.ts';
 import { createHourCap } from '../../util/hour-cap.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 import type { Analyzer } from '../analysis/analyzer.ts';
-import { type WhoKnewNote, whoKnewNoteId } from '../model.ts';
-import type { WhoKnewStore } from '../store.ts';
+import { type WhoKnewNote, whoKnewNoteId } from '../note-schema.ts';
+import type { WhoKnewStore } from '../note-store.ts';
 import type { PendingEntry, PendingStore } from './pending.ts';
 
 export interface Watcher {
