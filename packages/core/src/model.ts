@@ -37,9 +37,12 @@ export const unitSchema = z.enum([
   'period',
 ]);
 
+/** The id of one stored fact: `e` and a number. */
+export const evidenceIdSchema = z.string().regex(/^e\d+$/);
+
 /** One stored fact. A note may only state figures that are evidence values. */
 export const evidenceSchema = z.object({
-  id: z.string().regex(/^e\d+$/),
+  id: evidenceIdSchema,
   kind: z.enum([
     'token',
     'price',

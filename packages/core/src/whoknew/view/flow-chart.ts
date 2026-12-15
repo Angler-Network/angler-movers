@@ -1,10 +1,7 @@
 import { z } from 'zod';
+import { evidenceIdSchema } from '../../model.ts';
 import type { Trade } from '../../prenews/index.ts';
-import { MS_PER_SEC } from '../../util/time.ts';
-
-const MS_PER_MIN = 60 * MS_PER_SEC;
-
-const evidenceId = z.string().regex(/^e\d+$/);
+import { MS_PER_MIN, MS_PER_SEC } from '../../util/time.ts';
 
 /**
  * What the flow chart of a note draws, kept as it was read: the USD bought and sold in each minute
@@ -13,7 +10,7 @@ const evidenceId = z.string().regex(/^e\d+$/);
  */
 export const flowChartSchema = z.object({
   /** The evidence item of the pool address the series belong to. */
-  pool: evidenceId,
+  pool: evidenceIdSchema,
   /** Start of the first minute, epoch ms. Minute `i` starts at `from + i * 60 000`. */
   from: z.number().int(),
   buy: z.array(z.number().nonnegative()),

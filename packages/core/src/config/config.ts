@@ -23,6 +23,7 @@ import { buildSolanaConfig, solanaEnvShape } from '../sources/solana/config.ts';
 import { buildStatusConfig, statusEnvShape } from '../status/config.ts';
 import { base58Address } from '../util/address.ts';
 import { SEC_PER_MIN } from '../util/time.ts';
+import { withoutTrailingSlash } from '../util/url.ts';
 import {
   buildWhoKnewConfig,
   spanHoldsBaselineAndDelay,
@@ -266,7 +267,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       stablecoinCategorySuffix: 'stablecoin',
       marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
       topHolders: env.COINGECKO_TOP_HOLDERS,
-      docsUrl: env.COINGECKO_DOCS_URL.replace(/\/+$/, ''),
+      docsUrl: withoutTrailingSlash(env.COINGECKO_DOCS_URL),
       priceBatch: env.COINGECKO_PRICE_BATCH,
       cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
       /** The trades route returns 300 trades at most, from the last 24 hours. */

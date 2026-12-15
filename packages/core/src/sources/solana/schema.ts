@@ -1,12 +1,9 @@
 import { z } from 'zod';
 import type { Source } from '../../model.ts';
+import { base58Address } from '../../util/address.ts';
+import { rawAmount } from '../../util/raw-amount.ts';
 
-const BASE58_MINT = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
-export const mintSchema = z.string().regex(BASE58_MINT);
-
-/** A raw token amount in base units. Digits only, so `BigInt` cannot throw or read hex. */
-const rawAmount = z.string().regex(/^\d+$/);
+export const mintSchema = base58Address;
 
 const context = z.object({ slot: z.number().int() });
 

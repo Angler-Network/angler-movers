@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
 import { evidenceSchema, moveSchema, noteDraftSchema } from '../model.ts';
+import { BASE58_ADDRESS } from '../util/address.ts';
 
 const DEFAULT_FIXTURES_DIR = join(import.meta.dirname, '..', '..', 'fixtures');
 const LLM_SUBDIR = 'llm';
@@ -19,11 +20,9 @@ export function llmFixturesDir(config: Pick<Config, 'fixturesDir'>): string {
   return join(config.fixturesDir ?? DEFAULT_FIXTURES_DIR, LLM_SUBDIR);
 }
 
-/** A Solana address: 32 to 44 base58 characters. Nothing else may become a file name. */
-const MINT_PATTERN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-
+/** The file name of a fixture: the mint of the move, which must be a Solana address, so nothing else becomes a file name. */
 export function fixtureFileName(move: NoteFixture['move']): string {
-  if (!MINT_PATTERN.test(move.token.mint)) {
+  if (!BASE58_ADDRESS.test(move.token.mint)) {
     throw new Error(`Refusing to name a fixture after an invalid mint: ${move.token.symbol}.`);
   }
   return `${move.token.mint}.json`;

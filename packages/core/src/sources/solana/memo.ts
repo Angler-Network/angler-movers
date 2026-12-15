@@ -1,5 +1,6 @@
 import { createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { z } from 'zod';
+import { MS_PER_SEC } from '../../util/time.ts';
 import { decodeBase58, encodeBase58 } from './base58.ts';
 import type { Rpc } from './rpc.ts';
 
@@ -121,7 +122,6 @@ export interface MemoSender {
 }
 
 const POLL_MS = 1_000;
-const MS_PER_SEC = 1_000;
 
 /** A memo sender on one RPC node. It throws when the node refuses the transaction or the cluster rejects it. */
 export function createMemoSender(

@@ -1,4 +1,9 @@
-import { ATTRIBUTION_TEXT, type Config, DEMO_POST_TEXT } from '@angler-movers/core';
+import {
+  ATTRIBUTION_TEXT,
+  type Config,
+  DEMO_POST_TEXT,
+  withoutTrailingSlash,
+} from '@angler-movers/core';
 import { z } from 'zod';
 import { type Channel, failure, fitting, noteUrlOf, type Postable, postJson } from './channel.ts';
 
@@ -50,7 +55,7 @@ export function cardText(config: Config, note: Postable, attribution: string): s
 export function telegramChannel(config: Config): Channel | undefined {
   const { botToken, chatId, apiBaseUrl } = config.telegram;
   if (!botToken || !chatId) return undefined;
-  const url = `${apiBaseUrl.replace(/\/+$/, '')}/bot${botToken}/sendMessage`;
+  const url = `${withoutTrailingSlash(apiBaseUrl)}/bot${botToken}/sendMessage`;
   const secrets = [url, botToken];
 
   return {

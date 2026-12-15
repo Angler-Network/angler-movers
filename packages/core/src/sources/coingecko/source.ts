@@ -98,6 +98,27 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
     return { ...category, data: selectMovers(category.data, stable.data) };
   }
 
+  /** The token price route for up to a batch of mints; `fixtureDir` names the recorded answer of this variant. */
+  async function priceCall<S extends z.ZodType>(
+    rawMints: readonly string[],
+    query: Record<string, string>,
+    schema: S,
+    fixtureDir: string,
+  ) {
+    const mints = rawMints.map(segment.mint);
+    const [first] = mints;
+    if (first === undefined) throw new InvalidIdError('No Solana mint address to price');
+    return load(
+      {
+        path: `/onchain/simple/networks/${network}/token_price/${mints.join(',')}`,
+        query,
+        schema,
+        fixture: `${fixtureDir}/${first}.${mints.length}.json`,
+      },
+      `${terminal}/tokens/${first}`,
+    );
+  }
+
   return {
     markets,
     categoryMarkets,
@@ -126,34 +147,14 @@ export function createCoingeckoSource(config: Config, transport: Transport): Coi
         `${terminal}/tokens/${mint}`,
       );
     },
-    async tokenPrices(rawMints) {
-      const mints = rawMints.map(segment.mint);
-      const [first] = mints;
-      if (first === undefined) throw new InvalidIdError('No Solana mint address to price');
-      return load(
-        {
-          path: `/onchain/simple/networks/${network}/token_price/${mints.join(',')}`,
-          query: {},
-          schema: tokenPricesSchema,
-          fixture: `token_prices/${first}.${mints.length}.json`,
-        },
-        `${terminal}/tokens/${first}`,
-      );
-    },
-    async tokenMarkets(rawMints) {
-      const mints = rawMints.map(segment.mint);
-      const [first] = mints;
-      if (first === undefined) throw new InvalidIdError('No Solana mint address to price');
-      return load(
-        {
-          path: `/onchain/simple/networks/${network}/token_price/${mints.join(',')}`,
-          query: { include_24hr_vol: 'true', include_24hr_price_change: 'true' },
-          schema: tokenMarketsSchema,
-          fixture: `token_markets/${first}.${mints.length}.json`,
-        },
-        `${terminal}/tokens/${first}`,
-      );
-    },
+    tokenPrices: (rawMints) => priceCall(rawMints, {}, tokenPricesSchema, 'token_prices'),
+    tokenMarkets: (rawMints) =>
+      priceCall(
+        rawMints,
+        { include_24hr_vol: 'true', include_24hr_price_change: 'true' },
+        tokenMarketsSchema,
+        'token_markets',
+      ),
     async tokenInfo(rawMint) {
       const mint = segment.mint(rawMint);
       return load(

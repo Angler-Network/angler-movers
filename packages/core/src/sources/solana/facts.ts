@@ -1,4 +1,5 @@
 import type { Source } from '../../model.ts';
+import { withoutTrailingSlash } from '../../util/url.ts';
 import type { RawMint, TokenFacts } from './schema.ts';
 
 /** Base units to a whole-token decimal string, with no float in between. */
@@ -13,7 +14,7 @@ export function formatUnits(amount: string, decimals: number): string {
 
 /** A page of an explorer (token, account or transaction). `path` is under the base, which may itself have a path. */
 export function explorerPageUrl(explorerUrl: string, path: string, id: string): string {
-  const base = explorerUrl.replace(/\/+$/, '');
+  const base = withoutTrailingSlash(explorerUrl);
   const segments = path.replace(/^\/+|\/+$/g, '');
   return new URL(`${base}/${segments}/${id}`).toString();
 }

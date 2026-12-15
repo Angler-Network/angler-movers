@@ -9,6 +9,7 @@ import {
 import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
 import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
+import { withoutTrailingSlash } from '../util/url.ts';
 import { rankNotes, rankRules } from '../whoknew/analysis/rank.ts';
 import { leadPool, numberOf, verdictOf } from '../whoknew/analysis/verdict.ts';
 import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/note-schema.ts';
@@ -105,7 +106,7 @@ type Base = string | undefined;
 
 /** The page and its address: `/who-knew/<id>` or `/notes/<id>`. */
 export function pageOf(path: string, base: Base): { path: string; url?: string } {
-  return base ? { path, url: `${base.replace(/\/+$/, '')}${path}` } : { path };
+  return base ? { path, url: `${withoutTrailingSlash(base)}${path}` } : { path };
 }
 
 export const whoKnewPath = (id: string) => `/who-knew/${id}`;
