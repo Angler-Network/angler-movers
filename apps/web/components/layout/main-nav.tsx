@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useNavLinks } from '@/components/layout/nav-links.ts';
+import { useNavLinks } from '@/src/lib/nav/nav-links.ts';
 
 /**
  * The screens of the web view, as the top bar of Angler Trade lays them out: an icon and a label, the current one on

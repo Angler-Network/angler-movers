@@ -5,7 +5,6 @@ import { CopyButton } from '@/components/ui/copy-button.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { OpenDetailsLink } from '@/components/ui/open-details-link.tsx';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
-import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import {
   CoingeckoLine,
   Events,
@@ -26,6 +25,7 @@ import {
   sharedHref,
   walletCounts,
 } from '@/src/follow/wallet-profile.ts';
+import { marketTable as M } from '@/src/lib/styles/market-table.ts';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
 type Tag = { label: string; title: string };

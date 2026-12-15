@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { marketTable as M } from '@/components/ui/table/market-table.ts';
+import { marketTable as M } from '@/src/lib/styles/market-table.ts';
 
 /** A table in the card of the Angler Trade markets table: a title and a subtitle over it. */
 export function MarketFrame({

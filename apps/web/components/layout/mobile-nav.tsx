@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useNavLinks } from '@/components/layout/nav-links.ts';
+import { useNavLinks } from '@/src/lib/nav/nav-links.ts';
 
 /**
  * The bottom tab bar of Angler Trade on a phone: the four screens, each an icon above its label, the current one in

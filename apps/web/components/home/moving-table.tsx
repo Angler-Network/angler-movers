@@ -4,7 +4,6 @@ import { FigureLink } from '@/components/note/figures/figure-link.tsx';
 import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
 import { WrittenBy } from '@/components/note/text/written-by.tsx';
 import { Badge } from '@/components/ui/badge/badge.tsx';
-import { marketTable as t } from '@/components/ui/table/market-table.ts';
 import { Sparkline } from '@/components/ui/table/sparkline.tsx';
 import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import {
@@ -17,6 +16,7 @@ import {
 } from '@/src/core.ts';
 import { ageOf, spanOf } from '@/src/lib/format/age.ts';
 import { searchText, TONE } from '@/src/lib/format/format.ts';
+import { marketTable as t } from '@/src/lib/styles/market-table.ts';
 import type { TokenMarket } from '@/src/markets/markets.ts';
 import { type MovingTab, storedDayVolume, TABS, tabHref } from '@/src/markets/moving-tabs.ts';
 import type { Attribution } from '@/src/notes/view/attribution.ts';

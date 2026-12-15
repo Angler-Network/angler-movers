@@ -4,7 +4,6 @@ import { EnglishSummary, LanguageTag } from '@/components/note/sources/news-lang
 import { NewsHeadline, OriginalTitle } from '@/components/note/sources/news-title.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
-import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import {
   amountQualifier,
   EARLIER_NOTE,
@@ -35,6 +34,7 @@ import {
   wholeWallet,
 } from '@/src/follow/wallet-profile.ts';
 import { sentenceCase } from '@/src/lib/format/format.ts';
+import { marketTable as M } from '@/src/lib/styles/market-table.ts';
 
 /** The wallet column of a wide table: the tokens and the realized profit, short. The figure links to its source. */
 export function WalletProfile({
