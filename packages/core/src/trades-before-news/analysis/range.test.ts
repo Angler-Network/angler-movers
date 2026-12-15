@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SEC, T } from '../testing/prenews.ts';
+import { SEC, T } from '../../testing/prenews.ts';
 import { rangeSeries } from './range.ts';
 
 const response = (secondsBefore: number[], nextCursor: string | null) => ({

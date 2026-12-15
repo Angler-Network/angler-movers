@@ -1,12 +1,12 @@
-import type { Config } from '../config/config.ts';
-import { type CoingeckoSource, isMissing } from '../sources/coingecko/index.ts';
-import { mapLimit } from '../util/concurrency.ts';
-import { errorName } from '../util/error-name.ts';
-import { MS_PER_SEC } from '../util/time.ts';
+import type { Config } from '../../config/config.ts';
+import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
+import { mapLimit } from '../../util/concurrency.ts';
+import { errorName } from '../../util/error-name.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
+import { observe, type Series, type SeriesRules } from '../analysis/series.ts';
+import { type Trade, toTrades } from '../analysis/trade.ts';
 import type { BufferState, PoolBuffer } from './buffer-file.ts';
 import type { PoolRef } from './scope.ts';
-import { observe, type Series, type SeriesRules } from './series.ts';
-import { type Trade, toTrades } from './trade.ts';
 
 type TradeSource = Pick<CoingeckoSource, 'trades' | 'largeTrades'>;
 

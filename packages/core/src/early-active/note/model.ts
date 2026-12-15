@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { evidenceSchema, noteDraftSchema } from '../model.ts';
-import { formatSchema } from '../store/format.ts';
+import { evidenceSchema, noteDraftSchema } from '../../model.ts';
+import { formatSchema } from '../../store/format.ts';
 
 /**
  * What the agent says when a watched wallet buys a token in a buffered pool and the Angler feed holds

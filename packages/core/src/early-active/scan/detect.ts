@@ -1,28 +1,28 @@
-import type { Config } from '../config/config.ts';
-import { sourceOf } from '../evidence/items/source.ts';
-import { feedBySubject } from '../evidence/news/news-subject.ts';
-import { isSilent, itemsInWindow } from '../evidence/silent/decide.ts';
-import { groundedOnly } from '../note/index.ts';
-import { type NewsSource, newsRequest } from '../sources/angler/index.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
+import type { Config } from '../../config/config.ts';
+import { sourceOf } from '../../evidence/items/source.ts';
+import { feedBySubject } from '../../evidence/news/news-subject.ts';
+import { isSilent, itemsInWindow } from '../../evidence/silent/decide.ts';
+import { groundedOnly } from '../../note/index.ts';
+import { type NewsSource, newsRequest } from '../../sources/angler/index.ts';
+import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import {
   RpcUnavailableError,
   receiverFailure,
   receiverOf,
   type TransferSource,
-} from '../sources/solana/index.ts';
-import type { BufferState } from '../trades-before-news/index.ts';
-import { errorName } from '../util/error-name.ts';
-import { createHourCap } from '../util/hour-cap.ts';
-import { MS_PER_SEC } from '../util/time.ts';
-import type { WhoKnewNote } from '../whoknew/note-schema.ts';
-import { repeatEarlyBuyers } from '../whoknew/repeat/repeat.ts';
-import { buildEarlyActive } from './build.ts';
-import { type EarlierBuy, earlierBuys } from './earlier.ts';
+} from '../../sources/solana/index.ts';
+import type { BufferState } from '../../trades-before-news/index.ts';
+import { errorName } from '../../util/error-name.ts';
+import { createHourCap } from '../../util/hour-cap.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
+import type { WhoKnewNote } from '../../whoknew/note-schema.ts';
+import { repeatEarlyBuyers } from '../../whoknew/repeat/repeat.ts';
+import { buildEarlyActive } from '../note/build.ts';
+import { type EarlierBuy, earlierBuys } from '../note/earlier.ts';
+import type { EarlyActiveNote } from '../note/model.ts';
+import type { EarlyActiveStore } from '../store.ts';
 import type { BuildInput } from './evidence.ts';
-import type { EarlyActiveNote } from './model.ts';
 import { type Buy, type Candidate, watchedBuys } from './signal.ts';
-import type { EarlyActiveStore } from './store.ts';
 
 export interface DetectorDeps {
   config: Config;

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { tradesSchema } from '../sources/coingecko/schemas.ts';
+import type { tradesSchema } from '../../sources/coingecko/schemas.ts';
 
 /** One swap of a pool, as the buffer keeps it. Time is epoch milliseconds. */
 export const tradeSchema = z.object({

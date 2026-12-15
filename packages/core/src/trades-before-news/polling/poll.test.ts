@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { z } from 'zod';
-import { loadConfig } from '../config/config.ts';
+import { loadConfig } from '../../config/config.ts';
 import {
   coingeckoSource,
   createCoingeckoSource,
   liveTransport,
   type Request,
   type Transport,
-} from '../sources/coingecko/index.ts';
-import { tradesSchema } from '../sources/coingecko/schemas.ts';
-import { NO_BOT_RULES, SEC, T, trade } from '../testing/prenews.ts';
-import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../util/files/fixtures.ts';
-import { analyzeFlow } from './analyze.ts';
+} from '../../sources/coingecko/index.ts';
+import { tradesSchema } from '../../sources/coingecko/schemas.ts';
+import { NO_BOT_RULES, SEC, T, trade } from '../../testing/prenews.ts';
+import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../../util/files/fixtures.ts';
+import { analyzeFlow } from '../analysis/analyze.ts';
+import type { Series } from '../analysis/series.ts';
+import { toTrades } from '../analysis/trade.ts';
 import { type BufferState, emptyBuffer } from './buffer-file.ts';
 import { pollOnce } from './poll.ts';
 import { resolveScope } from './scope.ts';
-import type { Series } from './series.ts';
-import { toTrades } from './trade.ts';
 
 const demo = loadConfig({ PRENEWS_LARGE_TRADE_USD: '2500' });
 const live = loadConfig({

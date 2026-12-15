@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import { tempDir } from '../testing/temp-dir.ts';
+import { tempDir } from '../../testing/temp-dir.ts';
 import { type BufferState, emptyBuffer, readBuffer, writeBuffer } from './buffer-file.ts';
 
 describe('buffer file', () => {

@@ -168,10 +168,10 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   detect/              finds sharp moves (gainers, losers, trending pools, followed tokens)
   evidence/            turns the data of one move into numbered evidence: collect/ (reads the sources), items/ (builds the items), news/ (news items); split/ and silent/ build two sections of it
   note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check
-  trades-before-news/  reads the trades before a publication time
+  trades-before-news/  reads the trades before a publication time: analysis/ (the flow figures) and polling/ (the rolling trade buffer)
   arrival/             news arrival for Who knew: feed/ (realtime channel, poll, seen store), subject/ (the rule that links a news item to a coin)
   whoknew/             the Who knew note: watch/ (watcher and backfill), analysis/, repeat/ (repeat early buyers), view/ (view text), commit/ (record on chain)
-  early-active/        notes for watched wallets that buy a token with no news
+  early-active/        notes for watched wallets that buy a token with no news: scan/ (finds the buys) and note/ (builds the note)
   one-hour-check/      the one-hour check of a note
   grade/               self-grading of the calls of a note: schema/ (stored shapes), calls/ (the three calls of a note), grading/ (the grader and its store), report/ (the record shown); model/ holds the models and their training code
   backtest/            the backtest: record/ (reads and stores the raw pools), table/ (rows, classes, split), replay/ (the scans a watcher would have made)

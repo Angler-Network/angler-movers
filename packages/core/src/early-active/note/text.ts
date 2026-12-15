@@ -1,4 +1,4 @@
-import { ATTRIBUTION_TEXT, renderNote, terminalMoveNote } from '../note/index.ts';
+import { ATTRIBUTION_TEXT, renderNote, terminalMoveNote } from '../../note/index.ts';
 import type { EarlyActiveNote } from './model.ts';
 
 export const EARLY_INTRO =
