@@ -1,16 +1,13 @@
 import type { Config } from '@angler-movers/core';
 import { z } from 'zod';
+import { processState } from './process-state.ts';
 import { MS_PER_SEC } from './time.ts';
 
 const repoSchema = z.object({ stargazers_count: z.number().int().min(0) });
 
 type State = { stars?: number | undefined; at: number; asking?: Promise<void> | undefined };
 
-// One copy for the whole process: every page bundle has its own copy of this module.
-const STATE_KEY = Symbol.for('angler-movers.github-stars');
-const shared = globalThis as Record<symbol, State | undefined>;
-const state: State = shared[STATE_KEY] ?? { at: 0 };
-shared[STATE_KEY] = state;
+const state = processState<State>('github-stars', () => ({ at: 0 }));
 
 async function ask(repo: Config['site']['repo'], fetcher: typeof fetch): Promise<number> {
   const response = await fetcher(repo.apiUrl, {

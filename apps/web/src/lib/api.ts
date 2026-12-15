@@ -1,4 +1,5 @@
 import type { Config } from '@angler-movers/core';
+import { processState } from './process-state.ts';
 import { MS_PER_MIN } from './time.ts';
 
 /**
@@ -8,13 +9,10 @@ import { MS_PER_MIN } from './time.ts';
  */
 
 // One count for every route of the process: each route is its own bundle with its own copy of this module.
-const HITS_KEY = Symbol.for('angler-movers.api-hits');
-const sharedHits = globalThis as Record<
-  symbol,
-  Map<string, { windowStart: number; count: number }> | undefined
->;
-const hits = sharedHits[HITS_KEY] ?? new Map<string, { windowStart: number; count: number }>();
-sharedHits[HITS_KEY] = hits;
+const hits = processState(
+  'api-hits',
+  () => new Map<string, { windowStart: number; count: number }>(),
+);
 
 function headers(config: Config, extra: Record<string, string> = {}): Record<string, string> {
   return {

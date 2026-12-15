@@ -1,6 +1,7 @@
 import 'server-only';
 import type { Config } from '@angler-movers/core';
 import { coingeckoSource } from '../core.ts';
+import { processState } from '../lib/process-state.ts';
 import { MS_PER_SEC } from '../lib/time.ts';
 
 /** What the markets table shows of a token beside its move: read live, kept for `webMarket.cacheSec`. */
@@ -22,10 +23,7 @@ const BATCH = 30;
 const SPARK = { timeframe: 'hour', aggregate: 4, limit: 42 } as const;
 
 type Kept = { at: number; market: TokenMarket };
-const STORE = Symbol.for('angler-movers.markets');
-const shared = globalThis as Record<symbol, Map<string, Kept> | undefined>;
-const kept: Map<string, Kept> = shared[STORE] ?? new Map();
-shared[STORE] = kept;
+const kept = processState('markets', () => new Map<string, Kept>());
 
 const number = (value: number | null | undefined) =>
   typeof value === 'number' && Number.isFinite(value) ? value : undefined;

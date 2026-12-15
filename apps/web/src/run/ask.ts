@@ -15,6 +15,7 @@ import {
   signedPct,
   UnknownTokenError,
 } from '../core.ts';
+import { processState } from '../lib/process-state.ts';
 import { MS_PER_SEC } from '../lib/time.ts';
 import { getNote } from '../notes/notes.ts';
 
@@ -53,10 +54,7 @@ type AskState = {
   jobs: Map<string, AskJob>;
   lastStart: Map<string, number>;
 };
-const STATE_KEY = Symbol.for('angler-movers.ask');
-const shared = globalThis as Record<symbol, AskState | undefined>;
-const state: AskState = shared[STATE_KEY] ?? { jobs: new Map(), lastStart: new Map() };
-shared[STATE_KEY] = state;
+const state = processState<AskState>('ask', () => ({ jobs: new Map(), lastStart: new Map() }));
 const { jobs, lastStart } = state;
 
 /** One pipeline for the process: its CoinGecko source keeps a cache. */

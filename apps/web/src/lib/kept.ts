@@ -1,3 +1,4 @@
+import { processState } from './process-state.ts';
 import { MS_PER_SEC } from './time.ts';
 
 /**
@@ -7,10 +8,7 @@ import { MS_PER_SEC } from './time.ts';
  */
 type Entry = { value?: unknown; at: number; building?: Promise<unknown> | undefined };
 
-const STATE_KEY = Symbol.for('angler-movers.kept');
-const shared = globalThis as Record<symbol, Map<string, Entry> | undefined>;
-const entries = shared[STATE_KEY] ?? new Map<string, Entry>();
-shared[STATE_KEY] = entries;
+const entries = processState('kept', () => new Map<string, Entry>());
 
 /**
  * The value under `key`, built by `build` at most once in `ttlSec`. Past it, the kept value is
