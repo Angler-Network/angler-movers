@@ -1,11 +1,13 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
+import { MarketFrame } from '@/components/note/figures/market-frame.tsx';
 import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
-import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core.ts';
+import { changeDirection, formatTime, formatUsd } from '@/src/core.ts';
 import { callText, edgePercent } from '@/src/grades/grade-card.ts';
+import { changeText } from '@/src/lib/format/change-text.ts';
 import { TONE } from '@/src/lib/format/format.ts';
 import { marketTable as M } from '@/src/lib/styles/market-table.ts';
 import type { Attribution } from '@/src/notes/view/attribution.ts';
@@ -36,8 +38,6 @@ const RIGHT: ReadonlySet<string> = new Set(['Change', 'Low']);
 
 type Kind = 'size' | 'risk' | 'direction';
 export const CALL_ORDER: readonly Kind[] = ['size', 'risk', 'direction'];
-
-const pct = (value: number) => formatValue({ kind: 'price_change', value, unit: 'pct' });
 
 const Missing = ({ what }: { what: string }) => (
   <span className={M.missing}>
@@ -151,7 +151,7 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
               title={`${formatUsd(outcome.start.usd)} to ${formatUsd(outcome.end.usd)}, from CoinGecko pool candles`}
               className={`font-semibold hover:underline ${TONE[changeDirection(outcome.returnPct)]}`}
             >
-              {pct(outcome.returnPct)}
+              {changeText(outcome.returnPct)}
               <span className="sr-only">, price source: CoinGecko pool candles</span>
             </ExternalAnchor>
           </td>
@@ -160,7 +160,7 @@ function GradeRow({ grade, demo, noteShown }: { grade: Grade; demo: boolean; not
               outcome.maxDropPct === null ? (
                 <Missing what="no low read" />
               ) : (
-                pct(outcome.maxDropPct)
+                changeText(outcome.maxDropPct)
               )
             ) : (
               <span className={M.muted}>
@@ -207,39 +207,38 @@ export function GradesTable({
   shown: (noteId: string) => boolean;
 }) {
   return (
-    <section className={M.frame} aria-label={title}>
-      <header className={M.header}>
-        <h2 className={M.title}>{title}</h2>
-        <p className={M.subtitle}>{subtitle}</p>
+    <MarketFrame
+      title={title}
+      subtitle={subtitle}
+      aside={
         <AttributionLine text={attribution.text} url={attribution.url} className="sm:ml-auto" />
-      </header>
-      <div className={M.scroll}>
-        <table className={M.table}>
-          <thead className={M.head}>
-            <tr>
-              {HEAD.map((name) => (
-                <th
-                  key={name}
-                  scope="col"
-                  className={`whitespace-nowrap ${RIGHT.has(name) ? M.th : M.thLeft}`}
-                >
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {grades.map((grade) => (
-              <GradeRow
-                key={grade.noteId}
-                grade={grade}
-                demo={demo}
-                noteShown={shown(grade.noteId)}
-              />
+      }
+    >
+      <table className={M.table}>
+        <thead className={M.head}>
+          <tr>
+            {HEAD.map((name) => (
+              <th
+                key={name}
+                scope="col"
+                className={`whitespace-nowrap ${RIGHT.has(name) ? M.th : M.thLeft}`}
+              >
+                {name}
+              </th>
             ))}
-          </tbody>
-        </table>
-      </div>
-    </section>
+          </tr>
+        </thead>
+        <tbody>
+          {grades.map((grade) => (
+            <GradeRow
+              key={grade.noteId}
+              grade={grade}
+              demo={demo}
+              noteShown={shown(grade.noteId)}
+            />
+          ))}
+        </tbody>
+      </table>
+    </MarketFrame>
   );
 }

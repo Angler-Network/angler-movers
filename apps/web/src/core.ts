@@ -120,6 +120,7 @@ export const {
   silentSection,
   withoutOffTopicNames,
   withoutRiskAfterCrash,
+  withoutTrailingSlash,
   soldText,
   newsTitles,
   eventTitles,
