@@ -10,6 +10,7 @@ import {
   newestFirst,
   noteFixtureSchema,
 } from '../core.ts';
+import { forgetKept } from '../lib/kept.ts';
 import { getNote, listNotes } from './notes.ts';
 
 /** No note store under this folder, so the view falls back to the recorded fixtures. */
@@ -97,5 +98,21 @@ describe('newestFirst', () => {
       at('new', '2026-12-09T10:00:00.000Z'),
     ]);
     expect(sorted.map((note) => note.id)).toEqual(['new', 'a', 'b', 'old']);
+  });
+});
+
+describe('listNotes kept between visits', () => {
+  afterEach(forgetKept);
+
+  it('opens a note written after the kept list was read', async () => {
+    const [base] = await listNotes(config);
+    if (!base) throw new Error('no fixture');
+    const dataDir = await mkdtemp(join(tmpdir(), 'movers-web-kept-'));
+    temp.push(dataDir);
+    const kept = loadConfig({ NODE_ENV: 'test', MOVERS_DATA_DIR: dataDir });
+    const before = await listNotes(kept);
+    await createNoteStore({ dataDir }).save({ ...base, id: 'written-after' });
+    expect((await listNotes(kept)).map((note) => note.id)).toEqual(before.map((note) => note.id));
+    expect((await getNote(kept, 'written-after'))?.id).toBe('written-after');
   });
 });

@@ -42,7 +42,7 @@ export default async function TokenPage({ params }: Props) {
   // The reason a token has no note is read from CoinGecko and the Angler feed: the page shows it from the kept copy and never waits for the read.
   const answer =
     mine.length === 0
-      ? keptNow(`no-note:${mint}`, config.webReportCacheSec, () => noNoteAnswer(config, mint))
+      ? keptNow(`no-note:${mint}`, config.webMarket.cacheSec, () => noNoteAnswer(config, mint))
       : undefined;
   const identity = known ?? answer?.identity;
   const symbol = identity?.symbol ?? 'Token';

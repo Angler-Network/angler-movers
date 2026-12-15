@@ -43,6 +43,8 @@ export async function noteIdOfNews(config: Config, newsId: string): Promise<stri
   const matches = (note: WhoKnewNote) => String(note.news.id) === newsId;
   return (
     (await listWhoKnew(config)).find(matches)?.id ??
+    // A note written after the kept list was read is found in the store.
+    shown(await createWhoKnew(config).list()).find(matches)?.id ??
     (await earlierWhoKnew(config)).find(matches)?.id
   );
 }

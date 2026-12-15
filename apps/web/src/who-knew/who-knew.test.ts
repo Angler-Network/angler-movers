@@ -1,8 +1,9 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createWhoKnew, fixturesRoot, loadConfig, readManifest, showsCoingecko } from '../core.ts';
+import { forgetKept } from '../lib/kept.ts';
 import {
   getEarlierWhoKnew,
   getWhoKnew,
@@ -13,7 +14,12 @@ import {
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-web-whoknew-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));
-const config = loadConfig({ NODE_ENV: 'test', DEMO_MODE: 'true', MOVERS_DATA_DIR: dataDir });
+const config = loadConfig({
+  NODE_ENV: 'test',
+  DEMO_MODE: 'true',
+  WEB_HOME_CACHE_SEC: '0',
+  MOVERS_DATA_DIR: dataDir,
+});
 
 describe('Who knew view data', () => {
   it('lists the recorded event in demo mode, finds it by id, and marks its window covered', async () => {
@@ -53,5 +59,23 @@ describe('Who knew view data', () => {
     expect(cover('yes')).toBe('complete');
     expect(cover('yes', 'no')).toBe('partial');
     expect(cover()).toBe('partial');
+  });
+});
+
+describe('Who knew lists kept between visits', () => {
+  afterEach(forgetKept);
+
+  it('finds a note written after the kept list was read, by its news id', async () => {
+    const kept = loadConfig({ NODE_ENV: 'test', DEMO_MODE: 'true', MOVERS_DATA_DIR: dataDir });
+    const [recorded] = await listWhoKnew(kept);
+    if (!recorded) throw new Error('no recorded note');
+    const fresh = {
+      ...recorded,
+      id: `998-${recorded.token.mint}`,
+      news: { ...recorded.news, id: 998 },
+    };
+    await createWhoKnew(kept).store.save(fresh);
+    expect((await listWhoKnew(kept)).map((note) => note.id)).not.toContain(fresh.id);
+    expect(await noteIdOfNews(kept, '998')).toBe(fresh.id);
   });
 });
