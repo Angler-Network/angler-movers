@@ -5,8 +5,8 @@ import type { TitleRule } from './subject/kind.ts';
 
 const wsUrl = secureUrl('wss');
 
-/** Env keys of the news arrival; `config.ts` merges them into the one env schema. */
-export const arrivalEnvSchema = z.object({
+/** Env variables of the news arrival; `config/env.ts` merges them into the one env schema. */
+export const arrivalEnvShape = {
   ANGLER_WS_URL: wsUrl.default('wss://ws.angler.network/connection/websocket'),
   WHOKNEW_POLL_INTERVAL_SEC: z.coerce.number().int().min(5).max(3_600).default(30),
   // The poll only fills gaps of the realtime channel: it reads the last few minutes. A page of 200
@@ -32,7 +32,9 @@ export const arrivalEnvSchema = z.object({
   WHOKNEW_SUBJECT_FIELDS: csvList('title,summary').pipe(
     z.array(z.enum(['title', 'summary', 'none'])),
   ),
-});
+};
+
+type ArrivalEnv = z.infer<z.ZodObject<typeof arrivalEnvShape>>;
 
 const MOVE_WORD =
   '(?:up|down|fell|falls|rose|rises|gains?|drops?|dropped|surges?|surged|plunges?|plunged|jumps?|jumped|slumps?|climbs?|declines?|rallies|tumbles?|pumps?|dumps?)';
@@ -66,7 +68,7 @@ const titleRules: readonly TitleRule[] = [
   },
 ];
 
-export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
+export function buildArrivalConfig(env: ArrivalEnv) {
   return {
     wsUrl: env.ANGLER_WS_URL,
     pollIntervalSec: env.WHOKNEW_POLL_INTERVAL_SEC,
@@ -85,8 +87,6 @@ export function buildArrivalConfig(env: z.infer<typeof arrivalEnvSchema>) {
     subjectFields: env.WHOKNEW_SUBJECT_FIELDS.filter((field) => field !== 'none'),
   } as const;
 }
-
-type ArrivalEnv = z.infer<typeof arrivalEnvSchema>;
 
 /** A decided id must outlive the poll window, or the poll would hand the same item back. */
 export const seenOutlivesPoll = (env: ArrivalEnv) =>

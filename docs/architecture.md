@@ -16,7 +16,7 @@ Core modules (one job each):
 
 | Module | Job |
 | --- | --- |
-| `config/config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
+| `config/config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. It only merges what each domain owns: its env variables and its slice of the `Config` sit in that domain's `config.ts` (or `env.ts`), and `config/env.ts` joins the env variables into one schema. |
 | `util/net/http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
 | `data-model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
 | `sources/coingecko` | CoinGecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
@@ -176,4 +176,4 @@ The web app loads core at run time with a dynamic import (`apps/web/src/core.ts`
 
 ## Configuration
 
-`packages/core/src/config/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults there; keys have none. Logs and errors name a missing variable, never its value.
+`packages/core/src/config/config.ts` is the only reader of `process.env`. `.env.example` lists every variable. Base URLs have defaults in the env variables of their domain (for example `sources/coingecko/config.ts`); keys have none. Logs and errors name a missing variable, never its value.

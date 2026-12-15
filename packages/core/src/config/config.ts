@@ -1,162 +1,49 @@
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import type { z } from 'zod';
 import { buildAlertsConfig } from '../alerts/config.ts';
 import { buildArrivalConfig } from '../arrival/env.ts';
-import { type BacktestConfig, buildBacktestConfig } from '../backtest/config.ts';
+import { buildBacktestConfig } from '../backtest/config.ts';
+import { buildDetectorConfig } from '../detect/config.ts';
 import { buildEarlyConfig } from '../early-active/config.ts';
+import { buildEvidenceConfig } from '../evidence/config.ts';
 import { buildSilentConfig } from '../evidence/silent/config.ts';
-import { CallModelError, loadCallModel, loadResults } from '../grade/calls/call-model.ts';
 import { buildGradeConfig } from '../grade/config.ts';
 import { buildBacktestModelConfig } from '../grade/model/config.ts';
-import type { ModelFile } from '../grade/model/file.ts';
-import type { Results } from '../grade/schema/results-schema.ts';
+import { buildLlmConfig } from '../note/llm/config.ts';
 import { buildRecorderConfig } from '../recorder/config.ts';
+import { buildRunConfig } from '../run-log/config.ts';
+import { buildAnglerConfig } from '../sources/angler/config.ts';
+import { buildAttributionConfig, buildCoingeckoConfig } from '../sources/coingecko/config.ts';
 import { buildSolanaConfig } from '../sources/solana/config.ts';
 import { buildStatusConfig } from '../status/config.ts';
 import { buildPrenewsConfig } from '../trades-before-news/config.ts';
-import { withoutTrailingSlash } from '../util/net/url.ts';
-import { SEC_PER_MIN } from '../util/time.ts';
 import { buildWhoKnewConfig } from '../whoknew/config.ts';
+import { callFilesOf } from './call-files.ts';
+import { buildChannelsConfig } from './channels-config.ts';
+import { ConfigError } from './config-error.ts';
 import { type Env, envSchema } from './env.ts';
+import { REPO_ROOT } from './repo-root.ts';
+import { buildHttpConfig, buildRuntimeConfig } from './runtime-config.ts';
 import { buildSiteConfig } from './site-config.ts';
+import { buildWebConfig } from './web-config.ts';
 
-/** A relative data dir is read from the repo root, so the CLI and the web app share one store. */
-/** The variable that sets each edge, for an error that names it. */
-const BACKTEST_VARIABLES = {
-  sizeFlatPct: 'BACKTEST_SIZE_FLAT_PCT',
-  sizeLargePct: 'BACKTEST_SIZE_LARGE_PCT',
-  crashPct: 'BACKTEST_CRASH_PCT',
-} as const;
-
-const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url));
+export { ConfigError };
 
 export type Config = ReturnType<typeof buildConfig>;
-
-function buildCoingeckoConfig(env: Env) {
-  return {
-    tier: env.COINGECKO_API_TIER,
-    apiKey: env.COINGECKO_API_KEY,
-    baseUrl:
-      env.COINGECKO_API_TIER === 'pro' ? env.COINGECKO_PRO_BASE_URL : env.COINGECKO_DEMO_BASE_URL,
-    keyHeader: env.COINGECKO_API_TIER === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',
-    siteUrl: env.COINGECKO_SITE_URL,
-    terminalUrl: env.GECKOTERMINAL_SITE_URL,
-    network: 'solana',
-    nativeCoin: { id: env.COINGECKO_NATIVE_COIN_ID, mint: env.COINGECKO_NATIVE_MINT },
-    vsCurrency: 'usd',
-    priceChangeWindows: '1h,24h',
-    marketsCategory: env.COINGECKO_MARKETS_CATEGORY,
-    stablecoinCategory: 'stablecoins',
-    /**
-     * A coin page lists every category of the coin, and CoinGecko has about thirty that end in this
-     * word ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin"). A coin of any of them is a stablecoin.
-     */
-    stablecoinCategorySuffix: 'stablecoin',
-    marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
-    topHolders: env.COINGECKO_TOP_HOLDERS,
-    docsUrl: withoutTrailingSlash(env.COINGECKO_DOCS_URL),
-    priceBatch: env.COINGECKO_PRICE_BATCH,
-    cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
-    /** The trades route returns 300 trades at most, from the last 24 hours. */
-    tradesPageMax: 300,
-    tradesLookbackSec: 86_400,
-    /** The range route takes an absolute `from` and `to` and pages with a cursor, 300 trades a page at most. */
-    tradesRangePerPage: 300,
-    tradesRangeMaxPages: env.COINGECKO_TRADES_RANGE_MAX_PAGES,
-  } as const;
-}
-
-function buildAnglerConfig(env: Env) {
-  return {
-    baseUrl: env.ANGLER_API_BASE_URL,
-    apiKey: env.ANGLER_API_KEY,
-    newsLimit: env.ANGLER_NEWS_LIMIT,
-    nameBaselineDays: env.ANGLER_NAME_BASELINE_DAYS,
-    nameBaselineLimit: env.ANGLER_NAME_BASELINE_LIMIT,
-    nameCommonHits: env.ANGLER_NAME_COMMON_HITS,
-    nameContextWords: env.ANGLER_NAME_CONTEXT_WORDS,
-    retryDelayMs: env.ANGLER_RETRY_DELAY_MS,
-    newsPageUrl: env.ANGLER_NEWS_PAGE_URL,
-  } as const;
-}
-
-function buildEvidenceConfig(env: Env) {
-  return {
-    newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
-    insightMaxItems: env.EVIDENCE_INSIGHT_MAX_ITEMS,
-    headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
-    capMaxOverFdv: env.EVIDENCE_CAP_MAX_OVER_FDV,
-    poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,
-    poolMinVolumeShare: env.MOVE_MIN_VOLUME_SHARE,
-    marketShare: env.MOVE_MARKET_SHARE,
-  } as const;
-}
-
-function buildLlmConfig(env: Env) {
-  return {
-    provider: env.LLM_PROVIDER,
-    baseUrl: env.LLM_BASE_URL,
-    apiKey: env.LLM_API_KEY,
-    model: env.LLM_MODEL,
-    timeoutMs: env.LLM_TIMEOUT_MS,
-    maxTokens: env.LLM_MAX_TOKENS,
-    stream: env.LLM_STREAM,
-    connectRetries: env.LLM_CONNECT_RETRIES,
-    retryBackoffMs: env.LLM_RETRY_BACKOFF_MS,
-    maxConcurrency: env.LLM_MAX_CONCURRENCY,
-  } as const;
-}
-
-function buildDetectorConfig(env: Env) {
-  return {
-    thresholdPct: env.MOVE_THRESHOLD_PCT,
-    usualMultiple: env.MOVE_USUAL_MULTIPLE,
-    usualDays: env.MOVE_USUAL_DAYS,
-    intervalSec: env.WATCH_INTERVAL_SEC,
-    followedTokens: env.FOLLOWED_TOKENS,
-    lookupConcurrency: env.MOVE_LOOKUP_CONCURRENCY,
-    trendingDuration: '1h',
-    windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
-    seenFile: 'detector-seen.json',
-  } as const;
-}
 
 function buildConfig(env: Env) {
   const backtest = buildBacktestConfig(env, REPO_ROOT);
   const callFiles = callFilesOf(env, backtest);
   return {
-    demoMode: env.DEMO_MODE,
-    commit: env.MOVERS_COMMIT,
-    dataDir: resolve(REPO_ROOT, env.MOVERS_DATA_DIR),
-    verbose: env.MOVERS_VERBOSE,
-    fixturesDir: env.MOVERS_FIXTURES_DIR,
+    ...buildRuntimeConfig(env, REPO_ROOT),
     coingecko: buildCoingeckoConfig(env),
     angler: buildAnglerConfig(env),
     arrival: buildArrivalConfig(env),
     evidence: buildEvidenceConfig(env),
-    httpTimeoutMs: env.HTTP_TIMEOUT_MS,
+    ...buildHttpConfig(env),
     llm: buildLlmConfig(env),
-    attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
-    noteBaseUrl: env.NOTE_BASE_URL,
-    webPageSize: env.WEB_PAGE_SIZE,
-    webWhoKnewPageSize: env.WEB_WHOKNEW_PAGE_SIZE,
-    webEarlyEarlierShown: env.WEB_EARLY_EARLIER_SHOWN,
-    webReportCacheSec: env.WEB_REPORT_CACHE_SEC,
-    webHomeCacheSec: env.WEB_HOME_CACHE_SEC,
-    webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
-    webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
-    webMarket: { cacheSec: env.WEB_MARKET_CACHE_SEC },
-    webTokenSearch: { max: env.WEB_TOKEN_SEARCH_MAX, lookups: env.WEB_TOKEN_SEARCH_LOOKUPS },
-    gradesPageSize: env.GRADES_PAGE_SIZE,
-    whoKnewDocsUrl: env.WEB_WHOKNEW_DOCS_URL,
-    agentsDocsUrl: env.WEB_AGENTS_DOCS_URL,
-    telegram: {
-      botToken: env.TELEGRAM_BOT_TOKEN,
-      chatId: env.TELEGRAM_CHAT_ID,
-      apiBaseUrl: env.TELEGRAM_API_BASE_URL,
-    },
-    discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
+    attribution: buildAttributionConfig(env),
+    ...buildWebConfig(env),
+    ...buildChannelsConfig(env),
     detector: buildDetectorConfig(env),
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
@@ -177,63 +64,9 @@ function buildConfig(env: Env) {
     backtestModel: buildBacktestModelConfig(env),
     ...buildSolanaConfig(env),
     status: buildStatusConfig(env),
-    /** The steps of the move watcher for the home page: the file, and the finished runs it keeps. */
-    run: { file: 'agent-run.json', keep: 5, refreshSec: env.WEB_AGENT_REFRESH_SEC } as const,
-    webAsk: {
-      cooldownSec: env.WEB_ASK_COOLDOWN_SEC,
-      maxRunning: env.WEB_ASK_MAX_RUNNING,
-      pollSec: env.WEB_ASK_POLL_SEC,
-    },
+    ...buildRunConfig(env),
     recorder: buildRecorderConfig(env),
   } as const;
-}
-
-export class ConfigError extends Error {
-  override name = 'ConfigError';
-}
-
-/**
- * The models and their held-out results, read the first time a note or the page needs them. Training
- * reads the config too, and it must run when the file it writes is missing or out of date. A file that
- * cannot be used, or that was made with other edges or another candle size than the config holds,
- * stops the agent with a ConfigError: a live note is never labelled with edges the model was not
- * trained on.
- */
-function callFilesOf(env: z.infer<typeof envSchema>, backtest: BacktestConfig) {
-  let loaded: { model: ModelFile; results: Results } | undefined;
-  function load() {
-    if (loaded) return loaded;
-    try {
-      const results = loadResults(resolve(REPO_ROOT, env.GRADE_RESULTS_FILE));
-      const model = loadCallModel(resolve(REPO_ROOT, env.GRADE_MODEL_FILE));
-      const made = results.edges;
-      const config = {
-        sizeFlatPct: backtest.sizeFlatPct,
-        sizeLargePct: backtest.sizeLargePct,
-        crashPct: backtest.crashPct,
-      };
-      for (const [name, value] of Object.entries(config)) {
-        const trained = made[name as keyof typeof config];
-        if (trained !== value) {
-          throw new CallModelError(
-            `${BACKTEST_VARIABLES[name as keyof typeof config]} is ${value}, but the models in ${env.GRADE_RESULTS_FILE} were trained with ${trained}`,
-          );
-        }
-      }
-      // The features count candles (12 in an hour, 288 in a day): they hold for the candle size of the table only.
-      if (SEC_PER_MIN * env.GRADE_CANDLE_MINUTES !== backtest.scanSec) {
-        throw new CallModelError(
-          `GRADE_CANDLE_MINUTES must be ${backtest.scanSec / SEC_PER_MIN}: the models were trained on candles of that size`,
-        );
-      }
-      loaded = { model, results };
-      return loaded;
-    } catch (error) {
-      if (error instanceof CallModelError) throw new ConfigError(error.message);
-      throw error;
-    }
-  }
-  return { load };
 }
 
 /** Each failing variable with the reason, on one line. A message never holds the value that failed. */
