@@ -2,7 +2,7 @@ import { SearchX } from 'lucide-react';
 import Link from 'next/link';
 import { TokenSearch } from '@/components/home/token-search.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
 import { loadConfig } from '@/src/core.ts';
 
 const LINKS = [

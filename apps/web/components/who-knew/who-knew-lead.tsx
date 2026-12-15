@@ -1,6 +1,6 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
 import Link from 'next/link';
-import { WrittenBy } from '@/components/note/written-by.tsx';
+import { WrittenBy } from '@/components/note/text/written-by.tsx';
 import { WhoKnewCard } from '@/components/who-knew/who-knew-card.tsx';
 import { FEED } from '@/components/who-knew/who-knew-rows.tsx';
 

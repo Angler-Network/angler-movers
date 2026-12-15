@@ -5,11 +5,11 @@ import { Facts } from '@/components/grades/run-step.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { changeDirection, formatPrice, formatTime, signedPct } from '@/src/core.ts';
 import { CALL_TITLES } from '@/src/grades/grade-card.ts';
-import { formatDuration } from '@/src/lib/duration.ts';
-import { TONE } from '@/src/lib/format.ts';
-import { span } from '@/src/lib/span.ts';
-import { MS_PER_SEC } from '@/src/lib/time.ts';
-import { utcSeconds } from '@/src/notes/note-lead.ts';
+import { formatDuration } from '@/src/lib/format/duration.ts';
+import { TONE } from '@/src/lib/format/format.ts';
+import { span } from '@/src/lib/format/span.ts';
+import { MS_PER_SEC } from '@/src/lib/format/time.ts';
+import { utcSeconds } from '@/src/notes/view/note-lead.ts';
 import type { RecordedRun } from '@/src/run/recorded-run.ts';
 
 /** The id of a calls model file is the time it was made: shown as a time when it reads as one. */

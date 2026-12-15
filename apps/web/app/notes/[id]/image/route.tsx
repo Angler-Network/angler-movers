@@ -1,7 +1,7 @@
 import { loadConfig } from '@/src/core.ts';
-import { moveShare } from '@/src/notes/note-share.ts';
 import { getNote } from '@/src/notes/notes.ts';
-import { shareImage } from '@/src/notes/share-image.tsx';
+import { moveShare } from '@/src/notes/share/note-share.ts';
+import { shareImage } from '@/src/notes/share/share-image.tsx';
 
 export const dynamic = 'force-dynamic';
 

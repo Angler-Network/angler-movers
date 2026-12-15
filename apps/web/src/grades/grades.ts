@@ -1,6 +1,6 @@
 import type { Config } from '@angler-movers/core';
 import { callsGrades, createGrader, momentumGrades, NOTE_FORMATS } from '../core.ts';
-import { kept } from '../lib/kept.ts';
+import { kept } from '../lib/cache/kept.ts';
 import { listNotes } from '../notes/notes.ts';
 
 /**

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { createWhoKnew, fixturesRoot, loadConfig, readManifest, showsCoingecko } from '../core.ts';
-import { forgetKept } from '../lib/kept.ts';
+import { forgetKept } from '../lib/cache/kept.ts';
 import {
   getEarlierWhoKnew,
   getWhoKnew,

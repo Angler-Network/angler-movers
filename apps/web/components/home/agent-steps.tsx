@@ -4,10 +4,10 @@ import type { AgentRun, RunStep, StepKey } from '@angler-movers/core';
 import { Check, Clock, RotateCw } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ageOf } from '@/src/lib/age.ts';
-import { signedPctText } from '@/src/lib/format.ts';
-import { span } from '@/src/lib/span.ts';
-import { MS_PER_SEC } from '@/src/lib/time.ts';
+import { ageOf } from '@/src/lib/format/age.ts';
+import { signedPctText } from '@/src/lib/format/format.ts';
+import { span } from '@/src/lib/format/span.ts';
+import { MS_PER_SEC } from '@/src/lib/format/time.ts';
 import type { AgentView } from '@/src/run/agent-run.ts';
 import { dueText, stepTime } from '@/src/run/step-time.ts';
 

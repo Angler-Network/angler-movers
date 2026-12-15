@@ -11,7 +11,7 @@ import { SiteFooter } from '@/components/layout/site-footer.tsx';
 import { THEME_SCRIPT, ThemeToggle } from '@/components/layout/theme-toggle.tsx';
 import { BrandMark } from '@/components/ui/brand-mark.tsx';
 import { loadConfig } from '@/src/core.ts';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/notes/share.ts';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, shareMetadata } from '@/src/notes/share/share.ts';
 import './globals.css';
 
 const sora = Sora({

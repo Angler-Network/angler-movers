@@ -3,8 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { DOING, moveText, StepList } from '@/components/home/agent-steps.tsx';
-import { span } from '@/src/lib/span.ts';
-import { MS_PER_SEC } from '@/src/lib/time.ts';
+import { span } from '@/src/lib/format/span.ts';
+import { MS_PER_SEC } from '@/src/lib/format/time.ts';
 import type { AskJob } from '@/src/run/ask.ts';
 
 /**

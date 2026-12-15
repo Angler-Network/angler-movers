@@ -1,8 +1,8 @@
 import 'server-only';
 import type { Config } from '@angler-movers/core';
 import { coingeckoSource } from '../core.ts';
-import { processState } from '../lib/process-state.ts';
-import { MS_PER_SEC } from '../lib/time.ts';
+import { processState } from '../lib/cache/process-state.ts';
+import { MS_PER_SEC } from '../lib/format/time.ts';
 
 /** What the markets table shows of a token beside its move: read live, kept for `webMarket.cacheSec`. */
 export interface TokenMarket {

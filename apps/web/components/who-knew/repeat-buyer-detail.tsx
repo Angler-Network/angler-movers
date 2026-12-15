@@ -1,10 +1,10 @@
 import type { RepeatBuyer, WalletLine } from '@angler-movers/core';
 import Link from 'next/link';
-import { EnglishSummary, LanguageTag } from '@/components/note/news-language.tsx';
-import { NewsHeadline, OriginalTitle } from '@/components/note/news-title.tsx';
+import { EnglishSummary, LanguageTag } from '@/components/note/sources/news-language.tsx';
+import { NewsHeadline, OriginalTitle } from '@/components/note/sources/news-title.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
-import { marketTable as M } from '@/components/ui/market-table.ts';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
+import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import {
   amountQualifier,
   EARLIER_NOTE,
@@ -34,7 +34,7 @@ import {
   walletSentence,
   wholeWallet,
 } from '@/src/follow/wallet-profile.ts';
-import { sentenceCase } from '@/src/lib/format.ts';
+import { sentenceCase } from '@/src/lib/format/format.ts';
 
 /** The wallet column of a wide table: the tokens and the realized profit, short. The figure links to its source. */
 export function WalletProfile({

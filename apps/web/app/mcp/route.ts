@@ -1,6 +1,6 @@
 import { createNoteStore, loadConfig } from '@/src/core.ts';
-import { rateLimited } from '@/src/lib/api.ts';
-import { answerMcpHttp, createReadOnlyMcpServer } from '@/src/lib/mcp.ts';
+import { rateLimited } from '@/src/lib/api/api.ts';
+import { answerMcpHttp, createReadOnlyMcpServer } from '@/src/lib/api/mcp.ts';
 import { getNote, listNotes } from '@/src/notes/notes.ts';
 
 export const dynamic = 'force-dynamic';

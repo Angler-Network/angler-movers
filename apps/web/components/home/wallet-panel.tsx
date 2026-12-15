@@ -2,9 +2,9 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { previewWalletAction } from '@/app/actions.ts';
-import { AttributionLine } from '@/components/note/attribution-line.tsx';
+import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
 import { Card } from '@/components/ui/card.tsx';
-import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
+import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import { idle, type PreviewState } from '@/src/follow/follow-state.ts';
 import {
   clearFollowed,
@@ -13,7 +13,7 @@ import {
   watchFollowed,
 } from '@/src/follow/followed-store.ts';
 import { connectWallet } from '@/src/follow/wallet-connect.ts';
-import type { Attribution } from '@/src/notes/attribution.ts';
+import type { Attribution } from '@/src/notes/view/attribution.ts';
 
 const READ_HINT = 'Reading the wallet takes about 5 s.';
 

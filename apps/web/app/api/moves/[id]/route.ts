@@ -1,5 +1,5 @@
 import { loadConfig, moveView } from '@/src/core.ts';
-import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api.ts';
+import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api/api.ts';
 import { getNote } from '@/src/notes/notes.ts';
 
 export const dynamic = 'force-dynamic';

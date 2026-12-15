@@ -1,5 +1,5 @@
 import { loadConfig, whoKnewView } from '@/src/core.ts';
-import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api.ts';
+import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api/api.ts';
 import { getWhoKnew } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';

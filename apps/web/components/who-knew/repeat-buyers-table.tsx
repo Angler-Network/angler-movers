@@ -1,11 +1,11 @@
 import type { RepeatBuyer, WalletLine, WalletTrack } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { Badge, pillClass } from '@/components/ui/badge.tsx';
+import { Badge, pillClass } from '@/components/ui/badge/badge.tsx';
 import { CopyButton } from '@/components/ui/copy-button.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
-import { marketTable as M } from '@/components/ui/market-table.ts';
 import { OpenDetailsLink } from '@/components/ui/open-details-link.tsx';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
+import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import {
   CoingeckoLine,
   Events,

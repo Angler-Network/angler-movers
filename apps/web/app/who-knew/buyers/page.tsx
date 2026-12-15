@@ -4,8 +4,8 @@ import { BackLink } from '@/components/layout/back-link.tsx';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
 import { ShowMore } from '@/components/layout/show-more.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { MarketFrame } from '@/components/note/market-frame.tsx';
+import { MarketFrame } from '@/components/note/figures/market-frame.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
 import { FoldCard } from '@/components/ui/card.tsx';
 import { RepeatBuyersTable } from '@/components/who-knew/repeat-buyers-table.tsx';
 import {
@@ -26,7 +26,7 @@ import {
   windowsNote,
   windowText,
 } from '@/src/core.ts';
-import { paged, pageOf } from '@/src/lib/paging.ts';
+import { paged, pageOf } from '@/src/lib/format/paging.ts';
 import { repeatBuyersView } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';

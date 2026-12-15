@@ -1,4 +1,4 @@
-import { span } from '../lib/span.ts';
+import { span } from '../lib/format/span.ts';
 
 const clock = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',

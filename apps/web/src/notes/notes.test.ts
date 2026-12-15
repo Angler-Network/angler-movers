@@ -10,7 +10,7 @@ import {
   newestFirst,
   noteFixtureSchema,
 } from '../core.ts';
-import { forgetKept } from '../lib/kept.ts';
+import { forgetKept } from '../lib/cache/kept.ts';
 import { getNote, listNotes } from './notes.ts';
 
 /** No note store under this folder, so the view falls back to the recorded fixtures. */

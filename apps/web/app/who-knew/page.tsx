@@ -3,14 +3,14 @@ import Link from 'next/link';
 import { ListControls } from '@/components/layout/list-controls.tsx';
 import { ShowMore } from '@/components/layout/show-more.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { WRITTEN_BY } from '@/components/note/written-by.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { WRITTEN_BY } from '@/components/note/text/written-by.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { WhoKnewResult } from '@/components/who-knew/who-knew-result.tsx';
 import { WhoKnewRows } from '@/components/who-knew/who-knew-rows.tsx';
 import { WhoKnewViewChips } from '@/components/who-knew/who-knew-view-chips.tsx';
 import { loadConfig, WHOKNEW_EMPTY } from '@/src/core.ts';
-import { paged, pageOf } from '@/src/lib/paging.ts';
+import { paged, pageOf } from '@/src/lib/format/paging.ts';
 import { listWhoKnew } from '@/src/who-knew/who-knew.ts';
 import { arranged, viewHref, viewOf } from '@/src/who-knew/who-knew-view.ts';
 

@@ -1,5 +1,5 @@
 import { loadConfig, openApi } from '@/src/core.ts';
-import { json } from '@/src/lib/api.ts';
+import { json } from '@/src/lib/api/api.ts';
 
 export const dynamic = 'force-dynamic';
 

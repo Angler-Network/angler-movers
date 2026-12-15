@@ -3,7 +3,7 @@
 import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
-import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
+import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import { SUGGEST_MIN_CHARS, type Suggestion } from '@/src/markets/suggestion.ts';
 
 const DEBOUNCE_MS = 250;
