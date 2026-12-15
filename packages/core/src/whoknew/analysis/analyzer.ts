@@ -77,3 +77,17 @@ export function createAnalyzer(
   };
   return analyzer;
 }
+
+/** The notes of a list of events, one after the other; an event with no note is reported through `onSkip`. */
+export async function analyseEvents(
+  analyzer: Analyzer,
+  events: readonly NewsEvent[],
+  onSkip?: (reason: string) => void,
+): Promise<WhoKnewNote[]> {
+  const notes: WhoKnewNote[] = [];
+  for (const event of events) {
+    const note = await analyzer.analyze(event, onSkip);
+    if (note) notes.push(note);
+  }
+  return notes;
+}
