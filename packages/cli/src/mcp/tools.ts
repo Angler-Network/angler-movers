@@ -22,7 +22,8 @@ import { withOlder } from '../older-line.ts';
 import { storedNoteLine } from '../stored-note.ts';
 import { attributed, evidenceMarkdown, movesMarkdown } from './markdown.ts';
 import { guard, ok } from './result.ts';
-import { markdown, registerStoreTools } from './store-tools.ts';
+import { markdown } from './store-context.ts';
+import { registerStoreTools } from './store-tools.ts';
 
 export type ToolContext = {
   config: Config;
