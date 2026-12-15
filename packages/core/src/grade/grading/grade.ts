@@ -28,8 +28,7 @@ export function withoutPriceJump(outcome: Outcome, maxRiseTimes: number): Outcom
 }
 
 export type PriceLookup =
-  | { ok: true; price: GradedPrice }
-  | { ok: false; reason: 'missing' | 'too_old' };
+  { ok: true; price: GradedPrice } | { ok: false; reason: 'missing' | 'too_old' };
 
 const CLOSE = 4;
 /** The move is rounded before it is banded, so a move of exactly an edge is not pushed under it by float error. */

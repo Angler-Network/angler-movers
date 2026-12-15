@@ -4,10 +4,7 @@ import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 
 /** What the trades before the news were, by fixed rules over stored figures; the model writes none of it. */
 export type VerdictLabel =
-  | 'unusual-buying'
-  | 'unusual-selling'
-  | 'nothing-unusual'
-  | 'not-enough-data';
+  'unusual-buying' | 'unusual-selling' | 'nothing-unusual' | 'not-enough-data';
 
 export const VERDICT_TEXT: Record<VerdictLabel, string> = {
   'unusual-buying': 'Unusual buying before',

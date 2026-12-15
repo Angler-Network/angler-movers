@@ -31,11 +31,7 @@ export interface ProcessorDeps {
 }
 
 export type SkipKind =
-  | MapSkip
-  | SubjectSkipKind
-  | TitleKind
-  | 'flagged late'
-  | 'duplicate of an earlier item';
+  MapSkip | SubjectSkipKind | TitleKind | 'flagged late' | 'duplicate of an earlier item';
 
 /** What became of one tag of a news item (or of the whole item, when it was decided before). */
 export type Decision = { kind: 'event' } | { kind: 'known' } | { kind: 'skip'; reason: SkipKind };

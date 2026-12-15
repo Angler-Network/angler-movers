@@ -4,10 +4,7 @@ import { namedAnywhere, subjectMatch } from './subject.ts';
 import type { SubjectField, SubjectMatch } from './subject-match.ts';
 
 export type SubjectSkipKind =
-  | EntitySkipKind
-  | 'no coin name from Angler'
-  | 'mentioned in passing'
-  | 'not the subject';
+  EntitySkipKind | 'no coin name from Angler' | 'mentioned in passing' | 'not the subject';
 
 /** What the subject rule says of one tag of one item: the coin it names and where the item names it, or why it is not the subject. */
 export type SubjectVerdict =

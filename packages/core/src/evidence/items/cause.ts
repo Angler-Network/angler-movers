@@ -5,12 +5,7 @@ import { noteChangeItem } from './move-change.ts';
 
 /** What the data shows next to a move, by fixed rules: the first that holds wins, "not known" is a valid answer. */
 export type Cause =
-  | 'with-the-market'
-  | 'with-the-category'
-  | 'news'
-  | 'new-pool'
-  | 'large-trades'
-  | 'unknown';
+  'with-the-market' | 'with-the-category' | 'news' | 'new-pool' | 'large-trades' | 'unknown';
 
 const SEEN_WITH: Record<Exclude<Cause, 'unknown'>, string> = {
   'with-the-market': 'the market',
