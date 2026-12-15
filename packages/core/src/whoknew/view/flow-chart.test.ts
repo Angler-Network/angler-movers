@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Trade } from '../../prenews/index.ts';
+import type { Trade } from '../../trades-before-news/index.ts';
 import { buildFlowChart, withPrices } from './flow-chart.ts';
 
 const MIN = 60_000;

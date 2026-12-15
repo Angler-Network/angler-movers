@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { z } from 'zod';
 import { type ActivityReport, readActivity } from '../arrival/feed/activity.ts';
 import type { Config } from '../config/config.ts';
-import { readBuffer } from '../prenews/buffer-file.ts';
+import { readBuffer } from '../trades-before-news/buffer-file.ts';
 import { isMissingFile } from '../util/files/fs-error.ts';
 import type { Service } from '../util/net/service.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';

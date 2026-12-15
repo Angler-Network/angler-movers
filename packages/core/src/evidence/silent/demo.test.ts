@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import { createPipeline } from '../../explain/index.ts';
 import { renderNote } from '../../note/render/render.ts';
+import { createPipeline } from '../../note-pipeline/index.ts';
 import { fixturesRoot } from '../../util/files/fixtures.ts';
 import { readManifest } from '../../util/files/manifest.ts';
 

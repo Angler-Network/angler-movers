@@ -3,7 +3,6 @@ import { sourceOf } from '../evidence/items/source.ts';
 import { feedBySubject } from '../evidence/news/news-subject.ts';
 import { isSilent, itemsInWindow } from '../evidence/silent/decide.ts';
 import { groundedOnly } from '../note/index.ts';
-import type { BufferState } from '../prenews/index.ts';
 import { type NewsSource, newsRequest } from '../sources/angler/index.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import {
@@ -12,6 +11,7 @@ import {
   receiverOf,
   type TransferSource,
 } from '../sources/solana/index.ts';
+import type { BufferState } from '../trades-before-news/index.ts';
 import { errorName } from '../util/error-name.ts';
 import { createHourCap } from '../util/hour-cap.ts';
 import { MS_PER_SEC } from '../util/time.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import { UnknownTokenError } from '../../explain/resolve.ts';
+import { UnknownTokenError } from '../../note-pipeline/resolve.ts';
 import { type NewsFeed, type NewsItem, NewsNotReadError } from '../../sources/angler/index.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { noNoteAnswer } from './no-note.ts';

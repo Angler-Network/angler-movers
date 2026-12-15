@@ -9,14 +9,13 @@ export * from './early-active/index.ts';
 export * from './evidence/index.ts';
 export * from './evidence/silent/index.ts';
 export * from './evidence/split/index.ts';
-export * from './explain/index.ts';
-export * from './followup/index.ts';
 export * from './grade/index.ts';
 export * from './model.ts';
-export * from './moving/index.ts';
+export * from './moving-now/index.ts';
 export * from './note/index.ts';
-export * from './prenews/index.ts';
-export * from './run/index.ts';
+export * from './note-pipeline/index.ts';
+export * from './one-hour-check/index.ts';
+export * from './run-log/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
 export * from './sources/coingecko/index.ts';
 export {
@@ -32,6 +31,7 @@ export {
 export * from './status/index.ts';
 export * from './store/index.ts';
 export { countOlder, type OlderCounts } from './store/older-notes.ts';
+export * from './trades-before-news/index.ts';
 export { base58Address } from './util/address.ts';
 export { errorName } from './util/error-name.ts';
 export { FixtureError, fixturesRoot } from './util/files/fixtures.ts';

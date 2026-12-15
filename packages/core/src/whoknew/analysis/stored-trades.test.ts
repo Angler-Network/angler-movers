@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Trade } from '../../prenews/index.ts';
+import type { Trade } from '../../trades-before-news/index.ts';
 import { storedTrades } from './stored-trades.ts';
 
 const trade = (at: number, usd: number, anomalous = false): Trade => ({

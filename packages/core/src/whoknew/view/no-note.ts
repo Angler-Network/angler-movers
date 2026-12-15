@@ -2,7 +2,7 @@ import { mapSymbol } from '../../arrival/feed/map-token.ts';
 import type { Config } from '../../config/config.ts';
 import { feedBySubject } from '../../evidence/news/news-subject.ts';
 import { unreadReason } from '../../evidence/silent/index.ts';
-import { UnknownTokenError } from '../../explain/resolve.ts';
+import { UnknownTokenError } from '../../note-pipeline/resolve.ts';
 import type { NewsSource } from '../../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing, tokenSymbol } from '../../sources/coingecko/index.ts';
 import { base58Address } from '../../util/address.ts';

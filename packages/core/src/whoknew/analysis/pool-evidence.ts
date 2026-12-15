@@ -3,6 +3,9 @@ import { foreignTitle, matchPlace, titleLabel } from '../../arrival/subject/tran
 import type { Config } from '../../config/config.ts';
 import { anglerSource, sourceOf } from '../../evidence/items/source.ts';
 import { candleSeconds } from '../../evidence/items/window.ts';
+import type { RelatedSource } from '../../sources/angler/related.ts';
+import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
+import type { TransferSource } from '../../sources/solana/index.ts';
 import {
   analyzeFlow,
   type FlowEvidenceContext,
@@ -10,10 +13,7 @@ import {
   type PoolRef,
   poolFlow,
   rangeSeries,
-} from '../../prenews/index.ts';
-import type { RelatedSource } from '../../sources/angler/related.ts';
-import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
-import type { TransferSource } from '../../sources/solana/index.ts';
+} from '../../trades-before-news/index.ts';
 import { errorName } from '../../util/error-name.ts';
 import { iso, MS_PER_SEC } from '../../util/time.ts';
 import { buildFlowChart } from '../view/flow-chart.ts';

@@ -168,17 +168,17 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   detect/              finds sharp moves (gainers, losers, trending pools, followed tokens)
   evidence/            turns the data of one move into numbered evidence: collect/ (reads the sources), items/ (builds the items), news/ (news items); split/ and silent/ build two sections of it
   note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check
-  prenews/             reads the trades before a publication time
+  trades-before-news/  reads the trades before a publication time
   arrival/             news arrival for Who knew: feed/ (realtime channel, poll, seen store), subject/ (the rule that links a news item to a coin)
   whoknew/             the Who knew note: watch/ (watcher and backfill), analysis/, repeat/ (repeat early buyers), view/ (view text), commit/ (record on chain)
   early-active/        notes for watched wallets that buy a token with no news
-  followup/            the one-hour check of a note
+  one-hour-check/      the one-hour check of a note
   grade/               self-grading of the calls of a note: schema/ (stored shapes), calls/ (the three calls of a note), grading/ (the grader and its store), report/ (the record shown); model/ holds the models and their training code
   backtest/            the backtest: record/ (reads and stores the raw pools), table/ (rows, classes, split), replay/ (the scans a watcher would have made)
   wallet/              wallet follow
   alerts/              matching for the Telegram alerts bot
-  explain/             one pipeline from a token to a stored note (Ask the agent)
-  agent/, moving/, run/, status/, store/   JSON views, the Moving now list, the run log, service status, note files
+  note-pipeline/       one pipeline from a token to a stored note (Ask the agent)
+  agent/, moving-now/, run-log/, status/, store/   JSON views, the Moving now list, the run log, service status, note files
   recorder/            records the demo fixtures: steps/ (what is recorded) and io/ (pacing, staging, transport)
   testing/             helpers for tests only
 packages/core/fixtures recorded API responses for demo mode
@@ -210,7 +210,7 @@ The code in this repository was written from 8 December 2026 for the hackathon. 
 
 | Piece | What it does | Code |
 | --- | --- | --- |
-| Who knew pipeline | Reads the trades of a token's pools before each news item with the CoinGecko trades range route, compares them with the earlier flow and writes the note by fixed rules | `packages/core/src/whoknew`, `packages/core/src/prenews` |
+| Who knew pipeline | Reads the trades of a token's pools before each news item with the CoinGecko trades range route, compares them with the earlier flow and writes the note by fixed rules | `packages/core/src/whoknew`, `packages/core/src/trades-before-news` |
 | Repeat early buyers | Lists the wallets that were among the largest buyers before more than one news item | `packages/core/src/whoknew/repeat/repeat.ts` |
 | Move detector | Finds sharp moves in gainers, losers, trending pools and followed tokens | `packages/core/src/detect` |
 | Evidence collector | Reads price, liquidity, pools, holders, news and Solana facts for a move, each as a stored figure with its source | `packages/core/src/evidence` |
