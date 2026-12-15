@@ -1,7 +1,7 @@
 /**
  * Builds the reports that read every stored note once the server starts, so the first visitor
  * after a deploy gets the home, Wallets and Active pages from the kept copy, not a build of many seconds.
- * The pages and this hook share the copy through `globalThis` (src/kept.ts). A failed build is
+ * The pages and this hook share the copy through `globalThis` (src/lib/kept.ts). A failed build is
  * logged; the page then builds the report on its first visit, as before.
  */
 export async function register(): Promise<void> {

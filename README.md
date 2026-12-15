@@ -158,6 +158,37 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 - **Record of a note on chain.** With `NOTE_COMMIT_SECRET_KEY` set, the agent writes one SPL Memo transaction with the SHA-256 of what the note says before the price after. `movers whoknew verify <id>` reads the memo from the chain and compares the two hashes. The key is never logged or shown, and demo mode sends nothing.
 - **Explorer links.** Every mint, buyer wallet and transaction in a note links to an explorer (`SOLANA_EXPLORER_URL`, Solscan by default).
 
+## Project structure
+
+```
+packages/core/src      the agent logic: everything the CLI, the MCP server and the web view call
+  config/              env variables read once, validated, typed (the only reader of process.env)
+  util/                shared helpers: time, address, http and failure handling, fixtures reader, file writes
+  sources/             clients for CoinGecko, Angler and Solana, with a schema for every response
+  detect/              finds sharp moves (gainers, losers, trending pools, followed tokens)
+  evidence/            turns the data of one move into numbered evidence; split/ and silent/ build two sections of it
+  note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check
+  prenews/             reads the trades before a publication time
+  arrival/             news arrival for Who knew (realtime channel and poll)
+  whoknew/             the Who knew note: watch/ (watcher and backfill), analysis/, repeat/ (repeat early buyers), view/ (view text), commit/ (record on chain)
+  early-active/        notes for watched wallets that buy a token with no news
+  followup/            the one-hour check of a note
+  grade/               self-grading of the calls of a note; model/ holds the models and their training code
+  backtest/            the backtest table and its recorder
+  wallet/              wallet follow
+  alerts/              matching for the Telegram alerts bot
+  explain/             one pipeline from a token to a stored note (Ask the agent)
+  agent/, moving/, run/, status/, store/   JSON views, the Moving now list, the run log, service status, note files
+  recorder/            records the demo fixtures
+  testing/             helpers for tests only
+packages/core/fixtures recorded API responses for demo mode
+packages/cli/src       the movers command: commands/, channels/ (Telegram, Discord, alerts bot), mcp/ (MCP server), testing/
+apps/web               the Next.js app: app/ (pages and routes), components/ (layout, note, who-knew, grades, home, ui), src/ (helpers by feature)
+backtest/              the committed backtest table, models and results
+e2e/, system/          browser tests and tests of the built app
+docs/                  the guides listed below
+```
+
 ## More
 
 | Page | What it holds |
