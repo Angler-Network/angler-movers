@@ -1,7 +1,7 @@
 import { entitySkip } from '../arrival/subject/entities.ts';
 import type { SubjectField } from '../arrival/subject/subject-match.ts';
 import { subjectVerdict } from '../arrival/subject/verdict.ts';
-import type { FollowUpOutcome, TokenRef } from '../model.ts';
+import type { FollowUpOutcome, TokenRef } from '../data-model.ts';
 import type { NewsFeed, NewsItem, NewsText } from '../sources/angler/index.ts';
 
 const PRIMARY = 'primary';

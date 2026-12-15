@@ -48,6 +48,8 @@ export {
   showsCoingecko,
 } from './render/cited.ts';
 export type { NoteFormat } from './render/dialects.ts';
+export { firstSentences, type PostCard, shownFigure } from './render/move-post-card.ts';
+export { terminalMoveNote } from './render/move-terminal.ts';
 export {
   evidenceById,
   type NoteSegment,
@@ -55,7 +57,6 @@ export {
   toPlainText,
   UngroundedNoteError,
 } from './render/placeholders.ts';
-export { firstSentences, type PostCard, shownFigure } from './render/post-card.ts';
 export {
   DEMO_POST_TEXT,
   plainHeadline,
@@ -64,5 +65,4 @@ export {
   SHORT_POST_TEXT,
 } from './render/render.ts';
 export { allSentences } from './render/sections.ts';
-export { terminalMoveNote } from './render/terminal.ts';
 export { draftRejection, writeDraft, writeNote } from './write.ts';

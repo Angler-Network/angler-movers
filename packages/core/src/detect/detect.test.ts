@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type Config, loadConfig } from '../config/config.ts';
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { withYoungPool } from '../testing/coingecko.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../util/files/fixtures.ts';

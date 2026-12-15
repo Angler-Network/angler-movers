@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type Evidence, evidenceSchema, type Move } from '../../model.ts';
+import { type Evidence, evidenceSchema, type Move } from '../../data-model.ts';
 import { NewsNotReadError } from '../../sources/angler/index.ts';
 import { AT, demo, fixtureMoves, limits, sources } from '../../testing/evidence.ts';
 import {

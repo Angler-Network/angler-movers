@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { storyKeys } from '../../arrival/subject/kind.ts';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { isCurrent } from '../../store/format.ts';
 import { leadPool, numberOf } from '../analysis/verdict.ts';
 import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';

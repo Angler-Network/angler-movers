@@ -1,4 +1,4 @@
-import type { Source } from '../../model.ts';
+import type { Source } from '../../data-model.ts';
 import { NEWS_ENDPOINT } from '../../sources/angler/index.ts';
 
 /** The CoinGecko page and route a response came from; `url` names the page of a pool or a token instead. */

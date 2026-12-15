@@ -1,3 +1,4 @@
+import type { Evidence, Move } from '../data-model.ts';
 import type { EvidenceDraft } from '../evidence/collect/draft.ts';
 import {
   ohlcvItems,
@@ -10,7 +11,6 @@ import {
 } from '../evidence/items/coingecko-items.ts';
 import { noteMove, withNoteChange } from '../evidence/items/move-change.ts';
 import { youngPoolCandles } from '../evidence/items/window.ts';
-import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { mapLimit } from '../util/concurrency.ts';
 import { errorName } from '../util/error-name.ts';

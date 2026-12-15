@@ -18,7 +18,7 @@ Core modules (one job each):
 | --- | --- |
 | `config/config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
 | `util/net/http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
-| `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
+| `data-model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
 | `sources/coingecko` | CoinGecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
 | `sources/angler` | Angler news client: news by coin and time window. |
 | `sources/solana` | Solana RPC reader: supply, mint and freeze authority, and the token accounts of a wallet. |

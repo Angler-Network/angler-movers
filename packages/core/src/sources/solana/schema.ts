@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { Source } from '../../model.ts';
+import type { Source } from '../../data-model.ts';
 import { base58Address } from '../../util/address.ts';
 import { rawAmount } from '../../util/raw-amount.ts';
 

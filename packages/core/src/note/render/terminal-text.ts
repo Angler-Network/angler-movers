@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { citedSources } from './cited.ts';
 
 /** News text comes from third parties: a control character in a title must not reach a terminal. */

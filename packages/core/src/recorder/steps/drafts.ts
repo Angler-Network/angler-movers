@@ -1,8 +1,8 @@
 import type { Config } from '../../config/config.ts';
+import type { Evidence } from '../../data-model.ts';
 import { collectEvidence } from '../../evidence/collect/collect.ts';
 import { withNoteChange } from '../../evidence/items/move-change.ts';
 import { SECTION_KINDS, silentSettings } from '../../evidence/silent/index.ts';
-import type { Evidence } from '../../model.ts';
 import {
   llmFixturesDir,
   loadNoteFixtures,

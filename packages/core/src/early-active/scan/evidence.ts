@@ -1,7 +1,7 @@
+import type { Source } from '../../data-model.ts';
 import { type EvidenceDraft, entry } from '../../evidence/collect/draft.ts';
 import { explorerSource, sourceOf } from '../../evidence/items/source.ts';
 import { newsCheckItems } from '../../evidence/silent/evidence.ts';
-import type { Source } from '../../model.ts';
 import type { NewsRequest } from '../../sources/angler/index.ts';
 import { explorerPageUrl } from '../../sources/solana/index.ts';
 import type { ExplorerPaths } from '../../trades-before-news/index.ts';

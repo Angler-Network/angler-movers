@@ -1,3 +1,4 @@
+import type { Evidence, NoteDraft } from '../../data-model.ts';
 import {
   CANDLES_RANGE_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
@@ -11,7 +12,6 @@ import {
   PRICE_WINDOW_LABEL,
   TOKEN_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence, NoteDraft } from '../../model.ts';
 import { type GroundingIssue, placeholderIds } from '../grounding.ts';
 import { headlineText } from '../headline-text.ts';
 

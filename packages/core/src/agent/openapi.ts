@@ -1,6 +1,6 @@
 import { z } from 'zod';
+import { noteSchema } from '../data-model.ts';
 import { gradeSchema } from '../grade/schema/grade-schema.ts';
-import { noteSchema } from '../model.ts';
 import { repeatReportSchema } from '../whoknew/repeat/repeat.ts';
 import {
   moveSummarySchema,

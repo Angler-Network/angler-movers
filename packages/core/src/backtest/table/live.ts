@@ -1,5 +1,5 @@
 import type { Config } from '../../config/config.ts';
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { MS_PER_SEC, SEC_PER_DAY } from '../../util/time.ts';
 import { buildSeries } from '../replay/series.ts';

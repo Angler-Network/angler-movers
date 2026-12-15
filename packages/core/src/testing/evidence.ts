@@ -1,6 +1,6 @@
 import { loadConfig } from '../config/config.ts';
+import type { Move } from '../data-model.ts';
 import type { EvidenceSources } from '../evidence/collect/collect.ts';
-import type { Move } from '../model.ts';
 import {
   createNewsSource,
   type NewsFeed,

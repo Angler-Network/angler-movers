@@ -1,6 +1,6 @@
 import { citedSources } from '../../note/render/cited.ts';
+import { firstSentences, type PostCard, shownFigure } from '../../note/render/move-post-card.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';
-import { firstSentences, type PostCard, shownFigure } from '../../note/render/post-card.ts';
 import {
   VERDICT_TEXT,
   type VerdictLabel,

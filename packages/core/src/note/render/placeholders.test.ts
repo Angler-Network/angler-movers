@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { EVIDENCE, MOVE } from '../../testing/note-evidence.ts';
 import { formatValue } from '../format.ts';
 import { citedSources, showsCoingecko } from './cited.ts';

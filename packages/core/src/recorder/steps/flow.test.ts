@@ -2,7 +2,7 @@ import { mkdir, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import type { NoteModel } from '../../note/llm/provider.ts';
 import type { ApiNewsPage } from '../../sources/angler/schema.ts';
 import { type Rpc, RpcError } from '../../sources/solana/index.ts';

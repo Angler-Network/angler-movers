@@ -1,4 +1,4 @@
-import type { Evidence, Note, Source } from '../../model.ts';
+import type { Evidence, Note, Source } from '../../data-model.ts';
 import { placeholderIds } from '../grounding.ts';
 import { allSentences } from './sections.ts';
 

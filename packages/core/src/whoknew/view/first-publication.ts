@@ -1,7 +1,7 @@
 import type { Config } from '../../config/config.ts';
+import type { Evidence } from '../../data-model.ts';
 import { entry, numberKeyed } from '../../evidence/collect/draft.ts';
 import { anglerSource, explorerSource } from '../../evidence/items/source.ts';
-import type { Evidence } from '../../model.ts';
 import { RELATED_ENDPOINT, type RelatedItem } from '../../sources/angler/related.ts';
 import { citableUrl } from '../../sources/angler/schema.ts';
 import { MS_PER_SEC } from '../../util/time.ts';

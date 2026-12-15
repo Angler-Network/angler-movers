@@ -1,6 +1,6 @@
 import type { SubjectMatch } from '../../arrival/subject/subject-match.ts';
 import { matchPlace } from '../../arrival/subject/translation.ts';
-import type { NoteDraft } from '../../model.ts';
+import type { NoteDraft } from '../../data-model.ts';
 import { plural } from '../../note/index.ts';
 import type { Receiver } from '../../sources/solana/index.ts';
 import type { SeriesFlow } from '../../trades-before-news/index.ts';

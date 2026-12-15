@@ -1,4 +1,4 @@
-import type { NoteDraft } from '../../model.ts';
+import type { NoteDraft } from '../../data-model.ts';
 
 type Sentence = NoteDraft['sentences'][number];
 export type Ids = ReadonlyMap<string, string>;

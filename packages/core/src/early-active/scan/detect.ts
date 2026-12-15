@@ -19,7 +19,7 @@ import type { WhoKnewNote } from '../../whoknew/note-schema.ts';
 import { repeatEarlyBuyers } from '../../whoknew/repeat/repeat.ts';
 import { buildEarlyActive } from '../note/build.ts';
 import { type EarlierBuy, earlierBuys } from '../note/earlier.ts';
-import type { EarlyActiveNote } from '../note/model.ts';
+import type { EarlyActiveNote } from '../note/note-schema.ts';
 import type { EarlyActiveStore } from '../store.ts';
 import type { BuildInput } from './evidence.ts';
 import { type Buy, type Candidate, watchedBuys } from './signal.ts';

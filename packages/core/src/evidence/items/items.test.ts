@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import type { NewsItem } from '../../sources/angler/index.ts';
 import { buildFacts, type RawMint } from '../../sources/solana/index.ts';
 import { AT, fixtureMoves, limits, sources } from '../../testing/evidence.ts';

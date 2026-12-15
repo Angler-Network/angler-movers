@@ -1,4 +1,4 @@
-import type { FlowChartData } from '../../who-knew/flow-chart-data.ts';
+import type { FlowChartData } from '../../../src/who-knew/flow-chart-data.ts';
 
 /** The colours the chart of the image takes from the drawing: the dark tokens of the site, as RGB. */
 export interface ChartColors {

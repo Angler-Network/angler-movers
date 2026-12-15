@@ -105,8 +105,9 @@ export {
 export { createWhoKnew, type WhoKnew } from './service.ts';
 export { PUBLICATION_OUTCOME_TEXT } from './view/first-publication.ts';
 export type { FlowChart } from './view/flow-chart.ts';
-export { whoKnewCard } from './view/post-card.ts';
 export { priceAfterUpdated } from './view/price-after-updated.ts';
+export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './view/token-answer.ts';
+export { whoKnewCard } from './view/who-knew-post-card.ts';
 export {
   horizonWords,
   type ResultGroup,
@@ -115,9 +116,8 @@ export {
   resultText,
   signedPct,
   type WhoKnewResult,
-} from './view/result.ts';
-export { terminalNote } from './view/terminal.ts';
-export { boundedAnswer, NOT_READ_YET, type TokenAnswer } from './view/token-answer.ts';
+} from './view/who-knew-result.ts';
+export { terminalNote } from './view/who-knew-terminal.ts';
 export { type BackfillDeps, type BackfillResult, backfillWhoKnew } from './watch/backfill.ts';
 export { type BackfillOptions, runBackfill } from './watch/backfill-live.ts';
 export type { Watcher } from './watch/watcher.ts';

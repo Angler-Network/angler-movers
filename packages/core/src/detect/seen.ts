@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { moveSchema } from '../model.ts';
+import { moveSchema } from '../data-model.ts';
 import { writeFileAtomic } from '../util/files/atomic-file.ts';
 import { MS_PER_SEC } from '../util/time.ts';
 

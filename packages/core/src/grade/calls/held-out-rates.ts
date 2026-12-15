@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { heldOutReports } from '../report/report.ts';
 import type { Results } from '../schema/results-schema.ts';
 

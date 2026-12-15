@@ -5,7 +5,7 @@ import { present, say, type Tagged } from '../../whoknew/view/sentence.ts';
 import { type BuildInput, evidenceItems, type Group, groupBuys } from '../scan/evidence.ts';
 import type { EarlierBuy } from './earlier.ts';
 import { EARLIER_START } from './fold.ts';
-import type { EarlyActiveNote } from './model.ts';
+import type { EarlyActiveNote } from './note-schema.ts';
 
 function earlierSentence(
   ids: ReadonlyMap<string, string>,

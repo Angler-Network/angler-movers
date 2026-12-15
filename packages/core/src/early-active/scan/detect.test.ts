@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { checkGrounding } from '../../note/index.ts';
 import { RpcUnavailableError, type TransferSource } from '../../sources/solana/index.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';

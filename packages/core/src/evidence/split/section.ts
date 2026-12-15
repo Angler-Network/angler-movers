@@ -1,4 +1,4 @@
-import type { Evidence, NoteSection } from '../../model.ts';
+import type { Evidence, NoteSection } from '../../data-model.ts';
 import { readSplits } from './items.ts';
 
 export const SPLIT_SECTION_TITLE = 'Before and after the news';

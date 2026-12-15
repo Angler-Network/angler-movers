@@ -1,4 +1,4 @@
-import type { Evidence, NoteSection } from '../../model.ts';
+import type { Evidence, NoteSection } from '../../data-model.ts';
 import { LIQUIDITY_LABEL, POOL_CREATED_LABEL } from '../items/coingecko-items.ts';
 import { holderView } from '../items/holder-types.ts';
 import { LABELS } from './labels.ts';

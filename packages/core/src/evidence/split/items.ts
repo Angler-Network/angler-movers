@@ -1,4 +1,4 @@
-import type { Evidence, Source } from '../../model.ts';
+import type { Evidence, Source } from '../../data-model.ts';
 import { iso } from '../../util/time.ts';
 import type { EvidenceDraft } from '../collect/draft.ts';
 import { entry } from '../collect/draft.ts';

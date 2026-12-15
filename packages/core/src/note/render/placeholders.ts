@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { formatValue } from '../format.ts';
 import { placeholderPattern } from '../grounding.ts';
 

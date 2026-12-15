@@ -1,6 +1,6 @@
 import { newsTitleText } from '../../arrival/subject/translation.ts';
 import type { Config } from '../../config/config.ts';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { formatAddress, formatTime, formatValue } from '../../note/format.ts';
 import { ATTRIBUTION_TEXT } from '../../note/render/cited.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';

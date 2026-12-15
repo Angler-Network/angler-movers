@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 import { mapLimit } from '../util/concurrency.ts';
 import { errorName } from '../util/error-name.ts';

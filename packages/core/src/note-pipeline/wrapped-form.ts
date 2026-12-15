@@ -1,4 +1,4 @@
-import type { TokenRef } from '../model.ts';
+import type { TokenRef } from '../data-model.ts';
 import { type CoingeckoSource, lookupMint } from '../sources/coingecko/index.ts';
 import { mapLimit } from '../util/concurrency.ts';
 

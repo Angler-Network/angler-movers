@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 import { eventScore, rankNotes, strongest } from './rank.ts';
 

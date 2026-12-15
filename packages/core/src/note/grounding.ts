@@ -1,4 +1,4 @@
-import type { Evidence, NoteDraft } from '../model.ts';
+import type { Evidence, NoteDraft } from '../data-model.ts';
 
 /** A new regex per call: a shared /g regex would keep `lastIndex` state between uses. */
 export const placeholderPattern = (): RegExp => /\{(e\d+)\}/g;

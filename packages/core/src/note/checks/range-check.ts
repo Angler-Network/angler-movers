@@ -1,10 +1,10 @@
+import type { Evidence } from '../../data-model.ts';
 import {
   CANDLES_RANGE_LABEL,
   HIGH_LABEL,
   LOW_LABEL,
   PRICE_CHANGE_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence } from '../../model.ts';
 import { type GroundingIssue, placeholderIds } from '../grounding.ts';
 
 type Text = { where: GroundingIssue['where']; text: string };

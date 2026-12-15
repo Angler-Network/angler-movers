@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import { AT, sources } from '../../testing/evidence.ts';
 import { CATEGORY_CHANGE_LABEL, collectCategory } from './fetch-coingecko.ts';
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { Evidence } from '../../data-model.ts';
 import {
   CANDLES_RANGE_LABEL,
   HIGH_LABEL,
@@ -6,7 +7,6 @@ import {
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence } from '../../model.ts';
 import { rangeIssues } from './range-check.ts';
 
 const SOURCE = {

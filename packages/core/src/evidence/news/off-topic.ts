@@ -1,4 +1,4 @@
-import type { Note } from '../../model.ts';
+import type { Note } from '../../data-model.ts';
 import { placeholderIds } from '../../note/grounding.ts';
 import { feedUnread } from '../silent/silent-hint.ts';
 import { splitNewsLabels } from '../split/items.ts';

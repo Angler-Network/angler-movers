@@ -1,4 +1,4 @@
-import type { Source } from '../../../model.ts';
+import type { Source } from '../../../data-model.ts';
 import { withoutTrailingSlash } from '../../../util/net/url.ts';
 import type { RawMint, TokenFacts } from '../schema.ts';
 

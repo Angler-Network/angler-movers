@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Note } from '../../model.ts';
+import type { Note } from '../../data-model.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import { EVIDENCE, MOVE } from '../../testing/note-evidence.ts';
-import { terminalMoveNote } from './terminal.ts';
+import { terminalMoveNote } from './move-terminal.ts';
 
 const options = { coingeckoUrl: 'https://www.coingecko.com/en/api/' };
 

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { evidenceIdSchema, evidenceSchema, noteDraftSchema } from '../model.ts';
+import { evidenceIdSchema, evidenceSchema, noteDraftSchema } from '../data-model.ts';
 import { formatSchema } from '../store/format.ts';
 import { poolTradesSchema } from './analysis/stored-trades.ts';
 import { flowChartSchema } from './view/flow-chart.ts';

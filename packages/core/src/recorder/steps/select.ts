@@ -1,4 +1,4 @@
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import { type ApiNewsPage, toNewsItems } from '../../sources/angler/schema.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
 

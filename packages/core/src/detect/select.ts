@@ -1,4 +1,4 @@
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import type { Candidate } from './candidates.ts';
 import { isSeen, type SeenEntry } from './seen.ts';
 

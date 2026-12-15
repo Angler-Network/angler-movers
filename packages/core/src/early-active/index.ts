@@ -1,6 +1,6 @@
 export { buildEarlyActive } from './note/build.ts';
 export { foldEarlier } from './note/fold.ts';
-export { type EarlyActiveNote, earlyActiveNoteSchema } from './note/model.ts';
+export { type EarlyActiveNote, earlyActiveNoteSchema } from './note/note-schema.ts';
 export {
   EARLY_INTRO,
   EARLY_LIMITS,
