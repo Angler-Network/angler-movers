@@ -11,18 +11,18 @@ import { isKeyRejected } from '../util/failure.ts';
 import { fixturesRoot } from '../util/fixtures.ts';
 import { stablecoinCategory } from '../util/stablecoin.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
-import { type Activity, openActivity } from './activity.ts';
-import type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
-import { backfill, runPoll, skippedLine } from './poll.ts';
+import { type Activity, openActivity } from './feed/activity.ts';
+import type { NewsEvent, NewsEventHandler, NewsLog } from './feed/event.ts';
+import { backfill, runPoll, skippedLine } from './feed/poll.ts';
 import {
   createProcessor,
   type Decision,
   type NewsProcessor,
   type ProcessorDeps,
   reason,
-} from './process.ts';
-import { listenRealtime } from './realtime.ts';
-import { openSeenStore, type SeenStore } from './seen.ts';
+} from './feed/process.ts';
+import { listenRealtime } from './feed/realtime.ts';
+import { openSeenStore, type SeenStore } from './feed/seen.ts';
 
 export {
   type Activity,
@@ -31,11 +31,11 @@ export {
   NOT_SOLANA,
   openActivity,
   readActivity,
-} from './activity.ts';
-export { soleSubject } from './entities.ts';
-export type { NewsEvent, NewsEventHandler, NewsLog } from './event.ts';
-export { titleKind } from './kind.ts';
-export { type NewsTitles, newsTitles, newsTitleText } from './translation.ts';
+} from './feed/activity.ts';
+export type { NewsEvent, NewsEventHandler, NewsLog } from './feed/event.ts';
+export { soleSubject } from './subject/entities.ts';
+export { titleKind } from './subject/kind.ts';
+export { type NewsTitles, newsTitles, newsTitleText } from './subject/translation.ts';
 
 /** What decides whether a news item is an event, the same for the watcher and for an item asked for by hand. */
 const rulesOf = (config: Config, source: CoingeckoSource) => ({

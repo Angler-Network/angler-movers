@@ -1,5 +1,5 @@
-import type { SubjectField } from '../../arrival/subject-match.ts';
-import { subjectVerdict } from '../../arrival/verdict.ts';
+import type { SubjectField } from '../../arrival/subject/subject-match.ts';
+import { subjectVerdict } from '../../arrival/subject/verdict.ts';
 import type { NewsFeed, NewsText } from '../../sources/angler/index.ts';
 
 export interface BySubject<T extends NewsText> {

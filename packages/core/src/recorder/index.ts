@@ -1,8 +1,8 @@
-export { recordDrafts } from './drafts.ts';
-export { recordGrades } from './grades.ts';
-export { createPacer } from './pace.ts';
-export { NothingRecordedError, recordFixtures } from './run.ts';
-export { recordSilentMove } from './silent.ts';
-export { createStaging, restoreInterrupted, swapIn } from './staging.ts';
-export { onchainProvider, recordingTransport } from './transport.ts';
-export { recordWhoKnew } from './whoknew.ts';
+export { createPacer } from './io/pace.ts';
+export { createStaging, restoreInterrupted, swapIn } from './io/staging.ts';
+export { onchainProvider, recordingTransport } from './io/transport.ts';
+export { recordDrafts } from './steps/drafts.ts';
+export { recordGrades } from './steps/grades.ts';
+export { NothingRecordedError, recordFixtures } from './steps/run.ts';
+export { recordSilentMove } from './steps/silent.ts';
+export { recordWhoKnew } from './steps/whoknew.ts';

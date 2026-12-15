@@ -1,4 +1,4 @@
-import { mapSymbol } from '../../arrival/map-token.ts';
+import { mapSymbol } from '../../arrival/feed/map-token.ts';
 import type { Config } from '../../config/config.ts';
 import { feedBySubject } from '../../evidence/news/news-subject.ts';
 import { unreadReason } from '../../evidence/silent/index.ts';

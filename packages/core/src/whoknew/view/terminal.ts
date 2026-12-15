@@ -1,4 +1,4 @@
-import { newsTitleText } from '../../arrival/translation.ts';
+import { newsTitleText } from '../../arrival/subject/translation.ts';
 import type { Config } from '../../config/config.ts';
 import type { Evidence } from '../../model.ts';
 import { formatAddress, formatTime, formatValue } from '../../note/format.ts';

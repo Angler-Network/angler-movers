@@ -1,5 +1,5 @@
-import type { NewsEvent } from '../../arrival/event.ts';
-import { foreignTitle, ownTitle } from '../../arrival/translation.ts';
+import type { NewsEvent } from '../../arrival/feed/event.ts';
+import { foreignTitle, ownTitle } from '../../arrival/subject/translation.ts';
 import { numberKeyed } from '../../evidence/collect/draft.ts';
 import { topPools } from '../../evidence/items/coingecko-items.ts';
 import { checkGrounding, describeIssues, UngroundedNoteError } from '../../note/index.ts';

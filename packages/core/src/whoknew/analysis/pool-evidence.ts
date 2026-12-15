@@ -1,5 +1,5 @@
-import type { NewsEvent } from '../../arrival/event.ts';
-import { foreignTitle, matchPlace, titleLabel } from '../../arrival/translation.ts';
+import type { NewsEvent } from '../../arrival/feed/event.ts';
+import { foreignTitle, matchPlace, titleLabel } from '../../arrival/subject/translation.ts';
 import type { Config } from '../../config/config.ts';
 import { anglerSource, sourceOf } from '../../evidence/items/source.ts';
 import { candleSeconds } from '../../evidence/items/window.ts';

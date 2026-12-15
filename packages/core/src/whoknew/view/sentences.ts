@@ -1,5 +1,5 @@
-import type { SubjectMatch } from '../../arrival/subject-match.ts';
-import { matchPlace } from '../../arrival/translation.ts';
+import type { SubjectMatch } from '../../arrival/subject/subject-match.ts';
+import { matchPlace } from '../../arrival/subject/translation.ts';
 import type { NoteDraft } from '../../model.ts';
 import { plural } from '../../note/index.ts';
 import type { SeriesFlow } from '../../prenews/index.ts';

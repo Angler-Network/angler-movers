@@ -169,7 +169,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   evidence/            turns the data of one move into numbered evidence: collect/ (reads the sources), items/ (builds the items), news/ (news items); split/ and silent/ build two sections of it
   note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check
   prenews/             reads the trades before a publication time
-  arrival/             news arrival for Who knew (realtime channel and poll)
+  arrival/             news arrival for Who knew: feed/ (realtime channel, poll, seen store), subject/ (the rule that links a news item to a coin)
   whoknew/             the Who knew note: watch/ (watcher and backfill), analysis/, repeat/ (repeat early buyers), view/ (view text), commit/ (record on chain)
   early-active/        notes for watched wallets that buy a token with no news
   followup/            the one-hour check of a note
@@ -179,7 +179,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   alerts/              matching for the Telegram alerts bot
   explain/             one pipeline from a token to a stored note (Ask the agent)
   agent/, moving/, run/, status/, store/   JSON views, the Moving now list, the run log, service status, note files
-  recorder/            records the demo fixtures
+  recorder/            records the demo fixtures: steps/ (what is recorded) and io/ (pacing, staging, transport)
   testing/             helpers for tests only
 packages/core/fixtures recorded API responses for demo mode
 packages/cli/src       the movers command: commands/, channels/ (Telegram, Discord, alerts bot), mcp/ (MCP server), testing/
