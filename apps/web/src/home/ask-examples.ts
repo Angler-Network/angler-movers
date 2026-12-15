@@ -1,5 +1,5 @@
 import type { Note } from '@angler-movers/core';
-import type { AskExample } from '@/components/ask-form.tsx';
+import type { AskExample } from '@/components/home/ask-form.tsx';
 
 const EXAMPLES = 3;
 

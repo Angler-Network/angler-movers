@@ -1,7 +1,7 @@
 'use client';
 
 import { TriangleAlert } from 'lucide-react';
-import { StateFrame } from '@/components/state-frame.tsx';
+import { StateFrame } from '@/components/layout/state-frame.tsx';
 
 /** A page that failed to render: one card with the next step, the rest of the site still works. */
 export default function PageError({

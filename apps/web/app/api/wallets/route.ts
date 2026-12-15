@@ -1,6 +1,6 @@
 import { loadConfig } from '@/src/core.ts';
-import { json, rateLimited } from '@/src/lib/api';
-import { repeatBuyersReport } from '@/src/who-knew/who-knew';
+import { json, rateLimited } from '@/src/lib/api.ts';
+import { repeatBuyersReport } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';
 
