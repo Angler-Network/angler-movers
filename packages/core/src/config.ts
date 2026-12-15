@@ -165,6 +165,8 @@ const envSchema = z
     WEB_EARLY_EARLIER_SHOWN: z.coerce.number().int().min(0).max(100).default(3),
     // Seconds a web process keeps the repeat early buyers report and the CoinGecko lines of its wallets. A visit past it is served the kept copy while a new one is built; 0 builds it on every visit.
     WEB_REPORT_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(60),
+    // Seconds a web process keeps what the home page reads from the store and CoinGecko. A visit past it is served the kept copy while a new one is built; 0 builds it on every visit.
+    WEB_HOME_CACHE_SEC: z.coerce.number().int().min(0).max(3_600).default(15),
     // A list card keeps this many characters of Angler's English summary of a post that is not in English; the note page holds the whole text.
     WEB_CARD_SUMMARY_CHARS: z.coerce.number().int().min(40).max(1_000).default(120),
     // The JSON routes under /api: seconds a client or a cache may keep an answer, and requests one address may make in a minute.
@@ -314,6 +316,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     webWhoKnewPageSize: env.WEB_WHOKNEW_PAGE_SIZE,
     webEarlyEarlierShown: env.WEB_EARLY_EARLIER_SHOWN,
     webReportCacheSec: env.WEB_REPORT_CACHE_SEC,
+    webHomeCacheSec: env.WEB_HOME_CACHE_SEC,
     webCardSummaryChars: env.WEB_CARD_SUMMARY_CHARS,
     webApi: { cacheSec: env.WEB_API_CACHE_SEC, ratePerMin: env.WEB_API_RATE_PER_MIN },
     webMarket: { cacheSec: env.WEB_MARKET_CACHE_SEC },
