@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { type Config, ConfigError } from '../../config/config.ts';
 import { endpointOf, type Request, type Transport } from '../../sources/coingecko/index.ts';
 import { fetchJson } from '../../util/net/http.ts';
+import { once } from '../../util/once.ts';
 import type { Pacer } from './pace.ts';
 
 export type OnchainProvider = 'coingecko' | 'geckoterminal';
@@ -44,19 +45,18 @@ export function recordingTransport(config: Config, pacer: Pacer): Transport {
   if (!apiKey && tier !== 'demo') {
     throw new ConfigError('Recording without a CoinGecko key needs COINGECKO_API_TIER=demo');
   }
-  const answers = new Map<string, Promise<unknown>>();
+  const asked = once(
+    (request: Request<z.ZodType>) => {
+      const { url, headers } = target(config, request);
+      return pacer(() =>
+        fetchJson(url, request.schema, endpointOf(request), 'coingecko', config.httpTimeoutMs, {
+          headers,
+        }),
+      );
+    },
+    (request) => target(config, request).url,
+  );
 
-  return <S extends z.ZodType>(request: Request<S>): Promise<z.infer<S>> => {
-    const { url, headers } = target(config, request);
-    const known = answers.get(url);
-    if (known) return known as Promise<z.infer<S>>;
-    const run = pacer(() =>
-      fetchJson(url, request.schema, endpointOf(request), 'coingecko', config.httpTimeoutMs, {
-        headers,
-      }),
-    );
-    answers.set(url, run);
-    run.catch(() => answers.delete(url));
-    return run;
-  };
+  return <S extends z.ZodType>(request: Request<S>): Promise<z.infer<S>> =>
+    asked(request) as Promise<z.infer<S>>;
 }
