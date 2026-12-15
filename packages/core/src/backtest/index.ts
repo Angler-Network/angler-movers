@@ -1,5 +1,5 @@
 export type { BacktestConfig } from './config.ts';
-export { type LiveMove, liveFeatures } from './live.ts';
+export { type LiveMove, liveFeatures } from './table/live.ts';
 export {
   type BacktestLabel,
   type BacktestManifest,
@@ -7,4 +7,4 @@ export {
   backtestLabelSchema,
   backtestManifestSchema,
   backtestRowSchema,
-} from './row-schema.ts';
+} from './table/row-schema.ts';

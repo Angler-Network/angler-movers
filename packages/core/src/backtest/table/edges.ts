@@ -1,4 +1,4 @@
-import type { BacktestConfig } from './config.ts';
+import type { BacktestConfig } from '../config.ts';
 import type { BacktestRow } from './row-schema.ts';
 
 const EDGE_DECIMALS = 2;

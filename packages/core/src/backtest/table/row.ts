@@ -1,13 +1,13 @@
 import type { z } from 'zod';
-import type { GradeConfig } from '../grade/config.ts';
-import type { Move } from '../model.ts';
-import { MS_PER_SEC } from '../util/time.ts';
+import type { GradeConfig } from '../../grade/config.ts';
+import type { Move } from '../../model.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
+import type { PoolRef, tokenInfoFileSchema, tradesFileSchema } from '../record/raw.ts';
+import type { FoundMove } from '../replay/replay.ts';
+import type { Series } from '../replay/series.ts';
 import { featuresAt } from './features.ts';
 import { labelMove } from './label.ts';
-import type { PoolRef, tokenInfoFileSchema, tradesFileSchema } from './raw.ts';
-import type { FoundMove } from './replay.ts';
 import type { BacktestRow } from './row-schema.ts';
-import type { Series } from './series.ts';
 
 type TradesFile = z.infer<typeof tradesFileSchema>;
 type TokenInfoFile = z.infer<typeof tokenInfoFileSchema>;

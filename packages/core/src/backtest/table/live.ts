@@ -1,9 +1,9 @@
-import type { Config } from '../config/config.ts';
-import type { Move } from '../model.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { MS_PER_SEC, SEC_PER_DAY } from '../util/time.ts';
+import type { Config } from '../../config/config.ts';
+import type { Move } from '../../model.ts';
+import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
+import { MS_PER_SEC, SEC_PER_DAY } from '../../util/time.ts';
+import { buildSeries } from '../replay/series.ts';
 import { featuresAt } from './features.ts';
-import { buildSeries } from './series.ts';
 
 /** Candles read beyond the two days the features look back over, so the partly closed newest one never cuts the span. */
 const MARGIN_SLOTS = 3;

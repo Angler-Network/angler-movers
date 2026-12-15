@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config/config.ts';
-import { candlesFrom, STEP_SEC } from '../testing/backtest.ts';
+import { loadConfig } from '../../config/config.ts';
+import { candlesFrom, STEP_SEC } from '../../testing/backtest.ts';
 import { replayMoves } from './replay.ts';
 import { buildSeries } from './series.ts';
 

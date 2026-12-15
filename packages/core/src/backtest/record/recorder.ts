@@ -1,4 +1,4 @@
-import type { Config } from '../config/config.ts';
+import type { Config } from '../../config/config.ts';
 import type { Budget } from './budget.ts';
 import type { Client } from './client.ts';
 import type { RawStore } from './raw.ts';

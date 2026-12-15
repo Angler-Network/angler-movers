@@ -1,9 +1,9 @@
-import type { Candidate } from '../detect/candidates.ts';
-import type { SeenEntry } from '../detect/seen.ts';
-import { exceedsThreshold, reportedEntries, selectMoves } from '../detect/select.ts';
-import { type Move, moveSchema, type TokenRef } from '../model.ts';
-import { MS_PER_SEC, SEC_PER_DAY } from '../util/time.ts';
-import { windowChange } from './features.ts';
+import type { Candidate } from '../../detect/candidates.ts';
+import type { SeenEntry } from '../../detect/seen.ts';
+import { exceedsThreshold, reportedEntries, selectMoves } from '../../detect/select.ts';
+import { type Move, moveSchema, type TokenRef } from '../../model.ts';
+import { MS_PER_SEC, SEC_PER_DAY } from '../../util/time.ts';
+import { windowChange } from '../table/features.ts';
 import { type Series, sumOver } from './series.ts';
 
 type Window = Move['window'];

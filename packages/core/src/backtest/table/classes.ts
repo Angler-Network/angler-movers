@@ -1,4 +1,4 @@
-import { bandOf } from '../grade/schema/bands.ts';
+import { bandOf } from '../../grade/schema/bands.ts';
 import type { BacktestRow } from './row-schema.ts';
 
 /** The three edges of the calls, chosen on the train rows of the table (docs/backtest.md). */

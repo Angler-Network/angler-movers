@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import type { tradesSchema } from '../sources/coingecko/schemas.ts';
-import { MS_PER_SEC } from '../util/time.ts';
+import type { tradesSchema } from '../../sources/coingecko/schemas.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
 import { round } from './round.ts';
 import type { BacktestRow } from './row-schema.ts';
 

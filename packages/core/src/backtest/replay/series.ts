@@ -1,4 +1,4 @@
-import type { Candle } from '../grade/grading/grade.ts';
+import type { Candle } from '../../grade/grading/grade.ts';
 
 const OPEN = 1;
 const HIGH = 2;

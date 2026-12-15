@@ -1,7 +1,14 @@
-import { SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../util/time.ts';
+import { SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
+import {
+  endedSlot,
+  lastPrice,
+  type PricePoint,
+  reaches,
+  type Series,
+  sumOver,
+} from '../replay/series.ts';
 import { round } from './round.ts';
 import type { BacktestRow } from './row-schema.ts';
-import { endedSlot, lastPrice, type PricePoint, reaches, type Series, sumOver } from './series.ts';
 import { tradesAsOf } from './trades-features.ts';
 
 type AsOf = BacktestRow['asOf'];

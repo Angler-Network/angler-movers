@@ -1,7 +1,7 @@
-import type { GradeConfig } from '../grade/config.ts';
+import type { GradeConfig } from '../../grade/config.ts';
+import { endedSlot, lastPrice, type Series } from '../replay/series.ts';
 import { round } from './round.ts';
 import type { BacktestLabel } from './row-schema.ts';
-import { endedSlot, lastPrice, type Series } from './series.ts';
 
 const RETURN_DECIMALS = 4;
 const PERCENT = 100;

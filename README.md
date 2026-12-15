@@ -174,7 +174,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   early-active/        notes for watched wallets that buy a token with no news
   followup/            the one-hour check of a note
   grade/               self-grading of the calls of a note: schema/ (stored shapes), calls/ (the three calls of a note), grading/ (the grader and its store), report/ (the record shown); model/ holds the models and their training code
-  backtest/            the backtest table and its recorder
+  backtest/            the backtest: record/ (reads and stores the raw pools), table/ (rows, classes, split), replay/ (the scans a watcher would have made)
   wallet/              wallet follow
   alerts/              matching for the Telegram alerts bot
   explain/             one pipeline from a token to a stored note (Ask the agent)

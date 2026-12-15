@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import type { Config } from '../config/config.ts';
-import { trendingDurationSchema, trendingPoolsSchema } from '../sources/coingecko/schemas.ts';
-import { base58Address } from '../util/address.ts';
+import type { Config } from '../../config/config.ts';
+import { trendingDurationSchema, trendingPoolsSchema } from '../../sources/coingecko/schemas.ts';
+import { base58Address } from '../../util/address.ts';
 import type { Client } from './client.ts';
 import type { PoolRef } from './raw.ts';
 
