@@ -20,8 +20,7 @@ export function llmFixturesDir(config: Pick<Config, 'fixturesDir'>): string {
   return join(config.fixturesDir ?? DEFAULT_FIXTURES_DIR, LLM_SUBDIR);
 }
 
-/** A Solana address: 32 to 44 base58 characters. Nothing else may become a file name. */
-
+/** The file name of a fixture: the mint of the move, which must be a Solana address, so nothing else becomes a file name. */
 export function fixtureFileName(move: NoteFixture['move']): string {
   if (!BASE58_ADDRESS.test(move.token.mint)) {
     throw new Error(`Refusing to name a fixture after an invalid mint: ${move.token.symbol}.`);

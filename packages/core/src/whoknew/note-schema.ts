@@ -4,7 +4,6 @@ import { formatSchema } from '../store/format.ts';
 import { poolTradesSchema } from './analysis/stored-trades.ts';
 import { flowChartSchema } from './view/flow-chart.ts';
 
-/** An evidence id: every cell of a summary table is a stored item, never a computed value. */
 /** The figures of one pool, as ids of evidence items: what a view shows in tables above the sentences. */
 const poolSummarySchema = z.object({
   pool: evidenceIdSchema,
