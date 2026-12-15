@@ -9,7 +9,7 @@ import {
   plural,
 } from '../../note/index.ts';
 import { sourceBook, table } from '../../note/render/terminal-text.ts';
-import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat.ts';
+import { eventTitles, type RepeatEvent, type RepeatReport } from './repeat-schema.ts';
 import { sharedText, totalText } from './shared-tx.ts';
 
 /** What every view of the list says before it lists anything. */

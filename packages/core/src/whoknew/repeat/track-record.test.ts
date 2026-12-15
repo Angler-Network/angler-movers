@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RepeatEvent } from './repeat.ts';
+import type { RepeatEvent } from './repeat-schema.ts';
 import { walletTrackRecords } from './track-record.ts';
 
 const RULES = { minRateNotes: 3, makerQuantile: 0.9 };

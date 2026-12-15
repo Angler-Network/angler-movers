@@ -38,16 +38,16 @@ export {
 export { createWhoKnewStore, type WhoKnewStore } from './note-store.ts';
 export { buyerWallets } from './repeat/buyer-wallets.ts';
 export { buyersLine, leadNote, listedBuyers, poolBuyersLine } from './repeat/buyers.ts';
+export { repeatEarlyBuyers } from './repeat/repeat.ts';
 export {
   eventTitles,
   type RepeatBuyer,
   type RepeatEvent,
   type RepeatReport,
   repeatBuyerSchema,
-  repeatEarlyBuyers,
   repeatReportSchema,
   type WindowRead,
-} from './repeat/repeat.ts';
+} from './repeat/repeat-schema.ts';
 export {
   amountQualifier,
   EARLIER_NOTE,
