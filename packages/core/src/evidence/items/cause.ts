@@ -1,7 +1,7 @@
-import type { Evidence, Move } from '../model.ts';
-import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
+import type { Evidence, Move } from '../../model.ts';
+import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from '../collect/fetch-coingecko.ts';
+import { NEWS_HEADLINE_LABEL } from '../news/news-items.ts';
 import { noteChangeItem } from './move-change.ts';
-import { NEWS_HEADLINE_LABEL } from './news-items.ts';
 
 /** What the data shows next to a move, by fixed rules: the first that holds wins, "not known" is a valid answer. */
 export type Cause =

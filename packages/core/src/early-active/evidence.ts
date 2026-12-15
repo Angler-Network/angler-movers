@@ -1,6 +1,6 @@
-import { type EvidenceDraft, entry } from '../evidence/draft.ts';
+import { type EvidenceDraft, entry } from '../evidence/collect/draft.ts';
+import { explorerSource, sourceOf } from '../evidence/items/source.ts';
 import { newsCheckItems } from '../evidence/silent/evidence.ts';
-import { explorerSource, sourceOf } from '../evidence/source.ts';
 import type { Source } from '../model.ts';
 import type { ExplorerPaths } from '../prenews/index.ts';
 import type { NewsRequest } from '../sources/angler/index.ts';

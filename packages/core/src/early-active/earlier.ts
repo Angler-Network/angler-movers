@@ -1,4 +1,4 @@
-import type { EvidenceDraft } from '../evidence/draft.ts';
+import type { EvidenceDraft } from '../evidence/collect/draft.ts';
 import type { Evidence } from '../model.ts';
 import type { WhoKnewNote } from '../whoknew/note-schema.ts';
 

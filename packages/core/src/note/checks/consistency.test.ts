@@ -8,7 +8,7 @@ import {
   SELL_TRADES_LABEL,
   TRADES_COUNT_LABEL,
   TRADES_RANGE_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../fixtures.ts';
 import { checkConsistency } from './consistency.ts';

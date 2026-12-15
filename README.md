@@ -166,7 +166,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   util/                shared helpers: time, address, http and failure handling, fixtures reader, file writes
   sources/             clients for CoinGecko, Angler and Solana, with a schema for every response
   detect/              finds sharp moves (gainers, losers, trending pools, followed tokens)
-  evidence/            turns the data of one move into numbered evidence; split/ and silent/ build two sections of it
+  evidence/            turns the data of one move into numbered evidence: collect/ (reads the sources), items/ (builds the items), news/ (news items); split/ and silent/ build two sections of it
   note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check
   prenews/             reads the trades before a publication time
   arrival/             news arrival for Who knew (realtime channel and poll)

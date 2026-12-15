@@ -1,17 +1,17 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
-import { causeOf } from '../evidence/cause.ts';
+import { causeOf } from '../evidence/items/cause.ts';
 import {
   LIQUIDITY_LABEL,
   POOL_CHOICE_LABEL,
   POOL_CREATED_LABEL,
   POOL_VOLUME_LABEL,
   PRICE_CHANGE_LABEL,
-} from '../evidence/coingecko-items.ts';
-import { noteChangeItem } from '../evidence/move-change.ts';
-import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
-import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
+} from '../evidence/items/coingecko-items.ts';
+import { noteChangeItem } from '../evidence/items/move-change.ts';
+import { NAME_NEWS_PREFIX } from '../evidence/news/name-news.ts';
+import { NEWS_HEADLINE_LABEL } from '../evidence/news/news-items.ts';
 import { feedUnread } from '../evidence/silent/silent-hint.ts';
 import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
 import { createJsonDir, type JsonDir } from '../store/index.ts';

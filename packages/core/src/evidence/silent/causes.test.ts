@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Series } from '../../prenews/series.ts';
 import type { Trade } from '../../prenews/trade.ts';
 import { fixtureMoves, sources } from '../../testing/evidence.ts';
-import type { Pool } from '../coingecko-items.ts';
+import type { Pool } from '../items/coingecko-items.ts';
 import { largeFlow, newPool } from './causes.ts';
 
 const HOUR = 3_600_000;

@@ -1,11 +1,11 @@
-import type { Move } from '../model.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import type { ChainSource } from '../sources/solana/index.ts';
-import { FixtureMissingError } from '../util/fixtures.ts';
+import type { Move } from '../../model.ts';
+import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
+import type { ChainSource } from '../../sources/solana/index.ts';
+import { FixtureMissingError } from '../../util/fixtures.ts';
+import { holderItems, TOP_HOLDERS } from '../items/holder-types.ts';
 import { attempt, type Context } from './attempt.ts';
 import type { EvidenceDraft } from './draft.ts';
 import type { CoingeckoPart } from './fetch-coingecko.ts';
-import { holderItems, TOP_HOLDERS } from './holder-types.ts';
 
 /**
  * One read of the accounts at the largest holder addresses, after the CoinGecko list, and the items

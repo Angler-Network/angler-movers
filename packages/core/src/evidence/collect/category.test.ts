@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '../model.ts';
-import { AT, sources } from '../testing/evidence.ts';
+import type { Move } from '../../model.ts';
+import { AT, sources } from '../../testing/evidence.ts';
 import { CATEGORY_CHANGE_LABEL, collectCategory } from './fetch-coingecko.ts';
 
 const move = (over: Partial<Move>): Move => ({

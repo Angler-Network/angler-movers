@@ -1,4 +1,4 @@
-import { numberKeyed } from '../../evidence/draft.ts';
+import { numberKeyed } from '../../evidence/collect/draft.ts';
 import type { Evidence } from '../../model.ts';
 import { iso } from '../../util/time.ts';
 import type { After } from '../analysis/after.ts';

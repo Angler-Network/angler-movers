@@ -11,7 +11,7 @@ import {
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   TOKEN_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence, Move } from '../../model.ts';
 import type { NoteModel } from '../llm/provider.ts';
 import { evidenceById, toPlainText } from '../render/placeholders.ts';

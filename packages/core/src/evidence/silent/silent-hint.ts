@@ -1,5 +1,5 @@
 import type { Evidence } from '../../model.ts';
-import { NEWS_HEADLINE_LABEL } from '../news-items.ts';
+import { NEWS_HEADLINE_LABEL } from '../news/news-items.ts';
 import { LABELS } from './labels.ts';
 
 const CAUSE_NAMES: Record<string, string> = {

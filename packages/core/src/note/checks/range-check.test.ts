@@ -5,7 +5,7 @@ import {
   LOW_LABEL,
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence } from '../../model.ts';
 import { rangeIssues } from './range-check.ts';
 

@@ -11,7 +11,7 @@ import {
   sources,
 } from '../../testing/evidence.ts';
 import { HttpError } from '../../util/http.ts';
-import { collectEvidence } from '../collect.ts';
+import { collectEvidence } from '../collect/collect.ts';
 import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';
 import { feedUnread, hasSilentSection } from './silent-hint.ts';

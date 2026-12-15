@@ -1,7 +1,7 @@
 import type { Config } from '../config/config.ts';
-import { feedBySubject } from '../evidence/news-subject.ts';
+import { sourceOf } from '../evidence/items/source.ts';
+import { feedBySubject } from '../evidence/news/news-subject.ts';
 import { isSilent, itemsInWindow } from '../evidence/silent/decide.ts';
-import { sourceOf } from '../evidence/source.ts';
 import { groundedOnly } from '../note/index.ts';
 import type { BufferState } from '../prenews/index.ts';
 import { type NewsSource, newsRequest } from '../sources/angler/index.ts';

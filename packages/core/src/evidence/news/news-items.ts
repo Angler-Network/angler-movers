@@ -1,8 +1,8 @@
-import type { Config } from '../config/config.ts';
-import { ELLIPSIS } from '../note/format.ts';
-import type { NewsItem } from '../sources/angler/index.ts';
-import { type EvidenceDraft, entry } from './draft.ts';
-import { anglerSource } from './source.ts';
+import type { Config } from '../../config/config.ts';
+import { ELLIPSIS } from '../../note/format.ts';
+import type { NewsItem } from '../../sources/angler/index.ts';
+import { type EvidenceDraft, entry } from '../collect/draft.ts';
+import { anglerSource } from '../items/source.ts';
 
 /** Most important first, then newest. */
 function byImportance(a: NewsItem, b: NewsItem): number {

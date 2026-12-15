@@ -1,10 +1,10 @@
 import type { Evidence, Source } from '../../model.ts';
 import { iso } from '../../util/time.ts';
-import type { EvidenceDraft } from '../draft.ts';
-import { entry } from '../draft.ts';
-import { NAME_NEWS_PREFIX } from '../name-news.ts';
-import { NEWS_HEADLINE_LABEL } from '../news-items.ts';
-import { sourceOf } from '../source.ts';
+import type { EvidenceDraft } from '../collect/draft.ts';
+import { entry } from '../collect/draft.ts';
+import { sourceOf } from '../items/source.ts';
+import { NAME_NEWS_PREFIX } from '../news/name-news.ts';
+import { NEWS_HEADLINE_LABEL } from '../news/news-items.ts';
 import { type Candle, type Split, splitMove } from './split.ts';
 
 /**

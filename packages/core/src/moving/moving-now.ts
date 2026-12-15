@@ -1,4 +1,4 @@
-import { type Cause, causeOf } from '../evidence/cause.ts';
+import { type Cause, causeOf } from '../evidence/items/cause.ts';
 import { moveSplitViews, type SplitView } from '../evidence/split/view.ts';
 import type { Evidence, Move, Note } from '../model.ts';
 import { toPlainText } from '../note/index.ts';

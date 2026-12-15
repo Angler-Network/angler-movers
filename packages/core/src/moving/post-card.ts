@@ -1,4 +1,4 @@
-import { causeLabel, causeOf } from '../evidence/cause.ts';
+import { causeLabel, causeOf } from '../evidence/items/cause.ts';
 import type { Note } from '../model.ts';
 import { formatValue } from '../note/format.ts';
 import { citedSources } from '../note/render/cited.ts';

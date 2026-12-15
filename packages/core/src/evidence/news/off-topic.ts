@@ -1,9 +1,9 @@
-import type { Note } from '../model.ts';
-import { placeholderIds } from '../note/grounding.ts';
+import type { Note } from '../../model.ts';
+import { placeholderIds } from '../../note/grounding.ts';
+import { feedUnread } from '../silent/silent-hint.ts';
+import { splitNewsLabels } from '../split/items.ts';
+import { SPLIT_SECTION_TITLE } from '../split/section.ts';
 import { inTokenContext, NAME_NEWS_PREFIX } from './name-news.ts';
-import { feedUnread } from './silent/silent-hint.ts';
-import { splitNewsLabels } from './split/items.ts';
-import { SPLIT_SECTION_TITLE } from './split/section.ts';
 
 /**
  * A stored note without the stories found by the token's name that do not speak of the token (a

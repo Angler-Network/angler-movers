@@ -1,3 +1,4 @@
+import type { EvidenceDraft } from '../evidence/collect/draft.ts';
 import {
   ohlcvItems,
   type PoolFloors,
@@ -6,10 +7,9 @@ import {
   poolWithCandles,
   topPool,
   youngPoolCreatedAt,
-} from '../evidence/coingecko-items.ts';
-import type { EvidenceDraft } from '../evidence/draft.ts';
-import { noteMove, withNoteChange } from '../evidence/move-change.ts';
-import { youngPoolCandles } from '../evidence/window.ts';
+} from '../evidence/items/coingecko-items.ts';
+import { noteMove, withNoteChange } from '../evidence/items/move-change.ts';
+import { youngPoolCandles } from '../evidence/items/window.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { mapLimit } from '../util/concurrency.ts';

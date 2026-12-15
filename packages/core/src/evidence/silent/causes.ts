@@ -1,5 +1,5 @@
 import type { Series } from '../../prenews/series.ts';
-import { holdsReserve, type Pool, poolsByLiquidity } from '../coingecko-items.ts';
+import { holdsReserve, type Pool, poolsByLiquidity } from '../items/coingecko-items.ts';
 
 /**
  * The most liquid pool of the token created at most `maxAgeMs` before the move and holding at least

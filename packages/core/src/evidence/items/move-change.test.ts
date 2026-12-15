@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence, Move } from '../model.ts';
+import type { Evidence, Move } from '../../model.ts';
 import { CHANGE_SINCE_OPEN_LABEL, PRICE_CHANGE_LABEL } from './coingecko-items.ts';
 import { noteMove } from './move-change.ts';
 

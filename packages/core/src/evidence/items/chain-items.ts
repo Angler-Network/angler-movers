@@ -1,5 +1,5 @@
-import type { Fact, TokenFacts } from '../sources/solana/index.ts';
-import { type EvidenceDraft, entry } from './draft.ts';
+import type { Fact, TokenFacts } from '../../sources/solana/index.ts';
+import { type EvidenceDraft, entry } from '../collect/draft.ts';
 
 /** A revoked authority is stored as the word, not as a missing value: "revoked" is a fact. */
 function authority(label: string, fact: Fact<string | null>): EvidenceDraft[] {
