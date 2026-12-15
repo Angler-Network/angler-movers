@@ -34,7 +34,7 @@ import {
 } from '@angler-movers/core';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { withOlder } from '../../older.ts';
+import { withOlder } from '../older.ts';
 import { attributed, notesMarkdown } from './markdown.ts';
 import { guard, ok } from './result.ts';
 

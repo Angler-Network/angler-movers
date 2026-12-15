@@ -1,5 +1,5 @@
 import { type Config, createWhoKnew, type Pipeline } from '@angler-movers/core';
-import { createMcpServer, serveStdio } from '../adapters/mcp/index.ts';
+import { createMcpServer, serveStdio } from '../mcp/index.ts';
 
 /** Never writes through `io.out`: stdout belongs to the protocol. Logs go to `warn` (stderr). */
 export function mcp(

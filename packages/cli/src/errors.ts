@@ -1,5 +1,5 @@
 import { type Config, failureLine } from '@angler-movers/core';
-import { redact } from './adapters/channel.ts';
+import { redact } from './channels/channel.ts';
 
 export function secretsOf(config: Config): string[] {
   return [

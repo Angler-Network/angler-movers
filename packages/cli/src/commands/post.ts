@@ -1,8 +1,8 @@
 import { type Config, createWhoKnew, type Pipeline, plural } from '@angler-movers/core';
-import { withCard } from '../adapters/card.ts';
-import type { ShortPost } from '../adapters/channel.ts';
-import { type ChannelName, enabledChannels } from '../adapters/index.ts';
 import { UsageError } from '../args.ts';
+import { withCard } from '../channels/card.ts';
+import type { ShortPost } from '../channels/channel.ts';
+import { type ChannelName, enabledChannels } from '../channels/index.ts';
 import type { Out } from '../log.ts';
 
 /** A Who knew note marks the sentences of its finding for a short post. */

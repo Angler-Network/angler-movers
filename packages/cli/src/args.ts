@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import { type Move, moveSchema } from '@angler-movers/core';
-import type { ChannelName } from './adapters/index.ts';
+import type { ChannelName } from './channels/index.ts';
 
 export class UsageError extends Error {
   override name = 'UsageError';

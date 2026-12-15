@@ -24,7 +24,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { guard } from './result.ts';
 import { createMcpServer, createReadOnlyMcpServer } from './server.ts';
 
-const MAIN = join(import.meta.dirname, '..', '..', 'main.ts');
+const MAIN = join(import.meta.dirname, '..', 'main.ts');
 
 let dataDir: string;
 beforeEach(async () => {

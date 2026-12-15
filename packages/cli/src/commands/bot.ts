@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { type Config, readSubscriptions, runCommand, writeSubscription } from '@angler-movers/core';
 import { z } from 'zod';
-import { sendPlain, telegramCall } from '../adapters/telegram-api.ts';
+import { sendPlain, telegramCall } from '../channels/telegram-api.ts';
 import type { Log } from '../log.ts';
 
 class BotNotSetUpError extends Error {

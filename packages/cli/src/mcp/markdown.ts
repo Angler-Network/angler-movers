@@ -8,7 +8,7 @@ import {
   PROVIDER_NAMES,
 } from '@angler-movers/core';
 import { z } from 'zod';
-import { moveLabel } from '../../move-label.ts';
+import { moveLabel } from '../move-label.ts';
 
 /** CoinGecko data is attributed wherever it is shown. */
 export function attributed(markdown: string, config: Pick<Config, 'attribution'>): string {

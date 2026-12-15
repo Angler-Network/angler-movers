@@ -1,5 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { errorLine } from '../../errors.ts';
+import { errorLine } from '../errors.ts';
 
 /** The structured data for a program and the Markdown for a person, in one result. */
 export function ok(structured: Record<string, unknown>, markdown: string): CallToolResult {
