@@ -1,8 +1,5 @@
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 
-/** The CoinGecko line: its text and the page it links to. */
-export type Attribution = { text: string; url: string };
-
 /** The attribution line itself. It takes its text, so a client component can use it too. */
 export function AttributionLine({
   text,

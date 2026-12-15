@@ -1,7 +1,5 @@
 import { Search } from 'lucide-react';
-
-/** One example under the field: what it is, and the query it sends. */
-export type AskExample = { label: string; query: string; title: string };
+import type { AskExample } from '@/src/home/ask-examples.ts';
 
 /**
  * "Why did this token move?": one field that takes a symbol or a mint. It is a plain form, so it

@@ -1,6 +1,8 @@
 import type { Config } from '@angler-movers/core';
-import type { Attribution } from '@/components/note/attribution-line.tsx';
 import { ATTRIBUTION_TEXT } from '../core.ts';
+
+/** The CoinGecko line: its text and the page it links to. */
+export type Attribution = { text: string; url: string };
 
 /** The CoinGecko line a block of CoinGecko data carries next to it. */
 export const coingeckoAttribution = (config: Config): Attribution => ({
