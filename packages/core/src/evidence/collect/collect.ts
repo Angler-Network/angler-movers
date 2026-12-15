@@ -1,18 +1,30 @@
-import type { SubjectField } from '../arrival/subject-match.ts';
-import type { Config } from '../config/config.ts';
-import type { Evidence, Move } from '../model.ts';
+import type { SubjectField } from '../../arrival/subject-match.ts';
+import type { Config } from '../../config/config.ts';
+import type { Evidence, Move } from '../../model.ts';
 import {
   type NewsItem,
   NewsNotReadError,
   type NewsSource,
   type NewsText,
   newsRequest,
-} from '../sources/angler/index.ts';
-import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import type { ChainSource } from '../sources/solana/index.ts';
-import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
+} from '../../sources/angler/index.ts';
+import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
+import type { ChainSource } from '../../sources/solana/index.ts';
+import { MS_PER_HOUR, MS_PER_SEC } from '../../util/time.ts';
+import { chainItems } from '../items/chain-items.ts';
+import { candleSeconds, splitCandles, WINDOWS } from '../items/window.ts';
+import { collectNameNews, type NameNewsSettings } from '../news/name-news.ts';
+import { newsItems } from '../news/news-items.ts';
+import { bySubject, feedBySubject } from '../news/news-subject.ts';
+import {
+  collectSilent,
+  feedUnreadItems,
+  leftOutItems,
+  type SilentSettings,
+  unreadReason,
+} from '../silent/index.ts';
+import { splitItems } from '../split/items.ts';
 import { attempt, type Context } from './attempt.ts';
-import { chainItems } from './chain-items.ts';
 import { collectHolderTypes } from './collect-holders.ts';
 import { type EvidenceDraft, numberEvidence } from './draft.ts';
 import {
@@ -21,18 +33,6 @@ import {
   collectInsights,
   collectMarket,
 } from './fetch-coingecko.ts';
-import { collectNameNews, type NameNewsSettings } from './name-news.ts';
-import { newsItems } from './news-items.ts';
-import { bySubject, feedBySubject } from './news-subject.ts';
-import {
-  collectSilent,
-  feedUnreadItems,
-  leftOutItems,
-  type SilentSettings,
-  unreadReason,
-} from './silent/index.ts';
-import { splitItems } from './split/items.ts';
-import { candleSeconds, splitCandles, WINDOWS } from './window.ts';
 
 export type EvidenceSources = {
   coingecko: CoingeckoSource;

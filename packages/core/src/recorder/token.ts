@@ -1,9 +1,9 @@
 import { relative } from 'node:path';
 import type { Config } from '../config/config.ts';
-import { collectEvidence } from '../evidence/collect.ts';
-import { withNoteChange } from '../evidence/move-change.ts';
+import { collectEvidence } from '../evidence/collect/collect.ts';
+import { withNoteChange } from '../evidence/items/move-change.ts';
+import { candleLimit, WINDOWS } from '../evidence/items/window.ts';
 import { silentSettings } from '../evidence/silent/index.ts';
-import { candleLimit, WINDOWS } from '../evidence/window.ts';
 import type { Move } from '../model.ts';
 import type { NoteModel } from '../note/llm/provider.ts';
 import { recordNoteFixture, saveNoteFixture } from '../note/record.ts';

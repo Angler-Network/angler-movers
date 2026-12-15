@@ -1,6 +1,6 @@
 import type { Evidence, NoteSection } from '../../model.ts';
-import { LIQUIDITY_LABEL, POOL_CREATED_LABEL } from '../coingecko-items.ts';
-import { holderView } from '../holder-types.ts';
+import { LIQUIDITY_LABEL, POOL_CREATED_LABEL } from '../items/coingecko-items.ts';
+import { holderView } from '../items/holder-types.ts';
 import { LABELS } from './labels.ts';
 import { feedUnread, hasSilentSection } from './silent-hint.ts';
 

@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import { sourceOf } from '../evidence/source.ts';
+import { sourceOf } from '../evidence/items/source.ts';
 import type { Move, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { errorName } from '../util/error-name.ts';

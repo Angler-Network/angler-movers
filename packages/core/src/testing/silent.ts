@@ -1,4 +1,4 @@
-import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
+import { LIQUIDITY_LABEL } from '../evidence/items/coingecko-items.ts';
 import { LABELS } from '../evidence/silent/labels.ts';
 import type { Evidence } from '../model.ts';
 

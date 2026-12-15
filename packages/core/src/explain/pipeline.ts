@@ -1,7 +1,7 @@
 import type { Config } from '../config/config.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
-import { noteMove, withNoteChange } from '../evidence/move-change.ts';
+import { noteMove, withNoteChange } from '../evidence/items/move-change.ts';
 import { silentSettings } from '../evidence/silent/index.ts';
 import { expectCalls } from '../grade/index.ts';
 import type { Evidence, Move, Note } from '../model.ts';

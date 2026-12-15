@@ -1,14 +1,14 @@
 import { NewsNotReadError, type NewsRequest } from '../../sources/angler/index.ts';
 import { failureLine } from '../../util/failure.ts';
 import { iso } from '../../util/time.ts';
+import { type EvidenceDraft, entry, yesNo } from '../collect/draft.ts';
 import {
   holderShare,
   type PoolsResponse,
   type TopHoldersResponse,
   type TradesResponse,
-} from '../coingecko-items.ts';
-import { type EvidenceDraft, entry, yesNo } from '../draft.ts';
-import { anglerSource, sourceOf } from '../source.ts';
+} from '../items/coingecko-items.ts';
+import { anglerSource, sourceOf } from '../items/source.ts';
 import type { LargeFlow } from './causes.ts';
 import { LABELS } from './labels.ts';
 

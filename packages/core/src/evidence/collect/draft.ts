@@ -1,4 +1,4 @@
-import { type Evidence, evidenceSchema, type Source } from '../model.ts';
+import { type Evidence, evidenceSchema, type Source } from '../../model.ts';
 
 /** Evidence before it gets an id. The id depends on what the other sources returned. */
 export type EvidenceDraft = Omit<Evidence, 'id'>;

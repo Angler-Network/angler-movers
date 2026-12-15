@@ -1,4 +1,4 @@
-import { numberKeyed } from '../evidence/draft.ts';
+import { numberKeyed } from '../evidence/collect/draft.ts';
 import { checkGrounding, describeIssues, plural, UngroundedNoteError } from '../note/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { present, say, type Tagged } from '../whoknew/view/sentence.ts';

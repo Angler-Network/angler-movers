@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence } from '../model.ts';
-import { SYSTEM_PROGRAM } from '../sources/solana/index.ts';
+import type { Evidence } from '../../model.ts';
+import { SYSTEM_PROGRAM } from '../../sources/solana/index.ts';
 import type { TopHoldersResponse } from './coingecko-items.ts';
 import {
   concentration,

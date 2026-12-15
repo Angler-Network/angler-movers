@@ -4,10 +4,10 @@ import { toTrades } from '../../prenews/trade.ts';
 import { type NewsText, newsRequest } from '../../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
-import { attempt, type Context } from '../attempt.ts';
-import type { Pool, PoolsResponse, TopHoldersResponse } from '../coingecko-items.ts';
-import type { EvidenceDraft } from '../draft.ts';
-import { WINDOWS } from '../window.ts';
+import { attempt, type Context } from '../collect/attempt.ts';
+import type { EvidenceDraft } from '../collect/draft.ts';
+import type { Pool, PoolsResponse, TopHoldersResponse } from '../items/coingecko-items.ts';
+import { WINDOWS } from '../items/window.ts';
 import { largeFlow, newPool } from './causes.ts';
 import { isSilent, itemsInWindow } from './decide.ts';
 import {

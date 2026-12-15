@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '../model.ts';
-import { AT, limits, sources } from '../testing/evidence.ts';
+import type { Move } from '../../model.ts';
+import { AT, limits, sources } from '../../testing/evidence.ts';
 import { collectInsights } from './fetch-coingecko.ts';
 
 const move = (over: Partial<Move> = {}): Move => ({

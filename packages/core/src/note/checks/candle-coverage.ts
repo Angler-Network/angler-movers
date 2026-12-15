@@ -2,8 +2,8 @@ import {
   CANDLES_RANGE_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
-} from '../../evidence/coingecko-items.ts';
-import { WINDOWS } from '../../evidence/window.ts';
+} from '../../evidence/items/coingecko-items.ts';
+import { WINDOWS } from '../../evidence/items/window.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
 import { isFlatChange } from '../format.ts';

@@ -10,7 +10,7 @@ import {
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   TOKEN_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence, NoteDraft } from '../../model.ts';
 import { type GroundingIssue, placeholderIds } from '../grounding.ts';
 import { headlineText } from '../headline-text.ts';

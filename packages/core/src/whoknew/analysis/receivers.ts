@@ -1,5 +1,5 @@
-import { entry } from '../../evidence/draft.ts';
-import { explorerSource } from '../../evidence/source.ts';
+import { entry } from '../../evidence/collect/draft.ts';
+import { explorerSource } from '../../evidence/items/source.ts';
 import { type Buyer, buyerRank, type KeyedDraft, type SeriesFlow } from '../../prenews/index.ts';
 import {
   explorerPageUrl,

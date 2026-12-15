@@ -4,7 +4,7 @@ import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { tradesSchema } from '../../sources/coingecko/schemas.ts';
 import { AT, aboutItem, demo, fixtureMoves, sources } from '../../testing/evidence.ts';
 import { FixtureMissingError } from '../../util/fixtures.ts';
-import { type PoolsResponse, type TopHoldersResponse, topPool } from '../coingecko-items.ts';
+import { type PoolsResponse, type TopHoldersResponse, topPool } from '../items/coingecko-items.ts';
 import { collectSilent, type SilentInput } from './collect.ts';
 import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';

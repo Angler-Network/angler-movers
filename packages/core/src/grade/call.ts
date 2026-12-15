@@ -1,7 +1,7 @@
 import { LOOKBACK_SEC, liveFeatures } from '../backtest/live.ts';
 import type { Config } from '../config/config.ts';
-import { PRICE_CHANGE_LABEL } from '../evidence/coingecko-items.ts';
-import { sourceOf } from '../evidence/source.ts';
+import { PRICE_CHANGE_LABEL } from '../evidence/items/coingecko-items.ts';
+import { sourceOf } from '../evidence/items/source.ts';
 import type { Evidence, Move, NoteSection, Source } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { errorName } from '../util/error-name.ts';

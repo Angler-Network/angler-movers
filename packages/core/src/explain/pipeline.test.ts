@@ -2,7 +2,7 @@ import { cp, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
-import { MARKET_CHANGE_LABEL } from '../evidence/fetch-coingecko.ts';
+import { MARKET_CHANGE_LABEL } from '../evidence/collect/fetch-coingecko.ts';
 import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { checkGrounding } from '../note/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';

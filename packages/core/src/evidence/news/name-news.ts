@@ -1,11 +1,11 @@
-import type { Config } from '../config/config.ts';
-import type { Move } from '../model.ts';
-import type { NewsItem, NewsSource } from '../sources/angler/index.ts';
-import { MS_PER_DAY, MS_PER_HOUR } from '../util/time.ts';
-import { attempt, type Context } from './attempt.ts';
-import type { EvidenceDraft } from './draft.ts';
+import type { Config } from '../../config/config.ts';
+import type { Move } from '../../model.ts';
+import type { NewsItem, NewsSource } from '../../sources/angler/index.ts';
+import { MS_PER_DAY, MS_PER_HOUR } from '../../util/time.ts';
+import { attempt, type Context } from '../collect/attempt.ts';
+import type { EvidenceDraft } from '../collect/draft.ts';
+import { WINDOWS } from '../items/window.ts';
 import { newsItems } from './news-items.ts';
-import { WINDOWS } from './window.ts';
 
 /** The start of every label of a story that names the token and carries no coin tag. */
 export const NAME_NEWS_PREFIX = 'News about the name';

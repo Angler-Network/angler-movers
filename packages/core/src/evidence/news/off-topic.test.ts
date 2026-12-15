@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence, Note } from '../model.ts';
+import type { Evidence, Note } from '../../model.ts';
+import { feedUnreadItems } from '../silent/evidence.ts';
+import { splitNewsLabels } from '../split/items.ts';
 import { nameNewsLabel } from './name-news.ts';
 import { withoutOffTopicNames } from './off-topic.ts';
-import { feedUnreadItems } from './silent/evidence.ts';
-import { splitNewsLabels } from './split/items.ts';
 
 const WORDS = ['token', 'solana', 'swap', 'perps'];
 const SOURCE = {

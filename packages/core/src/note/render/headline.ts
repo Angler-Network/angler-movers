@@ -2,7 +2,7 @@ import {
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
   TOKEN_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence } from '../../model.ts';
 import { youngPoolHeadline } from '../checks/young-pool.ts';
 import { headlineText } from '../headline-text.ts';

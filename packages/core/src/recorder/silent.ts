@@ -1,6 +1,6 @@
 import type { Config } from '../config/config.ts';
 import { detectMoves } from '../detect/index.ts';
-import { feedBySubject } from '../evidence/news-subject.ts';
+import { feedBySubject } from '../evidence/news/news-subject.ts';
 import { hasSilentSection, isSilent, itemsInWindow } from '../evidence/silent/index.ts';
 import { resolveMove } from '../explain/resolve.ts';
 import { loadDemoFixture } from '../note/index.ts';

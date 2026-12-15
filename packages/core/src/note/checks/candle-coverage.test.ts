@@ -3,7 +3,7 @@ import {
   CANDLES_RANGE_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
-} from '../../evidence/coingecko-items.ts';
+} from '../../evidence/items/coingecko-items.ts';
 import type { Evidence } from '../../model.ts';
 import { candleCoverageSentence } from './candle-coverage.ts';
 
