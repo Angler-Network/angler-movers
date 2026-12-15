@@ -237,7 +237,98 @@ const envSchema = z
   });
 export type Config = ReturnType<typeof buildConfig>;
 
-function buildConfig(env: z.infer<typeof envSchema>) {
+type Env = z.infer<typeof envSchema>;
+
+function buildCoingeckoConfig(env: Env) {
+  return {
+    tier: env.COINGECKO_API_TIER,
+    apiKey: env.COINGECKO_API_KEY,
+    baseUrl:
+      env.COINGECKO_API_TIER === 'pro' ? env.COINGECKO_PRO_BASE_URL : env.COINGECKO_DEMO_BASE_URL,
+    keyHeader: env.COINGECKO_API_TIER === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',
+    siteUrl: env.COINGECKO_SITE_URL,
+    terminalUrl: env.GECKOTERMINAL_SITE_URL,
+    network: 'solana',
+    nativeCoin: { id: env.COINGECKO_NATIVE_COIN_ID, mint: env.COINGECKO_NATIVE_MINT },
+    vsCurrency: 'usd',
+    priceChangeWindows: '1h,24h',
+    marketsCategory: env.COINGECKO_MARKETS_CATEGORY,
+    stablecoinCategory: 'stablecoins',
+    /**
+     * A coin page lists every category of the coin, and CoinGecko has about thirty that end in this
+     * word ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin"). A coin of any of them is a stablecoin.
+     */
+    stablecoinCategorySuffix: 'stablecoin',
+    marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
+    topHolders: env.COINGECKO_TOP_HOLDERS,
+    docsUrl: withoutTrailingSlash(env.COINGECKO_DOCS_URL),
+    priceBatch: env.COINGECKO_PRICE_BATCH,
+    cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
+    /** The trades route returns 300 trades at most, from the last 24 hours. */
+    tradesPageMax: 300,
+    tradesLookbackSec: 86_400,
+    /** The range route takes an absolute `from` and `to` and pages with a cursor, 300 trades a page at most. */
+    tradesRangePerPage: 300,
+    tradesRangeMaxPages: env.COINGECKO_TRADES_RANGE_MAX_PAGES,
+  } as const;
+}
+
+function buildAnglerConfig(env: Env) {
+  return {
+    baseUrl: env.ANGLER_API_BASE_URL,
+    apiKey: env.ANGLER_API_KEY,
+    newsLimit: env.ANGLER_NEWS_LIMIT,
+    nameBaselineDays: env.ANGLER_NAME_BASELINE_DAYS,
+    nameBaselineLimit: env.ANGLER_NAME_BASELINE_LIMIT,
+    nameCommonHits: env.ANGLER_NAME_COMMON_HITS,
+    nameContextWords: env.ANGLER_NAME_CONTEXT_WORDS,
+    retryDelayMs: env.ANGLER_RETRY_DELAY_MS,
+    newsPageUrl: env.ANGLER_NEWS_PAGE_URL,
+  } as const;
+}
+
+function buildEvidenceConfig(env: Env) {
+  return {
+    newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
+    insightMaxItems: env.EVIDENCE_INSIGHT_MAX_ITEMS,
+    headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
+    capMaxOverFdv: env.EVIDENCE_CAP_MAX_OVER_FDV,
+    poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,
+    poolMinVolumeShare: env.MOVE_MIN_VOLUME_SHARE,
+    marketShare: env.MOVE_MARKET_SHARE,
+  } as const;
+}
+
+function buildLlmConfig(env: Env) {
+  return {
+    provider: env.LLM_PROVIDER,
+    baseUrl: env.LLM_BASE_URL,
+    apiKey: env.LLM_API_KEY,
+    model: env.LLM_MODEL,
+    timeoutMs: env.LLM_TIMEOUT_MS,
+    maxTokens: env.LLM_MAX_TOKENS,
+    stream: env.LLM_STREAM,
+    connectRetries: env.LLM_CONNECT_RETRIES,
+    retryBackoffMs: env.LLM_RETRY_BACKOFF_MS,
+    maxConcurrency: env.LLM_MAX_CONCURRENCY,
+  } as const;
+}
+
+function buildDetectorConfig(env: Env) {
+  return {
+    thresholdPct: env.MOVE_THRESHOLD_PCT,
+    usualMultiple: env.MOVE_USUAL_MULTIPLE,
+    usualDays: env.MOVE_USUAL_DAYS,
+    intervalSec: env.WATCH_INTERVAL_SEC,
+    followedTokens: env.FOLLOWED_TOKENS,
+    lookupConcurrency: env.MOVE_LOOKUP_CONCURRENCY,
+    trendingDuration: '1h',
+    windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
+    seenFile: 'detector-seen.json',
+  } as const;
+}
+
+function buildConfig(env: Env) {
   const backtest = buildBacktestConfig(env, REPO_ROOT);
   const callFiles = callFilesOf(env, backtest);
   return {
@@ -246,71 +337,12 @@ function buildConfig(env: z.infer<typeof envSchema>) {
     dataDir: resolve(REPO_ROOT, env.MOVERS_DATA_DIR),
     verbose: env.MOVERS_VERBOSE,
     fixturesDir: env.MOVERS_FIXTURES_DIR,
-    coingecko: {
-      tier: env.COINGECKO_API_TIER,
-      apiKey: env.COINGECKO_API_KEY,
-      baseUrl:
-        env.COINGECKO_API_TIER === 'pro' ? env.COINGECKO_PRO_BASE_URL : env.COINGECKO_DEMO_BASE_URL,
-      keyHeader: env.COINGECKO_API_TIER === 'pro' ? 'x-cg-pro-api-key' : 'x-cg-demo-api-key',
-      siteUrl: env.COINGECKO_SITE_URL,
-      terminalUrl: env.GECKOTERMINAL_SITE_URL,
-      network: 'solana',
-      nativeCoin: { id: env.COINGECKO_NATIVE_COIN_ID, mint: env.COINGECKO_NATIVE_MINT },
-      vsCurrency: 'usd',
-      priceChangeWindows: '1h,24h',
-      marketsCategory: env.COINGECKO_MARKETS_CATEGORY,
-      stablecoinCategory: 'stablecoins',
-      /**
-       * A coin page lists every category of the coin, and CoinGecko has about thirty that end in this
-       * word ("Stablecoins", "Bridged Stablecoin", "EUR Stablecoin"). A coin of any of them is a stablecoin.
-       */
-      stablecoinCategorySuffix: 'stablecoin',
-      marketsPerPage: env.COINGECKO_MARKETS_PER_PAGE,
-      topHolders: env.COINGECKO_TOP_HOLDERS,
-      docsUrl: withoutTrailingSlash(env.COINGECKO_DOCS_URL),
-      priceBatch: env.COINGECKO_PRICE_BATCH,
-      cacheTtlSec: env.COINGECKO_CACHE_TTL_SEC,
-      /** The trades route returns 300 trades at most, from the last 24 hours. */
-      tradesPageMax: 300,
-      tradesLookbackSec: 86_400,
-      /** The range route takes an absolute `from` and `to` and pages with a cursor, 300 trades a page at most. */
-      tradesRangePerPage: 300,
-      tradesRangeMaxPages: env.COINGECKO_TRADES_RANGE_MAX_PAGES,
-    },
-    angler: {
-      baseUrl: env.ANGLER_API_BASE_URL,
-      apiKey: env.ANGLER_API_KEY,
-      newsLimit: env.ANGLER_NEWS_LIMIT,
-      nameBaselineDays: env.ANGLER_NAME_BASELINE_DAYS,
-      nameBaselineLimit: env.ANGLER_NAME_BASELINE_LIMIT,
-      nameCommonHits: env.ANGLER_NAME_COMMON_HITS,
-      nameContextWords: env.ANGLER_NAME_CONTEXT_WORDS,
-      retryDelayMs: env.ANGLER_RETRY_DELAY_MS,
-      newsPageUrl: env.ANGLER_NEWS_PAGE_URL,
-    },
+    coingecko: buildCoingeckoConfig(env),
+    angler: buildAnglerConfig(env),
     arrival: buildArrivalConfig(env),
-    evidence: {
-      newsMaxItems: env.EVIDENCE_NEWS_MAX_ITEMS,
-      insightMaxItems: env.EVIDENCE_INSIGHT_MAX_ITEMS,
-      headlineMaxChars: env.EVIDENCE_HEADLINE_MAX_CHARS,
-      capMaxOverFdv: env.EVIDENCE_CAP_MAX_OVER_FDV,
-      poolMinReserveUsd: env.MOVE_MIN_RESERVE_USD,
-      poolMinVolumeShare: env.MOVE_MIN_VOLUME_SHARE,
-      marketShare: env.MOVE_MARKET_SHARE,
-    },
+    evidence: buildEvidenceConfig(env),
     httpTimeoutMs: env.HTTP_TIMEOUT_MS,
-    llm: {
-      provider: env.LLM_PROVIDER,
-      baseUrl: env.LLM_BASE_URL,
-      apiKey: env.LLM_API_KEY,
-      model: env.LLM_MODEL,
-      timeoutMs: env.LLM_TIMEOUT_MS,
-      maxTokens: env.LLM_MAX_TOKENS,
-      stream: env.LLM_STREAM,
-      connectRetries: env.LLM_CONNECT_RETRIES,
-      retryBackoffMs: env.LLM_RETRY_BACKOFF_MS,
-      maxConcurrency: env.LLM_MAX_CONCURRENCY,
-    },
+    llm: buildLlmConfig(env),
     attribution: { coingeckoUrl: env.COINGECKO_ATTRIBUTION_URL },
     noteBaseUrl: env.NOTE_BASE_URL,
     webPageSize: env.WEB_PAGE_SIZE,
@@ -331,17 +363,7 @@ function buildConfig(env: z.infer<typeof envSchema>) {
       apiBaseUrl: env.TELEGRAM_API_BASE_URL,
     },
     discord: { webhookUrl: env.DISCORD_WEBHOOK_URL },
-    detector: {
-      thresholdPct: env.MOVE_THRESHOLD_PCT,
-      usualMultiple: env.MOVE_USUAL_MULTIPLE,
-      usualDays: env.MOVE_USUAL_DAYS,
-      intervalSec: env.WATCH_INTERVAL_SEC,
-      followedTokens: env.FOLLOWED_TOKENS,
-      lookupConcurrency: env.MOVE_LOOKUP_CONCURRENCY,
-      trendingDuration: '1h',
-      windowsSec: { '1h': 3_600, '6h': 21_600, '24h': 86_400 },
-      seenFile: 'detector-seen.json',
-    },
+    detector: buildDetectorConfig(env),
     prenews: buildPrenewsConfig(env),
     silent: buildSilentConfig(env),
     whoKnew: buildWhoKnewConfig(env),
