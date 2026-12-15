@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../config/config.ts';
-import { tempDir } from '../testing.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { createPacer } from './pace.ts';
 import { createStaging, restoreInterrupted, swapIn, writeJson } from './staging.ts';
 import { onchainProvider, recordingTransport } from './transport.ts';

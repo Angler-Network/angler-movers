@@ -5,11 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
-import { FixtureMissingError } from '../util/fixtures.ts';
-import { HttpError } from '../util/http.ts';
-import { createGrader } from './grader.ts';
-import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
-import { createGradeStore, createMemoryGradeStore } from './store.ts';
 import {
   around,
   callsExpectation,
@@ -18,7 +13,12 @@ import {
   NOTED_SEC,
   POOL,
   settings,
-} from './testing.ts';
+} from '../testing/grade.ts';
+import { FixtureMissingError } from '../util/fixtures.ts';
+import { HttpError } from '../util/http.ts';
+import { createGrader } from './grader.ts';
+import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
+import { createGradeStore, createMemoryGradeStore } from './store.ts';
 
 const note: GradableNote = {
   id: 'note1',

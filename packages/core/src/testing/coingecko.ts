@@ -1,4 +1,4 @@
-import type { CoingeckoSource } from './types.ts';
+import type { CoingeckoSource } from '../sources/coingecko/types.ts';
 
 /** The source with the top pool of `mint` created at `created`, and its candles as given: [time, open, high, low, close, volume]. */
 export function withYoungPool(

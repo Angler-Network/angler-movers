@@ -9,13 +9,13 @@ import {
   type Transport,
 } from '../sources/coingecko/index.ts';
 import { tradesSchema } from '../sources/coingecko/schemas.ts';
+import { NO_BOT_RULES, SEC, T, trade } from '../testing/prenews.ts';
 import { FixtureMissingError, fixturesRoot, listFixtureIds } from '../util/fixtures.ts';
 import { analyzeFlow } from './analyze.ts';
 import { type BufferState, emptyBuffer } from './buffer-file.ts';
 import { pollOnce } from './poll.ts';
 import { resolveScope } from './scope.ts';
 import type { Series } from './series.ts';
-import { NO_BOT_RULES, SEC, T, trade } from './testing.ts';
 import { toTrades } from './trade.ts';
 
 const demo = loadConfig({ PRENEWS_LARGE_TRADE_USD: '2500' });

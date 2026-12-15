@@ -1,6 +1,6 @@
-import type { AnalysisOptions } from './analyze.ts';
-import type { Series } from './series.ts';
-import type { Trade } from './trade.ts';
+import type { AnalysisOptions } from '../prenews/analyze.ts';
+import type { Series } from '../prenews/series.ts';
+import type { Trade } from '../prenews/trade.ts';
 
 export const T = Date.parse('2026-12-08T12:00:00Z');
 export const WINDOW_SEC = 600;

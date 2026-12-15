@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { checkGrounding } from '../note/index.ts';
-import { SEC, T, trade } from '../prenews/testing.ts';
 import type { RelatedItem, RelatedSource } from '../sources/angler/related.ts';
 import { relatedPageSchema } from '../sources/angler/related.ts';
 import type { TransferSource } from '../sources/solana/index.ts';
+import { SEC, T, trade } from '../testing/prenews.ts';
+import { candle, event, fakeCoingecko, liveConfig } from '../testing/whoknew.ts';
 import { type BuildDeps, finish, prepare } from './build.ts';
 import {
   earliestEarlier,
@@ -11,7 +12,6 @@ import {
   publicationOutcome,
 } from './first-publication.ts';
 import { whoKnewNoteSchema } from './model.ts';
-import { candle, event, fakeCoingecko, liveConfig } from './testing.ts';
 
 const iso = (ms: number) => new Date(ms).toISOString();
 const related = (id: number, secondsBefore: number, url?: string): RelatedItem => ({

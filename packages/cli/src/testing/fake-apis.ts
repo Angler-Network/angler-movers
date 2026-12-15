@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
-import { listenLoopback } from './testing.ts';
+import { listenLoopback } from './helpers.ts';
 
 export type ApiRequest = { method: string; path: string; headers: IncomingMessage['headers'] };
 

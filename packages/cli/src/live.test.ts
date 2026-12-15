@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fixturesRoot, loadConfig, readManifest } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { type ApiRequest, fakeApis } from './fake-apis.ts';
-import { movers } from './testing.ts';
+import { type ApiRequest, fakeApis } from './testing/fake-apis.ts';
+import { movers } from './testing/helpers.ts';
 
 const fixtures = fixturesRoot(loadConfig({}));
 const [recorded] = (await readManifest(fixtures)).tokens;

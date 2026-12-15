@@ -3,9 +3,9 @@ import { POOL_CREATED_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
 import { checkGrounding } from '../note/grounding.ts';
 import { evidenceById, toPlainText } from '../note/placeholders.ts';
+import { type Parts, silentEvidence } from '../testing/silent.ts';
 import { LABELS } from './labels.ts';
 import { LEFT_OUT_TITLE, leftOutSection, SECTION_TITLE, silentSection } from './section.ts';
-import { type Parts, silentEvidence } from './testing.ts';
 
 /** What the section must never say: it claims an empty feed in a window, not an empty world. */
 const FORBIDDEN = /no news (exists?|at all|anywhere)|there is no news|nothing was published/i;

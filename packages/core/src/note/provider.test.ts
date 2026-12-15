@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config/config.ts';
+import { EVIDENCE, MOVE } from '../testing/note-evidence.ts';
 import { failureLine } from '../util/failure.ts';
 import { createNoteModel, LlmTruncatedError } from './provider.ts';
-import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 const draft = {
   headline: 'The token jumped {e1}',

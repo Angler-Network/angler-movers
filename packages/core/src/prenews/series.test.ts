@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { SEC, T, trade } from '../testing/prenews.ts';
 import { observe, type SeriesRules } from './series.ts';
-import { SEC, T, trade } from './testing.ts';
 
 const rules: SeriesRules = {
   lookbackMs: 86_400 * SEC,

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Note } from '../model.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
+import { EVIDENCE, MOVE } from '../testing/note-evidence.ts';
 import { UngroundedNoteError } from './placeholders.ts';
 import { renderNote } from './render.ts';
-import { EVIDENCE, MOVE } from './testdata/evidence.ts';
 
 const options = { coingeckoUrl: 'https://www.coingecko.com/en/api/' };
 const PAGE = 'https://www.coingecko.com/en/coins/example-token';

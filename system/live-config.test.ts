@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fakeChannelServer } from '../packages/cli/src/adapters/fake-server.ts';
+import { fakeChannelServer } from '../packages/cli/src/testing/fake-server.ts';
 import { cleanEnv, dataDir, movers, recordedTokens } from './support.ts';
 
 const KEY = 'cg-key-that-must-not-print';

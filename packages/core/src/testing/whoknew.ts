@@ -1,8 +1,8 @@
 import type { z } from 'zod';
 import type { NewsEvent } from '../arrival/event.ts';
 import { type Config, loadConfig } from '../config/config.ts';
-import { SEC, T, type trade } from '../prenews/testing.ts';
 import { createCoingeckoSource, type Request } from '../sources/coingecko/index.ts';
+import { SEC, T, type trade } from './prenews.ts';
 
 export const MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263';
 export const POOL = '5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9';

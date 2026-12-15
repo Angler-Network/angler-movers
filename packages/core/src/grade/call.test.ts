@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { callSection } from '../note/call-section.ts';
 import { formatValue } from '../note/format.ts';
 import { checkGrounding } from '../note/grounding.ts';
+import { config, MOVE, moveEvidence, POOL, walkingSource } from '../testing/grade.ts';
 import { expectCalls } from './call.ts';
-import { config, MOVE, moveEvidence, POOL, walkingSource } from './testing.ts';
 
 describe('expectCalls', () => {
   it('states size and risk from the committed models, leaves the direction unclear, and stores the signs it names', async () => {

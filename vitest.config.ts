@@ -14,13 +14,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**', 'apps/*/src/**'],
-      exclude: [
-        'vitest.setup.ts',
-        '**/*.test.ts',
-        '**/testing.ts',
-        '**/testdata.ts',
-        '**/fake-*.ts',
-      ],
+      exclude: ['vitest.setup.ts', '**/*.test.ts', '**/testing/**'],
       reporter: ['text-summary', 'json-summary', 'html'],
     },
   },

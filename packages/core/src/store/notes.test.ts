@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Note } from '../model.ts';
-import { tempDir } from '../testing.ts';
+import { tempDir } from '../testing/temp-dir.ts';
 import { NOTE_FORMATS, noCurrentNotesLine, olderLine } from './format.ts';
 import { createNoteStore } from './notes.ts';
 

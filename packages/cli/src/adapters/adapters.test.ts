@@ -6,16 +6,16 @@ import {
   SHORT_POST_TEXT,
 } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeChannelServer, type Posted, type Reply } from '../testing/fake-server.ts';
+import { buildNote, CHANGE, PAGE } from '../testing/testdata.ts';
 import { CARD_TEXT_LIMIT, withCard } from './card.ts';
 import {
   DISCORD_CONTENT_LIMIT,
   DISCORD_EMBED_DESCRIPTION_LIMIT,
   DISCORD_EMBED_TOTAL_LIMIT,
 } from './discord.ts';
-import { fakeChannelServer, type Posted, type Reply } from './fake-server.ts';
 import { enabledChannels } from './index.ts';
 import { TELEGRAM_MESSAGE_LIMIT } from './telegram.ts';
-import { buildNote, CHANGE, PAGE } from './testdata.ts';
 
 const BOT_TOKEN = '123456:SECRET-bot-token';
 const WEBHOOK_TOKEN = 'SECRET-webhook-token';

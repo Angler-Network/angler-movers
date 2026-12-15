@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { expectation, NOTED_AT, settings } from '../testing/grade.ts';
 import { gradeProgress } from './progress.ts';
-import { expectation, NOTED_AT, settings } from './testing.ts';
 
 const HOUR_MS = 3_600_000;
 const at = (offsetMs: number) => new Date(Date.parse(NOTED_AT) + offsetMs);

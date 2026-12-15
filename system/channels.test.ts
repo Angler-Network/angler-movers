@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { evidenceById, formatValue, type Note, noteSchema, toPlainText } from '@angler-movers/core';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fakeChannelServer } from '../packages/cli/src/adapters/fake-server.ts';
+import { fakeChannelServer } from '../packages/cli/src/testing/fake-server.ts';
 import { cleanEnv, dataDir, movers, recordedTokens, withoutLinks } from './support.ts';
 
 const [first] = await recordedTokens();

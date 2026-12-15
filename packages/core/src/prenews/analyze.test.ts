@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from '../testing/prenews.ts';
 import { analyzeFlow } from './analyze.ts';
-import { NO_BOT_RULES, series, T, trade, WINDOW_SEC } from './testing.ts';
 
 const options = { windowSec: WINDOW_SEC, topBuyers: 2, minBuyUsd: 0, ...NO_BOT_RULES };
 const run = (

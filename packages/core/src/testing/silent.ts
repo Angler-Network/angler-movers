@@ -1,6 +1,6 @@
 import { LIQUIDITY_LABEL } from '../evidence/coingecko-items.ts';
 import type { Evidence } from '../model.ts';
-import { LABELS } from './labels.ts';
+import { LABELS } from '../silent/labels.ts';
 
 const AT = '2026-12-08T10:00:00.000Z';
 const POOL_PAGE = 'https://www.geckoterminal.com/solana/pools/pool1';
