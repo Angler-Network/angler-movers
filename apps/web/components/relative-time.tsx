@@ -1,5 +1,5 @@
-import { ageOf } from '@/src/age';
-import { formatTime } from '@/src/core';
+import { formatTime } from '@/src/core.ts';
+import { ageOf } from '@/src/lib/age';
 
 /** A time as its age, with the UTC time on hover and for a screen reader. */
 export function RelativeTime({ iso }: { iso: string }) {

@@ -1,5 +1,5 @@
-import { Badge } from '@/components/badge';
-import { shortened } from '@/src/format';
+import { Badge } from '@/components/badge.tsx';
+import { shortened } from '@/src/lib/format';
 
 type Foreign = { language?: string | undefined; summary?: string | undefined };
 

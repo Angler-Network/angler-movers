@@ -1,12 +1,12 @@
 import type { RepeatBuyer, WalletLine, WalletTrack } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { Badge, pillClass } from '@/components/badge';
-import { CopyButton } from '@/components/copy-button';
-import { ExternalAnchor } from '@/components/external-link';
-import { OpenDetailsLink } from '@/components/open-details-link';
-import { RelativeTime } from '@/components/relative-time';
-import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail';
-import { marketTable as M } from '@/components/ui/market-table';
+import { Badge, pillClass } from '@/components/badge.tsx';
+import { CopyButton } from '@/components/copy-button.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { OpenDetailsLink } from '@/components/open-details-link.tsx';
+import { RelativeTime } from '@/components/relative-time.tsx';
+import { CoingeckoLine, Events, WalletProfile } from '@/components/repeat-buyer-detail.tsx';
+import { marketTable as M } from '@/components/ui/market-table.ts';
 import {
   formatAddress,
   formatUsd,
@@ -15,8 +15,8 @@ import {
   sharedText,
   signedUsd,
   totalText,
-} from '@/src/core';
-import { boughtShort, type PnlRules, sharedHref, walletCounts } from '@/src/wallet-profile';
+} from '@/src/core.ts';
+import { boughtShort, type PnlRules, sharedHref, walletCounts } from '@/src/follow/wallet-profile';
 
 /** What the list says a wallet may be, from the events it rests on and the line CoinGecko gave it. A label is short enough to stay on one line. */
 type Tag = { label: string; title: string };

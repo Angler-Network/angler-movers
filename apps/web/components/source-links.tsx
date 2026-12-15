@@ -1,9 +1,9 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { pillClass } from '@/components/badge';
-import { ExternalAnchor } from '@/components/external-link';
-import { citedSources } from '@/src/core';
-import { hostOf } from '@/src/format';
+import { pillClass } from '@/components/badge.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { citedSources } from '@/src/core.ts';
+import { hostOf } from '@/src/lib/format';
 
 /** The sources a sentence cites, one link per page, named after the provider. */
 export function SourceLinks({

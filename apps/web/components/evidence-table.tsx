@@ -1,7 +1,7 @@
 import type { Evidence } from '@angler-movers/core';
-import { ExternalAnchor } from '@/components/external-link';
-import { formatValue, PROVIDER_NAMES } from '@/src/core';
-import { withoutSeries } from '@/src/format';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { formatValue, PROVIDER_NAMES } from '@/src/core.ts';
+import { withoutSeries } from '@/src/lib/format';
 
 /** Every stored fact behind the note, each linked to the page it came from. */
 export function EvidenceTable({ evidence }: { evidence: readonly Evidence[] }) {

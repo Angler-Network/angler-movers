@@ -1,8 +1,8 @@
 import { ExternalLink, Newspaper } from 'lucide-react';
-import { ExternalAnchor } from '@/components/external-link';
-import { NewsHeadline, OriginalTitle } from '@/components/news-title';
-import { formatTime, newsTitles } from '@/src/core';
-import { hostOf } from '@/src/format';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title.tsx';
+import { formatTime, newsTitles } from '@/src/core.ts';
+import { hostOf } from '@/src/lib/format';
 
 type News = {
   url: string;

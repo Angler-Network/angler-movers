@@ -1,11 +1,11 @@
 import type { Evidence, HolderType, HolderView } from '@angler-movers/core';
-import { AddressLine } from '@/components/address-line';
-import { type Attribution, AttributionLine } from '@/components/attribution-line';
-import { Card } from '@/components/card';
-import { ExternalAnchor } from '@/components/external-link';
-import { FigureLink } from '@/components/figure-link';
-import { marketTable as M } from '@/components/ui/market-table';
-import { formatTime, WALLET_SHARE_WORDS } from '@/src/core';
+import { AddressLine } from '@/components/address-line.tsx';
+import { type Attribution, AttributionLine } from '@/components/attribution-line.tsx';
+import { Card } from '@/components/card.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { FigureLink } from '@/components/figure-link.tsx';
+import { marketTable as M } from '@/components/ui/market-table.ts';
+import { formatTime, WALLET_SHARE_WORDS } from '@/src/core.ts';
 
 type ById = ReadonlyMap<string, Evidence>;
 

@@ -8,7 +8,7 @@ import {
   dropLine,
   gainLine,
   shareText as percent,
-} from '@/src/grade-card';
+} from '@/src/grades/grade-card';
 
 /**
  * One block per call: its rate, the three simple guesses it has to beat and its sample size. A call is

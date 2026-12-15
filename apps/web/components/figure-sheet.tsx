@@ -2,8 +2,8 @@
 
 import { ExternalLink, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { CopyButton } from '@/components/copy-button';
-import type { FigureDetails } from '@/src/figure-details';
+import { CopyButton } from '@/components/copy-button.tsx';
+import type { FigureDetails } from '@/src/notes/figure-details';
 
 const TIME_START = 11;
 const TIME_END = 19;

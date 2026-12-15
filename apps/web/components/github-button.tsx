@@ -1,7 +1,7 @@
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { loadConfig } from '@/src/core';
-import { githubStars } from '@/src/github-stars';
+import { loadConfig } from '@/src/core.ts';
+import { githubStars } from '@/src/lib/github-stars';
 
 // The GitHub mark (Octicons, MIT), as GitHub asks the mark to be shown: one colour, unaltered.
 export const GITHUB_MARK =

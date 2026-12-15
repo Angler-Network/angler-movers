@@ -1,4 +1,4 @@
-import { ExternalAnchor } from '@/components/external-link';
+import { ExternalAnchor } from '@/components/external-link.tsx';
 
 /** The CoinGecko line: its text and the page it links to. */
 export type Attribution = { text: string; url: string };

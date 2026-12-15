@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { SURFACE } from '@/components/card';
+import { SURFACE } from '@/components/card.tsx';
 
-export { spanText } from '@/src/note-lead';
+export { spanText } from '@/src/notes/note-lead';
 
 /** A list of facts: a faint name and its value, side by side. */
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {

@@ -1,8 +1,8 @@
 import type { Note, SharedTransaction } from '@angler-movers/core';
 import Link from 'next/link';
-import { Badge } from '@/components/badge';
-import { ageOf } from '@/src/age';
-import { sharedText } from '@/src/core';
+import { Badge } from '@/components/badge.tsx';
+import { sharedText } from '@/src/core.ts';
+import { ageOf } from '@/src/lib/age';
 
 /**
  * Two pages a visitor can check in one click: one trade that is the evidence under several

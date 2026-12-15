@@ -1,15 +1,15 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
-import { ExternalAnchor } from '@/components/external-link';
-import { CALL_ORDER, callsOf, REASONS } from '@/components/grade-row';
-import { Facts } from '@/components/run-step';
-import { changeDirection, formatPrice, formatTime, signedPct } from '@/src/core';
-import { formatDuration } from '@/src/duration';
-import { TONE } from '@/src/format';
-import { CALL_TITLES } from '@/src/grade-card';
-import { utcSeconds } from '@/src/note-lead';
-import type { RecordedRun } from '@/src/recorded-run';
-import { span } from '@/src/span';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { CALL_ORDER, callsOf, REASONS } from '@/components/grade-row.tsx';
+import { Facts } from '@/components/run-step.tsx';
+import { changeDirection, formatPrice, formatTime, signedPct } from '@/src/core.ts';
+import { CALL_TITLES } from '@/src/grades/grade-card';
+import { formatDuration } from '@/src/lib/duration';
+import { TONE } from '@/src/lib/format';
+import { span } from '@/src/lib/span';
+import { utcSeconds } from '@/src/notes/note-lead';
+import type { RecordedRun } from '@/src/run/recorded-run';
 
 const MS_PER_SEC = 1_000;
 

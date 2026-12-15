@@ -1,8 +1,8 @@
 import type { Evidence } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { CopyButton } from '@/components/copy-button';
-import { ExternalAnchor } from '@/components/external-link';
-import { formatAddress } from '@/src/core';
+import { CopyButton } from '@/components/copy-button.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { formatAddress } from '@/src/core.ts';
 
 /**
  * A stored address as its short form in mono type, with a button that copies it and a link to the

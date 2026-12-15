@@ -1,7 +1,7 @@
 import type { StatusReport } from '@angler-movers/core';
-import { whoKnewLine } from '@/src/activity-line';
-import { ageOf } from '@/src/age';
-import { formatCount as count, pausedParts, plural } from '@/src/core';
+import { formatCount as count, pausedParts, plural } from '@/src/core.ts';
+import { ageOf } from '@/src/lib/age';
+import { whoKnewLine } from '@/src/run/activity-line';
 
 type Props = { status: StatusReport; demo: boolean };
 

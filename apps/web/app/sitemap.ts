@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
-import { loadConfig } from '@/src/core';
-import { listNotes } from '@/src/notes';
-import { sitemapBase } from '@/src/sitemap-base';
-import { listWhoKnew } from '@/src/who-knew';
+import { loadConfig } from '@/src/core.ts';
+import { sitemapBase } from '@/src/lib/sitemap-base';
+import { listNotes } from '@/src/notes/notes';
+import { listWhoKnew } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 

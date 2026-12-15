@@ -1,5 +1,5 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
-import { WhoKnewCard } from '@/components/who-knew-card';
+import { WhoKnewCard } from '@/components/who-knew-card.tsx';
 
 /** The surface of a feed of Who knew rows, as the news feed of Angler News. */
 export const FEED = 'surface-card overflow-hidden rounded-2xl';

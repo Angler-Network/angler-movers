@@ -1,7 +1,7 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
-import { FoldCard } from '@/components/card';
-import { EvidenceTable } from '@/components/evidence-table';
-import { formatAddress } from '@/src/core';
+import { FoldCard } from '@/components/card.tsx';
+import { EvidenceTable } from '@/components/evidence-table.tsx';
+import { formatAddress } from '@/src/core.ts';
 
 const idNumber = (id: string) => Number(id.slice(1));
 

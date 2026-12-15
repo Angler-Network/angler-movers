@@ -1,5 +1,5 @@
 import { connection } from 'next/server';
-import { NotFoundPage } from '@/components/not-found-page';
+import { NotFoundPage } from '@/components/not-found-page.tsx';
 
 /**
  * Drawn for each request: a page built once with the image would read the settings of the build,

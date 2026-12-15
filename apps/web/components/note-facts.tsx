@@ -1,14 +1,14 @@
 import type { Evidence, PoolSummary, WhoKnewNote } from '@angler-movers/core';
 import { ExternalLink } from 'lucide-react';
-import { AddressLine } from '@/components/address-line';
-import { Card } from '@/components/card';
-import { CopyButton } from '@/components/copy-button';
-import { ExternalAnchor } from '@/components/external-link';
-import { FigureLink } from '@/components/figure-link';
-import { LeadLine } from '@/components/lead-line';
-import { formatTime } from '@/src/core';
-import { hostOf } from '@/src/format';
-import { newsSeenToNote } from '@/src/note-lead';
+import { AddressLine } from '@/components/address-line.tsx';
+import { Card } from '@/components/card.tsx';
+import { CopyButton } from '@/components/copy-button.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { FigureLink } from '@/components/figure-link.tsx';
+import { LeadLine } from '@/components/lead-line.tsx';
+import { formatTime } from '@/src/core.ts';
+import { hostOf } from '@/src/lib/format';
+import { newsSeenToNote } from '@/src/notes/note-lead';
 
 const PUBLISHED_LABEL = 'Time the news was published';
 

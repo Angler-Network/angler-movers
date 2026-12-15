@@ -1,4 +1,4 @@
-import { loadConfig, pausedParts, readStatus } from '@/src/core';
+import { loadConfig, pausedParts, readStatus } from '@/src/core.ts';
 
 export const dynamic = 'force-dynamic';
 

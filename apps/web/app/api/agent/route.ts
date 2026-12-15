@@ -1,5 +1,5 @@
-import { agentView } from '@/src/agent-run';
-import { loadConfig } from '@/src/core';
+import { loadConfig } from '@/src/core.ts';
+import { agentView } from '@/src/run/agent-run';
 
 export const dynamic = 'force-dynamic';
 

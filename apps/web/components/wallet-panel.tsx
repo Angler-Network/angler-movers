@@ -1,13 +1,18 @@
 'use client';
 
 import { useActionState, useEffect, useRef, useState } from 'react';
-import { previewWalletAction } from '@/app/actions';
-import { type Attribution, AttributionLine } from '@/components/attribution-line';
-import { Card } from '@/components/card';
-import { TokenAvatar } from '@/components/token-avatar';
-import { idle, type PreviewState } from '@/src/follow-state';
-import { clearFollowed, readFollowed, saveFollowed, watchFollowed } from '@/src/followed-store';
-import { connectWallet } from '@/src/wallet-connect';
+import { previewWalletAction } from '@/app/actions.ts';
+import { type Attribution, AttributionLine } from '@/components/attribution-line.tsx';
+import { Card } from '@/components/card.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { idle, type PreviewState } from '@/src/follow/follow-state';
+import {
+  clearFollowed,
+  readFollowed,
+  saveFollowed,
+  watchFollowed,
+} from '@/src/follow/followed-store';
+import { connectWallet } from '@/src/follow/wallet-connect';
 
 const READ_HINT = 'Reading the wallet takes about 5 s.';
 

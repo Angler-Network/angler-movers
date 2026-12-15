@@ -1,9 +1,9 @@
 import type { Evidence, PoolSummary } from '@angler-movers/core';
-import { Badge } from '@/components/badge';
-import { Card } from '@/components/card';
-import { FigureLink } from '@/components/figure-link';
-import { stacked } from '@/components/stacked-table';
-import { NO_DATA_TEXT, noFlowKind, plural } from '@/src/core';
+import { Badge } from '@/components/badge.tsx';
+import { Card } from '@/components/card.tsx';
+import { FigureLink } from '@/components/figure-link.tsx';
+import { stacked } from '@/components/stacked-table.ts';
+import { NO_DATA_TEXT, noFlowKind, plural } from '@/src/core.ts';
 
 const SIGNER_NOTE =
   "Amounts are the signer's: the wallet that signed the transaction. It can differ from the wallet that received the token.";

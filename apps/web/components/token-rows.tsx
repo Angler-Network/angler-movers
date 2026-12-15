@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { TokenAvatar } from '@/components/token-avatar';
-import { formatAddress } from '@/src/core';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { formatAddress } from '@/src/core.ts';
 
 export interface TokenRow {
   mint: string;

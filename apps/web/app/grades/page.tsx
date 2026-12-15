@@ -1,15 +1,15 @@
 import { Clock } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { GradesTable } from '@/components/grade-row';
-import { RateTile } from '@/components/rate-tile';
-import { StateFrame } from '@/components/state-frame';
-import { coingeckoAttribution } from '@/src/attribution';
-import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core';
-import { formatDuration } from '@/src/duration';
-import { directionWithheldLine, liveWindowLine } from '@/src/grade-card';
-import { loadGrades } from '@/src/grades';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { GradesTable } from '@/components/grade-row.tsx';
+import { RateTile } from '@/components/rate-tile.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
+import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core.ts';
+import { directionWithheldLine, liveWindowLine } from '@/src/grades/grade-card';
+import { loadGrades } from '@/src/grades/grades';
+import { formatDuration } from '@/src/lib/duration';
+import { coingeckoAttribution } from '@/src/notes/attribution';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Track record' };

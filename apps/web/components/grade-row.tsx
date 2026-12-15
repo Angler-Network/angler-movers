@@ -1,13 +1,13 @@
 import type { Grade } from '@angler-movers/core';
 import Link from 'next/link';
-import { type Attribution, AttributionLine } from '@/components/attribution-line';
-import { DemoBadge } from '@/components/demo-badge';
-import { ExternalAnchor } from '@/components/external-link';
-import { TokenAvatar } from '@/components/token-avatar';
-import { marketTable as M } from '@/components/ui/market-table';
-import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core';
-import { TONE } from '@/src/format';
-import { callText, edgePercent } from '@/src/grade-card';
+import { type Attribution, AttributionLine } from '@/components/attribution-line.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { marketTable as M } from '@/components/ui/market-table.ts';
+import { changeDirection, formatTime, formatUsd, formatValue } from '@/src/core.ts';
+import { callText, edgePercent } from '@/src/grades/grade-card';
+import { TONE } from '@/src/lib/format';
 
 export const REASONS: Record<Extract<Grade['outcome'], { status: 'ungraded' }>['reason'], string> =
   {

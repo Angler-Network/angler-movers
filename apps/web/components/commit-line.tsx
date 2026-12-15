@@ -1,6 +1,6 @@
 import type { WhoKnewNote } from '@angler-movers/core';
-import { ExternalAnchor } from '@/components/external-link';
-import { commitView, loadConfig } from '@/src/core';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { commitView, loadConfig } from '@/src/core.ts';
 
 /**
  * What the note says of its record on chain: when it was committed and, where it was sent, the

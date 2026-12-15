@@ -1,18 +1,18 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
-import { CoverageBadge } from '@/components/coverage-badge';
-import { DemoBadge } from '@/components/demo-badge';
-import { EnglishSummary, LanguageTag } from '@/components/news-language';
-import { NewsHeadline, OriginalTitle } from '@/components/news-title';
-import { RelativeTime } from '@/components/relative-time';
-import { TokenAvatar } from '@/components/token-avatar';
-import { NewsRow } from '@/components/ui/news-row';
-import { ScoreBox } from '@/components/ui/score-box';
-import { SeverityBadge } from '@/components/ui/severity-badge';
-import { SymbolChip } from '@/components/ui/symbol-chip';
-import { hasFlow, newsTitles, noFlowLine, VERDICT_TEXT } from '@/src/core';
-import { hostOf, searchText } from '@/src/format';
-import { noteVerdict } from '@/src/verdict';
-import { cardLine } from '@/src/who-knew-card';
+import { CoverageBadge } from '@/components/coverage-badge.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { EnglishSummary, LanguageTag } from '@/components/news-language.tsx';
+import { NewsHeadline, OriginalTitle } from '@/components/news-title.tsx';
+import { RelativeTime } from '@/components/relative-time.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
+import { NewsRow } from '@/components/ui/news-row.tsx';
+import { ScoreBox } from '@/components/ui/score-box.tsx';
+import { SeverityBadge } from '@/components/ui/severity-badge.tsx';
+import { SymbolChip } from '@/components/ui/symbol-chip.tsx';
+import { hasFlow, newsTitles, noFlowLine, VERDICT_TEXT } from '@/src/core.ts';
+import { hostOf, searchText } from '@/src/lib/format';
+import { noteVerdict } from '@/src/notes/verdict';
+import { cardLine } from '@/src/who-knew/who-knew-card';
 
 const UNUSUAL = new Set(['unusual-buying', 'unusual-selling']);
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { FlowChartData } from '@/src/flow-chart-data';
+import type { FlowChartData } from '@/src/who-knew/flow-chart-data';
 
 const HEIGHT_PX = 340;
 const MS_PER_MIN = 60_000;

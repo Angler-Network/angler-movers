@@ -1,9 +1,9 @@
 import { Bell } from 'lucide-react';
 import type { Metadata } from 'next';
-import { Card } from '@/components/card';
-import { ExternalAnchor } from '@/components/external-link';
-import { StateFrame } from '@/components/state-frame';
-import { ALERT_COMMANDS, ALERT_RULES, loadConfig, START_TEXT } from '@/src/core';
+import { Card } from '@/components/card.tsx';
+import { ExternalAnchor } from '@/components/external-link.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
+import { ALERT_COMMANDS, ALERT_RULES, loadConfig, START_TEXT } from '@/src/core.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Telegram alerts' };

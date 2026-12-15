@@ -1,6 +1,6 @@
-import { baseOf, json, notFoundJson, rateLimited } from '@/src/api';
-import { loadConfig, moveView } from '@/src/core';
-import { getNote } from '@/src/notes';
+import { loadConfig, moveView } from '@/src/core.ts';
+import { baseOf, json, notFoundJson, rateLimited } from '@/src/lib/api';
+import { getNote } from '@/src/notes/notes';
 
 export const dynamic = 'force-dynamic';
 

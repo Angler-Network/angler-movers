@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { readFollowed, watchFollowed } from '@/src/followed-store';
+import { readFollowed, watchFollowed } from '@/src/follow/followed-store';
 
 type Choice = 'all' | 'followed';
 

@@ -1,5 +1,5 @@
-import { detectToNote, type Lead, leadEnd, utcSeconds } from '@/src/note-lead';
-import { span } from '@/src/span';
+import { span } from '@/src/lib/span';
+import { detectToNote, type Lead, leadEnd, utcSeconds } from '@/src/notes/note-lead';
 
 /** `Detected 8 Dec 2026, 11:06:52 UTC; note published 11:07:08 UTC, 16 s later.` */
 export function LeadLine({

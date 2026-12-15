@@ -1,6 +1,6 @@
 import type { Evidence, NoteDraft } from '@angler-movers/core';
-import { NoteText } from '@/components/note-text';
-import { SourceLinks } from '@/components/source-links';
+import { NoteText } from '@/components/note-text.tsx';
+import { SourceLinks } from '@/components/source-links.tsx';
 
 /** The sentences of a note or of one of its sections, each with the sources it cites. */
 export function SentenceList({

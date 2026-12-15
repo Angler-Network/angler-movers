@@ -1,13 +1,13 @@
 import { Eye } from 'lucide-react';
 import Link from 'next/link';
-import { CoingeckoAttribution } from '@/components/attribution';
-import { BackLink } from '@/components/back-link';
-import { Card } from '@/components/card';
-import { DemoBadge } from '@/components/demo-badge';
-import { SentenceList } from '@/components/sentence-list';
-import { ShowMore } from '@/components/show-more';
-import { StateFrame } from '@/components/state-frame';
-import { TokenAvatar } from '@/components/token-avatar';
+import { CoingeckoAttribution } from '@/components/attribution.tsx';
+import { BackLink } from '@/components/back-link.tsx';
+import { Card } from '@/components/card.tsx';
+import { DemoBadge } from '@/components/demo-badge.tsx';
+import { SentenceList } from '@/components/sentence-list.tsx';
+import { ShowMore } from '@/components/show-more.tsx';
+import { StateFrame } from '@/components/state-frame.tsx';
+import { TokenAvatar } from '@/components/token-avatar.tsx';
 import {
   EARLIER_NOTE,
   EARLY_INTRO,
@@ -18,9 +18,9 @@ import {
   formatTime,
   loadConfig,
   toPlainText,
-} from '@/src/core';
-import { paged, pageOf } from '@/src/paging';
-import { earlyActiveReport } from '@/src/who-knew';
+} from '@/src/core.ts';
+import { paged, pageOf } from '@/src/lib/paging';
+import { earlyActiveReport } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Early buyers are active' };

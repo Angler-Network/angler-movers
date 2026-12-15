@@ -1,5 +1,5 @@
 import type { SplitView } from '@angler-movers/core';
-import { formatClock as clock, formatTime, formatValue, MINUS } from '@/src/core';
+import { formatClock as clock, formatTime, formatValue, MINUS } from '@/src/core.ts';
 
 const WHOLE = 100;
 

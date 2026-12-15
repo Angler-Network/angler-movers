@@ -1,6 +1,6 @@
-import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/api';
-import { loadConfig, queryWhoKnew, whoKnewQuerySchema } from '@/src/core';
-import { listWhoKnew } from '@/src/who-knew';
+import { loadConfig, queryWhoKnew, whoKnewQuerySchema } from '@/src/core.ts';
+import { badRequest, baseOf, json, nextOf, queryOf, rateLimited } from '@/src/lib/api';
+import { listWhoKnew } from '@/src/who-knew/who-knew';
 
 export const dynamic = 'force-dynamic';
 

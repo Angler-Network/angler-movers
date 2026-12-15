@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { GITHUB_MARK, Stars } from '@/components/github-button';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { BrandMark } from '@/components/ui/brand-mark';
-import { loadConfig } from '@/src/core';
+import { GITHUB_MARK, Stars } from '@/components/github-button.tsx';
+import { ThemeToggle } from '@/components/theme-toggle.tsx';
+import { BrandMark } from '@/components/ui/brand-mark.tsx';
+import { loadConfig } from '@/src/core.ts';
 
 const LINK = 'inline-flex items-center gap-1.5 transition-colors hover:text-app-ink';
 const OUT = { target: '_blank', rel: 'noopener noreferrer' } as const;
