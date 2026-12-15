@@ -1,8 +1,8 @@
 import { mapSymbol } from '../../arrival/map-token.ts';
 import type { Config } from '../../config/config.ts';
 import { feedBySubject } from '../../evidence/news-subject.ts';
+import { unreadReason } from '../../evidence/silent/index.ts';
 import { UnknownTokenError } from '../../explain/resolve.ts';
-import { unreadReason } from '../../silent/index.ts';
 import type { NewsSource } from '../../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing, tokenSymbol } from '../../sources/coingecko/index.ts';
 import { base58Address } from '../../util/address.ts';

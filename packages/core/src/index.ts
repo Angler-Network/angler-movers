@@ -7,6 +7,8 @@ export { type Config, ConfigError, loadConfig } from './config/config.ts';
 export * from './detect/index.ts';
 export * from './early/index.ts';
 export * from './evidence/index.ts';
+export * from './evidence/silent/index.ts';
+export * from './evidence/split/index.ts';
 export * from './explain/index.ts';
 export * from './followup/index.ts';
 export * from './grade/index.ts';
@@ -15,7 +17,6 @@ export * from './moving/index.ts';
 export * from './note/index.ts';
 export * from './prenews/index.ts';
 export * from './run/index.ts';
-export * from './silent/index.ts';
 export { createNewsSource, type NewsItem, type NewsSource } from './sources/angler/index.ts';
 export * from './sources/coingecko/index.ts';
 export {
@@ -28,7 +29,6 @@ export {
   type TokenFacts,
   type TxCheck,
 } from './sources/solana/index.ts';
-export * from './split/index.ts';
 export * from './status/index.ts';
 export * from './store/index.ts';
 export { countOlder, type OlderCounts } from './store/older.ts';

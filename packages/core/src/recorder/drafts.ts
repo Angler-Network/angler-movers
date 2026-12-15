@@ -1,6 +1,7 @@
 import type { Config } from '../config/config.ts';
 import { collectEvidence } from '../evidence/collect.ts';
 import { withNoteChange } from '../evidence/move-change.ts';
+import { SECTION_KINDS, silentSettings } from '../evidence/silent/index.ts';
 import type { Evidence } from '../model.ts';
 import {
   llmFixturesDir,
@@ -10,7 +11,6 @@ import {
   recordNoteFixture,
   saveNoteFixture,
 } from '../note/index.ts';
-import { SECTION_KINDS, silentSettings } from '../silent/index.ts';
 import { createNewsSource } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';

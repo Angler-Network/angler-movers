@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { type Evidence, evidenceSchema, type Move } from '../model.ts';
-import { LABELS } from '../silent/labels.ts';
-import { silentSettings } from '../silent/settings.ts';
 import { NewsNotReadError } from '../sources/angler/index.ts';
 import { AT, demo, fixtureMoves, limits, sources } from '../testing/evidence.ts';
 import {
@@ -15,6 +13,8 @@ import { TRADES_RANGE_LABEL, topPool } from './coingecko-items.ts';
 import { collectEvidence, type EvidenceSources } from './collect.ts';
 import { MARKET_CHANGE_LABEL } from './fetch-coingecko.ts';
 import { HOLDER_KIND } from './holder-types.ts';
+import { LABELS } from './silent/labels.ts';
+import { silentSettings } from './silent/settings.ts';
 import { WINDOWS } from './window.ts';
 
 // A recording made without a paid plan has no top-holders response; one made with a key has it.

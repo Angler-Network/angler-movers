@@ -12,8 +12,8 @@ import {
 import { noteChangeItem } from '../evidence/move-change.ts';
 import { NAME_NEWS_PREFIX } from '../evidence/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news-items.ts';
+import { feedUnread } from '../evidence/silent/hint.ts';
 import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
-import { feedUnread } from '../silent/hint.ts';
 import { createJsonDir, type JsonDir } from '../store/index.ts';
 
 /** `name`: only stories that name the token with no coin tag, which are weaker than a tagged one. */

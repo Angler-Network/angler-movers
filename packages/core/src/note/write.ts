@@ -1,10 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
+import { leftOutSection, silentSection, unreadSection } from '../evidence/silent/index.ts';
+import { splitSection } from '../evidence/split/section.ts';
 import { type Calls, expectCalls } from '../grade/index.ts';
 import { type Evidence, type Move, type Note, type NoteDraft, noteDraftSchema } from '../model.ts';
-import { leftOutSection, silentSection, unreadSection } from '../silent/index.ts';
-import { splitSection } from '../split/section.ts';
 import { NOTE_FORMATS } from '../store/format.ts';
 import { candleCoverageSentence } from './checks/candle-coverage.ts';
 import { checkConsistency } from './checks/consistency.ts';
