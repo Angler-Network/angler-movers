@@ -1,5 +1,5 @@
+import type { Evidence, Move } from '../../data-model.ts';
 import { exceedsThreshold } from '../../detect/select.ts';
-import type { Evidence, Move } from '../../model.ts';
 import { CHANGE_SINCE_OPEN_LABEL, PRICE_CHANGE_LABEL } from './coingecko-items.ts';
 
 /**

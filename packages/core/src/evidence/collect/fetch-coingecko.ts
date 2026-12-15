@@ -1,6 +1,6 @@
 import type { Config } from '../../config/config.ts';
+import type { Move } from '../../data-model.ts';
 import { MARKET_FIELD } from '../../detect/candidates.ts';
-import type { Move } from '../../model.ts';
 import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../../util/time.ts';
 import {

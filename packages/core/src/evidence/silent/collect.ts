@@ -1,4 +1,4 @@
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import { type NewsText, newsRequest } from '../../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
 import { observe, type Series } from '../../trades-before-news/analysis/series.ts';

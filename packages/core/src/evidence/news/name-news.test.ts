@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import type { NewsItem, NewsSource } from '../../sources/angler/index.ts';
 import { MS_PER_DAY, MS_PER_HOUR } from '../../util/time.ts';
 import type { Context } from '../collect/attempt.ts';

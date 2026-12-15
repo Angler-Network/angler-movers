@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
+import type { Evidence, NoteDraft } from '../../data-model.ts';
 import {
   BUY_TRADES_LABEL,
   POOL_CHOICE_LABEL,
@@ -9,7 +10,6 @@ import {
   TRADES_COUNT_LABEL,
   TRADES_RANGE_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence, NoteDraft } from '../../model.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../fixtures.ts';
 import { checkConsistency } from './consistency.ts';
 

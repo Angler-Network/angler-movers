@@ -1,6 +1,7 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
+import { type Evidence, evidenceSchema, type Move, moveSchema } from '../data-model.ts';
 import { causeOf } from '../evidence/items/cause.ts';
 import {
   LIQUIDITY_LABEL,
@@ -13,7 +14,6 @@ import { noteChangeItem } from '../evidence/items/move-change.ts';
 import { NAME_NEWS_PREFIX } from '../evidence/news/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news/news-items.ts';
 import { feedUnread } from '../evidence/silent/silent-hint.ts';
-import { type Evidence, evidenceSchema, type Move, moveSchema } from '../model.ts';
 import { createJsonDir, type JsonDir } from '../store/index.ts';
 
 /** `name`: only stories that name the token with no coin tag, which are weaker than a tagged one. */

@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import type { CitedSource } from './cited.ts';
 import { toPlainText } from './placeholders.ts';
 

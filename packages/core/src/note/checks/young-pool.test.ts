@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { Evidence, Move } from '../../data-model.ts';
 import {
   CANDLES_RANGE_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
@@ -12,7 +13,6 @@ import {
   PRICE_WINDOW_LABEL,
   TOKEN_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence, Move } from '../../model.ts';
 import type { NoteModel } from '../llm/provider.ts';
 import { evidenceById, toPlainText } from '../render/placeholders.ts';
 import { writeDraft } from '../write.ts';

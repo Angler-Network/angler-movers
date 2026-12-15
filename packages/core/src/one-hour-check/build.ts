@@ -1,4 +1,4 @@
-import type { Evidence, FollowUp, FollowUpOutcome, Source } from '../model.ts';
+import type { Evidence, FollowUp, FollowUpOutcome, Source } from '../data-model.ts';
 import type { NewsRequest } from '../sources/angler/index.ts';
 import type { UnclearReason, Verdict } from './classify.ts';
 

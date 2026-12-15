@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import type { Config } from '../config/config.ts';
+import { type Note, noteSchema } from '../data-model.ts';
 import { withCurrentSectionTitle } from '../evidence/silent/section.ts';
 import { withTwoDecimalHeldOutRates } from '../grade/calls/held-out-rates.ts';
 import type { Results } from '../grade/schema/results-schema.ts';
-import { type Note, noteSchema } from '../model.ts';
 import { createJsonDir, type JsonDir, storedKeys } from './json-dir.ts';
 
 export { idSchema as noteIdSchema, newestFirst } from './json-dir.ts';

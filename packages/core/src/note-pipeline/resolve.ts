@@ -1,9 +1,9 @@
 import type { Config } from '../config/config.ts';
+import type { Move, TokenRef } from '../data-model.ts';
 import { marketChanges, poolCandidates } from '../detect/candidates.ts';
 import { collectCandidates } from '../detect/detect.ts';
 import { withPoolChange } from '../detect/pool-change.ts';
 import { selectMoves } from '../detect/select.ts';
-import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint, tokenSymbol } from '../sources/coingecko/index.ts';
 import { base58Address } from '../util/address.ts';
 import { mapLimit } from '../util/concurrency.ts';

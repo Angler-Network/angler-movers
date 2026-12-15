@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence, Note } from '../../model.ts';
+import type { Evidence, Note } from '../../data-model.ts';
 import { feedUnreadItems } from '../silent/evidence.ts';
 import { splitNewsLabels } from '../split/items.ts';
 import { nameNewsLabel } from './name-news.ts';

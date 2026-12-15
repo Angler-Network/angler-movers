@@ -8,7 +8,7 @@ import { fixturesRoot } from '../util/files/fixtures.ts';
 import { readManifest } from '../util/files/manifest.ts';
 import { leadPool } from './analysis/verdict.ts';
 import { createWhoKnew } from './service.ts';
-import { terminalNote } from './view/terminal.ts';
+import { terminalNote } from './view/who-knew-terminal.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'movers-whoknew-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));

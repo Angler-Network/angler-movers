@@ -1,4 +1,4 @@
-import type { Move } from '../../model.ts';
+import type { Move } from '../../data-model.ts';
 import type { OhlcvTimeframe } from '../../sources/coingecko/index.ts';
 import { MS_PER_SEC, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
 

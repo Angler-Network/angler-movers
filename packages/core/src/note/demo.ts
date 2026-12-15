@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import { llmFixturesDir, loadNoteFixtures, type NoteFixture } from './fixtures.ts';
 
 export class DemoFixtureError extends Error {

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { evidenceSchema, noteDraftSchema } from '../../model.ts';
+import { evidenceSchema, noteDraftSchema } from '../../data-model.ts';
 import { formatSchema } from '../../store/format.ts';
 
 /**

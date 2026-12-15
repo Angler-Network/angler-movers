@@ -1,10 +1,10 @@
 import type { Config } from '../config/config.ts';
+import type { Evidence, Move, Note } from '../data-model.ts';
 import { type Detection, scanMoves } from '../detect/index.ts';
 import { collectEvidence, type EvidenceSources } from '../evidence/index.ts';
 import { noteMove, withNoteChange } from '../evidence/items/move-change.ts';
 import { silentSettings } from '../evidence/silent/index.ts';
 import { expectCalls } from '../grade/index.ts';
-import type { Evidence, Move, Note } from '../model.ts';
 import { createMoveCardStore, moveCardOf } from '../moving-now/index.ts';
 import { loadDemoFixture, type NoteModel, writeNote } from '../note/index.ts';
 import { newsWords, type RunProgress } from '../run-log/index.ts';

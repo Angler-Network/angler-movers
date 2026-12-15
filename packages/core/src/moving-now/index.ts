@@ -10,4 +10,4 @@ export {
   poolVolumeName,
 } from './card.ts';
 export { type MovingNow, movingNow } from './moving-now.ts';
-export { moveCard } from './post-card.ts';
+export { moveCard } from './moving-post-card.ts';

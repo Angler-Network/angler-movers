@@ -1,5 +1,5 @@
+import type { Note, NoteSection } from '../../data-model.ts';
 import type { Driver, ThreeCalls } from '../../grade/index.ts';
-import type { Note, NoteSection } from '../../model.ts';
 
 export const CALL_SECTION_TITLE = 'Calls for the next hour';
 

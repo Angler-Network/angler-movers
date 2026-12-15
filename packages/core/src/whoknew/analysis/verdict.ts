@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
 import type { PoolSummary, WhoKnewNote } from '../note-schema.ts';
 

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import { readRunLog, recordRuns } from './log.ts';
 
 let dir: string;

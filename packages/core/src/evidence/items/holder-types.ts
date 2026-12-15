@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { type HolderAccount, isOnCurve, SYSTEM_PROGRAM } from '../../sources/solana/index.ts';
 import { type EvidenceDraft, entry } from '../collect/draft.ts';
 import type { PoolsResponse, TopHoldersResponse } from './coingecko-items.ts';

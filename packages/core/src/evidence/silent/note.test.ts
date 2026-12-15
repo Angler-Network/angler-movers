@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import type { Move, Note } from '../../model.ts';
+import type { Move, Note } from '../../data-model.ts';
 import { buildConversation } from '../../note/llm/prompt.ts';
 import type { NoteModel } from '../../note/llm/provider.ts';
 import { UngroundedNoteError } from '../../note/render/placeholders.ts';

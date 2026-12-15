@@ -1,4 +1,4 @@
-import type { Evidence, Move } from '../../model.ts';
+import type { Evidence, Move } from '../../data-model.ts';
 import { CATEGORY_CHANGE_LABEL, MARKET_CHANGE_LABEL } from '../collect/fetch-coingecko.ts';
 import { NEWS_HEADLINE_LABEL } from '../news/news-items.ts';
 import { noteChangeItem } from './move-change.ts';

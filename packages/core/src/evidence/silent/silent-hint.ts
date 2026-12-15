@@ -1,4 +1,4 @@
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { NEWS_HEADLINE_LABEL } from '../news/news-items.ts';
 import { LABELS } from './labels.ts';
 

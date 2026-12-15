@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import type { Evidence, NoteDraft } from '../../model.ts';
+import type { Evidence, NoteDraft } from '../../data-model.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../fixtures.ts';
 import { checkFigureKinds } from './figure-kind.ts';
 

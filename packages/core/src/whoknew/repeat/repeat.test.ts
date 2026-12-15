@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { MAPPING_RULES_FORMAT, NOTE_FORMATS } from '../../store/format.ts';
 import { stillMapped } from '../analysis/still-mapped.ts';
 import type { WhoKnewNote } from '../note-schema.ts';

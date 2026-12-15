@@ -1,5 +1,5 @@
 import { ATTRIBUTION_TEXT, renderNote, terminalMoveNote } from '../../note/index.ts';
-import type { EarlyActiveNote } from './model.ts';
+import type { EarlyActiveNote } from './note-schema.ts';
 
 export const EARLY_INTRO =
   'Wallets that were among the largest buyers before more than one news item, buying a token now while the Angler feed holds no item for it. Each entry states what the data shows, the window it covers and its limits.';

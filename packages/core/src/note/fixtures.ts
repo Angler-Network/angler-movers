@@ -2,7 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
-import { evidenceSchema, moveSchema, noteDraftSchema } from '../model.ts';
+import { evidenceSchema, moveSchema, noteDraftSchema } from '../data-model.ts';
 import { BASE58_ADDRESS } from '../util/address.ts';
 
 const DEFAULT_FIXTURES_DIR = join(import.meta.dirname, '..', '..', 'fixtures');

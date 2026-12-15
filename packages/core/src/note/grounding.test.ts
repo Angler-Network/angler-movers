@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { NoteDraft } from '../model.ts';
+import type { NoteDraft } from '../data-model.ts';
 import { EVIDENCE } from '../testing/note-evidence.ts';
 import { checkGrounding } from './grounding.ts';
 

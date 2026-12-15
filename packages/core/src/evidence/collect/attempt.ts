@@ -1,4 +1,4 @@
-import type { Source } from '../../model.ts';
+import type { Source } from '../../data-model.ts';
 import { errorName } from '../../util/error-name.ts';
 import { failureLine } from '../../util/net/failure.ts';
 

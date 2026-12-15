@@ -1,7 +1,7 @@
+import type { Evidence, Move } from '../../data-model.ts';
 import { HOLDER_KIND } from '../../evidence/items/holder-types.ts';
 import { feedUnread, SECTION_KINDS, silentHint } from '../../evidence/silent/index.ts';
 import { SPLIT_KIND } from '../../evidence/split/items.ts';
-import type { Evidence, Move } from '../../model.ts';
 import { isFlatChange } from '../format.ts';
 import { describeIssues, type GroundingIssue } from '../grounding.ts';
 

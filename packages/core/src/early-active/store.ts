@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import type { Config } from '../config/config.ts';
 import { createJsonDir, type JsonDir, storedKeys } from '../store/json-dir.ts';
-import { type EarlyActiveNote, earlyActiveNoteSchema } from './note/model.ts';
+import { type EarlyActiveNote, earlyActiveNoteSchema } from './note/note-schema.ts';
 
 export type EarlyActiveStore = JsonDir<EarlyActiveNote>;
 

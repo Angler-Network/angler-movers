@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Config } from '../config/config.ts';
-import type { Evidence, Move } from '../model.ts';
+import type { Evidence, Move } from '../data-model.ts';
 import { fixtureFileName, llmFixturesDir, type NoteFixture } from './fixtures.ts';
 import { createNoteModel, type NoteModel } from './llm/provider.ts';
 import { writeDraft } from './write.ts';

@@ -1,6 +1,6 @@
 import type { Config } from '../../config/config.ts';
+import type { Move } from '../../data-model.ts';
 import { detectMoves } from '../../detect/index.ts';
-import type { Move } from '../../model.ts';
 import type { NoteModel } from '../../note/llm/provider.ts';
 import { newsFixtureFile } from '../../sources/angler/fixture-name.ts';
 import { coingeckoSource, recordMarketData } from '../../sources/coingecko/index.ts';

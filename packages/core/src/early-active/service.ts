@@ -3,7 +3,7 @@ import { createNewsSource } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { createTransferSource } from '../sources/solana/index.ts';
 import type { WhoKnew } from '../whoknew/service.ts';
-import type { EarlyActiveNote } from './note/model.ts';
+import type { EarlyActiveNote } from './note/note-schema.ts';
 import { createDetector, type Detector, watchedWallets } from './scan/detect.ts';
 import { createEarlyActiveStore, type EarlyActiveStore } from './store.ts';
 

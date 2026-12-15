@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence, Note } from '../../model.ts';
+import type { Evidence, Note } from '../../data-model.ts';
 import { NOTE_FORMATS } from '../../store/format.ts';
 import { EVIDENCE, MOVE } from '../../testing/note-evidence.ts';
 import { UngroundedNoteError } from './placeholders.ts';

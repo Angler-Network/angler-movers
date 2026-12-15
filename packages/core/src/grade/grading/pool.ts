@@ -1,5 +1,5 @@
+import type { Evidence } from '../../data-model.ts';
 import { PRICE_CHANGE_LABEL } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence } from '../../model.ts';
 import { base58Address } from '../../util/address.ts';
 
 const POOL_PATH = /\/pools\/([^/?#]+)$/;

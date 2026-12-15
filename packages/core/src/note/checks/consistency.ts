@@ -1,3 +1,4 @@
+import type { Evidence, NoteDraft } from '../../data-model.ts';
 import {
   BUY_TRADES_LABEL,
   POOL_CHOICE_LABEL,
@@ -6,7 +7,6 @@ import {
   TRADES_COUNT_LABEL,
   TRADES_RANGE_LABEL,
 } from '../../evidence/items/coingecko-items.ts';
-import type { Evidence, NoteDraft } from '../../model.ts';
 import { isFlatChange } from '../format.ts';
 import { type GroundingIssue, placeholderIds, placeholderPattern } from '../grounding.ts';
 import { rangeIssues } from './range-check.ts';

@@ -1,4 +1,4 @@
-import type { Evidence, Note, NoteDraft } from '../../model.ts';
+import type { Evidence, Note, NoteDraft } from '../../data-model.ts';
 import { ATTRIBUTION_TEXT, citedSources, showsCoingecko } from './cited.ts';
 import { DIALECTS, type Dialect, type NoteFormat } from './dialects.ts';
 import { evidenceById, splitPlaceholders, toPlainText } from './placeholders.ts';

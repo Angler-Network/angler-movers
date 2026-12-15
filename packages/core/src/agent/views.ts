@@ -1,12 +1,12 @@
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
+import { moveSchema, type Note } from '../data-model.ts';
 import {
   moveSplitViews,
   splitView,
   splitViewSchema,
   whoKnewSplit,
 } from '../evidence/split/index.ts';
-import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
 import { withoutTrailingSlash } from '../util/net/url.ts';
 import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';

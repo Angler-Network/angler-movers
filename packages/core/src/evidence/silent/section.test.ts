@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence } from '../../model.ts';
+import type { Evidence } from '../../data-model.ts';
 import { checkGrounding } from '../../note/grounding.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';
 import { type Parts, silentEvidence } from '../../testing/silent.ts';

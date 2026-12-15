@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { moveSchema } from '../../model.ts';
+import { moveSchema } from '../../data-model.ts';
 import { base58Address } from '../../util/address.ts';
 
 const finite = z.number().finite();

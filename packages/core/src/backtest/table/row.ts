@@ -1,6 +1,6 @@
 import type { z } from 'zod';
+import type { Move } from '../../data-model.ts';
 import type { GradeConfig } from '../../grade/config.ts';
-import type { Move } from '../../model.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 import type { PoolRef, tokenInfoFileSchema, tradesFileSchema } from '../record/raw.ts';
 import type { FoundMove } from '../replay/replay.ts';

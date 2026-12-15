@@ -1,8 +1,8 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
 import { ImageResponse } from 'next/og';
-import { flowChartData, noChartText } from '../../who-knew/flow-chart-data.ts';
-import type { Share } from './note-share.ts';
-import { IMAGE, SITE_NAME } from './share.ts';
+import type { Share } from '../../../src/notes/share/note-share.ts';
+import { IMAGE, SITE_NAME } from '../../../src/notes/share/share.ts';
+import { flowChartData, noChartText } from '../../../src/who-knew/flow-chart-data.ts';
 import { ShareChart } from './share-chart.tsx';
 
 /** Satori cannot read the CSS variables of the page: these are the dark theme tokens, as RGB. */

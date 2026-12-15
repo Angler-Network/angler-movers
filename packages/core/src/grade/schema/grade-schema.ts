@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sourceSchema } from '../../model.ts';
+import { sourceSchema } from '../../data-model.ts';
 import { formatSchema } from '../../store/format.ts';
 import { base58Address } from '../../util/address.ts';
 import { bandSchema, directionSchema } from './band-schema.ts';

@@ -1,6 +1,6 @@
 import type { Config } from '../../config/config.ts';
+import type { Move, Source } from '../../data-model.ts';
 import { sourceOf } from '../../evidence/items/source.ts';
-import type { Move, Source } from '../../model.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { errorName } from '../../util/error-name.ts';
 import { FixtureMissingError } from '../../util/files/fixtures.ts';

@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import type { Config } from '../config/config.ts';
-import { type FollowUp, followUpSchema } from '../model.ts';
+import { type FollowUp, followUpSchema } from '../data-model.ts';
 import { createJsonDir, newestBy } from '../store/index.ts';
 
 const FOLLOW_UPS_SUBDIR = 'followups';

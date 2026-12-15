@@ -1,5 +1,5 @@
 import type { Config } from '../config/config.ts';
-import type { Move } from '../model.ts';
+import type { Move } from '../data-model.ts';
 import { DemoFixtureError, loadDemoFixture } from '../note/index.ts';
 import { FixtureMissingError, fixturesRoot } from '../util/files/fixtures.ts';
 import { readManifest } from '../util/files/manifest.ts';

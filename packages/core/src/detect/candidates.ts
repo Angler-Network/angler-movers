@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Move, TokenRef } from '../model.ts';
+import type { Move, TokenRef } from '../data-model.ts';
 import type { marketsSchema, trendingPoolsSchema } from '../sources/coingecko/schemas.ts';
 
 type Window = Move['window'];

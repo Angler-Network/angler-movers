@@ -1,10 +1,10 @@
+import type { Evidence, Move, NoteDraft } from '../data-model.ts';
 import {
   POOL_CHOICE_LABEL,
   PRICE_WINDOW_LABEL,
   TRADES_RANGE_LABEL,
 } from '../evidence/items/coingecko-items.ts';
 import { noteChangeItem } from '../evidence/items/move-change.ts';
-import type { Evidence, Move, NoteDraft } from '../model.ts';
 import { poolCreated } from '../note/checks/young-pool.ts';
 import type { NoteModel } from '../note/llm/provider.ts';
 import { moveHeadline } from '../note/render/headline.ts';

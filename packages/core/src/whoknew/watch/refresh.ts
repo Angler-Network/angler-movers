@@ -1,5 +1,5 @@
+import type { Evidence } from '../../data-model.ts';
 import { numberKeyed } from '../../evidence/collect/draft.ts';
-import type { Evidence } from '../../model.ts';
 import { iso } from '../../util/time.ts';
 import type { After } from '../analysis/after.ts';
 import { type BuildDeps, priceAfter } from '../analysis/pool-evidence.ts';

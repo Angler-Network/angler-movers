@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence, Move, Note } from '../model.ts';
+import type { Evidence, Move, Note } from '../data-model.ts';
 import { moveCardOf } from './card.ts';
 import { movingNow } from './moving-now.ts';
 
