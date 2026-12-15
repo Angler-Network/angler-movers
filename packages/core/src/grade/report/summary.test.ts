@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { NOTE_FORMATS } from '../store/format.ts';
-import { NOTED_AT, POOL } from '../testing/grade.ts';
-import type { MomentumGrade } from './grade-schema.ts';
+import { NOTE_FORMATS } from '../../store/format.ts';
+import { NOTED_AT, POOL } from '../../testing/grade.ts';
+import type { MomentumGrade } from '../schema/grade-schema.ts';
 import { summarize } from './summary.ts';
 
 const base = {

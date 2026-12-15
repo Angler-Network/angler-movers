@@ -1,6 +1,6 @@
-import type { Evidence } from '../model.ts';
-import { heldOutReports } from './report.ts';
-import type { Results } from './results-schema.ts';
+import type { Evidence } from '../../model.ts';
+import { heldOutReports } from '../report/report.ts';
+import type { Results } from '../schema/results-schema.ts';
 
 const SHARE_PERCENT = 100;
 

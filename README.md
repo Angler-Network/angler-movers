@@ -173,7 +173,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   whoknew/             the Who knew note: watch/ (watcher and backfill), analysis/, repeat/ (repeat early buyers), view/ (view text), commit/ (record on chain)
   early-active/        notes for watched wallets that buy a token with no news
   followup/            the one-hour check of a note
-  grade/               self-grading of the calls of a note; model/ holds the models and their training code
+  grade/               self-grading of the calls of a note: schema/ (stored shapes), calls/ (the three calls of a note), grading/ (the grader and its store), report/ (the record shown); model/ holds the models and their training code
   backtest/            the backtest table and its recorder
   wallet/              wallet follow
   alerts/              matching for the Telegram alerts bot

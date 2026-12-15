@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig } from '../config/config.ts';
+import { ConfigError, loadConfig } from '../../config/config.ts';
+import { resultsSchema } from '../schema/results-schema.ts';
 import { CallModelError, loadCallModel, loadResults } from './call-model.ts';
-import { resultsSchema } from './results-schema.ts';
 
 describe('the model and results files', () => {
   const dir = mkdtempSync(join(tmpdir(), 'call-model-'));

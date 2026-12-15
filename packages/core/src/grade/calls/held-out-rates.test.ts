@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Evidence } from '../model.ts';
-import { config } from '../testing/grade.ts';
+import type { Evidence } from '../../model.ts';
+import { config } from '../../testing/grade.ts';
 import { withTwoDecimalHeldOutRates } from './held-out-rates.ts';
 
 const results = config.grade.results;

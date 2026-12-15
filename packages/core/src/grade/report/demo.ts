@@ -1,8 +1,8 @@
-import type { Config } from '../config/config.ts';
-import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
-import { NOTE_FORMATS } from '../store/format.ts';
-import { expectCalls } from './call.ts';
-import type { GradableNote } from './run.ts';
+import type { Config } from '../../config/config.ts';
+import { llmFixturesDir, loadNoteFixtures } from '../../note/fixtures.ts';
+import { NOTE_FORMATS } from '../../store/format.ts';
+import { expectCalls } from '../calls/call.ts';
+import type { GradableNote } from '../grading/run.ts';
 
 /**
  * The recorded notes, as the web view lists them in demo mode: the mint is the id, so the page of a

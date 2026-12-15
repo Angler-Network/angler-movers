@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { FeatureRow } from '../model/features.ts';
 import { figureOf } from './call-figures.ts';
-import type { FeatureRow } from './model/features.ts';
 
 const row = (asOf: Partial<FeatureRow['asOf']> = {}): FeatureRow =>
   ({

@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadConfig } from '../config/config.ts';
-import { callsExpectation, NOTED_AT, POOL } from '../testing/grade.ts';
-import { baselines, gainOver } from './calls.ts';
-import type { CallsGrade } from './grade-schema.ts';
+import { loadConfig } from '../../config/config.ts';
+import { callsExpectation, NOTED_AT, POOL } from '../../testing/grade.ts';
+import { baselines, gainOver } from '../schema/calls.ts';
+import type { CallsGrade } from '../schema/grade-schema.ts';
 import { callReport, headlineCall, heldOutReports, liveTallies, trackRecord } from './report.ts';
 
 const result = (
@@ -62,7 +62,7 @@ describe('the committed results file', () => {
   it('stores the gain the page shows, against the highest of the three baselines', () => {
     const { grade } = loadConfig({});
     const stored = JSON.parse(
-      readFileSync(new URL('../../../../backtest/results.json', import.meta.url), 'utf8'),
+      readFileSync(new URL('../../../../../backtest/results.json', import.meta.url), 'utf8'),
     ).asOf;
     const [size, risk] = heldOutReports(grade.results);
     expect(stored.size.gain).toBeCloseTo(size?.gain ?? Number.NaN, 6);

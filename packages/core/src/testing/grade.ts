@@ -1,6 +1,6 @@
 import { loadConfig } from '../config/config.ts';
-import type { Expectation, ThreeCalls } from '../grade/expectation-schema.ts';
-import type { Candle, GradeSettings } from '../grade/grade.ts';
+import type { Candle, GradeSettings } from '../grade/grading/grade.ts';
+import type { Expectation, ThreeCalls } from '../grade/schema/expectation-schema.ts';
 import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 

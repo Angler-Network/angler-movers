@@ -18,7 +18,7 @@ label that the self-grader would give it.
   the lists below rank first.
 - **Time of the move (`moveAt`).** The scan that found the move. It is an instant on a 5-minute
   grid. A scan sees only candles that ended at or before `moveAt`, as the live detector does
-  (`priceAt` in `grade/grade.ts`).
+  (`priceAt` in `grade/grading/grade.ts`).
 - **Window (`window`).** `1h`, `6h` or `24h` (`detector.windowsSec`). It is the window with the
   largest change over the threshold at that scan, like `selectMoves`.
 - **Threshold.** `MOVE_THRESHOLD_PCT` (15). The change over a window is the price at `moveAt`
@@ -191,7 +191,7 @@ the route cannot be read, or holds fewer than `BACKTEST_MIN_TRADES` trades befor
 
 ## What a note says of the result
 
-The calls section of a note ends with two lines built from `results.json` (`packages/core/src/grade/call-record.ts`).
+The calls section of a note ends with two lines built from `results.json` (`packages/core/src/grade/calls/call-record.ts`).
 The first gives the held-out hit rate of the size and risk calls, each beside the better of its baselines (the
 stricter majority and the coin flip), and the number of held-out moves. A direction call that has a rate is given
 the same way; one that was never stated says how many held-out moves it was stated on (none now). The second names

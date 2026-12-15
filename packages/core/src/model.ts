@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { expectationSchema } from './grade/expectation-schema.ts';
+import { expectationSchema } from './grade/schema/expectation-schema.ts';
 import { formatSchema } from './store/format.ts';
 
 export const sourceSchema = z.object({

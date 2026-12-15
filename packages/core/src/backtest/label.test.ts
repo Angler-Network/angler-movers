@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priceAt } from '../grade/grade.ts';
+import { priceAt } from '../grade/grading/grade.ts';
 import { candlesFrom, STEP_SEC } from '../testing/backtest.ts';
 import { gradedPrice } from './label.ts';
 import { buildSeries } from './series.ts';

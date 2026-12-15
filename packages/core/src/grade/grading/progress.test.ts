@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectation, NOTED_AT, settings } from '../testing/grade.ts';
+import { expectation, NOTED_AT, settings } from '../../testing/grade.ts';
 import { gradeProgress } from './progress.ts';
 
 const HOUR_MS = 3_600_000;

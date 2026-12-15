@@ -1,4 +1,4 @@
-import type { Candle } from '../grade/grade.ts';
+import type { Candle } from '../grade/grading/grade.ts';
 
 export const STEP_SEC = 300;
 

@@ -7,7 +7,7 @@ import {
   expectation,
   NOTED_SEC,
   settings,
-} from '../testing/grade.ts';
+} from '../../testing/grade.ts';
 import { gradeReaction, priceAt, withoutPriceJump } from './grade.ts';
 
 const READY = new Date((NOTED_SEC + settings.delaySec + settings.settleSec) * 1000);
