@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../data-model.ts';
 import { SYSTEM_PROGRAM } from '../../sources/solana/index.ts';
-import type { TopHoldersResponse } from './coingecko-items.ts';
+import type { TopHoldersResponse } from './coingecko-types.ts';
 import {
   concentration,
   HOLDER_LABELS,

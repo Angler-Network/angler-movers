@@ -8,11 +8,13 @@ import {
   FIRST_CANDLE_OPEN_LABEL,
   FIRST_CANDLE_START_LABEL,
   LOW_LABEL,
+} from '../../evidence/items/candle-items.ts';
+import {
   POOL_CREATED_LABEL,
   PRICE_CHANGE_LABEL,
   PRICE_WINDOW_LABEL,
-  TOKEN_LABEL,
-} from '../../evidence/items/coingecko-items.ts';
+} from '../../evidence/items/pool-items.ts';
+import { TOKEN_LABEL } from '../../evidence/items/token-items.ts';
 import type { NoteModel } from '../llm/provider.ts';
 import { evidenceById, toPlainText } from '../render/placeholders.ts';
 import { writeDraft } from '../write.ts';

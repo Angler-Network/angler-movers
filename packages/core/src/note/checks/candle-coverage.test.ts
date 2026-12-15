@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence } from '../../data-model.ts';
-import {
-  CANDLES_RANGE_LABEL,
-  PRICE_CHANGE_LABEL,
-  PRICE_WINDOW_LABEL,
-} from '../../evidence/items/coingecko-items.ts';
+import { CANDLES_RANGE_LABEL } from '../../evidence/items/candle-items.ts';
+import { PRICE_CHANGE_LABEL, PRICE_WINDOW_LABEL } from '../../evidence/items/pool-items.ts';
 import { candleCoverageSentence } from './candle-coverage.ts';
 
 const SOURCE = {

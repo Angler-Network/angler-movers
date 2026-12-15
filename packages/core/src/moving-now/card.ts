@@ -3,14 +3,14 @@ import { z } from 'zod';
 import type { Config } from '../config/config.ts';
 import { type Evidence, evidenceSchema, type Move, moveSchema } from '../data-model.ts';
 import { causeOf } from '../evidence/items/cause.ts';
+import { noteChangeItem } from '../evidence/items/move-change.ts';
 import {
   LIQUIDITY_LABEL,
   POOL_CHOICE_LABEL,
   POOL_CREATED_LABEL,
   POOL_VOLUME_LABEL,
   PRICE_CHANGE_LABEL,
-} from '../evidence/items/coingecko-items.ts';
-import { noteChangeItem } from '../evidence/items/move-change.ts';
+} from '../evidence/items/pool-items.ts';
 import { NAME_NEWS_PREFIX } from '../evidence/news/name-news.ts';
 import { NEWS_HEADLINE_LABEL } from '../evidence/news/news-items.ts';
 import { feedUnread } from '../evidence/silent/silent-hint.ts';

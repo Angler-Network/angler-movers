@@ -5,9 +5,7 @@ import { buildFacts, type RawMint } from '../../sources/solana/index.ts';
 import { AT, fixtureMoves, limits, sources } from '../../testing/evidence.ts';
 import { numberEvidence } from '../collect/draft.ts';
 import { newsItems } from '../news/news-items.ts';
-import { chainItems } from './chain-items.ts';
 import {
-  BUY_TRADES_LABEL,
   CANDLES_RANGE_LABEL,
   CHANGE_SINCE_OPEN_LABEL,
   CLOSE_LATEST_LABEL,
@@ -16,19 +14,20 @@ import {
   FIRST_CANDLE_START_LABEL,
   HIGH_LABEL,
   LOW_LABEL,
-  type OhlcvResponse,
   ohlcvItems,
-  PRICE_WINDOW_LABEL,
-  poolItems,
+} from './candle-items.ts';
+import { chainItems } from './chain-items.ts';
+import type { OhlcvResponse, TopHoldersResponse } from './coingecko-types.ts';
+import { topHolderItems } from './holder-items.ts';
+import { PRICE_WINDOW_LABEL, poolItems, topPool } from './pool-items.ts';
+import { tokenItems } from './token-items.ts';
+import {
+  BUY_TRADES_LABEL,
   SELL_TRADES_LABEL,
-  type TopHoldersResponse,
   TRADES_COUNT_LABEL,
   TRADES_RANGE_LABEL,
-  tokenItems,
-  topHolderItems,
-  topPool,
   tradeItems,
-} from './coingecko-items.ts';
+} from './trade-items.ts';
 import { WINDOWS, youngPoolCandles } from './window.ts';
 
 const mint = '1'.repeat(32);

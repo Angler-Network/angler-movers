@@ -1,5 +1,5 @@
 import type { Config } from '../../config/config.ts';
-import { topPools } from '../../evidence/items/coingecko-items.ts';
+import { topPools } from '../../evidence/items/pool-items.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { mapLimit } from '../../util/concurrency.ts';
 import { errorName } from '../../util/error-name.ts';

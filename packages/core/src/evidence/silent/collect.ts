@@ -6,7 +6,7 @@ import { toTrades } from '../../trades-before-news/analysis/trade.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
 import { attempt, type Context } from '../collect/attempt.ts';
 import type { EvidenceDraft } from '../collect/draft.ts';
-import type { Pool, PoolsResponse, TopHoldersResponse } from '../items/coingecko-items.ts';
+import type { Pool, PoolsResponse, TopHoldersResponse } from '../items/coingecko-types.ts';
 import { WINDOWS } from '../items/window.ts';
 import { largeFlow, newPool } from './causes.ts';
 import { isSilent, itemsInWindow } from './decide.ts';

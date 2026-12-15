@@ -9,8 +9,9 @@ import {
   listFixtureIds,
 } from '../../util/files/fixtures.ts';
 import { HttpError, UnreachableError } from '../../util/net/http.ts';
-import { TRADES_RANGE_LABEL, topPool } from '../items/coingecko-items.ts';
 import { HOLDER_KIND } from '../items/holder-types.ts';
+import { topPool } from '../items/pool-items.ts';
+import { TRADES_RANGE_LABEL } from '../items/trade-items.ts';
 import { WINDOWS } from '../items/window.ts';
 import { LABELS } from '../silent/labels.ts';
 import { silentSettings } from '../silent/settings.ts';

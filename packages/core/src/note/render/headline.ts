@@ -1,9 +1,6 @@
 import type { Evidence } from '../../data-model.ts';
-import {
-  PRICE_CHANGE_LABEL,
-  PRICE_WINDOW_LABEL,
-  TOKEN_LABEL,
-} from '../../evidence/items/coingecko-items.ts';
+import { PRICE_CHANGE_LABEL, PRICE_WINDOW_LABEL } from '../../evidence/items/pool-items.ts';
+import { TOKEN_LABEL } from '../../evidence/items/token-items.ts';
 import { youngPoolHeadline } from '../checks/young-pool.ts';
 import { headlineText } from '../headline-text.ts';
 

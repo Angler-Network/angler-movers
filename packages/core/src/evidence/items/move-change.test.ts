@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Evidence, Move } from '../../data-model.ts';
-import { CHANGE_SINCE_OPEN_LABEL, PRICE_CHANGE_LABEL } from './coingecko-items.ts';
+import { CHANGE_SINCE_OPEN_LABEL } from './candle-items.ts';
 import { noteMove } from './move-change.ts';
+import { PRICE_CHANGE_LABEL } from './pool-items.ts';
 
 const THRESHOLD = 10;
 const AT = '2026-12-08T10:00:00.000Z';

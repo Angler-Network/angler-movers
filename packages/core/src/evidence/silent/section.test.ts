@@ -3,7 +3,7 @@ import type { Evidence } from '../../data-model.ts';
 import { checkGrounding } from '../../note/grounding.ts';
 import { evidenceById, toPlainText } from '../../note/render/placeholders.ts';
 import { type Parts, silentEvidence } from '../../testing/silent.ts';
-import { POOL_CREATED_LABEL } from '../items/coingecko-items.ts';
+import { POOL_CREATED_LABEL } from '../items/pool-items.ts';
 import { LABELS } from './labels.ts';
 import { LEFT_OUT_TITLE, leftOutSection, SECTION_TITLE, silentSection } from './section.ts';
 
