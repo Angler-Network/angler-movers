@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Rpc } from './rpc.ts';
+import type { Rpc } from '../rpc.ts';
 import { receiverOf, recordTransfer } from './transfer.ts';
 
 const MINT = 'HUMA1821qVDKta3u2ovmfDQeW2fSQouSKE8fkF44wvGw';

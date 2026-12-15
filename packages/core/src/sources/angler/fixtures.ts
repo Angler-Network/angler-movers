@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isMissingFile } from '../../util/fs-error.ts';
-import { SchemaError } from '../../util/http.ts';
+import { isMissingFile } from '../../util/files/fs-error.ts';
+import { SchemaError } from '../../util/net/http.ts';
 import { newsFixtureFile } from './fixture-name.ts';
 import {
   type ApiNewsPage,

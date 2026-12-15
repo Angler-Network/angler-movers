@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { type Config, ConfigError } from '../../config/config.ts';
-import { readFixture } from '../../util/fixtures.ts';
-import { fetchJson } from '../../util/http.ts';
+import { readFixture } from '../../util/files/fixtures.ts';
+import { fetchJson } from '../../util/net/http.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 import { createTtlCache } from './cache.ts';
 

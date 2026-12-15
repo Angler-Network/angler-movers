@@ -1,6 +1,7 @@
 import { generateKeyPairSync, verify } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { decodeBase58, encodeBase58 } from './base58.ts';
+import type { Rpc } from '../rpc.ts';
+import { decodeBase58, encodeBase58 } from '../tokens/base58.ts';
 import {
   createMemoSender,
   MemoUnconfirmedError,
@@ -8,7 +9,6 @@ import {
   readMemo,
   signMemoTransaction,
 } from './memo.ts';
-import type { Rpc } from './rpc.ts';
 
 /** A key as a wallet exports it: the 32 byte seed then the 32 byte public key, in base58. */
 function newKey() {

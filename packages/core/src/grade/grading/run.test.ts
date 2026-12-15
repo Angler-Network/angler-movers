@@ -14,8 +14,8 @@ import {
   POOL,
   settings,
 } from '../../testing/grade.ts';
-import { FixtureMissingError } from '../../util/fixtures.ts';
-import { HttpError } from '../../util/http.ts';
+import { FixtureMissingError } from '../../util/files/fixtures.ts';
+import { HttpError } from '../../util/net/http.ts';
 import { createGrader } from './grader.ts';
 import { type GradableNote, GradeConfigError, gradeDue } from './run.ts';
 import { createGradeStore, createMemoryGradeStore } from './store.ts';

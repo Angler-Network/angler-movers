@@ -1,5 +1,5 @@
 import { NewsNotReadError, type NewsRequest } from '../../sources/angler/index.ts';
-import { failureLine } from '../../util/failure.ts';
+import { failureLine } from '../../util/net/failure.ts';
 import { iso } from '../../util/time.ts';
 import { type EvidenceDraft, entry, yesNo } from '../collect/draft.ts';
 import {

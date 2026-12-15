@@ -8,8 +8,8 @@ import {
 } from '../evidence/split/index.ts';
 import { moveSchema, type Note } from '../model.ts';
 import { evidenceById, toPlainText } from '../note/render/placeholders.ts';
+import { withoutTrailingSlash } from '../util/net/url.ts';
 import { MS_PER_SEC, SEC_PER_MIN } from '../util/time.ts';
-import { withoutTrailingSlash } from '../util/url.ts';
 import { rankNotes, rankRules } from '../whoknew/analysis/rank.ts';
 import { leadPool, numberOf, verdictOf } from '../whoknew/analysis/verdict.ts';
 import { type WhoKnewNote, whoKnewNoteSchema } from '../whoknew/note-schema.ts';

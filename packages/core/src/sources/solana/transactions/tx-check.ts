@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { MS_PER_SEC } from '../../util/time.ts';
-import { type Rpc, RpcError } from './rpc.ts';
+import { MS_PER_SEC } from '../../../util/time.ts';
+import { type Rpc, RpcError } from '../rpc.ts';
 import { signatureSchema } from './transfer.ts';
 
 /** The node refuses a transaction of a newer version than this; the field takes at most a byte. */

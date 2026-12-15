@@ -7,8 +7,8 @@ import {
   mintTicket,
 } from '../sources/angler/index.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import { isKeyRejected } from '../util/failure.ts';
-import { fixturesRoot } from '../util/fixtures.ts';
+import { fixturesRoot } from '../util/files/fixtures.ts';
+import { isKeyRejected } from '../util/net/failure.ts';
 import { stablecoinCategory } from '../util/stablecoin.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 import { type Activity, openActivity } from './feed/activity.ts';

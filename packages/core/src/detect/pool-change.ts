@@ -14,7 +14,7 @@ import type { Evidence, Move } from '../model.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { mapLimit } from '../util/concurrency.ts';
 import { errorName } from '../util/error-name.ts';
-import { FixtureMissingError } from '../util/fixtures.ts';
+import { FixtureMissingError } from '../util/files/fixtures.ts';
 import { SEC_PER_HOUR } from '../util/time.ts';
 import { usualRange } from './usual-range.ts';
 

@@ -9,7 +9,7 @@ import { type Rpc, RpcError } from '../../sources/solana/index.ts';
 import { groundedModel as grounded } from '../../testing/note.ts';
 import { committedSource, rpc, tokens, WALLET } from '../../testing/recorder.ts';
 import { tempDir } from '../../testing/temp-dir.ts';
-import { HttpError } from '../../util/http.ts';
+import { HttpError } from '../../util/net/http.ts';
 import { createStaging } from '../io/staging.ts';
 import { NothingRecordedError, recordFixtures } from './run.ts';
 import { type LiveSources, recordMove } from './token.ts';

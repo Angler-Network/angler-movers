@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../../config/config.ts';
-import { FixtureMissingError, fixturesRoot, readFixture } from '../../util/fixtures.ts';
-import { fetchJson } from '../../util/http.ts';
+import { FixtureMissingError, fixturesRoot, readFixture } from '../../util/files/fixtures.ts';
+import { fetchJson } from '../../util/net/http.ts';
 import { utcTime } from './arrived.ts';
 import { bearer, NEWS_ENDPOINT, routeUrl } from './live.ts';
 import { retryOnce } from './retry.ts';

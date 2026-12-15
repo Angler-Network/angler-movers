@@ -3,13 +3,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import { failureLine } from '../../util/failure.ts';
-import { ResponseTooLargeError, UnreachableError } from '../../util/http.ts';
-import { buildFacts, explorerPageUrl, formatUnits } from './facts.ts';
-import { createFixtureChainSource } from './fixtures.ts';
+import { failureLine } from '../../util/net/failure.ts';
+import { ResponseTooLargeError, UnreachableError } from '../../util/net/http.ts';
 import { createChainSource } from './index.ts';
+import { createFixtureChainSource } from './recording/fixtures.ts';
 import { createRpc, RpcError, RpcUnavailableError } from './rpc.ts';
 import { mintAccountResultSchema, type RawMint, rawMintSchema } from './schema.ts';
+import { buildFacts, explorerPageUrl, formatUnits } from './tokens/facts.ts';
 
 const MINT = '1'.repeat(32);
 const EXPLORER = {

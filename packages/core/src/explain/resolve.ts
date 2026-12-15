@@ -7,7 +7,7 @@ import type { Move, TokenRef } from '../model.ts';
 import { type CoingeckoSource, lookupMint, tokenSymbol } from '../sources/coingecko/index.ts';
 import { base58Address } from '../util/address.ts';
 import { mapLimit } from '../util/concurrency.ts';
-import { HttpError } from '../util/http.ts';
+import { HttpError } from '../util/net/http.ts';
 import { wrappedForm } from './wrapped-form.ts';
 
 const NOT_FOUND = 404;

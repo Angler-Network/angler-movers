@@ -1,5 +1,5 @@
 import type { Config } from '../../config/config.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
 import { createCoingeckoSource } from './source.ts';
 import { fixtureTransport, liveTransport } from './transport.ts';
 import type { CoingeckoSource } from './types.ts';

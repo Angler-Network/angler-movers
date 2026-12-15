@@ -5,8 +5,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
 import { createPipeline } from '../../explain/index.ts';
 import { renderNote } from '../../note/render/render.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { readManifest } from '../../util/manifest.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
+import { readManifest } from '../../util/files/manifest.ts';
 
 const dataDir = await mkdtemp(join(tmpdir(), 'silent-demo-'));
 afterAll(() => rm(dataDir, { recursive: true, force: true }));

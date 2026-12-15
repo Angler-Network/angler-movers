@@ -1,4 +1,4 @@
-import { fetchJson } from '../../util/http.ts';
+import { fetchJson } from '../../util/net/http.ts';
 import { retryOnce } from './retry.ts';
 import {
   type ApiNewsPage,

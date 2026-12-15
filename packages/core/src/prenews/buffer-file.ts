@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
-import { writeFileAtomic } from '../util/atomic-file.ts';
-import { isMissingFile } from '../util/fs-error.ts';
+import { writeFileAtomic } from '../util/files/atomic-file.ts';
+import { isMissingFile } from '../util/files/fs-error.ts';
 import { seriesSchema } from './series.ts';
 
 export const poolBufferSchema = z.object({

@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { type Config, ConfigError } from '../../config/config.ts';
 import { endpointOf, type Request, type Transport } from '../../sources/coingecko/index.ts';
-import { fetchJson } from '../../util/http.ts';
+import { fetchJson } from '../../util/net/http.ts';
 import type { Pacer } from './pace.ts';
 
 export type OnchainProvider = 'coingecko' | 'geckoterminal';

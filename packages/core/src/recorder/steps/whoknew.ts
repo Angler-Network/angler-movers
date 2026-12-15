@@ -7,8 +7,8 @@ import { type RelatedItem, relatedFixturePath } from '../../sources/angler/relat
 import { type ApiNewsPage, apiNewsPageSchema } from '../../sources/angler/schema.ts';
 import { coingeckoSource } from '../../sources/coingecko/index.ts';
 import { errorName } from '../../util/error-name.ts';
-import { readFixture } from '../../util/fixtures.ts';
-import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/manifest.ts';
+import { readFixture } from '../../util/files/fixtures.ts';
+import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/files/manifest.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../../util/time.ts';
 import { finish, prepare } from '../../whoknew/analysis/build.ts';
 import { eventScore, rankRules } from '../../whoknew/analysis/rank.ts';

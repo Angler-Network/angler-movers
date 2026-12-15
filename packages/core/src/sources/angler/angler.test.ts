@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import { failureKind, UnreachableError } from '../../util/http.ts';
+import { failureKind, UnreachableError } from '../../util/net/http.ts';
 import { createNewsSource } from './index.ts';
 import { apiNewsPageSchema, toNewsItems } from './schema.ts';
 

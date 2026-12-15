@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
-import { fixturesRoot } from '../util/fixtures.ts';
-import { readManifest } from '../util/manifest.ts';
+import { fixturesRoot } from '../util/files/fixtures.ts';
+import { readManifest } from '../util/files/manifest.ts';
 import { WhoKnewNotFoundError } from './lookup.ts';
 import { createWhoKnew } from './service.ts';
 

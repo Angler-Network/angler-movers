@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { errorName } from './error-name.ts';
+import { errorName } from '../error-name.ts';
 import { failureLine } from './failure.ts';
 import { fetchJson, HttpError, type Service, UnreachableError } from './http.ts';
 

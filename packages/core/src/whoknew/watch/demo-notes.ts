@@ -1,8 +1,8 @@
 import { createNewsArrival, type NewsEvent, type NewsLog } from '../../arrival/index.ts';
 import type { Config } from '../../config/config.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { readManifest } from '../../util/manifest.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
+import { readManifest } from '../../util/files/manifest.ts';
 import { type Analyzer, analyseEvents } from '../analysis/analyzer.ts';
 import type { WhoKnewNote } from '../note-schema.ts';
 

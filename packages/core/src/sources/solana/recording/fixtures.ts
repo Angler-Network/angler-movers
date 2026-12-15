@@ -1,7 +1,11 @@
-import { readFixture } from '../../util/fixtures.ts';
-import { holderAccountsFixturePath, holderAccountsOf, rawAccountsSchema } from './accounts.ts';
-import { buildFacts, type ExplorerLinks } from './facts.ts';
-import { type ChainSource, mintSchema, rawMintSchema, type TokenFacts } from './schema.ts';
+import { readFixture } from '../../../util/files/fixtures.ts';
+import { type ChainSource, mintSchema, rawMintSchema, type TokenFacts } from '../schema.ts';
+import {
+  holderAccountsFixturePath,
+  holderAccountsOf,
+  rawAccountsSchema,
+} from '../tokens/accounts.ts';
+import { buildFacts, type ExplorerLinks } from '../tokens/facts.ts';
 
 /** Where `recordMint` output lives, relative to the fixtures root. */
 export const chainFixturePath = (mint: string): string => `solana/${mint}.json`;

@@ -6,7 +6,7 @@ import { loadConfig } from '../src/config/config.ts';
 import { callSpecs, FILTER_SPECS, modelRows } from '../src/grade/model/features.ts';
 import { toModelFile } from '../src/grade/model/file.ts';
 import { type Trained, trainAndEvaluate } from '../src/grade/model/train.ts';
-import { writeFileAtomic } from '../src/util/atomic-file.ts';
+import { writeFileAtomic } from '../src/util/files/atomic-file.ts';
 import { MS_PER_SEC } from '../src/util/time.ts';
 
 const config = loadConfig();

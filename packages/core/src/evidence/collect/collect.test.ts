@@ -7,8 +7,8 @@ import {
   FixtureMissingError,
   fixturesRoot,
   listFixtureIds,
-} from '../../util/fixtures.ts';
-import { HttpError, UnreachableError } from '../../util/http.ts';
+} from '../../util/files/fixtures.ts';
+import { HttpError, UnreachableError } from '../../util/net/http.ts';
 import { TRADES_RANGE_LABEL, topPool } from '../items/coingecko-items.ts';
 import { HOLDER_KIND } from '../items/holder-types.ts';
 import { WINDOWS } from '../items/window.ts';

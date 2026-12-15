@@ -1,7 +1,7 @@
 import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../../sources/coingecko/schemas.ts';
 import { mapLimit } from '../../util/concurrency.ts';
 import { errorName } from '../../util/error-name.ts';
-import { HttpError } from '../../util/http.ts';
+import { HttpError } from '../../util/net/http.ts';
 import { replayMoves } from '../replay/replay.ts';
 import { buildSeries } from '../replay/series.ts';
 import { scanSettings } from '../replay/settings.ts';

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { base58Address } from './address.ts';
+import { base58Address } from '../address.ts';
 import { readFixture } from './fixtures.ts';
 
 export const MANIFEST_FILE = 'manifest.json';

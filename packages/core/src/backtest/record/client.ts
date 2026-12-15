@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { Config } from '../../config/config.ts';
-import { fetchJson, HttpError } from '../../util/http.ts';
+import { fetchJson, HttpError } from '../../util/net/http.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 import type { Budget } from './budget.ts';
 

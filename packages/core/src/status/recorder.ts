@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../config/config.ts';
-import { writeFileAtomic } from '../util/atomic-file.ts';
-import type { Service } from '../util/service.ts';
+import { writeFileAtomic } from '../util/files/atomic-file.ts';
+import type { Service } from '../util/net/service.ts';
 import { iso } from '../util/time.ts';
 import { observeServices } from './observe.ts';
 
