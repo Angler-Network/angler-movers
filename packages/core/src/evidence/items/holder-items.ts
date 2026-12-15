@@ -1,9 +1,7 @@
 import { type EvidenceDraft, entry } from '../collect/draft.ts';
 import type { TopHoldersResponse } from './coingecko-types.ts';
+import { PCT_DECIMALS } from './percent.ts';
 import { sourceOf } from './source.ts';
-
-/** CoinGecko sends the shares with four decimals; a sum of floats keeps no more than that. */
-const PCT_DECIMALS = 4;
 
 const HOLDERS_COUNT_LABEL = 'Number of holders the share covers';
 const HOLDERS_SHARE_LABEL = 'Share of the supply held by the largest holders';

@@ -2,13 +2,12 @@ import type { Source } from '../../data-model.ts';
 import { iso, MS_PER_SEC, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
 import { type EvidenceDraft, entry } from '../collect/draft.ts';
 import type { OhlcvResponse } from './coingecko-types.ts';
+import { PCT_DECIMALS } from './percent.ts';
 import { sourceOf } from './source.ts';
 import { candleSeconds, type MoveWindow, WINDOWS, youngPoolCandles } from './window.ts';
 
 type Candle = OhlcvResponse['data']['data']['attributes']['ohlcv_list'][number];
 
-/** CoinGecko sends percentages with four decimals; the computed change keeps no more than that. */
-const PCT_DECIMALS = 4;
 const PCT = 100;
 
 export const HIGH_LABEL = 'Highest price over the window';
