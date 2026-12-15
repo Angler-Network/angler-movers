@@ -1,8 +1,7 @@
 import type { Evidence, FirstPublication, WhoKnewNote } from '@angler-movers/core';
-import { FIGURE_CLASS, FigureLink } from '@/components/note/figure-link.tsx';
+import { FIGURE_CLASS, FigureLink, StoredLink } from '@/components/note/figure-link.tsx';
 import { AddressLine } from '@/components/ui/address-line.tsx';
 import { Badge } from '@/components/ui/badge.tsx';
-import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { PUBLICATION_OUTCOME_TEXT } from '@/src/core.ts';
 import type { BadgeTone } from '@/src/lib/badge-tone.ts';
 import { utcSeconds } from '@/src/notes/note-lead.ts';
@@ -18,17 +17,13 @@ const TONE: Record<Outcome, BadgeTone> = {
 
 /** A stored time to the second: a buy and an article can be seconds apart. */
 function TimeLink({ id, byId }: { id: string | undefined; byId: ById }) {
-  const item = id ? byId.get(id) : undefined;
-  if (!item) return <span className="text-app-faint">-</span>;
   return (
-    <ExternalAnchor
-      href={item.source.url}
-      title={item.label}
-      data-figure={item.id}
+    <StoredLink
+      id={id}
+      byId={byId}
       className={FIGURE_CLASS}
-    >
-      {utcSeconds(String(item.value))}
-    </ExternalAnchor>
+      render={(item) => utcSeconds(String(item.value))}
+    />
   );
 }
 
