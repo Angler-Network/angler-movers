@@ -72,25 +72,43 @@ const WHO_KNEW_STORED =
  */
 export function registerStoreTools(
   server: McpServer,
-  { config, moves, whoKnew, secrets }: StoreToolContext,
+  context: StoreToolContext,
   { live }: { live: boolean },
 ): void {
+  registerListMoves(server, context, live);
+  registerGetMove(server, context, live);
+  registerListWhoKnew(server, context);
+  registerWhoKnew(server, context, live);
+  registerRepeatBuyers(server, context);
+}
+
+/** The headline, the sentences in plain words and the numbered sources, or the Markdown with a link on every figure. */
+function moveText(
+  { config }: StoreToolContext,
+  note: Parameters<typeof renderNote>[0],
+  asMarkdown: boolean | undefined,
+) {
   const { coingeckoUrl } = config.attribution;
-  /** The verdict, a table, the buyers and the numbered sources: short for a model's context. The structured result holds every figure. */
-  const whoKnewText = (note: WhoKnewNote) =>
-    terminalNote(
-      note,
-      { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
-      { coingeckoUrl, solana: config.solana },
-    );
-  /** The headline, the sentences in plain words and the numbered sources, or the Markdown with a link on every figure. */
-  const moveText = (note: Parameters<typeof renderNote>[0], asMarkdown: boolean | undefined) =>
-    asMarkdown
-      ? renderNote(note, 'markdown', { coingeckoUrl })
-      : terminalMoveNote(note, { coingeckoUrl });
+  return asMarkdown
+    ? renderNote(note, 'markdown', { coingeckoUrl })
+    : terminalMoveNote(note, { coingeckoUrl });
+}
 
+/** The verdict, a table, the buyers and the numbered sources: short for a model's context. The structured result holds every figure. */
+function whoKnewText({ config }: StoreToolContext, note: WhoKnewNote) {
+  return terminalNote(
+    note,
+    { ratio: config.whoKnew.unusualRatio, minUsd: config.whoKnew.unusualMinUsd },
+    { coingeckoUrl: config.attribution.coingeckoUrl, solana: config.solana },
+  );
+}
+
+function registerListMoves(
+  server: McpServer,
+  { config, moves, whoKnew, secrets }: StoreToolContext,
+  live: boolean,
+): void {
   const base = config.noteBaseUrl;
-
   const listMoves = guard(secrets, async () => {
     const notes = (await moves.list()).map((note) => moveSummary(note, base));
     const older = await moves.olderCount();
@@ -128,7 +146,11 @@ export function registerStoreTools(
       },
       listMoves,
     );
+}
 
+function registerGetMove(server: McpServer, context: StoreToolContext, live: boolean): void {
+  const { config, moves, secrets } = context;
+  const base = config.noteBaseUrl;
   const getMove = guard(
     secrets,
     async ({ id, markdown: asMarkdown }: { id: string; markdown?: boolean | undefined }) => {
@@ -136,7 +158,7 @@ export function registerStoreTools(
       if (!note)
         throw new NoteNotFoundError(`No note with id ${id}. Call list_move_notes for the ids.`);
       const { url } = pageOf(`/notes/${note.id}`, base);
-      const text = moveText(note, asMarkdown);
+      const text = moveText(context, note, asMarkdown);
       return ok({ note: moveView(note, base, config) }, url ? `${text}\n\nPage: ${url}` : text);
     },
   );
@@ -175,7 +197,13 @@ export function registerStoreTools(
       },
       getMove,
     );
+}
 
+function registerListWhoKnew(
+  server: McpServer,
+  { config, whoKnew, secrets }: StoreToolContext,
+): void {
+  const base = config.noteBaseUrl;
   server.registerTool(
     'list_who_knew',
     {
@@ -197,7 +225,11 @@ export function registerStoreTools(
       return ok({ ...page }, attributed([head, ...lines].join('\n'), config));
     }),
   );
+}
 
+function registerWhoKnew(server: McpServer, context: StoreToolContext, live: boolean): void {
+  const { config, whoKnew, secrets } = context;
+  const base = config.noteBaseUrl;
   server.registerTool(
     'who_knew',
     {
@@ -222,7 +254,11 @@ export function registerStoreTools(
         { notes: notes.map((note) => whoKnewView(note, config, base)) },
         notes
           .map((note) =>
-            [whoKnewText(note), priceAfterUpdated(note), page(note) && `Page: ${page(note)}`]
+            [
+              whoKnewText(context, note),
+              priceAfterUpdated(note),
+              page(note) && `Page: ${page(note)}`,
+            ]
               .filter(Boolean)
               .join('\n\n'),
           )
@@ -230,7 +266,13 @@ export function registerStoreTools(
       );
     }),
   );
+}
 
+function registerRepeatBuyers(
+  server: McpServer,
+  { config, whoKnew, secrets }: StoreToolContext,
+): void {
+  const { coingeckoUrl } = config.attribution;
   server.registerTool(
     'repeat_early_buyers',
     {
