@@ -1,6 +1,6 @@
 import type { Config, Verdict, VerdictLabel, WhoKnewNote } from '@angler-movers/core';
-import type { BadgeTone } from '@/components/ui/badge.tsx';
 import { verdictOf } from '../core.ts';
+import type { BadgeTone } from '../lib/badge-tone.ts';
 
 /** The verdict of a note by the rules in the config; undefined where the note holds no trade. */
 export const noteVerdict = (note: WhoKnewNote, { whoKnew }: Pick<Config, 'whoKnew'>) =>

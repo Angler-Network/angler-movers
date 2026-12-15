@@ -1,6 +1,6 @@
 import type { MovingNow } from '@angler-movers/core';
 import Link from 'next/link';
-import { type Attribution, AttributionLine } from '@/components/note/attribution-line.tsx';
+import { AttributionLine } from '@/components/note/attribution-line.tsx';
 import { FigureLink } from '@/components/note/figure-link.tsx';
 import { WrittenBy } from '@/components/note/written-by.tsx';
 import { Badge } from '@/components/ui/badge.tsx';
@@ -19,6 +19,7 @@ import { ageOf, spanOf } from '@/src/lib/age.ts';
 import { searchText, TONE } from '@/src/lib/format.ts';
 import type { TokenMarket } from '@/src/markets/markets.ts';
 import { type MovingTab, storedDayVolume, TABS, tabHref } from '@/src/markets/moving-tabs.ts';
+import type { Attribution } from '@/src/notes/attribution.ts';
 import { newPoolLead } from '@/src/notes/card-states.ts';
 
 type Figure = NonNullable<MovingNow['change']>;

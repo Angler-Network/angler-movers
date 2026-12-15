@@ -1,5 +1,7 @@
 import type { Note } from '@angler-movers/core';
-import type { AskExample } from '@/components/home/ask-form.tsx';
+
+/** One example under the field: what it is, and the query it sends. */
+export type AskExample = { label: string; query: string; title: string };
 
 const EXAMPLES = 3;
 

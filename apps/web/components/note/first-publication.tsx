@@ -1,9 +1,10 @@
 import type { Evidence, FirstPublication, WhoKnewNote } from '@angler-movers/core';
 import { FIGURE_CLASS, FigureLink } from '@/components/note/figure-link.tsx';
 import { AddressLine } from '@/components/ui/address-line.tsx';
-import { Badge, type BadgeTone } from '@/components/ui/badge.tsx';
+import { Badge } from '@/components/ui/badge.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import { PUBLICATION_OUTCOME_TEXT } from '@/src/core.ts';
+import type { BadgeTone } from '@/src/lib/badge-tone.ts';
 import { utcSeconds } from '@/src/notes/note-lead.ts';
 
 type ById = ReadonlyMap<string, Evidence>;
