@@ -8,6 +8,18 @@ const envelope = z.object({
   result: z.unknown().optional(),
 });
 
+/** The Bot API address of one method. It holds the token, so callers redact it from any message. */
+export const botUrl = (apiBaseUrl: string, botToken: string, method: string): string =>
+  `${withoutTrailingSlash(apiBaseUrl)}/bot${botToken}/${method}`;
+
+/** The body of a `sendMessage` in the HTML dialect, with no link preview. */
+export const htmlMessage = (chatId: string, text: string) => ({
+  chat_id: chatId,
+  text,
+  parse_mode: 'HTML',
+  link_preview_options: { is_disabled: true },
+});
+
 export type CallResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /**
@@ -23,7 +35,7 @@ export async function telegramCall<T>(
 ): Promise<CallResult<T>> {
   const { botToken } = config.alerts;
   if (!botToken) return { ok: false, error: 'TELEGRAM_ALERT_BOT_TOKEN is not set' };
-  const url = `${withoutTrailingSlash(config.telegram.apiBaseUrl)}/bot${botToken}/${method}`;
+  const url = botUrl(config.telegram.apiBaseUrl, botToken, method);
   const secrets = [url, botToken];
   const timeout = AbortSignal.timeout(config.httpTimeoutMs + waitSec * 1000);
   try {
@@ -56,12 +68,7 @@ export function sendHtml(
   chatId: string,
   text: string,
 ): Promise<CallResult<unknown>> {
-  return telegramCall(
-    config,
-    'sendMessage',
-    { chat_id: chatId, text, parse_mode: 'HTML', link_preview_options: { is_disabled: true } },
-    z.unknown(),
-  );
+  return telegramCall(config, 'sendMessage', htmlMessage(chatId, text), z.unknown());
 }
 
 /** Sends plain text: a reply to a command, which may hold `<` and `&` from what the user typed. */

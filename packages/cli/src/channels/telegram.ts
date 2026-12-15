@@ -1,11 +1,7 @@
-import {
-  ATTRIBUTION_TEXT,
-  type Config,
-  DEMO_POST_TEXT,
-  withoutTrailingSlash,
-} from '@angler-movers/core';
+import { ATTRIBUTION_TEXT, type Config, DEMO_POST_TEXT } from '@angler-movers/core';
 import { z } from 'zod';
 import { type Channel, failure, fitting, noteUrlOf, type Postable, postJson } from './channel.ts';
+import { botUrl, htmlMessage } from './telegram-api.ts';
 
 /** Telegram sendMessage: text of 1 to 4096 characters, counted after entity parsing. */
 export const TELEGRAM_MESSAGE_LIMIT = 4096;
@@ -55,7 +51,7 @@ export function cardText(config: Config, note: Postable, attribution: string): s
 export function telegramChannel(config: Config): Channel | undefined {
   const { botToken, chatId, apiBaseUrl } = config.telegram;
   if (!botToken || !chatId) return undefined;
-  const url = `${withoutTrailingSlash(apiBaseUrl)}/bot${botToken}/sendMessage`;
+  const url = botUrl(apiBaseUrl, botToken, 'sendMessage');
   const secrets = [url, botToken];
 
   return {
@@ -74,22 +70,13 @@ export function telegramChannel(config: Config): Channel | undefined {
       } catch (error) {
         return failure(error, secrets);
       }
-      return postJson(
-        url,
-        {
-          chat_id: chatId,
-          text: posted.text,
-          parse_mode: 'HTML',
-          link_preview_options: { is_disabled: true },
-        },
-        {
-          timeoutMs: config.httpTimeoutMs,
-          secrets,
-          reason: (body) => replyBody.safeParse(body).data?.description,
-          confirmed: (body) => replyBody.safeParse(body).data?.ok === true,
-          ...(posted.short && { short: posted.short }),
-        },
-      );
+      return postJson(url, htmlMessage(chatId, posted.text), {
+        timeoutMs: config.httpTimeoutMs,
+        secrets,
+        reason: (body) => replyBody.safeParse(body).data?.description,
+        confirmed: (body) => replyBody.safeParse(body).data?.ok === true,
+        ...(posted.short && { short: posted.short }),
+      });
     },
   };
 }
