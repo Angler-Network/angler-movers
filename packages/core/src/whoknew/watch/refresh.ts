@@ -4,8 +4,9 @@ import { iso } from '../../util/time.ts';
 import type { After } from '../analysis/after.ts';
 import { type BuildDeps, priceAfter } from '../analysis/pool-evidence.ts';
 import type { WhoKnewNote } from '../note-schema.ts';
+import { afterSentences } from '../view/after-sentences.ts';
 import { withPrices } from '../view/flow-chart.ts';
-import { afterSentences, afterSummary } from '../view/sentences.ts';
+import { afterSummary } from '../view/pool-summary.ts';
 
 const idNumber = (id: string) => Number(id.slice(1));
 const evidenceId = (n: number): `e${number}` => `e${n}`;
