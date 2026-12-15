@@ -11,8 +11,8 @@ import { createChainSource } from '../sources/solana/index.ts';
 import { withYoungPool } from '../testing/coingecko.ts';
 import { groundedDraft } from '../testing/note.ts';
 import { tempDir } from '../testing/temp-dir.ts';
-import { FixtureMissingError, fixturesRoot } from '../util/fixtures.ts';
-import { readManifest } from '../util/manifest.ts';
+import { FixtureMissingError, fixturesRoot } from '../util/files/fixtures.ts';
+import { readManifest } from '../util/files/manifest.ts';
 import { DemoNotRecordedError } from './demo-only.ts';
 import { createPipeline, MoveSkippedError } from './pipeline.ts';
 

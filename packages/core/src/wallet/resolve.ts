@@ -1,7 +1,7 @@
 import { type CoingeckoSource, InvalidIdError } from '../sources/coingecko/index.ts';
 import { isMissing } from '../sources/coingecko/missing.ts';
 import { mapLimit } from '../util/concurrency.ts';
-import { HttpError, SchemaError } from '../util/http.ts';
+import { HttpError, SchemaError } from '../util/net/http.ts';
 import { isStablecoin, stablecoinCategory } from '../util/stablecoin.ts';
 import type { FollowedToken } from './schema.ts';
 

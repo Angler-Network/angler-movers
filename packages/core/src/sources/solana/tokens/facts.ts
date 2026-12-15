@@ -1,6 +1,6 @@
-import type { Source } from '../../model.ts';
-import { withoutTrailingSlash } from '../../util/url.ts';
-import type { RawMint, TokenFacts } from './schema.ts';
+import type { Source } from '../../../model.ts';
+import { withoutTrailingSlash } from '../../../util/net/url.ts';
+import type { RawMint, TokenFacts } from '../schema.ts';
 
 /** Base units to a whole-token decimal string, with no float in between. */
 export function formatUnits(amount: string, decimals: number): string {

@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { z } from 'zod';
 import type { NewsEvent } from '../../arrival/feed/event.ts';
-import { writeFileAtomic } from '../../util/atomic-file.ts';
+import { writeFileAtomic } from '../../util/files/atomic-file.ts';
 
 const newsEventSchema = z.object({
   newsId: z.number().int(),

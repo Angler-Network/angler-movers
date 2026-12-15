@@ -1,28 +1,31 @@
 import type { Config } from '../../config/config.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { createFixtureChainSource } from './fixtures.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
 import { createLiveChainSource } from './live.ts';
+import { createFixtureChainSource } from './recording/fixtures.ts';
 import { createRpc } from './rpc.ts';
 import type { ChainSource } from './schema.ts';
-import type { TransferSource } from './transfer.ts';
-import { createFixtureTransferSource, createLiveTransferSource } from './transfer-source.ts';
-import { checkTransaction, type TxCheck } from './tx-check.ts';
+import type { TransferSource } from './transactions/transfer.ts';
+import {
+  createFixtureTransferSource,
+  createLiveTransferSource,
+} from './transactions/transfer-source.ts';
+import { checkTransaction, type TxCheck } from './transactions/tx-check.ts';
 
-export { holderAccountsFixturePath, recordAccounts, SYSTEM_PROGRAM } from './accounts.ts';
-export { isOnCurve } from './curve.ts';
-export { buildFacts, explorerPageUrl } from './facts.ts';
 export { receiverFailure } from './failure.ts';
-export { chainFixturePath } from './fixtures.ts';
+export { chainFixturePath } from './recording/fixtures.ts';
+export { recordMint } from './recording/record.ts';
+export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
+export type { ChainSource, Fact, HolderAccount, RawMint, TokenFacts } from './schema.ts';
+export { holderAccountsFixturePath, recordAccounts, SYSTEM_PROGRAM } from './tokens/accounts.ts';
+export { isOnCurve } from './tokens/curve.ts';
+export { buildFacts, explorerPageUrl } from './tokens/facts.ts';
 export {
   createMemoSender,
   type MemoSender,
   MemoUnconfirmedError,
   parseSecretKey,
   readMemo,
-} from './memo.ts';
-export { recordMint } from './record.ts';
-export { createRpc, type Rpc, RpcError, RpcUnavailableError } from './rpc.ts';
-export type { ChainSource, Fact, HolderAccount, RawMint, TokenFacts } from './schema.ts';
+} from './transactions/memo.ts';
 export {
   type RawTransfer,
   type Receiver,
@@ -30,8 +33,8 @@ export {
   recordTransfer,
   type TransferSource,
   transferFixturePath,
-} from './transfer.ts';
-export type { TxCheck } from './tx-check.ts';
+} from './transactions/transfer.ts';
+export type { TxCheck } from './transactions/tx-check.ts';
 
 export function createChainSource(config: Config): ChainSource {
   const { rpcUrl, explorerUrl, explorerTokenPath, explorerAccountPath } = config.solana;

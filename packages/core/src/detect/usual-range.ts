@@ -1,6 +1,6 @@
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { errorName } from '../util/error-name.ts';
-import { FixtureMissingError } from '../util/fixtures.ts';
+import { FixtureMissingError } from '../util/files/fixtures.ts';
 import { HOURS_PER_DAY } from '../util/time.ts';
 
 type Candles = readonly (readonly number[])[];

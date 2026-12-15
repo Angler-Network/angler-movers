@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
 import { topTradersSchema, walletPnlSchema } from '../../sources/coingecko/schemas.ts';
-import { FixtureMissingError } from '../../util/fixtures.ts';
+import { FixtureMissingError } from '../../util/files/fixtures.ts';
 import type { RepeatBuyer } from './repeat.ts';
 import {
   hasNoPnlRecord,

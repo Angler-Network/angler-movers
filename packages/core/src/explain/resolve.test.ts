@@ -7,9 +7,9 @@ import {
   type Transport,
 } from '../sources/coingecko/index.ts';
 import { tempDir } from '../testing/temp-dir.ts';
-import { fixturesRoot } from '../util/fixtures.ts';
-import { HttpError } from '../util/http.ts';
-import { readManifest } from '../util/manifest.ts';
+import { fixturesRoot } from '../util/files/fixtures.ts';
+import { readManifest } from '../util/files/manifest.ts';
+import { HttpError } from '../util/net/http.ts';
 import { AmbiguousTokenError, resolveMove, UnknownTokenError } from './resolve.ts';
 import { wrappedForm } from './wrapped-form.ts';
 

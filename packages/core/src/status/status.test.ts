@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { loadConfig } from '../config/config.ts';
-import { fetchJson } from '../util/http.ts';
+import { fetchJson } from '../util/net/http.ts';
 import { observeServices } from './observe.ts';
 import { recordStatus } from './recorder.ts';
 import { pausedParts, readStatus } from './report.ts';

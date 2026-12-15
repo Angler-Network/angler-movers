@@ -1,8 +1,8 @@
 import type { Config } from '../../config/config.ts';
 import { type CoingeckoSource, coingeckoSource } from '../../sources/coingecko/index.ts';
 import { createNoteStore, type NoteStore } from '../../store/index.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { readManifest } from '../../util/manifest.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
+import { readManifest } from '../../util/files/manifest.ts';
 import { demoGradables } from '../report/demo.ts';
 import type { Grade } from '../schema/grade-schema.ts';
 import { type GradableNote, type GradeRun, gradeDue } from './run.ts';

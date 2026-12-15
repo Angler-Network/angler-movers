@@ -7,7 +7,7 @@ import type { NoteModel } from '../../note/llm/provider.ts';
 import { groundedDraft } from '../../testing/note.ts';
 import { committed } from '../../testing/recorder.ts';
 import { tempDir } from '../../testing/temp-dir.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
 import { recordDrafts } from './drafts.ts';
 import { NothingRecordedError } from './run.ts';
 

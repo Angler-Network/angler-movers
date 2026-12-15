@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
 import { EVIDENCE, MOVE } from '../../testing/note-evidence.ts';
-import { failureLine } from '../../util/failure.ts';
+import { failureLine } from '../../util/net/failure.ts';
 import { createNoteModel, LlmTruncatedError } from './provider.ts';
 
 const draft = {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { rawAmount } from '../../util/raw-amount.ts';
-import { type Rpc, RpcError } from './rpc.ts';
-import { mintSchema } from './schema.ts';
+import { rawAmount } from '../../../util/raw-amount.ts';
+import { type Rpc, RpcError } from '../rpc.ts';
+import { mintSchema } from '../schema.ts';
 
 /** The node refuses a transaction of a newer version than this; the field takes at most a byte. */
 const MAX_TRANSACTION_VERSION = 255;

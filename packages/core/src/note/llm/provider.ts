@@ -1,6 +1,6 @@
 import type { Config } from '../../config/config.ts';
 import { reportService } from '../../status/observe.ts';
-import { failureKind, HttpError, showsFailure, UnreachableError } from '../../util/http.ts';
+import { failureKind, HttpError, showsFailure, UnreachableError } from '../../util/net/http.ts';
 import { createAnthropicModel } from './anthropic.ts';
 import { processCallLimit } from './call-limit.ts';
 import { connectionCause, isConnectionFailure, isTimeout } from './connection.ts';

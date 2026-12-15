@@ -17,15 +17,15 @@ Core modules (one job each):
 | Module | Job |
 | --- | --- |
 | `config/config.ts` | Reads env once, validates it with Zod, returns a typed `Config`. |
-| `util/http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
+| `util/net/http.ts` | `fetchJson(url, schema)`: every external response is validated at the boundary. |
 | `model.ts` | Shared types: `Move`, `Evidence`, `NoteDraft`, `Note`. |
 | `sources/coingecko` | CoinGecko client: markets, trending pools, token, pools, OHLCV, trades and large trades, top holders, coin page, search; token info for the recorder only. Responses are cached in memory for `COINGECKO_CACHE_TTL_SEC`. |
 | `sources/angler` | Angler news client: news by coin and time window. |
 | `sources/solana` | Solana RPC reader: supply, mint and freeze authority, and the token accounts of a wallet. |
 | `wallet` | Wallet follow: reads the token accounts of a wallet, resolves mints to CoinGecko coins, leaves out stablecoins, stores the followed tokens (`followed-wallets.json`). The web preview uses the same code with its own limits (token accounts read, CoinGecko calls, one preview at a time). |
-| `util/fixtures.ts` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
+| `util/files/fixtures.ts` | Demo mode: the same client interfaces, served from recorded responses in the repo. |
 | `recorder` | Fixture recorder: picks the demo tokens from live data, records every source, replaces the fixture set. `npm run record-fixtures`. |
-| `util/manifest.ts` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
+| `util/files/manifest.ts` | `fixtures/manifest.json`: when the set was recorded and which tokens it holds. Loaders and tests read it, so no coin is named in code. |
 | `arrival` | News arrival ("Who knew?"): Angler realtime channel plus a short poll, tag to Solana mint through CoinGecko, one `NewsEvent` per mapped coin to a single handler, decided ids kept in the data dir. `movers whoknew watch` prints the events. |
 | `detect` | Move detector: gainers and losers, trending pools, followed tokens, over a threshold. A move is listed with the change its note states: for a top pool younger than the window, the change from the open of its first candle (the detector reads those candles), else the pool's change for the window. The evidence header and the list show the same figure as the note. |
 | `evidence` | Evidence collector: turns client data for one move into numbered `Evidence` items. The "top pool" of a move is the most liquid base-token pool that traded in the window of the move (volume over zero) with at least `MOVE_MIN_VOLUME_SHARE` of the volume of the busiest pool; the most liquid one when none traded. The note says so, and says when more liquid pools were skipped for their volume (evidence kind `pool`). A pool with reserve and no trades reports 0% and is not chosen. Who knew uses the same choice for its pools (the 24 hour volume). |
@@ -139,7 +139,7 @@ In live mode without `ANGLER_API_KEY`, notes carry no news evidence; they never 
 A test stays only if it can catch a regression that a reader would see, or a wrong number. The suite has these layers. The first three run in `npm test`:
 
 - Unit tests of the pure modules: the grounding check, the move detector, the grader, the schemas of external responses.
-- Contract: `packages/core/src/util/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
+- Contract: `packages/core/src/util/files/fixtures.contract.test.ts` walks `packages/core/fixtures` and parses each file with the schema of its directory. A file in a directory with no schema fails the test, so a new fixture is covered without code.
 - Integration: each `movers` command runs through `run()` in demo mode, and `explain` also runs in live mode. The outside APIs are fakes on a local port: Telegram and Discord (`packages/cli/src/testing/fake-server.ts`), and CoinGecko, Angler, the Solana RPC and the model (`packages/cli/src/testing/fake-apis.ts`). No test uses the real network.
 
 - System: `npm run test:system` (CI job `system`) uses the built artifact from outside, in demo mode with no key in the environment: `next start` on the production build (every route found in `apps/web/app` answers 200 with its content and the CoinGecko attribution), each `movers` command as a new process, the MCP server through the official SDK client over stdio, the Telegram and Discord adapters posting to a local server, and the live-mode error of each command with a key missing. It needs `npm run build -w apps/web` first and stays out of `npm test`.

@@ -1,9 +1,9 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { z } from 'zod';
-import type { Config } from '../config/config.ts';
+import type { Config } from '../../config/config.ts';
 
-const defaultRoot = fileURLToPath(new URL('../../fixtures/', import.meta.url));
+const defaultRoot = fileURLToPath(new URL('../../../fixtures/', import.meta.url));
 
 export function fixturesRoot(config: Config): string {
   return config.fixturesDir ?? defaultRoot;

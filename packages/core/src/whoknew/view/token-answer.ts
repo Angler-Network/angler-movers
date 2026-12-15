@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { Config } from '../../config/config.ts';
-import { writeFileAtomic } from '../../util/atomic-file.ts';
+import { writeFileAtomic } from '../../util/files/atomic-file.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../../util/time.ts';
 
 const answerSchema = z.object({

@@ -1,5 +1,5 @@
 import type { Config } from '../../config/config.ts';
-import { HttpError } from '../../util/http.ts';
+import { HttpError } from '../../util/net/http.ts';
 
 const TOO_MANY_REQUESTS = 429;
 

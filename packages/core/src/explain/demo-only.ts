@@ -1,8 +1,8 @@
 import type { Config } from '../config/config.ts';
 import type { Move } from '../model.ts';
 import { DemoFixtureError, loadDemoFixture } from '../note/index.ts';
-import { FixtureMissingError, fixturesRoot } from '../util/fixtures.ts';
-import { readManifest } from '../util/manifest.ts';
+import { FixtureMissingError, fixturesRoot } from '../util/files/fixtures.ts';
+import { readManifest } from '../util/files/manifest.ts';
 
 export class DemoNotRecordedError extends Error {
   override name = 'DemoNotRecordedError';

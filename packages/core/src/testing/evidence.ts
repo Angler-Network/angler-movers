@@ -9,7 +9,7 @@ import {
 } from '../sources/angler/index.ts';
 import { coingeckoSource } from '../sources/coingecko/index.ts';
 import { createChainSource } from '../sources/solana/index.ts';
-import { fixturesRoot, listFixtureIds } from '../util/fixtures.ts';
+import { fixturesRoot, listFixtureIds } from '../util/files/fixtures.ts';
 
 /** Shared setup of the evidence tests: demo config, the fixture sources and one move per fixture token. */
 export const demo = loadConfig({});

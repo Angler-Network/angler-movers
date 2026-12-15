@@ -5,8 +5,8 @@ import { poolOf } from '../../grade/grading/pool.ts';
 import { candleRequest, expectCalls } from '../../grade/index.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../../note/fixtures.ts';
 import type { CoingeckoSource } from '../../sources/coingecko/index.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/manifest.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
+import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/files/manifest.ts';
 import { writeJson } from '../io/staging.ts';
 import { NothingRecordedError } from './run.ts';
 

@@ -1,8 +1,8 @@
 import { createPrivateKey, createPublicKey, sign } from 'node:crypto';
 import { z } from 'zod';
-import { MS_PER_SEC } from '../../util/time.ts';
-import { decodeBase58, encodeBase58 } from './base58.ts';
-import type { Rpc } from './rpc.ts';
+import { MS_PER_SEC } from '../../../util/time.ts';
+import type { Rpc } from '../rpc.ts';
+import { decodeBase58, encodeBase58 } from '../tokens/base58.ts';
 
 /** The SPL Memo program (v2): a transaction that carries text and moves nothing. */
 const MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr';

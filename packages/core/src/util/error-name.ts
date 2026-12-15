@@ -1,4 +1,4 @@
-import { SchemaError } from './http.ts';
+import { SchemaError } from './net/http.ts';
 
 /**
  * The name of an error and its HTTP status, for a log line. A message can carry a provider URL or

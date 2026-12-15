@@ -163,8 +163,8 @@ Solana gives the facts that the price feed does not have. The agent reads them o
 ```
 packages/core/src      the agent logic: everything the CLI, the MCP server and the web view call
   config/              env variables read once, validated, typed (the only reader of process.env)
-  util/                shared helpers: time, address, http and failure handling, fixtures reader, file writes
-  sources/             clients for CoinGecko, Angler and Solana, with a schema for every response
+  util/                shared helpers: time, address, amounts; files/ (file writes, fixtures reader, manifest), net/ (http, failure text, base URL)
+  sources/             clients for CoinGecko, Angler and Solana, with a schema for every response; solana/ has tokens/, transactions/ and recording/
   detect/              finds sharp moves (gainers, losers, trending pools, followed tokens)
   evidence/            turns the data of one move into numbered evidence: collect/ (reads the sources), items/ (builds the items), news/ (news items); split/ and silent/ build two sections of it
   note/                the move note: llm/ (model clients), checks/ (range, zero, consistency and other checks), render/ (Markdown, Telegram, Discord); grounding.ts is the grounding check

@@ -4,7 +4,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { z } from 'zod';
 import { ohlcvSchema, tokenInfoSchema, tradesSchema } from '../../sources/coingecko/schemas.ts';
 import { base58Address } from '../../util/address.ts';
-import { isMissingFile } from '../../util/fs-error.ts';
+import { isMissingFile } from '../../util/files/fs-error.ts';
 
 /** One pool of the universe, as the list that found it showed it on the day of the recording. */
 export const poolRefSchema = z.object({

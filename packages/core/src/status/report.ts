@@ -4,8 +4,8 @@ import { z } from 'zod';
 import { type ActivityReport, readActivity } from '../arrival/feed/activity.ts';
 import type { Config } from '../config/config.ts';
 import { readBuffer } from '../prenews/buffer-file.ts';
-import { isMissingFile } from '../util/fs-error.ts';
-import type { Service } from '../util/service.ts';
+import { isMissingFile } from '../util/files/fs-error.ts';
+import type { Service } from '../util/net/service.ts';
 import { MS_PER_HOUR, MS_PER_SEC } from '../util/time.ts';
 import { SERVICES, writerStatusSchema } from './recorder.ts';
 

@@ -5,9 +5,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import type { Rpc } from '../sources/solana/index.ts';
-import { FixtureError, FixtureMissingError, fixturesRoot, readFixture } from '../util/fixtures.ts';
-import { HttpError, SchemaError } from '../util/http.ts';
-import { readManifest } from '../util/manifest.ts';
+import {
+  FixtureError,
+  FixtureMissingError,
+  fixturesRoot,
+  readFixture,
+} from '../util/files/fixtures.ts';
+import { readManifest } from '../util/files/manifest.ts';
+import { HttpError, SchemaError } from '../util/net/http.ts';
 import { balancesByMint, recordWalletAccounts } from './accounts.ts';
 import {
   couldNotLookUpLine,

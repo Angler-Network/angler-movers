@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config/config.ts';
-import { fixturesRoot, listFixtureIds } from '../../util/fixtures.ts';
+import { fixturesRoot, listFixtureIds } from '../../util/files/fixtures.ts';
 import { coingeckoSource, createCoingeckoSource, liveTransport } from './index.ts';
 import { topHoldersSchema } from './schemas.ts';
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from '../config/config.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
-import { ResponseTooLargeError } from '../util/http.ts';
+import { ResponseTooLargeError } from '../util/net/http.ts';
 import { planLookups } from './budget.ts';
 import { InvalidWalletError, previewWallet, WalletTooLargeError } from './follow.ts';
 import { createPreviewGate, PreviewBusyError } from './gate.ts';

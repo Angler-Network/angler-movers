@@ -10,7 +10,7 @@ import {
   limits,
   sources,
 } from '../../testing/evidence.ts';
-import { HttpError } from '../../util/http.ts';
+import { HttpError } from '../../util/net/http.ts';
 import { collectEvidence } from '../collect/collect.ts';
 import { LABELS } from './labels.ts';
 import { silentSettings } from './settings.ts';

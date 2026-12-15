@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Rpc } from './rpc.ts';
+import type { Rpc } from '../rpc.ts';
 import { checkTransaction } from './tx-check.ts';
 
 const SIGNATURE =

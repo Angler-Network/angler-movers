@@ -1,5 +1,5 @@
-import type { Rpc } from './rpc.ts';
-import { mintAccountResultSchema, mintSchema, type RawMint } from './schema.ts';
+import type { Rpc } from '../rpc.ts';
+import { mintAccountResultSchema, mintSchema, type RawMint } from '../schema.ts';
 
 /**
  * Fetches everything one mint needs. Live mode calls it per request; the fixture recorder calls it

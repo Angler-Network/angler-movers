@@ -7,7 +7,7 @@ import {
   SchemaError,
   schemaError,
   UnreachableError,
-} from '../../util/http.ts';
+} from '../../util/net/http.ts';
 import { retryOnce } from '../angler/retry.ts';
 
 export class RpcError extends Error {

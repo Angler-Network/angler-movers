@@ -14,8 +14,8 @@ import {
 import { createNewsSource } from '../../sources/angler/index.ts';
 import { coingeckoSource } from '../../sources/coingecko/index.ts';
 import { createChainSource } from '../../sources/solana/index.ts';
-import { fixturesRoot } from '../../util/fixtures.ts';
-import { type Manifest, readManifest } from '../../util/manifest.ts';
+import { fixturesRoot } from '../../util/files/fixtures.ts';
+import { type Manifest, readManifest } from '../../util/files/manifest.ts';
 import { NothingRecordedError } from './run.ts';
 
 /**

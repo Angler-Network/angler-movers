@@ -2,7 +2,7 @@ import type { Config } from '../config/config.ts';
 import { formatAddress, plural } from '../note/format.ts';
 import { type CoingeckoSource, coingeckoSource } from '../sources/coingecko/index.ts';
 import { walletAddress } from '../util/address.ts';
-import { ResponseTooLargeError } from '../util/http.ts';
+import { ResponseTooLargeError } from '../util/net/http.ts';
 import { balancesByMint } from './accounts.ts';
 import { planLookups } from './budget.ts';
 import { orderByValue, rankByValue } from './rank.ts';

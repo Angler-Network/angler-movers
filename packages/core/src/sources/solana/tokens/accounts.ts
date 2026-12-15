@@ -1,7 +1,7 @@
 import { z } from 'zod';
+import type { Rpc } from '../rpc.ts';
+import { type HolderAccount, mintSchema } from '../schema.ts';
 import { type ExplorerLinks, explorerPageUrl } from './facts.ts';
-import type { Rpc } from './rpc.ts';
-import { type HolderAccount, mintSchema } from './schema.ts';
 
 /** The program that owns every plain account: a wallet that holds SOL, and nothing else. */
 export const SYSTEM_PROGRAM = '11111111111111111111111111111111';

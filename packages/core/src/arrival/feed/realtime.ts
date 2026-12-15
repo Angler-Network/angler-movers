@@ -5,7 +5,7 @@ import {
   fromEnrichedMessage,
   type Ticket,
 } from '../../sources/angler/index.ts';
-import { isKeyRejected } from '../../util/failure.ts';
+import { isKeyRejected } from '../../util/net/failure.ts';
 import type { NewsLog } from './event.ts';
 import { hideNodeLocalStorage } from './local-storage.ts';
 

@@ -6,7 +6,7 @@ import { resolveMove } from '../../explain/resolve.ts';
 import { loadDemoFixture } from '../../note/index.ts';
 import type { NoteModel } from '../../note/llm/provider.ts';
 import { toNewsFeed } from '../../sources/angler/schema.ts';
-import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/manifest.ts';
+import { MANIFEST_FILE, type Manifest, readManifest } from '../../util/files/manifest.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 import { writeJson } from '../io/staging.ts';
 import { NothingRecordedError, readNews, triable } from './run.ts';

@@ -1,5 +1,5 @@
+import { MS_PER_SEC } from '../time.ts';
 import { HttpError, NotJsonError, type Service, UnreachableError } from './http.ts';
-import { MS_PER_SEC } from './time.ts';
 
 const LATER = 'Run again later.';
 
