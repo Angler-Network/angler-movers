@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
 import { loadConfig } from '@/src/core.ts';
-import { sitemapBase } from '@/src/lib/sitemap-base.ts';
+import { sitemapBase } from '@/src/lib/api/sitemap-base.ts';
 
 export const dynamic = 'force-dynamic';
 

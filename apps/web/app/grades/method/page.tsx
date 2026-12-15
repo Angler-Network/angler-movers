@@ -7,7 +7,7 @@ import { GradesTable } from '@/components/grades/grade-row.tsx';
 import { BackLink } from '@/components/layout/back-link.tsx';
 import { ShowMore } from '@/components/layout/show-more.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
 import { Card, FoldCard } from '@/components/ui/card.tsx';
 import {
   formatCount,
@@ -31,9 +31,9 @@ import {
   shareText,
 } from '@/src/grades/grade-card.ts';
 import { loadGrades } from '@/src/grades/grades.ts';
-import { formatDuration } from '@/src/lib/duration.ts';
-import { paged, pageOf } from '@/src/lib/paging.ts';
-import { coingeckoAttribution } from '@/src/notes/attribution.ts';
+import { formatDuration } from '@/src/lib/format/duration.ts';
+import { paged, pageOf } from '@/src/lib/format/paging.ts';
+import { coingeckoAttribution } from '@/src/notes/view/attribution.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Method' };

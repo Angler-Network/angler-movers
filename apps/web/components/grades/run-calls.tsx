@@ -1,6 +1,6 @@
-import { EvidenceTable } from '@/components/note/evidence-table.tsx';
+import { EvidenceTable } from '@/components/note/figures/evidence-table.tsx';
 import { formatAddress, formatTime, PROVIDER_NAMES, plural } from '@/src/core.ts';
-import { utcSeconds } from '@/src/notes/note-lead.ts';
+import { utcSeconds } from '@/src/notes/view/note-lead.ts';
 import type { CallInput, ToolCall } from '@/src/run/recorded-run.ts';
 
 const inputText = ({ kind, value }: CallInput) =>

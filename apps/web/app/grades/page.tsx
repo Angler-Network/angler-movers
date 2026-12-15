@@ -4,12 +4,12 @@ import Link from 'next/link';
 import { GradesTable } from '@/components/grades/grade-row.tsx';
 import { RateTile } from '@/components/grades/rate-tile.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
 import { formatCount, formatTime, loadConfig, trackRecord } from '@/src/core.ts';
 import { directionWithheldLine, liveWindowLine } from '@/src/grades/grade-card.ts';
 import { loadGrades } from '@/src/grades/grades.ts';
-import { formatDuration } from '@/src/lib/duration.ts';
-import { coingeckoAttribution } from '@/src/notes/attribution.ts';
+import { formatDuration } from '@/src/lib/format/duration.ts';
+import { coingeckoAttribution } from '@/src/notes/view/attribution.ts';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Track record' };

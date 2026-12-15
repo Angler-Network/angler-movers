@@ -1,6 +1,6 @@
 import type { Config, Note, WhoKnewNote } from '@angler-movers/core';
 import { demoWallets, readStatus } from '../core.ts';
-import { kept } from '../lib/kept.ts';
+import { kept } from '../lib/cache/kept.ts';
 import { poolOf, type TokenMarket, tokenMarkets } from '../markets/markets.ts';
 import { groupByToken, listMoving, type TokenMoves } from '../markets/moving.ts';
 import { withYoungPools } from '../markets/moving-tabs.ts';

@@ -1,6 +1,6 @@
 import type { StatusReport } from '@angler-movers/core';
 import { formatCount, plural } from '../core.ts';
-import { formatDuration } from '../lib/duration.ts';
+import { formatDuration } from '../lib/format/duration.ts';
 
 /**
  * What the agent watches on its own, and what it reads only when asked: two separate statements,

@@ -8,20 +8,20 @@ import { ListControls } from '@/components/layout/list-controls.tsx';
 import { ShowMore } from '@/components/layout/show-more.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
 import { StatusStrip } from '@/components/layout/status-strip.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { AttributionLine } from '@/components/note/attribution-line.tsx';
-import { ProofLinks } from '@/components/note/proof-links.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
+import { ProofLinks } from '@/components/note/sources/proof-links.tsx';
 import { BrandMark } from '@/components/ui/brand-mark.tsx';
-import { type TapeItem, TickerTape } from '@/components/ui/ticker-tape.tsx';
+import { type TapeItem, TickerTape } from '@/components/ui/table/ticker-tape.tsx';
 import { WhoKnewLead } from '@/components/who-knew/who-knew-lead.tsx';
 import { WhoKnewResult } from '@/components/who-knew/who-knew-result.tsx';
 import { formatPrice, leadNote, loadConfig } from '@/src/core.ts';
 import { askExamples } from '@/src/home/ask-examples.ts';
 import { coverageLines } from '@/src/home/coverage.ts';
 import { homeData } from '@/src/home/home-data.ts';
-import { paged, pageOf } from '@/src/lib/paging.ts';
+import { paged, pageOf } from '@/src/lib/format/paging.ts';
 import { sortRows, tabHref, tabOf } from '@/src/markets/moving-tabs.ts';
-import { coingeckoAttribution } from '@/src/notes/attribution.ts';
+import { coingeckoAttribution } from '@/src/notes/view/attribution.ts';
 
 export const dynamic = 'force-dynamic';
 

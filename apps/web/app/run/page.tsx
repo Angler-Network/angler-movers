@@ -8,13 +8,13 @@ import { Facts, RunStepCard, spanText } from '@/components/grades/run-step.tsx';
 import { BackLink } from '@/components/layout/back-link.tsx';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { DetectToNoteLine } from '@/components/note/lead-line.tsx';
-import { NoteText } from '@/components/note/note-text.tsx';
-import { SentenceList } from '@/components/note/sentence-list.tsx';
-import { WrittenBy } from '@/components/note/written-by.tsx';
-import { MintLine } from '@/components/ui/mint-line.tsx';
-import { Tag } from '@/components/ui/tag.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { DetectToNoteLine } from '@/components/note/text/lead-line.tsx';
+import { NoteText } from '@/components/note/text/note-text.tsx';
+import { SentenceList } from '@/components/note/text/sentence-list.tsx';
+import { WrittenBy } from '@/components/note/text/written-by.tsx';
+import { Tag } from '@/components/ui/badge/tag.tsx';
+import { MintLine } from '@/components/ui/token/mint-line.tsx';
 import {
   changeDirection,
   evidenceById,
@@ -26,8 +26,8 @@ import {
   signedPct,
 } from '@/src/core.ts';
 import { loadGrades } from '@/src/grades/grades.ts';
-import { TONE } from '@/src/lib/format.ts';
-import { utcSeconds } from '@/src/notes/note-lead.ts';
+import { TONE } from '@/src/lib/format/format.ts';
+import { utcSeconds } from '@/src/notes/view/note-lead.ts';
 import {
   pickNote,
   recordedRun,

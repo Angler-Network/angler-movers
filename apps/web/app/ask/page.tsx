@@ -5,9 +5,9 @@ import { AskForm } from '@/components/home/ask-form.tsx';
 import { AskProgress } from '@/components/home/ask-progress.tsx';
 import { AskRetry } from '@/components/home/ask-retry.tsx';
 import { BackLink } from '@/components/layout/back-link.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
 import { formatAddress, loadConfig } from '@/src/core.ts';
-import { clientFrom } from '@/src/lib/api.ts';
+import { clientFrom } from '@/src/lib/api/api.ts';
 import { ask } from '@/src/run/ask.ts';
 
 export const dynamic = 'force-dynamic';

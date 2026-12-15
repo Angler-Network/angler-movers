@@ -1,17 +1,17 @@
 import type { Config, WhoKnewNote } from '@angler-movers/core';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
-import { CoverageBadge } from '@/components/note/coverage-badge.tsx';
-import { EnglishSummary, LanguageTag } from '@/components/note/news-language.tsx';
-import { NewsHeadline, OriginalTitle } from '@/components/note/news-title.tsx';
-import { NewsRow } from '@/components/ui/news-row.tsx';
+import { EnglishSummary, LanguageTag } from '@/components/note/sources/news-language.tsx';
+import { NewsHeadline, OriginalTitle } from '@/components/note/sources/news-title.tsx';
+import { CoverageBadge } from '@/components/note/text/coverage-badge.tsx';
+import { ScoreBox } from '@/components/ui/badge/score-box.tsx';
+import { SeverityBadge } from '@/components/ui/badge/severity-badge.tsx';
+import { SymbolChip } from '@/components/ui/badge/symbol-chip.tsx';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
-import { ScoreBox } from '@/components/ui/score-box.tsx';
-import { SeverityBadge } from '@/components/ui/severity-badge.tsx';
-import { SymbolChip } from '@/components/ui/symbol-chip.tsx';
-import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
+import { NewsRow } from '@/components/ui/table/news-row.tsx';
+import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import { hasFlow, newsTitles, noFlowLine, VERDICT_TEXT } from '@/src/core.ts';
-import { hostOf, searchText } from '@/src/lib/format.ts';
-import { noteVerdict } from '@/src/notes/verdict.ts';
+import { hostOf, searchText } from '@/src/lib/format/format.ts';
+import { noteVerdict } from '@/src/notes/view/verdict.ts';
 import { cardLine } from '@/src/who-knew/who-knew-card.ts';
 
 const UNUSUAL = new Set(['unusual-buying', 'unusual-selling']);

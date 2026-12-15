@@ -1,6 +1,6 @@
 import type { ActivityReport } from '@angler-movers/core';
 import { formatCount as count, plural } from '../core.ts';
-import { ageOf } from '../lib/age.ts';
+import { ageOf } from '../lib/format/age.ts';
 
 /**
  * What the Who knew watcher did, in one sentence a visitor can check against the list: when it last

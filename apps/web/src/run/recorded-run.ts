@@ -1,5 +1,5 @@
 import type { AgentRun, Evidence, Grade, Note, RunStep, StepKey } from '@angler-movers/core';
-import { MS_PER_SEC } from '../lib/time.ts';
+import { MS_PER_SEC } from '../lib/format/time.ts';
 
 /** A span of time a step took: a step read back from a note has only the instant it records. */
 export type Span = { startedAt: string; endedAt?: string | undefined };

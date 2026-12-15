@@ -11,8 +11,8 @@ import {
   withoutOffTopicNames,
   withoutRiskAfterCrash,
 } from '../core.ts';
-import { kept } from '../lib/kept.ts';
-import { shown } from '../lib/shown.ts';
+import { kept } from '../lib/cache/kept.ts';
+import { shown } from '../lib/cache/shown.ts';
 
 /** A fixture has no id of its own: the mint is stable, unique per token and safe in a URL. */
 function noteFromFixture(fixture: NoteFixture): Note | undefined {

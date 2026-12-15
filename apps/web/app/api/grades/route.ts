@@ -1,6 +1,6 @@
 import { loadConfig } from '@/src/core.ts';
 import { loadGrades } from '@/src/grades/grades.ts';
-import { json, rateLimited } from '@/src/lib/api.ts';
+import { json, rateLimited } from '@/src/lib/api/api.ts';
 
 export const dynamic = 'force-dynamic';
 

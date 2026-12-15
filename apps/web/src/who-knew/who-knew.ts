@@ -18,8 +18,8 @@ import {
   isCurrent,
   walletLines,
 } from '../core.ts';
-import { kept } from '../lib/kept.ts';
-import { shown } from '../lib/shown.ts';
+import { kept } from '../lib/cache/kept.ts';
+import { shown } from '../lib/cache/shown.ts';
 
 /**
  * Stored Who knew notes, newest first; demo mode adds the recorded event. A note that fails the

@@ -1,7 +1,7 @@
 import type { CallsGrade, Config, MomentumGrade } from '@angler-movers/core';
 import { STALL_RULE_CHANGE, thresholdsOf } from '@/src/core.ts';
 import { directionRule } from '@/src/grades/grade-card.ts';
-import { formatDuration } from '@/src/lib/duration.ts';
+import { formatDuration } from '@/src/lib/format/duration.ts';
 
 /**
  * What the rule depends on and where the hour is judged. The thresholds are the ones stored with

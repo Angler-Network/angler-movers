@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge.tsx';
+import { Badge } from '@/components/ui/badge/badge.tsx';
 
 /** Marks a note that comes from the recorded fixtures, not from live data. */
 export function DemoBadge() {

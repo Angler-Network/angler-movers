@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BackLink } from '@/components/layout/back-link.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { MarketFrame } from '@/components/note/market-frame.tsx';
-import { NewsHeadline } from '@/components/note/news-title.tsx';
-import { Badge } from '@/components/ui/badge.tsx';
+import { MarketFrame } from '@/components/note/figures/market-frame.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { NewsHeadline } from '@/components/note/sources/news-title.tsx';
+import { Badge } from '@/components/ui/badge/badge.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
 import {
   eventTitles,

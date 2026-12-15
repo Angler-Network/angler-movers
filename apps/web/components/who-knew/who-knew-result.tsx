@@ -11,7 +11,7 @@ import {
   resultRange,
   signedPct,
 } from '@/src/core.ts';
-import { TONE } from '@/src/lib/format.ts';
+import { TONE } from '@/src/lib/format/format.ts';
 import { type Show, viewHref } from '@/src/who-knew/who-knew-view.ts';
 
 /**

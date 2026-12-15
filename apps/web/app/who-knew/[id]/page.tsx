@@ -1,24 +1,28 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { BackLink } from '@/components/layout/back-link.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { AttributionLine } from '@/components/note/attribution-line.tsx';
-import { CommitLine } from '@/components/note/commit-line.tsx';
-import { CoverageLine, LimitsLine } from '@/components/note/coverage-lines.tsx';
-import { EarlierNote } from '@/components/note/earlier-note.tsx';
-import { EvidenceGroups } from '@/components/note/evidence-groups.tsx';
-import { EvidenceTable } from '@/components/note/evidence-table.tsx';
-import { FigureSheet } from '@/components/note/figure-sheet.tsx';
-import { FirstPublicationCheck } from '@/components/note/first-publication.tsx';
-import { FlowChartCard } from '@/components/note/flow-chart-card.tsx';
-import { NoteFacts } from '@/components/note/note-facts.tsx';
-import { NoteHeader } from '@/components/note/note-header.tsx';
-import { BoughtAndSold, PoolSummaryCard, PriceAfter } from '@/components/note/pool-summary.tsx';
-import { SentenceList } from '@/components/note/sentence-list.tsx';
-import { SourceChips } from '@/components/note/source-chips.tsx';
-import { SplitBar } from '@/components/note/split-bar.tsx';
-import { VerdictBlock } from '@/components/note/verdict.tsx';
-import { WhyToken } from '@/components/note/why-token.tsx';
+import { EvidenceGroups } from '@/components/note/figures/evidence-groups.tsx';
+import { EvidenceTable } from '@/components/note/figures/evidence-table.tsx';
+import { FigureSheet } from '@/components/note/figures/figure-sheet.tsx';
+import { FirstPublicationCheck } from '@/components/note/figures/first-publication.tsx';
+import { FlowChartCard } from '@/components/note/figures/flow-chart-card.tsx';
+import {
+  BoughtAndSold,
+  PoolSummaryCard,
+  PriceAfter,
+} from '@/components/note/figures/pool-summary.tsx';
+import { SplitBar } from '@/components/note/figures/split-bar.tsx';
+import { CommitLine } from '@/components/note/header/commit-line.tsx';
+import { EarlierNote } from '@/components/note/header/earlier-note.tsx';
+import { NoteFacts } from '@/components/note/header/note-facts.tsx';
+import { NoteHeader } from '@/components/note/header/note-header.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
+import { SourceChips } from '@/components/note/sources/source-chips.tsx';
+import { CoverageLine, LimitsLine } from '@/components/note/text/coverage-lines.tsx';
+import { SentenceList } from '@/components/note/text/sentence-list.tsx';
+import { VerdictBlock } from '@/components/note/text/verdict.tsx';
+import { WhyToken } from '@/components/note/text/why-token.tsx';
 import { Card, FoldCard } from '@/components/ui/card.tsx';
 import { RelativeTime } from '@/components/ui/relative-time.tsx';
 import { BuyersTable } from '@/components/who-knew/buyers-table.tsx';
@@ -33,12 +37,12 @@ import {
   storedWalletLines,
   whoKnewSplitView,
 } from '@/src/core.ts';
-import { coingeckoAttribution } from '@/src/notes/attribution.ts';
-import { figureDetails } from '@/src/notes/figure-details.ts';
-import { whoKnewShare } from '@/src/notes/note-share.ts';
-import { shareMetadata } from '@/src/notes/share.ts';
-import { sourceChips } from '@/src/notes/source-chip.ts';
-import { noteVerdict } from '@/src/notes/verdict.ts';
+import { whoKnewShare } from '@/src/notes/share/note-share.ts';
+import { shareMetadata } from '@/src/notes/share/share.ts';
+import { coingeckoAttribution } from '@/src/notes/view/attribution.ts';
+import { figureDetails } from '@/src/notes/view/figure-details.ts';
+import { sourceChips } from '@/src/notes/view/source-chip.ts';
+import { noteVerdict } from '@/src/notes/view/verdict.ts';
 import {
   getEarlierWhoKnew,
   getWhoKnew,

@@ -4,10 +4,10 @@ import { BackLink } from '@/components/layout/back-link.tsx';
 import { DemoBadge } from '@/components/layout/demo-badge.tsx';
 import { ShowMore } from '@/components/layout/show-more.tsx';
 import { StateFrame } from '@/components/layout/state-frame.tsx';
-import { CoingeckoAttribution } from '@/components/note/attribution.tsx';
-import { SentenceList } from '@/components/note/sentence-list.tsx';
+import { CoingeckoAttribution } from '@/components/note/sources/attribution.tsx';
+import { SentenceList } from '@/components/note/text/sentence-list.tsx';
 import { Card } from '@/components/ui/card.tsx';
-import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
+import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import {
   EARLIER_NOTE,
   EARLY_INTRO,
@@ -19,7 +19,7 @@ import {
   loadConfig,
   toPlainText,
 } from '@/src/core.ts';
-import { paged, pageOf } from '@/src/lib/paging.ts';
+import { paged, pageOf } from '@/src/lib/format/paging.ts';
 import { earlyActiveReport } from '@/src/who-knew/who-knew.ts';
 
 export const dynamic = 'force-dynamic';

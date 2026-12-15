@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { TokenAvatar } from '@/components/ui/token-avatar.tsx';
+import { TokenAvatar } from '@/components/ui/token/token-avatar.tsx';
 import { formatAddress } from '@/src/core.ts';
 
 export interface TokenRow {
