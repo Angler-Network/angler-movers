@@ -1,10 +1,10 @@
-import type { SubjectMatch } from '../../arrival/subject/subject-match.ts';
-import { matchPlace } from '../../arrival/subject/translation.ts';
-import type { WhoKnewNote } from '../note-schema.ts';
+import type { SubjectMatch } from '../../../arrival/subject/subject-match.ts';
+import { matchPlace } from '../../../arrival/subject/translation.ts';
+import type { WhoKnewNote } from '../../note-schema.ts';
+import { type Ids, present, say, type Tagged } from '../sentence.ts';
 import type { AfterPart, BuiltDraft, Chosen, DraftParts } from './draft-types.ts';
 import { poolSentences } from './pool-sentences.ts';
 import { summaryOf } from './pool-summary.ts';
-import { type Ids, present, say, type Tagged } from './sentence.ts';
 
 /** Why the news is about the token, in words: what the sentence names, the figures stay evidence. */
 function whySentence(match: SubjectMatch | undefined, hasCoin: boolean, ids: Ids) {

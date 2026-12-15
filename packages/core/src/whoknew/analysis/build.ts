@@ -8,9 +8,9 @@ import type { KeyedDraft } from '../../trades-before-news/index.ts';
 import { errorName } from '../../util/error-name.ts';
 import { iso, MS_PER_SEC } from '../../util/time.ts';
 import { type WhoKnewNote, whoKnewNoteId } from '../note-schema.ts';
-import { buildDraft } from '../view/build-draft.ts';
-import type { BuiltDraft, Chosen } from '../view/draft-types.ts';
 import { type RelatedRead, withFirstPublication } from '../view/first-publication.ts';
+import { buildDraft } from '../view/sentences/build-draft.ts';
+import type { BuiltDraft, Chosen } from '../view/sentences/draft-types.ts';
 import {
   type BuildDeps,
   type NoteInput,

@@ -16,8 +16,8 @@ import {
 } from '../../trades-before-news/index.ts';
 import { errorName } from '../../util/error-name.ts';
 import { iso, MS_PER_SEC } from '../../util/time.ts';
-import type { Chosen } from '../view/draft-types.ts';
 import { buildFlowChart } from '../view/flow-chart.ts';
+import type { Chosen } from '../view/sentences/draft-types.ts';
 import { type After, afterItems } from './after.ts';
 import { groupByReceiver, readReceivers, receiverItems } from './receivers.ts';
 import { storedTrades } from './stored-trades.ts';

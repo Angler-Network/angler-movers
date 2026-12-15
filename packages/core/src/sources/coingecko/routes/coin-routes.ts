@@ -1,7 +1,7 @@
-import { segment } from './ids.ts';
+import { segment } from '../ids.ts';
+import { categoriesSchema, coinSchema, insightsSchema, searchSchema } from '../schemas.ts';
+import type { CoingeckoSource } from '../types.ts';
 import type { RouteKit } from './route-kit.ts';
-import { categoriesSchema, coinSchema, insightsSchema, searchSchema } from './schemas.ts';
-import type { CoingeckoSource } from './types.ts';
 
 const COIN_PAGE_QUERY = {
   localization: 'false',

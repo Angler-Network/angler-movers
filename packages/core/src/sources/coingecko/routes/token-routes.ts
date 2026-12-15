@@ -1,6 +1,5 @@
 import type { z } from 'zod';
-import { InvalidIdError, segment } from './ids.ts';
-import type { RouteKit } from './route-kit.ts';
+import { InvalidIdError, segment } from '../ids.ts';
 import {
   tokenInfoSchema,
   tokenMarketsSchema,
@@ -10,9 +9,10 @@ import {
   topHoldersSchema,
   topTradersSchema,
   walletPnlSchema,
-} from './schemas.ts';
-import type { Request } from './transport.ts';
-import type { CoingeckoSource } from './types.ts';
+} from '../schemas.ts';
+import type { Request } from '../transport.ts';
+import type { CoingeckoSource } from '../types.ts';
+import type { RouteKit } from './route-kit.ts';
 
 type TokenRoutes = Pick<
   CoingeckoSource,

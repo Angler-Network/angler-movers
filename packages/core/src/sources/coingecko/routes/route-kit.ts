@@ -1,7 +1,7 @@
 import type { z } from 'zod';
-import type { Config } from '../../config/config.ts';
-import { endpointOf, type Request, type Transport } from './transport.ts';
-import type { Sourced } from './types.ts';
+import type { Config } from '../../../config/config.ts';
+import { endpointOf, type Request, type Transport } from '../transport.ts';
+import type { Sourced } from '../types.ts';
 
 /** Path prefix of the public pages on coingecko.com. */
 const SITE_PAGE_PREFIX = '/en';

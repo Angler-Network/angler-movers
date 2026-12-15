@@ -1,7 +1,7 @@
-import type { SeriesFlow } from '../../trades-before-news/index.ts';
-import type { PoolSummary } from '../note-schema.ts';
+import type { SeriesFlow } from '../../../trades-before-news/index.ts';
+import type { PoolSummary } from '../../note-schema.ts';
+import type { Ids } from '../sentence.ts';
 import type { Key } from './draft-types.ts';
-import type { Ids } from './sentence.ts';
 
 /** The ids of the evidence a view shows in a table: nothing here is computed, every cell is an item. */
 export function summaryOf(pool: string, flow: SeriesFlow, ids: Ids): PoolSummary | undefined {
