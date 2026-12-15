@@ -183,7 +183,7 @@ packages/core/src      the agent logic: everything the CLI, the MCP server and t
   testing/             helpers for tests only
 packages/core/fixtures recorded API responses for demo mode
 packages/cli/src       the movers command: commands/, channels/ (Telegram, Discord, alerts bot), mcp/ (MCP server), testing/
-apps/web               the Next.js app: app/ (pages and routes), components/ (layout, home, who-knew, grades, ui, and note/ with header, text, figures, sources), src/ (helpers by feature; lib/ has cache, format and api)
+apps/web               the Next.js app: app/ (pages and routes), components/ (layout, home, who-knew, grades, ui, and note/ with header, text, figures, sources, share), src/ (helpers by feature; lib/ has cache, format, api, styles and nav)
 backtest/              the committed backtest table, models and results
 e2e/, system/          browser tests and tests of the built app
 docs/                  the guides listed below

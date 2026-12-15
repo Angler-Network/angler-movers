@@ -3,9 +3,9 @@ import { FigureLink } from '@/components/note/figures/figure-link.tsx';
 import { AttributionLine } from '@/components/note/sources/attribution-line.tsx';
 import { Card } from '@/components/ui/card.tsx';
 import { ExternalAnchor } from '@/components/ui/external-link.tsx';
-import { marketTable as M } from '@/components/ui/table/market-table.ts';
 import { AddressLine } from '@/components/ui/token/address-line.tsx';
 import { formatTime, WALLET_SHARE_WORDS } from '@/src/core.ts';
+import { marketTable as M } from '@/src/lib/styles/market-table.ts';
 import type { Attribution } from '@/src/notes/view/attribution.ts';
 
 type ById = ReadonlyMap<string, Evidence>;
