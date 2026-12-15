@@ -1,7 +1,7 @@
-import { WINDOWS } from '../evidence/items/window.ts';
-import type { Evidence } from '../model.ts';
-import { MIN_PER_HOUR, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../util/time.ts';
-import type { FeatureRow } from './model/features.ts';
+import { WINDOWS } from '../../evidence/items/window.ts';
+import type { Evidence } from '../../model.ts';
+import { MIN_PER_HOUR, SEC_PER_DAY, SEC_PER_HOUR, SEC_PER_MIN } from '../../util/time.ts';
+import type { FeatureRow } from '../model/features.ts';
 
 /** One stored figure a driver cites. */
 export type FigureItem = {

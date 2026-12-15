@@ -1,6 +1,6 @@
-import type { LegacyThresholds } from './expectation-schema.ts';
-import type { CallsGrade, Grade, GradedOutcome, MomentumGrade } from './grade-schema.ts';
-import { isCallsGrade } from './grade-schema.ts';
+import type { LegacyThresholds } from '../schema/expectation-schema.ts';
+import type { CallsGrade, Grade, GradedOutcome, MomentumGrade } from '../schema/grade-schema.ts';
+import { isCallsGrade } from '../schema/grade-schema.ts';
 
 type Tally = { graded: number; hits: number };
 

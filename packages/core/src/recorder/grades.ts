@@ -1,8 +1,8 @@
 import { featureCandleLimit } from '../backtest/live.ts';
 import type { Config } from '../config/config.ts';
-import { readyAt } from '../grade/grade.ts';
+import { readyAt } from '../grade/grading/grade.ts';
+import { poolOf } from '../grade/grading/pool.ts';
 import { candleRequest, expectCalls } from '../grade/index.ts';
-import { poolOf } from '../grade/pool.ts';
 import { llmFixturesDir, loadNoteFixtures } from '../note/fixtures.ts';
 import type { CoingeckoSource } from '../sources/coingecko/index.ts';
 import { fixturesRoot } from '../util/fixtures.ts';

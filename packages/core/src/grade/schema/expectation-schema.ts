@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { base58Address } from '../util/address.ts';
+import { base58Address } from '../../util/address.ts';
 import { bandEdgesSchema, bandSchema, directionSchema } from './band-schema.ts';
 import { directionCallSchema, edgesSchema, riskSchema, sizeSchema } from './calls.ts';
 

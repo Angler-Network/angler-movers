@@ -5,9 +5,9 @@ import {
   type CallKind,
   type Counts,
   gainOver,
-} from './calls.ts';
-import type { CallsGrade } from './grade-schema.ts';
-import type { Results } from './results-schema.ts';
+} from '../schema/calls.ts';
+import type { CallsGrade } from '../schema/grade-schema.ts';
+import type { Results } from '../schema/results-schema.ts';
 
 /** What one call did over a set of moves: the held-out set of a model or the graded notes of the live agent. */
 export type Tally = {

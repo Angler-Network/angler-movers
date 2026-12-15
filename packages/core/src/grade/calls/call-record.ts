@@ -1,6 +1,6 @@
+import { type CallReport, heldOutReports } from '../report/report.ts';
+import type { Results } from '../schema/results-schema.ts';
 import type { FigureItem } from './call-figures.ts';
-import { type CallReport, heldOutReports } from './report.ts';
-import type { Results } from './results-schema.ts';
 
 type Sentence = { text: string; evidence: string[] };
 

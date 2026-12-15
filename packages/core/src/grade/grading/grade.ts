@@ -1,8 +1,8 @@
-import { MS_PER_SEC } from '../util/time.ts';
-import { bandOf, directionOf } from './bands.ts';
-import { realizedClasses } from './calls.ts';
-import type { Expectation, ThreeCalls } from './expectation-schema.ts';
-import type { GradedPrice, Outcome } from './grade-schema.ts';
+import { MS_PER_SEC } from '../../util/time.ts';
+import { bandOf, directionOf } from '../schema/bands.ts';
+import { realizedClasses } from '../schema/calls.ts';
+import type { Expectation, ThreeCalls } from '../schema/expectation-schema.ts';
+import type { GradedPrice, Outcome } from '../schema/grade-schema.ts';
 
 /** One OHLCV row as CoinGecko sends it: opening time (s), open, high, low, close, volume. */
 export type Candle = readonly [number, number, number, number, number, number];

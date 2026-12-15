@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { sourceSchema } from '../model.ts';
-import { formatSchema } from '../store/format.ts';
-import { base58Address } from '../util/address.ts';
+import { sourceSchema } from '../../model.ts';
+import { formatSchema } from '../../store/format.ts';
+import { base58Address } from '../../util/address.ts';
 import { bandSchema, directionSchema } from './band-schema.ts';
 import {
   continuationSchema,

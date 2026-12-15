@@ -1,8 +1,8 @@
 import { join } from 'node:path';
 import type { Config } from '../config/config.ts';
 import { withCurrentSectionTitle } from '../evidence/silent/section.ts';
-import { withTwoDecimalHeldOutRates } from '../grade/held-out-rates.ts';
-import type { Results } from '../grade/results-schema.ts';
+import { withTwoDecimalHeldOutRates } from '../grade/calls/held-out-rates.ts';
+import type { Results } from '../grade/schema/results-schema.ts';
 import { type Note, noteSchema } from '../model.ts';
 import { createJsonDir, type JsonDir, storedKeys } from './json-dir.ts';
 

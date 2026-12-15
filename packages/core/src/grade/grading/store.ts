@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import type { Config } from '../config/config.ts';
-import { createJsonDir, newestBy } from '../store/index.ts';
+import type { Config } from '../../config/config.ts';
+import { createJsonDir, newestBy } from '../../store/index.ts';
+import { type Grade, gradeSchema } from '../schema/grade-schema.ts';
 import { withoutPriceJump } from './grade.ts';
-import { type Grade, gradeSchema } from './grade-schema.ts';
 
 export interface GradeStore {
   has(noteId: string): Promise<boolean>;
