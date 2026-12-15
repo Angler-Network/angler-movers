@@ -10,7 +10,8 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { secretsOf } from '../errors.ts';
 import { CLI_VERSION } from '../version.ts';
-import { registerStoreTools, type StoreToolContext } from './store-tools.ts';
+import type { StoreToolContext } from './store-context.ts';
+import { registerStoreTools } from './store-tools.ts';
 import { registerTools } from './tools.ts';
 
 const SERVER_NAME = 'angler-movers';
