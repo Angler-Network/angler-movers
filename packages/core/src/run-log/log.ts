@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Config } from '../config/config.ts';
 import type { Evidence } from '../model.ts';
 import { moveSchema, type Note } from '../model.ts';
-import { type NewsState, newsState } from '../moving/card.ts';
+import { type NewsState, newsState } from '../moving-now/card.ts';
 import { signedPct } from '../note/format.ts';
 import { writeFileAtomic } from '../util/files/atomic-file.ts';
 import { isMissingFile } from '../util/files/fs-error.ts';

@@ -1,5 +1,5 @@
 import type { Config } from '../../config/config.ts';
-import { seriesRules } from '../../prenews/poll.ts';
+import { seriesRules } from '../../trades-before-news/poll.ts';
 import { MS_PER_SEC } from '../../util/time.ts';
 
 /** What the silent collector needs from the config, in one place so a caller passes one value. */

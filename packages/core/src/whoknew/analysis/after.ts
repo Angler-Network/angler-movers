@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 import { entry, yesNo } from '../../evidence/collect/draft.ts';
 import { sourceOf } from '../../evidence/items/source.ts';
-import type { KeyedDraft } from '../../prenews/index.ts';
 import type { Sourced } from '../../sources/coingecko/index.ts';
 import type { ohlcvSchema } from '../../sources/coingecko/schemas.ts';
+import type { KeyedDraft } from '../../trades-before-news/index.ts';
 import { iso, MS_PER_SEC } from '../../util/time.ts';
 
 const PCT = 100;

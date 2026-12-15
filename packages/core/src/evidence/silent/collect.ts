@@ -1,8 +1,8 @@
 import type { Move } from '../../model.ts';
-import { observe, type Series } from '../../prenews/series.ts';
-import { toTrades } from '../../prenews/trade.ts';
 import { type NewsText, newsRequest } from '../../sources/angler/index.ts';
 import { type CoingeckoSource, isMissing } from '../../sources/coingecko/index.ts';
+import { observe, type Series } from '../../trades-before-news/series.ts';
+import { toTrades } from '../../trades-before-news/trade.ts';
 import { MS_PER_HOUR } from '../../util/time.ts';
 import { attempt, type Context } from '../collect/attempt.ts';
 import type { EvidenceDraft } from '../collect/draft.ts';

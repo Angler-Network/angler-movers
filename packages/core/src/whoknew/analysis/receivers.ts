@@ -1,6 +1,5 @@
 import { entry } from '../../evidence/collect/draft.ts';
 import { explorerSource } from '../../evidence/items/source.ts';
-import { type Buyer, buyerRank, type KeyedDraft, type SeriesFlow } from '../../prenews/index.ts';
 import {
   explorerPageUrl,
   type Receiver,
@@ -9,6 +8,12 @@ import {
   receiverOf,
   type TransferSource,
 } from '../../sources/solana/index.ts';
+import {
+  type Buyer,
+  buyerRank,
+  type KeyedDraft,
+  type SeriesFlow,
+} from '../../trades-before-news/index.ts';
 
 export interface ReceiverContext {
   transfers: TransferSource;

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { evidenceIdSchema } from '../../model.ts';
-import type { Trade } from '../../prenews/index.ts';
+import type { Trade } from '../../trades-before-news/index.ts';
 import { MS_PER_MIN, MS_PER_SEC } from '../../util/time.ts';
 
 /**

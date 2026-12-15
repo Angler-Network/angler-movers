@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { evidenceIdSchema } from '../../model.ts';
-import type { Trade } from '../../prenews/index.ts';
+import type { Trade } from '../../trades-before-news/index.ts';
 
 /** One swap of the window or the baseline, as a figure of the note is a sum of them. */
 export const storedTradeSchema = z.object({

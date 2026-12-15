@@ -124,7 +124,7 @@ export const noteSectionSchema = z.object({
 });
 export type NoteSection = z.infer<typeof noteSectionSchema>;
 
-/** What the one-hour check of a move with no matching Angler news found. The screen text of each is in `followup`. */
+/** What the one-hour check of a move with no matching Angler news found. The screen text of each is in `one-hour-check`. */
 export const followUpOutcomeSchema = z.enum([
   'entered_later',
   'published_after',
